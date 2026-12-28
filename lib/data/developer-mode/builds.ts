@@ -24,6 +24,17 @@ export interface DevUpdate extends DevBuild {
   blocked: string | null;
 }
 
+/** Whether a build is past the running commit: by the branch's order, or by date when that commit is not on it. */
+export function isPast(
+  build: DevBuild,
+  { order }: DevBranch,
+  sha: string,
+  at: string | null,
+): boolean {
+  if (order.includes(sha)) return order.indexOf(build.sha) < order.indexOf(sha);
+  return at !== null && Date.parse(build.at) > Date.parse(at);
+}
+
 interface LintRun {
   head_sha?: string;
   conclusion?: string | null;

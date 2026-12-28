@@ -17,6 +17,8 @@ import { activityText, type ActivityText } from "../../i18n/activity-text";
 
 export interface DeveloperMode {
   enabled: boolean;
+  /** It was turned on since the instance left stable, whichever channel is picked now. */
+  unlocked: boolean;
   branch: string;
 }
 
@@ -25,6 +27,7 @@ export async function developerMode(): Promise<DeveloperMode> {
   const [row] = await getDb()
     .select({
       enabled: instanceSettings.devMode,
+      unlocked: instanceSettings.devModeUnlocked,
       canary: instanceSettings.canaryReleases,
       branch: instanceSettings.devModeBranch,
     })
@@ -33,6 +36,7 @@ export async function developerMode(): Promise<DeveloperMode> {
     .limit(1);
   return {
     enabled: Boolean(row?.enabled && row.canary),
+    unlocked: Boolean((row?.unlocked || row?.enabled) && row.canary),
     branch: row?.branch || "main",
   };
 }
@@ -71,7 +75,8 @@ export async function setDeveloperMode(
   if (enabled && !row?.canary)
     throw userError("instance.developerMode.needsCanary");
   if (Boolean(row?.enabled) !== enabled) {
-    await save({ devMode: enabled });
+    // Off writes it too: a mode turned on before this column existed stays unlocked.
+    await save({ devMode: enabled, devModeUnlocked: true });
     await record(
       activityText(enabled ? "instance.devModeOn" : "instance.devModeOff"),
     );
@@ -110,5 +115,5 @@ export async function setDeveloperModeBranch(
   if (!res.ok) throw new Error(describeFailure(res));
   await save({ devModeBranch: branch });
   await record(activityText("instance.devModeBranch", { branch }));
-  return { enabled: true, branch };
+  return { ...now, branch };
 }

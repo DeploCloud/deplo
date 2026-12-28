@@ -12,6 +12,7 @@ import {
   LicensesPanelSkeleton,
   type Notice,
 } from "@/components/settings/licenses-panel";
+import { useSecretClicks } from "@/components/settings/use-secret-clicks";
 import { Badge } from "@/components/ui/badge";
 import { Bone } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -34,21 +35,13 @@ export function shownVersion(version: string): string {
 }
 
 const CLICKS_TO_ENABLE = 10;
-const CLICK_GAP_MS = 2000;
 
 // Ten clicks on the version turn developer mode on; it needs Canary releases on first.
 function useDeveloperModeClicks(state?: { canary: boolean; enabled: boolean }) {
   const t = useTranslations("platform.about");
   const router = useRouter();
-  const clicks = React.useRef({ n: 0, at: 0 });
-  return async () => {
+  return useSecretClicks(CLICKS_TO_ENABLE, async () => {
     if (!state?.canary || state.enabled) return;
-    const c = clicks.current;
-    const now = Date.now();
-    c.n = now - c.at < CLICK_GAP_MS ? c.n + 1 : 1;
-    c.at = now;
-    if (c.n < CLICKS_TO_ENABLE) return;
-    c.n = 0;
     const res = await gqlAction(/* GraphQL */ `
       mutation EnableDeveloperMode {
         setDeveloperMode(enabled: true) {
@@ -59,7 +52,7 @@ function useDeveloperModeClicks(state?: { canary: boolean; enabled: boolean }) {
     if (!res.ok) return void toast.error(res.error);
     toast.success(t("developerMode"));
     router.refresh();
-  };
+  });
 }
 
 // Written next to the build by scripts/third-party-notices.mjs; a build without it lists nothing.

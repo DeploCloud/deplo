@@ -846,7 +846,9 @@ type AutoDnsZone {
 Why the automatic updates are paused. The admin's choice is kept and comes back when this goes.
 """
 enum AutoUpdateBlock {
-  """Canary versions install only by hand."""
+  """
+  Canary versions and developer mode's commits install only by hand, until an admin takes the risk with `setAutoUpdates(prerelease:)`.
+  """
   canary
 
   """
@@ -861,7 +863,7 @@ enum AutoUpdateBlock {
 }
 
 """
-Deplo installs new stable versions by itself, at night, when nothing is running.
+Deplo installs new stable versions by itself, at night, when nothing is running. With `prerelease`, canary versions and commits too, as soon as they are out.
 """
 type AutoUpdateStatus {
   blockedBy: AutoUpdateBlock
@@ -878,17 +880,24 @@ type AutoUpdateStatus {
   hour: Int
 
   """
-  When `UpdateInfo.next` installs itself (ISO 8601). Null with nothing waiting, or with a version an admin has to install.
+  When `UpdateInfo.next`, or `UpdateInfo.dev` with `prerelease`, installs itself (ISO 8601). Null with nothing waiting, or with a version an admin has to install.
   """
   installsAt: String
 
-  """The next hourly check (ISO 8601)."""
+  """
+  The next hourly check (ISO 8601). Null with `prerelease`, which has no schedule.
+  """
   nextCheckAt: String
   postponedBy: String
 
   """How often the waiting version has been postponed."""
   postponedTimes: Int
   postponedUntil: String
+
+  """
+  An admin took the risk: on the canary channel, canary versions and developer mode's commits install as soon as nothing is running, day or night.
+  """
+  prerelease: Boolean
   timezone: String
   timezoneSource: AutoUpdateTimezoneSource
 }
@@ -2791,6 +2800,11 @@ Developer mode: Updates also offers the newest commits of a branch that pass lin
 type DeveloperMode {
   branch: String
   enabled: Boolean
+
+  """
+  It was turned on since the instance left the stable channel, whether or not it is on now.
+  """
+  unlocked: Boolean
 }
 
 enum DeviceKind {
@@ -5790,6 +5804,11 @@ type Mutation {
 
     """0-23, the first check."""
     hour: Int
+
+    """
+    Install canary versions and developer mode's commits automatically too. True needs developer mode unlocked; back on the stable channel it goes off.
+    """
+    prerelease: Boolean
 
     """An IANA zone, like "Europe/Rome"."""
     timezone: String
@@ -9523,7 +9542,7 @@ type UpdateInfo {
   current: String
 
   """
-  Developer mode's newest commit past this build, when it is newer than `next`. Only `updateDeplo(commit:)` installs it.
+  Developer mode's newest commit past this build, when it is newer than `next`. `updateDeplo(commit:)` installs it.
   """
   dev: DevUpdate
 

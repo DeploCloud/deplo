@@ -36,8 +36,10 @@ import { Switch } from "@/components/ui/switch";
 import { Bone } from "@/components/ui/skeleton";
 import { TimezonePicker } from "@/components/servers/timezone-picker";
 import { gqlAction } from "@/lib/graphql-client";
+import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
+import { useSecretClicks } from "@/components/settings/use-secret-clicks";
 import { daysAndClock, slotHours } from "@/lib/auto-updates/window";
 import type { AutoUpdateStatus } from "@/lib/data/auto-updates";
 import type { Messages } from "@/lib/i18n/catalog";
@@ -46,12 +48,24 @@ import type { Formatter } from "@/lib/i18n/format";
 export type { AutoUpdateStatus };
 
 const SET = /* GraphQL */ `
-  mutation SetAutoUpdates($enabled: Boolean, $hour: Int, $timezone: String) {
-    setAutoUpdates(enabled: $enabled, hour: $hour, timezone: $timezone) {
+  mutation SetAutoUpdates(
+    $enabled: Boolean
+    $prerelease: Boolean
+    $hour: Int
+    $timezone: String
+  ) {
+    setAutoUpdates(
+      enabled: $enabled
+      prerelease: $prerelease
+      hour: $hour
+      timezone: $timezone
+    ) {
       current
     }
   }
 `;
+
+const CLICKS_TO_FORCE = 5;
 
 const pad = (n: number) => `${String(n).padStart(2, "0")}:00`;
 
@@ -92,6 +106,7 @@ export function autoUpdateLine(
   if (s.blockedBy === "host") return t("line.host", { product });
   if (!s.enabled) return t("line.off");
   if (next && s.heldReason) return t("line.byHand", { version: next });
+  if (s.prerelease) return t("line.prerelease");
   if (next && s.installsAt) {
     const line = t("line.installs", {
       version: next,
@@ -146,10 +161,12 @@ export function AutoUpdateRowSkeleton() {
 export function AutoUpdateRow({
   status,
   next,
+  developerUnlocked,
   onChanged,
 }: {
   status: AutoUpdateStatus;
   next: string | null;
+  developerUnlocked: boolean;
   onChanged: () => Promise<void> | void;
 }) {
   const t = useTranslations("platform.autoUpdate");
@@ -159,6 +176,10 @@ export function AutoUpdateRow({
   const [editing, setEditing] = React.useState(false);
   const adopted = React.useRef(false);
   const blocked = status.blockedBy !== null;
+  // Five clicks on the greyed switch ask to take the risk: only where developer mode was unlocked.
+  const forceable = status.blockedBy === "canary" && developerUnlocked;
+  const [forcing, setForcing] = React.useState(false);
+  const countClick = useSecretClicks(CLICKS_TO_FORCE, () => setForcing(true));
 
   // The machine only says UTC: the admin's own browser knows better.
   React.useEffect(() => {
@@ -219,10 +240,12 @@ export function AutoUpdateRow({
           <Switch
             id="auto-updates"
             checked={draft.value && !blocked}
-            disabled={blocked || pending}
-            onCheckedChange={draft.set}
+            disabled={(blocked && !forceable) || pending}
+            aria-disabled={blocked}
+            className={forceable ? "cursor-not-allowed opacity-50" : undefined}
+            onCheckedChange={blocked ? countClick : draft.set}
           />
-          {!blocked && status.enabled && (
+          {!blocked && status.enabled && !status.prerelease && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -257,6 +280,22 @@ export function AutoUpdateRow({
         onOpenChange={setEditing}
         status={status}
         onSaved={onChanged}
+      />
+      <ConfirmAction
+        open={forcing}
+        onOpenChange={setForcing}
+        title={t("force.title")}
+        description={t.rich("force.body", {
+          strong: (c) => <strong>{c}</strong>,
+        })}
+        consequence={t("force.consequence")}
+        confirmLabel={t("force.confirm")}
+        successMessage={t("force.done")}
+        onConfirm={async () => {
+          const res = await gqlAction(SET, { enabled: true, prerelease: true });
+          if (res.ok) await onChanged();
+          return res;
+        }}
       />
     </SettingItem>
   );

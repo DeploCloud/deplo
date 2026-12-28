@@ -74,8 +74,10 @@ export interface UpdateInfo {
   /** When Check now can reach GitHub again: a minute after a check, or when GitHub's limit resets. */
   retryAt: string | null;
   canary: boolean;
-  /** Developer mode's newest commit, when it is newer than `next`. Never installed by itself. */
+  /** Developer mode's newest commit, when it is newer than `next`. */
   dev: DevUpdate | null;
+  /** `dev` was made after the running build: the automatic updates never go back to an older commit. */
+  devIsPast: boolean;
   /** The branch developer mode follows, and its newest commit that passed lint and CI; null while it is off. */
   devBranch: string | null;
   devNewest: string | null;
@@ -209,6 +211,7 @@ async function fetchUpdateInfo(read: DeploRead): Promise<UpdateInfo> {
     retryAt: null,
     canary,
     dev: null,
+    devIsPast: false,
     devBranch: null,
     devNewest: null,
   };
@@ -423,7 +426,7 @@ type UpdateStart = {
   trigger: "button" | "automatic";
   actor: string | null;
   actorId?: string;
-  // Only the button installs a commit, and only the one Updates offers.
+  // Only the one Updates offers.
   commit?: string;
 };
 

@@ -15,7 +15,10 @@ import {
   type FetchCapture,
 } from "../notify/fetch-capture-test-helpers";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
-import { CONTROL_PLANE_UPDATE_CAPABILITY } from "../infra/agent-client/hello-capabilities";
+import {
+  CONTROL_PLANE_UPDATE_CANARY_CAPABILITY,
+  CONTROL_PLANE_UPDATE_CAPABILITY,
+} from "../infra/agent-client/hello-capabilities";
 import { __resetLocalLeases } from "../scheduler/lease";
 import {
   seedIdentity,
@@ -86,7 +89,10 @@ beforeEach(async () => {
     async () =>
       ({
         hello: async () => ({
-          capabilities: [CONTROL_PLANE_UPDATE_CAPABILITY],
+          capabilities: [
+            CONTROL_PLANE_UPDATE_CAPABILITY,
+            CONTROL_PLANE_UPDATE_CANARY_CAPABILITY,
+          ],
         }),
         updateControlPlane: async (req: { version: string }) => {
           installed.push(req.version);
@@ -187,6 +193,37 @@ test("switched off, on a canary, or locked by the install, nothing is installed"
   process.env.DEPLO_AUTO_UPDATE = "off";
   assert.deepEqual(await settle({}), { kind: "wait" });
   assert.deepEqual(installed, []);
+});
+
+test("on canary with the risk taken, a release just out installs in the middle of the day", async () => {
+  const noon = new Date("2026-11-05T12:00:00Z");
+  capture.restore();
+  capture = captureFetch((url) =>
+    url.includes("raw.githubusercontent.com")
+      ? Response.json({ deplo: { agentMin: "0.4.0" } })
+      : url.includes("/releases?")
+        ? Response.json([
+            {
+              tag_name: "v99.0.0-canary.1",
+              html_url: "canary",
+              published_at: "2026-11-05T11:58:00Z",
+              prerelease: true,
+            },
+          ])
+        : new Response("", { status: 404 }),
+  );
+  await db.insert(instanceSettings).values({
+    id: SETTINGS_ID,
+    updatedAt: noon.toISOString(),
+    canaryReleases: true,
+    autoUpdatesPrerelease: true,
+  });
+  assert.deepEqual(await runAutoUpdateTick(noon), {
+    kind: "install",
+    version: "v99.0.0-canary.1",
+  });
+  assert.deepEqual(installed, ["99.0.0-canary.1"]);
+  assert.equal((await log())[0].trigger, "automatic");
 });
 
 test("a release under a day old waits; the same release fixing a flaw does not", async () => {

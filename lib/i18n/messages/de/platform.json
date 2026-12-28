@@ -238,7 +238,7 @@
   },
   "prefs": {
     "channel": "Kanal",
-    "channelInfo": "Canary-Versionen erscheinen, bevor eine Version als stabil markiert ist. Sie werden nie automatisch installiert.",
+    "channelInfo": "Canary-Versionen erscheinen, bevor eine Version als stabil markiert ist.",
     "channelName": {
       "stable": "Stabil",
       "canary": "Canary",
@@ -256,7 +256,7 @@
     "branch": {
       "title": "Branch",
       "required": "Gib einen Branch an.",
-      "info": "Dieser Server baut jeden Commit selbst, mit bis zu 5 GB Arbeitsspeicher. Automatische Updates installieren nie einen.",
+      "info": "Dieser Server baut jeden Commit selbst, mit bis zu 5 GB Arbeitsspeicher.",
       "description": "Der Branch des {product}-Repositorys, aus dem die Commits kommen."
     }
   },
@@ -276,7 +276,15 @@
       "installs": "{version} installiert sich {when} ({timezone}).",
       "postponed": "{times, plural, one {Einmal} other {# Mal}} verschoben, zuletzt von {name}.",
       "nextCheck": "Nächste Prüfung {when} ({timezone}).",
-      "on": "An."
+      "on": "An.",
+      "prerelease": "Neue Versionen werden installiert, sobald sie erscheinen und nichts läuft."
+    },
+    "force": {
+      "title": "Automatische Updates trotzdem einschalten?",
+      "body": "Canary-Versionen, und Commits im Entwicklermodus, <strong>installieren sich selbst, sobald sie erscheinen</strong>, Tag und Nacht.",
+      "consequence": "Das Panel startet jedes Mal neu, und eine Version kann es oder einen Server-Agent unbemerkt kaputt machen. Nicht für die Produktion empfohlen.",
+      "confirm": "Risiko akzeptieren und einschalten",
+      "done": "Automatische Updates sind eingeschaltet"
     },
     "schedule": {
       "title": "Wann sich {product} aktualisiert",

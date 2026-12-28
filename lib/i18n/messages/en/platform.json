@@ -238,7 +238,7 @@
   },
   "prefs": {
     "channel": "Channel",
-    "channelInfo": "Canary versions come out before a version is marked stable. They never install automatically.",
+    "channelInfo": "Canary versions come out before a version is marked stable.",
     "channelName": {
       "stable": "Stable",
       "canary": "Canary",
@@ -256,7 +256,7 @@
     "branch": {
       "title": "Branch",
       "required": "Name a branch.",
-      "info": "This server builds each commit itself, with up to 5 GB of memory. Automatic updates never install one.",
+      "info": "This server builds each commit itself, with up to 5 GB of memory.",
       "description": "The branch of {product}'s repository its commits come from."
     }
   },
@@ -276,7 +276,15 @@
       "installs": "{version} installs itself {when} ({timezone}).",
       "postponed": "Postponed {times, plural, one {once} other {# times}}, last by {name}.",
       "nextCheck": "Next check {when} ({timezone}).",
-      "on": "On."
+      "on": "On.",
+      "prerelease": "New versions install as soon as they are out and nothing is running."
+    },
+    "force": {
+      "title": "Turn on automatic updates anyway?",
+      "body": "Canary versions, and commits in developer mode, <strong>install themselves as soon as they are out</strong>, day or night.",
+      "consequence": "The panel restarts each time, and a version can break it or a server agent while nobody is watching. Not recommended for production.",
+      "confirm": "Accept the risk and turn on",
+      "done": "Automatic updates are on"
     },
     "schedule": {
       "title": "When {product} updates itself",

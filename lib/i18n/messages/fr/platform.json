@@ -238,7 +238,7 @@
   },
   "prefs": {
     "channel": "Canal",
-    "channelInfo": "Les versions canary sortent avant qu'une version soit marquée stable. Elles ne s'installent jamais automatiquement.",
+    "channelInfo": "Les versions canary sortent avant qu'une version soit marquée stable.",
     "channelName": {
       "stable": "Stable",
       "canary": "Canary",
@@ -256,7 +256,7 @@
     "branch": {
       "title": "Branche",
       "required": "Indiquez une branche.",
-      "info": "Ce serveur compile lui-même chaque commit, avec jusqu'à 5 Go de mémoire. Les mises à jour automatiques n'en installent jamais.",
+      "info": "Ce serveur compile lui-même chaque commit, avec jusqu'à 5 Go de mémoire.",
       "description": "La branche du dépôt de {product} d'où viennent ses commits."
     }
   },
@@ -276,7 +276,15 @@
       "installs": "{version} s'installe toute seule {when} ({timezone}).",
       "postponed": "Reportée {times, plural, one {une fois} other {# fois}}, la dernière par {name}.",
       "nextCheck": "Prochaine vérification {when} ({timezone}).",
-      "on": "Activées."
+      "on": "Activées.",
+      "prerelease": "Les nouvelles versions s'installent dès leur sortie, si rien n'est en cours."
+    },
+    "force": {
+      "title": "Activer quand même les mises à jour automatiques ?",
+      "body": "Les versions canary, et les commits en mode développeur, <strong>s'installent tout seuls dès leur sortie</strong>, de jour comme de nuit.",
+      "consequence": "Le panneau redémarre à chaque fois, et une version peut le casser ou casser un agent du serveur sans que personne ne le voie. Déconseillé en production.",
+      "confirm": "Accepter le risque et activer",
+      "done": "Mises à jour automatiques activées"
     },
     "schedule": {
       "title": "Quand {product} se met à jour",

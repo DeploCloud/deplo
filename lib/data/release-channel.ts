@@ -27,8 +27,12 @@ export async function setCanaryReleases(enabled: boolean): Promise<void> {
   if ((await canaryReleasesEnabled()) === enabled) return;
   const set = {
     canaryReleases: enabled,
-    // Developer mode lives on top of the canary channel.
-    ...(!enabled && { devMode: false }),
+    // Developer mode, and the risk an admin took on automatic updates, live on top of the canary channel.
+    ...(!enabled && {
+      devMode: false,
+      devModeUnlocked: false,
+      autoUpdatesPrerelease: false,
+    }),
     updatedAt: nowIso(),
   };
   await getDb()

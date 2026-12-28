@@ -72,6 +72,7 @@ type Prefs = {
   canary: boolean;
   updateAvailable: boolean;
   next: string | null;
+  dev: { sha: string; blocked: string | null } | null;
   automatic: AutoUpdateStatus | null;
 };
 
@@ -81,9 +82,14 @@ const QUERY = /* GraphQL */ `
       canary
       updateAvailable
       next
+      dev {
+        sha
+        blocked
+      }
       automatic {
         enabled
         blockedBy
+        prerelease
         hour
         timezone
         timezoneSource
@@ -97,6 +103,9 @@ const QUERY = /* GraphQL */ `
     }
   }
 `;
+
+const offered = ({ updateAvailable, next, dev }: Prefs) =>
+  dev && !dev.blocked ? dev.sha.slice(0, 7) : updateAvailable ? next : null;
 
 export const UPDATE_PREFS_ID = "update-prefs";
 
@@ -137,7 +146,8 @@ export function UpdatePrefsCard({ developer }: { developer: DeveloperMode }) {
               {info.automatic && (
                 <AutoUpdateRow
                   status={info.automatic}
-                  next={info.updateAvailable ? info.next : null}
+                  next={offered(info)}
+                  developerUnlocked={developer.unlocked}
                   onChanged={load}
                 />
               )}
@@ -214,7 +224,7 @@ function ChannelRow({
         control={
           <ChannelPicker
             value={draft.value}
-            developer={developer.enabled}
+            developer={developer.unlocked}
             onChange={draft.set}
           />
         }
@@ -237,7 +247,7 @@ function ChannelRow({
   );
 }
 
-// Developer is offered only while developer mode is on: ten clicks on the About version turn it on.
+// Developer is offered only once developer mode was unlocked: ten clicks on the About version do it.
 function ChannelPicker({
   value,
   developer,

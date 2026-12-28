@@ -16,7 +16,8 @@ import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { deployments } from "../db/schema/control-plane/deployments";
 import { dockerCleanupRuns } from "../db/schema/control-plane/docker-cleanup";
 import { migrationRuns } from "../db/schema/control-plane/migration";
-import { autoUpdatePlan } from "../data/auto-updates";
+import { autoUpdatePlan, readAutoUpdateSettings } from "../data/auto-updates";
+import { PRERELEASE_READ } from "../data/deplo-github";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
 import { hasPendingLockLike } from "../data/keyed-mutex";
@@ -191,19 +192,24 @@ export async function runAutoUpdateTick(
     await settleUnfinishedUpdates(now.getTime());
     await announceAutomaticUpdates();
 
-    const plan = await autoUpdatePlan(await getUpdateInfo(BACKGROUND_READ));
-    const { settings, info } = plan;
-    const inSlot = currentSlot(now, settings.hour, plan.timezone) !== null;
+    const { prerelease } = await readAutoUpdateSettings();
+    const plan = await autoUpdatePlan(
+      await getUpdateInfo(prerelease ? PRERELEASE_READ : BACKGROUND_READ),
+    );
+    const { settings, info, target } = plan;
+    const inSlot =
+      plan.asap || currentSlot(now, settings.hour, plan.timezone) !== null;
     const step = decideAutoUpdate({
       now,
       hour: settings.hour,
       timezone: plan.timezone,
       active: settings.enabled && plan.blockedBy === null,
+      asap: plan.asap,
       postponedUntil: settings.postponedUntil,
-      next: info.next,
+      next: target.version,
       nextPublishedAt: info.nextPublishedAt,
       securityFix: info.securityFix !== null,
-      manualUpdate: info.manualUpdate,
+      manualUpdate: target.manualUpdate,
       log: plan.log,
       busy: inSlot ? await workInProgress() : null,
     });
@@ -219,12 +225,14 @@ export async function runAutoUpdateTick(
       });
     if (step.kind === "hold") await announceAutomaticUpdates();
     if (step.kind === "install")
-      await startDeploUpdate({ trigger: "automatic", actor: null }).catch(
-        async (e) => {
-          console.error("[deplo] automatic update could not start:", e);
-          await announceAutomaticUpdates();
-        },
-      );
+      await startDeploUpdate({
+        trigger: "automatic",
+        actor: null,
+        commit: target.commit,
+      }).catch(async (e) => {
+        console.error("[deplo] automatic update could not start:", e);
+        await announceAutomaticUpdates();
+      });
     return step;
   } catch (e) {
     console.error("[deplo] automatic updates tick failed:", e);

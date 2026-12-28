@@ -21,6 +21,7 @@ const NOW = new Date("2026-11-05T12:00:00Z");
 const on: AutoUpdateStatus = {
   enabled: true,
   blockedBy: null,
+  prerelease: false,
   hour: 2,
   timezone: "Europe/Rome",
   timezoneSource: "server",
@@ -68,5 +69,9 @@ test("a pause names its reason, never just 'off'", () => {
   assert.equal(
     autoUpdateLine({ ...on, heldReason: "Read it." }, "v0.9.1", NOW),
     "v0.9.1 has to be installed by hand.",
+  );
+  assert.match(
+    autoUpdateLine({ ...on, prerelease: true }, "abc1234", NOW),
+    /as soon as they are out/,
   );
 });

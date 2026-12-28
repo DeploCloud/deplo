@@ -6,6 +6,7 @@ import { passedStops } from "../update-stops/passed";
 import {
   devUpdateFor,
   installedAt,
+  isPast,
   listDevBuilds,
   newerBuilds,
   type DevBranch,
@@ -110,6 +111,7 @@ export async function withDevMode(
   return {
     ...out,
     dev,
+    devIsPast: isPast(newest, view.listed, DEPLO_COMMIT, view.at),
     updateAvailable: out.updateAvailable || dev.blocked === null,
   };
 }

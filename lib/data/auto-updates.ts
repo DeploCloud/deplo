@@ -12,6 +12,7 @@ import { installsAt } from "../auto-updates/decide";
 import { nextSlotAt, wallClock, windowEndAfter } from "../auto-updates/window";
 import { canonicalTimezone } from "./server-maintenance";
 import { recordActivity } from "./activity";
+import { developerMode } from "./developer-mode/settings";
 import {
   deploHostServer,
   SETTINGS_ID,
@@ -24,6 +25,7 @@ import {
 } from "./update-log";
 import { getUpdateInfo, type UpdateInfo } from "./updates";
 import { activityText } from "../i18n/activity-text";
+import { buildLabel } from "../version";
 
 // https://deplo.build/docs/operations/update#automatic-updates
 export function autoUpdatesForcedOff(env = process.env): boolean {
@@ -33,6 +35,8 @@ export function autoUpdatesForcedOff(env = process.env): boolean {
 
 export interface AutoUpdateSettings {
   enabled: boolean;
+  /** An admin took the risk of canaries and commits installing themselves. */
+  prerelease: boolean;
   hour: number;
   timezone: string | null;
   postponedUntil: string | null;
@@ -42,6 +46,7 @@ export async function readAutoUpdateSettings(): Promise<AutoUpdateSettings> {
   const [row] = await getDb()
     .select({
       enabled: instanceSettings.autoUpdatesEnabled,
+      prerelease: instanceSettings.autoUpdatesPrerelease,
       hour: instanceSettings.autoUpdateHour,
       timezone: instanceSettings.autoUpdateTimezone,
       postponedUntil: instanceSettings.autoUpdatePostponedUntil,
@@ -49,7 +54,13 @@ export async function readAutoUpdateSettings(): Promise<AutoUpdateSettings> {
     .from(instanceSettings)
     .where(eq(instanceSettings.id, SETTINGS_ID));
   return (
-    row ?? { enabled: true, hour: 2, timezone: null, postponedUntil: null }
+    row ?? {
+      enabled: true,
+      prerelease: false,
+      hour: 2,
+      timezone: null,
+      postponedUntil: null,
+    }
   );
 }
 
@@ -114,11 +125,32 @@ export async function autoUpdateTimezone(
 export type AutoUpdateBlock = "provider" | "canary" | "host";
 
 // Each one keeps the admin's choice and only pauses it.
-async function autoUpdateBlock(): Promise<AutoUpdateBlock | null> {
+async function autoUpdateBlock(
+  canary: boolean,
+  settings: AutoUpdateSettings,
+): Promise<AutoUpdateBlock | null> {
   if (autoUpdatesForcedOff()) return "provider";
-  if (await canaryReleasesEnabled()) return "canary";
+  if (canary && !settings.prerelease) return "canary";
   if (!(await deploHostServer())) return "host";
   return null;
+}
+
+/** What installs itself next, named as the update log names it. */
+export interface AutoUpdateTarget {
+  version: string | null;
+  commit?: string;
+  manualUpdate: string | null;
+}
+
+export function autoUpdateTarget(info: UpdateInfo): AutoUpdateTarget {
+  const { dev } = info;
+  if (dev?.version && !dev.blocked && info.devIsPast)
+    return {
+      version: buildLabel(dev.version, dev.sha),
+      commit: dev.sha,
+      manualUpdate: null,
+    };
+  return { version: info.next, manualUpdate: info.manualUpdate };
 }
 
 export interface AutoUpdatePlan {
@@ -126,6 +158,9 @@ export interface AutoUpdatePlan {
   timezone: string;
   timezoneSource: TimezoneSource;
   blockedBy: AutoUpdateBlock | null;
+  /** On canary, with the risk taken: installs as soon as it is out. */
+  asap: boolean;
+  target: AutoUpdateTarget;
   log: UpdateLogEntry[];
   info: UpdateInfo;
 }
@@ -134,10 +169,13 @@ export interface AutoUpdatePlan {
 export async function autoUpdatePlan(
   info?: UpdateInfo,
 ): Promise<AutoUpdatePlan> {
-  const settings = await readAutoUpdateSettings();
+  const [settings, canary] = await Promise.all([
+    readAutoUpdateSettings(),
+    canaryReleasesEnabled(),
+  ]);
   const [tz, blockedBy, log, update] = await Promise.all([
     autoUpdateTimezone(settings.timezone),
-    autoUpdateBlock(),
+    autoUpdateBlock(canary, settings),
     readUpdateLog(),
     info ?? getUpdateInfo(),
   ]);
@@ -146,6 +184,8 @@ export async function autoUpdatePlan(
     timezone: tz.zone,
     timezoneSource: tz.source,
     blockedBy,
+    asap: canary && settings.prerelease,
+    target: autoUpdateTarget(update),
     log: log.filter((e) => e.trigger === "automatic"),
     info: update,
   };
@@ -154,6 +194,7 @@ export async function autoUpdatePlan(
 export interface AutoUpdateStatus {
   enabled: boolean;
   blockedBy: AutoUpdateBlock | null;
+  prerelease: boolean;
   hour: number;
   timezone: string;
   timezoneSource: TimezoneSource;
@@ -172,7 +213,7 @@ export function statusFromPlan(
 ): AutoUpdateStatus {
   const { settings, info } = p;
   const active = settings.enabled && p.blockedBy === null;
-  const next = info.next;
+  const next = p.target.version;
   const mine = next ? p.log.filter((e) => e.toVersion === next) : [];
   const held = mine.find((e) => e.outcome === "held")?.reason ?? null;
   const postponed =
@@ -186,29 +227,32 @@ export function statusFromPlan(
     hour: settings.hour,
     timezone: p.timezone,
     active,
+    asap: p.asap,
     postponedUntil: postponed,
     next,
     nextPublishedAt: info.nextPublishedAt,
     securityFix: info.securityFix !== null,
-    manualUpdate: info.manualUpdate,
+    manualUpdate: p.target.manualUpdate,
     log: p.log,
   });
-  const check = active
-    ? nextSlotAt(
-        new Date(Math.max(now.getTime(), Date.parse(postponed ?? "") || 0)),
-        settings.hour,
-        p.timezone,
-      )
-    : null;
+  const check =
+    active && !p.asap
+      ? nextSlotAt(
+          new Date(Math.max(now.getTime(), Date.parse(postponed ?? "") || 0)),
+          settings.hour,
+          p.timezone,
+        )
+      : null;
   return {
     enabled: settings.enabled,
     blockedBy: p.blockedBy,
+    prerelease: p.asap,
     hour: settings.hour,
     timezone: p.timezone,
     timezoneSource: p.timezoneSource,
     installsAt: at?.toISOString() ?? null,
     nextCheckAt: check?.toISOString() ?? null,
-    heldReason: active && next ? (info.manualUpdate ?? held) : null,
+    heldReason: active && next ? (p.target.manualUpdate ?? held) : null,
     postponedUntil: postponed,
     postponedBy: postponed
       ? (postponements.sort((a, b) => b.at.localeCompare(a.at))[0]?.actor ??
@@ -233,6 +277,7 @@ async function actor() {
 
 export async function setAutoUpdates(input: {
   enabled?: boolean | null;
+  prerelease?: boolean | null;
   hour?: number | null;
   timezone?: string | null;
 }): Promise<UpdateInfo> {
@@ -255,6 +300,11 @@ export async function setAutoUpdates(input: {
     patch.autoUpdateTimezone = tz || null;
   }
   if (input.enabled != null) patch.autoUpdatesEnabled = input.enabled;
+  if (input.prerelease != null) {
+    if (input.prerelease && !(await developerMode()).unlocked)
+      throw userError("instance.autoUpdates.prereleaseLocked");
+    patch.autoUpdatesPrerelease = input.prerelease;
+  }
   if (Object.keys(patch).length === 0) return getUpdateInfo();
   await writeSettings(patch);
 
@@ -263,6 +313,18 @@ export async function setAutoUpdates(input: {
       "server",
       activityText(
         input.enabled ? "instance.autoUpdatesOn" : "instance.autoUpdatesOff",
+      ),
+      by.name,
+      null,
+      by.teamId,
+    );
+  if (input.prerelease != null && input.prerelease !== before.prerelease)
+    await recordActivity(
+      "server",
+      activityText(
+        input.prerelease
+          ? "instance.autoUpdatesPrereleaseOn"
+          : "instance.autoUpdatesPrereleaseOff",
       ),
       by.name,
       null,
@@ -291,7 +353,8 @@ export async function postponeAutoUpdate(): Promise<UpdateInfo> {
   const by = await actor();
   const plan = await autoUpdatePlan();
   const next = plan.info.next;
-  if (!next) throw userError("instance.autoUpdates.nothingToPostpone");
+  if (!next || plan.asap)
+    throw userError("instance.autoUpdates.nothingToPostpone");
   const now = new Date();
   const from = Math.max(
     now.getTime(),

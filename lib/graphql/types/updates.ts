@@ -122,7 +122,10 @@ const AutoUpdateBlockEnum = builder.enumType("AutoUpdateBlock", {
       description:
         "DEPLO_AUTO_UPDATE=off on this install: whoever runs it manages updates.",
     },
-    canary: { description: "Canary versions install only by hand." },
+    canary: {
+      description:
+        "Canary versions and developer mode's commits install only by hand, until an admin takes the risk with `setAutoUpdates(prerelease:)`.",
+    },
     host: {
       description:
         "The machine Deplo runs on is not one of its servers, so it cannot update itself.",
@@ -145,7 +148,7 @@ const AutoUpdateStatusRef = builder
   .objectRef<AutoUpdateStatus>("AutoUpdateStatus")
   .implement({
     description:
-      "Deplo installs new stable versions by itself, at night, when nothing is running.",
+      "Deplo installs new stable versions by itself, at night, when nothing is running. With `prerelease`, canary versions and commits too, as soon as they are out.",
     fields: (t) => ({
       enabled: t.exposeBoolean("enabled", {
         description: "The admin's switch. On by default.",
@@ -154,6 +157,10 @@ const AutoUpdateStatusRef = builder
         type: AutoUpdateBlockEnum,
         nullable: true,
         resolve: (s) => s.blockedBy,
+      }),
+      prerelease: t.exposeBoolean("prerelease", {
+        description:
+          "An admin took the risk: on the canary channel, canary versions and developer mode's commits install as soon as nothing is running, day or night.",
       }),
       hour: t.exposeInt("hour", {
         description:
@@ -167,11 +174,12 @@ const AutoUpdateStatusRef = builder
       installsAt: t.exposeString("installsAt", {
         nullable: true,
         description:
-          "When `UpdateInfo.next` installs itself (ISO 8601). Null with nothing waiting, or with a version an admin has to install.",
+          "When `UpdateInfo.next`, or `UpdateInfo.dev` with `prerelease`, installs itself (ISO 8601). Null with nothing waiting, or with a version an admin has to install.",
       }),
       nextCheckAt: t.exposeString("nextCheckAt", {
         nullable: true,
-        description: "The next hourly check (ISO 8601).",
+        description:
+          "The next hourly check (ISO 8601). Null with `prerelease`, which has no schedule.",
       }),
       heldReason: t.exposeString("heldReason", {
         nullable: true,
@@ -213,6 +221,10 @@ const DeveloperModeRef = builder
       "Developer mode: Updates also offers the newest commits of a branch that pass lint and CI.",
     fields: (t) => ({
       enabled: t.exposeBoolean("enabled"),
+      unlocked: t.exposeBoolean("unlocked", {
+        description:
+          "It was turned on since the instance left the stable channel, whether or not it is on now.",
+      }),
       branch: t.exposeString("branch"),
     }),
   });
@@ -273,7 +285,7 @@ const UpdateInfoRef = builder.objectRef<UpdateInfo>("UpdateInfo").implement({
       type: DevUpdateRef,
       nullable: true,
       description:
-        "Developer mode's newest commit past this build, when it is newer than `next`. Only `updateDeplo(commit:)` installs it.",
+        "Developer mode's newest commit past this build, when it is newer than `next`. `updateDeplo(commit:)` installs it.",
       resolve: (info) => info.dev,
     }),
     devBranch: t.exposeString("devBranch", {
@@ -611,6 +623,10 @@ builder.mutationFields((t) => ({
       "Turn the automatic updates on or off, or move their three hourly checks. Omitted arguments keep their value; an empty `timezone` follows the machine's own again.",
     args: {
       enabled: t.arg.boolean(),
+      prerelease: t.arg.boolean({
+        description:
+          "Install canary versions and developer mode's commits automatically too. True needs developer mode unlocked; back on the stable channel it goes off.",
+      }),
       hour: t.arg.int({ description: "0-23, the first check." }),
       timezone: t.arg.string({
         description: 'An IANA zone, like "Europe/Rome".',

@@ -54,6 +54,8 @@
     "logRange": "Intervallo massimo dei log impostato a {days, plural, one {# giorno} other {# giorni}}",
     "autoUpdatesOn": "Aggiornamenti automatici di {brand} attivati",
     "autoUpdatesOff": "Aggiornamenti automatici di {brand} disattivati",
+    "autoUpdatesPrereleaseOn": "Accettato il rischio degli aggiornamenti automatici di {brand} a versioni canary e commit",
+    "autoUpdatesPrereleaseOff": "Aggiornamenti automatici di {brand} a versioni canary e commit disattivati",
     "autoUpdatesMoved": "Aggiornamenti automatici di {brand} spostati alle {time} ({zone})",
     "updateStarted": "Avviato l'aggiornamento di {brand} alla v{version}",
     "updateStartedCommit": "Avviato l'aggiornamento di {brand} al commit {commit}",

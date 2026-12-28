@@ -54,6 +54,8 @@
     "logRange": "Set the maximum log range to {days, plural, one {# day} other {# days}}",
     "autoUpdatesOn": "Turned on automatic updates of {brand}",
     "autoUpdatesOff": "Turned off automatic updates of {brand}",
+    "autoUpdatesPrereleaseOn": "Accepted the risk of automatic updates of {brand} to canary versions and commits",
+    "autoUpdatesPrereleaseOff": "Turned off automatic updates of {brand} to canary versions and commits",
     "autoUpdatesMoved": "Moved automatic updates of {brand} to {time} ({zone})",
     "updateStarted": "Started the update of {brand} to v{version}",
     "updateStartedCommit": "Started the update of {brand} to commit {commit}",

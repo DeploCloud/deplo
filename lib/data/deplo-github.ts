@@ -49,6 +49,11 @@ export const BACKGROUND_READ: DeploRead = {
   maxAgeMs: HOUR,
   priority: "background",
 };
+// Under two 5-minute ticks: a commit is seen within 10 minutes, at 18 of GitHub's 60 anonymous reads an hour.
+export const PRERELEASE_READ: DeploRead = {
+  maxAgeMs: 9 * 60_000,
+  priority: "background",
+};
 export const CHECK_NOW_READ: DeploRead = {
   maxAgeMs: CHECK_COOLDOWN_MS,
   priority: "person",

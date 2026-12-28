@@ -23,7 +23,7 @@ import {
   type UpdateInfo,
 } from "../updates";
 import { PAGE_READ } from "../deplo-github";
-import { devBuildsOf, devUpdateFor, newerBuilds } from "./builds";
+import { devBuildsOf, devUpdateFor, isPast, newerBuilds } from "./builds";
 import { __setDevBuildForTest, besideReleases } from "./update";
 import {
   developerMode,
@@ -163,6 +163,14 @@ describe("developer mode", () => {
       [B, A],
     );
     assert.deepEqual(newerBuilds(branch, ""), []);
+    // Offered by hand, but past the running commit only by date once that one is not on the branch.
+    const [b, a] = branch.builds;
+    assert.equal(isPast(b, branch, A, null), true);
+    assert.equal(isPast(a, branch, B, null), false);
+    const off = "d".repeat(40);
+    assert.equal(isPast(a, branch, off, "2026-12-01T09:30:00Z"), true);
+    assert.equal(isPast(b, branch, off, "2026-12-01T09:30:00Z"), false);
+    assert.equal(isPast(a, branch, off, null), false);
   });
 
   test("a commit names the version it installs as, and waits on an update stop it has not passed", async () => {
@@ -224,12 +232,18 @@ describe("developer mode", () => {
     await asUser(ADMIN, () => setCanaryReleases(true));
     assert.deepEqual(await asUser(ADMIN, () => setDeveloperMode(true)), {
       enabled: true,
+      unlocked: true,
       branch: "main",
     });
+    // Picking Canary leaves it unlocked; only stable takes it away.
+    await asUser(ADMIN, () => setDeveloperMode(false));
+    const canary = await developerMode();
+    assert.deepEqual([canary.enabled, canary.unlocked], [false, true]);
 
     await asUser(ADMIN, () => setCanaryReleases(false));
     await asUser(ADMIN, () => setCanaryReleases(true));
-    assert.equal((await developerMode()).enabled, false);
+    const back = await developerMode();
+    assert.deepEqual([back.enabled, back.unlocked], [false, false]);
   });
 
   test("the branch has to be a name GitHub knows", async () => {
@@ -256,7 +270,11 @@ describe("developer mode", () => {
       const saved = await asUser(ADMIN, () =>
         setDeveloperModeBranch(" feat/dev-mode "),
       );
-      assert.deepEqual(saved, { enabled: true, branch: "feat/dev-mode" });
+      assert.deepEqual(saved, {
+        enabled: true,
+        unlocked: true,
+        branch: "feat/dev-mode",
+      });
       assert.ok(capture.calls.at(-1)!.url.endsWith("/branches/feat/dev-mode"));
     } finally {
       capture.restore();

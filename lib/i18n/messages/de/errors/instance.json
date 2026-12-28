@@ -50,7 +50,8 @@
   },
   "autoUpdates": {
     "hour": "Wähle eine Stunde von 00:00 bis 23:00.",
-    "nothingToPostpone": "Es gibt kein Update zum Verschieben."
+    "nothingToPostpone": "Es gibt kein Update zum Verschieben.",
+    "prereleaseLocked": "Schalte zuerst den Entwicklermodus ein: Erst danach werden Canary-Versionen und Commits automatisch installiert."
   },
   "branding": {
     "nameTooLong": "Der Name darf höchstens {max} Zeichen haben",

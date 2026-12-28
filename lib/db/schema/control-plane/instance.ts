@@ -54,13 +54,19 @@ export const instanceSettings = pgTable("instance_settings", {
   // The version this process booted on, and who asked for the agent rollout that follows a panel update.
   bootedVersion: text("booted_version"),
   agentRolloutBy: text("agent_rollout_by"),
-  // Offer canary (pre-release) versions of Deplo as updates. Never installs one by itself.
+  // Offer canary (pre-release) versions of Deplo as updates.
   canaryReleases: boolean("canary_releases").notNull().default(false),
   // Developer mode: also offer the newest commits of this branch that pass lint and CI, built on the host.
   devMode: boolean("dev_mode").notNull().default(false),
+  // Set the first time developer mode goes on; its channel stays on offer until the instance is back on stable.
+  devModeUnlocked: boolean("dev_mode_unlocked").notNull().default(false),
   devModeBranch: text("dev_mode_branch").notNull().default("main"),
   // https://deplo.build/docs/operations/update#automatic-updates
   autoUpdatesEnabled: boolean("auto_updates_enabled").notNull().default(true),
+  // An admin took the risk: canaries and developer mode's commits install themselves too.
+  autoUpdatesPrerelease: boolean("auto_updates_prerelease")
+    .notNull()
+    .default(false),
   autoUpdateHour: integer("auto_update_hour").notNull().default(2),
   autoUpdateTimezone: text("auto_update_timezone"),
   autoUpdatePostponedUntil: isoTimestamptz("auto_update_postponed_until"),

@@ -50,7 +50,8 @@
   },
   "autoUpdates": {
     "hour": "Choisissez une heure entre 00:00 et 23:00.",
-    "nothingToPostpone": "Il n'y a aucune mise à jour à reporter."
+    "nothingToPostpone": "Il n'y a aucune mise à jour à reporter.",
+    "prereleaseLocked": "Activez d'abord le mode développeur : ce n'est qu'ensuite que les versions canary et les commits s'installent automatiquement."
   },
   "branding": {
     "nameTooLong": "Le nom peut contenir au plus {max} caractères",

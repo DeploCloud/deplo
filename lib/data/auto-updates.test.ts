@@ -26,13 +26,16 @@ import {
 import {
   __resetHostTimezoneForTest,
   adoptAutoUpdateTimezone,
+  autoUpdateTarget,
   autoUpdateTimezone,
   postponeAutoUpdate,
   readAutoUpdateSettings,
   readAutoUpdateStatus,
   setAutoUpdates,
 } from "./auto-updates";
-import { getUpdateInfo } from "./updates";
+import { getUpdateInfo, type UpdateInfo } from "./updates";
+import { setCanaryReleases } from "./release-channel";
+import { setDeveloperMode } from "./developer-mode/settings";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 
 let db: TestDb;
@@ -185,6 +188,61 @@ test("paused, not forgotten, by the install's own switch or a missing host serve
   assert.equal(s.blockedBy, "host");
   assert.equal(s.enabled, true);
   assert.equal(s.installsAt, null);
+});
+
+test("on canary they stay paused until an admin with developer mode unlocked takes the risk", async () => {
+  const force = () => setAutoUpdates({ enabled: true, prerelease: true });
+  await assert.rejects(asAdmin(force), /developer mode first/);
+  await asAdmin(() => setCanaryReleases(true));
+  await assert.rejects(asAdmin(force), /developer mode first/);
+  await asAdmin(() => setDeveloperMode(true));
+  assert.equal(
+    (await asAdmin(() => readAutoUpdateStatus())).blockedBy,
+    "canary",
+  );
+  await assert.rejects(asMember(force));
+
+  // Unlocked is enough: the channel picked can be Canary.
+  await asAdmin(() => setDeveloperMode(false));
+  await asAdmin(force);
+  const s = await asAdmin(() => readAutoUpdateStatus());
+  assert.equal(s.blockedBy, null);
+  assert.equal(s.prerelease, true);
+  assert.equal(s.nextCheckAt, null, "no schedule");
+  await assert.rejects(asAdmin(() => postponeAutoUpdate()));
+  const acts = await db.select().from(activities);
+  assert.ok(acts.some((a) => a.message.startsWith("Accepted the risk")));
+
+  // Back on stable everything resets, so canary asks again.
+  await asAdmin(() => setCanaryReleases(false));
+  assert.equal((await readAutoUpdateSettings()).prerelease, false);
+  await asAdmin(() => setCanaryReleases(true));
+  assert.equal(
+    (await asAdmin(() => readAutoUpdateStatus())).blockedBy,
+    "canary",
+  );
+});
+
+test("a commit installs itself only when it can, and when it is past the running one", () => {
+  const sha = "a".repeat(40);
+  const dev = { sha, version: "0.9.0", blocked: null };
+  const target = (over: object) =>
+    autoUpdateTarget({
+      next: "v0.8.9",
+      manualUpdate: "Read it.",
+      dev,
+      devIsPast: true,
+      ...over,
+    } as unknown as UpdateInfo);
+  assert.deepEqual(target({}), {
+    version: "v0.9.0 (dev aaaaaaa)",
+    commit: sha,
+    manualUpdate: null,
+  });
+  const release = { version: "v0.8.9", manualUpdate: "Read it." };
+  assert.deepEqual(target({ devIsPast: false }), release);
+  assert.deepEqual(target({ dev: { ...dev, blocked: "waits" } }), release);
+  assert.deepEqual(target({ dev: null }), release);
 });
 
 test("an update that installs itself is not announced beforehand; a security fix still is", async () => {

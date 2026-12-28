@@ -11,6 +11,7 @@ const base: AutoUpdateInput = {
   hour: 2,
   timezone: "UTC",
   active: true,
+  asap: false,
   postponedUntil: null,
   next: "v0.9.1",
   nextPublishedAt: "2026-11-03T10:00:00Z",
@@ -145,4 +146,43 @@ test("installsAt: the next slot after the release matures and the night skipped"
   assert.equal(installsAt({ ...noon, active: false }), null);
   // Inside a slot nobody has answered yet: any moment now.
   assert.equal(installsAt(base)?.toISOString(), NOW.toISOString());
+});
+
+test("canaries and commits install at any hour, without the day of waiting", () => {
+  const noon = {
+    asap: true,
+    now: new Date("2026-11-05T12:00:00Z"),
+    nextPublishedAt: "2026-11-05T11:59:00Z",
+  };
+  assert.equal(decide(noon).kind, "install");
+  assert.equal(
+    installsAt({ ...base, ...noon })?.toISOString(),
+    noon.now.toISOString(),
+  );
+  assert.equal(
+    decide({ ...noon, postponedUntil: "2026-11-06T05:00:00Z" }).kind,
+    "install",
+  );
+  // Busy is asked again in 5 minutes, with no row for each time.
+  assert.equal(decide({ ...noon, busy: "A deploy was running" }).kind, "wait");
+  assert.equal(decide({ ...noon, manualUpdate: "Read it." }).kind, "hold");
+  assert.equal(decide({ ...noon, active: false }).kind, "wait");
+});
+
+test("a canary that failed is tried again an hour later, three times, and never twice once installed", () => {
+  const asap = { asap: true, now: new Date("2026-11-05T12:00:00Z") };
+  const failed = (at: string) => row({ outcome: "failed", at });
+  const log = [failed("2026-11-05T11:30:00.000Z")];
+  assert.equal(decide({ ...asap, log }).kind, "wait");
+  assert.equal(
+    installsAt({ ...base, ...asap, log })?.toISOString(),
+    "2026-11-05T12:30:00.000Z",
+  );
+  const tries = ["08", "09", "10"].map((h) => failed(`2026-11-05T${h}:00:00Z`));
+  assert.equal(decide({ ...asap, log: tries.slice(1) }).kind, "install");
+  assert.equal(decide({ ...asap, log: tries }).kind, "hold");
+  // A release and a commit would otherwise replace each other forever.
+  const installed = [row({ outcome: "updated" })];
+  assert.equal(decide({ ...asap, log: installed }).kind, "wait");
+  assert.equal(installsAt({ ...base, ...asap, log: installed }), null);
 });

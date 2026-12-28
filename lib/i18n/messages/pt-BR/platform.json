@@ -238,7 +238,7 @@
   },
   "prefs": {
     "channel": "Canal",
-    "channelInfo": "As versões canary saem antes de uma versão ser marcada como estável. Elas nunca são instaladas automaticamente.",
+    "channelInfo": "As versões canary saem antes de uma versão ser marcada como estável.",
     "channelName": {
       "stable": "Estável",
       "canary": "Canary",
@@ -256,7 +256,7 @@
     "branch": {
       "title": "Branch",
       "required": "Informe uma branch.",
-      "info": "Este servidor compila cada commit sozinho, com até 5 GB de memória. As atualizações automáticas nunca instalam um.",
+      "info": "Este servidor compila cada commit sozinho, com até 5 GB de memória.",
       "description": "A branch do repositório do {product} de onde vêm os commits."
     }
   },
@@ -276,7 +276,15 @@
       "installs": "A {version} se instala sozinha {when} ({timezone}).",
       "postponed": "Adiada {times, plural, one {uma vez} other {# vezes}}, a última por {name}.",
       "nextCheck": "Próxima verificação {when} ({timezone}).",
-      "on": "Ativadas."
+      "on": "Ativadas.",
+      "prerelease": "Novas versões são instaladas assim que saem, se nada estiver em andamento."
+    },
+    "force": {
+      "title": "Ativar as atualizações automáticas mesmo assim?",
+      "body": "As versões canary, e os commits no modo desenvolvedor, <strong>se instalam sozinhos assim que saem</strong>, de dia ou de noite.",
+      "consequence": "O painel reinicia a cada vez, e uma versão pode quebrar o painel ou um agente do servidor sem ninguém ver. Não recomendado em produção.",
+      "confirm": "Aceitar o risco e ativar",
+      "done": "Atualizações automáticas ativadas"
     },
     "schedule": {
       "title": "Quando o {product} se atualiza",
