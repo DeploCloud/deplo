@@ -13,7 +13,7 @@ import {
 } from "../infra/agent-client/hello-capabilities";
 import type { BackupDestination } from "../types/backup";
 import { AgentOfflineError } from "../infra/agent-client/errors";
-import { backupToDestination } from "./backup-transport";
+import { backupToDestination, toolError } from "./backup-transport";
 
 let db: TestDb;
 before(async () => {
@@ -31,6 +31,17 @@ const hello = async () => ({
 
 // eu, 23 Nov 2026: the destination's disk filled mid-copy and its write ended first. The backup said "the agent
 // ended the backup without a result", and the source went on producing with lab-web paused until its stream stalled.
+test("a failed dump reads as the database said it, not as a docker command", () => {
+  assert.equal(
+    toolError(
+      "docker exec -e PGPASSWORD db-shop pg_dump -U app -Fc shop exited 1: pg_dump: error: FATAL: the database system is starting up",
+    ),
+    "pg_dump: error: FATAL: the database system is starting up",
+  );
+  for (const kept of ["docker exec db-shop x exited 1: ", "no room left"])
+    assert.equal(toolError(kept), kept);
+});
+
 test("a relayed backup the destination stops taking ends the source's copy at once and says why", async () => {
   let ended = false;
   const source = {
@@ -206,7 +217,7 @@ test("a relayed backup is sealed with the source's own size and digest", async (
     close() {},
     backup: async function* () {
       yield { data: Buffer.from("age-encryption.org/v1") };
-      yield { result: { ok: true, sizeBytes: 21, sha256: "ab12" } };
+      yield { result: { ok: true, error: "", sizeBytes: 21, sha256: "ab12" } };
     },
   } as unknown as AgentConnection;
   const sink = {

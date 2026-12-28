@@ -30,6 +30,10 @@ import type {
 import type { BackupDestination, BackupTargetKind } from "../types/backup";
 import { parseS3Args } from "../backups/s3-args";
 
+/** What the database's own tool said, without the docker command the server agent ran it with. */
+export const toolError = (error: string): string =>
+  error.replace(/^docker .*? exited -?\d+: (?=\S)/s, "");
+
 export interface TransportTarget {
   serverId: string;
   kind: BackupTargetKind;
@@ -144,7 +148,7 @@ async function consumeBackup(
     if (ev.result) {
       result = {
         ok: ev.result.ok,
-        error: ev.result.error,
+        error: toolError(ev.result.error),
         objectKey: ev.result.objectKey || objectKey,
         sizeBytes: Number(ev.result.sizeBytes ?? 0),
         decryptedSizeBytes: Number(ev.result.decryptedSizeBytes ?? 0),
@@ -233,7 +237,7 @@ async function relayBackup(
           if (ev.result) {
             source.result = {
               ok: ev.result.ok,
-              error: ev.result.error,
+              error: toolError(ev.result.error),
               objectKey,
               sizeBytes: Number(ev.result.sizeBytes ?? 0),
               decryptedSizeBytes: Number(ev.result.decryptedSizeBytes ?? 0),
@@ -483,7 +487,8 @@ async function consumeRestore(
 ): Promise<RestoreOutcome> {
   let result: RestoreOutcome | null = null;
   for await (const ev of events) {
-    if (ev.result) result = { ok: ev.result.ok, error: ev.result.error };
+    if (ev.result)
+      result = { ok: ev.result.ok, error: toolError(ev.result.error) };
   }
   return (
     result ?? {
