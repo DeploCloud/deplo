@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 import { BrandLogo, BrandMark, PoweredBy } from "@/components/brand/brand-logo";
 import { sidebarMenuFor } from "@/components/layout/nav-config/active-route";
+import { useInstanceArea } from "./extension-pages";
 import { NavLabel, SidebarNav, SubmenuChevron } from "./sidebar-nav";
 import { SidebarTips } from "./sidebar-tips";
 import { RAIL_WIDTH, scrollFadeMask, useSidebar } from "./sidebar-state";
@@ -59,7 +60,9 @@ export function Sidebar({
   // The palette searches the active team; the instance area has none.
   search?: boolean;
 }) {
-  const { menu } = sidebarMenuFor(useFlatPathname());
+  const pathname = useFlatPathname();
+  const { menu } = sidebarMenuFor(pathname);
+  const { open: inInstanceArea } = useInstanceArea(pathname);
   const {
     mode,
     hydrated,
@@ -165,7 +168,8 @@ export function Sidebar({
 
         <hr className="mx-2 border-t border-sidebar-border" />
         <div className="space-y-0.5 p-2">
-          {menu === "main" && (
+          {/* The instance area leads to Settings from its own menu. */}
+          {menu === "main" && !inInstanceArea && (
             <Tooltip delayDuration={tipDelay}>
               <TooltipTrigger asChild>
                 <Link
