@@ -454,3 +454,10 @@ mark {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A date with its seconds needs more room than a choice. */
+@media (min-width: 1000px) {
+  .columns:has(input[type="datetime-local"]) {
+    grid-template-columns: 1.2fr 1fr 1fr;
+  }
+}
