@@ -504,6 +504,15 @@ test("shellPulse carries the deploy count and only the active team's changes", a
   await gen.return(undefined as never);
 });
 
+test("shellPulse ends once its reader is no longer in the team", async () => {
+  const gen = shellPulseStream(TEAM_A, USER_1);
+  await gen.next();
+  const next = gen.next();
+  await pg.exec(`delete from memberships where user_id = '${USER_1}';`);
+  publishTeamChanged(TEAM_A, "activity", "u_other");
+  assert.equal((await next).done, true);
+});
+
 test("a change between a stream's first answer and its next pull is not lost", async () => {
   for (const [id, slug] of [
     ["prj_1", "alpha"],

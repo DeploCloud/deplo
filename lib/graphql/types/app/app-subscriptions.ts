@@ -9,6 +9,7 @@ import { pubSub, type TeamChangeKind } from "../../pubsub";
 import { Repeater } from "@graphql-yoga/subscription";
 import { liveKeys, liveStream } from "../../live-stream";
 import { countActiveDeploymentsForTeam } from "@/lib/data/deployments/deployment-queries";
+import { ungatedMembership } from "@/lib/membership";
 import { userError } from "../../../i18n/user-error";
 
 builder.subscriptionType({});
@@ -112,7 +113,7 @@ async function* tagged<T>(source: AsyncIterable<string>, tag: T) {
   for await (const payload of source) yield { tag, payload };
 }
 
-// A team change costs no query: only the deploy count is read again, and only when a deploy moved.
+// A team change reads only the membership; the deploy count is read again when a deploy moved.
 export function shellPulseStream(teamId: string | null, userId: string | null) {
   return liveStream(async function* (track): AsyncGenerator<ShellPulse> {
     if (!teamId || !userId) throw userError("api.notSignedIn");
@@ -125,6 +126,11 @@ export function shellPulseStream(teamId: string | null, userId: string | null) {
       tagged(team, "team" as const),
     ]);
     for await (const { tag, payload } of events) {
+      if (!(await ungatedMembership(userId, teamId))) {
+        // Closed first: the merge cannot end while a source still waits for its next ping.
+        await Promise.all([deploys.return?.(), team.return?.()]);
+        return;
+      }
       if (tag === "deploy") {
         const next = await countActiveDeploymentsForTeam(teamId, userId);
         if (next === count) continue;
