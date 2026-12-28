@@ -34,6 +34,7 @@ import { withLinkWait } from "../../infra/agent-client/channel-pool";
 import { LINK_WAIT_MS } from "../../infra/agent-link/protocol";
 import { waitForReturningLinks } from "../../infra/agent-link/registry";
 import { withoutRequestCache } from "../../request-cache";
+import { shuttingDown } from "../../scheduler/lease";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import type { Deployment, LogLine } from "../../types/deployment";
@@ -436,6 +437,8 @@ export async function commitOutcome(
   opts: { rollback?: boolean } = {},
 ): Promise<boolean> {
   const ok = depPatch.status === "ready";
+  // Its server agent still runs it: the next start reads how it ended (resumeCutDeploys).
+  if (!ok && shuttingDown()) return false;
   // The CAS is the cancel check: a "Stop build" that already claimed the row must win over this outcome.
   const committed = await setDep(depId, depPatch, { onlyIfNotCanceled: true });
   // Unless its server had already put it live: what runs is this version, whatever the stop said.
@@ -571,9 +574,12 @@ const serversOf = (d: CutDeploy) => [
   ...new Set([d.serverId, d.buildServerId].filter((s) => s !== null)),
 ];
 
+// A deploy cut this soon starts over; past it, a build that takes the machine down would do it for ever.
+const START_OVER_MS = 2 * 60_000;
+
 /**
- * Queues again the deploys a server agent went on with while Deplo restarted: it answers a deploy it knows with
- * that same run, from its first line. Returns the ones nothing runs any more.
+ * Queues again the deploys a restart cut: a server agent goes on alone, and answers a deploy it knows with that
+ * same run, from its first line. One that no server had yet starts over. Returns the ones that are lost.
  */
 async function resumeCutDeploys<T extends CutDeploy>(cut: T[]): Promise<T[]> {
   if (cut.length === 0) return cut;
@@ -588,12 +594,14 @@ async function resumeCutDeploys<T extends CutDeploy>(cut: T[]): Promise<T[]> {
       // A move's build starts over from its old server (startAfterCutBuild).
       if (!dep || !app || (app.migrateFromServerId && !dep.previewId))
         return false;
-      if (!(await agentHasDeploy(d.id, serversOf(d)))) return false;
+      const has = await agentHasDeploy(d.id, serversOf(d));
+      const age = Date.now() - Date.parse(dep.startedAt ?? "");
+      if (!has && !(has === false && age < START_OVER_MS)) return false;
       await clearDeploymentLogs(d.id);
       log(
         d.id,
         "info",
-        "This deploy went on by itself through a restart: here is its log from the start.",
+        "A restart interrupted this deploy, and it was picked up again: here is its log from the start.",
       );
       const queued = await getDb()
         .update(deploymentsTable)
@@ -622,7 +630,7 @@ export async function reconcileInFlightDeployments(): Promise<number> {
     .set({ status: statusAfterStoppedBuild(appsTable), updatedAt: nowIso() })
     .where(
       and(
-        eq(appsTable.status, "queued"),
+        inArray(appsTable.status, ["queued", "building"]),
         notExists(
           db
             .select({ id: deploymentsTable.id })
@@ -643,7 +651,7 @@ export async function reconcileInFlightDeployments(): Promise<number> {
     .set({ status: "error", updatedAt: nowIso() })
     .where(
       and(
-        eq(appPreviewsTable.status, "queued"),
+        inArray(appPreviewsTable.status, ["queued", "building"]),
         notExists(
           db
             .select({ id: deploymentsTable.id })

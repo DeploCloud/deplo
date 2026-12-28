@@ -217,12 +217,13 @@ const agentDeployIds = async (deploymentId: string) => [
   ...["stack", "railpack", "volumes"].map((leg) => `${deploymentId}-${leg}`),
 ];
 
-/** Whether one of these servers still runs this deployment, or ended it moments ago: an agent goes on alone while Deplo restarts. */
+/** Whether one of these servers still runs this deployment, or ended it moments ago: an agent goes on alone while Deplo restarts. Null when one that did not answer may. */
 export async function agentHasDeploy(
   deploymentId: string,
   serverIds: string[],
-): Promise<boolean> {
+): Promise<boolean | null> {
   const deployIds = await agentDeployIds(deploymentId);
+  let silent = false;
   for (const serverId of serverIds) {
     try {
       const conn = await connectAgent(serverId);
@@ -234,10 +235,10 @@ export async function agentHasDeploy(
         conn.close();
       }
     } catch {
-      // A server that does not answer says nothing about it.
+      silent = true;
     }
   }
-  return false;
+  return silent ? null : false;
 }
 
 async function hasEvents(

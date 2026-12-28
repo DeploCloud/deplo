@@ -10,6 +10,7 @@ import { runDeploymentGuarded } from "./build/deploy-run";
 import { withLinkWait } from "../infra/agent-client/channel-pool";
 import { LINK_WAIT_MS } from "../infra/agent-link/protocol";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import { shuttingDown } from "../scheduler/lease";
 import { waitOver } from "./github-wait";
 
 interface ServerLane {
@@ -181,7 +182,7 @@ async function pump(serverId: string, lane: ServerLane): Promise<void> {
           lane.running.size < widths.deploys,
           { moves: lane.moving.size, width: widths.moves },
         );
-        if (!next) break;
+        if (!next || shuttingDown()) break;
         // Reserved before the runner claims queued -> building, or a re-drain picks it twice.
         (next.moving ? lane.moving : lane.running).add(next.id);
         busyKeys.add(next.key);

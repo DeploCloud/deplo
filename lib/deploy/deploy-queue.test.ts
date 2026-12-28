@@ -33,6 +33,7 @@ import {
   __resetQueueForTest,
 } from "./deploy-queue";
 import { startDeployment } from "./build/deploy-start";
+import { stopAcquiringLeases } from "../scheduler/lease";
 import { LINK_WAIT_MS } from "../infra/agent-link/protocol";
 import { linkWaitMs, withLinkWait } from "../infra/agent-client/channel-pool";
 
@@ -723,4 +724,28 @@ test("a deploy waits for its server as long as any other, whoever queued it", as
   await waitFor(() => started.length === 2, "the second");
   await finish("d_2");
   assert.deepEqual(waits, { d_1: LINK_WAIT_MS, d_2: LINK_WAIT_MS });
+});
+
+test("on its way out, Deplo starts no queued deploy: the next start takes it", async (t) => {
+  await seedServer(db, SRV_A);
+  await seedApp(db, { id: "prj_1", serverId: SRV_A });
+  await seedDeployment(db, {
+    id: "dpl_1",
+    appId: "prj_1",
+    status: "queued",
+    serverId: SRV_A,
+  });
+  const { runner, started, finish } = makeFakeRunner();
+  __setRunnerForTest(runner);
+  const stopping = Symbol.for("deplo.scheduler.lease.stopping");
+  const g = globalThis as unknown as Record<symbol, unknown>;
+  t.after(() => delete g[stopping]);
+  stopAcquiringLeases();
+  await startDeployQueue();
+  await settle();
+  assert.deepEqual(started, []);
+  delete g[stopping];
+  await startDeployQueue();
+  await waitFor(() => started.length === 1, "the next start runs it");
+  await finish("dpl_1");
 });

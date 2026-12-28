@@ -135,6 +135,9 @@ export function stopAcquiringLeases(): void {
   gs[STOPPING_KEY] = true;
 }
 
+/** This process is on its way out: what it can no longer finish is left to the next one. */
+export const shuttingDown = (): boolean => gs[STOPPING_KEY] === true;
+
 export async function acquireLease(
   name: string,
   owner: string,

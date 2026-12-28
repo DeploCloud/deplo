@@ -25,7 +25,11 @@ import {
   seedPreview,
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
-import { reconcileInFlightDeployments } from "./build/deployment-state";
+import {
+  commitOutcome,
+  reconcileInFlightDeployments,
+} from "./build/deployment-state";
+import { stopAcquiringLeases } from "../scheduler/lease";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { DEPLOY_CANCEL_CAPABILITY } from "../infra/agent-client/hello-capabilities";
@@ -147,10 +151,11 @@ test("reconcile errors orphaned building deploys but leaves queued durable", asy
 
 test("a deploy its server went on with is picked up again, not marked failed", async () => {
   await seedServer(db, "srv_build", { provisioned: true });
-  const startedAt = "2026-12-28T10:00:00.000Z";
-  for (const n of [1, 2, 3])
+  const startedAt = new Date(Date.now() - 10 * 60_000).toISOString();
+  const justNow = new Date().toISOString();
+  for (const n of [1, 2, 3, 4])
     await seedApp(db, { id: `prj_${n}`, status: "building" });
-  for (const n of [1, 2, 3])
+  for (const n of [1, 2, 3, 4])
     await seedDeployment(db, {
       id: `dpl_${n}`,
       appId: `prj_${n}`,
@@ -160,7 +165,11 @@ test("a deploy its server went on with is picked up again, not marked failed", a
   await db
     .update(deploymentsTable)
     .set({ startedAt, buildServerId: "srv_build" });
-  // The first builds on its build server, the second runs its stack; no server has the third.
+  await db
+    .update(deploymentsTable)
+    .set({ startedAt: justNow })
+    .where(eq(deploymentsTable.id, "dpl_4"));
+  // The first builds on its build server, the second runs its stack; no server has the others, one just begun.
   known = ["srv_build dpl_1", "srv_1 dpl_2-stack"];
 
   assert.equal(await reconcileInFlightDeployments(), 1);
@@ -174,13 +183,57 @@ test("a deploy its server went on with is picked up again, not marked failed", a
       ["dpl_1", "queued", startedAt],
       ["dpl_2", "queued", startedAt],
       ["dpl_3", "error", startedAt],
+      ["dpl_4", "queued", justNow],
     ],
   );
   const apps = await db.select().from(appsTable).orderBy(asc(appsTable.id));
   assert.deepEqual(
     apps.map((a) => a.status),
-    ["queued", "queued", "error"],
+    ["queued", "queued", "error", "queued"],
   );
+});
+
+test("a deploy whose server does not answer never starts over: it may still run there", async () => {
+  await seedApp(db, { id: "prj_1", status: "building" });
+  await seedDeployment(db, { id: "dpl_1", appId: "prj_1", status: "building" });
+  await db
+    .update(deploymentsTable)
+    .set({ startedAt: new Date().toISOString() });
+  offlineFor = 1;
+  assert.equal(await reconcileInFlightDeployments(), 1);
+  assert.equal((await db.select().from(deploymentsTable))[0]!.status, "error");
+});
+
+test("a deploy that loses its server while Deplo stops is left to the next start", async (t) => {
+  await seedApp(db, { id: "prj_1", status: "building" });
+  await seedDeployment(db, { id: "dpl_1", appId: "prj_1", status: "building" });
+  const fail = () =>
+    commitOutcome(
+      "dpl_1",
+      { kind: "app", appId: "prj_1", teamId: TEAM_A, name: "web", slug: "web" },
+      { status: "error" },
+      { status: "error" },
+    );
+  const status = async () => [
+    (await db.select().from(deploymentsTable))[0]!.status,
+    (await db.select().from(appsTable))[0]!.status,
+  ];
+  t.after(
+    () =>
+      delete (globalThis as unknown as Record<symbol, unknown>)[
+        Symbol.for("deplo.scheduler.lease.stopping")
+      ],
+  );
+  stopAcquiringLeases();
+  assert.equal(await fail(), false);
+  assert.deepEqual(await status(), ["building", "building"]);
+});
+
+test("an app left building with no deploy on its way is let go", async () => {
+  await seedApp(db, { id: "prj_1", status: "building" });
+  await seedDeployment(db, { id: "dpl_1", appId: "prj_1", status: "error" });
+  await reconcileInFlightDeployments();
+  assert.equal((await db.select().from(appsTable))[0]!.status, "idle");
 });
 
 test("a preview a restart interrupted is settled too", async () => {
