@@ -41,14 +41,18 @@ async function world(
 const texts = (host: HostingHost, it: { subject: string; text: string }) =>
   host.inside(() => writeKv("email.texts", { it }));
 
-test("activation by Deplo with Deplo's text", async () => {
+test("activation by Deplo with the standard text, the one the Email page shows", async () => {
   const { host, send, row } = await world();
   const r = await send(deploSends);
   assert.ok(r.ok);
   assert.deepEqual(problems("ActivationLink", r.value), []);
   assert.deepEqual([r.value.sent_by, r.value.url], ["deplo", null]);
-  assert.deepEqual(host.deplo.activationEmails, ["mario@example.com"]);
-  assert.equal(host.deplo.emails.length, 0);
+  assert.deepEqual(host.deplo.activationEmails, []);
+  const [email] = host.deplo.emails;
+  assert.equal(email.to, "mario@example.com");
+  assert.equal(email.subject, defaultTexts().it.subject);
+  assert.match(email.text, /Il tuo servizio .+ è pronto/);
+  assert.match(email.text, /https:\/\/panel\.example\.com\/activate\//);
   assert.equal(utc((await row()).activation_expires_at), r.value.expires_at);
   assert.ok(Date.parse(r.value.expires_at) > Date.now() + 6.9 * DAY_MS);
 });
@@ -78,17 +82,17 @@ test("activation by Deplo with our text, in the person's language", async () => 
   assert.ok(!rest.includes(first), "the link is written nowhere");
 });
 
-test("a language without a text of its own, or one that lost its link, uses Deplo's", async () => {
+test("a language without a text of its own, or one that lost its link, uses the standard one", async () => {
   const other = await world({}, { email: "a@example.com", locale: "de" });
   await texts(other.host, { subject: "s", text: "{link}" });
   assert.ok((await other.send(deploSends)).ok);
-  assert.deepEqual(other.host.deplo.activationEmails, ["a@example.com"]);
+  assert.equal(other.host.deplo.emails[0].subject, defaultTexts().de.subject);
   for (const text of ["", "Ciao {name}"]) {
     const { host, send } = await world();
     await texts(host, { subject: "s", text });
     assert.ok((await send(deploSends)).ok);
-    assert.equal(host.deplo.activationEmails.length, 1);
-    assert.equal(host.deplo.emails.length, 0);
+    assert.equal(host.deplo.emails.length, 1);
+    assert.match(host.deplo.emails[0].text, /\/activate\//);
   }
 });
 
@@ -221,7 +225,7 @@ test("an email that does not leave is a refusal, and the card shows no working l
       const { host, send, row } = await world(
         { activation_expires_at: "2027-01-01T00:00:00.000Z" },
         undefined,
-        own ? { "email.send": fails } : { "users.activation_link": fails },
+        { "email.send": fails },
       );
       if (own) await texts(host, { subject: "s", text: "{link}" });
       const r = await send(deploSends);

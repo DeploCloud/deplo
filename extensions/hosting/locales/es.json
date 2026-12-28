@@ -627,7 +627,7 @@
   "ui.integrations.on_text": "Revisa su dirección y actívalo. La clave anterior ya no funciona: pon la nueva en el sistema de facturación.",
   "ui.integrations.is_off": "Desactivado desde {when}. Los servicios que vendió y este registro se conservan.",
   "ui.integrations.invalid.name": "Escribe un nombre.",
-  "ui.integrations.invalid.callbackUrl": "Escribe una dirección pública que empiece por https://.",
+  "ui.integrations.invalid.callbackUrl": "Escribe una dirección que empiece por https://.",
   "ui.integrations.invalid.allowedIps": "Escribe una dirección IP por línea, 100 como máximo, sin rangos.",
   "ui.integrations.accepted": "Aceptada",
   "ui.integrations.refused": "Rechazada",

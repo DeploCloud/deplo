@@ -89,25 +89,22 @@ export async function sendActivation(
 
   const byBilling = integration.activation_by === "billing";
   const locale = user.locale ?? customer.locale ?? "en";
-  const texts = byBilling ? null : (await readKv("email.texts"))?.[locale];
+  const standard = defaultTexts()[locale];
+  const own = byBilling ? null : (await readKv("email.texts"))?.[locale];
   // A text without the link would leave the customer outside.
-  const own = texts?.text.includes("{link}") ? texts : null;
-  const send = !byBilling && !own;
+  const mail = own?.text.includes("{link}") ? own : standard;
 
-  const made = await attempt("users.activation_link", { userId, send });
+  const made = await attempt("users.activation_link", { userId, send: false });
   if (made.code !== undefined) {
     if (made.code === "RATE_LIMITED") return later();
     // Deplo has one code for many reasons: the account as it is now says which.
     const now = await look();
-    if (!now.ok) return now;
-    if (!send) return later();
-    await note({ activation_expires_at: null });
-    return notSent();
+    return now.ok ? later() : now;
   }
   const url = "url" in made.value ? made.value.url : null;
   const expires_at = made.value.expiresAt;
 
-  if (own) {
+  if (!byBilling) {
     const values: Record<string, string> = {
       link: url!,
       name: customer.name,
@@ -115,14 +112,14 @@ export async function sendActivation(
     };
     const fill = (text: string, names: RegExp) =>
       text.replace(names, (_, name: string) => values[name]);
-    const subject = own.subject.trim() || defaultTexts()[locale].subject;
+    const subject = mail.subject.trim() || standard.subject;
     const sent = await attempt("email.send", {
       to: user.email,
       subject: fill(subject, /\{(name|service)\}/g)
         .replace(/\s+/g, " ")
         .trim()
         .slice(0, 200),
-      text: fill(own.text, /\{(link|name|service)\}/g),
+      text: fill(mail.text, /\{(link|name|service)\}/g),
     });
     if (sent.code !== undefined) {
       await note({ activation_expires_at: null });

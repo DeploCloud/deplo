@@ -627,7 +627,7 @@
   "ui.integrations.on_text": "Prüfe die Adresse und aktiviere es dann. Der alte Schlüssel gilt nicht mehr: Trag den neuen im Abrechnungssystem ein.",
   "ui.integrations.is_off": "Deaktiviert seit {when}. Die verkauften Dienste und dieses Log bleiben erhalten.",
   "ui.integrations.invalid.name": "Gib einen Namen ein.",
-  "ui.integrations.invalid.callbackUrl": "Gib eine öffentliche Adresse ein, die mit https:// beginnt.",
+  "ui.integrations.invalid.callbackUrl": "Gib eine Adresse ein, die mit https:// beginnt.",
   "ui.integrations.invalid.allowedIps": "Gib pro Zeile eine IP-Adresse ein, höchstens 100, ohne Bereiche.",
   "ui.integrations.accepted": "Angenommen",
   "ui.integrations.refused": "Abgelehnt",

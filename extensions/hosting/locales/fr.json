@@ -627,7 +627,7 @@
   "ui.integrations.on_text": "Vérifiez son adresse, puis réactivez-le. L'ancienne clé ne fonctionne plus : mettez la nouvelle dans le système de facturation.",
   "ui.integrations.is_off": "Désactivé depuis {when}. Les services qu'il a vendus et ce log sont conservés.",
   "ui.integrations.invalid.name": "Saisissez un nom.",
-  "ui.integrations.invalid.callbackUrl": "Saisissez une adresse publique qui commence par https://.",
+  "ui.integrations.invalid.callbackUrl": "Saisissez une adresse qui commence par https://.",
   "ui.integrations.invalid.allowedIps": "Saisissez une adresse IP par ligne, 100 au plus, sans plage.",
   "ui.integrations.accepted": "Acceptée",
   "ui.integrations.refused": "Refusée",

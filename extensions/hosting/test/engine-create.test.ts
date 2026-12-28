@@ -715,8 +715,8 @@ test("a run that dies at the end does not send the activation email again, which
       async (lab, where) => {
         assert.equal((await lab.service()).state, "active", where);
         // Dead before the row says it left, nobody knows: a second one is better than none.
-        const most = lab.died === "users.activation_link" ? 2 : 1;
-        const sent = lab.deplo.activationEmails.length;
+        const most = lab.died === "email.send" ? 2 : 1;
+        const sent = lab.deplo.emails.length;
         assert.ok(sent >= 1 && sent <= most, `${sent} emails, ${where}`);
       },
     );

@@ -627,7 +627,7 @@
   "ui.integrations.on_text": "Check its address, then turn it on. The old key no longer works: put the new one in the billing system.",
   "ui.integrations.is_off": "Turned off since {when}. The services it sold and this log are kept.",
   "ui.integrations.invalid.name": "Enter a name.",
-  "ui.integrations.invalid.callbackUrl": "Enter a public address that starts with https://.",
+  "ui.integrations.invalid.callbackUrl": "Enter an address that starts with https://.",
   "ui.integrations.invalid.allowedIps": "Enter one IP address on each line, 100 at most, without ranges.",
   "ui.integrations.accepted": "Accepted",
   "ui.integrations.refused": "Refused",

@@ -627,7 +627,7 @@
   "ui.integrations.on_text": "Confira o endereço e ative. A chave antiga não funciona mais: coloque a nova no sistema de faturamento.",
   "ui.integrations.is_off": "Desativado desde {when}. Os serviços que vendeu e este registro são mantidos.",
   "ui.integrations.invalid.name": "Digite um nome.",
-  "ui.integrations.invalid.callbackUrl": "Digite um endereço público que comece com https://.",
+  "ui.integrations.invalid.callbackUrl": "Digite um endereço que comece com https://.",
   "ui.integrations.invalid.allowedIps": "Digite um endereço IP por linha, no máximo 100, sem intervalos.",
   "ui.integrations.accepted": "Aceita",
   "ui.integrations.refused": "Recusada",
