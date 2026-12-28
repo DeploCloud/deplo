@@ -14,7 +14,11 @@ import { UserMenu } from "./user-menu";
 import { openPalette } from "@/components/command-palette/palette-open";
 import { TeamSwitcher } from "./team-switcher";
 import { Breadcrumbs } from "./breadcrumbs";
-import { useExtensionName } from "./extension-pages";
+import {
+  ExtensionIcon,
+  useExtensionName,
+  useInstanceArea,
+} from "./extension-pages";
 import { isNonTeamSettings, segmentLabelKey } from "./nav-config/active-route";
 import type { NavLabel } from "./nav-config/nav-item";
 import type { BreadcrumbGraph } from "@/lib/breadcrumb-model";
@@ -40,6 +44,7 @@ export function Topbar({
   const nav = useTranslations("shell.nav");
   const pathname = useFlatPathname();
   const hideTeam = isNonTeamSettings(pathname);
+  const area = useInstanceArea(pathname);
   const crumb = useExtensionName(pathname) ?? breadcrumb(pathname, nav);
 
   return (
@@ -55,7 +60,15 @@ export function Topbar({
         /
       </span>
 
-      {hideTeam ? (
+      {area.open && area.home ? (
+        <span className="flex items-center gap-2 text-sm font-medium">
+          <ExtensionIcon
+            url={area.home.iconUrl}
+            className="size-4 text-muted-foreground"
+          />
+          {area.home.name}
+        </span>
+      ) : hideTeam ? (
         <span className="flex items-center gap-2 text-sm font-medium">
           <Settings className="size-4 text-muted-foreground" />
           {nav("label.settings")}

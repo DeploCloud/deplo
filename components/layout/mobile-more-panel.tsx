@@ -123,6 +123,14 @@ function Panel({
         {nav("label.more")}
       </h1>
 
+      {instance.entries.length > 0 && (
+        <Card className="mt-4">
+          {instance.entries.map((i) => (
+            <NavRow key={i.href} item={i} onClick={onClose} />
+          ))}
+        </Card>
+      )}
+
       <Card className="mt-4">
         <Row href="/settings/account" onClick={onClose}>
           <UserAvatar

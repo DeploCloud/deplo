@@ -65,6 +65,7 @@ export function AppShell({
     <ExtensionPagesProvider
       pages={extensionPages}
       instancePages={instancePages}
+      teamName={team.name}
     >
       <SidebarProvider>
         <LogsDisplayVars />

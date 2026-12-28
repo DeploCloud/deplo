@@ -215,7 +215,7 @@ export async function listExtensionPages(
   );
 }
 
-/** The pages of the instance area this person may open, in `lang`: each an entry of Settings. */
+/** The pages of the instance area this person may open, in `lang`. */
 export async function listInstancePages(
   lang: string,
 ): Promise<ExtensionPages[]> {

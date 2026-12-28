@@ -48,7 +48,9 @@ export function useNavSections(
   const { appSlug, dbId, inAppSettings, inDbSettings, inSettings, ...here } =
     sidebarMenuFor(pathname);
   const menu = instance.open
-    ? ("instance" as const)
+    ? instance.home
+      ? ("home" as const)
+      : ("instance" as const)
     : extensions.open
       ? ("extension" as const)
       : here.menu;
@@ -90,7 +92,7 @@ export function useNavSections(
       consoleEnabled: matches ? service!.consoleEnabled : false,
       extensions: matches ? extensionItems(service!.extensions) : [],
     });
-  } else if (menu === "instance") {
+  } else if (instance.open) {
     sections = instance.menu;
   } else if (inSettings) {
     sections = instance.settings;
@@ -100,7 +102,11 @@ export function useNavSections(
       { items: extensions.open },
     ];
   } else {
-    sections = [...NAV, { items: extensions.entries }];
+    sections = [
+      { items: instance.entries },
+      ...NAV,
+      { items: extensions.entries },
+    ];
   }
 
   const rendered = sections

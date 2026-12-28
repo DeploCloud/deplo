@@ -65,9 +65,10 @@ export function record(pathname: string): void {
   known = true;
 }
 
+// A team's own extension pages name the team, so they are never the instance area.
+const inInstanceArea = (path: string) => path.startsWith("/extensions/");
+
 function isUnder(path: string, prefix: string): boolean {
-  // The instance area opens from Settings and leads back there; a team's extension pages name the team.
-  if (prefix === "/settings" && path.startsWith("/extensions/")) return true;
   const flat = flatPath(path);
   return flat === prefix || flat.startsWith(prefix + "/");
 }
@@ -93,6 +94,7 @@ type NavigationEntries = {
 function backOutOfEntries(
   nav: NavigationEntries,
   prefix: string,
+  withArea: boolean,
 ): "jumped" | "none" {
   const entries = nav.entries();
   const current = nav.currentEntry!.index;
@@ -101,16 +103,21 @@ function backOutOfEntries(
     if (!url) return "none";
     const p = new URL(url).pathname;
     if (TRANSIENT_PREFIXES.some((t) => isUnder(p, t))) continue;
+    if (withArea && inInstanceArea(p)) continue;
     if (!isUnder(p, prefix)) return jump(i - current);
   }
   return "none";
 }
 
-export function backOutOf(prefix: string): "jumped" | "busy" | "none" {
+/** Back to the last page outside `prefix`, and outside the instance area too when it opens from there. */
+export function backOutOf(
+  prefix: string,
+  withArea = false,
+): "jumped" | "busy" | "none" {
   if (navigating) return "busy";
 
   const nav = (window as { navigation?: NavigationEntries }).navigation;
-  if (nav?.currentEntry) return backOutOfEntries(nav, prefix);
+  if (nav?.currentEntry) return backOutOfEntries(nav, prefix, withArea);
 
   const stamped = readStamp();
   const current = typeof stamped === "number" ? stamped : known ? depth : null;
@@ -120,6 +127,7 @@ export function backOutOf(prefix: string): "jumped" | "busy" | "none" {
     const p = stack[i];
     if (p == null) return "none";
     if (TRANSIENT_PREFIXES.some((t) => isUnder(p, t))) continue;
+    if (withArea && inInstanceArea(p)) continue;
     if (!isUnder(p, prefix)) return jump(i - current);
   }
   return "none";

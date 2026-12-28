@@ -37,6 +37,7 @@ export function InstanceShell({
   user,
   pages,
   teamHref,
+  teamName,
   canCreateTeam,
   isAdmin,
   banner,
@@ -46,13 +47,18 @@ export function InstanceShell({
   pages: ExtensionPages[];
   // The last team they were in, or null for a person in none.
   teamHref: string | null;
+  teamName?: string;
   canCreateTeam: boolean;
   isAdmin: boolean;
   banner?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <ExtensionPagesProvider instancePages={pages} teamHref={teamHref}>
+    <ExtensionPagesProvider
+      instancePages={pages}
+      teamHref={teamHref}
+      teamName={teamName}
+    >
       <SidebarProvider>
         <React.Suspense fallback={null}>
           <NavProgress />
@@ -95,7 +101,7 @@ function InstanceTopbar({
   const t = useTranslations("shell");
   const pathname = usePathname();
   const [createOpen, setCreateOpen] = React.useState(false);
-  const { menu } = useInstanceArea(pathname);
+  const { menu, home } = useInstanceArea(pathname);
   const extension =
     pages.find((e) => e.pages.some((p) => p.href === pathname)) ?? pages[0];
   const page = extension.pages.find((p) => p.href === pathname);
@@ -163,7 +169,7 @@ function InstanceTopbar({
       </DropdownMenu>
 
       <span className="hidden min-w-0 items-center gap-2 text-sm font-medium md:flex">
-        {teamHref && (
+        {teamHref && !home && (
           <>
             <Link
               href={`${teamHref}/settings`}

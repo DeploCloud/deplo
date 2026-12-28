@@ -46,20 +46,23 @@ function read(
     s.flatMap((x) => x.items.map((i) => i.href));
   return {
     open: area.open,
+    entries: area.entries.map((i) => i.href),
     menu: hrefs(area.menu),
     settings: hrefs(area.settings),
   };
 }
 
-test("Settings leads to Hosting, which holds the Teams page", () => {
+test("Hosting is a home beside the team, not a page of Settings, and holds the Teams page", () => {
   const at = read("/settings", { instancePages: [hosting] });
   assert.equal(at.open, false);
-  assert.ok(at.settings.includes("/extensions/hosting"));
+  assert.deepEqual(at.entries, ["/extensions/hosting"]);
+  assert.ok(!at.settings.includes("/extensions/hosting"));
   assert.ok(!at.settings.includes("/settings/teams"));
   assert.deepEqual(at.menu, [
-    "/settings",
     "/extensions/hosting",
     "/settings/teams",
+    "/",
+    "/settings",
   ]);
   assert.ok(read("/settings/teams", { instancePages: [hosting] }).open);
 });
@@ -69,19 +72,26 @@ test("outside every team the menu names the team, and nobody without one is sent
     read("/extensions/hosting", { instancePages: [hosting], teamHref });
   assert.ok(at(null).open);
   assert.deepEqual(at("/acme").menu, [
-    "/acme/settings",
     "/extensions/hosting",
     "/acme/settings/teams",
+    "/acme",
+    "/acme/settings",
   ]);
   assert.deepEqual(at(null).menu, ["/extensions/hosting"]);
 });
 
-test("without the profile's extension Teams stays in Settings", () => {
+test("without the profile's extension Teams stays in Settings, and the area opens from there", () => {
   const other = { ...hosting, profile: false };
   for (const instancePages of [[], [other]]) {
     const at = read("/settings/teams", { instancePages });
     assert.equal(at.open, false);
     assert.ok(at.settings.includes("/settings/teams"));
     assert.ok(!at.menu.includes("/settings/teams"));
+    assert.deepEqual(at.entries, []);
+    assert.equal(
+      at.settings.includes("/extensions/hosting"),
+      instancePages.length > 0,
+    );
+    assert.equal(at.menu[0], "/settings");
   }
 });

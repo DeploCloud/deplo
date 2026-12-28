@@ -31,6 +31,7 @@ import { EASE_OUT, EXPAND, FADE, railFade } from "@/components/motion/presets";
 type Menu = ReturnType<typeof useNavSections>["menu"];
 const DEPTH: Record<Menu, number> = {
   main: 0,
+  home: 0,
   settings: 1,
   service: 1,
   "service-settings": 2,
@@ -93,7 +94,9 @@ export function SidebarNav({
           : pathname.startsWith("/settings")
             ? "/settings"
             : null;
-      if (prefix && backOutOf(prefix) !== "none") e.preventDefault();
+      // An area that opens from here leads back here: it is no way out.
+      const toArea = rendered.some((s) => s.items.some((i) => i.outsideTeam));
+      if (prefix && backOutOf(prefix, toArea) !== "none") e.preventDefault();
     }
     onNavigate?.();
   }

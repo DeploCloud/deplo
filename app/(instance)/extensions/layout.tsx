@@ -43,6 +43,7 @@ export default async function InstanceLayout(
       user={user}
       pages={pages}
       teamHref={team ? `/${team.slug}` : null}
+      teamName={team?.name}
       canCreateTeam={canCreateTeam}
       isAdmin={isAdmin}
       banner={<MoveBanner />}
