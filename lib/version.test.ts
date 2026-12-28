@@ -188,6 +188,13 @@ test("agentBehind: a build of a commit is only ever its own build", () => {
   // Out of developer mode it goes back to the pin, never below what it runs.
   assert.equal(agentBehind(dev, "0.5.5"), true);
   assert.equal(agentBehind("0.5.6-0-gabc1234", "0.5.5"), false);
+  // The same after a release candidate, two digits included.
+  const rc = "1.0.0-rc.9-0-gabc1234";
+  assert.equal(agentBehind(rc, "1.0.0-rc.10"), true);
+  assert.equal(agentBehind(rc, "1.0.0-rc.10-2-gabc1234"), true);
+  assert.equal(agentBehind(rc, "1.0.0-rc.9"), true);
+  assert.equal(agentBehind(rc, "1.0.0-rc.8"), false);
+  assert.equal(isPrerelease(rc), true);
   assert.equal(agentBehind("0.5.6", dev), false);
   assert.equal(agentBehind("0.5.4", "0.5.5"), true);
   assert.equal(agentBehind("0.5.5", "0.5.5"), false);

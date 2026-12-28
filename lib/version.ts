@@ -54,8 +54,8 @@ type Semver = { core: [number, number, number]; pre: string[] };
 function parseSemver(v: string): Semver | null {
   const m = bareVersion(v).match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?/);
   if (!m) return null;
-  // `git describe` (0.2.0-8-gb39f8a7) is a build AFTER the tag, not a canary of it.
-  const pre = m[4] && !/^\d+-g[0-9a-f]{4,}(-dirty)?$/.test(m[4]) ? m[4] : "";
+  // `git describe` (0.2.0-8-gb39f8a7) is a build AFTER the tag, not a canary of it: it ranks as its tag.
+  const pre = m[4]?.replace(/(^|-)\d+-g[0-9a-f]{4,}(-dirty)?$/, "");
   return {
     core: [Number(m[1]), Number(m[2]), Number(m[3])],
     pre: pre ? pre.split(".") : [],
