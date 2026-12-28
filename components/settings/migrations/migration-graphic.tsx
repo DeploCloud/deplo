@@ -114,6 +114,10 @@ const ride = (delay: number) =>
     { x: 42, opacity: 1 },
   );
 
+// Placed by hand at each breakpoint.
+export const GRAPHIC_SIZE =
+  "h-auto w-full max-w-md xl:max-w-120 xl:-translate-x-px xl:-translate-y-2.5 2xl:max-w-127.5 2xl:-translate-x-1 2xl:-translate-y-4.5 3xl:max-w-142.25 3xl:translate-y-0";
+
 export function MigrationGraphic({
   state = "connect",
   kind = null,

@@ -14,6 +14,7 @@ import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
 import { InstallStep } from "../install-step/install-step";
 import {
   graphicSource,
+  GRAPHIC_SIZE,
   MigrationGraphic,
   type MigrationState,
 } from "../migration-graphic";
@@ -413,10 +414,7 @@ export function MigrationWizard({
                 kind,
                 resumed: takenOver,
               })}
-              className={cn(
-                "h-auto w-full",
-                isTakeover ? "max-w-xl" : "max-w-md",
-              )}
+              className={isTakeover ? "h-auto w-full max-w-xl" : GRAPHIC_SIZE}
             />
           )}
 
@@ -661,11 +659,7 @@ const IDLE_MOVE = {
 export function MigrationWizardSkeleton() {
   return (
     <div className="mx-auto flex w-full flex-col items-center gap-8 pt-8">
-      <MigrationGraphic
-        state="connect"
-        kind={null}
-        className="h-auto w-full max-w-md"
-      />
+      <MigrationGraphic state="connect" kind={null} className={GRAPHIC_SIZE} />
       <div inert className="relative z-10 w-full max-w-xl min-w-0">
         <AnimatedHeight scroll={false} className="space-y-6">
           <div>

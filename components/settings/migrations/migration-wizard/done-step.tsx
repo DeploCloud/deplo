@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
-import { MigrationGraphic } from "../migration-graphic";
+import { GRAPHIC_SIZE, MigrationGraphic } from "../migration-graphic";
 import { RemoveMigrationSources } from "../remove-sources";
 import { StepShell } from "../step-shell";
 import type { SourceKind } from "../sources";
@@ -51,11 +51,7 @@ export function DoneStep({
     <div className="mx-auto flex w-full flex-col items-center gap-8">
       {!failed && <ConfettiBurst rain className="z-50" count={60} />}
 
-      <MigrationGraphic
-        state="done"
-        kind={kind}
-        className="h-auto w-full max-w-md"
-      />
+      <MigrationGraphic state="done" kind={kind} className={GRAPHIC_SIZE} />
 
       <div className="relative z-10 w-full max-w-xl min-w-0">
         <StepShell
