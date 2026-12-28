@@ -44,6 +44,10 @@ fi
 
 refuse_used_docker
 
+# @include scripts/install/shared/buildx.sh
+
+ensure_buildx
+
 # @include scripts/install/shared/git.sh
 
 ensure_git
