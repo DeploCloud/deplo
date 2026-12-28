@@ -207,6 +207,16 @@ describe("the IP pool (DEP-282)", () => {
     await staff(() => setPoolAddress(SERVER_1, "203.0.113.10", "shared"));
   });
 
+  test("a private address somebody has is not called missing, a public one is", async () => {
+    await giveTeamA();
+    await giveTeamA("10.9.0.4");
+    const pool = await staff(() => serverAddressPool(SERVER_1));
+    const seen = (address: string) =>
+      pool.find((a) => a.address === address)?.onServer;
+    assert.equal(seen("10.9.0.4"), true);
+    assert.equal(seen(DEDICATED), false);
+  });
+
   test("assigning binds first, then moves the team's networks; releasing moves them back, then unbinds", async () => {
     const id = await giveTeamA();
     assert.deepEqual(calls, [

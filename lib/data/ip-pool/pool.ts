@@ -20,7 +20,7 @@ import {
 } from "../../db/schema/control-plane/network";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { parseHostAddress } from "../../host-address";
-import { isLoopbackIp } from "../../deploy/domains";
+import { isLoopbackIp, isPrivateIpv4 } from "../../deploy/domains";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { activityText } from "../../i18n/activity-text";
@@ -131,7 +131,8 @@ export async function readAddressPool(
         kind: (said === "left_out"
           ? null
           : (said ?? followed)) as PoolKind | null,
-        onServer: onServer.has(address),
+        // The server agent lists no private address, so a held one is never called missing.
+        onServer: onServer.has(address) || (!!h && isPrivateIpv4(address)),
         usual,
         subnet: subnet?.cidr ?? null,
         holder:
