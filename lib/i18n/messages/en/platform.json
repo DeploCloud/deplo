@@ -285,7 +285,7 @@
     "force": {
       "title": "Turn on automatic updates anyway?",
       "body": "Canary versions, and commits in developer mode, <strong>install themselves as soon as they are out</strong>, day or night.",
-      "consequence": "The panel restarts each time, and a version can break it or a server agent while nobody is watching. Not recommended for production.",
+      "consequence": "At your own risk: a version can break your existing configuration, the panel or a server agent. Not recommended.",
       "confirm": "Accept the risk and turn on",
       "done": "Automatic updates are on"
     },

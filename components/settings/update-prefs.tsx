@@ -147,7 +147,6 @@ export function UpdatePrefsCard({ developer }: { developer: DeveloperMode }) {
                 <AutoUpdateRow
                   status={info.automatic}
                   next={offered(info)}
-                  developerUnlocked={developer.unlocked}
                   onChanged={load}
                 />
               )}

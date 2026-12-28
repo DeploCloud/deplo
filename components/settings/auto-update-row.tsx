@@ -39,7 +39,6 @@ import { gqlAction } from "@/lib/graphql-client";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
-import { useSecretClicks } from "@/components/settings/use-secret-clicks";
 import { daysAndClock, slotHours } from "@/lib/auto-updates/window";
 import type { AutoUpdateStatus } from "@/lib/data/auto-updates";
 import type { Messages } from "@/lib/i18n/catalog";
@@ -64,8 +63,6 @@ const SET = /* GraphQL */ `
     }
   }
 `;
-
-const CLICKS_TO_FORCE = 5;
 
 const pad = (n: number) => `${String(n).padStart(2, "0")}:00`;
 
@@ -124,6 +121,11 @@ export function autoUpdateLine(
   return t("line.on");
 }
 
+/** Turning them on where canaries and commits install themselves asks to take the risk first. */
+export const asksRisk = (
+  s: Pick<AutoUpdateStatus, "enabled" | "blockedBy" | "prerelease">,
+) => s.blockedBy === "canary" || (s.prerelease && !s.enabled);
+
 function useRow() {
   const t = useTranslations("platform.autoUpdate");
   return {
@@ -161,12 +163,10 @@ export function AutoUpdateRowSkeleton() {
 export function AutoUpdateRow({
   status,
   next,
-  developerUnlocked,
   onChanged,
 }: {
   status: AutoUpdateStatus;
   next: string | null;
-  developerUnlocked: boolean;
   onChanged: () => Promise<void> | void;
 }) {
   const t = useTranslations("platform.autoUpdate");
@@ -176,10 +176,7 @@ export function AutoUpdateRow({
   const [editing, setEditing] = React.useState(false);
   const adopted = React.useRef(false);
   const blocked = status.blockedBy !== null;
-  // Five clicks on the greyed switch ask to take the risk: only where developer mode was unlocked.
-  const forceable = status.blockedBy === "canary" && developerUnlocked;
   const [forcing, setForcing] = React.useState(false);
-  const countClick = useSecretClicks(CLICKS_TO_FORCE, () => setForcing(true));
 
   // The machine only says UTC: the admin's own browser knows better.
   React.useEffect(() => {
@@ -240,10 +237,10 @@ export function AutoUpdateRow({
           <Switch
             id="auto-updates"
             checked={draft.value && !blocked}
-            disabled={(blocked && !forceable) || pending}
-            aria-disabled={blocked}
-            className={forceable ? "cursor-not-allowed opacity-50" : undefined}
-            onCheckedChange={blocked ? countClick : draft.set}
+            disabled={(blocked && status.blockedBy !== "canary") || pending}
+            onCheckedChange={(on) =>
+              on && asksRisk(status) ? setForcing(true) : draft.set(on)
+            }
           />
           {!blocked && status.enabled && !status.prerelease && (
             <DropdownMenu>

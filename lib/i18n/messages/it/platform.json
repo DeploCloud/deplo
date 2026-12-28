@@ -285,7 +285,7 @@
     "force": {
       "title": "Attivare comunque gli aggiornamenti automatici?",
       "body": "Le versioni canary, e i commit in modalità sviluppatore, <strong>si installano da soli appena escono</strong>, di giorno e di notte.",
-      "consequence": "Il pannello si riavvia ogni volta, e una versione può rompere il pannello o un agente del server mentre nessuno guarda. Sconsigliato in produzione.",
+      "consequence": "A tuo rischio e pericolo: una versione può rompere le configurazioni esistenti, il pannello o un agente del server. Sconsigliato.",
       "confirm": "Accetta il rischio e attiva",
       "done": "Aggiornamenti automatici attivati"
     },

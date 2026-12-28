@@ -35,7 +35,6 @@ import {
 } from "./auto-updates";
 import { getUpdateInfo, type UpdateInfo } from "./updates";
 import { setCanaryReleases } from "./release-channel";
-import { setDeveloperMode } from "./developer-mode/settings";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 
 let db: TestDb;
@@ -190,20 +189,16 @@ test("paused, not forgotten, by the install's own switch or a missing host serve
   assert.equal(s.installsAt, null);
 });
 
-test("on canary they stay paused until an admin with developer mode unlocked takes the risk", async () => {
+test("on canary they stay paused until an admin takes the risk", async () => {
   const force = () => setAutoUpdates({ enabled: true, prerelease: true });
-  await assert.rejects(asAdmin(force), /developer mode first/);
+  await assert.rejects(asAdmin(force), /Canary channel first/);
   await asAdmin(() => setCanaryReleases(true));
-  await assert.rejects(asAdmin(force), /developer mode first/);
-  await asAdmin(() => setDeveloperMode(true));
   assert.equal(
     (await asAdmin(() => readAutoUpdateStatus())).blockedBy,
     "canary",
   );
   await assert.rejects(asMember(force));
 
-  // Unlocked is enough: the channel picked can be Canary.
-  await asAdmin(() => setDeveloperMode(false));
   await asAdmin(force);
   const s = await asAdmin(() => readAutoUpdateStatus());
   assert.equal(s.blockedBy, null);

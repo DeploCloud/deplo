@@ -285,7 +285,7 @@
     "force": {
       "title": "Ativar as atualizações automáticas mesmo assim?",
       "body": "As versões canary, e os commits no modo desenvolvedor, <strong>se instalam sozinhos assim que saem</strong>, de dia ou de noite.",
-      "consequence": "O painel reinicia a cada vez, e uma versão pode quebrar o painel ou um agente do servidor sem ninguém ver. Não recomendado em produção.",
+      "consequence": "Por sua conta e risco: uma versão pode quebrar sua configuração atual, o painel ou um agente do servidor. Não recomendado.",
       "confirm": "Aceitar o risco e ativar",
       "done": "Atualizações automáticas ativadas"
     },

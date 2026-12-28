@@ -12,7 +12,6 @@ import { installsAt } from "../auto-updates/decide";
 import { nextSlotAt, wallClock, windowEndAfter } from "../auto-updates/window";
 import { canonicalTimezone } from "./server-maintenance";
 import { recordActivity } from "./activity";
-import { developerMode } from "./developer-mode/settings";
 import {
   deploHostServer,
   SETTINGS_ID,
@@ -301,7 +300,7 @@ export async function setAutoUpdates(input: {
   }
   if (input.enabled != null) patch.autoUpdatesEnabled = input.enabled;
   if (input.prerelease != null) {
-    if (input.prerelease && !(await developerMode()).unlocked)
+    if (input.prerelease && !(await canaryReleasesEnabled()))
       throw userError("instance.autoUpdates.prereleaseLocked");
     patch.autoUpdatesPrerelease = input.prerelease;
   }

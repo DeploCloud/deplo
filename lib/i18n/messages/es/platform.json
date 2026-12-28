@@ -285,7 +285,7 @@
     "force": {
       "title": "¿Activar igualmente las actualizaciones automáticas?",
       "body": "Las versiones canary, y los commits en modo desarrollador, <strong>se instalan solos en cuanto salen</strong>, de día y de noche.",
-      "consequence": "El panel se reinicia cada vez, y una versión puede romper el panel o un agente del servidor sin que nadie lo vea. No recomendado en producción.",
+      "consequence": "Bajo tu propio riesgo: una versión puede romper tu configuración actual, el panel o un agente del servidor. No recomendado.",
       "confirm": "Aceptar el riesgo y activar",
       "done": "Actualizaciones automáticas activadas"
     },

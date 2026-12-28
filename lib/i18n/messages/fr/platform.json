@@ -285,7 +285,7 @@
     "force": {
       "title": "Activer quand même les mises à jour automatiques ?",
       "body": "Les versions canary, et les commits en mode développeur, <strong>s'installent tout seuls dès leur sortie</strong>, de jour comme de nuit.",
-      "consequence": "Le panneau redémarre à chaque fois, et une version peut le casser ou casser un agent du serveur sans que personne ne le voie. Déconseillé en production.",
+      "consequence": "À vos risques et périls : une version peut casser votre configuration existante, le panneau ou un agent du serveur. Déconseillé.",
       "confirm": "Accepter le risque et activer",
       "done": "Mises à jour automatiques activées"
     },

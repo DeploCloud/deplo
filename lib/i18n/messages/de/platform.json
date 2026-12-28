@@ -285,7 +285,7 @@
     "force": {
       "title": "Automatische Updates trotzdem einschalten?",
       "body": "Canary-Versionen, und Commits im Entwicklermodus, <strong>installieren sich selbst, sobald sie erscheinen</strong>, Tag und Nacht.",
-      "consequence": "Das Panel startet jedes Mal neu, und eine Version kann es oder einen Server-Agent unbemerkt kaputt machen. Nicht für die Produktion empfohlen.",
+      "consequence": "Auf eigene Gefahr: Eine Version kann deine bestehende Konfiguration, das Panel oder einen Server-Agent kaputt machen. Nicht empfohlen.",
       "confirm": "Risiko akzeptieren und einschalten",
       "done": "Automatische Updates sind eingeschaltet"
     },

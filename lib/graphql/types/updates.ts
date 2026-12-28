@@ -625,7 +625,7 @@ builder.mutationFields((t) => ({
       enabled: t.arg.boolean(),
       prerelease: t.arg.boolean({
         description:
-          "Install canary versions and developer mode's commits automatically too. True needs developer mode unlocked; back on the stable channel it goes off.",
+          "Install canary versions and developer mode's commits automatically too. At your own risk: one can break the existing configuration. True needs the canary channel; back on stable it goes off.",
       }),
       hour: t.arg.int({ description: "0-23, the first check." }),
       timezone: t.arg.string({

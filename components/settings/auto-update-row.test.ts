@@ -4,6 +4,7 @@ import { createFormatter, createTranslator } from "next-intl";
 
 import { messagesFor } from "@/lib/i18n/catalog";
 import {
+  asksRisk,
   autoUpdateLine as line,
   type AutoUpdateStatus,
 } from "./auto-update-row";
@@ -74,4 +75,12 @@ test("a pause names its reason, never just 'off'", () => {
     autoUpdateLine({ ...on, prerelease: true }, "abc1234", NOW),
     /as soon as they are out/,
   );
+});
+
+test("only canaries and commits ask to take the risk, each time they go on", () => {
+  assert.equal(asksRisk(on), false);
+  assert.equal(asksRisk({ ...on, enabled: false }), false);
+  assert.equal(asksRisk({ ...on, blockedBy: "canary" }), true);
+  assert.equal(asksRisk({ ...on, prerelease: true, enabled: false }), true);
+  assert.equal(asksRisk({ ...on, prerelease: true }), false);
 });
