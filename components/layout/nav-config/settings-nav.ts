@@ -29,7 +29,7 @@ export const HOSTING_NAV = "hosting";
 export const RESOURCES_NAV = "team_resources";
 
 export const SETTINGS_NAV: NavSection[] = [
-  backSection("backToOverview", "/", "toOverview", true),
+  backSection("backToOverview", "/", "toOverview"),
   {
     title: "team",
     items: [

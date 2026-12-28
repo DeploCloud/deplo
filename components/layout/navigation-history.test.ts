@@ -71,28 +71,3 @@ test("nothing outside the section in the entry list leaves the link to navigate"
     delete win.window.navigation;
   }
 });
-
-test("back out of Settings skips the instance area only when it opens from there", async () => {
-  const win = globalThis as { window: { navigation?: unknown } };
-  const from = (...paths: string[]) => {
-    win.window.navigation = {
-      currentEntry: { index: paths.length - 1 },
-      entries: () => paths.map((p) => ({ url: `http://localhost${p}` })),
-    };
-  };
-  try {
-    for (const [origin, toArea, delta] of [
-      ["/extensions/plans", true, -3],
-      ["/acme/extensions/plans", true, -1],
-      // Hosting is a home beside the team, so Settings leads back to it.
-      ["/extensions/hosting", false, -1],
-    ] as const) {
-      await new Promise((r) => setTimeout(r, 1100));
-      from("/acme", "/acme/settings", origin, "/acme/settings");
-      assert.equal(backOutOf("/settings", toArea), "jumped");
-      assert.equal(jumped, delta);
-    }
-  } finally {
-    delete win.window.navigation;
-  }
-});

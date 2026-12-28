@@ -91,12 +91,8 @@ export function SidebarNav({
         ? `/apps/${slug}`
         : dbId
           ? `/storage/databases/${dbId}`
-          : pathname.startsWith("/settings")
-            ? "/settings"
-            : null;
-      // An area that opens from here leads back here: it is no way out.
-      const toArea = rendered.some((s) => s.items.some((i) => i.outsideTeam));
-      if (prefix && backOutOf(prefix, toArea) !== "none") e.preventDefault();
+          : null;
+      if (prefix && backOutOf(prefix) !== "none") e.preventDefault();
     }
     onNavigate?.();
   }
