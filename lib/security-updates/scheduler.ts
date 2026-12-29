@@ -15,13 +15,10 @@ import { fetchKevCves } from "./kev";
 import { matchWorkloads } from "./match";
 import { OsvUnavailableError } from "./osv";
 import { securityState, stampSecurityState } from "./state";
-import {
-  dropUnusedInventories,
-  refreshRegistryStates,
-  refreshServer,
-} from "./workloads";
+import { dropUnusedInventories, refreshServer } from "./workloads";
 import { messageOf } from "../utils";
 import { storeKev } from "./vuln-cache";
+import { refreshRegistryStates } from "./registry-states";
 
 const TICK_MS = 5 * 60_000;
 // A deploy's containers settle first, then its image is read.

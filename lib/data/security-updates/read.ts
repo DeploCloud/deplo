@@ -27,12 +27,12 @@ import {
   type UpdateGroup,
 } from "../../security-updates/group";
 import { activeIgnores, ignoreKey } from "../../security-updates/ignored";
+import { getDatabase } from "../databases/rows";
+import { hasAppCapability } from "../node-access";
 import {
   newerUnreadable,
   newerVersion,
-} from "../../security-updates/workloads";
-import { getDatabase } from "../databases/rows";
-import { hasAppCapability } from "../node-access";
+} from "../../security-updates/newer-build";
 
 export interface SecurityUpdate {
   vulnId: string;

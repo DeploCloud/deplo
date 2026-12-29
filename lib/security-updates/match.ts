@@ -27,7 +27,6 @@ import {
 import { FIX_RANK } from "./group";
 import { affectedFor, osvQueryBatch, type OsvHit, type Severity } from "./osv";
 import { affects, fixedFor } from "./versions";
-import { candidateTarget } from "./workloads";
 import {
   alertNewFindings,
   recordSubjectActivity,
@@ -44,6 +43,7 @@ import {
   chunks,
   refreshVulnCache,
 } from "./vuln-cache";
+import { candidateTarget } from "./newer-build";
 
 const qkey = (q: OsvQuery) => `${q.ecosystem}\0${q.name}\0${q.version}`;
 
