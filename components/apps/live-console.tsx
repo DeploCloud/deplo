@@ -5,11 +5,8 @@ import { useTranslations } from "next-intl";
 import { gqlAction } from "@/lib/graphql-client";
 import { EmptyState } from "@/components/shared/empty-state";
 import { LoadFailed } from "@/components/shared/load-failed";
-import {
-  ConsoleEmpty,
-  ConsolePane,
-  ConsolePaneSkeleton,
-} from "@/components/console/console-pane";
+import { ConsoleEmpty, ConsolePane } from "@/components/console/console-pane";
+import { ConsolePaneSkeleton } from "@/components/console/console-pane-skeleton";
 import { useLiveRunning } from "@/components/apps/app-live-status";
 import type { PaneTitle } from "@/components/shared/pane-title";
 import type { ConsoleInstance } from "@/lib/data/console";
