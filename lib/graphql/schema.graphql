@@ -6793,6 +6793,8 @@ enum NotificationAlert {
   server_trust_changed
   server_unmanageable
   start_given_up
+  store_app_update_failed
+  store_app_updated
   team_ownership_changed
   team_usage_high
   teardown_abandoned

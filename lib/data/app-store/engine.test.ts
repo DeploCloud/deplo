@@ -11,7 +11,6 @@ process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-pg-"));
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __resetTestDb, __setTestDb } from "../../db/client";
-import { runWithIdentity } from "../../auth/request-context";
 import { decryptSecret, encryptSecret } from "../../crypto";
 import { activities as activity } from "../../db/schema/control-plane/activity";
 import {
@@ -19,29 +18,41 @@ import {
   appStoreUpdates,
 } from "../../db/schema/control-plane/app-store";
 import { appMounts, apps } from "../../db/schema/control-plane/apps";
+import { backupRuns } from "../../db/schema/control-plane/backups";
 import { deployments } from "../../db/schema/control-plane/deployments";
 import { envVars } from "../../db/schema/control-plane/env-vars";
 import { suspensionRunning } from "../../db/schema/control-plane/identity";
-import { __resetQueueForTest, deployRuns } from "../../deploy/deploy-queue";
+import { __resetQueueForTest } from "../../deploy/deploy-queue";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import { __settleAlertsForTest } from "../../notify/dispatch";
 import type { StoreStep } from "../../templates/releases";
-import {
-  catalogEntry,
+import type {
   fakeCatalog,
-  type TestRelease,
+  TestRelease,
 } from "../../templates/release-test-helpers";
-import {
-  seedDeployment,
-  seedServer,
-  TRUNCATE_PROJECT_GRAPH,
-} from "../app-graph-test-helpers";
-import { createAppFromTemplate } from "../apps/create-from-template";
+import { seedDeployment } from "../app-graph-test-helpers";
+import { deleteApp } from "../apps/delete";
+import { seedDestination } from "../backup-test-helpers";
+import { executeBackup } from "../backups/execute-backup";
+import { restoreBackup } from "../backups/restore";
 import { reconcileInterruptedRestores } from "../backups/orphan-sweep";
-import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
+import { TEAM_A, USER_1 } from "../identity-test-helpers";
+import { saveNotificationChannel } from "../notifications";
 import { holdKeyedLock } from "../keyed-mutex";
 import { stopRows } from "../team-lifecycle/running";
 import { installOf } from "./app-store-test-helpers";
-import { Box, forever, hurry, unreachable, until } from "./box-test-helpers";
+import {
+  asOwner,
+  compose,
+  config,
+  forever,
+  hurry,
+  NEW,
+  seedNotes,
+  unreachable,
+  until,
+  type Box,
+} from "./box-test-helpers";
 import { recoverStoreUpdates, startGoBack, startUpdate } from "./engine";
 import { heldUpdates } from "./hold";
 import { getStoreApp } from "./read";
@@ -52,29 +63,6 @@ let catalog: ReturnType<typeof fakeCatalog>;
 let box: Box;
 let appId: string;
 
-const compose = (tag: string, more = "") =>
-  `services:\n  web:\n    image: acme/notes:${tag}\n    restart: unless-stopped\n    healthcheck:\n      test: ["CMD", "true"]\n    environment:\n      DB: \${DB_PASSWORD}\n${more}    volumes:\n      - data:/data\nvolumes:\n  data: {}\n`;
-const config = (theme: string, env = "") => `[variables]
-db_password = "\${password:32}"
-${env && 'queue_key = "${password:16}"'}
-
-[config]
-[[config.domains]]
-serviceName = "web"
-port = 8080
-host = "\${domain}"
-
-[config.env]
-DB_PASSWORD = "\${db_password}"
-LEVEL = "info"
-${env}
-[[config.mounts]]
-filePath = "notes.conf"
-content = """
-theme=${theme}
-"""
-`;
-const NEW = 'QUEUE_KEY = "${queue_key}"\nDB_COPY = "${db_password}"';
 const step = (command: string): StoreStep => ({
   service: "web",
   command,
@@ -99,8 +87,6 @@ after(async () => {
   await pg.close();
 });
 
-const asOwner = <T>(fn: () => Promise<T>): Promise<T> =>
-  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
 const by = (automatic = false) => ({
   automatic,
   actor: "Ada",
@@ -137,27 +123,7 @@ const said = async () =>
 beforeEach(async () => {
   mock.method(console, "warn", () => {});
   mock.method(console, "error", () => {});
-  __resetQueueForTest();
-  heldUpdates.clear();
-  await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table users, teams restart identity cascade;`);
-  await seedIdentity(db, {
-    users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
-  });
-  await seedServer(db);
-  catalog = fakeCatalog();
-  catalog.install();
-  catalog.put(1, { compose: compose("1"), config: config("dark") });
-  box = new Box();
-  box.install("notes");
-  catalog.files.set("/templates/notes", JSON.stringify(catalogEntry));
-  const app = await asOwner(() =>
-    createAppFromTemplate({ templateSlug: "notes", deploy: true }),
-  );
-  appId = app.id;
-  await until(async () => (await row()).status === "active");
-  await until(() => !deployRuns("notes"));
-  box.calls = [];
+  ({ catalog, box, appId } = await seedNotes(db, pg));
 });
 
 /** Everything the App had before the update, and the App running on it. */
@@ -699,6 +665,113 @@ test("a suspension that lands during an update waits for it, then stops the App"
   await done;
   assert.equal((await last()).status, "done");
   assert.equal((await db.select().from(suspensionRunning)).length, 1);
+});
+
+test("a backup knows its release, and restoring it brings that release back", async () => {
+  second();
+  await seedDestination(db, { id: "dst", kind: "s3" });
+  const env = await envOf();
+  const backup = () =>
+    asOwner(() =>
+      executeBackup(TEAM_A, "Ada", {
+        backupId: null,
+        kind: "app",
+        databaseId: null,
+        appId,
+        destinationId: "dst",
+        retentionCount: 5,
+      }),
+    );
+  const old = await backup();
+  await update();
+  const fresh = await backup();
+  const releases = await db
+    .select({ id: backupRuns.id, release: backupRuns.storeRelease })
+    .from(backupRuns);
+  assert.deepEqual(Object.fromEntries(releases.map((r) => [r.id, r.release])), {
+    [old.id]: 1,
+    [fresh.id]: 2,
+  });
+
+  // A restore that fails changes nothing of the App.
+  box.at.restore = boom;
+  await assert.rejects(asOwner(() => restoreBackup(old.id)));
+  assert.equal((await installOf(db, appId)).release, 2);
+  assert.match((await row()).compose!, /notes:2/);
+  // Nor does one whose release nobody can read.
+  box.at = { restore: () => assert.fail("the data was touched") };
+  process.env.DEPLO_TEMPLATES_PUBLIC_KEY = catalog.stranger().pem;
+  catalog.state.down = true;
+  await assert.rejects(
+    asOwner(() => restoreBackup(old.id)),
+    { key: "apps.store.catalogSilent" },
+  );
+  process.env.DEPLO_TEMPLATES_PUBLIC_KEY = catalog.keys.pem;
+  catalog.state.down = false;
+  box.at = {};
+
+  await asOwner(() => restoreBackup(old.id));
+  const install = await installOf(db, appId);
+  assert.equal(install.release, 1);
+  assert.equal(install.version, "1.0.0");
+  assert.equal((await row()).compose, compose("1"));
+  assert.match(await conf(), /theme=dark/);
+  assert.equal((await envOf()).DB_PASSWORD, env.DB_PASSWORD);
+  assert.equal(box.version(), "1");
+  assert.equal(box.data, "mine");
+  // Its update comes again, every step of it.
+  await update();
+  assert.equal((await installOf(db, appId)).release, 2);
+  assert.equal(box.data, "mine+v2");
+});
+
+test("the team hears of an update it did not ask for, and of any that failed", async () => {
+  await asOwner(() =>
+    saveNotificationChannel(null, { kind: "webhook", url: "https://ops/hook" }),
+  );
+  const alerts: { event: string; body: string }[] = [];
+  const store = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init?: RequestInit) => {
+    if (!String(url).startsWith("https://ops/")) return store(url, init);
+    alerts.push(JSON.parse(String(init!.body)));
+    return new Response("{}");
+  }) as typeof fetch;
+  const heard = async () => {
+    await __settleAlertsForTest();
+    return alerts
+      .splice(0)
+      .filter((a) => JSON.stringify(a).includes("store_app_"))
+      .map((a) => JSON.stringify(a));
+  };
+
+  second();
+  await update();
+  assert.deepEqual(await heard(), []);
+  const plain = (n: number) =>
+    catalog.put(n, { compose: compose(String(n)), config: config("light") });
+  plain(3);
+  await update(true);
+  const [updated, ...more] = await heard();
+  assert.equal(more.length, 0);
+  assert.match(updated!, /store_app_updated.*Notes was updated to 3\.0\.0/);
+
+  plain(4);
+  box.at.deploy = boom;
+  await update();
+  const [failed] = await heard();
+  assert.match(failed!, /store_app_update_failed.*It is on 3\.0\.0 again/);
+
+  box.at.restore = boom;
+  await update();
+  assert.match((await heard())[0]!, /copy of its data is safe/);
+});
+
+test("a deleted App takes the copies of its updates with it", async () => {
+  second();
+  await update();
+  assert.equal(box.copies.size, 1);
+  await asOwner(() => deleteApp(appId));
+  assert.equal(box.copies.size, 0);
 });
 
 test("an App no longer kept updated cannot be updated", async () => {

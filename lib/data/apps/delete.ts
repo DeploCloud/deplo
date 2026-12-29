@@ -19,6 +19,7 @@ import { sweepSupersededAppImages } from "../docker-cleanup/deploy-sweep";
 import { releaseOrphanAddresses } from "../ip-pool/orphans";
 import { teardownOrQueue } from "../teardown-queue";
 import { recordActivity } from "../activity";
+import { deleteStoreCopies } from "../app-store/copy";
 import { activityText } from "../../i18n/activity-text";
 import {
   deleteBackupsWithTarget,
@@ -143,6 +144,7 @@ async function removeApp(
   await destroyPreviewsForApp(id).catch(note("its previews"));
   const ok = await tearDown();
   await removeUploads(id).catch(note("its uploaded code"));
+  await deleteStoreCopies(id).catch(note("the copy kept by its last update"));
   const heldDns = await takeAppDns([id]).catch((e) => {
     note("its DNS records")(e);
     return [];

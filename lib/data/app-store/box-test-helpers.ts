@@ -1,11 +1,26 @@
+import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
+import { runWithIdentity } from "../../auth/request-context";
 import { getDb } from "../../db/client";
+import type { TestDb } from "../../db/test-harness";
 import { apps } from "../../db/schema/control-plane/apps";
 import { deployments } from "../../db/schema/control-plane/deployments";
-import { __setRunnerForTest } from "../../deploy/deploy-queue";
+import {
+  __resetQueueForTest,
+  __setRunnerForTest,
+  deployRuns,
+} from "../../deploy/deploy-queue";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { AgentUnreachableError } from "../../infra/agent-client/errors";
+import {
+  catalogEntry,
+  fakeCatalog,
+} from "../../templates/release-test-helpers";
+import { seedServer, TRUNCATE_PROJECT_GRAPH } from "../app-graph-test-helpers";
+import { createAppFromTemplate } from "../apps/create-from-template";
+import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
+import { heldUpdates } from "./hold";
 import { pause, timing } from "./timing";
 
 type Op =
@@ -99,6 +114,7 @@ export class Box {
         capabilities: [
           "backup",
           "backup-store",
+          "backup-encrypt-s3",
           "volume-usage",
           "deploy.network",
           "http-probe",
@@ -144,12 +160,16 @@ export class Box {
         this: Box,
         req: {
           project: { volumeNames: string[] };
-          store: { objectKey: string };
+          store?: { objectKey: string };
+          s3?: { objectKey: string };
           ageRecipient: string;
         },
       ) {
-        if (this.running) throw new Error("copied while it ran");
-        if (!req.ageRecipient) throw new Error("copied in the clear");
+        const key = (req.store ?? req.s3)!.objectKey;
+        if (this.running && key.startsWith("store-updates/"))
+          throw new Error("copied while it ran");
+        if (req.store && !req.ageRecipient)
+          throw new Error("copied in the clear");
         const done = await attempt("backup", () => {});
         const empty = !this.holdsFiles && req.project.volumeNames.length > 0;
         if (!done.ok || empty) {
@@ -164,7 +184,7 @@ export class Box {
           return;
         }
         const sha256 = `sha-of-${this.data}`;
-        this.copies.set(req.store.objectKey, {
+        this.copies.set(key, {
           yaml: this.yaml,
           data: this.data,
           sha256,
@@ -175,18 +195,19 @@ export class Box {
         this: Box,
         req: {
           project: { volumeNames: string[] };
-          store: { objectKey: string };
+          store?: { objectKey: string };
+          s3?: { objectKey: string };
           ageIdentity: string;
           expectedSha256: string;
         },
       ) {
-        const copy = this.copies.get(req.store.objectKey);
+        const copy = this.copies.get((req.store ?? req.s3)!.objectKey);
         const done = await attempt("restore", () => {});
         const error = !done.ok
           ? done.error
           : !copy || copy.sha256 !== req.expectedSha256
             ? "this copy is not the one that was made"
-            : !req.ageIdentity.startsWith("AGE-SECRET-KEY-")
+            : req.store && !req.ageIdentity.startsWith("AGE-SECRET-KEY-")
               ? "no key"
               : "";
         if (!error) {
@@ -237,4 +258,59 @@ export function hurry(): void {
 export async function until(what: () => unknown): Promise<void> {
   for (const end = Date.now() + 1_500; !(await what()); await pause(3))
     if (Date.now() > end) throw new Error("it never came");
+}
+
+export const compose = (tag: string, more = "") =>
+  `services:\n  web:\n    image: acme/notes:${tag}\n    restart: unless-stopped\n    healthcheck:\n      test: ["CMD", "true"]\n    environment:\n      DB: \${DB_PASSWORD}\n${more}    volumes:\n      - data:/data\nvolumes:\n  data: {}\n`;
+export const config = (theme: string, env = "") => `[variables]
+db_password = "\${password:32}"
+${env && 'queue_key = "${password:16}"'}
+
+[config]
+[[config.domains]]
+serviceName = "web"
+port = 8080
+host = "\${domain}"
+
+[config.env]
+DB_PASSWORD = "\${db_password}"
+LEVEL = "info"
+${env}
+[[config.mounts]]
+filePath = "notes.conf"
+content = """
+theme=${theme}
+"""
+`;
+/** What a second release adds: a password of its own, and the first one's under another name. */
+export const NEW = 'QUEUE_KEY = "${queue_key}"\nDB_COPY = "${db_password}"';
+
+export const asOwner = <T>(fn: () => Promise<T>): Promise<T> =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+
+/** An App of the App Store's first release, running on a server of its own. */
+export async function seedNotes(db: TestDb, pg: PGlite) {
+  __resetQueueForTest();
+  heldUpdates.clear();
+  await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
+    truncate table users, teams restart identity cascade;`);
+  await seedIdentity(db, {
+    users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
+  });
+  await seedServer(db);
+  const catalog = fakeCatalog();
+  catalog.install();
+  catalog.put(1, { compose: compose("1"), config: config("dark") });
+  catalog.files.set("/templates/notes", JSON.stringify(catalogEntry));
+  const box = new Box();
+  box.install("notes");
+  const { id: appId } = await asOwner(() =>
+    createAppFromTemplate({ templateSlug: "notes", deploy: true }),
+  );
+  await until(async () => {
+    const [app] = await db.select().from(apps).where(eq(apps.id, appId));
+    return app!.status === "active" && !deployRuns("notes");
+  });
+  box.calls = [];
+  return { catalog, box, appId };
 }

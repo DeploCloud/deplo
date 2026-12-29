@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt, ne } from "drizzle-orm";
 
 import { decryptSecretOrThrow, encryptSecret } from "../../crypto";
 import { getDb } from "../../db/client";
@@ -168,6 +168,11 @@ export async function restoreCopy(hold: Hold): Promise<void> {
   );
 }
 
+const holdsCopy = and(
+  isNotNull(appStoreUpdates.objectKey),
+  isNull(appStoreUpdates.archiveDeletedAt),
+);
+
 /** Deletes an update's copy; false when its server did not, so that it is asked again. */
 export async function deleteCopy(
   u: Pick<StoreUpdateRow, "id" | "teamId" | "serverId" | "objectKey">,
@@ -188,4 +193,38 @@ export async function deleteCopy(
     .set({ archiveDeletedAt: nowIso() })
     .where(eq(appStoreUpdates.id, u.id));
   return true;
+}
+
+/** Every copy an App still has: with its row gone, nothing would name them. Throws when a server kept one. */
+export async function deleteStoreCopies(appId: string): Promise<void> {
+  const kept = await getDb()
+    .select()
+    .from(appStoreUpdates)
+    .where(and(eq(appStoreUpdates.appId, appId), holdsCopy));
+  const gone = await Promise.all(kept.map(deleteCopy));
+  if (gone.includes(false)) throw new Error("its server did not answer");
+}
+
+const KEPT_MS = 7 * 24 * 60 * 60_000;
+
+/** Deletes the copies older than 7 days; one whose data is still to be put back stays. */
+export async function sweepStoreCopies(now: Date = new Date()): Promise<void> {
+  const old = await getDb()
+    .select()
+    .from(appStoreUpdates)
+    .where(
+      and(
+        holdsCopy,
+        ne(appStoreUpdates.status, "running"),
+        lt(
+          appStoreUpdates.finishedAt,
+          new Date(now.getTime() - KEPT_MS).toISOString(),
+        ),
+        // Its phase stays on a failed update until its data is back.
+        isNull(appStoreUpdates.phase),
+      ),
+    )
+    .orderBy(asc(appStoreUpdates.finishedAt))
+    .limit(50);
+  for (const u of old) await deleteCopy(u);
 }

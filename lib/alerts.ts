@@ -47,6 +47,17 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
       "An app or database needs a security fix for a critical flaw, or one already used in attacks.",
     defaultOn: true,
   },
+  store_app_updated: {
+    label: "App updated by itself",
+    description: "Deplo installed an update from the App Store.",
+    defaultOn: true,
+  },
+  store_app_update_failed: {
+    label: "App update failed",
+    description:
+      "An update from the App Store did not work, and the version from before runs again.",
+    defaultOn: true,
+  },
   app_out_of_memory: {
     label: "App ran out of memory",
     description: "An app used all the memory it may use and was killed.",
@@ -332,6 +343,8 @@ export const ALERT_CATEGORIES: {
       "app_out_of_memory",
       "team_usage_high",
       "security_update_available",
+      "store_app_updated",
+      "store_app_update_failed",
     ],
   },
   {

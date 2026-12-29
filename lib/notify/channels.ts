@@ -240,7 +240,11 @@ const DANGER = new Set<AlertKey>([
   "git_connection_failing",
   "failed_logins",
 ]);
-const GOOD = new Set<AlertKey>(["server_online", "database_ready"]);
+const GOOD = new Set<AlertKey>([
+  "server_online",
+  "database_ready",
+  "store_app_updated",
+]);
 const WARN = new Set<AlertKey>([
   "cron_run_lost",
   "app_unresponsive",

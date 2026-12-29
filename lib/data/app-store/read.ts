@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, desc, eq, gte } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import {
   appStoreInstalls,
   appStoreUpdates,
@@ -80,8 +80,9 @@ export interface StoreApp extends StoreAppMatch {
 /** Ungated: for an App the caller already went through a gate for. */
 export async function loadStoreInstall(
   appId: string,
+  db: DbTx | ReturnType<typeof getDb> = getDb(),
 ): Promise<StoreInstall | null> {
-  const [install] = await getDb()
+  const [install] = await db
     .select()
     .from(appStoreInstalls)
     .where(eq(appStoreInstalls.appId, appId))

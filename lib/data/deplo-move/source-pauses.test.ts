@@ -34,6 +34,8 @@ import { setDatabaseMounts } from "../databases/mounts";
 import { cancelMoveCode } from "./source";
 import { deployments } from "../../db/schema/control-plane/deployments";
 import { seedDeployment } from "../app-graph-test-helpers";
+import { TEAM_A } from "../identity-test-helpers";
+import { seedUpdate } from "../app-store/app-store-test-helpers";
 import { __setPauseTimingForTest, resumeLapsedPauses } from "./source-pauses";
 import { moveHello } from "./source-api";
 import { moveVolume } from "./source-streams";
@@ -127,6 +129,18 @@ test("an app with a deploy under way is not lent: the deploy would start it unde
   await assert.rejects(movePause(caller, WEB), /being deployed/);
   assert.deepEqual(agent.calls, ["stop:web", "start:web"]);
   assert.equal((await pauses()).length, 0);
+});
+
+test("an app being updated from the App Store is not lent", async () => {
+  await seedWeb();
+  const caller = await copying();
+  agent.running.set("web", true);
+  await seedUpdate(db, WEB.id, { teamId: TEAM_A, serverId: SRV });
+  await assert.rejects(movePause(caller, WEB), {
+    status: 409,
+    message: /being updated/,
+  });
+  assert.deepEqual(agent.calls, []);
 });
 
 test("a lapsed lease starts the workload again, and only once", async () => {

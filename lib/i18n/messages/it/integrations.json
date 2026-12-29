@@ -412,6 +412,14 @@
       "domain_dns_drift": {
         "label": "Il dominio punta altrove",
         "description": "Un dominio non punta più al server che lo serve."
+      },
+      "store_app_updated": {
+        "label": "App aggiornata da sola",
+        "description": "{brand} ha installato un aggiornamento dall'App Store."
+      },
+      "store_app_update_failed": {
+        "label": "Aggiornamento dell'App non riuscito",
+        "description": "Un aggiornamento dall'App Store non ha funzionato, e la versione di prima è di nuovo in esecuzione."
       }
     }
   }

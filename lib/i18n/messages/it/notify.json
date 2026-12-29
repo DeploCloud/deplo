@@ -41,6 +41,15 @@
     "loopStopped": {
       "title": "{name} è stata fermata",
       "body": "Si è riavviata {count, plural, one {# volta} other {# volte}} in mezz'ora, quindi {brand} l'ha fermata. Nei log trovi il motivo."
+    },
+    "storeUpdated": {
+      "title": "{name} è stata aggiornata a {version}",
+      "body": "Era alla {previous}. Una copia dei suoi dati di prima resta per 7 giorni: Torna indietro nelle sue impostazioni la rimette."
+    },
+    "storeUpdateFailed": {
+      "title": "L'aggiornamento di {name} a {version} non è riuscito",
+      "body": "È di nuovo alla {previous}, con i suoi dati. {error}",
+      "safe": "{name} non è in esecuzione. La copia dei suoi dati è al sicuro: apri le sue impostazioni e scegli Torna indietro."
     }
   },
   "deployments": {

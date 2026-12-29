@@ -23,6 +23,8 @@ import { serverErrorText } from "../../infra/server-health";
 import { withoutRequestCache } from "../../request-cache";
 import { getStoreRelease, type StoreRelease } from "../../templates/releases";
 import type { App, AppStatus } from "../../types/app";
+import { dispatchAlert } from "../../notify/dispatch";
+import { localized } from "../../notify/text";
 import { recordActivity } from "../activity";
 import { loadAppGraph } from "../app-graph-load";
 import { setAppStatus, startAppStack } from "../apps/lifecycle";
@@ -274,6 +276,23 @@ async function install(job: Job, by: UpdateBy): Promise<boolean> {
     app.id,
     app.teamId,
   );
+  // Whoever pressed Update watches it.
+  if (by.automatic)
+    dispatchAlert({
+      teamId: app.teamId,
+      key: "store_app_updated",
+      ...localized((t) => ({
+        title: t("apps.storeUpdated.title", {
+          name: app.name,
+          version: target.version,
+        }),
+        body: t("apps.storeUpdated.body", {
+          previous: hold.update.fromVersion,
+        }),
+      })),
+      path: `/apps/${app.slug}/settings`,
+      appId: app.id,
+    });
   await stopIfSuspended(app.teamId, { kind: "app", id: app.id });
   return true;
 }
@@ -528,7 +547,7 @@ async function finish(
 ): Promise<void> {
   await hold.save({ phase: null, ...end, finishedAt: nowIso() });
   const { appId, teamId, fromVersion, toVersion } = hold.update;
-  const app = (await loadAppGraph(appId))?.name ?? "";
+  const { name: app = "", slug } = (await loadAppGraph(appId)) ?? {};
   await recordActivity(
     "app",
     end.status === "undone"
@@ -542,6 +561,25 @@ async function finish(
     appId,
     teamId,
   );
+  if (end.status === "failed")
+    dispatchAlert({
+      teamId,
+      key: "store_app_update_failed",
+      ...localized((t) => ({
+        title: t("apps.storeUpdateFailed.title", {
+          name: app,
+          version: toVersion,
+        }),
+        body: end.phase
+          ? t("apps.storeUpdateFailed.safe", { name: app })
+          : t("apps.storeUpdateFailed.body", {
+              previous: fromVersion,
+              error: end.error ?? "",
+            }),
+      })),
+      path: `/apps/${slug}/settings`,
+      appId,
+    });
   // With its data still to be put back, the stack stays as the restore left it.
   if (!end.phase) await catchUp(appId);
   await stopIfSuspended(teamId, { kind: "app", id: appId });

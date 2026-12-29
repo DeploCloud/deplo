@@ -5,6 +5,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { getDb, type DbTx } from "../../db/client";
 import { hasPendingLock } from "../keyed-mutex";
 import { assertNotStoreUpdating } from "../app-store/guard";
+import { loadStoreInstall } from "../app-store/read";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
@@ -212,7 +213,12 @@ export async function executeBackup(
       if (opts.kind === "app")
         await assertNotStoreUpdating({ id: targetKey, name: label }, tx);
     }
-    await tx.insert(backupRunsTable).values(backupRunToRow(run));
+    const install =
+      opts.kind === "app" ? await loadStoreInstall(targetKey, tx) : null;
+    await tx.insert(backupRunsTable).values({
+      ...backupRunToRow(run),
+      storeRelease: install?.release ?? null,
+    });
     if (opts.backupId) {
       const [prev] = await tx
         .select({

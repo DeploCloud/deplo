@@ -41,6 +41,15 @@
     "loopStopped": {
       "title": "{name} foi parada",
       "body": "Ela reiniciou {count, plural, one {# vez} other {# vezes}} em meia hora, então o {brand} a parou. Os logs dizem o motivo."
+    },
+    "storeUpdated": {
+      "title": "{name} foi atualizado para {version}",
+      "body": "Estava na {previous}. Uma cópia dos dados de antes fica guardada por 7 dias: Voltar atrás nas configurações a repõe."
+    },
+    "storeUpdateFailed": {
+      "title": "A atualização de {name} para {version} falhou",
+      "body": "Está de novo na {previous}, com os dados dele. {error}",
+      "safe": "{name} não está rodando. A cópia dos dados está segura: abra as configurações e escolha Voltar atrás."
     }
   },
   "deployments": {

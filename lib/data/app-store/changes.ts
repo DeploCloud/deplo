@@ -129,28 +129,30 @@ async function configChanges(
   return { env, files };
 }
 
-/** Writes the release's changes on the App, and beside them how to take them back. */
+/** Writes the release's changes on the App, and beside them how to take them back: `updateId` null keeps no way back. */
 export async function applyChanges(
   tx: DbTx,
-  updateId: string,
+  updateId: string | null,
   app: App,
   changes: StoreChanges,
   userId: string | null,
 ): Promise<void> {
-  const undo: (typeof appStoreUpdateChanges.$inferInsert)[] = [
-    ...changes.env.map(({ key }) => ({
-      updateId,
-      kind: "variable",
-      name: key,
-      contentBefore: null,
-    })),
-    ...changes.files.map(({ path, before }) => ({
-      updateId,
-      kind: "file",
-      name: path,
-      contentBefore: before,
-    })),
-  ];
+  const undo = updateId
+    ? [
+        ...changes.env.map(({ key }) => ({
+          updateId,
+          kind: "variable",
+          name: key,
+          contentBefore: null,
+        })),
+        ...changes.files.map(({ path, before }) => ({
+          updateId,
+          kind: "file",
+          name: path,
+          contentBefore: before,
+        })),
+      ]
+    : [];
   if (undo.length > 0) await tx.insert(appStoreUpdateChanges).values(undo);
   await insertEnvVars(tx, newEnvVars(changes.env, app.id, userId));
   let position = Math.max(
