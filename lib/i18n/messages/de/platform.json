@@ -519,6 +519,7 @@
     "uploadShort": "Hochladen",
     "emptyTitle": "Keine Erweiterungen installiert",
     "emptyDescription": "Erweiterungen fügen dem Panel Funktionen hinzu. Lade ein .depx-Paket hoch oder zieh es auf diese Seite.",
+    "emptyNoUploads": "Erweiterungen bringen neue Funktionen ins Panel. Für dieses {brand} gibt es noch keine.",
     "loadFailed": "Erweiterungen konnten nicht geladen werden",
     "unverified": "Nicht verifiziert",
     "unverifiedHint": "Nicht vom Marketplace signiert: Sie wurde von Hand hochgeladen.",

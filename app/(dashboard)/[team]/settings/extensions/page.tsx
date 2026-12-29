@@ -7,6 +7,7 @@ import {
   ExtensionsHeader,
 } from "@/components/settings/extensions/extension-list";
 import { ExtensionsTab } from "@/components/settings/extensions/extensions-tab";
+import { uploadsUnavailable } from "@/lib/data/beta-features/catalog";
 import { betaFeatureOn } from "@/lib/data/beta-features/settings";
 import { listConfigurableExtensions } from "@/lib/data/extension-packages";
 import { runWithLocale } from "@/lib/i18n/request-locale";
@@ -23,7 +24,12 @@ export async function generateMetadata() {
 export default async function ExtensionSettingsPage() {
   if (await isInstanceAdmin()) {
     if (!(await betaFeatureOn("extensions"))) notFound();
-    return <ExtensionsTab maxBytes={LIMITS.archive} />;
+    return (
+      <ExtensionsTab
+        maxBytes={LIMITS.archive}
+        canUpload={!(await uploadsUnavailable())}
+      />
+    );
   }
   const extensions = await runWithLocale(
     await getLocale(),

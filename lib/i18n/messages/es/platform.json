@@ -519,6 +519,7 @@
     "uploadShort": "Subir",
     "emptyTitle": "No hay extensiones instaladas",
     "emptyDescription": "Las extensiones añaden funciones al panel. Sube un paquete .depx, o suéltalo en esta página.",
+    "emptyNoUploads": "Las extensiones añaden funciones al panel. Por ahora no hay ninguna para este {brand}.",
     "loadFailed": "No se pudieron cargar las extensiones",
     "unverified": "Sin verificar",
     "unverifiedHint": "El marketplace no la firmó: se subió a mano.",

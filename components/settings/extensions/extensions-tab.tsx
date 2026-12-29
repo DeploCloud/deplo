@@ -50,7 +50,13 @@ async function fetchList(): Promise<{
   }
 }
 
-export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
+export function ExtensionsTab({
+  maxBytes,
+  canUpload,
+}: {
+  maxBytes: number;
+  canUpload: boolean;
+}) {
   const t = useTranslations("platform.extensions");
   const tr = useTranslations("platform.extensions.removedData");
   const tu = useTranslations("platform.extensions.update");
@@ -129,7 +135,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
       onDragOver={(e) => {
         if (!carriesFiles(e)) return;
         e.preventDefault();
-        setDragging(onPage(e));
+        setDragging(canUpload && onPage(e));
       }}
       onDragLeave={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null))
@@ -139,7 +145,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
         if (!carriesFiles(e)) return;
         e.preventDefault();
         setDragging(false);
-        if (!onPage(e)) return;
+        if (!canUpload || !onPage(e)) return;
         const file = e.dataTransfer.files[0];
         if (file) send(file);
       }}
@@ -148,7 +154,7 @@ export function ExtensionsTab({ maxBytes }: { maxBytes: number }) {
         list={list}
         upload={upload}
         dragging={dragging}
-        onUpload={() => input.current?.click()}
+        onUpload={canUpload ? () => input.current?.click() : null}
         onRetry={() => {
           setList({ kind: "loading" });
           void load();

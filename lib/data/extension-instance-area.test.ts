@@ -115,9 +115,12 @@ async function seed(profile: "standard" | "hosting") {
   });
   // The provider's staff need no team of their own.
   await db.delete(memberships).where(eq(memberships.userId, STAFF));
-  await db
-    .update(instanceSettings)
-    .set({ extensionsEnabled: true, updatedAt: nowIso() });
+  await db.update(instanceSettings).set({
+    extensionsEnabled: true,
+    canaryReleases: true,
+    devMode: true,
+    updatedAt: nowIso(),
+  });
   await twoFactor(USER_1);
   desk = await install(deskDepx("desk"));
 }

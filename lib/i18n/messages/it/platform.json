@@ -519,6 +519,7 @@
     "uploadShort": "Carica",
     "emptyTitle": "Nessuna estensione installata",
     "emptyDescription": "Le estensioni aggiungono funzioni al pannello. Carica un pacchetto .depx, o trascinalo su questa pagina.",
+    "emptyNoUploads": "Le estensioni aggiungono funzioni al pannello. Per ora non ce ne sono per questo {brand}.",
     "loadFailed": "Impossibile caricare le estensioni",
     "unverified": "Non verificata",
     "unverifiedHint": "Non firmata dal marketplace: è stata caricata a mano.",

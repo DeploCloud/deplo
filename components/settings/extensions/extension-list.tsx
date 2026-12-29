@@ -88,7 +88,8 @@ export function ExtensionsView({
   list: ListState;
   upload: UploadState;
   dragging?: boolean;
-  onUpload: () => void;
+  // Null while this Deplo takes no upload.
+  onUpload: (() => void) | null;
   onRetry: () => void;
   onResume: (e: ListedExtension) => Promise<ActionResult<unknown>>;
   onDismiss: () => void;
@@ -101,10 +102,12 @@ export function ExtensionsView({
     <div className="space-y-4">
       <ExtensionsHeader
         actions={
-          <Button onClick={onUpload} disabled={upload.kind === "uploading"}>
-            <Upload className="size-4" />
-            {t("uploadShort")}
-          </Button>
+          onUpload && (
+            <Button onClick={onUpload} disabled={upload.kind === "uploading"}>
+              <Upload className="size-4" />
+              {t("uploadShort")}
+            </Button>
+          )
         }
       />
       <div>
@@ -112,7 +115,7 @@ export function ExtensionsView({
           <div className="pb-4">
             <UploadStatus
               upload={shown ?? upload}
-              onChooseAnother={onUpload}
+              onChooseAnother={onUpload ?? onDismiss}
               onDismiss={onDismiss}
             />
           </div>
@@ -137,7 +140,7 @@ export function ExtensionsView({
             graphic={<NoExtensionsArt />}
             title={dragging ? t("drop") : t("emptyTitle")}
             docs="extensions.overview"
-            description={t("emptyDescription")}
+            description={t(onUpload ? "emptyDescription" : "emptyNoUploads")}
           />
         ) : (
           <div

@@ -69,7 +69,13 @@ export async function listBetaFeatures(
   catalog: readonly BetaFeatureDef[] = BETA_FEATURES,
 ): Promise<BetaFeature[]> {
   await requireInstanceAdmin();
-  return Promise.all(catalog.map(async (def) => (await read(def)).feature));
+  const all = await Promise.all(
+    catalog.map(async (def) => {
+      const { feature } = await read(def);
+      return feature.enabled || !(await def.unavailable?.()) ? feature : null;
+    }),
+  );
+  return all.filter((f) => f !== null);
 }
 
 export async function setBetaFeature(
@@ -83,6 +89,8 @@ export async function setBetaFeature(
   const { feature, lockedOn } = await read(def);
   if (feature.enabled === enabled) return feature;
   if (!enabled && lockedOn) throw lockedOn;
+  const unavailable = enabled && (await def.unavailable?.());
+  if (unavailable) throw unavailable;
   const set = { [def.column]: enabled, updatedAt: nowIso() };
   await getDb()
     .insert(instanceSettings)

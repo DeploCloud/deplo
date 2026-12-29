@@ -22,12 +22,14 @@ const realFetch = globalThis.fetch;
 const sent: string[] = [];
 let refreshes = 0;
 let refuse = false;
+let canUpload = true;
 
 beforeEach(async () => {
   await __resetServerConnectionForTests();
   sent.length = 0;
   refreshes = 0;
   refuse = false;
+  canUpload = true;
   globalThis.fetch = async (_url, init) => {
     const { query } = JSON.parse(String(init?.body)) as { query: string };
     sent.push(query.split(/[\s({]/)[0]);
@@ -47,7 +49,7 @@ after(() => {
 function drawn(): ReactElement<Record<string, unknown>>[] {
   let tree: ReactNode;
   function Probe() {
-    tree = ExtensionsTab({ maxBytes: 1_000 });
+    tree = ExtensionsTab({ maxBytes: 1_000, canUpload });
     return null;
   }
   const router = { refresh: () => refreshes++ } as unknown as AppRouterInstance;
@@ -124,6 +126,9 @@ test("a file dropped on an open dialog does not take its package's place", () =>
     assert.equal(uploads, 1);
     drop(false);
     assert.equal(uploads, 1);
+    canUpload = false;
+    drop(true);
+    assert.equal(uploads, 1, "without uploads a drop does nothing");
   } finally {
     globalThis.XMLHttpRequest = had;
   }

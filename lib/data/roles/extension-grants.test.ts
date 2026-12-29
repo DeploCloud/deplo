@@ -139,6 +139,8 @@ beforeEach(async () => {
   await db.insert(instanceSettings).values({
     id: "default",
     extensionsEnabled: true,
+    canaryReleases: true,
+    devMode: true,
     updatedAt: nowIso(),
   });
   // Team A has opened its roles once; team B never has, so its built-in roles do not exist yet.

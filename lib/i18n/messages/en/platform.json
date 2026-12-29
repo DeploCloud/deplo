@@ -519,6 +519,7 @@
     "uploadShort": "Upload",
     "emptyTitle": "No extensions installed",
     "emptyDescription": "Extensions add features to the panel. Upload a .depx package, or drop one on this page.",
+    "emptyNoUploads": "Extensions add features to the panel. None is available for this {brand} yet.",
     "loadFailed": "Extensions could not be loaded",
     "unverified": "Unverified",
     "unverifiedHint": "Not signed by the marketplace: it was uploaded by hand.",

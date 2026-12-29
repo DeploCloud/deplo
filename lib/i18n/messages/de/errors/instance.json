@@ -82,6 +82,7 @@
     "notNewer": "{name} {installed} ist installiert, und {version} ist nicht neuer. Um zu einer früheren Version zurückzukehren, deinstalliere sie zuerst: Ihre Daten bleiben erhalten.",
     "updateStorageChanged": "{name} {version} würde Daten löschen oder ändern, die die installierte Version speichert: {changes}. Ein Update kann nur Daten hinzufügen.",
     "updatedMeanwhile": "Jemand hat {name} bereits auf {version} aktualisiert. Lade die Seite neu und lade die Datei dann erneut hoch.",
+    "developerOnly": "Erweiterungen lassen sich nur im Entwicklermodus hochladen. Ein Instanz-Admin schaltet ihn unter Einstellungen → Plattform ein.",
     "profileOnly": "{name} ist für Hosting-Anbieter gemacht und in {brand} enthalten: Sie kann nicht hochgeladen werden.",
     "profileOwned": "{name} gehört zu diesem {brand} für Hosting: Sie wird zusammen damit aktualisiert und kann nicht ersetzt oder deinstalliert werden.",
     "slugReserved": "Der Slug {slug} gehört zu der Erweiterung, die in diesem {brand} für Hosting enthalten ist. Gib deiner im Manifest einen anderen Slug.",

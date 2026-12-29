@@ -39,6 +39,7 @@ import {
   listExtensions,
   stageExtensionPackage,
   uninstallExtension,
+  updateExtension,
   type StagedPackage,
 } from "./extension-packages";
 import { listBetaFeatures, setBetaFeature } from "./beta-features/settings";
@@ -74,12 +75,16 @@ beforeEach(async () => {
   await switchOn(true);
 });
 
+// The only Deplo that takes an upload.
+const DEVELOPER = { canaryReleases: true, devMode: true };
+
 async function switchOn(on: boolean) {
   await db
     .insert(instanceSettings)
     .values({
       id: "default",
       extensionsEnabled: on,
+      ...DEVELOPER,
       updatedAt: nowIso(),
     })
     .onConflictDoUpdate({
@@ -137,6 +142,36 @@ test("with beta features off the upload is refused", async () => {
   await assert.rejects(
     asAdmin(() => listExtensions()),
     /beta/,
+  );
+});
+
+test("out of developer mode nothing is uploaded, installed or updated, and what is installed stays", async () => {
+  await asAdmin(async () => installExtension((await staged()).stagedId));
+  const { stagedId } = await staged(packDepx({ version: "1.1.0" }));
+  await db.update(instanceSettings).set({ devMode: false });
+  const res = await upload(good);
+  assert.equal(res.status, 403);
+  assert.match((await res.json()).error, /only in developer mode/);
+  const refused = (e: unknown) =>
+    e instanceof UserError && e.key === "instance.extensions.developerOnly";
+  await assert.rejects(
+    asAdmin(() => installExtension(stagedId)),
+    refused,
+  );
+  await assert.rejects(
+    asAdmin(() => updateExtension(stagedId, "1.0.0")),
+    refused,
+  );
+  const [kept] = await asAdmin(() => listExtensions());
+  assert.deepEqual([kept.version, kept.status], ["1.0.0", "active"]);
+  // Its switch is still listed, or nobody could see why it is on.
+  assert.equal((await asAdmin(() => listBetaFeatures())).length, 1);
+  await asAdmin(() => uninstallExtension(kept.id));
+  await asAdmin(() => setBetaFeature("extensions", false));
+  assert.deepEqual(await asAdmin(() => listBetaFeatures()), []);
+  await assert.rejects(
+    asAdmin(() => setBetaFeature("extensions", true)),
+    refused,
   );
 });
 

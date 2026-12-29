@@ -519,6 +519,7 @@
     "uploadShort": "Enviar",
     "emptyTitle": "Nenhuma extensão instalada",
     "emptyDescription": "Extensões adicionam funções ao painel. Envie um pacote .depx, ou solte um nesta página.",
+    "emptyNoUploads": "As extensões adicionam recursos ao painel. Ainda não há nenhuma para este {brand}.",
     "loadFailed": "Não foi possível carregar as extensões",
     "unverified": "Não verificada",
     "unverifiedHint": "Não assinada pelo marketplace: foi enviada manualmente.",

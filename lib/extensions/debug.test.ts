@@ -152,6 +152,8 @@ beforeEach(async () => {
   await db.insert(instanceSettings).values({
     id: "default",
     extensionsEnabled: true,
+    canaryReleases: true,
+    devMode: true,
     updatedAt: nowIso(),
   });
   await seedServer(db);

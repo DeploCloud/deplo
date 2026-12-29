@@ -70,6 +70,7 @@ import {
   removeInstallation,
   type ExtensionInstallation,
 } from "./extension-installations";
+import { uploadsUnavailable } from "./beta-features/catalog";
 import { betaFeatureOn, requireBetaFeature } from "./beta-features/settings";
 import {
   checkSettingChanges,
@@ -168,6 +169,15 @@ async function requireExtensions(): Promise<{ userId: string }> {
   return admin;
 }
 
+/** Uploads, installs and updates by hand: with developer mode off, what is installed keeps running as it is. */
+export async function requireExtensionUploads(): Promise<{ userId: string }> {
+  const admin = await requireInstanceAdmin();
+  const unavailable = await uploadsUnavailable();
+  if (unavailable) throw unavailable;
+  await requireBetaFeature("extensions");
+  return admin;
+}
+
 const summaryOf = (m: Manifest, verified: boolean): ExtensionSummary => ({
   slug: m.slug,
   name: m.name,
@@ -230,7 +240,7 @@ async function sweepStaged(): Promise<void> {
 export async function stageExtensionPackage(
   zip: Uint8Array,
 ): Promise<StageResult> {
-  await requireExtensions();
+  await requireExtensionUploads();
   await sweepStaged();
   const checked = check(zip);
   if (!checked.ok)
@@ -399,7 +409,7 @@ export async function installExtension(
   stagedId: string,
   settings: readonly SettingChange[] = [],
 ): Promise<InstalledExtension> {
-  const { userId } = await requireExtensions();
+  const { userId } = await requireExtensionUploads();
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);
@@ -423,7 +433,7 @@ export async function updateExtension(
   stagedId: string,
   fromVersion: string,
 ): Promise<InstalledExtension> {
-  const { userId } = await requireExtensions();
+  const { userId } = await requireExtensionUploads();
   const zip = await readStaged(stagedId);
   const checked = check(zip);
   if (!checked.ok) throw new Error(checked.message);

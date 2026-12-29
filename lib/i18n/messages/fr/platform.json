@@ -519,6 +519,7 @@
     "uploadShort": "Téléverser",
     "emptyTitle": "Aucune extension installée",
     "emptyDescription": "Les extensions ajoutent des fonctions au panneau. Téléversez un paquet .depx, ou déposez-le sur cette page.",
+    "emptyNoUploads": "Les extensions ajoutent des fonctionnalités au panneau. Il n'y en a pas encore pour ce {brand}.",
     "loadFailed": "Impossible de charger les extensions",
     "unverified": "Non vérifiée",
     "unverifiedHint": "Non signée par le marketplace : elle a été téléversée à la main.",
