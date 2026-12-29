@@ -14,7 +14,7 @@ import { DatabaseHealthStat } from "@/components/storage/database-health-stat";
 import { BackupsStat, StatCard } from "@/components/storage/database-stats";
 import type { DatabaseBackupSummary } from "@/lib/data/backups/run-listing";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
-import type { listDatabaseAppLinks } from "@/lib/data/databases/links";
+import type { listDatabaseAppLinks } from "@/lib/data/databases/link-options";
 import type { EnvironmentOption } from "./environment-combobox";
 import type { NeedsDedicatedIp } from "./database-exposure";
 

@@ -10,12 +10,14 @@ import {
   connectDatabase,
   disconnectDatabase,
   disconnectDatabaseFromAllApps,
+} from "@/lib/data/databases/links";
+import {
   listDatabaseAppLinks,
   listDatabaseLinkOptionsForApp,
   type AppLinkOption,
   type DatabaseAppLink,
   type DatabaseLinkOption,
-} from "@/lib/data/databases/links";
+} from "@/lib/data/databases/link-options";
 
 const DatabaseReachEnum = builder.enumType("DatabaseReach", {
   description:

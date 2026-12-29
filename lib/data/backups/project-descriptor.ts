@@ -13,7 +13,7 @@ import { servicesOf } from "../../deploy/compose-lint/document";
 import { composeOwnVolumeKeys } from "../../deploy/compose-lint/volumes";
 import { resolveEnvEntries } from "../../deploy/env-resolve";
 import { loadEnvVarsForApp } from "../app-graph-load";
-import { withLinkedValues } from "../databases/links";
+import { withLinkedValues } from "../databases/linked-values";
 import { loadSharedVarsForApp } from "../shared-vars/deploy-entries";
 import { connectAgent } from "../../infra/agent-client/connect";
 import type { App } from "../../types/app";

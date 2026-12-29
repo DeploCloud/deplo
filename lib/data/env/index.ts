@@ -32,7 +32,7 @@ import {
   appScopeWhere,
 } from "../app-graph-load";
 import { authorOf, loadUserIdentities } from "../users/identity";
-import { envDatabaseRefs } from "../databases/links";
+import { envDatabaseRefs } from "../databases/linked-values";
 import { autoLinkAppEnv, type AutoLink } from "../databases/autolink";
 import { ALL_ENV_TARGETS, sanitizeTargets } from "../../types/env";
 import type {

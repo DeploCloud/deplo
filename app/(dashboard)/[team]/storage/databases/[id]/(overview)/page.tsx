@@ -11,7 +11,7 @@ import { getServerById } from "@/lib/data/servers/roster";
 import { canExposePorts, currentCapabilities } from "@/lib/membership";
 import { dedicatedIpHint } from "@/lib/data/quotas/quota";
 import { listAllEnvironmentsForTeam } from "@/lib/data/environments";
-import { listDatabaseAppLinks } from "@/lib/data/databases/links";
+import { listDatabaseAppLinks } from "@/lib/data/databases/link-options";
 import { DatabaseOverview } from "@/components/storage/database-overview";
 import { DataStat } from "@/components/storage/database-stats";
 import { DatabaseRelabelNotice } from "@/components/storage/database-health-stat";

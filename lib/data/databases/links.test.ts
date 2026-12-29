@@ -27,9 +27,11 @@ import {
   connectDatabase,
   disconnectDatabase,
   disconnectDatabaseFromAllApps,
+} from "./links";
+import {
   listDatabaseAppLinks,
   listDatabaseLinkOptionsForApp,
-} from "./links";
+} from "./link-options";
 
 const NO_REVEAL = "user_no_reveal";
 const VIEWER = "user_viewer";
