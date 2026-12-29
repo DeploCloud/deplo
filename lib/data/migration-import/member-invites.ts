@@ -25,7 +25,7 @@ import {
 } from "../members/registration-links";
 import { assertImportGate, credentialFor, type ConnectInput } from "./gates";
 import { Report, ownRun, refreshCounts } from "./run-report";
-import { planMembers } from "./source-people";
+import { accountsByEmail, planMembers } from "./source-people";
 import { userError } from "../../i18n/user-error";
 import {
   folderOwnerNotes,
@@ -54,21 +54,7 @@ export async function runMembersOf(runId: string): Promise<MigrationInvite[]> {
     .orderBy(asc(runMembersTable.email));
   if (rows.length === 0) return [];
 
-  const accounts = await getDb()
-    .select({
-      id: usersTable.id,
-      email: usersTable.email,
-      image: usersTable.image,
-      avatarColor: usersTable.avatarColor,
-    })
-    .from(usersTable)
-    .where(
-      inArray(
-        sql`lower(${usersTable.email})`,
-        rows.map((r) => r.email),
-      ),
-    );
-  const byEmail = new Map(accounts.map((a) => [a.email.toLowerCase(), a]));
+  const byEmail = await accountsByEmail(rows.map((r) => r.email));
 
   const out: MigrationInvite[] = [];
   for (const r of rows) {

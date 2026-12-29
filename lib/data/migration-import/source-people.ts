@@ -57,21 +57,7 @@ export async function planMembers(
     .filter((p) => p.email.includes("@"));
   if (people.length === 0) return [];
 
-  const accounts = await getDb()
-    .select({
-      id: usersTable.id,
-      email: usersTable.email,
-      image: usersTable.image,
-      avatarColor: usersTable.avatarColor,
-    })
-    .from(usersTable)
-    .where(
-      inArray(
-        sql`lower(${usersTable.email})`,
-        people.map((p) => p.email),
-      ),
-    );
-  const byEmail = new Map(accounts.map((a) => [a.email.toLowerCase(), a]));
+  const byEmail = await accountsByEmail(people.map((p) => p.email));
   const memberIds = new Set(await teamMemberIds(teamId));
 
   return people.map((p) => {
@@ -95,4 +81,18 @@ async function teamMemberIds(teamId: string): Promise<string[]> {
     ? rows
     : ((rows as { rows?: unknown[] }).rows ?? []);
   return (list as { user_id: string }[]).map((r) => r.user_id);
+}
+
+/** The accounts here with these addresses, given in lower case. */
+export async function accountsByEmail(emails: string[]) {
+  const accounts = await getDb()
+    .select({
+      id: usersTable.id,
+      email: usersTable.email,
+      image: usersTable.image,
+      avatarColor: usersTable.avatarColor,
+    })
+    .from(usersTable)
+    .where(inArray(sql`lower(${usersTable.email})`, emails));
+  return new Map(accounts.map((a) => [a.email.toLowerCase(), a]));
 }
