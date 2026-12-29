@@ -5,7 +5,6 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { openDeployStream } from "./agent-deploy";
 import type { AgentBuildPlan } from "./agent-deploy-request";
 import { stackRpc } from "../infra/agent-client/stack-rpc";
 import type { AgentChannel } from "../infra/agent-client/mtls-channel";
@@ -14,6 +13,7 @@ import type {
   DeployRequest,
   DeployUpload,
 } from "../agent/gen/index.deplo.agent.v1";
+import { openDeployStream } from "./agent-deploy-stream";
 
 const req = {
   deployId: "dep_1",

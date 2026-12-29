@@ -6,8 +6,8 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { seedServer } from "../data/app-graph-test-helpers";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
-import { cancelAgentDeploys } from "./agent-deploy";
 import { holdingAgent, until } from "./agent-deploy-test-helpers";
+import { cancelAgentDeploys } from "./agent-deploy-cancel";
 
 let db: TestDb;
 let pg: PGlite;

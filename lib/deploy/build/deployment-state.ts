@@ -580,7 +580,7 @@ const START_OVER_MS = 2 * 60_000;
 async function resumeCutDeploys<T extends CutDeploy>(cut: T[]): Promise<T[]> {
   if (cut.length === 0) return cut;
   await waitForReturningLinks(cut.flatMap(serversOf));
-  const { agentHasDeploy } = await import("../agent-deploy");
+  const { agentHasDeploy } = await import("../agent-deploy-cancel");
   const resumed = await Promise.all(
     cut.map(async (d) => {
       const [dep, app] = await Promise.all([
@@ -705,7 +705,8 @@ export async function reconcileInFlightDeployments(): Promise<number> {
         );
     // A server agent goes on alone, and would publish on an address another customer may have by now.
     if (await isHostingProfile()) {
-      const { cancelInterruptedDeploy } = await import("../agent-deploy");
+      const { cancelInterruptedDeploy } =
+        await import("../agent-deploy-cancel");
       for (const d of orphaned)
         void cancelInterruptedDeploy(d.id, serversOf(d));
     }

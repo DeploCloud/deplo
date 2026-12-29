@@ -18,7 +18,6 @@ import {
   usesPastedCompose,
   messageOf,
 } from "../../utils";
-import { ensureFileBinds } from "../agent-deploy";
 import { forcedComposeUpArgs, parseComposeUpArgs } from "../compose-args";
 import { buildComposeStack } from "../compose-stack/render";
 import { stackName } from "../deploy-key";
@@ -53,6 +52,7 @@ import {
   stopWaiting,
 } from "../../data/ip-pool/binding";
 import { isSuspended } from "../../data/team-lifecycle/bounds";
+import { ensureFileBinds } from "../ensure-file-binds";
 
 const DEFERS_REROUTE = new Set<AppStatus>([
   "idle",
