@@ -94,9 +94,11 @@ export async function listGitConnections(): Promise<GitConnectionDTO[]> {
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
+type OwnCredential = GitCredential & { webhookSecret: string; teamId: string };
+
 export async function readGitCredential(
   connectionId: string,
-): Promise<(GitCredential & { webhookSecret: string; teamId: string }) | null> {
+): Promise<OwnCredential | null> {
   const row = (
     await getDb()
       .select()
@@ -147,7 +149,7 @@ export function urlHost(url: string): string | null {
 
 async function requireOwnCredential(
   connectionId: string,
-): Promise<GitCredential & { webhookSecret: string; teamId: string }> {
+): Promise<OwnCredential> {
   const teamId = await requireActiveTeamId();
   const cred = await readGitCredential(connectionId);
   if (!cred || cred.teamId !== teamId)
@@ -309,17 +311,7 @@ export async function updateGitConnection(
     ...(input.label?.trim() ? { label: input.label.trim() } : {}),
     ...(token !== current.token ? { tokenEnc: encryptSecret(token) } : {}),
   };
-  const updated = await getDb()
-    .update(gitConnectionsTable)
-    .set(patch)
-    .where(
-      and(
-        eq(gitConnectionsTable.id, id),
-        eq(gitConnectionsTable.teamId, teamId),
-      ),
-    )
-    .returning();
-  if (updated.length === 0) throw userError("integrations.git.notFound");
+  const updated = await updateTeamConnection(id, teamId, patch);
   const actor = await actorName();
   await recordActivity(
     "integration",
@@ -388,6 +380,25 @@ export async function removeGitConnection(id: string): Promise<number> {
   return unlinked;
 }
 
+async function updateTeamConnection(
+  id: string,
+  teamId: string,
+  patch: Partial<typeof gitConnectionsTable.$inferInsert>,
+) {
+  const updated = await getDb()
+    .update(gitConnectionsTable)
+    .set(patch)
+    .where(
+      and(
+        eq(gitConnectionsTable.id, id),
+        eq(gitConnectionsTable.teamId, teamId),
+      ),
+    )
+    .returning();
+  if (updated.length === 0) throw userError("integrations.git.notFound");
+  return updated;
+}
+
 export async function testGitConnection(id: string): Promise<GitConnectionDTO> {
   await requireCapability("manage_git");
   const teamId = await requireActiveTeamId();
@@ -400,17 +411,7 @@ export async function testGitConnection(id: string): Promise<GitConnectionDTO> {
           host: new URL(cred.baseUrl).host,
         });
   });
-  const updated = await getDb()
-    .update(gitConnectionsTable)
-    .set(patch)
-    .where(
-      and(
-        eq(gitConnectionsTable.id, id),
-        eq(gitConnectionsTable.teamId, teamId),
-      ),
-    )
-    .returning();
-  if (updated.length === 0) throw userError("integrations.git.notFound");
+  const updated = await updateTeamConnection(id, teamId, patch);
   if (patch.health === "failing") {
     throw userError("integrations.git.tokenRejected", {
       provider: adapter.label,
@@ -505,34 +506,25 @@ const NOT_APPLICABLE: GitWebhookStatus = {
 export async function syncAppWebhook(
   repo: GitRepo | null,
 ): Promise<GitWebhookStatus> {
-  if (!repo?.connectionId || !repo.repo) return NOT_APPLICABLE;
-  const cred = await readGitCredential(repo.connectionId);
-  if (!cred || !providerFor(cred.provider).api) return NOT_APPLICABLE;
-  const url = gitWebhookUrl(await webhookTokenFor(repo.connectionId));
-  if (!url) {
-    return {
-      applicable: true,
-      installed: false,
-      url: "",
-      error:
-        "Set DEPLO_PUBLIC_URL to a public address so your git provider can reach this instance.",
-    };
-  }
-  try {
-    await ensureWebhook(cred, repo.repo, url, cred.webhookSecret);
-    return { applicable: true, installed: true, url, error: "" };
-  } catch (e) {
-    return {
-      applicable: true,
-      installed: false,
-      url,
-      error: (e as Error).message.slice(0, 300),
-    };
-  }
+  return webhookStatus(repo, async (cred, name, url) => {
+    await ensureWebhook(cred, name, url, cred.webhookSecret);
+    return true;
+  });
 }
 
 export async function appWebhookStatus(
   repo: GitRepo | null,
+): Promise<GitWebhookStatus> {
+  return webhookStatus(repo, hasWebhook);
+}
+
+async function webhookStatus(
+  repo: GitRepo | null,
+  installed: (
+    cred: OwnCredential,
+    repo: string,
+    url: string,
+  ) => Promise<boolean>,
 ): Promise<GitWebhookStatus> {
   if (!repo?.connectionId || !repo.repo) return NOT_APPLICABLE;
   const cred = await readGitCredential(repo.connectionId);
@@ -550,7 +542,7 @@ export async function appWebhookStatus(
   try {
     return {
       applicable: true,
-      installed: await hasWebhook(cred, repo.repo, url),
+      installed: await installed(cred, repo.repo, url),
       url,
       error: "",
     };
