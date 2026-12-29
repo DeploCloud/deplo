@@ -18,7 +18,8 @@ import {
   NODE_GRANTABLE_CAPABILITIES,
   boundedBy,
 } from "../../membership-shared";
-import { nodeCapabilitiesFor, withView } from "../node-access";
+import { nodeCapabilitiesFor } from "../node-access";
+import { withView } from "../node-access/resolve";
 import type { Capability } from "../../types/identity";
 
 export interface AccessNodeGrant {

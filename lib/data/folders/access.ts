@@ -23,7 +23,9 @@ import {
   NODE_GRANTABLE_CAPABILITIES,
   boundedBy,
 } from "../../membership-shared";
-import { holdsManageTeam, nodeCapabilities, withView } from "../node-access";
+import { holdsManageTeam } from "../node-access/grant-index";
+import { nodeCapabilities } from "../node-access";
+import { withView } from "../node-access/resolve";
 import { memberScopeFor } from "../node-access/scope";
 import { avatarUrlFor } from "../../avatar";
 import type { Capability } from "../../types/identity";

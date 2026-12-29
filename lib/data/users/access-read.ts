@@ -12,7 +12,7 @@ import {
   requirePersonCapability,
   requireInstanceAdmin,
 } from "../../membership";
-import { withView } from "../node-access";
+import { withView } from "../node-access/resolve";
 import type { Capability } from "../../types/identity";
 import { type AccessNodeGrant, nodeGrantsFor } from "./node-grants";
 

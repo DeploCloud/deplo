@@ -34,7 +34,7 @@ import {
   syncExtensionGrants,
   writeMemberExtensionPermissions,
 } from "../roles/extension-grants";
-import { withView } from "../node-access";
+import { withView } from "../node-access/resolve";
 import { clearNodeGrants } from "../node-access/grants";
 import type { Capability, Membership } from "../../types/identity";
 import type { AlertKey } from "../../types/notification";
