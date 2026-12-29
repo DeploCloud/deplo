@@ -16,6 +16,7 @@ import { checkedPayUrl, teamState } from "../team-lifecycle/suspension";
 import { assertQuotaFits } from "./placement";
 import { assertHostingProfile, isHostingProfile } from "../hosting/profile";
 import { portsNeedAddress } from "../ip-pool/binding";
+import { saveInstanceSettings } from "../instance-settings/save";
 
 const QUOTA_FIELDS = [
   "cpuMillis",
@@ -188,14 +189,7 @@ export async function writeQuotaCpuOvercommit(
   if (!Number.isFinite(ratio) || ratio < 1 || ratio > MAX_CPU_OVERCOMMIT)
     throw userError("teams.quota.overcommitRange", { max: MAX_CPU_OVERCOMMIT });
   const value = Math.round(ratio * 10) / 10;
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, quotaCpuOvercommit: value, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { quotaCpuOvercommit: value, updatedAt: now },
-    });
+  await saveInstanceSettings({ quotaCpuOvercommit: value });
   await recordActivity(
     "instance",
     activityText("teams.cpuOvercommitSet", { ratio: value }),

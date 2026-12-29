@@ -5,9 +5,9 @@ import { eq } from "drizzle-orm";
 import { actorName } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
-import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { cache } from "../../request-cache";
+import { saveInstanceSettings } from "../instance-settings/save";
 import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
 import {
@@ -91,11 +91,7 @@ export async function setBetaFeature(
   if (!enabled && lockedOn) throw lockedOn;
   const unavailable = enabled && (await def.unavailable?.());
   if (unavailable) throw unavailable;
-  const set = { [def.column]: enabled, updatedAt: nowIso() };
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: "default", ...set })
-    .onConflictDoUpdate({ target: instanceSettings.id, set });
+  await saveInstanceSettings({ [def.column]: enabled });
   const teamId = await requireActiveTeamId();
   const actor = await actorName();
   await recordActivity(

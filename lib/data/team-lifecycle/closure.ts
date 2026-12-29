@@ -12,6 +12,7 @@ import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { requireInstanceAdmin, teamsForUser } from "../../membership";
 import { withoutRequestCache } from "../../request-cache";
+import { saveInstanceSettings } from "../instance-settings/save";
 import { userError } from "../../i18n/user-error";
 import { actorName, getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
@@ -55,14 +56,7 @@ export async function writeTeamClosureGraceDays(
     MAX_CLOSURE_GRACE_DAYS,
     DEFAULT_CLOSURE_GRACE_DAYS,
   );
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, teamClosureGraceDays: value, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { teamClosureGraceDays: value, updatedAt: now },
-    });
+  await saveInstanceSettings({ teamClosureGraceDays: value });
   await recordActivity(
     "instance",
     activityText("teams.graceDaysSet", { days: value }),

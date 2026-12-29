@@ -6,11 +6,11 @@ import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { getCurrentUser, actorName } from "../../auth/current-user";
 import { decryptSecretOrThrow, encryptSecret } from "../../crypto";
-import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { assertSafeOutboundHost } from "../../outbound-url";
 import { publicBaseUrl } from "../../public-url";
 import { activityText } from "../../i18n/activity-text";
+import { saveInstanceSettings } from "./save";
 import { userError } from "../../i18n/user-error";
 import { sendEmail, type EmailConfig } from "../../notify/email";
 import { renderInstanceEmail } from "../../notify/instance-email";
@@ -100,18 +100,13 @@ export async function updateInstanceEmail(
         : (prev?.secretEnc ?? null);
   if (provider === "resend" && !secretEnc)
     throw userError("instance.email.keyMissing");
-  const set = {
+  await saveInstanceSettings({
     emailProvider: provider,
     emailSmtpHost: host,
     emailSmtpPort: port,
     emailSmtpUser: smtp ? input.smtpUser?.trim() || null : null,
     emailSecretEnc: secretEnc,
-    updatedAt: nowIso(),
-  };
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...set })
-    .onConflictDoUpdate({ target: instanceSettings.id, set });
+  });
   await recordActivity(
     "instance",
     provider

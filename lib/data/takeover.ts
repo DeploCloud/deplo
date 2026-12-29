@@ -15,6 +15,7 @@ import {
 import { decryptSecretOrThrow } from "../crypto";
 import { nowIso } from "../ids";
 import { requireInstanceAdmin } from "../membership";
+import { saveInstanceSettings } from "./instance-settings/save";
 import { userError } from "../i18n/user-error";
 import {
   isMigrationPlatform,
@@ -98,31 +99,15 @@ export async function takeoverBlocksDashboard(): Promise<boolean> {
   return t != null && t.state !== "removed" && t.state !== "cancelled";
 }
 
-async function writeState(
-  patch: Partial<{
-    takeoverPlatform: string;
-    takeoverState: TakeoverState;
-    takeoverRunId: string | null;
-    takeoverSeenExternalAt: string;
-    takeoverError: string | null;
-  }>,
-): Promise<void> {
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...patch, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { ...patch, updatedAt: now },
-    });
-}
-
 export async function ensureTakeoverFromEnv(): Promise<void> {
   const platform = process.env.DEPLO_TAKEOVER?.trim().toLowerCase();
   if (!isTakeoverPlatform(platform)) return;
   const current = await takeoverStatus();
   if (current) return;
-  await writeState({ takeoverPlatform: platform, takeoverState: "pending" });
+  await saveInstanceSettings({
+    takeoverPlatform: platform,
+    takeoverState: "pending",
+  });
 }
 
 async function advance(
@@ -162,7 +147,7 @@ async function advance(
 export async function noteBrowserReached(): Promise<void> {
   const t = await takeoverStatus();
   if (!t || t.seenExternalRequest) return;
-  await writeState({ takeoverSeenExternalAt: nowIso() });
+  await saveInstanceSettings({ takeoverSeenExternalAt: nowIso() });
 }
 
 export async function takeoverDataLoss(runId?: string): Promise<string[]> {

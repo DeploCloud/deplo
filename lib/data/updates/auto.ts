@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { actorName } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
-import { nowIso } from "../../ids";
+import { saveInstanceSettings } from "../instance-settings/save";
 import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { installsAt } from "../../auto-updates/decide";
@@ -61,19 +61,6 @@ export async function readAutoUpdateSettings(): Promise<AutoUpdateSettings> {
       postponedUntil: null,
     }
   );
-}
-
-async function writeSettings(
-  patch: Partial<typeof instanceSettings.$inferInsert>,
-) {
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...patch, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { ...patch, updatedAt: now },
-    });
 }
 
 const UTC_LIKE = /^(etc\/)?(utc|uct|gmt|universal|zulu|greenwich)([+-]0)?$/i;
@@ -303,7 +290,7 @@ export async function setAutoUpdates(input: {
     patch.autoUpdatesPrerelease = input.prerelease;
   }
   if (Object.keys(patch).length === 0) return getUpdateInfo();
-  await writeSettings(patch);
+  await saveInstanceSettings(patch);
 
   if (input.enabled != null && input.enabled !== before.enabled)
     await recordActivity(
@@ -362,7 +349,7 @@ export async function postponeAutoUpdate(): Promise<UpdateInfo> {
     plan.settings.hour,
     plan.timezone,
   );
-  await writeSettings({ autoUpdatePostponedUntil: until.toISOString() });
+  await saveInstanceSettings({ autoUpdatePostponedUntil: until.toISOString() });
   const skipped = new Date(until.getTime() - 3 * 3_600_000);
   await logUpdateEvent({
     outcome: "postponed",
@@ -384,7 +371,7 @@ export async function adoptAutoUpdateTimezone(
   if (tz && !isUtcLike(tz) && !settings.timezone) {
     const current = await autoUpdateTimezone(null);
     if (current.source === "default")
-      await writeSettings({ autoUpdateTimezone: tz });
+      await saveInstanceSettings({ autoUpdateTimezone: tz });
   }
   return getUpdateInfo();
 }
