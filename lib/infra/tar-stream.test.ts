@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
-import { tarEntries, readTarEntry } from "./tar-stream";
+import { gunzip, tarEntries, readTarEntry } from "./tar-stream";
 import {
   tarEntry as entry,
   tarStream as stream,
@@ -280,4 +280,14 @@ test("readTarEntry: reads a REAL archive produced by tar(1), gzip included", asy
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("a source that breaks off fails the read, never the process", async () => {
+  async function* cut() {
+    yield gzipSync(Buffer.alloc(100_000, "x")).subarray(0, 40);
+    throw new Error("connection lost");
+  }
+  await assert.rejects(async () => {
+    for await (const chunk of gunzip(cut())) void chunk;
+  }, /connection lost/);
 });

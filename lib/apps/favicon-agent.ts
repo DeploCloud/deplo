@@ -1,8 +1,5 @@
 import "server-only";
 
-import { Readable } from "node:stream";
-import { createGunzip } from "node:zlib";
-
 import {
   composeServicePort,
   detectDefaultApp,
@@ -13,7 +10,7 @@ import type {
   AgentProbeHttpResult,
 } from "../infra/agent-client/connection";
 import { AgentUnreachableError } from "../infra/agent-client/errors";
-import { readTarEntry } from "../infra/tar-stream";
+import { gunzip, readTarEntry } from "../infra/tar-stream";
 import {
   iconCandidates,
   imageMimeFor,
@@ -89,19 +86,6 @@ export async function collectAgentFaviconCandidates(
     if (seen > MAX_ENTRIES_SEEN) break;
   }
   return found;
-}
-
-async function* gunzip(
-  chunks: AsyncIterable<Buffer>,
-): AsyncGenerator<Uint8Array, void, unknown> {
-  const source = Readable.from(chunks);
-  const inflated = source.pipe(createGunzip());
-  try {
-    for await (const chunk of inflated) yield chunk as Uint8Array;
-  } finally {
-    inflated.destroy();
-    source.destroy();
-  }
 }
 
 export async function readFilesDirBytes(

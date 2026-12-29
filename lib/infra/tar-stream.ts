@@ -1,3 +1,6 @@
+import { Readable } from "node:stream";
+import { createGunzip } from "node:zlib";
+
 const BLOCK_SIZE = 512;
 const MAX_META_BYTES = 64 * 1024;
 
@@ -296,4 +299,19 @@ export async function readTarEntry(
       return entry.bytes;
   }
   return null;
+}
+
+/** An error of the source ends the read; left on the source alone it is an uncaught exception. */
+export async function* gunzip(
+  chunks: AsyncIterable<Uint8Array>,
+): AsyncGenerator<Uint8Array, void, unknown> {
+  const source = Readable.from(chunks);
+  const inflated = source.pipe(createGunzip());
+  source.on("error", (e) => inflated.destroy(e));
+  try {
+    for await (const chunk of inflated) yield chunk as Uint8Array;
+  } finally {
+    inflated.destroy();
+    source.destroy();
+  }
 }

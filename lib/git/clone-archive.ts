@@ -1,9 +1,6 @@
 import "server-only";
 
-import { Readable } from "node:stream";
-import { createGunzip } from "node:zlib";
-
-import { tarEntries } from "../infra/tar-stream";
+import { gunzip, tarEntries } from "../infra/tar-stream";
 import { assertSafeOutboundUrl, fetchPublic } from "../outbound-url";
 import { cloneHostLabel, type CloneSource } from "./clone-source";
 import { ANON, GithubLimitedError, githubRequest, RAW } from "../github/limit";
@@ -134,20 +131,6 @@ async function* capped(
     seen += chunk.length;
     if (seen > max) throw tooLarge();
     yield chunk;
-  }
-}
-
-async function* gunzip(
-  chunks: AsyncIterable<Uint8Array>,
-): AsyncGenerator<Uint8Array> {
-  const source = Readable.from(chunks);
-  const inflated = source.pipe(createGunzip());
-  source.on("error", (e) => inflated.destroy(e));
-  try {
-    for await (const chunk of inflated) yield chunk as Uint8Array;
-  } finally {
-    inflated.destroy();
-    source.destroy();
   }
 }
 
