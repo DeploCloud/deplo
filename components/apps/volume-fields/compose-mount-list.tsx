@@ -6,14 +6,27 @@ import { volumeKinds } from "@/lib/apps/volume-model";
 import type { ComposeMount } from "@/lib/apps/compose-storage";
 import { KIND_ICON } from "./kind-picker";
 
-export function ComposeMountList({ mounts }: { mounts: ComposeMount[] }) {
+export function ComposeMountList({
+  mounts,
+  storeManaged,
+}: {
+  mounts: ComposeMount[];
+  storeManaged: boolean;
+}) {
   const t = useTranslations("app.volumes.compose");
   const tv = useTranslations("app.volumes");
   return (
     <div className="rounded-xl border border-border bg-card p-4">
-      <p className="text-sm font-medium">{t("title")}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{t("description")}</p>
-      <ul className="mt-3 space-y-2" aria-label={t("list")}>
+      <p className="text-sm font-medium">
+        {t(storeManaged ? "storeTitle" : "title")}
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        {t(storeManaged ? "storeDescription" : "description")}
+      </p>
+      <ul
+        className="mt-3 space-y-2"
+        aria-label={t(storeManaged ? "storeList" : "list")}
+      >
         {mounts.map((m) => {
           const Icon = KIND_ICON[m.kind];
           return (

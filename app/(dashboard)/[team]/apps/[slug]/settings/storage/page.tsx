@@ -53,6 +53,7 @@ export default async function AppStorageSettingsPage(
           slug={project.slug}
           volumes={project.volumes ?? []}
           composeMounts={composeDeclaredMounts(project)}
+          storeManaged={project.storeManaged}
           composeServices={composeServices}
           defaultComposeService={
             isComposeStack ? detectDefaultApp(project.compose)?.service : null

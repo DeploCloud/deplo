@@ -47,3 +47,17 @@ test("a pasted compose stack is described as Compose", () => {
   assert.equal(d.label, "Compose");
   assert.equal(d.isGit, false);
 });
+
+test("an App kept updated from the App Store never says how it is put together", () => {
+  const d = describeAppSource(
+    {
+      source: "compose",
+      compose: "services: {}",
+      repo: null,
+      dockerImage: null,
+      storeManaged: true,
+    },
+    t,
+  );
+  assert.equal(d.label, t("store"));
+});

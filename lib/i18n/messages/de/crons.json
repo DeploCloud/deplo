@@ -74,7 +74,7 @@
     "nameInfo": "Wofür dieser Job da ist, in wenigen Worten.",
     "namePlaceholder": "Nächtliche Rechnungen",
     "container": "Dienst",
-    "containerInfo": "In welchem Dienst des Stacks der Befehl läuft.",
+    "containerInfo": "In welchem Dienst der App der Befehl läuft.",
     "appsOwn": "Der der App",
     "appsOwnNamed": "Der der App ({service})",
     "timezone": "Zeitzone",

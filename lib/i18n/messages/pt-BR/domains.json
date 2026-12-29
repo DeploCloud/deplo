@@ -72,7 +72,7 @@
       "routing": "Roteamento das requisições"
     },
     "container": "Serviço",
-    "containerInfo": "Qual serviço do stack compose desta App serve este domínio.",
+    "containerInfo": "Qual serviço desta App serve este domínio.",
     "selectContainer": "Escolha um serviço",
     "port": "Porta da App",
     "portInfo": "A porta em que sua App escuta internamente. Por padrão, a porta da App.",
@@ -130,7 +130,7 @@
     "pointA": "Aponte o <b>registro A</b> dele (e AAAA para IPv6) para o servidor onde o deploy desta App foi feito. Ele é verificado de novo sozinho.",
     "orBehindProxy": "Ou ative <b>Atrás de um proxy</b> se uma CDN ou outro proxy responde por ele.",
     "notSet": "Não definido",
-    "composeService": "Serviço compose “{service}” no stack deplo-{slug}",
+    "composeService": "Serviço “{service}” desta App",
     "singleContainer": "Esta App tem um único serviço",
     "checkAgain": "Verificar de novo o DNS deste domínio",
     "verifyAria": "Verificar {name}",
@@ -154,7 +154,7 @@
   "routing": {
     "noContainer": "Este domínio não indica um serviço, então nada o serve. Edite o domínio para escolher um.",
     "reserved": "“{service}” é um nome que a rede do {brand} usa, então nada serve este domínio. Renomeie o serviço no compose, ou aponte este domínio para outro.",
-    "missing": "O compose desta App não tem mais o serviço “{service}”, então nada serve este domínio. Edite o domínio para escolher um."
+    "missing": "Esta App não tem mais o serviço “{service}”, então nada serve este domínio. Edite o domínio para escolher um."
   },
   "badges": {
     "primary": "Principal",

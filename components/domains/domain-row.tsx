@@ -372,7 +372,7 @@ function DomainRow({
             <SimpleTooltip
               content={
                 service
-                  ? t("composeService", { service, slug: domain.appSlug })
+                  ? t("composeService", { service })
                   : t("singleContainer")
               }
             >

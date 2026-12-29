@@ -188,7 +188,7 @@
     "loopBody": "Si è bloccata {count, plural, one {# volta} other {# volte}} in mezz'ora, quindi {brand} ha smesso di riprovare. L'errore che la blocca è nell'output qui sotto.",
     "missingShort": "Mancante",
     "missingTitle": "{names} manca dal server",
-    "missingBody": "Il resto dello stack è attivo, ma questo servizio non è mai stato creato (o è stato rimosso), quindi non ha log suoi. Rifai il deploy dell'App per riportarlo.",
+    "missingBody": "Il resto dell'App è attivo, ma questo servizio non è mai stato creato (o è stato rimosso), quindi non ha log suoi. Rifai il deploy dell'App per riportarlo.",
     "restartsShort": "{count, plural, one {# riavvio} other {# riavvii}}",
     "restartLoopShort": "Riavvii continui",
     "crashingTitleCount": "Questa App continua a bloccarsi ({count, plural, one {# riavvio} other {# riavvii}})",
@@ -202,7 +202,7 @@
     "notRunningBody": "L'App ha un deploy ma sul suo server non c'è niente di attivo. Qui sotto c'è l'output che ha prodotto prima di fermarsi.",
     "partialShort": "{running}/{total} attive",
     "partialTitle": "Solo {running, plural, one {# parte} other {# parti}} su {total} {running, plural, one {è} other {sono}} in esecuzione",
-    "partialBody": "Una parte di questo stack è ferma. Usa il selettore nella barra per leggere quella che si è fermata."
+    "partialBody": "Una parte di questa App è ferma. Usa il selettore nella barra per leggere quella che si è fermata."
   },
   "shortcuts": {
     "deployments": "Impostazioni dei deploy",
@@ -230,7 +230,7 @@
       "storage": "Dove l'App trova questa archiviazione, come percorso assoluto tipo /data."
     },
     "service": {
-      "info": "Questa App esegue diversi servizi dal suo file compose. Solo il servizio che scegli vede questi dati - gli altri non vengono toccati.",
+      "info": "Questa App esegue diversi servizi. Solo il servizio che scegli vede questi dati - gli altri non vengono toccati.",
       "label": "Quale servizio usa questi dati?",
       "automaticNamed": "Automatico - {service}",
       "automatic": "Automatico - il servizio principale"
@@ -258,7 +258,10 @@
     "compose": {
       "title": "Da docker-compose.yml",
       "description": "Il file compose di questa App li monta da sé. Modificalo in Deploy per cambiarli.",
-      "list": "Archiviazione montata dal file compose"
+      "list": "Archiviazione montata dal file compose",
+      "storeTitle": "Fa parte dell'App",
+      "storeDescription": "L'App tiene qui i suoi dati, e se ne occupa {brand}.",
+      "storeList": "Archiviazione che fa parte dell'App"
     },
     "file": {
       "info": "Cosa scrive {brand} nel file. L'App vede il nuovo contenuto al prossimo deploy.",

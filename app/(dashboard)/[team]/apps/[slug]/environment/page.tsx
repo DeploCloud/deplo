@@ -102,6 +102,7 @@ export default async function AppEnvPage(
           sharedVars={sharedVars}
           sharedVarDetails={sharedVarDetails}
           composeKeys={composeDeclaredEnvKeys(project.compose)}
+          storeManaged={project.storeManaged}
           canCreateShared={teamWideEnv}
           apps={teamApps}
           projects={projects}

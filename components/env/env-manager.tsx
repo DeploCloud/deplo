@@ -78,6 +78,7 @@ export function EnvManager({
   projects,
   environments,
   composeKeys = [],
+  storeManaged = false,
   loading = false,
 }: {
   appId: string;
@@ -90,6 +91,7 @@ export function EnvManager({
   projects: ProjectRef[];
   environments: TeamEnvironment[];
   composeKeys?: string[];
+  storeManaged?: boolean;
   loading?: boolean;
 }) {
   const t = useTranslations("env");
@@ -387,6 +389,7 @@ export function EnvManager({
                   appId={appId}
                   manageable={canCreateShared}
                   composeSetsIt={composeKeys.includes(row.key)}
+                  storeManaged={storeManaged}
                   onRemoved={() => remove(rowKey(row))}
                   onRestored={() => restore(rowKey(row))}
                 />
