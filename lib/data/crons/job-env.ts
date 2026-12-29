@@ -10,7 +10,7 @@ import { userError } from "../../i18n/user-error";
 
 const MAX_ENV_VARS = 50;
 
-export type EnvEntry = { key: string; value: string | null };
+type EnvEntry = { key: string; value: string | null };
 
 export function validateEnv(env: EnvEntry[]): EnvEntry[] {
   if (env.length > MAX_ENV_VARS) {

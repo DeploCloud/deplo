@@ -43,7 +43,7 @@ export async function markDataCopyStarted(
 export const isUnfinishedCopy = (dataCopyError: string) =>
   dataCopyError.endsWith(UNFINISHED);
 
-export type DataCopyTarget = { kind: "app" | "database"; id: string };
+type DataCopyTarget = { kind: "app" | "database"; id: string };
 
 export async function markDataCopyFailed(
   target: DataCopyTarget,
@@ -194,7 +194,7 @@ const DEPLOYED_POLL_MS = 2_000;
 const DEPLOYED_WAIT_MS = 35 * 60_000;
 
 /** Says in Activity how the deploy "Deploy anyway" started ended, once it has. */
-export async function sayWhenDeployed(
+async function sayWhenDeployed(
   depId: string,
   name: string,
   data: "server" | "migration",

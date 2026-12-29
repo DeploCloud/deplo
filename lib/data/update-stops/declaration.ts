@@ -9,7 +9,7 @@ import {
 } from "../deplo-github";
 
 /** What a release declares in the `deplo` block of its package.json, beside its agent pin. */
-export interface ReleaseDeclaration {
+interface ReleaseDeclaration {
   /** package.json's own version: what a commit installs as. */
   version: string | null;
   agentMin: string | null;

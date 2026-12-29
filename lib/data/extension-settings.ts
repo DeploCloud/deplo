@@ -23,7 +23,7 @@ import { assertSafeOutboundUrl } from "../outbound-url";
 
 const MAX_VALUE = 4096;
 
-export type SettingType = "string" | "secret" | "url";
+type SettingType = "string" | "secret" | "url";
 
 /** One setting of an extension as whoever may change it sees it: a secret says only whether it is set. */
 export interface ExtensionSetting {

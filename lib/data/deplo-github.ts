@@ -222,15 +222,15 @@ export function trimRelease(r: unknown, withBody: boolean): GitHubRelease {
 }
 
 /** A release as deplo.build lists it: GitHub's fields, plus the tag's package.json when the site could read it. */
-export type ListedRelease = GitHubRelease & { package?: unknown };
+type ListedRelease = GitHubRelease & { package?: unknown };
 
-export interface ReleasesFile {
+interface ReleasesFile {
   /** What GitHub names its latest release: never a pre-release. */
   latest: string | null;
   releases: ListedRelease[];
 }
 
-export const RELEASES_FILE = "https://deplo.build/releases.json";
+const RELEASES_FILE = "https://deplo.build/releases.json";
 
 function asReleasesFile(json: unknown): ReleasesFile | null {
   const o = (json ?? {}) as { latest?: unknown; releases?: unknown };

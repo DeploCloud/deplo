@@ -13,7 +13,7 @@ import { appEnv } from "../deploy/build/deploy-env";
 import type { Placement } from "./name-clash";
 import { recordActivity } from "./activity";
 
-export interface LostNeighbour {
+interface LostNeighbour {
   name: string;
   kind: "database" | "app";
 }

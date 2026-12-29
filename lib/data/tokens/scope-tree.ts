@@ -31,14 +31,14 @@ export interface ScopeTreeFolder {
   folders: ScopeTreeFolder[];
   apps: ScopeTreeApp[];
 }
-export interface ScopeTreeEnvironment {
+interface ScopeTreeEnvironment {
   id: string;
   name: string;
   isDefault: boolean;
   apps: ScopeTreeApp[];
 }
 
-export interface ScopeTreeProject {
+interface ScopeTreeProject {
   id: string;
   name: string;
   color: string | null;
@@ -66,7 +66,7 @@ export async function listTeamScopeTree(): Promise<ScopeTreeTeam[]> {
   return (await listScopeTree()).filter((t) => t.id === teamId);
 }
 
-export async function buildScopeTree(
+async function buildScopeTree(
   mine: { id: string; name: string; avatarUrl?: string | null }[],
   opts: { asCaller?: boolean } = {},
 ): Promise<ScopeTreeTeam[]> {

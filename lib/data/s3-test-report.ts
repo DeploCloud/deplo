@@ -1,10 +1,10 @@
 import type { DestinationKind, S3Provider } from "../types/backup";
 import type { LogLevel } from "../types/deployment";
 
-export type S3TestStepKey =
+type S3TestStepKey =
   "agent" | "client" | "bucket" | "root" | "write" | "cleanup";
 
-export type S3TestStepStatus = "passed" | "failed" | "skipped";
+type S3TestStepStatus = "passed" | "failed" | "skipped";
 
 export interface S3TestStep {
   key: S3TestStepKey;
@@ -32,7 +32,7 @@ export interface S3TestReport {
 
 export const PROBE_KEY = ".deplo-s3check";
 
-export const STORE_PROBE_FILE = ".deplo-store-check";
+const STORE_PROBE_FILE = ".deplo-store-check";
 
 export interface S3TestTarget {
   name: string;

@@ -15,7 +15,7 @@ import { withServerName, type DestinationDTO } from "./dto";
 import { loadDestination } from "./listing";
 import { testDestination } from "./probe";
 
-export interface UpdateDestinationInput {
+interface UpdateDestinationInput {
   name?: string | null;
   accessKey?: string | null;
   secretKey?: string | null;

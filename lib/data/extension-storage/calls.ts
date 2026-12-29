@@ -27,8 +27,8 @@ const COMMON_QUOTA_MB = 100;
 const MB = 1024 * 1024;
 const RECLAIM_EVERY_MS = 10 * 60_000;
 /** The panel holds an answer whole: past these, a run could take all of its memory. */
-export const ANSWER_MB = 8;
-export const RUN_ANSWERS_MB = 64;
+const ANSWER_MB = 8;
+const RUN_ANSWERS_MB = 64;
 
 /** The bytes of storage a run has read so far. */
 export interface StorageRead {
@@ -39,7 +39,7 @@ type Scalar = string | number | boolean | null;
 type Where = NonNullable<StorageSelectInput["where"]>;
 
 /** A storage call the Judge refuses after its permission: a name not declared, or a write over quota. */
-export interface StorageRefusal {
+interface StorageRefusal {
   code: "BAD_INPUT" | "CONFLICT";
   reason: string;
   message: string;
@@ -89,7 +89,7 @@ const likeColumns = (where: Where = {}) =>
   );
 
 /** Bytes the extension's tables take, indexes included. */
-export async function storageBytes(schema: string): Promise<number> {
+async function storageBytes(schema: string): Promise<number> {
   const [row] = resultRows<{ bytes: string }>(
     await getDb().execute(sql`
       select coalesce(sum(pg_total_relation_size(c.oid)), 0)::text as bytes

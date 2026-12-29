@@ -15,7 +15,7 @@ import type { RegistrationMode } from "./registration-links";
 import type { Capability, Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
 
-export interface RegistrationLinkInfo {
+interface RegistrationLinkInfo {
   valid: boolean;
   mode: RegistrationMode;
   teams: { name: string; avatarUrl: string | null }[];

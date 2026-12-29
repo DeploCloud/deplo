@@ -426,7 +426,7 @@ const TYPES: Record<string, string> = {
 };
 
 /** A file of `dist/` or `static/` a package ships, by URL segments; null for anything else. */
-export function assetFile(dir: string, segments: string[]): string | null {
+function assetFile(dir: string, segments: string[]): string | null {
   if (segments.length < 2 || !SERVED_DIRS.has(segments[0])) return null;
   if (!segments.every((s) => SEGMENT.test(s) && s !== "." && s !== ".."))
     return null;

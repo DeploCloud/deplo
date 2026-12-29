@@ -60,7 +60,7 @@ import {
 } from "./source-machines";
 import { planMembers, type PlanMember } from "./source-people";
 
-export type PlanStatus = "new" | "exists" | "unsupported" | "needs_grant";
+type PlanStatus = "new" | "exists" | "unsupported" | "needs_grant";
 
 export interface PlanService {
   sourceId: string;

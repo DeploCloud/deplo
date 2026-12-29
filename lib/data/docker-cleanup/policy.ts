@@ -1,6 +1,6 @@
 import { CLEANUP_SCOPES, type CleanupScopeId } from "./scopes";
 
-export interface CleanupPolicy {
+interface CleanupPolicy {
   schedule: string;
   minAgeHours: number;
   keepImagesPerApp: number;

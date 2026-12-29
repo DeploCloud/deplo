@@ -28,7 +28,7 @@ import { loadDestination } from "./listing";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
 
-export interface DestinationRemovalImpact {
+interface DestinationRemovalImpact {
   schedules: number;
   runs: number;
   artifacts: number;

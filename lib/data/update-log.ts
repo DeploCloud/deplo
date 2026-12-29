@@ -18,9 +18,9 @@ import { readRefusedNote } from "./update-stops/refused";
 import { readUpdateStep, type UpdateStep } from "./update-stops/step";
 
 // button: an admin clicked Update. host: the installer ran on the machine, outside Deplo.
-export type UpdateTrigger = "button" | "automatic" | "host";
+type UpdateTrigger = "button" | "automatic" | "host";
 // The last three never install anything: the automatic updates write them on the way.
-export type UpdateOutcome =
+type UpdateOutcome =
   | "running"
   | "updated"
   | "rolled_back"
@@ -52,7 +52,7 @@ export const UNFINISHED_AFTER_MS = 30 * 60_000;
 const RELEASE_STALLS_AFTER_MS = 10 * 60_000;
 const DEV_LABEL = /^v(\S+) \(dev ([0-9a-f]+)\)$/;
 
-export interface OpenUpdate {
+interface OpenUpdate {
   version: string;
   commit: string | null;
   logPath: string | null;

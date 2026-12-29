@@ -38,7 +38,7 @@ export {
   __setDnsResolve6ForTest,
 } from "./dns-resolve";
 
-export interface AppDnsTargets extends DnsTargets {
+interface AppDnsTargets extends DnsTargets {
   // Set when the App has an address of its own: a name in the instance's zone may still point here.
   server?: DnsTargets;
 }
@@ -77,13 +77,13 @@ async function targetsFor(
   };
 }
 
-export interface DomainDnsCheck {
+interface DomainDnsCheck {
   status: "pending" | DomainDnsClass;
   stray: StrayRecord | null;
 }
 
 /** What the domain's own name servers say of it; null when they could not be asked, which is no verdict. */
-export async function inspectDomainDns(
+async function inspectDomainDns(
   name: string,
   targets: AppDnsTargets,
 ): Promise<DomainDnsCheck | null> {

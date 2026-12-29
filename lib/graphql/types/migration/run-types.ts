@@ -21,7 +21,7 @@ const MigrationRunStatusEnum = builder.enumType("MigrationRunStatus", {
   } as const,
 });
 
-export const ImportItemRef = builder
+const ImportItemRef = builder
   .objectRef<ImportItemDTO>("MigrationRunItem")
   .implement({
     fields: (t) => ({

@@ -65,7 +65,7 @@ export function noRouteReason(
   return routable ? null : translateError(locale, "instance.panel.notRouted");
 }
 
-export type PanelDnsStatus =
+type PanelDnsStatus =
   "valid" | "cloudflare" | "misconfigured" | "pending" | "unknown";
 
 export interface PanelDns {

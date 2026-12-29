@@ -69,7 +69,7 @@ export const rolloutTiming = {
   wait: (ms: number) => sleep(ms),
 };
 
-export interface FleetAgent {
+interface FleetAgent {
   id: string;
   name: string;
   version: string | null;

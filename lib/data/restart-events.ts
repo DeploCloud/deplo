@@ -241,7 +241,7 @@ async function applyOne(serverId: string, e: RestartEvent): Promise<void> {
 }
 
 /** True when a pause was set and is now cleared. */
-export async function clearRestartsPaused(appId: string): Promise<boolean> {
+async function clearRestartsPaused(appId: string): Promise<boolean> {
   const rows = await getDb()
     .update(appsTable)
     .set({ restartsPausedAt: null })

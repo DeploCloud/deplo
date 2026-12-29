@@ -18,7 +18,7 @@ import { labeledTarget } from "./target-descriptor";
 import type { BackupTargetKind } from "../../types/backup";
 
 /** What its server said: `runs` only when it answered that the target runs there; `skip` says why there is no live copy. */
-export type LiveCopy = {
+type LiveCopy = {
   runs: boolean;
   skip: ActivityText | null;
   server: string;

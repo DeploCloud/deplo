@@ -30,7 +30,7 @@ import { userError } from "../../i18n/user-error";
 import { isHostingProfile } from "../hosting/profile";
 import { activityText } from "../../i18n/activity-text";
 
-export interface AddServerInput {
+interface AddServerInput {
   name: string;
   /** A migration source's machine; for any other server only where its Apps answer (ADR-0050). */
   host?: string;
@@ -45,7 +45,7 @@ export interface AddServerInput {
   acceptSharedUserIds?: boolean;
 }
 
-export interface AddServerResult {
+interface AddServerResult {
   server: Server;
   installCommand: string;
 }

@@ -46,7 +46,7 @@ import { activityText } from "../../i18n/activity-text";
 
 // The new Deplo's half of a Deplo move (ADR-0035): copy the database, then deploy and fill every workload here.
 export type TargetMoveRow = typeof deploMoves.$inferSelect;
-export type TargetMoveServerRow = typeof deploMoveServers.$inferSelect;
+type TargetMoveServerRow = typeof deploMoveServers.$inferSelect;
 export type TargetMoveWorkloadRow = typeof deploMoveWorkloads.$inferSelect;
 
 // What the public status says instead of an error it must not repeat.
@@ -177,7 +177,7 @@ export async function setMoveState(
   invalidateFrozen();
 }
 
-export async function markWorkload(
+async function markWorkload(
   moveId: string,
   w: Pick<TargetMoveWorkloadRow, "kind" | "workloadId">,
   state: MoveWorkloadState,
@@ -220,7 +220,7 @@ function fromTheDatabase(o: ErrorLink): boolean {
 }
 
 // Only sentences this code wrote reach the row; a database error is logged by its code and names alone.
-export function sentenceOf(e: unknown, fallback: string): string {
+function sentenceOf(e: unknown, fallback: string): string {
   const chain = causeChain(e);
   if (chain.some(fromTheDatabase)) {
     const pg = chain.find((o) => typeof o.code === "string") ?? {};
@@ -465,7 +465,7 @@ async function copyExtensionFiles(
   }
 }
 
-export function skippedSentence(left: number): string {
+function skippedSentence(left: number): string {
   if (left === 0)
     return "Finished without the old Deplo: everything came across.";
   return `Finished without the old Deplo: ${left === 1 ? "1 app or database was" : `${left} apps or databases were`} left out.`;

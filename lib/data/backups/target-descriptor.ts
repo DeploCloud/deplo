@@ -24,7 +24,7 @@ import type { Database, DatabaseType } from "../../types/database";
 import { userError } from "../../i18n/user-error";
 import { namedTarget, type ActivityParams } from "../../i18n/activity-text";
 
-export function dumpUserFor(db: Database): string {
+function dumpUserFor(db: Database): string {
   switch (db.type) {
     case "mysql":
     case "mariadb":
@@ -51,7 +51,7 @@ export function databaseDescriptor(db: Database): DatabaseDescriptor {
   };
 }
 
-export function toWireProjectDescriptor(
+function toWireProjectDescriptor(
   d: ProjectBackupDescriptor,
   network: string,
 ): ProjectDescriptor {

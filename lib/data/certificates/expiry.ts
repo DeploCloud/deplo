@@ -5,7 +5,7 @@ import { instanceAdminTeamIds } from "../../notify/server-teams";
 import { localized } from "../../notify/text";
 import { loadCertificates } from "./uses";
 
-export const CERT_WARN_DAYS = 21;
+const CERT_WARN_DAYS = 21;
 
 /** The certificates to warn about, and who hears it: only an instance admin can renew one. */
 export async function certificateExpiryAlerts(): Promise<{

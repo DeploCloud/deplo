@@ -76,7 +76,7 @@ import { bindOn, cleanPoolAddress } from "./pool";
 import { mayGive } from "./subnet-rules";
 import { othersOn } from "./users";
 
-export interface AssignAddressInput {
+interface AssignAddressInput {
   serverId: string;
   address: string;
   teamId: string;

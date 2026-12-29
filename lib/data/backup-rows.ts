@@ -27,16 +27,14 @@ import type {
   DatabaseType,
 } from "../types/database";
 
-export type DatabaseRow = InferSelectModel<typeof databases>;
-export type DatabaseInsert = InferInsertModel<typeof databases>;
-export type BackupDestinationRow = InferSelectModel<typeof backupDestination>;
-export type BackupDestinationInsert = InferInsertModel<
-  typeof backupDestination
->;
-export type BackupRow = InferSelectModel<typeof backups>;
-export type BackupInsert = InferInsertModel<typeof backups>;
-export type BackupRunRow = InferSelectModel<typeof backupRuns>;
-export type BackupRunInsert = InferInsertModel<typeof backupRuns>;
+type DatabaseRow = InferSelectModel<typeof databases>;
+type DatabaseInsert = InferInsertModel<typeof databases>;
+type BackupDestinationRow = InferSelectModel<typeof backupDestination>;
+type BackupDestinationInsert = InferInsertModel<typeof backupDestination>;
+type BackupRow = InferSelectModel<typeof backups>;
+type BackupInsert = InferInsertModel<typeof backups>;
+type BackupRunRow = InferSelectModel<typeof backupRuns>;
+type BackupRunInsert = InferInsertModel<typeof backupRuns>;
 
 export function databaseToRow(d: Database): DatabaseInsert {
   return {

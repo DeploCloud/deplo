@@ -19,7 +19,7 @@ import { agentLinkUrl, linksOverLoopback } from "./panel-address";
 import { getServerById, listAllServers } from "./roster";
 
 /** What a change to the panel's address is about to make true, before the settings say so. */
-export interface PanelAddressChange {
+interface PanelAddressChange {
   url?: string;
   fallbackOff?: boolean;
 }
@@ -64,7 +64,7 @@ export async function stopLinkAddressSync(): Promise<void> {
 }
 
 /** The pair the panel wants this server's agent to keep; null while it cannot say. */
-export async function wantedLinkAddresses(
+async function wantedLinkAddresses(
   server: Server,
 ): Promise<LinkAddresses | null> {
   // No request: the address an agent keeps never depends on who asked.

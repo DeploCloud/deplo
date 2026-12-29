@@ -72,8 +72,7 @@ export async function writeAppFile(
   }
 }
 
-export type StorageFileState =
-  "text" | "new" | "folder" | "binary" | "too-large";
+type StorageFileState = "text" | "new" | "folder" | "binary" | "too-large";
 
 export function storageFileStateForError(e: unknown): StorageFileState | null {
   const code = (e as { code?: number } | null)?.code;

@@ -21,7 +21,7 @@ import { appServerAddresses } from "./dns-check";
 
 const RECORD_COMMENT = "Deplo app";
 
-export type RecordSwitch = {
+type RecordSwitch = {
   domainId: string;
   tunnel: boolean;
   proxied: boolean;

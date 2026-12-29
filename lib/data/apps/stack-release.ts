@@ -49,7 +49,7 @@ export function stackReleaseTag(
   return tags.size === 1 ? [...tags][0]! : null;
 }
 
-export function isSourceStack(app: App): boolean {
+function isSourceStack(app: App): boolean {
   return usesComposeStack(app) && !usesPastedCompose(app);
 }
 
@@ -63,7 +63,7 @@ export function checkoutVersion(
 }
 
 /** Copies the app's checkout from one server's agent to another's, through Deplo; false when either cannot. */
-export async function copyCheckout(
+async function copyCheckout(
   slug: string,
   from: string,
   to: string,

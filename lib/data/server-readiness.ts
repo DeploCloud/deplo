@@ -32,9 +32,9 @@ import type {
 } from "../agent/gen/index.deplo.agent.v1";
 import type { Server } from "../types/server";
 
-export const READINESS_DEADLINE_MS = 12_000;
+const READINESS_DEADLINE_MS = 12_000;
 
-export const READINESS_PHASE_DEADLINE_MS = 8_000;
+const READINESS_PHASE_DEADLINE_MS = 8_000;
 
 const SKIPPED: PortProbe = { kind: "skipped" };
 

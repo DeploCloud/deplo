@@ -22,7 +22,7 @@ import type {
 import { loadRoleScopes } from "../roles/scope";
 
 // Only nodes the export itself carries: a grant or a scope never names a private folder the reader cannot open.
-export interface ExportedNodes {
+interface ExportedNodes {
   projectIds: Set<string>;
   environmentIds: Set<string>;
   folderIds: Set<string>;

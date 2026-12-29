@@ -130,7 +130,7 @@ export const databaseTransferInfo = cache(
   },
 );
 
-export interface DatabaseTransferPlan {
+interface DatabaseTransferPlan {
   id: string;
   assertFree: () => Promise<void>;
   write: (tx: DbTx) => Promise<void>;

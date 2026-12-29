@@ -103,7 +103,7 @@ export async function autoDnsZones(): Promise<AutoDnsZone[]> {
     .map((zoneName) => ({ zoneName, provider: "cloudflare" as const }));
 }
 
-export async function providerForHostname(
+async function providerForHostname(
   hostname: string,
   teamId: string,
   userId: string | null,
@@ -194,7 +194,7 @@ export async function provisionDomainDns(input: {
 }
 
 /** A CNAME to the provider's tunnel on this server, whose connector runs beside the server's proxy. */
-export async function pointAtServerTunnel(
+async function pointAtServerTunnel(
   provider: ProviderSecret,
   serverId: string,
   hostname: string,

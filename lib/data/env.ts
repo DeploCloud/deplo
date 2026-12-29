@@ -319,7 +319,7 @@ export async function renameEnv(
   return existing.appId;
 }
 
-export interface EnvEntryInput {
+interface EnvEntryInput {
   key: string;
   value: string;
   // Left out (or null) keeps the stored note: a .env line without a comment never erases one.
@@ -328,7 +328,7 @@ export interface EnvEntryInput {
   secret?: boolean | null;
 }
 
-export interface EnvAddResult {
+interface EnvAddResult {
   added: number;
   skippedSecrets: number;
   autoLinked: AutoLink[];

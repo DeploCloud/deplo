@@ -16,7 +16,7 @@ import { requireNodeCapability } from "../node-access";
 import { defaultEnvironmentFor } from "../projects/placement";
 import { userError } from "../../i18n/user-error";
 
-export interface AppPlacementInput {
+interface AppPlacementInput {
   folderId?: string | null;
   projectId?: string | null;
   environmentId?: string | null;

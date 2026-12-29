@@ -125,7 +125,7 @@ async function pageHtml(): Promise<string> {
   );
 }
 
-export type SuspendedPageOutcome = "applied" | "unchanged" | "skipped";
+type SuspendedPageOutcome = "applied" | "unchanged" | "skipped";
 
 /** Puts on the server's proxy the neutral page for exactly the suspended teams' and Apps' domains it serves, or takes it off. */
 export async function syncSuspendedPage(
@@ -157,7 +157,7 @@ export async function syncSuspendedPage(
 }
 
 /** Every server once; one that does not answer, or fails, is retried until it takes the change. */
-export async function syncSuspendedPagesEverywhere(): Promise<void> {
+async function syncSuspendedPagesEverywhere(): Promise<void> {
   if (await instanceFrozen()) return;
   for (const s of await listAllServers()) {
     if (s.importOnly) continue;

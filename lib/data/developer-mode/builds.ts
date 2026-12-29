@@ -18,7 +18,7 @@ import { branchHead, readsForHead } from "./head";
 import { behindDatabase } from "./release-fit";
 
 /** A commit of the followed branch whose lint and tests passed: what developer mode can install. */
-export interface DevBuild {
+interface DevBuild {
   sha: string;
   title: string;
   message: string;

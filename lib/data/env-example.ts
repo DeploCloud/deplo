@@ -19,11 +19,7 @@ import { hasAppCapability, requireAppCapability } from "./node-access";
 import { userError } from "../i18n/user-error";
 
 // In this order: the first one a repo has is the list of what the app needs.
-export const ENV_EXAMPLE_FILES = [
-  ".env.example",
-  ".env.sample",
-  ".env.template",
-];
+const ENV_EXAMPLE_FILES = [".env.example", ".env.sample", ".env.template"];
 
 const MAX_BYTES = 200_000;
 
@@ -39,7 +35,7 @@ export function pickEnvExample(files: readonly string[]): string | null {
   return ENV_EXAMPLE_FILES.find((name) => files.includes(name)) ?? null;
 }
 
-export interface EnvExamplePlan {
+interface EnvExamplePlan {
   insert: EnvFileEntry[];
   update: EnvFileEntry[];
   remove: string[];

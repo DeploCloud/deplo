@@ -91,7 +91,7 @@ export async function canDeleteTeam(): Promise<{
   }
 }
 
-export interface BackupSweep {
+interface BackupSweep {
   id: string;
   creds: DestinationWithSecrets;
   prefix: string;

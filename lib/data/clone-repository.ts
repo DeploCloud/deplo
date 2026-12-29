@@ -195,7 +195,7 @@ export async function githubSignInUrl(
   });
 }
 
-export interface CloneRepositoryInput {
+interface CloneRepositoryInput {
   repo?: string | null;
   compose?: string | null;
   installationId?: string | null;

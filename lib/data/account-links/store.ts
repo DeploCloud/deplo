@@ -8,7 +8,7 @@ import { randomToken, sha256Hex } from "../../crypto";
 import { newId, nowIso } from "../../ids";
 
 type Db = DrizzleClient | DbTx;
-export type AccountLinkKind = "activation" | "login";
+type AccountLinkKind = "activation" | "login";
 
 export interface IssuedLink {
   url: string;

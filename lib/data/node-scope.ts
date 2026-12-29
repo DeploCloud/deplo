@@ -163,7 +163,7 @@ async function loadMemberScope(
   };
 }
 
-export async function loadRoleScope(
+async function loadRoleScope(
   roleId: string,
   teamId: string,
 ): Promise<NodeScope> {

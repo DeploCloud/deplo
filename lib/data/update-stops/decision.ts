@@ -22,7 +22,7 @@ export interface UpdateStopInfo {
   waiting: boolean;
 }
 
-export interface UpdateRoute {
+interface UpdateRoute {
   next: string | null;
   stop: UpdateStopInfo | null;
   error?: string;

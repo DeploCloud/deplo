@@ -51,13 +51,13 @@ import {
   type TeamBounds,
 } from "./team-lifecycle/bounds";
 
-export type NodeRef =
+type NodeRef =
   | { kind: "app"; id: string }
   | { kind: "folder"; id: string }
   | { kind: "environment"; id: string }
   | { kind: "project"; id: string };
 
-export interface AppPlacement {
+interface AppPlacement {
   id: string;
   folderId: string | null;
   projectId: string | null;

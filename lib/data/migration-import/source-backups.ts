@@ -26,7 +26,7 @@ import type { S3Provider } from "../../types/backup";
 import type { Report } from "./run-report";
 
 // A destination here, by the source's name for it. `copiedFrom` set: its restore points open here.
-export interface LandedDestination {
+interface LandedDestination {
   id: string;
   copiedFrom: string | null;
   why: string;

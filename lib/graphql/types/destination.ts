@@ -43,7 +43,7 @@ const DestinationKindEnum = builder.enumType("DestinationKind", {
   } as const,
 });
 
-export const BackupDestinationRef = builder
+const BackupDestinationRef = builder
   .objectRef<DestinationDTO>("BackupDestination")
   .implement({
     description:

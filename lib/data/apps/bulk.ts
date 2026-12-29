@@ -20,7 +20,7 @@ import {
 import { errMsg, startApp, stopApp } from "./lifecycle";
 import { userError } from "../../i18n/user-error";
 
-export type AppScope = {
+type AppScope = {
   folderId?: string | null;
   projectId?: string | null;
   appIds?: string[] | null;
@@ -132,7 +132,7 @@ async function assertNotDeploying(id: string): Promise<void> {
     throw userError("apps.lifecycle.deploying", { app: app.name });
 }
 
-export type BulkAppAction = "start" | "stop" | "restart" | "redeploy";
+type BulkAppAction = "start" | "stop" | "restart" | "redeploy";
 
 export async function bulkAppAction(
   action: BulkAppAction,

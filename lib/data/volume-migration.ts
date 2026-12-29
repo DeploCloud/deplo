@@ -58,7 +58,7 @@ function attributeCopyError(e: unknown): Error {
   return mapVolumeCopyUnsupported(e, "destination");
 }
 
-export function isNotADirectory(e: unknown): boolean {
+function isNotADirectory(e: unknown): boolean {
   return e instanceof Error && /is a file, not a directory/.test(e.message);
 }
 

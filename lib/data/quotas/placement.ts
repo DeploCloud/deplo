@@ -19,7 +19,7 @@ import {
 } from "../hosting/userns";
 import { quotaCpuOvercommit, readTeamQuota, type TeamQuota } from "./quota";
 
-export interface Room {
+interface Room {
   cpuMillis: number;
   memoryMb: number;
   diskGb: number;
@@ -131,7 +131,7 @@ function shortfall(quota: TeamQuota, room?: Room): Shortfall | null {
   return null;
 }
 
-export function quotaFits(quota: TeamQuota, room?: Room): boolean {
+function quotaFits(quota: TeamQuota, room?: Room): boolean {
   return shortfall(quota, room) === null;
 }
 

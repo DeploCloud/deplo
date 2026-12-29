@@ -18,7 +18,7 @@ import { resultRows } from "../deplo-move/rekey";
 export const STORAGE_PREFIX = "ext_";
 const SCHEMA_NAME = /^ext_[a-z0-9_]{3,48}$/;
 
-export type Exec = Pick<DbTx, "execute">;
+type Exec = Pick<DbTx, "execute">;
 
 /** The Postgres schema an extension keeps its data in: `ext_<slug>`, with `-` as `_`. */
 export const storageSchema = (slug: string) =>

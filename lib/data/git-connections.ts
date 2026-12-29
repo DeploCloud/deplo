@@ -155,7 +155,7 @@ async function requireOwnCredential(
   return cred;
 }
 
-export function gitWebhookUrl(webhookToken: string): string {
+function gitWebhookUrl(webhookToken: string): string {
   const base = resolveManifestBaseUrl();
   if (base === PUBLIC_URL_PLACEHOLDER) return "";
   return `${base}/api/git/webhook/${webhookToken}`;
@@ -172,7 +172,7 @@ async function webhookTokenFor(connectionId: string): Promise<string> {
   return row?.token ?? "";
 }
 
-export interface ConnectGitProviderInput {
+interface ConnectGitProviderInput {
   provider: string;
   label: string;
   baseUrl: string;
@@ -272,7 +272,7 @@ export async function connectGitProvider(
   return toDTO(row, 0);
 }
 
-export interface UpdateGitConnectionInput {
+interface UpdateGitConnectionInput {
   label?: string | null;
   username?: string | null;
   token?: string | null;

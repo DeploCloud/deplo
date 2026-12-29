@@ -268,7 +268,7 @@ const LINK_OFFLINE: ServerHealth = {
 };
 
 /** What an offline server is told to check: what brings it back, never a machine that is off when it never connected (ADR-0041). */
-export async function offlineAdvice(server: Server): Promise<string> {
+async function offlineAdvice(server: Server): Promise<string> {
   const reach = server.agent?.certFingerprint ? agentReach(server) : "usable";
   if (reach === "reinstall") return AGENT_REINSTALL_MESSAGE;
   if (reach === "unlinked") return cantReachDeploMessage(await panelHost());

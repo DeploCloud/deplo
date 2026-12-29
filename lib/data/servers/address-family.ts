@@ -32,7 +32,7 @@ import type { AddressFamily, Server } from "../../types/server";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
 
-export const ADDRESS_FAMILIES: readonly AddressFamily[] = ["ipv4", "ipv6"];
+const ADDRESS_FAMILIES: readonly AddressFamily[] = ["ipv4", "ipv6"];
 
 const LABEL: Record<AddressFamily, string> = { ipv4: "IPv4", ipv6: "IPv6" };
 

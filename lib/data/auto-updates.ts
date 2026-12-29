@@ -27,12 +27,12 @@ import { activityText } from "../i18n/activity-text";
 import { buildLabel } from "../version";
 
 // https://deplo.build/docs/operations/update#automatic-updates
-export function autoUpdatesForcedOff(env = process.env): boolean {
+function autoUpdatesForcedOff(env = process.env): boolean {
   const v = env.DEPLO_AUTO_UPDATE?.trim().toLowerCase();
   return v === "off" || v === "false" || v === "0" || v === "no";
 }
 
-export interface AutoUpdateSettings {
+interface AutoUpdateSettings {
   enabled: boolean;
   /** An admin took the risk of canaries and commits installing themselves. */
   prerelease: boolean;
@@ -77,7 +77,7 @@ async function writeSettings(
 }
 
 const UTC_LIKE = /^(etc\/)?(utc|uct|gmt|universal|zulu|greenwich)([+-]0)?$/i;
-export const isUtcLike = (tz: string) => UTC_LIKE.test(tz);
+const isUtcLike = (tz: string) => UTC_LIKE.test(tz);
 
 const HOST_TZ = Symbol.for("deplo.auto-updates.host-timezone");
 const HOST_TZ_MS = 60 * 60_000;
@@ -109,7 +109,7 @@ async function hostTimezone(): Promise<string | null> {
   return zone;
 }
 
-export type TimezoneSource = "set" | "server" | "default";
+type TimezoneSource = "set" | "server" | "default";
 
 /** The zone the window is read in: the admin's choice, else the server's, else UTC. */
 export async function autoUpdateTimezone(
@@ -121,7 +121,7 @@ export async function autoUpdateTimezone(
   return { zone: "UTC", source: "default" };
 }
 
-export type AutoUpdateBlock = "provider" | "canary" | "host";
+type AutoUpdateBlock = "provider" | "canary" | "host";
 
 // Each one keeps the admin's choice and only pauses it.
 async function autoUpdateBlock(
@@ -135,7 +135,7 @@ async function autoUpdateBlock(
 }
 
 /** What installs itself next, named as the update log names it. */
-export interface AutoUpdateTarget {
+interface AutoUpdateTarget {
   version: string | null;
   commit?: string;
   manualUpdate: string | null;
@@ -152,7 +152,7 @@ export function autoUpdateTarget(info: UpdateInfo): AutoUpdateTarget {
   return { version: info.next, manualUpdate: info.manualUpdate };
 }
 
-export interface AutoUpdatePlan {
+interface AutoUpdatePlan {
   settings: AutoUpdateSettings;
   timezone: string;
   timezoneSource: TimezoneSource;

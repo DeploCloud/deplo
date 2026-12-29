@@ -17,7 +17,7 @@ import { assertQuotaFits } from "./placement";
 import { assertHostingProfile, isHostingProfile } from "../hosting/profile";
 import { portsNeedAddress } from "../ip-pool/binding";
 
-export const QUOTA_FIELDS = [
+const QUOTA_FIELDS = [
   "cpuMillis",
   "memoryMb",
   "pids",

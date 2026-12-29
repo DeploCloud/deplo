@@ -46,7 +46,7 @@ import {
 import type { MoveClaims } from "./workload-claims";
 
 // One workload of a Deplo move (ADR-0035): deploy it here, then fill it from the old Deplo while it is paused there.
-export interface CopyOptions {
+interface CopyOptions {
   creator: string;
   signal: AbortSignal;
   claims: MoveClaims;

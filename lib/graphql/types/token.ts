@@ -6,86 +6,84 @@ import { revokeToken } from "@/lib/data/tokens/revoke";
 import { rotateToken } from "@/lib/data/tokens/rotate";
 import type { Capability } from "@/lib/types/identity";
 
-export const ApiTokenRef = builder
-  .objectRef<ApiTokenDTO>("ApiToken")
-  .implement({
-    description:
-      "A PERSONAL API token: it belongs to the person who minted it, and " +
-      "nobody else can list, edit or revoke it. Only the prefix is ever " +
-      "exposed - the raw token is shown once at creation and only its hash " +
-      "is persisted.",
-    fields: (t) => ({
-      id: t.exposeID("id", { nullable: false }),
-      name: t.exposeString("name"),
-      prefix: t.exposeString("prefix"),
-      capabilities: t.exposeStringList("capabilities", {
-        description:
-          "What this token itself may do. Its effective power is this set " +
-          "intersected with what its creator can still do in the team, so a " +
-          "token can never outlive the access of the member who minted it.",
-      }),
-      scoped: t.exposeBoolean("scoped", {
-        description:
-          "Whether this token is limited at all. False means every team its " +
-          "owner may use API tokens in, and everything in it.",
-      }),
-      teamIds: t.exposeIDList("teamIds", {
-        description:
-          "Whole teams in the scope: every project and every app in them.",
-      }),
-      projectIds: t.exposeIDList("projectIds", {
-        description:
-          "Whole projects in the scope: every app in them, now and later. " +
-          "Naming one narrows the token inside that team, so the team-wide " +
-          "permissions it holds (managing members, roles, databases) stop " +
-          "applying there.",
-      }),
-      folderIds: t.exposeIDList("folderIds", {
-        description:
-          "Whole folders in the scope: every app in them and in the folders " +
-          "nested under them. Most apps live in a folder, so this is usually " +
-          "the level a scope is drawn at.",
-      }),
-      appIds: t.exposeIDList("appIds", {
-        description: "Individually-named apps in the scope.",
-      }),
-      instanceAdmin: t.exposeBoolean("instanceAdmin", {
-        description:
-          "The token may administer the whole instance (users, servers and " +
-          "the global environment), not just its team. Mutually exclusive " +
-          "with a project scope.",
-      }),
-      oauthClientName: t.exposeString("oauthClientName", {
-        nullable: true,
-        description:
-          "Set when this token was minted by connecting an AI client over " +
-          "OAuth rather than from the tokens page. `updateToken` re-authors " +
-          "it like any other: the client sees the new permissions on its next call.",
-      }),
-      mcp: t.exposeBoolean("mcp", {
-        description:
-          "Whether this credential drives Deplo over MCP: minted by approving " +
-          "an OAuth consent, or a bearer token that has already called the MCP " +
-          "server. The question a company asks is which of its tokens an AI " +
-          "agent holds, and either shape answers yes.",
-      }),
-      expiresAt: t.exposeString("expiresAt", {
-        nullable: true,
-        description:
-          "When this token stops working. Null means never, which is what a " +
-          "token minted before expiries existed still is. An expired token " +
-          "resolves to nothing everywhere - the API, MCP and deploy hooks alike.",
-      }),
-      expired: t.exposeBoolean("expired", {
-        description:
-          "Whether the expiry above has passed. Answered by the server, so a " +
-          "client with a wrong clock cannot disagree about whether a credential " +
-          "still works.",
-      }),
-      lastUsedAt: t.exposeString("lastUsedAt", { nullable: true }),
-      createdAt: t.exposeString("createdAt"),
+const ApiTokenRef = builder.objectRef<ApiTokenDTO>("ApiToken").implement({
+  description:
+    "A PERSONAL API token: it belongs to the person who minted it, and " +
+    "nobody else can list, edit or revoke it. Only the prefix is ever " +
+    "exposed - the raw token is shown once at creation and only its hash " +
+    "is persisted.",
+  fields: (t) => ({
+    id: t.exposeID("id", { nullable: false }),
+    name: t.exposeString("name"),
+    prefix: t.exposeString("prefix"),
+    capabilities: t.exposeStringList("capabilities", {
+      description:
+        "What this token itself may do. Its effective power is this set " +
+        "intersected with what its creator can still do in the team, so a " +
+        "token can never outlive the access of the member who minted it.",
     }),
-  });
+    scoped: t.exposeBoolean("scoped", {
+      description:
+        "Whether this token is limited at all. False means every team its " +
+        "owner may use API tokens in, and everything in it.",
+    }),
+    teamIds: t.exposeIDList("teamIds", {
+      description:
+        "Whole teams in the scope: every project and every app in them.",
+    }),
+    projectIds: t.exposeIDList("projectIds", {
+      description:
+        "Whole projects in the scope: every app in them, now and later. " +
+        "Naming one narrows the token inside that team, so the team-wide " +
+        "permissions it holds (managing members, roles, databases) stop " +
+        "applying there.",
+    }),
+    folderIds: t.exposeIDList("folderIds", {
+      description:
+        "Whole folders in the scope: every app in them and in the folders " +
+        "nested under them. Most apps live in a folder, so this is usually " +
+        "the level a scope is drawn at.",
+    }),
+    appIds: t.exposeIDList("appIds", {
+      description: "Individually-named apps in the scope.",
+    }),
+    instanceAdmin: t.exposeBoolean("instanceAdmin", {
+      description:
+        "The token may administer the whole instance (users, servers and " +
+        "the global environment), not just its team. Mutually exclusive " +
+        "with a project scope.",
+    }),
+    oauthClientName: t.exposeString("oauthClientName", {
+      nullable: true,
+      description:
+        "Set when this token was minted by connecting an AI client over " +
+        "OAuth rather than from the tokens page. `updateToken` re-authors " +
+        "it like any other: the client sees the new permissions on its next call.",
+    }),
+    mcp: t.exposeBoolean("mcp", {
+      description:
+        "Whether this credential drives Deplo over MCP: minted by approving " +
+        "an OAuth consent, or a bearer token that has already called the MCP " +
+        "server. The question a company asks is which of its tokens an AI " +
+        "agent holds, and either shape answers yes.",
+    }),
+    expiresAt: t.exposeString("expiresAt", {
+      nullable: true,
+      description:
+        "When this token stops working. Null means never, which is what a " +
+        "token minted before expiries existed still is. An expired token " +
+        "resolves to nothing everywhere - the API, MCP and deploy hooks alike.",
+    }),
+    expired: t.exposeBoolean("expired", {
+      description:
+        "Whether the expiry above has passed. Answered by the server, so a " +
+        "client with a wrong clock cannot disagree about whether a credential " +
+        "still works.",
+    }),
+    lastUsedAt: t.exposeString("lastUsedAt", { nullable: true }),
+    createdAt: t.exposeString("createdAt"),
+  }),
+});
 
 const CreateTokenPayloadRef = builder
   .objectRef<{ raw: string; token: ApiTokenDTO }>("CreateTokenPayload")

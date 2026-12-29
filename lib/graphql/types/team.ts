@@ -39,7 +39,7 @@ export const TeamRef = builder.objectRef<Team>("Team").implement({
   }),
 });
 
-export const TeamMembershipRef = builder
+const TeamMembershipRef = builder
   .objectRef<TeamSummary>("TeamMembership")
   .implement({
     description:

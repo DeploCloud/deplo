@@ -6,8 +6,8 @@ import type {
   deploymentLogs,
 } from "../../db/schema/control-plane/deployments";
 
-export type DeploymentRow = typeof deployments.$inferSelect;
-export type DeploymentLogRow = typeof deploymentLogs.$inferSelect;
+type DeploymentRow = typeof deployments.$inferSelect;
+type DeploymentLogRow = typeof deploymentLogs.$inferSelect;
 
 export function assembleDeployment(row: DeploymentRow): Deployment {
   return {

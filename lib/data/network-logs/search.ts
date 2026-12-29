@@ -109,7 +109,7 @@ export interface NetworkLogMatch extends Owner {
 }
 
 /** stopped: it answered, then no more, so its rows are only some. */
-export type NotReadReason = "offline" | "stopped" | "outdated" | "removed";
+type NotReadReason = "offline" | "stopped" | "outdated" | "removed";
 
 interface NamedServer {
   serverId: string;

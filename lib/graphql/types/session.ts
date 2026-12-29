@@ -10,7 +10,7 @@ const DeviceKindEnum = builder.enumType("DeviceKind", {
   values: ["desktop", "mobile", "tablet", "unknown"] as const,
 });
 
-export const UserSessionRef = builder
+const UserSessionRef = builder
   .objectRef<UserSessionDTO>("UserSession")
   .implement({
     description:

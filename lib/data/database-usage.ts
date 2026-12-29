@@ -16,7 +16,7 @@ import {
   sharedEnvVars as sharedEnvVarsTable,
 } from "../db/schema/control-plane/env-vars";
 
-export interface DatabaseUse {
+interface DatabaseUse {
   appId: string;
   appName: string;
   databaseId: string;

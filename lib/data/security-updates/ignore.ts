@@ -23,11 +23,11 @@ import { getDatabase } from "../databases/rows";
 import { requireAppCapability } from "../node-access";
 import { userError } from "../../i18n/user-error";
 
-export const IGNORE_DAYS = [30, 90, 180] as const;
+const IGNORE_DAYS = [30, 90, 180] as const;
 const VULN_ID = /^[A-Za-z0-9._:-]{1,100}$/;
 const MAX_REASON = 500;
 
-export interface IgnoreTarget {
+interface IgnoreTarget {
   appId?: string | null;
   databaseId?: string | null;
   vulnIds: string[];

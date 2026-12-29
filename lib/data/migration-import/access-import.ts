@@ -268,7 +268,7 @@ function described(m: SourceMemberAccess, plan: AccessPlan): string {
     .join(" and ");
 }
 
-export function accessOfPerson(
+function accessOfPerson(
   plan: AccessPlan,
   email: string,
 ): SourceMemberAccess | undefined {

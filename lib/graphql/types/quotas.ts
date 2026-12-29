@@ -16,7 +16,7 @@ import {
   type WorkloadResourcesDTO,
 } from "@/lib/data/quotas/resources";
 
-export const ResourcePriorityEnum = builder.enumType("ResourcePriority", {
+const ResourcePriorityEnum = builder.enumType("ResourcePriority", {
   description:
     "How important an App or database is to its team. Stored and shown; nothing runs differently.",
   values: {

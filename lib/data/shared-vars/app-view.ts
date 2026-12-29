@@ -22,7 +22,7 @@ import {
 } from "./visibility";
 import { authorIds, shownValue } from "./display";
 
-export type SharedVarScope = "teamWide" | "environment" | "project";
+type SharedVarScope = "teamWide" | "environment" | "project";
 
 function scopeFor(m: {
   byOwnEnv: boolean;

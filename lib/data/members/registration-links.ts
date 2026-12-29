@@ -28,7 +28,7 @@ const REGISTRATION_TTL_HOURS = 24;
 
 export type RegistrationMode = "own_team" | "existing_teams";
 
-export interface RegistrationTeamAssignment {
+interface RegistrationTeamAssignment {
   teamId: string;
   role: Role;
   capabilities?: Capability[];
@@ -47,7 +47,7 @@ export interface RegistrationLinkDTO {
   linkMasked: string;
 }
 
-export interface MintRegistrationResult {
+interface MintRegistrationResult {
   link: string;
   id: string;
 }

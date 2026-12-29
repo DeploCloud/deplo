@@ -49,7 +49,7 @@ type Held = {
   created: boolean;
 };
 
-export type Followed = { moved: string[]; problems: string[] };
+type Followed = { moved: string[]; problems: string[] };
 
 /**
  * Points every tunnel hostname the App owns at the tunnel of the server it runs on, unless its own tunnel serves

@@ -13,7 +13,7 @@ const AccessTargetKindEnum = builder.enumType("AccessTargetKind", {
   description: "What a per-target capability set is attached to.",
 });
 
-export const AccessTargetRef = builder
+const AccessTargetRef = builder
   .objectRef<AccessNodeGrant>("AccessTarget")
   .implement({
     description:
@@ -29,7 +29,7 @@ export const AccessTargetRef = builder
     }),
   });
 
-export const UserTeamAccessRef = builder
+const UserTeamAccessRef = builder
   .objectRef<UserTeamAccessDTO>("UserTeamAccess")
   .implement({
     description:

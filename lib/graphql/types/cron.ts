@@ -44,7 +44,7 @@ const CronTriggerEnum = builder.enumType("CronTrigger", {
   values: ["schedule", "manual"] as const,
 });
 
-export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
+const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
   description:
     "A command run inside one container of an App or a Database, on a cron " +
     "schedule, in the job's own timezone. Running it produces a CronRun.",
@@ -119,7 +119,7 @@ export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
   }),
 });
 
-export const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
+const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
   description: "One scheduled fire of a cron job, retries included.",
   fields: (t) => ({
     id: t.exposeID("id", { nullable: false }),
@@ -162,7 +162,7 @@ export const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
   }),
 });
 
-export const CronJobsViewRef = builder
+const CronJobsViewRef = builder
   .objectRef<CronJobsView>("CronJobsView")
   .implement({
     description: "Everything a Cron jobs page renders in one read.",

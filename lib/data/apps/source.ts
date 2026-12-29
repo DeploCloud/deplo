@@ -56,7 +56,7 @@ import { messageOf } from "../../utils";
 import { translateError, userError } from "../../i18n/user-error";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 
-export interface UpdateSourceInput {
+interface UpdateSourceInput {
   source: DeploySource;
   repo: GitRepo | null;
   dockerImage: string | null;

@@ -39,7 +39,7 @@ import { betaFeatureOn } from "../beta-features/settings";
 import { type Db } from "./role-guards";
 
 // A function permission is a row beside the capabilities, named ext.<slug>.<function>.
-export type UserPermission = NonNullable<Manifest["user_permissions"]>[number];
+type UserPermission = NonNullable<Manifest["user_permissions"]>[number];
 type Reach = UserPermission["reach"];
 
 // What roles hold; `instance` reach is given person by person instead (extension_user_grants, decisions §4i).
@@ -115,7 +115,7 @@ async function assignableReaches(db: Db): Promise<Map<string, Reach>> {
 }
 
 /** What a holder keeps of `names`, like effectiveRoleCapabilities: a limited reach keeps only `resource`. */
-export function effectiveExtensionGrants(
+function effectiveExtensionGrants(
   names: readonly string[],
   reaches: ReadonlyMap<string, Reach>,
   limited: boolean,

@@ -145,7 +145,7 @@ function cleanMountPath(raw: string): string {
   return rel;
 }
 
-export interface CreateAppInput {
+interface CreateAppInput {
   name: string;
   source: DeploySource;
   repo: GitRepo | null;

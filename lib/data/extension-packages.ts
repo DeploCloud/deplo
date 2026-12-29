@@ -88,7 +88,7 @@ import { storageDiff, storageSchema } from "./extension-storage/schema";
 
 export const STAGED_TTL_MS = 60 * 60_000;
 
-export interface ExtensionSummary {
+interface ExtensionSummary {
   slug: string;
   name: string;
   version: string;
@@ -112,7 +112,7 @@ export interface StagedPackage extends ExtensionSummary {
   update: StagedUpdate | null;
 }
 
-export interface StagedUpdate {
+interface StagedUpdate {
   installationId: string;
   fromVersion: string;
   diff: ManifestDiff;
@@ -149,7 +149,7 @@ export interface InstalledExtension extends ExtensionSummary {
   approvedDestinations: { origin: string; private: boolean }[] | null;
 }
 
-export interface ExtensionWebhook {
+interface ExtensionWebhook {
   id: string;
   label: string;
   url: string;
@@ -159,7 +159,7 @@ export interface ExtensionWebhook {
   public: boolean;
 }
 
-export type StageResult =
+type StageResult =
   | { ok: true; staged: StagedPackage }
   | { ok: false; check: CheckName; message: string; conflict?: true };
 

@@ -88,7 +88,7 @@ export interface SecurityUpdates {
   groups: UpdateGroup<SecurityUpdate>[];
 }
 
-export interface SecurityCount {
+interface SecurityCount {
   count: number;
   exploited: number;
 }

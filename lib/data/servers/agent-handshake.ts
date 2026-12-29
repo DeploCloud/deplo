@@ -22,7 +22,7 @@ import { agentLinkUrl } from "./panel-address";
 import { listAllServers } from "./roster";
 import { activityText } from "../../i18n/activity-text";
 
-export type BootstrapCallHome = {
+type BootstrapCallHome = {
   csrPem: string;
   advertisedHost?: string;
   /** Where the call came from, as the panel's proxy saw it (ADR-0050). */
@@ -33,7 +33,7 @@ export type BootstrapCallHome = {
   | { proof: string }
 );
 
-export interface BootstrapCompletion {
+interface BootstrapCompletion {
   certPem: string;
   caPem: string;
   /** The agent's primary link address: the control plane chooses it (ADR-0040). */

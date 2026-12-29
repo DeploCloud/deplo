@@ -22,7 +22,7 @@ import { recordActivity } from "../activity";
 import { restoreTunnelConnectors, stopProviderConnectors } from "./tunnels";
 import { activityText } from "../../i18n/activity-text";
 
-export type DnsProviderKind = "cloudflare";
+type DnsProviderKind = "cloudflare";
 export interface DnsProviderTeam {
   id: string;
   name: string;
@@ -129,7 +129,7 @@ async function assertSignedIn(): Promise<
   return assertUser();
 }
 
-export function cleanZoneName(raw: string): string {
+function cleanZoneName(raw: string): string {
   const zone = raw
     .trim()
     .toLowerCase()

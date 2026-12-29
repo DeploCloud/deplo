@@ -40,24 +40,22 @@ const GithubInstallationRef = builder
     }),
   });
 
-export const GithubAppRef = builder
-  .objectRef<GithubAppDTO>("GithubApp")
-  .implement({
-    description: "A GitHub App connected to a team (no secrets exposed).",
-    fields: (t) => ({
-      id: t.exposeID("id", { nullable: false }),
-      appId: t.exposeInt("appId"),
-      slug: t.exposeString("slug"),
-      name: t.exposeString("name"),
-      htmlUrl: t.exposeString("htmlUrl"),
-      createdAt: t.exposeString("createdAt"),
-      installations: t.field({
-        type: [GithubInstallationRef],
-        description: "Installations of this App.",
-        resolve: (a) => a.installations,
-      }),
+const GithubAppRef = builder.objectRef<GithubAppDTO>("GithubApp").implement({
+  description: "A GitHub App connected to a team (no secrets exposed).",
+  fields: (t) => ({
+    id: t.exposeID("id", { nullable: false }),
+    appId: t.exposeInt("appId"),
+    slug: t.exposeString("slug"),
+    name: t.exposeString("name"),
+    htmlUrl: t.exposeString("htmlUrl"),
+    createdAt: t.exposeString("createdAt"),
+    installations: t.field({
+      type: [GithubInstallationRef],
+      description: "Installations of this App.",
+      resolve: (a) => a.installations,
     }),
-  });
+  }),
+});
 
 const GithubConnectStartRef = builder
   .objectRef<GithubConnectStart>("GithubConnectStart")

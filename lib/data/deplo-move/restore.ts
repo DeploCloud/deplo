@@ -39,7 +39,7 @@ import { isSealed, resultRows, sealValue } from "./rekey";
 
 export { schemaTag };
 
-export interface RestoreResult {
+interface RestoreResult {
   rows: number;
   unreadable: number;
 }
@@ -56,7 +56,7 @@ export interface RestoreOptions {
 }
 
 // One of this Deplo's servers: every one survives the wipe.
-export interface KeptServer {
+interface KeptServer {
   id: string;
   name: string;
   fingerprint: string | null;

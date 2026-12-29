@@ -31,7 +31,7 @@ export function assertContainerPort(port: number | null | undefined): void {
     throw userError("apps.ports.targetInvalid", { port: String(port) });
 }
 
-export function validatePorts(raw: PublishedPort[]): PublishedPort[] {
+function validatePorts(raw: PublishedPort[]): PublishedPort[] {
   const seen = new Set<string>();
   const out: PublishedPort[] = [];
   for (const p of raw) {

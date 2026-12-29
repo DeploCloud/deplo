@@ -51,7 +51,7 @@ import { activityText } from "../i18n/activity-text";
 
 type Emit = (level: "info" | "warn" | "error", text: string) => void;
 
-export type MoveOutcome = "done" | "nothing" | "rolled-back" | "held";
+type MoveOutcome = "done" | "nothing" | "rolled-back" | "held";
 
 export async function completePendingAppMigration(
   appId: string,

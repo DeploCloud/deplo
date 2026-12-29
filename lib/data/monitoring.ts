@@ -161,7 +161,7 @@ async function metricsFor(
 }
 
 /** A server's load is the whole machine's: on a hosting Deplo only an admin reads it, never a customer. */
-export async function mayReadServerLoad(): Promise<boolean> {
+async function mayReadServerLoad(): Promise<boolean> {
   return (
     (await hasCapability("view_metrics")) &&
     (!(await isHostingProfile()) || (await isInstanceAdmin()))

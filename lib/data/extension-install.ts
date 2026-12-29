@@ -55,10 +55,10 @@ import {
 
 // Ungated: the doors in extension-packages.ts check the instance admin, and the boot runs for nobody.
 
-export type CheckedPackage = CheckResult & { ok: true };
+type CheckedPackage = CheckResult & { ok: true };
 
 /** Where a package came from and who put it here; `userId` null at boot. */
-export interface InstallSource {
+interface InstallSource {
   origin: "upload" | "profile";
   signedBy: Signer | null;
   userId: string | null;

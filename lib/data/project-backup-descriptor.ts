@@ -24,9 +24,7 @@ export interface ProjectBackupDescriptor {
   mounts: { path: string; content: string }[];
 }
 
-export async function appEnvSnapshot(
-  appId: string,
-): Promise<Record<string, string>> {
+async function appEnvSnapshot(appId: string): Promise<Record<string, string>> {
   // Lenient: an unreachable connection keeps its last value rather than failing the backup.
   const [{ vars }, sharedVars] = await Promise.all([
     loadEnvVarsForApp(appId).then((v) =>

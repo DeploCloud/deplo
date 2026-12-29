@@ -95,7 +95,7 @@ export async function setDeployHookEnabled(
   );
 }
 
-export type DeployHookRejection = "not-found" | "disabled" | "bad-token";
+type DeployHookRejection = "not-found" | "disabled" | "bad-token";
 
 // Runs before any identity exists, so it is un-gated by design; the route re-enters the gates via runWithIdentity.
 export async function verifyDeployHookToken(

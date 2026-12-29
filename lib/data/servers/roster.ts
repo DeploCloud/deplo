@@ -26,7 +26,7 @@ import { HEALTH_MESSAGES } from "../../infra/server-health";
 import { userError } from "../../i18n/user-error";
 
 /** As the agent link says now (ADR-0040): a server whose agent does not answer is offline, whatever was stored. */
-export function withLiveStatus(server: Server): Server {
+function withLiveStatus(server: Server): Server {
   if (!server.agent?.certFingerprint || server.status === "offline")
     return server;
   return serverAnswers(server.id) === false

@@ -30,55 +30,53 @@ const RoleScopeRef = builder
     }),
   });
 
-export const TeamRoleRef = builder
-  .objectRef<TeamRoleDTO>("TeamRole")
-  .implement({
-    description:
-      "A named capability set members of the active team can be assigned. Three defaults (owner/member/viewer) plus any number the team authors itself.",
-    fields: (t) => ({
-      id: t.exposeID("id", { nullable: false }),
-      name: t.exposeString("name"),
-      description: t.exposeString("description", { nullable: true }),
-      builtinKey: t.field({
-        type: DefaultRoleEnum,
-        nullable: true,
-        description:
-          "Set for one of the three default roles; null for a role the team created.",
-        resolve: (r) => r.builtinKey,
-      }),
-      capabilities: t.field({
-        type: [CapabilityEnum],
-        description:
-          "Exactly what a member holding this role can do. `view` is always included.",
-        resolve: (r) => r.capabilities,
-      }),
-      extensionPermissions: t.exposeStringList("extensionPermissions", {
-        description:
-          "Beta: the function permissions (`ext.<slug>.<function>`) of installed extensions this role holds, apart from `capabilities`.",
-      }),
-      requireTwoFactor: t.exposeBoolean("requireTwoFactor", {
-        description:
-          "Holders of this role must have two-factor authentication; without it they resolve no capabilities at all, over the UI and the API alike.",
-      }),
-      memberCount: t.exposeInt("memberCount"),
-      modified: t.exposeBoolean("modified", {
-        description:
-          "A default role edited away from what Deplo ships - it can be reset.",
-      }),
-      locked: t.exposeBoolean("locked", {
-        description:
-          "The Owner default: always full access, not editable, so a team can never edit its way out of administering itself.",
-      }),
-      scope: t.field({
-        type: RoleScopeRef,
-        nullable: true,
-        description:
-          "Where in the team this role reaches. Null means the whole of it, which is every role until one is limited. A scoped role also loses every capability that only means something team-wide.",
-        resolve: (r) => r.scope,
-      }),
-      createdAt: t.exposeString("createdAt"),
+const TeamRoleRef = builder.objectRef<TeamRoleDTO>("TeamRole").implement({
+  description:
+    "A named capability set members of the active team can be assigned. Three defaults (owner/member/viewer) plus any number the team authors itself.",
+  fields: (t) => ({
+    id: t.exposeID("id", { nullable: false }),
+    name: t.exposeString("name"),
+    description: t.exposeString("description", { nullable: true }),
+    builtinKey: t.field({
+      type: DefaultRoleEnum,
+      nullable: true,
+      description:
+        "Set for one of the three default roles; null for a role the team created.",
+      resolve: (r) => r.builtinKey,
     }),
-  });
+    capabilities: t.field({
+      type: [CapabilityEnum],
+      description:
+        "Exactly what a member holding this role can do. `view` is always included.",
+      resolve: (r) => r.capabilities,
+    }),
+    extensionPermissions: t.exposeStringList("extensionPermissions", {
+      description:
+        "Beta: the function permissions (`ext.<slug>.<function>`) of installed extensions this role holds, apart from `capabilities`.",
+    }),
+    requireTwoFactor: t.exposeBoolean("requireTwoFactor", {
+      description:
+        "Holders of this role must have two-factor authentication; without it they resolve no capabilities at all, over the UI and the API alike.",
+    }),
+    memberCount: t.exposeInt("memberCount"),
+    modified: t.exposeBoolean("modified", {
+      description:
+        "A default role edited away from what Deplo ships - it can be reset.",
+    }),
+    locked: t.exposeBoolean("locked", {
+      description:
+        "The Owner default: always full access, not editable, so a team can never edit its way out of administering itself.",
+    }),
+    scope: t.field({
+      type: RoleScopeRef,
+      nullable: true,
+      description:
+        "Where in the team this role reaches. Null means the whole of it, which is every role until one is limited. A scoped role also loses every capability that only means something team-wide.",
+      resolve: (r) => r.scope,
+    }),
+    createdAt: t.exposeString("createdAt"),
+  }),
+});
 
 const RoleScopeInputType = builder.inputType("RoleScopeInput", {
   description:

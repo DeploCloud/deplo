@@ -42,7 +42,7 @@ export async function readTeamCeiling(
   return ALL_CAPABILITIES.filter((c) => c === "view" || held.has(c));
 }
 
-export interface TeamLifecycle {
+interface TeamLifecycle {
   suspended: boolean;
   /** The link to pay that came with the suspension, if any. */
   payUrl: string | null;

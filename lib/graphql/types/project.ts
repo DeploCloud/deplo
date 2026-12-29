@@ -17,7 +17,7 @@ import { listEnvironmentsForProject } from "@/lib/data/environments";
 import { EnvironmentRef } from "./environment";
 import type { Project } from "@/lib/types/team";
 
-export const ProjectRef = builder
+const ProjectRef = builder
   .objectRef<Project | ProjectSummary>("Project")
   .implement({
     description:

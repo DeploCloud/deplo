@@ -13,7 +13,7 @@ import { userError } from "../i18n/user-error";
 
 const STEP_UP_LIMIT = { limit: 6, windowMs: 5 * 60_000 };
 
-export interface TwoFactorEnrolment {
+interface TwoFactorEnrolment {
   totpUri: string;
   recoveryCodes: string[];
 }

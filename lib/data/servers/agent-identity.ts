@@ -17,7 +17,7 @@ import { brandName } from "../../branding/current";
 
 // A server is known by its agent's key, never by its address (ADR-0050).
 
-export type IdentityKind = "current" | "next" | "retired";
+type IdentityKind = "current" | "next" | "retired";
 
 export interface ClaimedIdentity {
   serverId: string;
@@ -166,7 +166,7 @@ export async function promoteNextCert(
   });
 }
 
-export type CopySign = "both-answer" | "missed-rotation";
+type CopySign = "both-answer" | "missed-rotation";
 
 let sendAlert = dispatchServerAlert;
 

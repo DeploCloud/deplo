@@ -207,7 +207,7 @@ export async function getOAuthClientForConsent(
   };
 }
 
-export interface AuthorizeMcpClientInput extends TokenScopeInput {
+interface AuthorizeMcpClientInput extends TokenScopeInput {
   clientId: string;
   capabilities?: Capability[];
   expectedTeamId?: string;

@@ -54,7 +54,7 @@ import { activityText } from "../../i18n/activity-text";
 
 export const SETTINGS_ID = "default";
 
-export type PanelAddressSource = "stored" | "environment" | "request";
+type PanelAddressSource = "stored" | "environment" | "request";
 
 export type InstanceSettings = {
   panelUrl: string;
@@ -117,7 +117,7 @@ export const loadSettings = cache(
   },
 );
 
-export type HistoryRetention = {
+type HistoryRetention = {
   deploymentsKept: number;
   activityKeepDays: number;
 };
@@ -248,7 +248,7 @@ export async function setLogMaxDays(days: number): Promise<InstanceSettings> {
   return getInstanceSettings();
 }
 
-export type UsageReportState = {
+type UsageReportState = {
   enabled: boolean;
   instanceId: string | null;
   mintedAt: string | null;

@@ -20,7 +20,7 @@ import { brandForEmail } from "../branding/store";
 import { recordActivity } from "../activity";
 import { SETTINGS_ID } from "./settings-store";
 
-export type InstanceEmailProvider = "smtp" | "resend";
+type InstanceEmailProvider = "smtp" | "resend";
 
 /** How the instance's own mail leaves; the password or API key is write-only. */
 export interface InstanceEmail {
@@ -31,7 +31,7 @@ export interface InstanceEmail {
   secretSet: boolean;
 }
 
-export interface InstanceEmailInput {
+interface InstanceEmailInput {
   provider: InstanceEmailProvider | null;
   smtpHost?: string | null;
   smtpPort?: number | null;

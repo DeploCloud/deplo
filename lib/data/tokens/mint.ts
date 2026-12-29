@@ -58,7 +58,7 @@ async function reachOf(
     : (await tokenReach(userId)).map((t) => t.id);
 }
 
-export const DEFAULT_TOKEN_DAYS = 90;
+const DEFAULT_TOKEN_DAYS = 90;
 
 /** A fresh `deplo_` secret, its display prefix and the hash that authenticates it. */
 export function mintSecret(): {

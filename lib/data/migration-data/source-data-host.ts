@@ -18,7 +18,7 @@ export interface DataSource {
   exportHostPath(path: string, allowFile?: boolean): AsyncIterable<Buffer>;
 }
 
-export interface SourceDataHost {
+interface SourceDataHost {
   // The server row the bytes come from; null when the source panel hands them over itself (ADR-0034).
   serverId: string | null;
   hostsNothing: boolean;

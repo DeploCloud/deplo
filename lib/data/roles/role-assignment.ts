@@ -11,7 +11,7 @@ import { type Capability, type Role } from "../../types/identity";
 import { roleInTeam, type Db } from "./role-guards";
 import { effectiveRoleCapabilities } from "./member-capabilities";
 
-export interface RoleAssignment {
+interface RoleAssignment {
   roleId: string;
   rank: Role;
   capabilities: Capability[];

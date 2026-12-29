@@ -12,7 +12,7 @@ import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
 import { requireAppCapability } from "../node-access";
 
-export const PRIORITIES = ["low", "normal", "high"] as const;
+const PRIORITIES = ["low", "normal", "high"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
 export function asPriority(value: string): Priority {

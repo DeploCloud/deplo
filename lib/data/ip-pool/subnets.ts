@@ -43,7 +43,7 @@ import { mayGive, subnetsOn, type PlacedSubnet } from "./subnet-rules";
 const MOST_HELD = 256;
 const COUNTABLE = BigInt(2) ** BigInt(32);
 
-export interface IpSubnetDTO {
+interface IpSubnetDTO {
   cidr: string;
   family: "ipv4" | "ipv6";
   use: SubnetUse;

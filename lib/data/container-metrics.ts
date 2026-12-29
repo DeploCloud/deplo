@@ -153,7 +153,7 @@ export function tagReplicaMetrics(
   );
 }
 
-export interface HostCapacity {
+interface HostCapacity {
   memTotal: number;
   cpuCores: number;
 }

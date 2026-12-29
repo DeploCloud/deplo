@@ -79,7 +79,7 @@ type TeamTrafficUsage = Pick<
   [K in "cpuMillis" | "memoryBytes" | "diskBytes" | "sampledAt"]: null;
 };
 
-export interface TeamUsageReading {
+interface TeamUsageReading {
   quota: TeamQuota | null;
   /** Null while nothing measured the team. A past month kept its traffic alone. */
   usage: TeamUsageDTO | TeamTrafficUsage | null;
@@ -129,7 +129,7 @@ export async function readTeamUsage(
 }
 
 /** Null is "not measured", never 0. A past month kept its traffic alone. */
-export interface WorkloadUsageReading {
+interface WorkloadUsageReading {
   cpuMillis: number | null;
   memoryBytes: number | null;
   diskBytes: number | null;

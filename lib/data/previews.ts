@@ -45,7 +45,7 @@ import { requireAppCapability, requireNodeCapability } from "./node-access";
 import { userError } from "../i18n/user-error";
 
 /** `offline`: its server stopped or was emptied; the next push or a redeploy places it again. */
-export type PreviewState =
+type PreviewState =
   | "blocked"
   | "queued"
   | "building"
@@ -80,7 +80,7 @@ export interface AppPreviewDTO {
   updatedAt: string;
 }
 
-export type PreviewsUnavailable =
+type PreviewsUnavailable =
   "not-github" | "no-installation" | "app-needs-update" | "disabled";
 
 export interface AppPreviewsView {
@@ -342,7 +342,7 @@ export async function destroyPreview(previewId: string): Promise<boolean> {
   return closePreview(previewId, "manual");
 }
 
-export interface AppPreviewSettingsInput {
+interface AppPreviewSettingsInput {
   enabled?: boolean;
   baseDomain?: string | null;
   maxActive?: number | null;

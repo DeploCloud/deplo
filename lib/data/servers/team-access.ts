@@ -139,7 +139,7 @@ export async function assertServerAccessibleTx(
   if (!grant[0]) throw userError("apps.server.notInTeam");
 }
 
-export interface SetServerTeamsInput {
+interface SetServerTeamsInput {
   allTeams: boolean;
   teamIds: string[];
 }

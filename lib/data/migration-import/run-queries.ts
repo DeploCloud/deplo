@@ -62,7 +62,7 @@ export interface ImportRunDTO {
   sessionId: string | null;
 }
 
-export interface MigrationSessionRun extends ImportRunDTO {
+interface MigrationSessionRun extends ImportRunDTO {
   members: MigrationInvite[];
 }
 

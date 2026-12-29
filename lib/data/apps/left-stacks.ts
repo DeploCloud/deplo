@@ -9,7 +9,7 @@ import {
   ipPortsLeft,
 } from "../../db/schema/control-plane/network";
 
-export interface StackOn {
+interface StackOn {
   id: string;
   slug: string;
   serverId: string;

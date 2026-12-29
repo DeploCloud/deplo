@@ -46,14 +46,12 @@ export function dbVolumeHostName(slug: string): string {
   return `deplo-${slug}_${slug}-data`;
 }
 
-export function mountFilesFor(
-  db: Database,
-): { path: string; content: string }[] {
+function mountFilesFor(db: Database): { path: string; content: string }[] {
   return db.mounts.map((m) => ({ path: m.filePath, content: m.content }));
 }
 
 // Derived, never stored: the same id always gets the same keyfile, so a re-render never changes it.
-export function mongoKeyfileFor(databaseId: string): string {
+function mongoKeyfileFor(databaseId: string): string {
   return deriveKey(`mongo-keyfile:${databaseId}`).toString("base64");
 }
 

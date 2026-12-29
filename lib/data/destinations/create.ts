@@ -37,7 +37,7 @@ import { userError } from "../../i18n/user-error";
 import { capsServerChoice } from "../team-lifecycle/ceiling";
 import { activityText } from "../../i18n/activity-text";
 
-export interface CreateDestinationInput {
+interface CreateDestinationInput {
   name: string;
   kind: DestinationKind;
   provider?: S3Provider | null;
@@ -252,7 +252,7 @@ export async function ensureDefaultDestination(): Promise<void> {
 }
 
 /** A server-kind destination Deplo sets up itself, with its own recovery key. Ungated: callers gate. */
-export async function insertServerDestination(
+async function insertServerDestination(
   teamId: string,
   serverId: string,
   name: string,

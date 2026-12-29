@@ -83,7 +83,7 @@ export interface DeleteUserImpact {
   vacatedTeams: string[];
 }
 
-export interface DeleteUserOptions {
+interface DeleteUserOptions {
   deleteCreatedApps: boolean;
   deleteOwnedWorkspaces: boolean;
   deleteFoundedTeams: boolean;

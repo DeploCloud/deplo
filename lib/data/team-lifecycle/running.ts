@@ -47,7 +47,7 @@ import {
 import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
 import { startStackOn, stopStackOn } from "../volume-migration";
 
-export type Kind = "app" | "database" | "preview";
+type Kind = "app" | "database" | "preview";
 export interface Running {
   kind: Kind;
   id: string;
@@ -70,7 +70,7 @@ export interface TeamSwitchResult {
 }
 
 // An App mid-deploy counts as running only when it ran before the deploy.
-export function isRunning(a: { status: string; before: string | null }) {
+function isRunning(a: { status: string; before: string | null }) {
   return (
     ["active", "starting", "restoring"].includes(a.status) ||
     (["building", "queued"].includes(a.status) && a.before === "active")

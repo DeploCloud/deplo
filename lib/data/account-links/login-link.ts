@@ -27,7 +27,7 @@ import {
 
 const LOGIN_TTL_MS = 2 * 60_000;
 
-export type LoginLinkTarget = { teamId: string } | { appId: string };
+type LoginLinkTarget = { teamId: string } | { appId: string };
 
 async function teamOfApp(appId: string): Promise<string> {
   const [app] = await getDb()

@@ -158,7 +158,7 @@ export type SearchKind =
   | "cron"
   | "template";
 
-export const ALL_SEARCH_KINDS: SearchKind[] = [
+const ALL_SEARCH_KINDS: SearchKind[] = [
   "app",
   "database",
   "server",

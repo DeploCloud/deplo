@@ -36,90 +36,86 @@ const BackupRunStatusEnum = builder.enumType("BackupRunStatus", {
   values: ["running", "success", "failed", "canceled"] as const,
 });
 
-export const BackupRef = builder
-  .objectRef<BackupDTO>("BackupSchedule")
-  .implement({
-    description:
-      "A scheduled backup of a database or project to a backup destination.",
-    fields: (t) => ({
-      id: t.exposeID("id", { nullable: false }),
-      teamId: t.exposeID("teamId"),
-      name: t.exposeString("name"),
-      targetKind: t.field({
-        type: BackupTargetKindEnum,
-        resolve: (b) => b.targetKind,
-      }),
-      databaseId: t.exposeID("databaseId", { nullable: true }),
-      databaseName: t.exposeString("databaseName", { nullable: true }),
-      appId: t.exposeID("appId", { nullable: true }),
-      serviceName: t.exposeString("serviceName", { nullable: true }),
-      destinationId: t.exposeID("destinationId"),
-      destinationName: t.exposeString("destinationName"),
-      schedule: t.exposeString("schedule", { description: "Cron expression." }),
-      timezone: t.exposeString("timezone", {
-        description: "IANA zone the cron is read in. UTC for older schedules.",
-      }),
-      retentionCount: t.exposeInt("retentionCount", {
-        description:
-          "How many backups this schedule keeps at its destination. A count, " +
-          "not a window in days.",
-      }),
-      lastRunAt: t.exposeString("lastRunAt", { nullable: true }),
-      lastStatus: t.field({
-        type: BackupStatusEnum,
-        resolve: (b) => b.lastStatus,
-      }),
-      enabled: t.exposeBoolean("enabled"),
-      createdAt: t.exposeString("createdAt"),
+const BackupRef = builder.objectRef<BackupDTO>("BackupSchedule").implement({
+  description:
+    "A scheduled backup of a database or project to a backup destination.",
+  fields: (t) => ({
+    id: t.exposeID("id", { nullable: false }),
+    teamId: t.exposeID("teamId"),
+    name: t.exposeString("name"),
+    targetKind: t.field({
+      type: BackupTargetKindEnum,
+      resolve: (b) => b.targetKind,
     }),
-  });
+    databaseId: t.exposeID("databaseId", { nullable: true }),
+    databaseName: t.exposeString("databaseName", { nullable: true }),
+    appId: t.exposeID("appId", { nullable: true }),
+    serviceName: t.exposeString("serviceName", { nullable: true }),
+    destinationId: t.exposeID("destinationId"),
+    destinationName: t.exposeString("destinationName"),
+    schedule: t.exposeString("schedule", { description: "Cron expression." }),
+    timezone: t.exposeString("timezone", {
+      description: "IANA zone the cron is read in. UTC for older schedules.",
+    }),
+    retentionCount: t.exposeInt("retentionCount", {
+      description:
+        "How many backups this schedule keeps at its destination. A count, " +
+        "not a window in days.",
+    }),
+    lastRunAt: t.exposeString("lastRunAt", { nullable: true }),
+    lastStatus: t.field({
+      type: BackupStatusEnum,
+      resolve: (b) => b.lastStatus,
+    }),
+    enabled: t.exposeBoolean("enabled"),
+    createdAt: t.exposeString("createdAt"),
+  }),
+});
 
-export const BackupRunRef = builder
-  .objectRef<BackupRun>("BackupRun")
-  .implement({
-    description:
-      "One executed backup - a single dump+upload artifact, and the source " +
-      "for an in-place restore.",
-    fields: (t) => ({
-      id: t.exposeID("id", { nullable: false }),
-      teamId: t.exposeID("teamId"),
-      scheduleId: t.id({
-        resolve: (r) => r.backupId,
-        nullable: true,
-        description: "The owning schedule, or null for an ad-hoc run.",
-      }),
-      targetKind: t.field({
-        type: BackupTargetKindEnum,
-        resolve: (r) => r.targetKind,
-      }),
-      databaseId: t.exposeID("databaseId", { nullable: true }),
-      appId: t.exposeID("appId", { nullable: true }),
-      destinationId: t.exposeID("destinationId"),
-      objectKey: t.exposeString("objectKey", {
-        description: "Object key of the stored artifact.",
-      }),
-      verified: t.boolean({
-        description:
-          "Whether Deplo recorded a checksum when it wrote this artifact, and " +
-          "can therefore prove on restore that the file has not been replaced. " +
-          "False for runs taken before integrity checking shipped.",
-        resolve: (r) => Boolean(r.sha256),
-      }),
-      sizeBytes: t.exposeFloat("sizeBytes"),
-      heldMs: t.exposeFloat("heldMs", {
-        nullable: true,
-        description:
-          "How long the App was paused so its data could be copied consistently, in milliseconds. Null when it was not paused.",
-      }),
-      status: t.field({
-        type: BackupRunStatusEnum,
-        resolve: (r) => r.status,
-      }),
-      error: t.exposeString("error", { nullable: true }),
-      startedAt: t.exposeString("startedAt"),
-      finishedAt: t.exposeString("finishedAt", { nullable: true }),
+const BackupRunRef = builder.objectRef<BackupRun>("BackupRun").implement({
+  description:
+    "One executed backup - a single dump+upload artifact, and the source " +
+    "for an in-place restore.",
+  fields: (t) => ({
+    id: t.exposeID("id", { nullable: false }),
+    teamId: t.exposeID("teamId"),
+    scheduleId: t.id({
+      resolve: (r) => r.backupId,
+      nullable: true,
+      description: "The owning schedule, or null for an ad-hoc run.",
     }),
-  });
+    targetKind: t.field({
+      type: BackupTargetKindEnum,
+      resolve: (r) => r.targetKind,
+    }),
+    databaseId: t.exposeID("databaseId", { nullable: true }),
+    appId: t.exposeID("appId", { nullable: true }),
+    destinationId: t.exposeID("destinationId"),
+    objectKey: t.exposeString("objectKey", {
+      description: "Object key of the stored artifact.",
+    }),
+    verified: t.boolean({
+      description:
+        "Whether Deplo recorded a checksum when it wrote this artifact, and " +
+        "can therefore prove on restore that the file has not been replaced. " +
+        "False for runs taken before integrity checking shipped.",
+      resolve: (r) => Boolean(r.sha256),
+    }),
+    sizeBytes: t.exposeFloat("sizeBytes"),
+    heldMs: t.exposeFloat("heldMs", {
+      nullable: true,
+      description:
+        "How long the App was paused so its data could be copied consistently, in milliseconds. Null when it was not paused.",
+    }),
+    status: t.field({
+      type: BackupRunStatusEnum,
+      resolve: (r) => r.status,
+    }),
+    error: t.exposeString("error", { nullable: true }),
+    startedAt: t.exposeString("startedAt"),
+    finishedAt: t.exposeString("finishedAt", { nullable: true }),
+  }),
+});
 
 const CreateBackupInputType = builder.inputType("CreateBackupScheduleInput", {
   fields: (t) => ({

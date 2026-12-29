@@ -26,7 +26,7 @@ import { deleteUsersLeftWithoutTeam } from "./empty-team";
 import { lifecycleLock, suspendLocked, teamState } from "./suspension";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const DEFAULT_CLOSURE_GRACE_DAYS = 7;
+const DEFAULT_CLOSURE_GRACE_DAYS = 7;
 const MAX_CLOSURE_GRACE_DAYS = 365;
 
 // Ungated: the closing flow and the sweep read it with no person behind them.
@@ -185,7 +185,7 @@ export async function closeTeamLocked(
   return at;
 }
 
-export interface ClosingTeam {
+interface ClosingTeam {
   id: string;
   name: string;
   closesAt: string;

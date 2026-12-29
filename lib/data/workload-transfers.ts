@@ -30,7 +30,7 @@ export async function recordWorkloadTransfer(
  * The team an App or a database had at a time, null when nothing says; `today` is its team now, null for one deleted
  * since. A row from a team to itself is where the history of what already existed starts (migration 0349).
  */
-export type TeamAt = (
+type TeamAt = (
   workloadId: string,
   ms: number,
   today: string | null,

@@ -74,7 +74,7 @@ function hasS3Args(dest: BackupDestination): boolean {
 const isRedis = (t: TransportTarget) => t.database?.dbType === "redis";
 
 /** What an agent is handed to write an artifact where it can reach it itself: a bucket, or a store on its own disk. */
-export function backupRequestFor(
+function backupRequestFor(
   creds: DestinationWithSecrets,
   target: Omit<TransportTarget, "serverId">,
   objectKey: string,
@@ -363,7 +363,7 @@ async function relayBackup(
 }
 
 /** What an agent is handed to restore an artifact it can read itself: a bucket, or a store on its own disk. */
-export function restoreRequestFor(
+function restoreRequestFor(
   creds: DestinationWithSecrets,
   target: Omit<TransportTarget, "serverId">,
   objectKey: string,
@@ -382,7 +382,7 @@ export function restoreRequestFor(
   };
 }
 
-export interface RestoreOutcome {
+interface RestoreOutcome {
   ok: boolean;
   error: string;
 }

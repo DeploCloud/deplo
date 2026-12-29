@@ -50,7 +50,7 @@ import { activityText, namedTarget } from "../../i18n/activity-text";
 
 // The new Deplo's side of a Deplo move (ADR-0035).
 
-export interface MoveServerMapEntry {
+interface MoveServerMapEntry {
   from: string;
   to: string | null;
 }

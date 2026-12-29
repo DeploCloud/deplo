@@ -28,7 +28,7 @@ import { createTeam } from "../teams";
 import { runMigrationTick } from "./run-loop";
 import { userError } from "../../i18n/user-error";
 
-export interface StartRunInput {
+interface StartRunInput {
   url: string;
   apiKey: string;
   kind?: MigrationPlatform;
@@ -49,7 +49,7 @@ export interface StartRunInput {
   queued?: QueuedTeamInput[];
 }
 
-export interface QueuedTeamInput {
+interface QueuedTeamInput {
   apiKey: string;
   orgName?: string | null;
   teamId?: string | null;

@@ -53,7 +53,7 @@ async function finish(what: "stop" | "start"): Promise<number> {
 export const retryPendingStops = () => finish("stop");
 
 /** Starts what a reactivation could not, for the same reasons. */
-export const retryPendingStarts = () => finish("start");
+const retryPendingStarts = () => finish("start");
 
 async function nothingSuspended(): Promise<boolean> {
   const [row] = await getDb()
