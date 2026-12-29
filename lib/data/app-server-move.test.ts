@@ -40,15 +40,15 @@ import { withRevokeBeforeTransaction } from "./servers/revoke-test-helpers";
 import { completePendingAppMigration } from "./app-migration";
 import { acceptDataCopyLoss } from "./data-copy";
 import { startDeployment } from "../deploy/build/deploy-start";
-import {
-  reconcileInFlightDeployments,
-  resumeCutMoves,
-} from "../deploy/build/deployment-state";
 import { holdKeyedLock } from "./keyed-mutex";
 import {
   __setRunnerForTest,
   __resetQueueForTest,
 } from "../deploy/deploy-queue";
+import {
+  reconcileInFlightDeployments,
+  resumeCutMoves,
+} from "../deploy/build/restart-recovery";
 
 let db: TestDb;
 let pg: PGlite;

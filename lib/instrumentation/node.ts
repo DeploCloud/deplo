@@ -145,7 +145,7 @@ export async function register(): Promise<void> {
     .catch(() => null);
   try {
     const { reconcileInFlightDeployments, resumeCutMoves } =
-      await import("@/lib/deploy/build/deployment-state");
+      await import("@/lib/deploy/build/restart-recovery");
     const { startDeployQueue } = await import("@/lib/deploy/deploy-queue");
     if (!frozenAtBoot)
       void reconcileInFlightDeployments()

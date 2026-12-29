@@ -33,17 +33,7 @@ import { stopBeforeMove } from "./move-start";
 import type { PreviewEnvContext } from "./deploy-env";
 import { previewRouteTarget, routableForDeploy } from "./deploy-routes";
 import { applyDomainEditsMadeDuringBuild } from "./domain-edits-during-build";
-import {
-  commitOutcome,
-  log,
-  setDep,
-  setDeployState,
-  settleIfCanceled,
-  settleMove,
-  holdIfSuspended,
-  afterDeployReady,
-  targetFor,
-} from "./deployment-state";
+import { log, setDep, setDeployState, targetFor } from "./deployment-state";
 import { loadPreviewForDeploy } from "./deploy-run-inputs";
 import { ensureAppCertificates } from "../../data/certificates/sync";
 import {
@@ -55,6 +45,13 @@ import { deployFromGit } from "./deploy-from-git";
 import { deployDockerImage, deployRollbackImage } from "./deploy-from-image";
 import { deployFromUpload } from "./deploy-from-upload";
 import { waitForGithub } from "../github-wait";
+import {
+  afterDeployReady,
+  commitOutcome,
+  holdIfSuspended,
+  settleIfCanceled,
+  settleMove,
+} from "./deploy-outcome";
 
 export async function runDeploymentGuarded(depId: string): Promise<void> {
   const resume = await stopBeforeMove(depId).catch(() => null);

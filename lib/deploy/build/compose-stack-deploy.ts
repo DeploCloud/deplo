@@ -46,15 +46,14 @@ import {
   sourceComposeDir,
 } from "./source-compose";
 import { appEnv, appEnvKeys, type PreviewEnvContext } from "./deploy-env";
-import {
-  commitOutcome,
-  log,
-  settleMove,
-  holdIfSuspended,
-  afterDeployReady,
-  type DeployTarget,
-} from "./deployment-state";
+import { log, type DeployTarget } from "./deployment-state";
 import { messageOf } from "../../utils";
+import {
+  afterDeployReady,
+  commitOutcome,
+  holdIfSuspended,
+  settleMove,
+} from "./deploy-outcome";
 
 interface ComposeStackApp {
   id: string;

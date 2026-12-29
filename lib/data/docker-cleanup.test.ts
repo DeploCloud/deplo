@@ -47,8 +47,8 @@ import {
   runCleanupNow,
   runScheduledCleanup,
 } from "./docker-cleanup/sweep";
-import { afterDeployReady } from "../deploy/build/deployment-state";
 import { deleteApp } from "./apps/delete";
+import { afterDeployReady } from "../deploy/build/deploy-outcome";
 
 let db: TestDb;
 let pg: PGlite;

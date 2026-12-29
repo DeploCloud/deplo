@@ -32,13 +32,13 @@ import {
 import { listDeployments } from "./deployments/deployment-queries";
 import { deleteApp } from "./apps/delete";
 import { withKeyedLock } from "./keyed-mutex";
+import { statusBeforeDeploy } from "../deploy/build/deployment-state";
+import { holdingAgent, until } from "../deploy/agent-deploy-test-helpers";
+import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import {
   commitOutcome,
   settleIfCanceled,
-  statusBeforeDeploy,
-} from "../deploy/build/deployment-state";
-import { holdingAgent, until } from "../deploy/agent-deploy-test-helpers";
-import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
+} from "../deploy/build/deploy-outcome";
 
 let db: TestDb;
 let pg: PGlite;

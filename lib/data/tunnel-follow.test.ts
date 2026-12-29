@@ -55,7 +55,7 @@ import {
   reconcileTunnelDomains,
 } from "./dns-providers/follow";
 import { invalidateFrozen } from "./deplo-move/freeze";
-import { resumeCutMoves } from "../deploy/build/deployment-state";
+import { resumeCutMoves } from "../deploy/build/restart-recovery";
 
 let db: TestDb;
 let pg: PGlite;

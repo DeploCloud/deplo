@@ -43,10 +43,6 @@ import { __settleAlertsForTest } from "../../notify/dispatch";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { startDeployment } from "../../deploy/build/deploy-start";
 import {
-  commitOutcome,
-  holdIfSuspended,
-} from "../../deploy/build/deployment-state";
-import {
   __resetQueueForTest,
   __setRunnerForTest,
 } from "../../deploy/deploy-queue";
@@ -105,6 +101,10 @@ import { createProject, deleteProject } from "../projects/lifecycle";
 import { listInstanceTeamApps, listInstanceTeams } from "./list";
 import { __resetSuspendedPageForTest } from "./suspended-page";
 import { retryPendingStops, runLifecycleSweep } from "./sweep";
+import {
+  commitOutcome,
+  holdIfSuspended,
+} from "../../deploy/build/deploy-outcome";
 
 const STAFF = "user_staff";
 const ONLY_HERE = "user_only_here";
