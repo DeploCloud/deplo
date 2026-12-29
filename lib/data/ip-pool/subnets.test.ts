@@ -12,7 +12,8 @@ import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
 } from "../servers/addresses";
-import { assignAddressAs, releaseAddressAs } from "./assign";
+import { assignAddressAs } from "./assign";
+import { releaseAddressAs } from "./release";
 import { portBindingFor } from "./binding";
 import { readAddressPool, teamNetwork, writePoolAddress } from "./pool";
 import { db, releaseFixture } from "./release-ports-test-helpers";

@@ -38,7 +38,7 @@ import { getServerById } from "../servers/roster";
 import { setAppStatus, startAppStack } from "../apps/lifecycle";
 import { switchDatabaseStack } from "../databases/lifecycle";
 import { isPausedForMove } from "../deplo-move/source-guard";
-import { freeAfterStop } from "../ip-pool/assign";
+import { freeAfterStop } from "../ip-pool/ports-on-address";
 import { stopWaiting } from "../ip-pool/binding";
 import {
   IN_PROGRESS,

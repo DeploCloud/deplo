@@ -66,7 +66,7 @@ import {
   assertHostnameNotAnotherTeams,
   assertPreviewBaseNotAnotherTeams,
 } from "../domains/hostname-claim";
-import { rehostTeamNames } from "../ip-pool/assign";
+import { rehostTeamNames } from "../ip-pool/team-names";
 import { heldOn } from "../ip-pool/binding";
 import {
   heldByTeamOn,

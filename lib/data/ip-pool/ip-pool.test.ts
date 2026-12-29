@@ -53,7 +53,8 @@ import {
   teamNetwork,
   writePoolAddress,
 } from "./pool";
-import { assignAddress, releaseAddress } from "./assign";
+import { assignAddress } from "./assign";
+import { releaseAddress } from "./release";
 import { fakeAddressBook } from "./address-book-test-helpers";
 import { prepareDeployNetwork } from "./egress";
 import { portBindingFor, teamNetworksOn } from "./binding";
