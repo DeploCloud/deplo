@@ -86,6 +86,7 @@ export const POST = withRequestLocale(async function POST(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/attach">,
 ) {
+  if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
   if (!user) return errorResponse("auth.unauthorized", 401);
 
@@ -139,6 +140,7 @@ export const DELETE = withRequestLocale(async function DELETE(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/attach">,
 ) {
+  if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
   if (!user) return errorResponse("auth.unauthorized", 401);
 
