@@ -42,7 +42,7 @@ import {
 } from "../../deploy/replicas";
 import { dropAppWebhook, syncAppWebhook } from "../git/connections";
 import { publishAppChanged } from "../../graphql/pubsub";
-import { cleanAppName } from "./create";
+import { cleanAppName } from "./new-app";
 import { loadAppTraefikLabels } from "./traefik-labels";
 import type { UploadArchive } from "../../types/app";
 import type { HealthCheck } from "../../types/container";
