@@ -425,7 +425,7 @@ test("the single-row read agrees with the list, over a history long enough to bo
 test("the alert for a rollback does not announce a new version", async () => {
   const src = (
     await Promise.all(
-      ["deployment-state.ts", "deploy-run.ts"].map((f) =>
+      ["deploy-outcome.ts", "deploy-run.ts"].map((f) =>
         readFile(new URL(`../../deploy/build/${f}`, import.meta.url), "utf8"),
       ),
     )
