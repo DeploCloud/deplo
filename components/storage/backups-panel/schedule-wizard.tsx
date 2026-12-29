@@ -2,10 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { Archive, CalendarClock } from "lucide-react";
-import {
-  DEFAULT_RETENTION,
-  browserTimezone,
-} from "@/components/storage/backup-schedule-fields";
+import { DEFAULT_RETENTION } from "@/components/storage/backup-schedule-fields";
+import { browserTimezone } from "@/components/servers/browser-timezone";
 import { DEFAULT_SCHEDULE, isValidSchedule } from "@/lib/schedule";
 import type { BackupTarget, Destination } from "./target";
 import {

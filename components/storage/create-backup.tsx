@@ -19,10 +19,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { KindCard } from "@/components/shared/kind-card";
-import {
-  DEFAULT_RETENTION,
-  browserTimezone,
-} from "@/components/storage/backup-schedule-fields";
+import { DEFAULT_RETENTION } from "@/components/storage/backup-schedule-fields";
+import { browserTimezone } from "@/components/servers/browser-timezone";
 import {
   ScheduleStep,
   useScheduleDraft,

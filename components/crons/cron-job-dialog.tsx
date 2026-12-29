@@ -39,6 +39,7 @@ import { dstSkipWarning } from "@/lib/crons/cron-tz";
 import { gqlAction } from "@/lib/graphql-client";
 import type { CronJobDTO } from "@/lib/data/crons/dto";
 import { Spinner } from "@/components/ui/spinner";
+import { browserTimezone } from "@/components/servers/browser-timezone";
 
 const SERVICE_INHERIT = "__default__";
 
@@ -57,14 +58,6 @@ const UPDATE = /* GraphQL */ `
     }
   }
 `;
-
-function browserZone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  } catch {
-    return "UTC";
-  }
-}
 
 export function CronJobDialog({
   open,
@@ -95,7 +88,7 @@ export function CronJobDialog({
   const [service, setService] = React.useState(job?.service ?? SERVICE_INHERIT);
   const [schedule, setSchedule] = React.useState(job?.schedule ?? "0 3 * * *");
   const [timezone, setTimezone] = React.useState(
-    () => job?.timezone ?? browserZone(),
+    () => job?.timezone ?? browserTimezone(),
   );
   const [shell, setShell] = React.useState<string>(job?.shell ?? "sh");
   const [command, setCommand] = React.useState(job?.command ?? "");
