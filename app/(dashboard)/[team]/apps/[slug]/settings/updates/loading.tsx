@@ -20,6 +20,8 @@ export default function Loading() {
         version="1.0.0"
         autoUpdate
         next={null}
+        nextBlocked={null}
+        notCopied={null}
         last={null}
         running
       />

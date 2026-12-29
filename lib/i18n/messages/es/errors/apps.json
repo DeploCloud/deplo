@@ -196,7 +196,7 @@
     "composeHidden": "{brand} se encarga del origen de esta App, así que no se muestra.",
     "versionMissing": "A la App Store le falta una versión entre esta y la más reciente, así que esta App aún no se puede actualizar. Inténtalo más tarde.",
     "busy": "{name} está ocupada con otra cosa. Espera a que termine y vuelve a intentarlo.",
-    "goBackFirst": "La última actualización falló y los datos de antes aún no han vuelto. Elige primero Volver atrás.",
+    "goBackFirst": "Los datos de antes de la última actualización aún no han vuelto. Elige primero Volver atrás.",
     "variableUnknown": "La nueva versión necesita la variable {name}, y {brand} no puede averiguar su valor. Añade {name} en Variables y vuelve a intentarlo.",
     "copyFailed": "No se pudo hacer la copia de sus datos: {error}",
     "deployFailed": "El deploy de la versión {version} falló. Su registro dice por qué.",
@@ -205,6 +205,7 @@
     "noAnswer": "La App respondía antes de la actualización y la nueva versión no.",
     "interrupted": "{brand} se reinició durante la actualización.",
     "restoreFailed": "Aún no se pudieron reponer los datos de antes: {error} Su copia está a salvo: elige Volver atrás para intentarlo de nuevo.",
-    "oldNotUp": "La versión anterior ha vuelto con sus datos, pero no arrancó: {error}"
+    "oldNotUp": "La versión anterior no arrancó: {error}",
+    "backupTooOld": "Esta copia de seguridad no indica con qué versión de {name} se hizo. Sus datos pueden ser demasiado antiguos para la versión actual, así que no se puede restaurar aquí."
   }
 }

@@ -16,7 +16,14 @@ import {
 import type { App } from "../../types/app";
 import { usesPastedCompose } from "../../utils";
 import { getAppById } from "../apps/listing";
-import { matureAt, nextHop, releasesAbove } from "./hops";
+import { databaseUsesInTeam } from "../databases/usage";
+import {
+  matureAt,
+  nextBlocked,
+  nextHop,
+  releasesAbove,
+  type NextBlocked,
+} from "./hops";
 import { sameStack } from "./service-names";
 
 export const STORE_UPDATE_STATUSES = [
@@ -69,11 +76,16 @@ export interface StoreAppLast {
   startedAt: string;
   finishedAt: string | null;
   canGoBack: boolean;
+  /** It failed, and the version from before runs on the data that was put back. */
+  dataBack: boolean;
 }
 
 export interface StoreApp extends StoreAppMatch {
   autoUpdate: boolean;
   next: StoreAppNext | null;
+  nextBlocked: NextBlocked | null;
+  /** The databases and server folders an update's copy leaves out; null when it holds everything. */
+  notCopied: string[] | null;
   last: StoreAppLast | null;
 }
 
@@ -118,6 +130,26 @@ export const hasCopy = (u: StoreUpdateRow): boolean =>
     !u.archiveDeletedAt,
   );
 
+/** Its data is still to be put back, and can be. */
+export const isStuck = (u: StoreUpdateRow): boolean =>
+  u.status === "failed" && u.phase === "restoring" && hasCopy(u);
+
+/** Ungated: what an App writes to that a copy of it does not hold, by the name its owner knows it. */
+export async function notCopied(
+  app: Pick<App, "id" | "teamId" | "volumes">,
+): Promise<string[]> {
+  const databases = await databaseUsesInTeam(app.teamId, { appIds: [app.id] });
+  const folders = (app.volumes ?? []).filter(
+    (v) => v.type === "host" && !v.readOnly,
+  );
+  return [
+    ...new Set([
+      ...databases.map((d) => d.databaseName),
+      ...folders.map((v) => v.hostPath ?? v.name),
+    ]),
+  ];
+}
+
 /** An update can be undone while its copy is there and nothing came after it. */
 export function canGoBackFrom(
   last: StoreUpdateRow,
@@ -126,25 +158,27 @@ export function canGoBackFrom(
   if (!hasCopy(last)) return false;
   return last.status === "done"
     ? last.toRelease === install.release
-    : last.status === "failed" && last.phase === "restoring";
+    : isStuck(last);
 }
 
 /** How an App follows the App Store; null for one that does not. */
 export async function getStoreApp(appId: string): Promise<StoreApp | null> {
-  if (!(await getAppById(appId))) return null;
-  const install = await loadStoreInstall(appId);
+  const app = await getAppById(appId);
+  const install = app && (await loadStoreInstall(appId));
   if (!install) return null;
-  const [next, last] = await Promise.all([
-    nextFor(install),
+  const [left, last] = await Promise.all([
+    notCopied(app),
     lastStoreUpdate(install),
   ]);
+  const next = await nextFor(install, left.length === 0);
   return {
     templateSlug: install.templateSlug,
     variantSlug: install.variantSlug,
     release: install.release,
     version: install.version,
     autoUpdate: install.autoUpdate,
-    next,
+    ...next,
+    notCopied: left.length > 0 ? left : null,
     last: last && {
       id: last.id,
       status: last.status as StoreUpdateStatus,
@@ -156,16 +190,39 @@ export async function getStoreApp(appId: string): Promise<StoreApp | null> {
       startedAt: last.startedAt,
       finishedAt: last.status === "running" ? null : last.finishedAt,
       canGoBack: canGoBackFrom(last, install),
+      dataBack:
+        last.status === "failed" &&
+        last.phase === null &&
+        hasCopy(last) &&
+        app.status !== "error",
     },
   };
 }
 
-async function nextFor(install: StoreInstall): Promise<StoreAppNext | null> {
-  // A silent App Store offers nothing; the page around it still loads.
-  const above = await releasesAbove(install).catch(() => []);
-  const next = nextHop(above, install.heldRelease);
-  if (!next) return null;
+async function nextFor(
+  install: StoreInstall,
+  copiesAll: boolean,
+): Promise<Pick<StoreApp, "next" | "nextBlocked">> {
+  try {
+    const above = await releasesAbove(install);
+    const next = nextHop(above, install.heldRelease);
+    return next
+      ? { next: offer(install, next, above, copiesAll), nextBlocked: null }
+      : { next: null, nextBlocked: await nextBlocked(install) };
+  } catch {
+    // The page around it still loads.
+    return { next: null, nextBlocked: "silent" };
+  }
+}
+
+function offer(
+  install: StoreInstall,
+  next: StoreRelease,
+  above: readonly StoreRelease[],
+  copiesAll: boolean,
+): StoreAppNext {
   const byItself =
+    copiesAll &&
     install.autoUpdate &&
     next.auto &&
     next.release > (install.heldRelease ?? 0);

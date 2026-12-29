@@ -216,7 +216,9 @@ export async function deleteBackupsWithTarget(input: {
 }): Promise<void> {
   const { teamId } =
     input.kind === "app"
-      ? await requireAppCapability(input.targetId, "delete_apps")
+      ? await requireAppCapability(input.targetId, "delete_apps", {
+          whileStuck: true,
+        })
       : await requireCapability("delete_databases");
   await removeTargetBackups(teamId, input);
 }

@@ -393,7 +393,8 @@
       "stopped": "{brand} installiert sie von selbst, sobald die App läuft.",
       "off": "Automatische Updates sind ausgeschaltet, also wartet sie auf dich.",
       "held": "{brand} versucht diese Version nicht noch einmal von selbst, also wartet sie auf dich.",
-      "needsYou": "Sie ändert etwas, das du wissen solltest, also installiert {brand} sie nicht von selbst."
+      "needsYou": "Sie ändert etwas, das du wissen solltest, also installiert {brand} sie nicht von selbst.",
+      "outside": "{brand} kann nicht alle Daten der App kopieren, also wartet sie auf dich."
     },
     "auto": {
       "title": "Automatische Updates",
@@ -403,7 +404,8 @@
     "update": {
       "action": "Jetzt aktualisieren",
       "title": "Auf Version {version} aktualisieren?",
-      "body": "Die App ist <strong>offline</strong>, während {brand} ihre Daten kopiert. Funktioniert die neue Version nicht, kommt die alte zurück."
+      "body": "Die App ist <strong>offline</strong>, während {brand} ihre Daten kopiert. Funktioniert die neue Version nicht, kommt die alte zurück.",
+      "outside": "Nicht in der Kopie: {names}. Was die neue Version dort ändert, lässt sich nicht zurückholen. Mache vorher ein Backup."
     },
     "back": {
       "action": "Zurückkehren",
@@ -432,9 +434,10 @@
       "failed": "Das Update auf Version {version} hat nicht funktioniert",
       "failedBody": "{brand} hat Version {version} mit ihren Daten zurückgeholt, {ago}.",
       "stuck": "Version {version} ist noch nicht zurück",
-      "stuckBody": "Das Update hat nicht funktioniert, und {brand} konnte die Daten der App nicht zurückholen. Die Kopie ist sicher.",
+      "stuckBody": "{brand} konnte die Daten der App von vor dem Update nicht zurückholen. Die Kopie ist sicher.",
       "undone": "Zurück zu Version {version}",
-      "undoneBody": "Du bist von Version {version} zurückgekehrt, {ago}."
+      "undoneBody": "Du bist von Version {version} zurückgekehrt, {ago}.",
+      "failedKept": "{brand} hat Version {version} behalten, {ago}."
     },
     "customize": {
       "action": "Anpassen",
@@ -451,6 +454,20 @@
       "confirm": "Soll {brand} diese App aktuell halten?",
       "body": "Neue Versionen installieren sich von selbst, nach einer Kopie der Daten. Mit <strong>Anpassen</strong> bearbeitest du die App wieder selbst.",
       "done": "{brand} hält die App jetzt aktuell"
+    },
+    "blocked": {
+      "silent": {
+        "title": "Updates lassen sich gerade nicht prüfen",
+        "body": "Der App Store hat nicht geantwortet. Versuche es gleich noch einmal."
+      },
+      "needs_newer_deplo": {
+        "title": "Die nächste Version braucht ein neueres {brand}",
+        "body": "Sie steht hier bereit, sobald {brand} selbst aktualisiert ist."
+      },
+      "missing": {
+        "title": "Die nächste Version ist noch nicht da",
+        "body": "Im App Store fehlt eine Version zwischen dieser und der neuesten. {brand} überspringt nie eine, also wartet die App auf sie."
+      }
     }
   }
 }

@@ -178,6 +178,7 @@ export const APPS_READ: McpToolDef[] = [
             version
             autoUpdate
             next { version publishedAt security needsYou message autoFrom }
+            nextBlocked notCopied
             last { status phase fromVersion toVersion error automatic startedAt finishedAt canGoBack }
           }
           composeUpArgs

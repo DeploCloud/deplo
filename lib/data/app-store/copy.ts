@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, isNotNull, isNull, lt, ne } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt, ne, type SQL } from "drizzle-orm";
 
 import { decryptSecretOrThrow, encryptSecret } from "../../crypto";
 import { getDb } from "../../db/client";
@@ -173,26 +173,51 @@ const holdsCopy = and(
   isNull(appStoreUpdates.archiveDeletedAt),
 );
 
-/** Deletes an update's copy; false when its server did not, so that it is asked again. */
-export async function deleteCopy(
-  u: Pick<StoreUpdateRow, "id" | "teamId" | "serverId" | "objectKey">,
-): Promise<boolean> {
-  if (u.serverId && u.objectKey) {
-    const { ok, error } = await deleteFromDestination(
-      storeOn(u.serverId, u.teamId, { identity: "", recipient: null }),
-      u.serverId,
-      u.objectKey,
-    ).catch((e) => ({ ok: false, error: String(e) }));
-    if (!ok) {
-      console.warn(`[deplo] the copy of ${u.id} was not deleted: ${error}`);
-      return false;
-    }
-  }
-  await getDb()
+type Copy = Pick<StoreUpdateRow, "id" | "teamId" | "serverId" | "objectKey">;
+
+async function deleteArchive(u: Copy): Promise<boolean> {
+  if (!u.serverId || !u.objectKey) return true;
+  const { ok, error } = await deleteFromDestination(
+    storeOn(u.serverId, u.teamId, { identity: "", recipient: null }),
+    u.serverId,
+    u.objectKey,
+  ).catch((e) => ({ ok: false, error: String(e) }));
+  if (!ok)
+    console.warn(`[deplo] the copy of ${u.id} was not deleted: ${error}`);
+  return ok;
+}
+
+const markDeleted = (archiveDeletedAt: string | null, where?: SQL) =>
+  getDb()
     .update(appStoreUpdates)
-    .set({ archiveDeletedAt: nowIso() })
-    .where(eq(appStoreUpdates.id, u.id));
+    .set({ archiveDeletedAt })
+    .where(where)
+    .returning({ id: appStoreUpdates.id });
+
+/** Deletes an update's copy; false when its server did not, so that it is asked again. */
+export async function deleteCopy(u: Copy): Promise<boolean> {
+  if (!(await deleteArchive(u))) return false;
+  await markDeleted(nowIso(), eq(appStoreUpdates.id, u.id));
   return true;
+}
+
+// No update runs on it, and its data is not still to be put back.
+const isSpare = and(
+  ne(appStoreUpdates.status, "running"),
+  isNull(appStoreUpdates.phase),
+);
+
+/** Deletes a copy nobody needs any more: marked first, so that a Go back never starts on one being deleted. */
+async function deleteSpareCopy(u: Copy): Promise<void> {
+  const at = nowIso();
+  const mine = eq(appStoreUpdates.id, u.id);
+  if ((await markDeleted(at, and(mine, isSpare, holdsCopy))).length === 0)
+    return;
+  if (!(await deleteArchive(u)))
+    await markDeleted(
+      null,
+      and(mine, eq(appStoreUpdates.archiveDeletedAt, at)),
+    );
 }
 
 /** Every copy an App still has: with its row gone, nothing would name them. Throws when a server kept one. */
@@ -201,7 +226,7 @@ export async function deleteStoreCopies(appId: string): Promise<void> {
     .select()
     .from(appStoreUpdates)
     .where(and(eq(appStoreUpdates.appId, appId), holdsCopy));
-  const gone = await Promise.all(kept.map(deleteCopy));
+  const gone = await Promise.all(kept.map((u) => deleteCopy(u)));
   if (gone.includes(false)) throw new Error("its server did not answer");
 }
 
@@ -214,11 +239,11 @@ export async function deleteOlderCopies(last: StoreUpdateRow): Promise<void> {
       and(
         eq(appStoreUpdates.appId, last.appId),
         ne(appStoreUpdates.id, last.id),
-        ne(appStoreUpdates.status, "running"),
+        isSpare,
         holdsCopy,
       ),
     );
-  for (const u of older) await deleteCopy(u);
+  for (const u of older) await deleteSpareCopy(u);
 }
 
 const KEPT_MS = 7 * 24 * 60 * 60_000;
@@ -231,16 +256,14 @@ export async function sweepStoreCopies(now: Date = new Date()): Promise<void> {
     .where(
       and(
         holdsCopy,
-        ne(appStoreUpdates.status, "running"),
+        isSpare,
         lt(
           appStoreUpdates.finishedAt,
           new Date(now.getTime() - KEPT_MS).toISOString(),
         ),
-        // Its phase stays on a failed update until its data is back.
-        isNull(appStoreUpdates.phase),
       ),
     )
     .orderBy(asc(appStoreUpdates.finishedAt))
     .limit(50);
-  for (const u of old) await deleteCopy(u);
+  for (const u of old) await deleteSpareCopy(u);
 }

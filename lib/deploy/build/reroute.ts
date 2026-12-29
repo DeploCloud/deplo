@@ -85,7 +85,7 @@ async function rerouteAppLocked(
 ): Promise<Rerouted> {
   // Re-applying would start a stack a copy of this Deplo is reading (ADR-0035); the next deploy applies it.
   if (await isPausedForMove("app", appId)) return "deferred";
-  // An App Store update stopped it to copy its data, and its own deploy renders it again.
+  // An App Store update stopped it, or left its data to be put back: its own deploy or Go back renders it again.
   if (await heldByStoreUpdate(appId)) return "deferred";
   const project = await loadAppGraph(appId);
   if (!project) return "deferred";

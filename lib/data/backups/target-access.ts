@@ -73,7 +73,9 @@ export async function requireBackupCapability(
     "manage_backups" | "restore_backups" | "delete_backups" | "reveal_secrets",
 ): Promise<void> {
   if (target.targetKind === "app" && target.appId) {
-    await requireAppCapability(target.appId, cap);
+    await requireAppCapability(target.appId, cap, {
+      whileStuck: cap === "restore_backups",
+    });
     return;
   }
   if (!(await reachesWholeTeam())) throw userError("notFound");

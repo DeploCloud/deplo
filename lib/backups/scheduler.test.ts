@@ -27,7 +27,10 @@ import {
   invalidateSchedulesPaused,
   resumeMoveSchedules,
 } from "../data/deplo-move/schedules";
-import { seedUpdate } from "../data/app-store/app-store-test-helpers";
+import {
+  seedInstall,
+  seedUpdate,
+} from "../data/app-store/app-store-test-helpers";
 import { appStoreUpdates } from "../db/schema/control-plane/app-store";
 import { runBackup } from "../data/backups/run-now";
 import { activities } from "../db/schema/control-plane/activity";
@@ -234,8 +237,18 @@ test("a schedule due while its App is updated waits for the update, and is not m
   assert.equal((await runsFor("bkp_app")).length, 0);
   assert.equal((await runsFor("bkp_db")).length, 1);
 
-  await db.update(appStoreUpdates).set({ status: "done" });
+  // Its data is still to be put back: a backup now would hold the wrong one.
+  await seedInstall(db, "prj_web", { createdAt: "2020-01-01T00:00:00.000Z" });
+  await db.update(appStoreUpdates).set({
+    status: "failed",
+    phase: "restoring",
+    objectKey: "store-updates/x",
+  });
   await tick(new Date(NOW.getTime() + 60_000));
+  assert.equal((await runsFor("bkp_app")).length, 0);
+
+  await db.update(appStoreUpdates).set({ status: "undone", phase: null });
+  await tick(new Date(NOW.getTime() + 120_000));
   assert.equal((await runsFor("bkp_app")).length, 1);
 });
 

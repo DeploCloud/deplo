@@ -393,7 +393,8 @@
       "stopped": "{brand} la installa da solo quando l'App sarà in esecuzione.",
       "off": "Gli aggiornamenti automatici sono disattivati, quindi aspetta te.",
       "held": "{brand} non riprova questa versione da solo, quindi aspetta te.",
-      "needsYou": "Cambia qualcosa che devi sapere, quindi {brand} non la installa da solo."
+      "needsYou": "Cambia qualcosa che devi sapere, quindi {brand} non la installa da solo.",
+      "outside": "{brand} non può copiare tutti i suoi dati, quindi aspetta te."
     },
     "auto": {
       "title": "Aggiornamenti automatici",
@@ -403,7 +404,8 @@
     "update": {
       "action": "Aggiorna ora",
       "title": "Aggiornare alla versione {version}?",
-      "body": "L'App è <strong>offline</strong> mentre {brand} copia i suoi dati. Se la nuova versione non funziona, torna quella vecchia."
+      "body": "L'App è <strong>offline</strong> mentre {brand} copia i suoi dati. Se la nuova versione non funziona, torna quella vecchia.",
+      "outside": "Fuori dalla copia: {names}. Ciò che la nuova versione cambia lì non si può rimettere, quindi fanne prima un backup."
     },
     "back": {
       "action": "Torna indietro",
@@ -432,9 +434,10 @@
       "failed": "L'aggiornamento alla versione {version} non ha funzionato",
       "failedBody": "{brand} ha rimesso la versione {version} con i suoi dati, {ago}.",
       "stuck": "La versione {version} non è ancora tornata",
-      "stuckBody": "L'aggiornamento non ha funzionato e {brand} non è riuscito a rimettere i dati dell'App. La copia è al sicuro.",
+      "stuckBody": "{brand} non è riuscito a rimettere i dati che l'App aveva prima dell'aggiornamento. La copia è al sicuro.",
       "undone": "Tornata alla versione {version}",
-      "undoneBody": "Sei tornato indietro dalla versione {version}, {ago}."
+      "undoneBody": "Sei tornato indietro dalla versione {version}, {ago}.",
+      "failedKept": "{brand} ha tenuto la versione {version}, {ago}."
     },
     "customize": {
       "action": "Personalizza",
@@ -451,6 +454,20 @@
       "confirm": "Lasciare che {brand} tenga aggiornata questa App?",
       "body": "Le nuove versioni si installano da sole, dopo una copia dei dati. Per tornare a modificare l'App, usa <strong>Personalizza</strong>.",
       "done": "Ora {brand} tiene aggiornata l'App"
+    },
+    "blocked": {
+      "silent": {
+        "title": "Al momento non è possibile cercare aggiornamenti",
+        "body": "L'App Store non ha risposto. Riprova tra poco."
+      },
+      "needs_newer_deplo": {
+        "title": "La prossima versione richiede un {brand} più recente",
+        "body": "Sarà disponibile qui quando {brand} stesso sarà aggiornato."
+      },
+      "missing": {
+        "title": "La prossima versione non c'è ancora",
+        "body": "All'App Store manca una versione tra questa e la più recente. {brand} non ne salta mai una, quindi l'App la aspetta."
+      }
     }
   }
 }

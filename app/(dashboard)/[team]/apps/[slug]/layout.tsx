@@ -118,7 +118,8 @@ export default async function AppLayout(
     appSuspension(project.id),
     extensionEntries("app", slug, project.id),
     extensionEntries("settings", slug, project.id),
-    project.storeManaged && heldByStoreUpdate(project.id),
+    project.storeManaged &&
+      heldByStoreUpdate(project.id).then((hold) => hold === "updating"),
   ]);
   const payUrl =
     suspension === "app" ? await suspendedAppPayUrl(project.id) : null;

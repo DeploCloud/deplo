@@ -769,8 +769,16 @@ type AppStore {
   """The last update, running or ended; null before the first."""
   last: AppStoreUpdate
 
-  """Null when the app is up to date."""
+  """
+  Null when the app is up to date, or when `nextBlocked` says why none is on offer.
+  """
   next: AppStoreNext
+  nextBlocked: AppStoreNextBlocked
+
+  """
+  The databases and server folders this app writes to that the copy made before an update leaves out: going back does not put them back, so such an app is never updated by itself.
+  """
+  notCopied: [String!]
   release: Int
   templateSlug: String
   variantSlug: String
@@ -800,9 +808,20 @@ type AppStoreNext {
   publishedAt: String
   release: Int
 
-  """True when it, or a version it passes over, fixes a flaw."""
+  """
+  True when it fixes a flaw, or a version before it does that failed on this app and is passed over.
+  """
   security: Boolean
   version: String
+}
+
+"""
+Why no version is on offer though the app may not be up to date: `silent` when the App Store does not answer, `needs_newer_deplo` when the next version needs a newer Deplo, `missing` when the App Store lacks the version in between.
+"""
+enum AppStoreNextBlocked {
+  missing
+  needs_newer_deplo
+  silent
 }
 
 """One update of an app from the App Store."""

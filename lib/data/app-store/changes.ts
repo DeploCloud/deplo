@@ -1,10 +1,14 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { decryptSecretOrThrow } from "../../crypto";
 import type { DbTx } from "../../db/client";
-import { appStoreUpdateChanges } from "../../db/schema/control-plane/app-store";
+import {
+  appStoreInstalls,
+  appStoreUpdateChanges,
+  appStoreUpdates,
+} from "../../db/schema/control-plane/app-store";
 import { appMounts, apps } from "../../db/schema/control-plane/apps";
 import { envVars } from "../../db/schema/control-plane/env-vars";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
@@ -172,21 +176,36 @@ export async function applyChanges(
         filePath: path,
         content,
       });
-    else
-      await tx
+    else {
+      const same = await tx
         .update(appMounts)
         .set({ content })
-        .where(and(eq(appMounts.appId, app.id), eq(appMounts.filePath, path)));
+        .where(
+          and(
+            eq(appMounts.appId, app.id),
+            eq(appMounts.filePath, path),
+            eq(appMounts.content, before),
+          ),
+        )
+        .returning({ path: appMounts.filePath });
+      // Its owner changed it since it was read: theirs is never overwritten.
+      if (same.length === 0)
+        throw userError("apps.store.busy", { name: app.name });
+    }
   await tx
     .update(apps)
     .set({ compose: changes.compose, updatedAt: nowIso() })
     .where(eq(apps.id, app.id));
 }
 
-/** Takes back what `applyChanges` wrote; a second call finds nothing left to take back. */
+/** The release the App must not be given by itself again after this update. */
+export const heldFrom = (u: { toRelease: number }) =>
+  sql`greatest(${appStoreInstalls.heldRelease}, ${u.toRelease})`;
+
+/** Puts back the release of before an update and what `applyChanges` wrote; a second call finds nothing left to take back. */
 export async function takeChangesBack(
   tx: DbTx,
-  update: { id: string; appId: string; composeBefore: string },
+  update: typeof appStoreUpdates.$inferSelect,
 ): Promise<void> {
   const rows = await tx
     .delete(appStoreUpdateChanges)
@@ -214,4 +233,13 @@ export async function takeChangesBack(
     .update(apps)
     .set({ compose: update.composeBefore, updatedAt: nowIso() })
     .where(eq(apps.id, update.appId));
+  await tx
+    .update(appStoreInstalls)
+    .set({
+      release: update.fromRelease,
+      version: update.fromVersion,
+      heldRelease: heldFrom(update),
+      updatedAt: nowIso(),
+    })
+    .where(eq(appStoreInstalls.appId, update.appId));
 }

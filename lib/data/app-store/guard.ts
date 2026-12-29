@@ -2,13 +2,11 @@ import "server-only";
 
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import { and, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
-import {
-  appStoreInstalls,
-  appStoreUpdates,
-} from "../../db/schema/control-plane/app-store";
+import { appStoreInstalls } from "../../db/schema/control-plane/app-store";
+import { apps } from "../../db/schema/control-plane/apps";
 import { userError } from "../../i18n/user-error";
 import type { Capability } from "../../types/identity";
 
@@ -34,43 +32,61 @@ const READS: ReadonlySet<Capability> = new Set<Capability>([
   "reveal_secrets",
 ]);
 
-/** For a query on `apps`: whether somebody's update of this App is running. */
+/** `stuck`: its last update failed and its data is still to be put back, from a copy that is there. */
+export type StoreHold = "updating" | "stuck";
+
+/** For a query on `apps`: how the App Store holds this App, or null. */
+export const storeHold = sql<StoreHold | null>`(
+  select case u.status when 'running' then 'updating' else 'stuck' end
+  from app_store_updates u
+  where u.app_id = apps.id and (u.status = 'running' or (
+    u.status = 'failed' and u.phase = 'restoring' and u.archive_deleted_at is null
+    and u.object_key is not null and u.server_id is not null
+    and u.sha256 is not null and u.identity_enc is not null
+    and exists (select 1 from app_store_installs i
+      where i.app_id = u.app_id and i.created_at <= u.started_at)))
+  order by u.status = 'running' desc limit 1)`;
+
+/** For a query on `apps`: whether an update of this App is running. */
 export const storeUpdateRunning = sql<boolean>`exists (
   select 1 from app_store_updates u where u.app_id = apps.id and u.status = 'running')`;
 
+const refusal = (hold: StoreHold, name: string) =>
+  hold === "stuck"
+    ? userError("apps.store.goBackFirst")
+    : userError("apps.store.updating", { name });
+
 export function assertCapabilityDuringUpdate(
-  app: { id: string; name: string; updating: boolean },
+  app: { id: string; name: string; hold: StoreHold | null },
   cap: Capability,
+  whileStuck = false,
 ): void {
-  if (!app.updating || READS.has(cap) || updating.getStore() === app.id) return;
-  throw userError("apps.store.updating", { name: app.name });
+  if (!app.hold || READS.has(cap) || updating.getStore() === app.id) return;
+  if (whileStuck && app.hold === "stuck") return;
+  throw refusal(app.hold, app.name);
 }
 
-/** Whether someone else's update holds this App now. */
+/** How the App Store holds this App now, for everyone but its own update. */
 export async function heldByStoreUpdate(
   appId: string,
   db: DbTx | ReturnType<typeof getDb> = getDb(),
-): Promise<boolean> {
-  if (updating.getStore() === appId) return false;
-  const [running] = await db
-    .select({ id: appStoreUpdates.id })
-    .from(appStoreUpdates)
-    .where(
-      and(
-        eq(appStoreUpdates.appId, appId),
-        eq(appStoreUpdates.status, "running"),
-      ),
-    )
-    .limit(1);
-  return Boolean(running);
+): Promise<StoreHold | null> {
+  if (updating.getStore() === appId) return null;
+  const [app] = await db
+    .select({ hold: storeHold })
+    .from(apps)
+    .where(eq(apps.id, appId));
+  return app?.hold ?? null;
 }
 
+/** `whileStuck` lets through what ends that state: a restore. */
 export async function assertNotStoreUpdating(
   app: { id: string; name: string },
   db?: DbTx,
+  whileStuck = false,
 ): Promise<void> {
-  if (await heldByStoreUpdate(app.id, db))
-    throw userError("apps.store.updating", { name: app.name });
+  const hold = await heldByStoreUpdate(app.id, db);
+  if (hold && !(whileStuck && hold === "stuck")) throw refusal(hold, app.name);
 }
 
 export async function isStoreManaged(appId: string): Promise<boolean> {

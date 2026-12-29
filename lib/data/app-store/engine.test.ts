@@ -749,14 +749,44 @@ test("the team hears of an update it did not ask for, and of any that failed", a
   assert.match(updated!, /store_app_updated.*Notes was updated to 3\.0\.0/);
 
   plain(4);
-  box.at.deploy = boom;
+  box.at.backup = boom;
+  await update();
+  const dataBack = async () =>
+    (await asOwner(() => getStoreApp(appId)))!.last!.dataBack;
+  // Its data was never put back, as it was never touched.
+  assert.match((await heard())[0]!, /It is still on 3\.0\.0/);
+  assert.equal(await dataBack(), false);
+  box.at = { deploy: boom };
   await update();
   const [failed] = await heard();
-  assert.match(failed!, /store_app_update_failed.*It is on 3\.0\.0 again/);
+  assert.match(
+    failed!,
+    /store_app_update_failed.*It is on 3\.0\.0 again, with its data/,
+  );
+  assert.equal(await dataBack(), true);
 
-  box.at.restore = boom;
+  box.at = { deploy: boom, restore: boom };
   await update();
-  assert.match((await heard())[0]!, /copy of its data is safe/);
+  const [stuck] = await heard();
+  assert.match(stuck!, /The update of Notes to 4\.0\.0 failed/);
+  assert.match(stuck!, /Its copy is safe/);
+  await (
+    await startGoBack(appId, "Ada")
+  ).done;
+  assert.match((await heard())[0]!, /Notes could not go back to 3\.0\.0/);
+  assert.match((await said()).at(-1)!, /could not go back to 3\.0\.0/);
+
+  // The old version is back, with its data, and does not start.
+  box.at = {
+    list: () => {
+      box.health = "unhealthy";
+    },
+  };
+  await (
+    await startGoBack(appId, "Ada")
+  ).done;
+  assert.equal((await last()).status, "undone");
+  assert.match((await last()).error!, /earlier version did not start/);
 });
 
 test("a deleted App takes the copies of its updates with it", async () => {

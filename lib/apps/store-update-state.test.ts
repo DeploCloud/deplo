@@ -24,6 +24,7 @@ const last: NonNullable<StoreApp["last"]> = {
   startedAt: "2026-12-02T00:00:00.000Z",
   finishedAt: "2026-12-02T00:05:00.000Z",
   canGoBack: false,
+  dataBack: false,
 };
 
 test("an App with nothing to do for a person says nothing", () => {
@@ -71,10 +72,11 @@ test("a failed update stays in sight until a newer version takes its place", () 
     }),
     null,
   );
-  assert.equal(
-    storeUpdateLine({ next: null, last: { ...failed, phase: "restoring" } }),
-    "stuck",
-  );
+  const stuck = { ...failed, phase: "restoring" as const, canGoBack: true };
+  assert.equal(storeUpdateLine({ next: null, last: stuck }), "stuck");
+  // Its copy is gone, so there is nothing to go back to: an update is the way out.
+  const lost = { ...stuck, canGoBack: false };
+  assert.equal(storeUpdateLine({ next, last: lost }), "failed");
 });
 
 test("whoever went back from a version is not reminded of it", () => {
@@ -88,11 +90,12 @@ test("whoever went back from a version is not reminded of it", () => {
 
 test("when the next version arrives depends on the App and on its switch", () => {
   const now = Date.parse("2026-12-10T00:00:00.000Z");
-  const on = { autoUpdate: true, running: true };
+  const on = { autoUpdate: true, running: true, copiesAll: true };
   const at = (autoFrom: string) => ({ needsYou: false, autoFrom });
   assert.equal(nextArrives({ ...next, needsYou: true }, on, now), "needsYou");
   assert.equal(nextArrives(next, { ...on, autoUpdate: false }, now), "off");
   assert.equal(nextArrives(next, on, now), "held");
+  assert.equal(nextArrives(next, { ...on, copiesAll: false }, now), "outside");
   const past = at("2026-12-09T00:00:00.000Z");
   assert.equal(nextArrives(past, on, now), "soon");
   assert.equal(nextArrives(past, { ...on, running: false }, now), "stopped");

@@ -139,7 +139,8 @@
     "storeFollowed": "{app} est maintenant tenue à jour depuis l'App Store",
     "storeUpdated": "{app} mise à jour vers {version}",
     "storeUpdateFailed": "La mise à jour de {app} vers {version} a échoué : {error}",
-    "storeWentBack": "{app} est revenue à {version}, avec ses données d'avant la mise à jour"
+    "storeWentBack": "{app} est revenue à {version}, avec ses données d'avant la mise à jour",
+    "storeGoBackFailed": "{app} n'a pas pu revenir à {version} : {error}"
   },
   "databases": {
     "moveCut": "Un redémarrage a interrompu le déplacement de {database} : elle reste sur son serveur et y fonctionne à nouveau",

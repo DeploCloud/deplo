@@ -119,6 +119,7 @@ export class Box {
           "deploy.network",
           "http-probe",
           "deploy.cancel",
+          "backup-untrusted-config",
         ],
       }),
       cancelDeploy: async () => true,
@@ -217,6 +218,19 @@ export class Box {
           this.running = true;
         }
         yield { result: { ok: !error, error } };
+      }.bind(this),
+      restoreFrom: async function* (
+        this: Box,
+        _req: unknown,
+        chunks: AsyncIterable<Buffer>,
+      ) {
+        const all = chunks[Symbol.asyncIterator]();
+        while (!(await all.next()).done);
+        const done = await attempt("restore", () => {
+          this.data = "uploaded";
+          this.running = true;
+        });
+        yield { result: done };
       }.bind(this),
       startJob: async (req: { command: string }) => {
         await this.on("job");

@@ -45,11 +45,11 @@ function useMoveTo(appId: string, mutation: string, href: string) {
 export function CustomizeRow({
   appId,
   slug,
-  updating,
+  held,
 }: {
   appId: string;
   slug: string;
-  updating: boolean;
+  held: boolean;
 }) {
   const t = useTranslations("appSettings.updates.customize");
   const customize = useMoveTo(
@@ -71,7 +71,7 @@ export function CustomizeRow({
       control={
         <ConfirmAction
           trigger={
-            <Button size="sm" variant="outline" disabled={updating}>
+            <Button size="sm" variant="outline" disabled={held}>
               {t("action")}
             </Button>
           }

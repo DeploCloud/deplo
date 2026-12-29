@@ -40,6 +40,8 @@ export default async function AppUpdatesPage(
             message: store.next.message?.[locale] ?? null,
           }
         }
+        nextBlocked={store.nextBlocked}
+        notCopied={store.notCopied}
         last={store.last}
         running={project.status !== "idle"}
       />

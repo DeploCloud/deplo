@@ -56,7 +56,9 @@ async function beginAppDelete(
   id: string,
   opts: LeavingOptions,
 ): Promise<{ project: App; actor: string }> {
-  const { membership } = await requireAppCapability(id, "delete_apps");
+  const { membership } = await requireAppCapability(id, "delete_apps", {
+    whileStuck: true,
+  });
   const by = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
@@ -264,7 +266,7 @@ async function beginAppsDelete(
 
   for (const p of apps) {
     // Gate EACH app on its own node (ADR-0016): a bulk delete is not a way around per-folder access.
-    await requireAppCapability(p.id, "delete_apps");
+    await requireAppCapability(p.id, "delete_apps", { whileStuck: true });
   }
   const leaving = apps.map((p) => p.id);
   await takingAppsOut(membership.teamId, leaving, opts, () =>

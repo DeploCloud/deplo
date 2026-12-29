@@ -31,7 +31,7 @@ import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
 import { teamBackupRun } from "./target-lookup";
 import { assertNotStoreUpdating } from "../app-store/guard";
-import { releaseForRestore } from "../app-store/restore";
+import { beforeRestore } from "../app-store/restore";
 
 export async function restoreBackup(
   runId: string,
@@ -80,12 +80,14 @@ export async function restoreBackup(
       run.appId,
     );
     if (run.appId)
-      await assertNotStoreUpdating({ id: run.appId, name: target.label });
+      await assertNotStoreUpdating(
+        { id: run.appId, name: target.label },
+        undefined,
+        true,
+      );
     // Read before the data is touched: an App Store that does not answer refuses the restore.
     const installItsRelease =
-      run.appId && row.storeRelease !== null
-        ? await releaseForRestore(run.appId, row.storeRelease)
-        : null;
+      run.appId && (await beforeRestore(run.appId, row.storeRelease));
     try {
       if (run.targetKind === "app" && target.appId)
         await setAppStatus(target.appId, "restoring");
@@ -103,7 +105,7 @@ export async function restoreBackup(
       if (!result.ok)
         failure = result.error || "the agent reported a failed restore";
       // Before anything renders the stack again: the newer release must not start on the older data.
-      else await installItsRelease?.();
+      else if (installItsRelease) await installItsRelease();
     } catch (e) {
       failure = (mapBackupUnsupported(e) as Error).message;
     } finally {

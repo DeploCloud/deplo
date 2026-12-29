@@ -19,6 +19,7 @@ import { publishAppChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
 import type { ContainerStat as PbContainerStat } from "../../agent/gen/index.deplo.agent.v1";
 import type { Deployment } from "../../types/deployment";
+import { storeHold } from "../app-store/guard";
 import { reportAppHealth, reportOutOfMemory } from "../../notify/apps";
 import { stopLoopingWorkloads } from "../restarts/loop-guard";
 import { stopWhatCameBack } from "../team-lifecycle/sweep";
@@ -73,6 +74,8 @@ export async function reconcileAppStatusFromTelemetry(
           eq(appsTable.serverId, serverId),
           eq(appsTable.status, "error"),
           isNull(appsTable.migrateFromServerId),
+          // Up on data that is still to be put back is no recovery.
+          isNull(storeHold),
           // Suspended: it is about to be stopped.
           isNull(appsTable.suspendedAt),
           notInArray(

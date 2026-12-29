@@ -49,7 +49,11 @@
     "storeUpdateFailed": {
       "title": "Falló la actualización de {name} a {version}",
       "body": "Está de nuevo en {previous}, con sus datos. {error}",
-      "safe": "{name} no está en ejecución. La copia de sus datos está a salvo: abre sus ajustes y elige Volver atrás."
+      "safe": "Los datos que tenía {name} antes de la actualización aún no han vuelto. Su copia está a salvo: abre sus ajustes y elige Volver atrás.",
+      "kept": "Sigue en {previous}. {error}"
+    },
+    "storeGoBackFailed": {
+      "title": "{name} no pudo volver a {version}"
     }
   },
   "deployments": {

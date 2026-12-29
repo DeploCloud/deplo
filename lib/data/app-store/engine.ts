@@ -7,6 +7,7 @@ import {
   appStoreInstalls,
   appStoreUpdates,
 } from "../../db/schema/control-plane/app-store";
+import { apps } from "../../db/schema/control-plane/apps";
 import { deployments } from "../../db/schema/control-plane/deployments";
 import { isUniqueViolation } from "../../db/unique-violation";
 import { cancelInterruptedDeploy } from "../../deploy/agent-deploy-cancel";
@@ -40,6 +41,7 @@ import { stopIfSuspended } from "../team-lifecycle/suspension";
 import {
   applyChanges,
   changesFor,
+  heldFrom,
   takeChangesBack,
   type StoreChanges,
 } from "./changes";
@@ -60,16 +62,13 @@ import {
 } from "./copy";
 import { runAsStoreUpdate } from "./guard";
 import { Hold, HoldLostError, takeOver } from "./hold";
-import {
-  nextAutomaticHop,
-  nextHop,
-  nextIsMissing,
-  releasesAbove,
-} from "./hops";
+import { nextAutomaticHop, nextBlocked, nextHop, releasesAbove } from "./hops";
 import {
   canGoBackFrom,
+  isStuck,
   lastStoreUpdate,
   loadStoreInstall,
+  notCopied,
   type StoreInstall,
   type StoreUpdateRow,
 } from "./read";
@@ -79,6 +78,8 @@ export interface UpdateBy {
   automatic: boolean;
   actor: string;
   userId: string | null;
+  /** Asked before each further release: whether Deplo may still go on by itself. */
+  goOn?: () => Promise<boolean>;
 }
 
 interface Job {
@@ -182,7 +183,7 @@ async function claim(
   }
 }
 
-/** Works out the next update and claims the App for it; null when `following` another and it has to stop here. */
+/** Works out the next update and claims the App for it; null when it is not Deplo's to start by itself, or `following` another has to stop here. */
 async function begin(
   appId: string,
   by: UpdateBy,
@@ -191,17 +192,28 @@ async function begin(
   const install = await loadStoreInstall(appId);
   if (!install) throw userError("apps.store.notManaged");
   const last = await lastStoreUpdate(install);
-  if (last?.status === "failed" && last.phase === "restoring")
-    throw userError("apps.store.goBackFirst");
+  if (last && isStuck(last)) throw userError("apps.store.goBackFirst");
   const app = await assertFree(appId);
-  if (await nextIsMissing(install))
-    throw userError("apps.store.versionMissing");
+  if (
+    by.automatic &&
+    (!install.autoUpdate ||
+      app.status !== "active" ||
+      (await notCopied(app)).length > 0)
+  )
+    return null;
   const above = await releasesAbove(install);
+  const blocked = above.length === 0 && (await nextBlocked(install));
+  if (blocked === "missing") throw userError("apps.store.versionMissing");
+  if (blocked) throw userError("apps.store.needsNewerDeplo", { app: app.name });
   const target = by.automatic
     ? nextAutomaticHop(above, install.heldRelease)
     : nextHop(above, install.heldRelease);
-  // One that asks something of its owner is only ever started by them.
-  if (following && !target?.auto) return null;
+  // One that asks something of its owner, or failed before, is only ever started by them.
+  if (
+    following &&
+    !(target?.auto && target.release > (install.heldRelease ?? 0))
+  )
+    return null;
   if (!target) throw userError("apps.store.upToDate");
   const changes = await changesFor(
     app,
@@ -215,6 +227,21 @@ async function begin(
   const ran = await runsNow(app);
   const now = nowIso();
   const row = await claim(app, install, async (tx) => {
+    // Switched off, or the App stopped, while the App Store was asked.
+    if (by.automatic) {
+      const [still] = await tx
+        .select({ id: apps.id })
+        .from(apps)
+        .innerJoin(appStoreInstalls, eq(appStoreInstalls.appId, apps.id))
+        .where(
+          and(
+            eq(apps.id, appId),
+            eq(apps.status, "active"),
+            eq(appStoreInstalls.autoUpdate, true),
+          ),
+        );
+      if (!still) return undefined;
+    }
     const [saved] = await tx
       .insert(appStoreUpdates)
       .values({
@@ -246,12 +273,15 @@ export async function startUpdate(
   by: UpdateBy,
 ): Promise<Started> {
   const first = await withoutRequestCache(() => begin(appId, by, false));
+  if (!first) return { done: Promise.resolve() };
   return inBackground(appId, async () => {
-    for (let job = first; job && (await install(job, by));)
+    for (let job: Job | null = first; job && (await install(job, by));) {
+      if (by.goOn && !(await by.goOn())) return;
       job = await begin(appId, by, true).catch((e) => {
         console.warn(`[deplo] ${appId} waits for its next update:`, e);
         return null;
       });
+    }
   });
 }
 
@@ -417,18 +447,7 @@ async function putBack(
       hold,
       async () => {
         await endDeploys(hold, app);
-        await hold.save({}, async (tx) => {
-          await takeChangesBack(tx, update);
-          await tx
-            .update(appStoreInstalls)
-            .set({
-              release: update.fromRelease,
-              version: update.fromVersion,
-              heldRelease: heldFrom(update),
-              updatedAt: nowIso(),
-            })
-            .where(eq(appStoreInstalls.appId, app.id));
-        });
+        await hold.save({}, (tx) => takeChangesBack(tx, update));
         await setAppStatus(app.id, "restoring");
         await restoreCopy(hold);
       },
@@ -465,14 +484,12 @@ async function putBack(
     hold,
     { status: undone ? "undone" : "failed", error: both(error, after) },
     actor,
+    after === null,
   );
 }
 
 const both = (a: string | null, b: string | null) =>
   [a, b].filter(Boolean).join(" ") || null;
-
-const heldFrom = (u: Pick<StoreUpdateRow, "toRelease">) =>
-  sql`greatest(${appStoreInstalls.heldRelease}, ${u.toRelease})`;
 
 /** Nothing of the new version ran: the App only has to start again. */
 async function startAgain(
@@ -551,7 +568,10 @@ async function finish(
     error: string | null;
   },
   actor: string,
+  dataBack = false,
 ): Promise<void> {
+  // An update that ended once before is one being undone.
+  const goingBack = hold.update.finishedAt !== null;
   await hold.save({ phase: null, ...end, finishedAt: nowIso() });
   const { appId, teamId, fromVersion, toVersion } = hold.update;
   const { name: app = "", slug } = (await loadAppGraph(appId)) ?? {};
@@ -559,11 +579,17 @@ async function finish(
     "app",
     end.status === "undone"
       ? activityText("apps.storeWentBack", { app, version: fromVersion })
-      : activityText("apps.storeUpdateFailed", {
-          app,
-          version: toVersion,
-          error: end.error ?? "",
-        }),
+      : goingBack
+        ? activityText("apps.storeGoBackFailed", {
+            app,
+            version: fromVersion,
+            error: end.error ?? "",
+          })
+        : activityText("apps.storeUpdateFailed", {
+            app,
+            version: toVersion,
+            error: end.error ?? "",
+          }),
     actor,
     appId,
     teamId,
@@ -573,16 +599,23 @@ async function finish(
       teamId,
       key: "store_app_update_failed",
       ...localized((t) => ({
-        title: t("apps.storeUpdateFailed.title", {
-          name: app,
-          version: toVersion,
-        }),
+        title: goingBack
+          ? t("apps.storeGoBackFailed.title", {
+              name: app,
+              version: fromVersion,
+            })
+          : t("apps.storeUpdateFailed.title", {
+              name: app,
+              version: toVersion,
+            }),
         body: end.phase
           ? t("apps.storeUpdateFailed.safe", { name: app })
-          : t("apps.storeUpdateFailed.body", {
-              previous: fromVersion,
-              error: end.error ?? "",
-            }),
+          : t(
+              dataBack
+                ? "apps.storeUpdateFailed.body"
+                : "apps.storeUpdateFailed.kept",
+              { previous: fromVersion, error: end.error ?? "" },
+            ),
       })),
       path: `/apps/${slug}/settings`,
       appId,

@@ -8,6 +8,9 @@ import { runWithIdentity } from "../../../auth/request-context";
 import { getCurrentUser } from "../../../auth/current-user";
 import { __resetTestDb, __setTestDb } from "../../../db/client";
 import { makeTestDb, type TestDb } from "../../../db/test-harness";
+import { encryptSecret } from "../../../crypto";
+import { appVolumes } from "../../../db/schema/control-plane/apps";
+import { envVars } from "../../../db/schema/control-plane/env-vars";
 import { runWithLocale } from "../../../i18n/request-locale";
 import { reachableCapabilities } from "../../../membership";
 import { fakeCatalog } from "../../../templates/release-test-helpers";
@@ -21,6 +24,7 @@ import {
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "../../../data/app-graph-test-helpers";
+import { seedDatabase } from "../../../data/backup-test-helpers";
 import {
   seedIdentity,
   TEAM_A,
@@ -93,6 +97,7 @@ async function ask(source: string, userId = USER_1) {
 const STORE = `store {
   templateSlug variantSlug release version autoUpdate
   next { release version publishedAt security needsYou message autoFrom }
+  nextBlocked notCopied
   last { id status phase fromVersion toVersion error automatic startedAt finishedAt canGoBack }
 } storeMatch { templateSlug variantSlug release version } compose`;
 const read = async (userId?: string) => {
@@ -144,6 +149,8 @@ test("an App that follows the App Store hides its compose and says what comes ne
       version: "1.0.0",
       autoUpdate: true,
       next: null,
+      nextBlocked: null,
+      notCopied: null,
       last: null,
     },
     storeMatch: null,
@@ -156,13 +163,13 @@ test("an App that follows the App Store hides its compose and says what comes ne
     publishedAt: "2026-02-01T00:00:00.000Z",
   });
   assert.deepEqual((await read()).store.next, {
-    release: 3,
-    version: "3.0.0",
-    publishedAt: "2026-02-01T00:00:00.000Z",
+    release: 2,
+    version: "2.0.0",
+    publishedAt: "2026-01-01T00:00:00.000Z",
     security: true,
     needsYou: false,
     message: null,
-    autoFrom: "2026-02-04T00:00:00.000Z",
+    autoFrom: "2026-01-01T00:00:00.000Z",
   });
   const { error } = await ask(`mutation { renderComposeStack(id: "${APP}") }`);
   assert.match(error!, /isn't shown/);
@@ -289,8 +296,18 @@ test("Update and Go back are refused when there is nothing to do", async () => {
 test("a version missing in between stops the update, one missing from the list does not", async () => {
   await seedInstall(db, APP);
   catalog.put(3, { compose: compose(3) });
-  assert.equal((await read()).store.next, null);
+  const blocked = async () => {
+    const { next, nextBlocked } = (await read()).store;
+    assert.equal(next, null);
+    return nextBlocked;
+  };
+  assert.equal(await blocked(), "missing");
   assert.match((await mutate("updateStoreApp")).error!, /missing a version/);
+  catalog.state.down = true;
+  catalog.forget();
+  assert.equal(await blocked(), "silent");
+  catalog.state.down = false;
+  catalog.forget();
   catalog.put(2, { compose: compose(2), before: [STEP] });
   assert.equal((await read()).store.next.release, 2, "its steps come first");
 
@@ -300,6 +317,53 @@ test("a version missing in between stops the update, one missing from the list d
   assert.equal(store.next, null);
   assert.equal(store.version, "1.0.0");
   assert.match((await mutate("updateStoreApp")).error!, /already up to date/);
+});
+
+test("a version for a newer Deplo is no reason to call the App up to date", async () => {
+  await seedInstall(db, APP);
+  catalog.put(2, { compose: compose(2), minDeplo: "99.0.0" });
+  const { next, nextBlocked } = (await read()).store;
+  assert.equal(next, null);
+  assert.equal(nextBlocked, "needs_newer_deplo");
+  assert.match((await mutate("updateStoreApp")).error!, /needs a newer/);
+});
+
+test("an App that writes outside its copy is never updated by itself, and says where", async () => {
+  await seedInstall(db, APP);
+  catalog.put(2, { compose: compose(2) });
+  assert.notEqual((await read()).store.next.autoFrom, null);
+  await seedDatabase(db, { id: "db_1", name: "shop" });
+  const now = new Date().toISOString();
+  await db.insert(envVars).values({
+    id: "env_db",
+    appId: APP,
+    key: "DATABASE_URL",
+    valueEnc: encryptSecret("postgres://u:p@db-shop:5432/shop"),
+    type: "secret",
+    createdAt: now,
+    updatedAt: now,
+  });
+  const volume = {
+    appId: APP,
+    name: "",
+    type: "host",
+    mountPath: "/x",
+    readOnly: false,
+  };
+  await db.insert(appVolumes).values([
+    { ...volume, volumeId: "v1", position: 0, hostPath: "/srv/notes" },
+    {
+      ...volume,
+      volumeId: "v2",
+      position: 1,
+      hostPath: "/srv/ro",
+      readOnly: true,
+    },
+  ]);
+  const { store } = await read();
+  assert.deepEqual(store.notCopied, ["shop", "/srv/notes"]);
+  assert.equal(store.next.release, 2);
+  assert.equal(store.next.autoFrom, null);
 });
 
 test("the App Store's list says which Apps Deplo keeps updated", async () => {

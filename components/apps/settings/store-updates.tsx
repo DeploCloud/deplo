@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
+  CircleAlert,
   CircleArrowUp,
   CircleCheck,
   History,
@@ -31,8 +32,12 @@ import { Button } from "@/components/ui/button";
 import { DocsLink } from "@/components/ui/docs-link";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { nextArrives } from "@/lib/apps/store-update-state";
-import type { StoreAppLast, StoreAppNext } from "@/lib/data/app-store/read";
+import { isStuck, nextArrives } from "@/lib/apps/store-update-state";
+import type {
+  StoreApp,
+  StoreAppLast,
+  StoreAppNext,
+} from "@/lib/data/app-store/read";
 import { gqlAction } from "@/lib/graphql-client";
 import { useFormats } from "@/lib/i18n/format";
 import { useRouter } from "@/lib/nav";
@@ -80,6 +85,8 @@ export function StoreUpdates({
   version,
   autoUpdate,
   next,
+  nextBlocked,
+  notCopied,
   last,
   running,
 }: {
@@ -87,12 +94,14 @@ export function StoreUpdates({
   version: string;
   autoUpdate: boolean;
   next: Next | null;
+  nextBlocked: StoreApp["nextBlocked"];
+  notCopied: string[] | null;
   last: StoreAppLast | null;
   running: boolean;
 }) {
   const t = useTranslations("appSettings.updates");
   const updating = last?.status === "running";
-  const stuck = last?.status === "failed" && last.phase === "restoring";
+  const stuck = isStuck(last);
   return (
     <RowsCard
       icon={Package}
@@ -109,7 +118,14 @@ export function StoreUpdates({
               appId={appId}
               next={next}
               autoUpdate={autoUpdate}
+              notCopied={notCopied}
               running={running}
+            />
+          ) : nextBlocked ? (
+            <FeatureRow
+              icon={CircleAlert}
+              title={t(`blocked.${nextBlocked}.title`)}
+              description={t(`blocked.${nextBlocked}.body`)}
             />
           ) : (
             <FeatureRow
@@ -121,7 +137,7 @@ export function StoreUpdates({
         </div>
         {last && !updating && <LastRow appId={appId} last={last} />}
       </AnimatedHeight>
-      <AutoRow appId={appId} enabled={autoUpdate} updating={updating} />
+      <AutoRow appId={appId} enabled={autoUpdate} held={updating || stuck} />
     </RowsCard>
   );
 }
@@ -150,11 +166,13 @@ function NextRow({
   appId,
   next,
   autoUpdate,
+  notCopied,
   running,
 }: {
   appId: string;
   next: Next;
   autoUpdate: boolean;
+  notCopied: string[] | null;
   running: boolean;
 }) {
   const t = useTranslations("appSettings.updates");
@@ -164,6 +182,7 @@ function NextRow({
   const readOnly = useAppReadOnly();
   const [now] = React.useState(Date.now);
   const { version } = next;
+  const app = { autoUpdate, running, copiesAll: !notCopied };
   const message = next.message && (
     <p className="rounded-xl border border-border bg-surface p-3 text-sm whitespace-pre-line">
       {next.message}
@@ -177,7 +196,7 @@ function NextRow({
       })}
       description={
         <span suppressHydrationWarning>
-          {t(`when.${nextArrives(next, { autoUpdate, running }, now)}`, {
+          {t(`when.${nextArrives(next, app, now)}`, {
             date: next.autoFrom ? f.date(next.autoFrom) : "",
           })}
         </span>
@@ -190,6 +209,9 @@ function NextRow({
             variant="default"
             title={t("update.title", { version })}
             description={t.rich("update.body", { strong })}
+            consequence={
+              notCopied && t("update.outside", { names: f.list(notCopied) })
+            }
             extra={message}
             confirmLabel={t("update.action")}
             onConfirm={() => run(UPDATE)}
@@ -213,17 +235,25 @@ function LastRow({ appId, last }: { appId: string; last: StoreAppLast }) {
   const ago = f.timeAgo(last.finishedAt ?? last.startedAt);
   const mayGoBack = last.canGoBack && can && !readOnly;
 
+  const error = last.error && (
+    <p className="mt-3 rounded-xl border border-border bg-surface p-3 text-xs break-words text-muted-foreground">
+      {last.error}
+    </p>
+  );
+
   if (last.status === "undone")
     return (
       <FeatureRow
         icon={Undo2}
         title={t("last.undone", { version: fromVersion })}
         description={t("last.undoneBody", { version: toVersion, ago })}
-      />
+      >
+        {error}
+      </FeatureRow>
     );
 
   if (last.status === "failed") {
-    const stuck = last.phase === "restoring";
+    const stuck = isStuck(last);
     return (
       <FeatureRow
         icon={TriangleAlert}
@@ -235,7 +265,10 @@ function LastRow({ appId, last }: { appId: string; last: StoreAppLast }) {
         description={
           stuck
             ? t("last.stuckBody")
-            : t("last.failedBody", { version: fromVersion, ago })
+            : t(last.dataBack ? "last.failedBody" : "last.failedKept", {
+                version: fromVersion,
+                ago,
+              })
         }
         control={
           mayGoBack && (
@@ -254,11 +287,7 @@ function LastRow({ appId, last }: { appId: string; last: StoreAppLast }) {
           )
         }
       >
-        {last.error && (
-          <p className="mt-3 rounded-xl border border-border bg-surface p-3 text-xs break-words text-muted-foreground">
-            {last.error}
-          </p>
-        )}
+        {error}
       </FeatureRow>
     );
   }
@@ -302,11 +331,11 @@ function LastRow({ appId, last }: { appId: string; last: StoreAppLast }) {
 function AutoRow({
   appId,
   enabled,
-  updating,
+  held,
 }: {
   appId: string;
   enabled: boolean;
-  updating: boolean;
+  held: boolean;
 }) {
   const t = useTranslations("appSettings.updates.auto");
   const can = useAppCan("configure_apps");
@@ -326,7 +355,7 @@ function AutoRow({
           <Switch
             checked={draft.value}
             onCheckedChange={draft.set}
-            disabled={!can || updating}
+            disabled={!can || held}
             aria-label={t("title")}
           />
         </CapabilityTip>

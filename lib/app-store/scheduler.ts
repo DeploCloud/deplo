@@ -116,11 +116,13 @@ export async function runAppStoreTick(
     await sweepStoreCopies(clock());
     const { hour, timezone } = await readAutoUpdateSettings();
     const { zone } = await autoUpdateTimezone(timezone);
-    const night = () => currentSlot(clock(), hour, zone) !== null;
-    if (!night()) return;
+    const goOn = async () =>
+      !shuttingDown() &&
+      currentSlot(clock(), hour, zone) !== null &&
+      (await mine()) &&
+      !(await deploStops());
     for (const { appId, teamId, name, install } of await candidates(clock())) {
-      if (shuttingDown() || !night() || !(await mine())) return;
-      if (await deploStops()) return;
+      if (!(await goOn())) return;
       try {
         if (await isSuspended(teamId, appId)) continue;
         const above = await releasesAbove(install);
@@ -130,6 +132,7 @@ export async function runAppStoreTick(
           automatic: true,
           actor: "Deplo",
           userId: null,
+          goOn,
         });
         await done;
       } catch (e) {

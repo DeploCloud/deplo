@@ -15,6 +15,7 @@ import {
   manageStoreApp,
   setStoreAppAutoUpdate,
 } from "@/lib/data/app-store/settings";
+import { NEXT_BLOCKED } from "@/lib/data/app-store/hops";
 import { goBackStoreApp, updateStoreApp } from "@/lib/data/app-store/update";
 import { currentLocale } from "@/lib/i18n/request-locale";
 
@@ -30,6 +31,12 @@ const PhaseEnum = builder.enumType("AppStoreUpdatePhase", {
   values: STORE_UPDATE_PHASES,
 });
 
+const BlockedEnum = builder.enumType("AppStoreNextBlocked", {
+  description:
+    "Why no version is on offer though the app may not be up to date: `silent` when the App Store does not answer, `needs_newer_deplo` when the next version needs a newer Deplo, `missing` when the App Store lacks the version in between.",
+  values: NEXT_BLOCKED,
+});
+
 const NextRef = builder.objectRef<StoreAppNext>("AppStoreNext").implement({
   description: "The version updateStoreApp installs next.",
   fields: (t) => ({
@@ -37,7 +44,8 @@ const NextRef = builder.objectRef<StoreAppNext>("AppStoreNext").implement({
     version: t.exposeString("version"),
     publishedAt: t.exposeString("publishedAt"),
     security: t.exposeBoolean("security", {
-      description: "True when it, or a version it passes over, fixes a flaw.",
+      description:
+        "True when it fixes a flaw, or a version before it does that failed on this app and is passed over.",
     }),
     needsYou: t.exposeBoolean("needsYou", {
       description:
@@ -92,8 +100,19 @@ const StoreRef = builder.objectRef<StoreApp>("AppStore").implement({
     next: t.field({
       type: NextRef,
       nullable: true,
-      description: "Null when the app is up to date.",
+      description:
+        "Null when the app is up to date, or when `nextBlocked` says why none is on offer.",
       resolve: (s) => s.next,
+    }),
+    nextBlocked: t.field({
+      type: BlockedEnum,
+      nullable: true,
+      resolve: (s) => s.nextBlocked,
+    }),
+    notCopied: t.exposeStringList("notCopied", {
+      nullable: true,
+      description:
+        "The databases and server folders this app writes to that the copy made before an update leaves out: going back does not put them back, so such an app is never updated by itself.",
     }),
     last: t.field({
       type: LastRef,

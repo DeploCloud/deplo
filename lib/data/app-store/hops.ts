@@ -28,12 +28,17 @@ export async function releasesAbove(at: Installed): Promise<StoreRelease[]> {
   return above;
 }
 
-/** The release the App needs next is missing from the App Store, though later ones are there: never jumped over. */
-export async function nextIsMissing(at: Installed): Promise<boolean> {
-  const known = await storeReleaseNumbers(at.templateSlug, at.variantSlug);
-  return (
-    !known.includes(at.release + 1) && known.some((n) => n > at.release + 1)
-  );
+export const NEXT_BLOCKED = ["silent", "needs_newer_deplo", "missing"] as const;
+/** Why nothing is on offer though the App may not be up to date; a release missing between two is never jumped over. */
+export type NextBlocked = (typeof NEXT_BLOCKED)[number];
+
+export async function nextBlocked(at: Installed): Promise<NextBlocked | null> {
+  const { templateSlug: t, variantSlug: v } = at;
+  const next = at.release + 1;
+  const known = await storeReleaseNumbers(t, v);
+  if (known.includes(next))
+    return (await runsStoreRelease(t, v, next)) ? null : "needs_newer_deplo";
+  return known.some((n) => n > next) ? "missing" : null;
 }
 
 // One that failed here or was undone may be passed over, unless its steps or its message make it one nobody may skip.

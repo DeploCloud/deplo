@@ -393,7 +393,8 @@
       "stopped": "{brand} installs it by itself once the app is running.",
       "off": "Automatic updates are off, so it waits for you.",
       "held": "{brand} won't try this version again by itself, so it waits for you.",
-      "needsYou": "It changes something you should know about, so {brand} won't install it by itself."
+      "needsYou": "It changes something you should know about, so {brand} won't install it by itself.",
+      "outside": "{brand} can't copy all of its data, so it waits for you."
     },
     "auto": {
       "title": "Automatic updates",
@@ -403,7 +404,8 @@
     "update": {
       "action": "Update now",
       "title": "Update to version {version}?",
-      "body": "The app is <strong>offline</strong> while {brand} copies its data. If the new version doesn't work, the old one comes back."
+      "body": "The app is <strong>offline</strong> while {brand} copies its data. If the new version doesn't work, the old one comes back.",
+      "outside": "Not in the copy: {names}. What the new version changes there can't be put back, so back it up first."
     },
     "back": {
       "action": "Go back",
@@ -432,9 +434,10 @@
       "failed": "The update to version {version} didn't work",
       "failedBody": "{brand} put version {version} back with its data, {ago}.",
       "stuck": "Version {version} isn't back yet",
-      "stuckBody": "The update didn't work, and {brand} couldn't put the app's data back. The copy is safe.",
+      "stuckBody": "{brand} couldn't put back the data the app had before the update. The copy is safe.",
       "undone": "Back to version {version}",
-      "undoneBody": "You went back from version {version}, {ago}."
+      "undoneBody": "You went back from version {version}, {ago}.",
+      "failedKept": "{brand} kept version {version}, {ago}."
     },
     "customize": {
       "action": "Customize",
@@ -451,6 +454,20 @@
       "confirm": "Let {brand} keep this app updated?",
       "body": "New versions install by themselves, after a copy of the app's data. To edit the app yourself again, <strong>Customize</strong> it.",
       "done": "{brand} now keeps the app updated"
+    },
+    "blocked": {
+      "silent": {
+        "title": "Can't check for updates right now",
+        "body": "The App Store didn't answer. Try again in a moment."
+      },
+      "needs_newer_deplo": {
+        "title": "The next version needs a newer {brand}",
+        "body": "It is on offer here once {brand} itself is updated."
+      },
+      "missing": {
+        "title": "The next version isn't there yet",
+        "body": "The App Store is missing a version between this one and the newest. {brand} never skips one, so the app waits for it."
+      }
     }
   }
 }

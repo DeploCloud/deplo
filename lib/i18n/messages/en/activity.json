@@ -139,7 +139,8 @@
     "storeFollowed": "{app} is now kept updated from the App Store",
     "storeUpdated": "Updated {app} to {version}",
     "storeUpdateFailed": "The update of {app} to {version} failed: {error}",
-    "storeWentBack": "{app} went back to {version}, with its data from before the update"
+    "storeWentBack": "{app} went back to {version}, with its data from before the update",
+    "storeGoBackFailed": "{app} could not go back to {version}: {error}"
   },
   "databases": {
     "moveCut": "Moving {database} was interrupted by a restart: it stays on its server and runs there again",

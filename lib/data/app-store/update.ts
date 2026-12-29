@@ -16,6 +16,6 @@ export async function updateStoreApp(appId: string): Promise<void> {
 
 /** Starts putting back the version and the data of before the last update, and returns. */
 export async function goBackStoreApp(appId: string): Promise<void> {
-  await requireAppCapability(appId, "restore_backups");
+  await requireAppCapability(appId, "restore_backups", { whileStuck: true });
   await startGoBack(appId, await actorName());
 }

@@ -203,7 +203,7 @@ export default async function AppAdvancedSettingsPage(
             <CustomizeRow
               appId={project.id}
               slug={slug}
-              updating={await heldByStoreUpdate(project.id)}
+              held={(await heldByStoreUpdate(project.id)) !== null}
             />
           ) : (
             <Suspense fallback={null}>

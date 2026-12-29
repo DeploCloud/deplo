@@ -136,9 +136,13 @@ export async function pauseWorkload(
         .where(pauseOf(moveId, target.ref));
     return stopUnderLease(moveId, target);
   }
-  if (target.ref.kind === "app" && (await heldByStoreUpdate(target.ref.id)))
+  const hold =
+    target.ref.kind === "app" && (await heldByStoreUpdate(target.ref.id));
+  if (hold)
     throw new MoveRefusedError(
-      `${target.name} is being updated. Try again once the update has finished.`,
+      hold === "stuck"
+        ? `The data ${target.name} had before its last update isn't back yet. Choose Go back in its settings, then try again.`
+        : `${target.name} is being updated. Try again once the update has finished.`,
       409,
     );
   const wasRunning = await isRunning();
