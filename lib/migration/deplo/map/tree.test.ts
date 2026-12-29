@@ -1,15 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { mapDomains, pickPrimaryDomain } from "../map/domains";
-import { mapMounts } from "../map/mounts";
-import { mapSource } from "../map/app-source";
-import { servicesOf } from "../../data/migration-import/source-tree";
-import type { SourceApplication, SourceCompose } from "../model";
-import { deploExport, exportApp, exportDatabase } from "./deplo-test-helpers";
-import type { DeploExportSharedVar } from "./export-shape";
-import { appEnv, sourceApplication, sourceDatabase, sourceTree } from "./map";
-import { noteText } from "../note";
+import { mapDomains, pickPrimaryDomain } from "../../map/domains";
+import { mapMounts } from "../../map/mounts";
+import { mapSource } from "../../map/app-source";
+import { servicesOf } from "../../../data/migration-import/source-tree";
+import type { SourceApplication, SourceCompose } from "../../model";
+import { deploExport, exportApp, exportDatabase } from "../deplo-test-helpers";
+import type { DeploExportSharedVar } from "../export-shape";
+import { noteText } from "../../note";
+import { sourceApplication } from "./applications";
+import { sourceDatabase } from "./databases";
+import { appEnv } from "./env";
+import { sourceTree } from "./tree";
 
 function shared(over: Partial<DeploExportSharedVar>): DeploExportSharedVar {
   return {
