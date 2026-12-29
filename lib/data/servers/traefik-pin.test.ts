@@ -9,6 +9,7 @@ import { activities } from "../../db/schema/control-plane/activity";
 import { TRAEFIK_IMAGE } from "../../deploy/traefik-stack";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
+import { AGENT_VERSION } from "../../version";
 import {
   seedIdentity,
   TEAM_A,
@@ -47,10 +48,13 @@ const stack = (image: string) => `services:
 `;
 
 function fakeHost(yaml: string, answer = { ok: true, error: "" }) {
-  const host = { yaml, applied: 0 };
+  const host = { yaml, applied: 0, agentVersion: AGENT_VERSION };
   __setAgentConnectorForTest(async () => {
     const conn = {
-      hello: async () => ({ capabilities: ["hostops"] }),
+      hello: async () => ({
+        agentVersion: host.agentVersion,
+        capabilities: ["hostops"],
+      }),
       hostInfo: async () => ({ traefikComposeYaml: host.yaml }),
       traefikConfig: async (req: { composeYaml: string }) => {
         host.applied++;
@@ -146,4 +150,17 @@ test("a proxy that redirects for good is moved to a temporary redirect once, and
   assert.deepEqual(await trail(), [
     "Traefik on eu-4 now redirects to HTTPS temporarily, so a browser never remembers it for an App served over HTTP",
   ]);
+});
+
+test("a server whose agent is about to update keeps its proxy until the agent is back", async () => {
+  await seedServerRow(db, { id: "srv_behind", name: "eu-4" });
+  const host = fakeHost(stack("traefik:v3.7.20"));
+  host.agentVersion = "0.6.2";
+
+  await bringTraefikToPin("srv_behind");
+  assert.equal(host.applied, 0);
+
+  host.agentVersion = AGENT_VERSION;
+  await bringTraefikToPin("srv_behind");
+  assert.equal(host.applied, 1);
 });

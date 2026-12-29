@@ -13,6 +13,7 @@ import type {
   ClaimServerRequest,
   ClaimServerResponse,
 } from "../../agent/gen/index.deplo.agent.v1";
+import { AGENT_VERSION } from "../../version";
 import {
   seedIdentity,
   TEAM_A,
@@ -67,7 +68,10 @@ function fakeAgent(answers: Partial<ClaimServerResponse>[], yaml = LAB_PROXY) {
   const host = { yaml, claims: [] as ClaimServerRequest[], applied: 0 };
   __setAgentConnectorForTest(async () => {
     const conn = {
-      hello: async () => ({ capabilities: ["hostops", "panel.claim"] }),
+      hello: async () => ({
+        agentVersion: AGENT_VERSION,
+        capabilities: ["hostops", "panel.claim"],
+      }),
       claimServer: async (req: ClaimServerRequest) => {
         host.claims.push(req);
         return {
@@ -157,4 +161,14 @@ test("the note stays a week, and as long as another Deplo's Apps are there", asy
   ]);
   await claimServer("srv_eu2");
   assert.ok(leftByAnotherDeplo("srv_eu2", at + 30 * 24 * 3600 * 1000));
+});
+
+test("a server that links again while its last link is still being handled gets a run of its own", async () => {
+  await seedServerRow(db, { id: "srv_quick", name: "eu-3" });
+  const host = fakeAgent([{ restarting: true }]);
+
+  await Promise.all([claimServer("srv_quick"), claimServer("srv_quick")]);
+
+  assert.equal(host.claims.length, 2);
+  assert.equal(host.applied, 1);
 });
