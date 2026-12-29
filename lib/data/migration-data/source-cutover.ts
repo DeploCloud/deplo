@@ -30,12 +30,8 @@ import {
 import { servicesOf } from "../migration-import/source-tree";
 
 /**
- * Which of `names` that host actually HAS. `null` when it could not be asked -
- * an agent too old answers that way too, and refusing a copy over a question
- * nobody could answer is the worse mistake.
- *
- * ponytail: `volumeUsage` SIZES each volume (a `du`) to answer a yes/no. A
- * dedicated exists-RPC if this ever runs anywhere hot.
+ * Which of `names` that host HAS; `null` when it could not say, as an old agent does: never a reason to refuse a copy.
+ * shortcut: `volumeUsage` sizes each volume to answer a yes/no; a dedicated RPC if this ever runs often.
  */
 export async function volumesOnHost(
   serverId: string,

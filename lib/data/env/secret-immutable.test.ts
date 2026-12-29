@@ -34,7 +34,7 @@ import {
 } from "./index";
 import { saveSharedVar, makeSharedVarSecret } from "../shared-vars/authoring";
 import { listSharedVars } from "../shared-vars/team-view";
-import { listPreviewEnvVars, setPreviewEnvVar } from "../previews";
+import { listPreviewEnvVars, setPreviewEnvVar } from "../previews/env-vars";
 import { parseEnvFile } from "../../env-file";
 
 const pasteEnv = (appId: string, blob: string) =>

@@ -11,7 +11,7 @@ import { listProjects } from "@/lib/data/projects/read";
 import { composeDeclaredEnvKeys } from "@/lib/deploy/compose-stack/compose-read";
 import { listAllEnvironmentsForTeam } from "@/lib/data/environments";
 import { hasCapability, reachesWholeTeam } from "@/lib/membership";
-import { listPreviewEnvVars } from "@/lib/data/previews";
+import { listPreviewEnvVars } from "@/lib/data/previews/env-vars";
 import { EnvManager } from "@/components/env/env-manager";
 import { PendingChangesNotice } from "@/components/apps/pending-changes-notice";
 import { visiblePendingChanges } from "@/lib/apps/pending-changes";

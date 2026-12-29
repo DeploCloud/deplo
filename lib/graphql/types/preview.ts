@@ -1,19 +1,21 @@
 import { builder } from "../builder";
 import {
   approvePreview,
-  deletePreviewEnvVar,
   deployPullRequest,
   destroyPreview,
   listAppPreviews,
   listOpenPullRequestsForApp,
-  listPreviewEnvVars,
   redeployPreview,
   setAppPreviewSettings,
-  setPreviewEnvVar,
   type AppPreviewDTO,
   type AppPreviewsView,
-  type PreviewEnvVarDTO,
 } from "@/lib/data/previews";
+import {
+  deletePreviewEnvVar,
+  listPreviewEnvVars,
+  setPreviewEnvVar,
+  type PreviewEnvVarDTO,
+} from "@/lib/data/previews/env-vars";
 import type { GithubPullRequestSummary } from "@/lib/github/app";
 import { EnvVarTypeEnum } from "./env";
 

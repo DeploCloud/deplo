@@ -112,12 +112,9 @@ export async function servicesLeftOut(
 }
 
 /**
- * Every service THIS RUN imported whose data can still be moved. Scoped to the
- * run: the copy wipes its target before writing, so the pairing has to be a fact
- * the run recorded, never a name that happens to match.
- *
- * ponytail: one container list + one inspect per container, per service. A fleet
- * with hundreds wants the container list cached per HOST.
+ * Every service THIS RUN imported whose data can still be moved: the copy wipes its target first,
+ * so a pairing is a fact the run recorded, never a name that matches.
+ * shortcut: lists the containers per service; cache the list per host for hundreds of them.
  */
 export async function planMigrationDataMove(
   input: ConnectInput & { runId: string },

@@ -32,7 +32,7 @@ import { getTeam } from "../teams";
 import { listSharedVars } from "../shared-vars/team-view";
 import { getServer, listServers, getPrimaryServer } from "../servers/roster";
 import { seedApp, seedServer } from "../app-graph-test-helpers";
-import { setPreviewEnvVar } from "../previews";
+import { setPreviewEnvVar } from "../previews/env-vars";
 
 let db: TestDb;
 let pg: PGlite;
