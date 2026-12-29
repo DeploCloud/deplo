@@ -2,10 +2,7 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 import { getDb, type DbTx } from "../db/client";
-import {
-  membershipCapabilities as membershipCapabilitiesTable,
-  memberships as membershipsTable,
-} from "../db/schema/control-plane/access-control";
+import { memberships as membershipsTable } from "../db/schema/control-plane/access-control";
 import {
   teams as teamsTable,
   users as usersTable,
@@ -18,12 +15,10 @@ import { recordActivity } from "./activity";
 import { activityText } from "../i18n/activity-text";
 import { userError } from "../i18n/user-error";
 import { ensureTeamRoles } from "./roles/builtin-roles";
-import {
-  memberCapabilityRow,
-  syncExtensionGrants,
-} from "./roles/extension-grants";
+import { syncExtensionGrants } from "./roles/extension-grants";
 import { clearNodeGrants } from "./node-grants";
 import { stepUpCode, stepUpPassword } from "./two-factor";
+import { replaceMemberCapabilities } from "./roles/member-capabilities";
 
 export async function transferTeamOwnership(input: {
   userId: string;
@@ -108,19 +103,10 @@ export async function crownMember(
       customCapabilities: false,
     })
     .where(eq(membershipsTable.id, membershipId));
-  await tx
-    .delete(membershipCapabilitiesTable)
-    .where(
-      and(
-        eq(membershipCapabilitiesTable.membershipId, membershipId),
-        memberCapabilityRow,
-      ),
-    );
-  await tx.insert(membershipCapabilitiesTable).values(
-    capabilitiesForRole("owner").map((c) => ({
-      membershipId,
-      capability: c,
-    })),
+  await replaceMemberCapabilities(
+    tx,
+    [membershipId],
+    capabilitiesForRole("owner"),
   );
   await syncExtensionGrants(tx, { membershipIds: [membershipId] });
   await clearNodeGrants(tx, userId, teamId);

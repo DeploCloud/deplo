@@ -43,7 +43,6 @@ import { roleAssignment } from "./roles/role-assignment";
 import {
   effectiveExtensionGrantsNow,
   extensionPermissionLabels,
-  memberCapabilityRow,
   roleExtensionBeyond,
   roleExtensionGrants,
   syncExtensionGrants,
@@ -63,6 +62,7 @@ import {
   type ActivityKey,
   type ActivityParams,
 } from "../i18n/activity-text";
+import { replaceMemberCapabilities } from "./roles/member-capabilities";
 
 export interface AccessNodeGrant {
   kind: "project" | "folder" | "app";
@@ -374,20 +374,7 @@ async function writeAccess(
         customCapabilities,
       })
       .where(eq(membershipsTable.id, m.id));
-    await tx
-      .delete(membershipCapabilitiesTable)
-      .where(
-        and(
-          eq(membershipCapabilitiesTable.membershipId, m.id),
-          memberCapabilityRow,
-        ),
-      );
-    await tx.insert(membershipCapabilitiesTable).values(
-      effective.map((c) => ({
-        membershipId: m.id,
-        capability: c,
-      })),
-    );
+    await replaceMemberCapabilities(tx, [m.id], effective);
     const wanted =
       ownExtension ??
       (m.roleId === assignment.roleId ? undefined : roleExtension);
