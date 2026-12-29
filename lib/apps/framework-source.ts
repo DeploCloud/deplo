@@ -3,7 +3,6 @@ import "server-only";
 import { opendir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 
-import { listRepoTree, fetchRepoBlob } from "../github/app";
 import { listGithubInstallations } from "../data/github";
 import { githubFullName } from "../github/repo-id";
 import { readGitCredential } from "../data/git-connections";
@@ -25,6 +24,7 @@ import {
   type PackageManifest,
 } from "./framework-detect";
 import type { GitRepo } from "../types/build";
+import { fetchRepoBlob, listRepoTree } from "../github/repos";
 
 const MAX_MANIFEST_BYTES = 1_000_000;
 

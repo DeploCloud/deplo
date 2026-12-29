@@ -2,8 +2,9 @@ import "server-only";
 
 import type { GitRepo } from "../types/build";
 import type { CommitSignature } from "../types/deployment";
-import { githubGet, OWNER_REPO_RE } from "./app";
+import { githubGet } from "./app";
 import { githubFullName } from "./repo-id";
+import { OWNER_REPO_RE } from "./repos";
 
 interface BranchHead {
   sha: string;

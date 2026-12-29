@@ -14,8 +14,8 @@ import {
   type AppPreviewsView,
   type PreviewEnvVarDTO,
 } from "@/lib/data/previews";
-import type { GithubPullRequestSummary } from "@/lib/github/app";
 import { EnvVarTypeEnum } from "./env";
+import type { GithubPullRequestSummary } from "@/lib/github/pull-requests";
 
 const SEEN_SHA =
   "The commit that was looked at. When a fork's pull request has moved past it, nothing is approved.";

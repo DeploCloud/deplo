@@ -15,9 +15,9 @@ import {
 } from "../deploy/preview-lifecycle/reaper";
 import { drainTeardowns } from "../data/teardown-queue";
 import { drainMigrationSourceUninstalls } from "../data/migration-import/source-agents";
-import { getPullRequestState } from "../github/app";
 import { flushPendingPreviewComments } from "../deploy/preview-comment";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import { getPullRequestState } from "../github/pull-requests";
 
 const TICK_MS = 60_000;
 

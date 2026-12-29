@@ -5,7 +5,6 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { memberships } from "../db/schema/control-plane/access-control";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { listInstallationRepos, listRepoBranches } from "../github/app";
 import { providerFor } from "../git/providers/registry";
 import type { RepoSummary } from "../git/providers/types";
 import { getCurrentUser } from "../auth/current-user";
@@ -23,6 +22,7 @@ import {
   listGitConnections,
   listGitRepos,
 } from "./git-connections";
+import { listInstallationRepos, listRepoBranches } from "../github/repos";
 
 export interface NewRepo {
   provider: GitRepo["provider"];

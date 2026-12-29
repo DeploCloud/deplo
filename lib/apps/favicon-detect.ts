@@ -4,7 +4,6 @@ import { mkdtemp, rm, opendir, readFile, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { listRepoTree, fetchRepoBlob } from "../github/app";
 import { githubFullName } from "../github/repo-id";
 import { readGitCredential } from "../data/git-connections";
 import { providerFor } from "../git/providers/registry";
@@ -29,6 +28,7 @@ import {
 import { isValidLogoValue, MAX_LOGO_BYTES } from "./logo-shared";
 import type { UploadArchive } from "../types/app";
 import type { GitRepo } from "../types/build";
+import { fetchRepoBlob, listRepoTree } from "../github/repos";
 
 function toLogoDataUri(
   bytes: Buffer,

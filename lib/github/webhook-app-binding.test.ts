@@ -35,8 +35,8 @@ import { GET as installSetup } from "../../app/api/github/setup/route";
 import { POST } from "../../app/api/github/webhook/route";
 import { signConnectState } from "./manifest";
 import { runWithIdentity } from "../auth/request-context";
-import { listInstallationRepos, listRepoBranches } from "./app";
 import { listGitBranches, listGitRepos } from "../data/git-connections";
+import { listInstallationRepos, listRepoBranches } from "./repos";
 
 let db: TestDb;
 let pg: PGlite;

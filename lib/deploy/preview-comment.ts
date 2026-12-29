@@ -8,13 +8,16 @@ import { teamSlugById } from "../data/teams";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { appPreviews as appPreviewsTable } from "../db/schema/control-plane/deployments";
-import { TransientGithubError, upsertPullRequestComment } from "../github/app";
 import { GithubLimitedError } from "../github/limit";
 import { githubFullName } from "../github/repo-id";
 import { PUBLIC_URL_PLACEHOLDER, resolveManifestBaseUrl } from "../public-url";
 import { withTeam } from "../team-path";
 import { brandName } from "../branding/current";
 import { messageOf } from "../utils";
+import {
+  TransientGithubError,
+  upsertPullRequestComment,
+} from "../github/pull-requests";
 
 const MARKER = "<!-- deplo-preview -->";
 
