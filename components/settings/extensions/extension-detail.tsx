@@ -18,7 +18,7 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { titleClass } from "@/components/shared/page-header";
 import { RowKebab } from "@/components/shared/row-actions";
 import { WarningNotice } from "@/components/shared/warning-notice";
-import type { InstalledExtension } from "@/lib/data/extension-packages";
+import type { InstalledExtension } from "@/lib/data/extensions/packages";
 import { gqlAction } from "@/lib/graphql-client";
 import { useFormats } from "@/lib/i18n/format";
 import { useRouter, useSearchParams } from "@/lib/nav";

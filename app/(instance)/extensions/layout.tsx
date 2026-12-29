@@ -9,7 +9,7 @@ import { requireUser } from "@/lib/auth/current-user";
 import {
   instanceAreaLock,
   listInstancePages,
-} from "@/lib/data/extension-pages";
+} from "@/lib/data/extensions/pages";
 import { mayCreateTeams } from "@/lib/data/teams";
 import {
   getActiveTeamId,

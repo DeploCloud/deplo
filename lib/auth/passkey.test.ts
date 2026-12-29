@@ -34,7 +34,7 @@ import {
   listMyPasskeys,
   renamePasskey,
   startPasskeyRegistration,
-} from "../data/passkeys";
+} from "../data/account/passkeys";
 import { resetUserPasskeys } from "../data/members/instance-users";
 import { changePassword } from "../data/account";
 import {

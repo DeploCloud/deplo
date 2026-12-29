@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Hammer, SlidersHorizontal, Sparkles } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
-import { deployHookUrlMasked } from "@/lib/data/deploy-hook";
+import { deployHookUrlMasked } from "@/lib/data/deployments/deploy-hook";
 import { listBuildServerChoices } from "@/lib/data/servers/roster";
 import { RESTART_CAPABILITY } from "@/lib/infra/agent-client/hello-capabilities";
 import { hasAppCapability } from "@/lib/data/node-access";

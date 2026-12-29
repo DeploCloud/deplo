@@ -7,7 +7,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
 import { requireActiveTeamId } from "../../membership";
 import { loadDeployment, appInTeam } from "../app-graph-load";
-import { loadDeploymentLogs } from "../deployment-logs";
+import { loadDeploymentLogs } from "./logs";
 import { hasAppCapability } from "../node-access";
 import { waitOver } from "../../deploy/github-wait";
 import type { LogLine } from "../../types/deployment";

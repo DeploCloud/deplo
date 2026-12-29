@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import Link from "@/components/ui/link";
 import { Spinner } from "@/components/ui/spinner";
-import type { ExtensionSlot } from "@/lib/data/extension-slots";
+import type { ExtensionSlot } from "@/lib/data/extensions/slots";
 import { cn } from "@/lib/utils";
 import { pageHref } from "./page-href";
 import { slotIcon, useSlotActions, type SlotOn } from "./slot-actions";

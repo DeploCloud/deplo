@@ -44,7 +44,7 @@ const CronTriggerEnum = builder.enumType("CronTrigger", {
   values: ["schedule", "manual"] as const,
 });
 
-export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
+const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
   description:
     "A command run inside one container of an App or a Database, on a cron " +
     "schedule, in the job's own timezone. Running it produces a CronRun.",
@@ -119,7 +119,7 @@ export const CronJobRef = builder.objectRef<CronJobDTO>("CronJob").implement({
   }),
 });
 
-export const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
+const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
   description: "One scheduled fire of a cron job, retries included.",
   fields: (t) => ({
     id: t.exposeID("id", { nullable: false }),
@@ -162,7 +162,7 @@ export const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
   }),
 });
 
-export const CronJobsViewRef = builder
+const CronJobsViewRef = builder
   .objectRef<CronJobsView>("CronJobsView")
   .implement({
     description: "Everything a Cron jobs page renders in one read.",
@@ -275,6 +275,26 @@ builder.queryFields((t) => ({
   }),
 }));
 
+const cronJobInput = (input: typeof CronJobInputRef.$inferInput) => ({
+  name: input.name ?? undefined,
+  description: input.description ?? undefined,
+  service: input.service ?? undefined,
+  schedule: input.schedule ?? undefined,
+  timezone: input.timezone ?? undefined,
+  shell: input.shell ?? undefined,
+  command: input.command ?? undefined,
+  enabled: input.enabled ?? undefined,
+  timeoutSeconds: input.timeoutSeconds ?? undefined,
+  maxAttempts: input.maxAttempts ?? undefined,
+  overlap: input.overlap ?? undefined,
+  keepRuns: input.keepRuns ?? undefined,
+  workdir: input.workdir ?? undefined,
+  user: input.user ?? undefined,
+  env:
+    input.env?.map((e) => ({ key: e.key, value: e.value ?? null })) ??
+    undefined,
+});
+
 builder.mutationFields((t) => ({
   setCronEnabled: t.field({
     type: "Boolean",
@@ -305,25 +325,11 @@ builder.mutationFields((t) => ({
       input: t.arg({ type: CronJobInputRef, required: true }),
     },
     resolve: (_r, { targetKind, targetId, input }) =>
-      createCronJob(targetKind as CronTargetKind, String(targetId), {
-        name: input.name ?? undefined,
-        description: input.description ?? undefined,
-        service: input.service ?? undefined,
-        schedule: input.schedule ?? undefined,
-        timezone: input.timezone ?? undefined,
-        shell: input.shell ?? undefined,
-        command: input.command ?? undefined,
-        enabled: input.enabled ?? undefined,
-        timeoutSeconds: input.timeoutSeconds ?? undefined,
-        maxAttempts: input.maxAttempts ?? undefined,
-        overlap: input.overlap ?? undefined,
-        keepRuns: input.keepRuns ?? undefined,
-        workdir: input.workdir ?? undefined,
-        user: input.user ?? undefined,
-        env:
-          input.env?.map((e) => ({ key: e.key, value: e.value ?? null })) ??
-          undefined,
-      }),
+      createCronJob(
+        targetKind as CronTargetKind,
+        String(targetId),
+        cronJobInput(input),
+      ),
   }),
   updateCronJob: t.field({
     type: CronJobRef,
@@ -333,25 +339,7 @@ builder.mutationFields((t) => ({
       input: t.arg({ type: CronJobInputRef, required: true }),
     },
     resolve: (_r, { id, input }) =>
-      updateCronJob(String(id), {
-        name: input.name ?? undefined,
-        description: input.description ?? undefined,
-        service: input.service ?? undefined,
-        schedule: input.schedule ?? undefined,
-        timezone: input.timezone ?? undefined,
-        shell: input.shell ?? undefined,
-        command: input.command ?? undefined,
-        enabled: input.enabled ?? undefined,
-        timeoutSeconds: input.timeoutSeconds ?? undefined,
-        maxAttempts: input.maxAttempts ?? undefined,
-        overlap: input.overlap ?? undefined,
-        keepRuns: input.keepRuns ?? undefined,
-        workdir: input.workdir ?? undefined,
-        user: input.user ?? undefined,
-        env:
-          input.env?.map((e) => ({ key: e.key, value: e.value ?? null })) ??
-          undefined,
-      }),
+      updateCronJob(String(id), cronJobInput(input)),
   }),
   deleteCronJob: t.field({
     type: "Boolean",

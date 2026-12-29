@@ -7,7 +7,7 @@ import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { setAppStatus } from "../apps/lifecycle";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
-import { openUploadRestore } from "../backup-transport";
+import { openUploadRestore } from "./transport";
 import { SNIFF_HEAD_BYTES, sniffArtifact } from "../../backups/artifact-sniff";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { hasPendingLock, holdKeyedLock } from "../keyed-mutex";

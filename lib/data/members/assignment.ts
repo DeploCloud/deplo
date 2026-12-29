@@ -19,15 +19,15 @@ import { matchTeamRole, roleAssignment } from "../roles/role-assignment";
 import {
   CRITICAL_CAPABILITIES,
   adminHolders,
+  replaceMemberCapabilities,
 } from "../roles/member-capabilities";
 import {
-  memberCapabilityRow,
   roleExtensionBeyond,
   roleExtensionGrants,
   syncExtensionGrants,
   writeMemberExtensionPermissions,
 } from "../roles/extension-grants";
-import { boundedBy, withView } from "../folder-access";
+import { boundedBy, withView } from "../folders/access";
 import { recordActivity } from "../activity";
 import { actorName } from "./activity-actor";
 import { teamFounderUserId, type MemberDTO } from "./roster";
@@ -275,17 +275,7 @@ export async function updateMember(input: {
         customCapabilities: false,
       })
       .where(eq(membershipsTable.id, m.id));
-    await tx
-      .delete(membershipCapabilitiesTable)
-      .where(
-        and(
-          eq(membershipCapabilitiesTable.membershipId, m.id),
-          memberCapabilityRow,
-        ),
-      );
-    await tx
-      .insert(membershipCapabilitiesTable)
-      .values(caps.map((c) => ({ membershipId: m.id, capability: c })));
+    await replaceMemberCapabilities(tx, [m.id], caps);
     // A hand-picked set of another rank: what that rank's role gives, cut to the actor's like its capabilities.
     if (assignment.roleId === null && m.role !== assignment.rank) {
       const rank = await roleAssignment(

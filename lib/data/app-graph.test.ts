@@ -31,7 +31,7 @@ import {
   seedDeployment,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
-import { __resetDeploymentLogBuffers } from "./deployment-logs";
+import { __resetDeploymentLogBuffers } from "./deployments/logs";
 import { createApp } from "./apps/create";
 import { maskError } from "../graphql/mask-error";
 import { deleteApp, deleteApps, resumeAppDeletes } from "./apps/delete";

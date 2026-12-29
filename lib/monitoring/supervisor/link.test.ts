@@ -6,7 +6,7 @@ import { getServerById } from "../../data/servers/roster";
 import {
   startServerLinkStatus,
   stopServerLinkStatus,
-} from "../../data/server-health";
+} from "../../data/servers/health";
 import {
   dropAgentChannel,
   onAgentHello,

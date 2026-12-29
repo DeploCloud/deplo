@@ -25,7 +25,8 @@ import { activityText } from "../../i18n/activity-text";
 import { reapplyNetworkAfterMove } from "../../deploy/build/reroute";
 import { reapplyDatabaseNetwork } from "../databases/environment-move";
 import { nameClashesOnMove } from "../name-clash";
-import { cleanHexColor, mergeOrder } from "../folders";
+import { mergeOrder } from "../custom-order";
+import { cleanHexColor } from "../folders";
 import { assertContainerNotMigrating } from "../migration-guard";
 import {
   cleanName,

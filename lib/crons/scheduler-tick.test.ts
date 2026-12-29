@@ -13,7 +13,7 @@ import {
   runsOf,
   seedCronJob,
   TRUNCATE_CRONS,
-} from "../data/cron-test-helpers";
+} from "../data/crons/cron-test-helpers";
 import { __resetCronConnector, __setCronConnector } from "./runner/agent";
 import {
   runCronSchedulerTick,

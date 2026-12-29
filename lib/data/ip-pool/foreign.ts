@@ -20,7 +20,7 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { recordActivity } from "../activity";
 import { isPausedForMove } from "../deplo-move/source-guard";
 import { withKeyedLock } from "../keyed-mutex";
-import { alertPortsNotMoved } from "./assign";
+import { alertPortsNotMoved } from "./reapply-ports";
 import { heldOn, usableBy, type BindingApp } from "./binding";
 
 type Assignment = { id: string; serverId: string; address: string };
@@ -85,7 +85,7 @@ export async function publishedAmong(
   return on;
 }
 
-async function readStack(serverId: string, slug: string) {
+export async function readStack(serverId: string, slug: string) {
   const conn = await connectAgent(serverId);
   try {
     return await conn.readStack(slug);

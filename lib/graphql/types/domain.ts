@@ -42,7 +42,7 @@ type DomainRow = Domain & {
   autoDns?: boolean;
 };
 
-export const DomainRef = builder.objectRef<DomainRow>("Domain").implement({
+const DomainRef = builder.objectRef<DomainRow>("Domain").implement({
   description: "A routable hostname attached to an app (Traefik router).",
   fields: (t) => ({
     id: t.exposeID("id", { nullable: false }),

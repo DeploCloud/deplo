@@ -5,7 +5,7 @@ import { getAppBySlug } from "@/lib/data/apps/listing";
 import {
   getExtensionPage,
   issueContextToken,
-} from "@/lib/data/extension-pages";
+} from "@/lib/data/extensions/pages";
 import { ExtensionPageFrame } from "./extension-page";
 import { appPagesAt } from "./page-href";
 

@@ -6,7 +6,7 @@ import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import {
   requireExtensionUploads,
   stageExtensionPackage,
-} from "@/lib/data/extension-packages";
+} from "@/lib/data/extensions/packages";
 import { safeMessage } from "@/lib/graphql/mask-error";
 import { readBytesCapped } from "@/lib/http/body-cap";
 import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";

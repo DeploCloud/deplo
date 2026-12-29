@@ -21,11 +21,11 @@ import {
   setFolderGrant,
   removeFolderGrant,
   type FolderGrant,
-} from "@/lib/data/folder-access";
+} from "@/lib/data/folders/access";
 import type { Capability } from "@/lib/types/identity";
 import { CapabilityEnum } from "./enums";
 
-export const FolderRef = builder.objectRef<FolderSummary>("Folder").implement({
+const FolderRef = builder.objectRef<FolderSummary>("Folder").implement({
   description:
     "A team-wide grouping of apps on the Overview. Apps reference their " +
     "folder via `App.folderId`; folders nest via `parentId` (a tree).",

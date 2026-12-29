@@ -1,9 +1,9 @@
 import { authenticateToken } from "@/lib/data/tokens/authenticate";
 import { appInTeam } from "@/lib/data/app-graph-load";
-import { verifyDeployHookToken } from "@/lib/data/deploy-hook";
+import { verifyDeployHookToken } from "@/lib/data/deployments/deploy-hook";
 import { redeploy } from "@/lib/data/deployments/stack-actions";
 import { runWithIdentity } from "@/lib/auth/request-context";
-import { owningTeamId } from "@/lib/data/deploy-hook";
+import { owningTeamId } from "@/lib/data/deployments/deploy-hook";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import { TeamUnavailableError } from "@/lib/team-path";
 import { safeMessage, userFacingMessage } from "@/lib/graphql/mask-error";

@@ -6,7 +6,7 @@ import {
   listActivityActors,
   localizeActivity,
 } from "@/lib/data/activity";
-import { listActivityExtensions } from "@/lib/data/activity-runs";
+import { listActivityExtensions } from "@/lib/data/activity/runs";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
   ActivityFilters,

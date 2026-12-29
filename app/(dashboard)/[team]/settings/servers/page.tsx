@@ -18,7 +18,7 @@ import {
   reportedAgentVersion,
   type AgentReach,
 } from "@/lib/version";
-import { offlineAdviceIn } from "@/lib/data/server-health";
+import { offlineAdviceIn } from "@/lib/data/servers/health";
 import type { Server } from "@/lib/types/server";
 import type { TeamOption } from "@/components/servers/server-team-access";
 import type { ServerCardData } from "./server-card";

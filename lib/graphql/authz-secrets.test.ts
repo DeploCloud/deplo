@@ -16,7 +16,7 @@ import { getActiveTeamId, reachableCapabilities } from "../membership";
 import { upsertEnv, listEnv } from "../data/env";
 import { addBasicAuthUser } from "../data/basic-auth";
 import { saveSharedVar } from "../data/shared-vars/authoring";
-import { revealDeployHook } from "../data/deploy-hook";
+import { revealDeployHook } from "../data/deployments/deploy-hook";
 import {
   seedIdentity,
   TRUNCATE_IDENTITY,

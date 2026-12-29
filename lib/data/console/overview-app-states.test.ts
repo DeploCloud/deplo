@@ -14,12 +14,12 @@ import {
   clearContainerHistory,
   recordContainerSample,
 } from "../../monitoring/container-history";
-import type { ContainerMetricsSample } from "../container-metrics";
+import type { ContainerMetricsSample } from "../monitoring/containers";
 import {
   loadOverviewAppStates,
   loadOverviewDatabaseStates,
 } from "./overview-app-states";
-import type { AppRuntime } from "./runtime";
+import type { AppRuntime } from "./runtime-summary";
 
 let db: TestDb;
 let pg: PGlite;

@@ -12,7 +12,7 @@ import { requireInstanceAdmin } from "../membership";
 import { rateLimit, tooManyAttempts } from "../security";
 import { userError } from "../i18n/user-error";
 import { recordActivity } from "./activity";
-import { stepUpCode } from "./two-factor";
+import { stepUpCode } from "./account/two-factor";
 import { activityText } from "../i18n/activity-text";
 
 const SETTINGS_ID = "default";
@@ -27,11 +27,8 @@ export async function instanceOwnerUserId(tx?: DbTx): Promise<string | null> {
   return rows[0]?.ownerUserId ?? null;
 }
 
-export async function isInstanceOwner(
-  userId: string,
-  tx?: DbTx,
-): Promise<boolean> {
-  const owner = await instanceOwnerUserId(tx);
+async function isInstanceOwner(userId: string): Promise<boolean> {
+  const owner = await instanceOwnerUserId();
   return owner !== null && owner === userId;
 }
 

@@ -14,7 +14,7 @@ import { hostVolumeName } from "../utils";
 
 // The server agent checks no ownership, so every name Deplo puts on a host must lead back to ONE
 // workload. Workload key K owns `deplo-K` and everything under `deplo-K-` / `deplo-K_`.
-export interface HostNameClaims {
+interface HostNameClaims {
   apps: Set<string>;
   pending: { serverId: string; key: string }[];
   databases: { serverId: string; host: string }[];

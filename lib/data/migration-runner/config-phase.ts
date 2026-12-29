@@ -11,7 +11,7 @@ import {
 import { importMigrationProject } from "../migration-import/project-import";
 import { appendRunItem } from "../migration-import/run-report";
 import type { ServicePlacement } from "../migration-import/target-servers";
-import { probeServerHealth } from "../server-health";
+import { probeServerHealth } from "../servers/health";
 import { listServersForTeam } from "../servers/roster";
 import { beat, setProgress } from "./heartbeat";
 import type { RunCredential, RunRow } from "./runner-state";

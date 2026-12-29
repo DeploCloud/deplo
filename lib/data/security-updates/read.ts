@@ -88,7 +88,7 @@ export interface SecurityUpdates {
   groups: UpdateGroup<SecurityUpdate>[];
 }
 
-export interface SecurityCount {
+interface SecurityCount {
   count: number;
   exploited: number;
 }
@@ -125,6 +125,13 @@ const checking = (
 ) =>
   !wi.checkedAt || (!!liveSince && new Date(liveSince) > new Date(wi.seenAt));
 
+// A finding belongs to the image of the same service, on the same server.
+export const findingsImage = and(
+  eq(workloadImages.serverId, securityFindings.serverId),
+  eq(workloadImages.workloadId, securityFindings.workloadId),
+  eq(workloadImages.service, securityFindings.service),
+);
+
 const workloadKey = (w: {
   serverId: string;
   workloadId: string;
@@ -155,14 +162,7 @@ async function subjectUpdates(
     ? await db
         .select({ f: securityFindings, wi: workloadImages })
         .from(securityFindings)
-        .innerJoin(
-          workloadImages,
-          and(
-            eq(workloadImages.serverId, securityFindings.serverId),
-            eq(workloadImages.workloadId, securityFindings.workloadId),
-            eq(workloadImages.service, securityFindings.service),
-          ),
-        )
+        .innerJoin(workloadImages, findingsImage)
         .where(and(eq(workloadImages.teamId, teamId), owner))
     : [];
   const vulnIds = [...new Set(findings.map((r) => r.f.vulnId))];
@@ -311,14 +311,7 @@ async function countsBy(
       seenAt: workloadImages.seenAt,
     })
     .from(securityFindings)
-    .innerJoin(
-      workloadImages,
-      and(
-        eq(workloadImages.serverId, securityFindings.serverId),
-        eq(workloadImages.workloadId, securityFindings.workloadId),
-        eq(workloadImages.service, securityFindings.service),
-      ),
-    )
+    .innerJoin(workloadImages, findingsImage)
     .where(
       and(
         eq(workloadImages.teamId, teamId),

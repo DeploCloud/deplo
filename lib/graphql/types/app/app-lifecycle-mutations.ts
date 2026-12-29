@@ -4,7 +4,7 @@ import { bulkAppAction } from "@/lib/data/apps/bulk";
 import { startAppDelete, startAppsDelete } from "@/lib/data/apps/delete";
 import { stopApp, startApp, rebuildApp } from "@/lib/data/apps/lifecycle";
 import { DELETE_EMPTY_TEAM } from "../delete-empty-team";
-import { transferAppToTeam } from "@/lib/data/app-transfer";
+import { transferAppToTeam } from "@/lib/data/apps/team-transfer";
 import { reloadApp as reapplyRouting } from "@/lib/data/deployments/stack-actions";
 
 const BulkAppActionEnum = builder.enumType("BulkAppAction", {

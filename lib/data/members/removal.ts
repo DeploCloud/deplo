@@ -10,7 +10,7 @@ import {
   clearNodeGrants,
   handOverFolders,
   recordFoldersHanded,
-} from "../node-grants";
+} from "../node-access/grants";
 import { deleteMemberPushSubscriptions } from "../../notify/web-push";
 import { actorName } from "./activity-actor";
 import { assertAdminCoverage } from "./assignment";

@@ -16,11 +16,11 @@ import {
   listConfigurableExtensions,
   listExtensions,
   type InstalledExtension,
-} from "@/lib/data/extension-packages";
+} from "@/lib/data/extensions/packages";
 import {
   listExtensionPages,
   listInstancePages,
-} from "@/lib/data/extension-pages";
+} from "@/lib/data/extensions/pages";
 import { runWithLocale } from "@/lib/i18n/request-locale";
 import { isInstanceAdmin } from "@/lib/membership";
 import { cache } from "@/lib/request-cache";

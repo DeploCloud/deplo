@@ -8,7 +8,8 @@ import {
   type PoolAddressDTO,
   type TeamNetworkDTO,
 } from "@/lib/data/ip-pool/pool";
-import { assignAddress, releaseAddress } from "@/lib/data/ip-pool/assign";
+import { assignAddress } from "@/lib/data/ip-pool/assign";
+import { releaseAddress } from "@/lib/data/ip-pool/release";
 import {
   leaveAddress,
   takeAddress,

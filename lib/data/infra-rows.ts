@@ -10,16 +10,14 @@ import type { Activity, ActivityType } from "../types/activity";
 import type { GithubApp, GithubInstallation } from "../types/git";
 import type { Server, ServerStatus } from "../types/server";
 
-export type ServerRow = InferSelectModel<typeof servers>;
-export type ServerInsert = InferInsertModel<typeof servers>;
-export type GithubAppRow = InferSelectModel<typeof githubApps>;
-export type GithubAppInsert = InferInsertModel<typeof githubApps>;
-export type GithubInstallationRow = InferSelectModel<typeof githubInstallation>;
-export type GithubInstallationInsert = InferInsertModel<
-  typeof githubInstallation
->;
-export type ActivityRow = InferSelectModel<typeof activities>;
-export type ActivityInsert = InferInsertModel<typeof activities>;
+type ServerRow = InferSelectModel<typeof servers>;
+type ServerInsert = InferInsertModel<typeof servers>;
+type GithubAppRow = InferSelectModel<typeof githubApps>;
+type GithubAppInsert = InferInsertModel<typeof githubApps>;
+type GithubInstallationRow = InferSelectModel<typeof githubInstallation>;
+type GithubInstallationInsert = InferInsertModel<typeof githubInstallation>;
+type ActivityRow = InferSelectModel<typeof activities>;
+type ActivityInsert = InferInsertModel<typeof activities>;
 
 const SERVER_FIELDS = {
   id: true,

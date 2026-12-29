@@ -15,7 +15,7 @@ import {
 import { runWithIdentity } from "../auth/request-context";
 import { DEFAULT_BRAND, setCurrentBrand } from "../branding/current";
 import { TEAM_A, USER_1 } from "../data/identity-test-helpers";
-import { mintMcpConnection } from "../data/mcp-clients";
+import { mintMcpConnection } from "../data/mcp/clients";
 import { revokeToken } from "../data/tokens/revoke";
 import { buildContext } from "../graphql/context";
 import {

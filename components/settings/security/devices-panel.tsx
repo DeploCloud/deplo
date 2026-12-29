@@ -28,7 +28,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { DeviceMark } from "@/components/shared/device-brand";
 import { titleClass } from "@/components/shared/page-header";
 import { gqlAction } from "@/lib/graphql-client";
-import type { UserSessionDTO } from "@/lib/data/sessions";
+import type { UserSessionDTO } from "@/lib/data/account/sessions";
 import { NoDevicesArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";
 

@@ -91,7 +91,7 @@ async function lockPerson(tx: DbTx, userId: string) {
   };
 }
 
-export interface PendingUserInput {
+interface PendingUserInput {
   email: string;
   name: string;
   locale: string | null;
@@ -176,7 +176,7 @@ export async function makeActivationLink(userId: string): Promise<IssuedLink> {
   return link;
 }
 
-export interface ActivationWording {
+interface ActivationWording {
   subject?: string;
   text?: string;
 }

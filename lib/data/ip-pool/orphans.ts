@@ -7,7 +7,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
-import { finishRelease, releaseAddressAs } from "./assign";
+import { finishRelease, releaseAddressAs } from "./release";
 
 /** Frees the addresses whose team is gone, or whose App is gone or in another team. One that cannot go yet is tried again by the maintenance sweep. */
 export async function releaseOrphanAddresses(): Promise<void> {

@@ -29,8 +29,8 @@ import { stopAcquiringLeases } from "../scheduler/lease";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { DEPLOY_CANCEL_CAPABILITY } from "../infra/agent-client/hello-capabilities";
-import { __resetDeploymentLogBuffers } from "../data/deployment-logs";
 import { cancelInterruptedDeploy } from "./agent-deploy-cancel";
+import { __resetDeploymentLogBuffers } from "../data/deployments/logs";
 import { commitOutcome } from "./build/deploy-outcome";
 import { reconcileInFlightDeployments } from "./build/restart-recovery";
 

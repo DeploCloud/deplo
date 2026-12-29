@@ -53,7 +53,7 @@ import {
 import { useEnvFilters } from "@/components/env/env-filters/use-env-filters";
 import { gqlAction } from "@/lib/graphql-client";
 import type { EnvVarDTO } from "@/lib/types/env";
-import type { EnvExampleKeyDTO } from "@/lib/data/env-example";
+import type { EnvExampleKeyDTO } from "@/lib/data/env/example";
 import type { AppSharedVarDTO } from "@/lib/data/shared-vars/app-view";
 import type { SharedVarDTO } from "@/lib/data/shared-vars/team-view";
 import type { TeamEnvironment } from "@/lib/data/environments";

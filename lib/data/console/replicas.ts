@@ -33,7 +33,7 @@ export function replicaGroupOf(
 }
 
 // The row that stands for every copy of `i`'s service: running while any of them is.
-export function allReplicasRow(
+function allReplicasRow(
   i: ConsoleInstance,
   base: string,
   copies: ConsoleInstance[],

@@ -12,7 +12,7 @@ import {
   useExtensionPages,
 } from "@/components/layout/extension-pages";
 import { CommandGroup, CommandItem } from "@/components/ui/command";
-import type { ExtensionSlot, SlotAction } from "@/lib/data/extension-slots";
+import type { ExtensionSlot, SlotAction } from "@/lib/data/extensions/slots";
 import { foldQuery } from "@/lib/match-query";
 import { closePalette } from "../palette-open";
 

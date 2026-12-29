@@ -51,7 +51,7 @@ export interface ServicePlacement {
   exposedPort?: number | null;
 }
 
-export interface ResolvedPlacement {
+interface ResolvedPlacement {
   serverId?: string;
   buildServerId: string | null;
   exposedPort?: number | null;

@@ -7,9 +7,9 @@ import { getBreadcrumbGraph } from "@/lib/data/breadcrumb";
 import {
   listExtensionPages,
   listInstancePages,
-} from "@/lib/data/extension-pages";
-import { listSlots } from "@/lib/data/extension-slots";
-import { configuresExtensions } from "@/lib/data/extension-packages";
+} from "@/lib/data/extensions/pages";
+import { listSlots } from "@/lib/data/extensions/slots";
+import { configuresExtensions } from "@/lib/data/extensions/packages";
 import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 import { takeoverBlocksDashboard } from "@/lib/data/takeover";
 import { userHasPasskey } from "@/lib/passkey-policy";

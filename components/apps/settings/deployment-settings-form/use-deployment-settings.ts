@@ -13,12 +13,12 @@ import {
   hasBlockingErrors,
   type LintDiagnostic,
 } from "@/lib/deploy/compose-lint/diagnostics";
-import type { GithubInstallationDTO } from "@/lib/data/github";
+import type { GithubInstallationDTO } from "@/lib/data/git/github";
 import type { AccessRequirement } from "@/lib/git/provider-access";
 import type {
   GitConnectionDTO,
   GitWebhookStatus,
-} from "@/lib/data/git-connections";
+} from "@/lib/data/git/connections";
 import type { DeploySource } from "@/lib/types/app";
 import type { BuildConfig, GitRepo } from "@/lib/types/build";
 import type { GitProviderChoice } from "@/lib/types/git";

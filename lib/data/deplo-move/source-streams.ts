@@ -20,7 +20,7 @@ import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
   appHasFilesDir,
   appOwnVolumeNames,
-} from "../project-backup-descriptor";
+} from "../backups/project-descriptor";
 import {
   auth,
   requireCopying,

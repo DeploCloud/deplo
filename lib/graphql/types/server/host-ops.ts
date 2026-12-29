@@ -9,7 +9,7 @@ import {
   type ServerHostInfo,
   type ServerRestartReport,
   type RestartedWorkload,
-} from "@/lib/data/server-maintenance";
+} from "@/lib/data/servers/maintenance";
 
 const ServerHostInfoRef = builder
   .objectRef<ServerHostInfo>("ServerHostInfo")

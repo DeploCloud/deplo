@@ -16,7 +16,7 @@ import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { BACKUP_RUN_MAX_MS } from "../../infra/agent-client/deadlines";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
-import { deleteManyFromDestination } from "../backup-transport";
+import { deleteManyFromDestination } from "./transport";
 import { ownsArtifact } from "./copied-runs";
 import { anyBackupCapableServer } from "./target-lookup";
 import { formatBytes } from "./format-bytes";

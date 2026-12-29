@@ -34,23 +34,23 @@ export async function requestStopMigrationRun(runId: string): Promise<void> {
   await stopRun(runId);
 }
 
-export async function stopWanted(runId: string): Promise<boolean> {
+async function stopState(runId: string) {
   const [r] = await getDb()
     .select({ stop: runsTable.stopRequested, status: runsTable.status })
     .from(runsTable)
     .where(eq(runsTable.id, runId))
     .limit(1);
+  return r;
+}
+
+export async function stopWanted(runId: string): Promise<boolean> {
+  const r = await stopState(runId);
   return !r || r.status !== "running" || r.stop;
 }
 
 export async function stopped(runId: string): Promise<boolean> {
-  const [r] = await getDb()
-    .select({ stop: runsTable.stopRequested, status: runsTable.status })
-    .from(runsTable)
-    .where(eq(runsTable.id, runId))
-    .limit(1);
-  if (!r) return true;
-  if (r.status !== "running") return true;
+  const r = await stopState(runId);
+  if (!r || r.status !== "running") return true;
   if (!r.stop) return false;
   await stopRun(runId);
   return true;

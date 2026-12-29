@@ -108,7 +108,7 @@ route `UI → GraphQL → lib/data/* → connectAgent(serverId) → agent`.
   would dial the app's host for an artifact living elsewhere. Bytes for a cross-host store
   relay THROUGH the control plane (agents are a star, they cannot dial each other), as
   **ciphertext**: the age wrap happens in the SOURCE agent's pipeline next to gzip, so nothing
-  here ever holds plaintext. `lib/data/backup-transport.ts` owns all three shapes.
+  here ever holds plaintext. `lib/data/backups/transport.ts` owns all three shapes.
 - Compose is rendered control-plane-side as **opaque YAML** and shipped to the agent:
   `renderCompose` (single-image) / `buildComposeStack` (multi) / `traefikRouterLabels` (the only
   Traefik label grammar) / `portFor` (ADR-0001, the only port reader). **Never port routing /

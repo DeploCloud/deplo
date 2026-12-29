@@ -12,7 +12,7 @@ import {
   TRUNCATE_IDENTITY,
   TEAM_A,
 } from "../identity-test-helpers";
-import { setCanaryReleases } from "../release-channel";
+import { setCanaryReleases } from "../updates/release-channel";
 import { activities } from "../../db/schema/control-plane/activity";
 import { DEPLO_VERSION } from "../../version";
 import {
@@ -22,7 +22,7 @@ import {
   updateTarget,
   type UpdateInfo,
 } from "../updates";
-import { PAGE_READ } from "../deplo-github";
+import { PAGE_READ } from "../updates/deplo-github";
 import { devBuildsOf, devUpdateFor, isPast, newerBuilds } from "./builds";
 import { __setDevBuildForTest, besideReleases } from "./update";
 import {

@@ -11,7 +11,7 @@ import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
-import { assembleBackupRun, backupRunToRow } from "../backup-rows";
+import { assembleBackupRun, backupRunToRow } from "./rows";
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireMembership } from "../../membership";
@@ -31,9 +31,13 @@ import {
   backupToDestination,
   deleteFromDestination,
   type BackupOutcome,
-} from "../backup-transport";
-import { artifactExt, buildObjectKey } from "../backup-objectkey";
-import { anyBackupCapableServer, downloadTargetFor } from "./target-lookup";
+} from "./transport";
+import { artifactExt, buildObjectKey } from "./objectkey";
+import {
+  anyBackupCapableServer,
+  downloadTargetFor,
+  teamBackupRun,
+} from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
 import {
   labeledTarget,
@@ -557,15 +561,9 @@ export async function cancelBackupRun(runId: string): Promise<boolean> {
   const teamId = membership.teamId;
   const actor = await actorName();
 
-  const runRows = await getDb()
-    .select()
-    .from(backupRunsTable)
-    .where(
-      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
-    )
-    .limit(1);
-  if (!runRows[0]) throw userError("backups.notFound");
-  const run = assembleBackupRun(runRows[0]);
+  const row = await teamBackupRun(runId, teamId);
+  if (!row) throw userError("backups.notFound");
+  const run = assembleBackupRun(row);
   await requireBackupCapability(run, "manage_backups");
 
   const stopped = await getDb()

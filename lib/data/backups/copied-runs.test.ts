@@ -16,7 +16,7 @@ import {
   destinationRemovalImpact,
   deleteDestination,
 } from "../destinations/removal";
-import { deleteTeam } from "../team-delete";
+import { deleteTeam } from "../teams/delete";
 import { asUser1, seedBase } from "./backups-test-helpers";
 import { deleteAllBackupArtifacts, deleteBackupRun } from "./artifact-delete";
 import { sweepOrphanedBackupArtifacts } from "./orphan-sweep";

@@ -11,7 +11,6 @@ import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { isDeploHostServer } from "../../deploy/domains";
 import { selfUpdateServerAgent } from "../../infra/agent-client/agent-lifecycle";
 import { openAgent } from "../../infra/agent-client/connect";
-import { nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
 import { dispatchServerAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
@@ -33,7 +32,7 @@ import {
   fleetAgentVersion,
 } from "../developer-mode/agent-build";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
-import { settleUpdateLogAtBoot } from "../update-log";
+import { settleUpdateLogAtBoot } from "../updates/log";
 import { markServerSeen } from "./agent-handshake";
 import { agentDownloadBase } from "./panel-address";
 import {
@@ -53,6 +52,7 @@ import { listAllServers } from "./roster";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { brandName } from "../../branding/current";
 import { activityText } from "../../i18n/activity-text";
+import { saveInstanceSettings } from "../instance-settings/save";
 
 const TICK_MS = 60_000;
 const FIRST_RUN_MS = 20_000;
@@ -69,7 +69,7 @@ export const rolloutTiming = {
   wait: (ms: number) => sleep(ms),
 };
 
-export interface FleetAgent {
+interface FleetAgent {
   id: string;
   name: string;
   version: string | null;
@@ -100,23 +100,9 @@ async function rolloutActor(): Promise<string | null> {
   return rows[0]?.actor ?? null;
 }
 
-async function writeRolloutState(patch: {
-  bootedVersion?: string;
-  agentRolloutBy?: string | null;
-}): Promise<void> {
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...patch, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { ...patch, updatedAt: now },
-    });
-}
-
 /** Sign the rollout that follows a panel update with whoever asked for it. */
 export async function markAgentRolloutPending(actor: string): Promise<void> {
-  await writeRolloutState({ agentRolloutBy: actor });
+  await saveInstanceSettings({ agentRolloutBy: actor });
 }
 
 function behindServers(servers: Server[], expected: string): Server[] {
@@ -431,7 +417,7 @@ async function rolloutPass(): Promise<void> {
   );
   const actor = await rolloutActor();
   if (behind.length === 0) {
-    if (actor) await writeRolloutState({ agentRolloutBy: null });
+    if (actor) await saveInstanceSettings({ agentRolloutBy: null });
     return;
   }
 
@@ -478,7 +464,7 @@ export async function claimBootRollout(): Promise<void> {
   );
   const updated =
     Boolean(state.bootedVersion) && state.bootedVersion !== DEPLO_VERSION;
-  await writeRolloutState({
+  await saveInstanceSettings({
     bootedVersion: DEPLO_VERSION,
     ...(updated && !state.actor ? { agentRolloutBy: "Deplo" } : {}),
   });

@@ -22,7 +22,7 @@ import {
 } from "./runner";
 import { schedulesPaused } from "./schedules";
 
-export type MoveStatusStepKey = "copy" | "deploy" | "finish";
+type MoveStatusStepKey = "copy" | "deploy" | "finish";
 export type MoveStatusStepState = "waiting" | "running" | "done" | "failed";
 
 export interface MoveStatusServer {
@@ -197,7 +197,7 @@ export async function currentTargetMove(): Promise<string | null> {
   return (await openTargetMove())?.id ?? null;
 }
 
-export interface MoveBannerState {
+interface MoveBannerState {
   // copying: changes are paused. deploying: apps here may restart. stopped: it failed after the copy.
   phase: "copying" | "deploying" | "stopped" | null;
   peerUrl: string;

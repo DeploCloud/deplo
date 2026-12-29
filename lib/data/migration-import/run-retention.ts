@@ -5,7 +5,7 @@ import { and, lt, ne, sql } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { migrationRuns as runsTable } from "../../db/schema/control-plane/migration";
 
-export const MIGRATION_HISTORY_DAYS = 90;
+const MIGRATION_HISTORY_DAYS = 90;
 
 /** Deletes every finished migration older than the history window, with its report and log. */
 export async function sweepOldMigrationRuns(now = new Date()): Promise<void> {

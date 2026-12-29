@@ -10,8 +10,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import type {
   InstalledExtension,
   StagedPackage,
-} from "@/lib/data/extension-packages";
-import type { ExtensionSetting } from "@/lib/data/extension-settings";
+} from "@/lib/data/extensions/packages";
+import type { ExtensionSetting } from "@/lib/data/extensions/settings";
 import {
   ExtensionRows,
   ExtensionsView,

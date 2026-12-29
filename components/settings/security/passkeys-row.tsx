@@ -9,7 +9,15 @@ import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/ui/info-tip";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { Bone } from "@/components/ui/skeleton";
-import type { PasskeyDTO, PasskeyKind } from "@/lib/data/passkeys";
+import { RowActions } from "@/components/shared/row-actions";
+import { gqlAction } from "@/lib/graphql-client";
+import { describeUserAgent } from "@/lib/auth/user-agent";
+import {
+  createPasskeyCredential,
+  passkeyError,
+  passkeysSupported,
+} from "@/lib/auth/passkey-client";
+import type { PasskeyDTO, PasskeyKind } from "@/lib/data/account/passkeys";
 import { useFormats } from "@/lib/i18n/format";
 import { SecurityRow } from "./security-row";
 import { PasskeyActions } from "./passkey-actions";

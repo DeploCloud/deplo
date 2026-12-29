@@ -4,7 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 
 import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
 import { assertNotPausedForMove } from "../../data/deplo-move/source-guard";
-import { finalizeDeploymentLogs } from "../../data/deployment-logs";
+import { finalizeDeploymentLogs } from "../../data/deployments/logs";
 import { withKeyedLock } from "../../data/keyed-mutex";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";

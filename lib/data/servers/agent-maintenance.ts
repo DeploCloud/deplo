@@ -23,7 +23,7 @@ import { parseHostAddress } from "../../host-address";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
 
-export interface UpdateServerAddressInput {
+interface UpdateServerAddressInput {
   id: string;
   address: string;
   keepHost?: boolean;

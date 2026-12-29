@@ -3,7 +3,7 @@ import { currentSessionId, getCurrentUser } from "@/lib/auth/current-user";
 import { runWithIdentity } from "@/lib/auth/request-context";
 import { resolveInstallationAccount } from "@/lib/github/app";
 import { readConnectState } from "@/lib/github/manifest";
-import { upsertInstallation } from "@/lib/data/github";
+import { upsertInstallation } from "@/lib/data/git/github";
 import { resolvePublicBaseUrl } from "@/lib/public-url";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import { withRequestLocale } from "@/lib/i18n/request";

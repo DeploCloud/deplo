@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import type { UpdateLogEntry } from "../data/update-log";
+import type { UpdateLogEntry } from "../data/updates/log";
 import { decideAutoUpdate, installsAt, type AutoUpdateInput } from "./decide";
 
 const NOW = new Date("2026-11-05T02:10:00Z");

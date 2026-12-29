@@ -1,4 +1,4 @@
-import type { UpdateLogEntry } from "../data/update-log";
+import type { UpdateLogEntry } from "../data/updates/log";
 import { versionTag } from "../version";
 import { currentSlot, describeAt, nextSlotAt, windowEndAfter } from "./window";
 

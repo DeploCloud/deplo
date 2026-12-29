@@ -76,7 +76,7 @@ async function landNativePreview(
   servers: Map<string, string | undefined>,
   notes: Note[],
 ): Promise<void> {
-  const { writeAppPreviewSettings } = await import("../previews");
+  const { writeAppPreviewSettings } = await import("../previews/settings");
   // A new app starts with previews off; saying so again would only log a "Disabled" Activity line.
   const { baseDomain, serverId, enabled, ...rest } = preview;
   const server = serverId ? servers.get(serverId) : undefined;
@@ -167,7 +167,8 @@ export async function landAppExtras(
   if (!isCompose || app.nativePreview) {
     if (!app.nativePreview && app.isPreviewDeploymentsActive) {
       try {
-        const { writeAppPreviewSettings } = await import("../previews");
+        const { writeAppPreviewSettings } =
+          await import("../previews/settings");
         const base = app.previewWildcard?.trim().replace(/^\*\./, "") || null;
         await writeAppPreviewSettings(created.id, {
           enabled: true,
@@ -202,7 +203,7 @@ export async function landAppExtras(
       ? new Set(app.previewSecretEnvKeys)
       : secretKeys;
     if (previewVars.length > 0) {
-      const { setPreviewEnvVar } = await import("../previews");
+      const { setPreviewEnvVar } = await import("../previews/env-vars");
       const landed: string[] = [];
       const refused: string[] = [];
       for (const v of previewVars) {

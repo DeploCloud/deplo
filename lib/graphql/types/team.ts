@@ -11,8 +11,8 @@ import {
   updateTeamAvatar,
   reorderMyTeams,
 } from "@/lib/data/teams";
-import { deleteTeam } from "@/lib/data/team-delete";
-import { transferTeamOwnership } from "@/lib/data/team-ownership";
+import { deleteTeam } from "@/lib/data/teams/delete";
+import { transferTeamOwnership } from "@/lib/data/teams/ownership";
 import type { Team, TeamSummary } from "@/lib/types/team";
 
 const TeamPlanEnum = builder.enumType("TeamPlan", {
@@ -39,7 +39,7 @@ export const TeamRef = builder.objectRef<Team>("Team").implement({
   }),
 });
 
-export const TeamMembershipRef = builder
+const TeamMembershipRef = builder
   .objectRef<TeamSummary>("TeamMembership")
   .implement({
     description:

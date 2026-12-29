@@ -23,7 +23,7 @@ import {
   getDatabaseLogsInfo,
   getDatabaseShellLabel,
   execInDatabase,
-} from "@/lib/data/database-console";
+} from "@/lib/data/databases/console";
 import {
   appLogsSnapshot,
   databaseLogsSnapshot,

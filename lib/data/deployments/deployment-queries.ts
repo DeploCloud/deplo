@@ -25,7 +25,7 @@ import {
 } from "../../utils";
 import { loadDeployment, appInTeam, appScopeWhere } from "../app-graph-load";
 import { assembleDeployment } from "../app-graph-rows/deployment";
-import { authorOf, loadUserIdentities } from "../user-identity";
+import { authorOf, loadUserIdentities } from "../users/identity";
 import { appReadOnly, teamBounds } from "../team-lifecycle/bounds";
 import {
   appCapabilities,
@@ -143,16 +143,7 @@ export async function listDeployments(filter?: {
       ].filter((id): id is string => !!id),
     ),
   ];
-  const serverNameById = new Map(
-    serverIds.length === 0
-      ? []
-      : (
-          await getDb()
-            .select({ id: serversTable.id, name: serversTable.name })
-            .from(serversTable)
-            .where(inArray(serversTable.id, serverIds))
-        ).map((s) => [s.id, s.name] as const),
-  );
+  const serverNameById = await serverNamesById(serverIds);
 
   const byApp = new Map<string, Deployment[]>();
   for (const row of rows) {
@@ -236,6 +227,15 @@ function newestPerApp(appIds: string[], n: number) {
     .orderBy(desc(deploymentsTable.createdAt), desc(deploymentsTable.seq));
 }
 
+async function serverNamesById(ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const rows = await getDb()
+    .select({ id: serversTable.id, name: serversTable.name })
+    .from(serversTable)
+    .where(inArray(serversTable.id, ids));
+  return new Map(rows.map((s) => [s.id, s.name]));
+}
+
 export async function getDeployment(id: string): Promise<
   | (Deployment & {
       canRollback: boolean;
@@ -257,16 +257,7 @@ export async function getDeployment(id: string): Promise<
   const serverIds = [dep.serverId, dep.buildServerId].filter(
     (s): s is string => !!s,
   );
-  const names = new Map(
-    serverIds.length === 0
-      ? []
-      : (
-          await getDb()
-            .select({ id: serversTable.id, name: serversTable.name })
-            .from(serversTable)
-            .where(inArray(serversTable.id, serverIds))
-        ).map((s) => [s.id, s.name] as const),
-  );
+  const names = await serverNamesById(serverIds);
   return {
     ...dep,
     creatorUser: authorOf(dep.creatorUserId, creators, dep.creatorExtension),

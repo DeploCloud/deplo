@@ -22,7 +22,7 @@ import { syncProductionUrl } from "./primary-domain";
 
 const PROBE_TIMEOUT_MS = 8_000;
 
-export async function probeCloudflareMode(
+async function probeCloudflareMode(
   name: string,
   pathPrefix?: string | null,
 ): Promise<CloudflareMode | null> {

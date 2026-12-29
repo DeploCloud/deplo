@@ -1,10 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
-
-import { getDb } from "../../db/client";
-import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
-import { assembleBackupRun } from "../backup-rows";
+import { assembleBackupRun } from "./rows";
 import { actorName } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
@@ -25,7 +21,7 @@ import { localized } from "../../notify/text";
 import { setAppStatus } from "../apps/lifecycle";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
-import { restoreFromDestination } from "../backup-transport";
+import { restoreFromDestination } from "./transport";
 import { requireBackupCapability } from "./target-access";
 import { resolveTarget, labeledTarget } from "./target-descriptor";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
@@ -33,6 +29,7 @@ import { assertTeamWritable } from "../team-lifecycle/bounds";
 import { stopIfSuspended } from "../team-lifecycle/suspension";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
+import { teamBackupRun } from "./target-lookup";
 
 export async function restoreBackup(
   runId: string,
@@ -43,15 +40,9 @@ export async function restoreBackup(
   const teamId = membership.teamId;
   const actor = await actorName();
 
-  const runRows = await getDb()
-    .select()
-    .from(backupRunsTable)
-    .where(
-      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
-    )
-    .limit(1);
-  if (!runRows[0]) throw userError("backups.runNotFound");
-  const run = assembleBackupRun(runRows[0]);
+  const row = await teamBackupRun(runId, teamId);
+  if (!row) throw userError("backups.runNotFound");
+  const run = assembleBackupRun(row);
   if (run.status !== "success") throw userError("backups.notRestorable");
   await requireBackupCapability(run, "restore_backups");
   await assertTeamWritable(teamId, run.appId);

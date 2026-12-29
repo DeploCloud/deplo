@@ -17,7 +17,7 @@ import { type SharedIndex, sharedEntry } from "./shared-vars-import";
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // The whole value, or a URL's host - never a run of characters inside another name.
-export function renameHost(value: string, hosts: Map<string, string>): string {
+function renameHost(value: string, hosts: Map<string, string>): string {
   const whole = hosts.get(value.trim().toLowerCase());
   if (whole) return whole;
   let out = value;

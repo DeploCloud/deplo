@@ -97,7 +97,7 @@ export async function setUserIdentity(
 
 const EXPORT_PAGE = 500;
 
-export interface UserExport {
+interface UserExport {
   account: {
     userId: string;
     name: string;

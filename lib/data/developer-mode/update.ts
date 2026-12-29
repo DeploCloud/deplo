@@ -13,7 +13,7 @@ import {
 } from "./builds";
 import { behindDatabase } from "./release-fit";
 import { developerMode } from "./settings";
-import type { DeploRead } from "../deplo-github";
+import type { DeploRead } from "../updates/deplo-github";
 
 let devBuild = DEPLO_DEV_BUILD;
 

@@ -1,8 +1,8 @@
 import "server-only";
 
 import { and, eq, inArray, lt, lte, sql } from "drizzle-orm";
-import { completePendingAppMigration } from "../../data/app-migration";
-import { finalizeDeploymentLogs } from "../../data/deployment-logs";
+import { completePendingAppMigration } from "../../data/apps/server-move";
+import { finalizeDeploymentLogs } from "../../data/deployments/logs";
 import { sweepSupersededAppImages } from "../../data/docker-cleanup/deploy-sweep";
 import { stopWaiting } from "../../data/ip-pool/binding";
 import { isSuspended, teamBounds } from "../../data/team-lifecycle/bounds";

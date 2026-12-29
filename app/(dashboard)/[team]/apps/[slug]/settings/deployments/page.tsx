@@ -2,11 +2,14 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Rocket } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
-import { installationAccess, listGithubInstallations } from "@/lib/data/github";
+import {
+  installationAccess,
+  listGithubInstallations,
+} from "@/lib/data/git/github";
 import {
   appWebhookStatus,
   listGitConnections,
-} from "@/lib/data/git-connections";
+} from "@/lib/data/git/connections";
 import { providerFor } from "@/lib/git/providers/registry";
 import { gitProviderChoices } from "@/lib/git/provider-choices";
 import { requiredAccess } from "@/lib/git/provider-access";

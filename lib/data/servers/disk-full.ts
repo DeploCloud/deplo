@@ -9,14 +9,14 @@ import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { getMetricsHistory } from "../../monitoring/history";
 import { formatBytes } from "../backups/format-bytes";
 import { loadAppGraph } from "../app-graph-load";
-import { appOwnVolumeNames } from "../project-backup-descriptor";
+import { appOwnVolumeNames } from "../backups/project-descriptor";
 import { recordActivity } from "../activity";
 import { nowIso } from "../../ids";
 import { withDeadline } from "../../utils";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
 
 // A disk past 90% used, whatever filled it, is said on its server's row and page and once in Activity.
-export const DISK_FULL_PCT = 90;
+const DISK_FULL_PCT = 90;
 /** Back under this, it is said again the next time it passes DISK_FULL_PCT. */
 const DISK_CLEAR_PCT = 88;
 

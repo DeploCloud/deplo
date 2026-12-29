@@ -14,8 +14,11 @@ import {
   extensionInstallations,
   extensionRuns,
 } from "../../db/schema/control-plane/extensions";
-import { switchInstallationVersion } from "../../data/extension-installations";
-import { listExtensions, resumeExtension } from "../../data/extension-packages";
+import { switchInstallationVersion } from "../../data/extensions/installations";
+import {
+  listExtensions,
+  resumeExtension,
+} from "../../data/extensions/packages";
 import { EXTENSION_SCHEDULER_LEASE, releaseLease } from "../../scheduler/lease";
 import { runWithIdentity } from "../../auth/request-context";
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";

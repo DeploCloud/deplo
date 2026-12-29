@@ -40,7 +40,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { envNameLooksSensitive } from "@/lib/env/env-secret-name";
 import type { EnvVarDTO } from "@/lib/types/env";
 import type { AppSharedVarDTO } from "@/lib/data/shared-vars/app-view";
-import type { EnvExampleKeyDTO } from "@/lib/data/env-example";
+import type { EnvExampleKeyDTO } from "@/lib/data/env/example";
 
 export type EnvRow =
   ({ kind: "standalone" } & EnvVarDTO) | ({ kind: "shared" } & AppSharedVarDTO);

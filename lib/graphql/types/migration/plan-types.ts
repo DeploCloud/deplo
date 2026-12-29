@@ -10,7 +10,7 @@ import {
 import { type PlanServer } from "@/lib/data/migration-import/source-machines";
 import type { PlanMember } from "@/lib/data/migration-import/source-people";
 
-export const PlanServiceRef = builder
+const PlanServiceRef = builder
   .objectRef<PlanService>("MigrationPlanItem")
   .implement({
     description:
@@ -64,7 +64,7 @@ export const PlanServiceRef = builder
     }),
   });
 
-export const PlanEnvironmentRef = builder
+const PlanEnvironmentRef = builder
   .objectRef<PlanEnvironment>("MigrationPlanEnvironment")
   .implement({
     fields: (t) => ({
@@ -78,7 +78,7 @@ export const PlanEnvironmentRef = builder
     }),
   });
 
-export const PlanProjectRef = builder
+const PlanProjectRef = builder
   .objectRef<PlanProject>("MigrationPlanProject")
   .implement({
     fields: (t) => ({
@@ -92,7 +92,7 @@ export const PlanProjectRef = builder
     }),
   });
 
-export const PlanServerRef = builder
+const PlanServerRef = builder
   .objectRef<PlanServer>("MigrationPlanServer")
   .implement({
     description:
@@ -118,7 +118,7 @@ export const PlanServerRef = builder
     }),
   });
 
-export const PlanMemberRef = builder
+const PlanMemberRef = builder
   .objectRef<PlanMember>("MigrationPlanMember")
   .implement({
     description:

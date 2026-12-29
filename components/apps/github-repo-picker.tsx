@@ -42,7 +42,7 @@ import {
   LoadingText,
   useSettingsLoading,
 } from "@/components/apps/settings/settings-loading";
-import type { GithubInstallationDTO } from "@/lib/data/github";
+import type { GithubInstallationDTO } from "@/lib/data/git/github";
 
 export interface GithubSelection {
   installationId: string;

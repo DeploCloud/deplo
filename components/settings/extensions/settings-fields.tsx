@@ -13,7 +13,7 @@ import { RevealInput } from "@/components/ui/password-field";
 import type {
   ExtensionSetting,
   SettingChange,
-} from "@/lib/data/extension-settings";
+} from "@/lib/data/extensions/settings";
 
 /** What was typed so far, by setting name; `value` null removes a saved secret. */
 export type SettingsDraft = Record<

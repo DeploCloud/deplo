@@ -16,7 +16,7 @@ import {
   captureFetch,
   type FetchCapture,
 } from "../../notify/fetch-capture-test-helpers";
-import { PRERELEASE_READ } from "../deplo-github";
+import { PRERELEASE_READ } from "../updates/deplo-github";
 import { listDevBuilds } from "./builds";
 
 const OLD = "a".repeat(40);

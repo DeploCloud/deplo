@@ -10,7 +10,7 @@ import { previewSettings } from "../../deploy/preview-lifecycle/settings";
 import { seedServer } from "../app-graph-test-helpers";
 import { TEAM_A, USER_1 } from "../identity-test-helpers";
 import { loadAppGraph } from "../app-graph-load";
-import { setAppPreviewSettings } from "../previews";
+import { setAppPreviewSettings } from "./index";
 import { withRevokeBeforeTransaction } from "../servers/revoke-test-helpers";
 import { updateAppSource } from "../apps/source";
 import {

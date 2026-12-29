@@ -8,7 +8,7 @@ import {
 } from "./stack";
 import type { Database } from "../../types/database";
 import { generateDatabaseCompose } from "../../deploy/database-compose";
-import { composeStackVolumeHostNames } from "../project-backup-descriptor";
+import { composeStackVolumeHostNames } from "../backups/project-descriptor";
 
 test("dbVolumeHostName matches the rendered DB compose volume (move copies the right volume)", () => {
   const slug = "db-mydb";

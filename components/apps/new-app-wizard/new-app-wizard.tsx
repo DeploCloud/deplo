@@ -38,8 +38,8 @@ import {
   withoutInputs,
 } from "@/lib/templates/inputs";
 import type { GitProviderChoice } from "@/lib/types/git";
-import type { GitConnectionDTO } from "@/lib/data/git-connections";
-import type { GithubInstallationDTO } from "@/lib/data/github";
+import type { GitConnectionDTO } from "@/lib/data/git/connections";
+import type { GithubInstallationDTO } from "@/lib/data/git/github";
 
 import { buildConfigFor } from "@/lib/frameworks";
 

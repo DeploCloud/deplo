@@ -12,12 +12,12 @@ import {
   seedServer,
   SERVER_1,
 } from "../app-graph-test-helpers";
-import { completePendingAppMigration } from "../app-migration";
+import { completePendingAppMigration } from "../apps/server-move";
 import { deleteApp } from "../apps/delete";
 import { createDatabase } from "../databases/provision";
 import { rerouteDatabase } from "../databases/stack";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
-import { purgeTeam } from "../team-delete";
+import { purgeTeam } from "../teams/delete";
 import { holdKeyedLock } from "../keyed-mutex";
 import { drainTeardowns, enqueueTeardowns } from "../teardown-queue";
 import {

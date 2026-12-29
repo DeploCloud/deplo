@@ -6,7 +6,7 @@ import {
   memberHoldsAppCapability,
   requireAppCapability,
 } from "@/lib/data/node-access";
-import { inTeamOf } from "@/lib/data/resource-team";
+import { inTeamOf } from "@/lib/data/teams/resource-team";
 import * as attach from "@/lib/attach/session";
 import { sessionEventStream } from "@/lib/attach/event-stream";
 import { SessionLimitError } from "@/lib/attach/live-session-guard";

@@ -26,7 +26,10 @@ import {
   memberOfAnyTeam,
   type MemberDTO,
 } from "@/lib/data/members/roster";
-import { addUserToTeam, removeUserFromTeam } from "@/lib/data/user-access";
+import {
+  addUserToTeam,
+  removeUserFromTeam,
+} from "@/lib/data/users/team-membership";
 import {
   searchUsers,
   type UserSearchResult,
@@ -37,11 +40,10 @@ import {
 } from "@/lib/data/instance-owner";
 import {
   getDeleteUserImpact,
-  deleteUser,
   type DeleteUserImpact,
   type DeleteUserTeamImpact,
-  type DeleteUserResult,
-} from "@/lib/data/user-delete";
+} from "@/lib/data/users/delete-impact";
+import { deleteUser, type DeleteUserResult } from "@/lib/data/users/delete";
 import { userError } from "../../i18n/user-error";
 
 const RegistrationLinkStatusEnum = builder.enumType("RegistrationLinkStatus", {
@@ -52,7 +54,7 @@ const RegistrationModeEnum = builder.enumType("RegistrationMode", {
   values: ["own_team", "existing_teams"] as const,
 });
 
-export const MemberRef = builder.objectRef<MemberDTO>("Member").implement({
+const MemberRef = builder.objectRef<MemberDTO>("Member").implement({
   description: "A user's membership in the active team (no email exposed).",
   fields: (t) => ({
     userId: t.exposeID("userId"),
@@ -89,7 +91,7 @@ export const MemberRef = builder.objectRef<MemberDTO>("Member").implement({
   }),
 });
 
-export const UserSearchResultRef = builder
+const UserSearchResultRef = builder
   .objectRef<UserSearchResult>("UserSearchResult")
   .implement({
     description:
@@ -109,34 +111,32 @@ export const UserSearchResultRef = builder
     }),
   });
 
-export const GlobalUserRef = builder
-  .objectRef<GlobalUserDTO>("GlobalUser")
-  .implement({
-    description:
-      "A registered user in the instance-wide Users list (no email exposed).",
-    fields: (t) => ({
-      userId: t.exposeID("userId"),
-      username: t.exposeString("username"),
-      name: t.exposeString("name"),
-      avatarColor: t.exposeString("avatarColor"),
-      avatarUrl: t.exposeString("avatarUrl", {
-        nullable: true,
-        description:
-          "Resolved profile picture: a chosen face or an uploaded image, else null for the monogram.",
-      }),
-      teamCount: t.exposeInt("teamCount"),
-      isInstanceAdmin: t.exposeBoolean("isInstanceAdmin"),
-      isInstanceOwner: t.exposeBoolean("isInstanceOwner", {
-        description:
-          "Owns the instance. Their account is editable only by themselves.",
-      }),
-      suspended: t.exposeBoolean("suspended"),
-      canExposePorts: t.exposeBoolean("canExposePorts"),
-      canMountHostVolumes: t.exposeBoolean("canMountHostVolumes"),
-      canConfigureTraefik: t.exposeBoolean("canConfigureTraefik"),
-      createdAt: t.exposeString("createdAt"),
+const GlobalUserRef = builder.objectRef<GlobalUserDTO>("GlobalUser").implement({
+  description:
+    "A registered user in the instance-wide Users list (no email exposed).",
+  fields: (t) => ({
+    userId: t.exposeID("userId"),
+    username: t.exposeString("username"),
+    name: t.exposeString("name"),
+    avatarColor: t.exposeString("avatarColor"),
+    avatarUrl: t.exposeString("avatarUrl", {
+      nullable: true,
+      description:
+        "Resolved profile picture: a chosen face or an uploaded image, else null for the monogram.",
     }),
-  });
+    teamCount: t.exposeInt("teamCount"),
+    isInstanceAdmin: t.exposeBoolean("isInstanceAdmin"),
+    isInstanceOwner: t.exposeBoolean("isInstanceOwner", {
+      description:
+        "Owns the instance. Their account is editable only by themselves.",
+    }),
+    suspended: t.exposeBoolean("suspended"),
+    canExposePorts: t.exposeBoolean("canExposePorts"),
+    canMountHostVolumes: t.exposeBoolean("canMountHostVolumes"),
+    canConfigureTraefik: t.exposeBoolean("canConfigureTraefik"),
+    createdAt: t.exposeString("createdAt"),
+  }),
+});
 
 const UserDetailTeamRef = builder
   .objectRef<UserDetailDTO["teams"][number]>("UserDetailTeam")
@@ -176,53 +176,51 @@ const UserExtensionGroupRef = builder
     }),
   });
 
-export const UserDetailRef = builder
-  .objectRef<UserDetailDTO>("UserDetail")
-  .implement({
-    description:
-      "Full per-user detail for the admin editor - the email IS included here.",
-    fields: (t) => ({
-      userId: t.exposeID("userId"),
-      username: t.exposeString("username"),
-      name: t.exposeString("name"),
-      email: t.exposeString("email"),
-      avatarColor: t.exposeString("avatarColor"),
-      avatarUrl: t.exposeString("avatarUrl", {
-        nullable: true,
-        description:
-          "Resolved profile picture: a chosen face or an uploaded image, else null for the monogram.",
-      }),
-      isInstanceAdmin: t.exposeBoolean("isInstanceAdmin"),
-      isInstanceOwner: t.exposeBoolean("isInstanceOwner", {
-        description:
-          "Owns the instance. Their account is editable only by themselves.",
-      }),
-      suspended: t.exposeBoolean("suspended"),
-      canExposePorts: t.exposeBoolean("canExposePorts"),
-      canMountHostVolumes: t.exposeBoolean("canMountHostVolumes"),
-      canConfigureTraefik: t.exposeBoolean("canConfigureTraefik"),
-      twoFactorEnabled: t.exposeBoolean("twoFactorEnabled", {
-        description:
-          "Has an authenticator app enrolled. Only then is `resetUserTwoFactor` offered.",
-      }),
-      passkeyCount: t.exposeInt("passkeyCount", {
-        description:
-          "How many passkeys they hold. Only above zero is `resetUserPasskeys` offered.",
-      }),
-      createdAt: t.exposeString("createdAt"),
-      teams: t.field({ type: [UserDetailTeamRef], resolve: (u) => u.teams }),
-      extensionGroups: t.field({
-        type: [UserExtensionGroupRef],
-        description:
-          "Beta: the extensions whose functions work across every team; empty with beta features off.",
-        resolve: (u) => u.extensionGroups,
-      }),
-      extensionGrants: t.exposeStringList("extensionGrants", {
-        description:
-          "Beta: the functions of those extensions this person may use in every team. An instance admin may use them all.",
-      }),
+const UserDetailRef = builder.objectRef<UserDetailDTO>("UserDetail").implement({
+  description:
+    "Full per-user detail for the admin editor - the email IS included here.",
+  fields: (t) => ({
+    userId: t.exposeID("userId"),
+    username: t.exposeString("username"),
+    name: t.exposeString("name"),
+    email: t.exposeString("email"),
+    avatarColor: t.exposeString("avatarColor"),
+    avatarUrl: t.exposeString("avatarUrl", {
+      nullable: true,
+      description:
+        "Resolved profile picture: a chosen face or an uploaded image, else null for the monogram.",
     }),
-  });
+    isInstanceAdmin: t.exposeBoolean("isInstanceAdmin"),
+    isInstanceOwner: t.exposeBoolean("isInstanceOwner", {
+      description:
+        "Owns the instance. Their account is editable only by themselves.",
+    }),
+    suspended: t.exposeBoolean("suspended"),
+    canExposePorts: t.exposeBoolean("canExposePorts"),
+    canMountHostVolumes: t.exposeBoolean("canMountHostVolumes"),
+    canConfigureTraefik: t.exposeBoolean("canConfigureTraefik"),
+    twoFactorEnabled: t.exposeBoolean("twoFactorEnabled", {
+      description:
+        "Has an authenticator app enrolled. Only then is `resetUserTwoFactor` offered.",
+    }),
+    passkeyCount: t.exposeInt("passkeyCount", {
+      description:
+        "How many passkeys they hold. Only above zero is `resetUserPasskeys` offered.",
+    }),
+    createdAt: t.exposeString("createdAt"),
+    teams: t.field({ type: [UserDetailTeamRef], resolve: (u) => u.teams }),
+    extensionGroups: t.field({
+      type: [UserExtensionGroupRef],
+      description:
+        "Beta: the extensions whose functions work across every team; empty with beta features off.",
+      resolve: (u) => u.extensionGroups,
+    }),
+    extensionGrants: t.exposeStringList("extensionGrants", {
+      description:
+        "Beta: the functions of those extensions this person may use in every team. An instance admin may use them all.",
+    }),
+  }),
+});
 
 const DeleteUserTeamImpactRef = builder
   .objectRef<DeleteUserTeamImpact>("DeleteUserTeamImpact")
@@ -246,7 +244,7 @@ const DeleteUserKeptTeamRef = builder
     }),
   });
 
-export const DeleteUserImpactRef = builder
+const DeleteUserImpactRef = builder
   .objectRef<DeleteUserImpact>("DeleteUserImpact")
   .implement({
     description:
@@ -291,7 +289,7 @@ export const DeleteUserImpactRef = builder
     }),
   });
 
-export const DeleteUserResultRef = builder
+const DeleteUserResultRef = builder
   .objectRef<DeleteUserResult>("DeleteUserResult")
   .implement({
     description: "What a completed account deletion actually removed.",
@@ -303,7 +301,7 @@ export const DeleteUserResultRef = builder
     }),
   });
 
-export const RegistrationLinkRef = builder
+const RegistrationLinkRef = builder
   .objectRef<RegistrationLinkDTO>("RegistrationLink")
   .implement({
     description: "A single-use link to register a new account.",

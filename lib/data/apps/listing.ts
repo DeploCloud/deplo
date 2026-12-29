@@ -32,6 +32,7 @@ import type { App } from "../../types/app";
 import { redactCloneUrl } from "../../git/clone-url";
 import { appSecurityCounts } from "../security-updates/read";
 import { appReadOnly, teamBounds } from "../team-lifecycle/bounds";
+import { byRankThenNewest, mergeOrder } from "../custom-order";
 
 async function appOrderRank(teamId: string): Promise<Map<string, number>> {
   const rows = await getDb()
@@ -76,12 +77,7 @@ export async function listApps(query?: string): Promise<AppSummary[]> {
       readOnly: appReadOnly(bounds, p.id),
       securityUpdates: security.get(p.id),
     }))
-    .sort((a, b) => {
-      const ra = rank.get(a.id) ?? Infinity;
-      const rb = rank.get(b.id) ?? Infinity;
-      if (ra !== rb) return ra - rb;
-      return a.updatedAt < b.updatedAt ? 1 : -1;
-    });
+    .sort(byRankThenNewest(rank, (x) => x.updatedAt));
 }
 
 export async function reorderApps(orderedIds: string[]): Promise<void> {
@@ -99,16 +95,7 @@ export async function reorderApps(orderedIds: string[]): Promise<void> {
         .where(eq(appsTable.teamId, teamId))
         .orderBy(asc(teamAppOrder.position), desc(appsTable.updatedAt))
     ).map((r) => r.id);
-    const valid = new Set(teamAppIds);
-    const seen = new Set<string>();
-    const next: string[] = [];
-    for (const id of orderedIds) {
-      if (valid.has(id) && !seen.has(id)) {
-        seen.add(id);
-        next.push(id);
-      }
-    }
-    for (const id of teamAppIds) if (!seen.has(id)) next.push(id);
+    const next = mergeOrder(orderedIds, teamAppIds);
     await tx.delete(teamAppOrder).where(eq(teamAppOrder.teamId, teamId));
     if (next.length > 0) {
       await tx

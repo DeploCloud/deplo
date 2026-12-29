@@ -294,7 +294,7 @@ export interface IpAssignmentDTO {
   releasedAt: string | null;
 }
 
-export const IP_ASSIGNMENT_KEEP_MONTHS = 24;
+const IP_ASSIGNMENT_KEEP_MONTHS = 24;
 
 export async function ipAssignmentHistory(filter: {
   serverId?: string | null;

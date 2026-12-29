@@ -74,7 +74,7 @@ import { userError } from "../../i18n/user-error";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
 import { activityText, namedTarget } from "../../i18n/activity-text";
 
-export interface MoveInput extends ConnectInput {
+interface MoveInput extends ConnectInput {
   runId: string;
   sourceKind: string;
   sourceId: string;

@@ -13,7 +13,7 @@ import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
 import {
   clearDeploymentLogs,
   finalizeDeploymentLogs,
-} from "../../data/deployment-logs";
+} from "../../data/deployments/logs";
 import { isHostingProfile } from "../../data/hosting/profile";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";

@@ -10,7 +10,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { CopyButton } from "@/components/shared/copy-button";
 import { RevealChip } from "@/components/shared/reveal-chip";
 import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
-import type { InstalledExtension } from "@/lib/data/extension-packages";
+import type { InstalledExtension } from "@/lib/data/extensions/packages";
 import { gqlAction } from "@/lib/graphql-client";
 import {
   missingSettings,

@@ -12,7 +12,7 @@ import {
 } from "@/lib/data/migration-data/plan";
 import { type RecopySource } from "@/lib/data/migration-data/recopy";
 
-export const DataMoveVolumeRef = builder
+const DataMoveVolumeRef = builder
   .objectRef<DataMoveVolume>("MigrationDataVolume")
   .implement({
     description:
@@ -44,7 +44,7 @@ export const RecopySourceRef = builder
     }),
   });
 
-export const DataMoveServiceRef = builder
+const DataMoveServiceRef = builder
   .objectRef<DataMoveService>("MigrationDataService")
   .implement({
     description:
@@ -78,7 +78,7 @@ export const DataMoveServiceRef = builder
     }),
   });
 
-export const DataMoveResultRef = builder
+const DataMoveResultRef = builder
   .objectRef<DataMoveResult>("MigrationDataMoveResult")
   .implement({
     fields: (t) => ({

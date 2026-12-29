@@ -3,7 +3,7 @@
 import * as React from "react";
 import { LayoutGrid, Puzzle, Settings } from "lucide-react";
 
-import type { ExtensionPages } from "@/lib/data/extension-pages";
+import type { ExtensionPages } from "@/lib/data/extensions/pages";
 import { withTeam } from "@/lib/team-path";
 import {
   backSection,

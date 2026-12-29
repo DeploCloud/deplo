@@ -21,10 +21,10 @@ import {
 import { instanceSettings } from "../db/schema/control-plane/instance";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { seedApp, seedServer } from "../data/app-graph-test-helpers";
-import { installExtension, listExtensions } from "../data/extension-packages";
+import { installExtension, listExtensions } from "../data/extensions/packages";
 import { listApps } from "../data/apps/listing";
 import { listActivity } from "../data/activity";
-import { getAppMetrics } from "../data/container-metrics";
+import { getAppMetrics } from "../data/monitoring/containers";
 import { resolveLogsTarget } from "../data/console";
 import { listEnv } from "../data/env";
 import { UserError } from "../i18n/user-error";

@@ -5,7 +5,7 @@ import { LINK_OFFLINE_MESSAGE } from "../agent-reachability";
 import { connectAgent } from "../infra/agent-client/connect";
 import { logsStreamName, openLogs } from "../logs/follow";
 import { resolveLogsTarget } from "./console";
-import { resolveDatabaseLogsTarget } from "./database-console";
+import { resolveDatabaseLogsTarget } from "./databases/console";
 
 const MAX_LINES = 500;
 const MAX_BYTES = 64 * 1024;

@@ -35,7 +35,7 @@ import { SESSION_TTL_SECONDS } from "./session-constants";
 
 export { sessionCookieNames } from "./session-constants";
 
-// Network only: ctx.request is absent for the auth.api.* calls in lib/data/two-factor.ts, which verify a code first.
+// Network only: ctx.request is absent for the auth.api.* calls in lib/data/account/two-factor.ts, which verify a code first.
 const twoFactorGate = createAuthMiddleware(async (ctx) => {
   if (!ctx.path.startsWith("/two-factor/") || !ctx.request) return;
   throw new APIError("FORBIDDEN", {

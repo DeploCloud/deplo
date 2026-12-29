@@ -10,7 +10,7 @@ import {
 import type { Capability } from "@/lib/types/identity";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
-import type { UserTeamAccessDTO } from "@/lib/data/user-access";
+import type { UserTeamAccessDTO } from "@/lib/data/users/access-read";
 
 export function reachOf(
   role: TeamRoleDTO | null,

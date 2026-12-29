@@ -20,7 +20,7 @@ import {
 import { metricsStreamUnsupported } from "../../monitoring/stream-modes";
 import { HEALTH_CHECK_DEFAULTS } from "../../deploy/health-check";
 import type { AppStatus } from "../../types/app";
-import type { AppRuntime } from "./runtime";
+import type { AppRuntime } from "./runtime-summary";
 
 export type OverviewRuntime = Pick<
   AppRuntime,

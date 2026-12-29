@@ -12,6 +12,7 @@ import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { requireInstanceAdmin, teamsForUser } from "../../membership";
 import { withoutRequestCache } from "../../request-cache";
+import { saveInstanceSettings } from "../instance-settings/save";
 import { userError } from "../../i18n/user-error";
 import { actorName, getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
@@ -20,13 +21,13 @@ import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
-import { purgeTeam } from "../team-delete";
+import { purgeTeam } from "../teams/delete";
 import { clampInt } from "../docker-cleanup/policy";
 import { deleteUsersLeftWithoutTeam } from "./empty-team";
 import { lifecycleLock, suspendLocked, teamState } from "./suspension";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const DEFAULT_CLOSURE_GRACE_DAYS = 7;
+const DEFAULT_CLOSURE_GRACE_DAYS = 7;
 const MAX_CLOSURE_GRACE_DAYS = 365;
 
 // Ungated: the closing flow and the sweep read it with no person behind them.
@@ -55,14 +56,7 @@ export async function writeTeamClosureGraceDays(
     MAX_CLOSURE_GRACE_DAYS,
     DEFAULT_CLOSURE_GRACE_DAYS,
   );
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, teamClosureGraceDays: value, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { teamClosureGraceDays: value, updatedAt: now },
-    });
+  await saveInstanceSettings({ teamClosureGraceDays: value });
   await recordActivity(
     "instance",
     activityText("teams.graceDaysSet", { days: value }),
@@ -185,7 +179,7 @@ export async function closeTeamLocked(
   return at;
 }
 
-export interface ClosingTeam {
+interface ClosingTeam {
   id: string;
   name: string;
   closesAt: string;

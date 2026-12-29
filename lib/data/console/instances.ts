@@ -24,8 +24,8 @@ export interface ConsoleInstance {
   replica?: string | null;
 }
 
-export function containerName(p: App, deployKey: string = p.slug): string {
-  return `deplo-${deployKey}`;
+export function containerName(p: App): string {
+  return `deplo-${p.slug}`;
 }
 
 export async function listInstances(p: App): Promise<ConsoleInstance[]> {

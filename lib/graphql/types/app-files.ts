@@ -3,7 +3,7 @@ import {
   writeAppFile,
   readAppStorageFile,
   type StorageFile,
-} from "@/lib/data/app-files";
+} from "@/lib/data/apps/files";
 
 const StorageFileRef = builder
   .objectRef<StorageFile>("AppStorageFile")

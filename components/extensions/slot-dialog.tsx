@@ -8,8 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { ExtensionPageLink } from "@/lib/data/extension-pages";
-import type { ExtensionSlot } from "@/lib/data/extension-slots";
+import type { ExtensionPageLink } from "@/lib/data/extensions/pages";
+import type { ExtensionSlot } from "@/lib/data/extensions/slots";
 import type { Token } from "./call-client";
 import { ExtensionShell } from "./extension-shell";
 import type { SlotTarget } from "./page-href";

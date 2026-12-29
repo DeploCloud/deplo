@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { RowActions } from "@/components/shared/row-actions";
 import { gqlAction } from "@/lib/graphql-client";
-import type { PasskeyDTO } from "@/lib/data/passkeys";
+import type { PasskeyDTO } from "@/lib/data/account/passkeys";
 
 export function PasskeyActions({
   passkey,

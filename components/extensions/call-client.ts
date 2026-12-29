@@ -1,7 +1,7 @@
 import type { ErrorCode } from "@deplocloud/sdk/ui";
 import { toast } from "sonner";
 
-import type { CallAnswer } from "@/lib/data/extension-pages";
+import type { CallAnswer } from "@/lib/data/extensions/pages";
 import { checkSignedIn } from "@/lib/auth/signed-out";
 import { clientText } from "@/lib/i18n/client-text";
 import { reportServerUnreachable } from "@/lib/server-connection";

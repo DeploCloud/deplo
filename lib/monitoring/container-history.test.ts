@@ -17,7 +17,7 @@ import {
 import type {
   ContainerInstanceMetrics,
   ContainerMetricsSample,
-} from "../data/container-metrics";
+} from "../data/monitoring/containers";
 
 const NOW = Date.now();
 

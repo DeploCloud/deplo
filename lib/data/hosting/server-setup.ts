@@ -10,6 +10,7 @@ import { nowIso } from "../../ids";
 import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { activityText } from "../../i18n/activity-text";
+import { saveInstanceSettings } from "../instance-settings/save";
 import { userError } from "../../i18n/user-error";
 import { connectAgent, readAgent } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -151,15 +152,10 @@ export async function writeNetworkLogDays(
       !(Number.isInteger(days) && days >= 1 && days <= MAX_INT32)
     )
       throw userError("instance.networkLogDays");
-  const set = {
+  await saveInstanceSettings({
     connectionLogDays: connections,
     accessLogDays: access,
-    updatedAt: nowIso(),
-  };
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...set })
-    .onConflictDoUpdate({ target: instanceSettings.id, set });
+  });
   const days = await networkLogDays();
   await recordActivity(
     "instance",

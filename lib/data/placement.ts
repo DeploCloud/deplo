@@ -5,7 +5,7 @@ import { listProjects } from "./projects/read";
 import { listEnvironmentsForProject } from "./environments";
 import type { OverviewPlacement } from "../overview-links";
 
-export interface ResolvedPlacement {
+interface ResolvedPlacement {
   label: string;
   folderId: string | null;
   projectId: string | null;

@@ -24,8 +24,8 @@ import {
 import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { GitProviderMark } from "@/components/shared/brand-icons";
 import { GitAccessNotice } from "@/components/shared/git-access-notice";
-import type { GitConnectionDTO } from "@/lib/data/git-connections";
-import type { GithubAppAccessDTO, GithubAppDTO } from "@/lib/data/github";
+import type { GitConnectionDTO } from "@/lib/data/git/connections";
+import type { GithubAppAccessDTO, GithubAppDTO } from "@/lib/data/git/github";
 import { useFormats } from "@/lib/i18n/format";
 import { Spinner } from "@/components/ui/spinner";
 import { ReaderTime } from "@/components/shared/reader-time";

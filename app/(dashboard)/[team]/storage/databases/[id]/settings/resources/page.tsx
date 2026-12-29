@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Cpu } from "lucide-react";
 import { getDatabase } from "@/lib/data/databases/rows";
-import { getDatabaseMetricsHistory } from "@/lib/data/container-metrics";
+import { getDatabaseMetricsHistory } from "@/lib/data/monitoring/containers";
 import { listServers } from "@/lib/data/servers/roster";
 import { canMountHostVolumes, hasCapability } from "@/lib/membership";
 import { serverLabel } from "@/lib/utils";

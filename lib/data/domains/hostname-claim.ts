@@ -91,7 +91,7 @@ async function foreignPreviewBases(
   ];
 }
 
-export function isPanelHost(name: string): boolean {
+function isPanelHost(name: string): boolean {
   let own: string | null = null;
   try {
     const url = publicBaseUrl();
@@ -100,7 +100,7 @@ export function isPanelHost(name: string): boolean {
   return name === own || isPanelFallbackHost(name);
 }
 
-export function assertNotPanelHost(name: string): void {
+function assertNotPanelHost(name: string): void {
   if (isPanelHost(name))
     throw userError("domains.claim.panelAddress", { name });
 }

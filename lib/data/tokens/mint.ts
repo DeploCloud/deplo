@@ -35,7 +35,7 @@ import {
 } from "./acting-token";
 import { trail } from "./activity-trail";
 import { isMcpAgentId } from "../../mcp/agent-ids";
-import { getMcpSettings } from "../mcp-settings";
+import { getMcpSettings } from "../mcp/settings";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
 
@@ -58,7 +58,7 @@ async function reachOf(
     : (await tokenReach(userId)).map((t) => t.id);
 }
 
-export const DEFAULT_TOKEN_DAYS = 90;
+const DEFAULT_TOKEN_DAYS = 90;
 
 /** A fresh `deplo_` secret, its display prefix and the hash that authenticates it. */
 export function mintSecret(): {

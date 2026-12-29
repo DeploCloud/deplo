@@ -29,7 +29,7 @@ export interface RegistryDTO {
   createdAt: string;
 }
 
-export const REGISTRY_HOSTS: Record<RegistryType, string> = {
+const REGISTRY_HOSTS: Record<RegistryType, string> = {
   ghcr: "ghcr.io",
   dockerhub: "docker.io",
   gitlab: "registry.gitlab.com",
@@ -50,7 +50,7 @@ export function dockerConfigKey(registryUrl: string): string {
     : host;
 }
 
-export interface RegistryAuthEntry {
+interface RegistryAuthEntry {
   host: string;
   username: string;
   password: string;

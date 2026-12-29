@@ -4,7 +4,7 @@ import type {
   ContainerInstanceMetrics,
   ContainerMetricsSample,
   MemberShare,
-} from "../data/container-metrics";
+} from "../data/monitoring/containers";
 import { GAP_MS } from "./chart-gaps";
 
 export const CONTAINER_HISTORY_WINDOW_MS = 16 * 60_000;

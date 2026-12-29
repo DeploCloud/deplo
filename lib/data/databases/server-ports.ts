@@ -9,7 +9,7 @@ import {
 import { connectAgent } from "../../infra/agent-client/connect";
 import { mapCheckPortUnsupported } from "../../infra/agent-client/errors";
 import { MAX_PORT } from "../../databases/ports";
-import { hostPortClaimed } from "../host-ports";
+import { hostPortClaimed } from "../servers/host-ports";
 import { userError } from "../../i18n/user-error";
 import { withoutRefused } from "../hosting/userns";
 import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";

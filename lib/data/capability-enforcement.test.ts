@@ -36,17 +36,17 @@ import { createApp } from "./apps/create";
 import { getLogs } from "./deployments/build-progress";
 import { redeploy } from "./deployments/stack-actions";
 import { listActivity, recordActivity } from "./activity";
-import { getAppMetrics, getAppMetricsHistory } from "./container-metrics";
+import { getAppMetrics, getAppMetricsHistory } from "./monitoring/containers";
 import {
   getLogsInfo,
   resolveAttachTarget,
   resolveLogsTarget,
   setConsoleEnabled,
 } from "./console";
-import { resolveDatabaseLogsTarget } from "./database-console";
+import { resolveDatabaseLogsTarget } from "./databases/console";
 import { listEnv, upsertEnv } from "./env";
-import { deleteTeam } from "./team-delete";
-import { setFolderGrant } from "./folder-access";
+import { deleteTeam } from "./teams/delete";
+import { setFolderGrant } from "./folders/access";
 import { authenticateToken } from "./tokens/authenticate";
 import { TeamUnavailableError } from "../team-path";
 import { createToken } from "./tokens/mint";
@@ -54,7 +54,7 @@ import {
   verifyDeployHookToken,
   revealDeployHook,
   owningTeamId,
-} from "./deploy-hook";
+} from "./deployments/deploy-hook";
 import { appInTeam } from "./app-graph-load";
 
 let db: TestDb;
@@ -710,7 +710,7 @@ test("a revoked hook URL stops deploying immediately", async () => {
   assert.equal(await hookCall(ci.raw, APP, old), "deployed");
 
   await as(OWNER, async () => {
-    const { rotateDeployHook } = await import("./deploy-hook");
+    const { rotateDeployHook } = await import("./deployments/deploy-hook");
     await rotateDeployHook(APP);
   });
   assert.equal(await hookCall(ci.raw, APP, old), "404");

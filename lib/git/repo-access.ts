@@ -1,9 +1,9 @@
 import "server-only";
 
-import { readGitCredential } from "../data/git-connections";
+import { checkRepoVisible } from "../github/repos";
+import { readGitCredential } from "../data/git/connections";
 import { PROVIDERS } from "./providers/registry";
 import type { GitRepo } from "../types/build";
-import { checkRepoVisible } from "../github/repos";
 
 const CHECK_TIMEOUT_MS = 10_000;
 

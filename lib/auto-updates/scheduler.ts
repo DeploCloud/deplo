@@ -14,8 +14,8 @@ import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { deployments } from "../db/schema/control-plane/deployments";
 import { dockerCleanupRuns } from "../db/schema/control-plane/docker-cleanup";
 import { migrationRuns } from "../db/schema/control-plane/migration";
-import { autoUpdatePlan, readAutoUpdateSettings } from "../data/auto-updates";
-import { PRERELEASE_READ } from "../data/deplo-github";
+import { autoUpdatePlan, readAutoUpdateSettings } from "../data/updates/auto";
+import { PRERELEASE_READ } from "../data/updates/deplo-github";
 import { developerMode } from "../data/developer-mode/settings";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
@@ -26,7 +26,7 @@ import {
   settleUnfinishedUpdates,
   unannouncedAutomatic,
   type UpdateLogEntry,
-} from "../data/update-log";
+} from "../data/updates/log";
 import {
   BACKGROUND_READ,
   getUpdateInfo,

@@ -5,13 +5,17 @@ import { eq } from "drizzle-orm";
 import { actorName } from "../../auth/current-user";
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
-import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { DEPLO_REPO } from "../../version";
 import { recordActivity } from "../activity";
-import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "../deplo-github";
+import {
+  describeFailure,
+  GH_HEADERS,
+  GH_TIMEOUT_MS,
+} from "../updates/deplo-github";
 import { ANON, githubRequest } from "../../github/limit";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
+import { saveInstanceSettings } from "../instance-settings/save";
 import { userError } from "../../i18n/user-error";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
 
@@ -46,14 +50,6 @@ export async function readDeveloperMode(): Promise<DeveloperMode> {
   return developerMode();
 }
 
-async function save(set: Partial<typeof instanceSettings.$inferInsert>) {
-  const values = { ...set, updatedAt: nowIso() };
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...values })
-    .onConflictDoUpdate({ target: instanceSettings.id, set: values });
-}
-
 async function record(text: ActivityText) {
   const teamId = await requireActiveTeamId();
   const actor = await actorName();
@@ -76,7 +72,7 @@ export async function setDeveloperMode(
     throw userError("instance.developerMode.needsCanary");
   if (Boolean(row?.enabled) !== enabled) {
     // Off writes it too: a mode turned on before this column existed stays unlocked.
-    await save({ devMode: enabled, devModeUnlocked: true });
+    await saveInstanceSettings({ devMode: enabled, devModeUnlocked: true });
     await record(
       activityText(enabled ? "instance.devModeOn" : "instance.devModeOff"),
     );
@@ -113,7 +109,7 @@ export async function setDeveloperModeBranch(
       branch,
     });
   if (!res.ok) throw new Error(describeFailure(res));
-  await save({ devModeBranch: branch });
+  await saveInstanceSettings({ devModeBranch: branch });
   await record(activityText("instance.devModeBranch", { branch }));
   return { ...now, branch };
 }

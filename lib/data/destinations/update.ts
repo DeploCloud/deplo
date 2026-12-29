@@ -10,12 +10,12 @@ import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { assembleDestination } from "../backup-rows";
+import { assembleDestination } from "../backups/rows";
 import { withServerName, type DestinationDTO } from "./dto";
 import { loadDestination } from "./listing";
 import { testDestination } from "./probe";
 
-export interface UpdateDestinationInput {
+interface UpdateDestinationInput {
   name?: string | null;
   accessKey?: string | null;
   secretKey?: string | null;

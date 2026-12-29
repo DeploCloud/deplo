@@ -19,8 +19,8 @@ import { DevicesPanel } from "./devices-panel";
 import { SecurityGraphic } from "./security-graphic";
 import { cn } from "@/lib/utils";
 import { Bone } from "@/components/ui/skeleton";
-import type { PasskeyDTO } from "@/lib/data/passkeys";
-import type { UserSessionDTO } from "@/lib/data/sessions";
+import type { PasskeyDTO } from "@/lib/data/account/passkeys";
+import type { UserSessionDTO } from "@/lib/data/account/sessions";
 
 const TABS = ["signin", "devices"] as const;
 type TabId = (typeof TABS)[number];

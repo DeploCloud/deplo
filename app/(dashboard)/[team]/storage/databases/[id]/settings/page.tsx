@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Settings2 } from "lucide-react";
-import { appsReachingDatabase } from "@/lib/data/database-usage";
+import { appsReachingDatabase } from "@/lib/data/databases/usage";
 import { getDatabase } from "@/lib/data/databases/rows";
 import { listServersForCurrentTeam } from "@/lib/data/servers/roster";
 import { isDeploHostServer } from "@/lib/deploy/domains";

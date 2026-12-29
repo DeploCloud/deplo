@@ -15,7 +15,7 @@ import {
   projects as projectsTable,
 } from "../../db/schema/control-plane/projects";
 import { appCapabilitiesForTeam, nodeCapabilitiesFor } from "../node-access";
-import { memberScopeFor } from "../node-scope";
+import { memberScopeFor } from "../node-access/scope";
 import { type Db } from "./role-guards";
 import { userError } from "../../i18n/user-error";
 

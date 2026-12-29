@@ -4,7 +4,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { noDeployInFlight } from "../data/restart-loop-guard";
+import { noDeployInFlight } from "../data/restarts/loop-guard";
 import { dispatchAlert } from "./dispatch";
 import { localized } from "./text";
 import { shouldFire } from "./cooldown";

@@ -11,8 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import type {
   StagedPackage,
   StagedUserPermission,
-} from "@/lib/data/extension-packages";
-import type { SettingChange } from "@/lib/data/extension-settings";
+} from "@/lib/data/extensions/packages";
+import type { SettingChange } from "@/lib/data/extensions/settings";
 import { isDestination } from "@/lib/extensions/plain";
 import { ROLE_DEFAULTS } from "@/lib/membership-shared";
 import type { ActionResult } from "@/lib/result";

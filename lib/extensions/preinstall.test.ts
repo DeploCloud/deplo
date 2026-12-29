@@ -34,9 +34,9 @@ import {
   stageExtensionPackage,
   uninstallExtension,
   updateExtension,
-} from "../data/extension-packages";
-import { installChecked } from "../data/extension-install";
-import { registerInstallation } from "../data/extension-installations";
+} from "../data/extensions/packages";
+import { installChecked } from "../data/extensions/install";
+import { registerInstallation } from "../data/extensions/installations";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { ensureTeamRoles } from "../data/roles/builtin-roles";
 import { UserError } from "../i18n/user-error";

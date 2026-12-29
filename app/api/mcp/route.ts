@@ -12,8 +12,8 @@ import {
 import { runWithIdentity } from "@/lib/auth/request-context";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getActiveTeamId, reachableCapabilities } from "@/lib/membership";
-import { getMcpSettings } from "@/lib/data/mcp-settings";
-import { listMcpTeams } from "@/lib/data/mcp-clients";
+import { getMcpSettings } from "@/lib/data/mcp/settings";
+import { listMcpTeams } from "@/lib/data/mcp/clients";
 import { teamIsSuspended, type GraphQLContext } from "@/lib/graphql/context";
 import { rateLimit } from "@/lib/security";
 import { clientAddressKey } from "@/lib/http/client-address";

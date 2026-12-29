@@ -38,7 +38,7 @@ import { getServerById } from "../servers/roster";
 import { setAppStatus, startAppStack } from "../apps/lifecycle";
 import { switchDatabaseStack } from "../databases/lifecycle";
 import { isPausedForMove } from "../deplo-move/source-guard";
-import { freeAfterStop } from "../ip-pool/assign";
+import { freeAfterStop } from "../ip-pool/ports-on-address";
 import { stopWaiting } from "../ip-pool/binding";
 import {
   IN_PROGRESS,
@@ -47,7 +47,7 @@ import {
 import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
 import { startStackOn, stopStackOn } from "../volume-migration";
 
-export type Kind = "app" | "database" | "preview";
+type Kind = "app" | "database" | "preview";
 export interface Running {
   kind: Kind;
   id: string;
@@ -70,7 +70,7 @@ export interface TeamSwitchResult {
 }
 
 // An App mid-deploy counts as running only when it ran before the deploy.
-export function isRunning(a: { status: string; before: string | null }) {
+function isRunning(a: { status: string; before: string | null }) {
   return (
     ["active", "starting", "restoring"].includes(a.status) ||
     (["building", "queued"].includes(a.status) && a.before === "active")

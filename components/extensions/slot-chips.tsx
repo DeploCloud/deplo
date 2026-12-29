@@ -12,7 +12,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import type { BadgeTone, ExtensionSlot } from "@/lib/data/extension-slots";
+import type { BadgeTone, ExtensionSlot } from "@/lib/data/extensions/slots";
 import { cn } from "@/lib/utils";
 import { pageHref } from "./page-href";
 import { useSlots } from "./slot-context";

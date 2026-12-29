@@ -14,7 +14,7 @@ import { useBrand } from "@/components/brand/brand-provider";
 import { useTheme } from "@/components/theme-provider";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "@/lib/nav";
-import type { ExtensionPageLink } from "@/lib/data/extension-pages";
+import type { ExtensionPageLink } from "@/lib/data/extensions/pages";
 import { cn } from "@/lib/utils";
 import { callFunction, fetchToken, type Token } from "./call-client";
 import { ExtensionDropdown } from "./extension-dropdown";

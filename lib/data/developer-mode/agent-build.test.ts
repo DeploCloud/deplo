@@ -19,7 +19,7 @@ import {
   TEAM_A,
 } from "../identity-test-helpers";
 import { seedServerRow } from "../infra-test-helpers";
-import { setCanaryReleases } from "../release-channel";
+import { setCanaryReleases } from "../updates/release-channel";
 import { markServerSeen } from "../servers/agent-handshake";
 import {
   claimAgentUpdate,

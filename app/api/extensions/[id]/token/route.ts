@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { contextRefusal, issueContextToken } from "@/lib/data/extension-pages";
+import { contextRefusal, issueContextToken } from "@/lib/data/extensions/pages";
 import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";
 import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
 

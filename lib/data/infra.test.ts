@@ -29,7 +29,7 @@ import {
   listGithubInstallations,
   upsertInstallation,
   removeGithubApp,
-} from "./github";
+} from "./git/github";
 import { getInstallationToken } from "../github/app";
 import { encryptSecret } from "../crypto";
 import { recordActivity, listActivity } from "./activity";

@@ -44,7 +44,7 @@ import {
   appMoveVolumeNames,
   appOwnVolumeNames,
   assertSafeVolumeNames,
-} from "../project-backup-descriptor";
+} from "../backups/project-descriptor";
 import { dataDir } from "../../data-dir";
 import {
   auth,

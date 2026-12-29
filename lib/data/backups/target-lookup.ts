@@ -10,7 +10,7 @@ import {
 } from "../../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { nowIso } from "../../ids";
-import { assembleBackup } from "../backup-rows";
+import { assembleBackup } from "./rows";
 import { loadAppGraph } from "../app-graph-load";
 import { listServersForTeam } from "../servers/roster";
 import type { Backup, BackupRun, BackupTargetKind } from "../../types/backup";
@@ -46,6 +46,17 @@ export async function databaseServerId(
     .where(and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)))
     .limit(1);
   return rows[0]?.serverId ?? null;
+}
+
+export async function teamBackupRun(runId: string, teamId: string) {
+  const [row] = await getDb()
+    .select()
+    .from(backupRunsTable)
+    .where(
+      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
+    )
+    .limit(1);
+  return row;
 }
 
 export async function destinationExists(

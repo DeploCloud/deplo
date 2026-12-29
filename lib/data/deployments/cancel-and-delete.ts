@@ -102,26 +102,28 @@ const runsNow = () =>
 
 type TerminalRow = { id: string; appId: string; runsNow: boolean };
 
+interface DeploymentFilter {
+  appId?: string;
+  serverId?: string;
+  environment?: string;
+  status?: string;
+}
+
+const inTeamMatching = (teamId: string, filter: DeploymentFilter) =>
+  and(
+    eq(appsTable.teamId, teamId),
+    filter.appId ? eq(deploymentsTable.appId, filter.appId) : undefined,
+    filter.serverId ? onServer(filter.serverId) : undefined,
+    filter.environment
+      ? eq(deploymentsTable.environment, filter.environment)
+      : undefined,
+    filter.status ? eq(deploymentsTable.status, filter.status) : undefined,
+  );
+
 async function terminalDeploymentRows(
   teamId: string,
-  filter: {
-    ids?: string[];
-    appId?: string;
-    serverId?: string;
-    environment?: string;
-    status?: string;
-  },
+  filter: DeploymentFilter & { ids?: string[] },
 ): Promise<TerminalRow[]> {
-  const conds = [
-    eq(appsTable.teamId, teamId),
-    notInArray(deploymentsTable.status, IN_PROGRESS),
-  ];
-  if (filter.appId) conds.push(eq(deploymentsTable.appId, filter.appId));
-  if (filter.serverId) conds.push(onServer(filter.serverId));
-  if (filter.environment)
-    conds.push(eq(deploymentsTable.environment, filter.environment));
-  if (filter.status) conds.push(eq(deploymentsTable.status, filter.status));
-  if (filter.ids) conds.push(inArray(deploymentsTable.id, filter.ids));
   return getDb()
     .select({
       id: deploymentsTable.id,
@@ -130,7 +132,13 @@ async function terminalDeploymentRows(
     })
     .from(deploymentsTable)
     .innerJoin(appsTable, eq(deploymentsTable.appId, appsTable.id))
-    .where(and(...conds));
+    .where(
+      and(
+        inTeamMatching(teamId, filter),
+        notInArray(deploymentsTable.status, IN_PROGRESS),
+        filter.ids ? inArray(deploymentsTable.id, filter.ids) : undefined,
+      ),
+    );
 }
 
 async function removeDeploymentRows(
@@ -249,27 +257,18 @@ export async function deleteAllDeployments(
 
 async function inProgressDeploymentRows(
   teamId: string,
-  filter: {
-    appId?: string;
-    serverId?: string;
-    environment?: string;
-    status?: string;
-  },
+  filter: DeploymentFilter,
 ): Promise<{ id: string; appId: string }[]> {
-  const conds = [
-    eq(appsTable.teamId, teamId),
-    inArray(deploymentsTable.status, IN_PROGRESS),
-  ];
-  if (filter.appId) conds.push(eq(deploymentsTable.appId, filter.appId));
-  if (filter.serverId) conds.push(onServer(filter.serverId));
-  if (filter.environment)
-    conds.push(eq(deploymentsTable.environment, filter.environment));
-  if (filter.status) conds.push(eq(deploymentsTable.status, filter.status));
   return getDb()
     .select({ id: deploymentsTable.id, appId: deploymentsTable.appId })
     .from(deploymentsTable)
     .innerJoin(appsTable, eq(deploymentsTable.appId, appsTable.id))
-    .where(and(...conds));
+    .where(
+      and(
+        inTeamMatching(teamId, filter),
+        inArray(deploymentsTable.status, IN_PROGRESS),
+      ),
+    );
 }
 
 async function settleAppAfterCancel(appId: string): Promise<void> {

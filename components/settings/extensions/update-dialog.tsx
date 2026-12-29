@@ -15,7 +15,7 @@ import {
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { useLastShown } from "@/components/shared/use-last-shown";
-import type { StagedPackage } from "@/lib/data/extension-packages";
+import type { StagedPackage } from "@/lib/data/extensions/packages";
 import type {
   DbChange,
   ManifestChanges,

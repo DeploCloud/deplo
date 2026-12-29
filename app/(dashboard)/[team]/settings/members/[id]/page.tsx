@@ -11,7 +11,7 @@ import {
   reachesWholeTeam,
 } from "@/lib/membership";
 import { listMembers } from "@/lib/data/members/roster";
-import { getMemberAccess } from "@/lib/data/user-access";
+import { getMemberAccess } from "@/lib/data/users/access-read";
 import { listRoles } from "@/lib/data/roles/role-list";
 import { extensionPermissionGroups } from "@/lib/data/roles/extension-grants";
 import { listTeamScopeTree } from "@/lib/data/tokens/scope-tree";

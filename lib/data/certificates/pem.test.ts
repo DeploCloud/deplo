@@ -11,7 +11,7 @@ import {
   RSA_PKCS1_KEY,
   SHOP_WILDCARD_CERT,
   SHOP_WILDCARD_KEY,
-} from "../certificate-test-fixtures";
+} from "./certificate-test-fixtures";
 import {
   certificateCovers,
   describeCertificate,

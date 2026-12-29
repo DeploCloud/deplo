@@ -10,7 +10,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { monitoringSettings } from "../../db/schema/control-plane/instance";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { seedIdentity, TEAM_A, USER_1 } from "../../data/identity-test-helpers";
-import { __resetMonitoringSettingsMemo } from "../../data/monitoring-settings";
+import { __resetMonitoringSettingsMemo } from "../../data/monitoring/settings";
 import { pubSub } from "../../graphql/pubsub";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import type {

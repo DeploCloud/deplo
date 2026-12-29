@@ -34,7 +34,7 @@ import {
   CHAIN_KEY,
   SHOP_WILDCARD_CERT,
   SHOP_WILDCARD_KEY,
-} from "../certificate-test-fixtures";
+} from "./certificate-test-fixtures";
 import { assertHostnameNotAnotherTeams } from "../domains/hostname-claim";
 import { assertCertificateGranted, certificateForHostname } from "./coverage";
 import {

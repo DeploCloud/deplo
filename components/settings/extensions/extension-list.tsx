@@ -24,7 +24,7 @@ import {
   ExtensionsFailedArt,
   NoExtensionsArt,
 } from "@/components/art/settings";
-import type { InstalledExtension } from "@/lib/data/extension-packages";
+import type { InstalledExtension } from "@/lib/data/extensions/packages";
 import type { UploadFailure } from "@/lib/extensions/upload-client";
 import type { ActionResult } from "@/lib/result";
 import { cn } from "@/lib/utils";

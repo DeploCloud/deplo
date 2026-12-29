@@ -28,7 +28,7 @@ import { loadDestination } from "./listing";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
 
-export interface DestinationRemovalImpact {
+interface DestinationRemovalImpact {
   schedules: number;
   runs: number;
   artifacts: number;
@@ -130,7 +130,8 @@ export async function dropDestination(
       );
     const stored = runs.filter((r) => r.objectKey);
     if (stored.length > 0) {
-      const { deleteManyFromDestination } = await import("../backup-transport");
+      const { deleteManyFromDestination } =
+        await import("../backups/transport");
       const creds = await getDestinationWithSecretsForTeam(teamId, id);
       const via =
         destinationServerId(creds.destination, "") ||

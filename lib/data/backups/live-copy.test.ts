@@ -21,7 +21,7 @@ import {
   runDatabaseBackup,
   runScheduledBackup,
 } from "./run-now";
-import { assembleBackup } from "../backup-rows";
+import { assembleBackup } from "./rows";
 import { withKeyedLock } from "../keyed-mutex";
 import { saveNotificationChannel } from "../notifications";
 import { captureFetch } from "../../notify/fetch-capture-test-helpers";

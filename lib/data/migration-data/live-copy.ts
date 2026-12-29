@@ -15,7 +15,7 @@ import { resolveTarget } from "../backups/target-descriptor";
 import { startAndVerifyDatabase } from "./database-verify";
 import type { Landed } from "./landed-targets";
 
-export type DumpSource = (recipient: string) => AsyncIterable<Buffer>;
+type DumpSource = (recipient: string) => AsyncIterable<Buffer>;
 
 // The source dumps through its engine and encrypts to a key only this side holds, so a running database still arrives whole.
 export async function restoreDumpInto(

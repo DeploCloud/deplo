@@ -26,13 +26,13 @@ import { listBackups } from "../../data/backups/schedules";
 import {
   getAppMetrics,
   getDatabaseMetrics,
-} from "../../data/container-metrics";
+} from "../../data/monitoring/containers";
 import { getDatabase, listDatabases } from "../../data/databases/rows";
 import {
   runStorageCall,
   storageRefusal,
   type StorageRead,
-} from "../../data/extension-storage/calls";
+} from "../../data/extensions/storage/calls";
 import {
   cancelAllDeployments,
   cancelDeployment,

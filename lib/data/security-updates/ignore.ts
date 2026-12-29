@@ -21,13 +21,14 @@ import {
 import { recordActivity } from "../activity";
 import { getDatabase } from "../databases/rows";
 import { requireAppCapability } from "../node-access";
+import { findingsImage } from "./read";
 import { userError } from "../../i18n/user-error";
 
-export const IGNORE_DAYS = [30, 90, 180] as const;
+const IGNORE_DAYS = [30, 90, 180] as const;
 const VULN_ID = /^[A-Za-z0-9._:-]{1,100}$/;
 const MAX_REASON = 500;
 
-export interface IgnoreTarget {
+interface IgnoreTarget {
   appId?: string | null;
   databaseId?: string | null;
   vulnIds: string[];
@@ -94,14 +95,7 @@ async function describe(
   const rows = await getDb()
     .selectDistinct({ name: securityFindings.packageName })
     .from(securityFindings)
-    .innerJoin(
-      workloadImages,
-      and(
-        eq(workloadImages.serverId, securityFindings.serverId),
-        eq(workloadImages.workloadId, securityFindings.workloadId),
-        eq(workloadImages.service, securityFindings.service),
-      ),
-    )
+    .innerJoin(workloadImages, findingsImage)
     .where(
       and(
         eq(workloadImages.teamId, teamId),

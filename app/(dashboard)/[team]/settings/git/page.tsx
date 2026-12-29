@@ -5,9 +5,9 @@ import {
   githubAppsAccess,
   listGithubApps,
   teamUsesPreviews,
-} from "@/lib/data/github";
-import { listGitConnections } from "@/lib/data/git-connections";
-import { suggestNewReposEnabled } from "@/lib/data/new-repos";
+} from "@/lib/data/git/github";
+import { listGitConnections } from "@/lib/data/git/connections";
+import { suggestNewReposEnabled } from "@/lib/data/git/new-repos";
 import { PROVIDERS, tokenHelpUrl } from "@/lib/git/providers/registry";
 import { tokenScopesLine } from "@/lib/git/provider-access";
 import type { GitProviderId } from "@/lib/types/git";

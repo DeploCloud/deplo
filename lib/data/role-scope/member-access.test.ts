@@ -25,7 +25,7 @@ import {
 setupRoleScope();
 
 test("a member limited to one folder stops reaching the rest of the team", async () => {
-  const { setMemberAccess } = await import("../user-access");
+  const { setMemberAccess } = await import("../users/access");
 
   assert.ok(await reaches({ kind: "app", id: APP_OUT_PRC }));
   assert.ok(await reaches({ kind: "app", id: APP_TOP }));
@@ -68,7 +68,7 @@ test("a member limited to one folder stops reaching the rest of the team", async
 });
 
 test("a permission taken from one member survives the next role edit", async () => {
-  const { setMemberAccess } = await import("../user-access");
+  const { setMemberAccess } = await import("../users/access");
   const { updateRole } = await import("../roles/role-editing");
   const { listMembers } = await import("../members/roster");
 
@@ -125,7 +125,7 @@ test("a member who follows their role still follows a role edit", async () => {
 });
 
 test("a member given more than their role keeps it, and reads as more", async () => {
-  const { setMemberAccess } = await import("../user-access");
+  const { setMemberAccess } = await import("../users/access");
   const { listMembers } = await import("../members/roster");
 
   await as(ADMIN, () =>
@@ -149,7 +149,7 @@ test("a member given more than their role keeps it, and reads as more", async ()
 });
 
 test("a limited member never resolves as a team administrator", async () => {
-  const { setMemberAccess } = await import("../user-access");
+  const { setMemberAccess } = await import("../users/access");
   const { hasCapability } = await import("../../membership");
 
   await as(ADMIN, () =>

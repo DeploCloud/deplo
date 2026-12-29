@@ -12,7 +12,7 @@ import {
   TRUNCATE_IDENTITY,
   USER_1,
 } from "../identity-test-helpers";
-import { ACME_CERT, ACME_KEY } from "../certificate-test-fixtures";
+import { ACME_CERT, ACME_KEY } from "./certificate-test-fixtures";
 import { certificateExpiryAlerts } from "./expiry";
 import { saveFoundCertificates } from "./store";
 

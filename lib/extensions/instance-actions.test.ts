@@ -9,9 +9,9 @@ import {
   runWithIdentity,
 } from "../auth/request-context";
 import { recordActivity } from "../data/activity";
+import { extensionViewer, mayClickSome } from "../data/extensions/pages";
 import { seedApp, seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import { listApps } from "../data/apps/listing";
-import { extensionViewer, mayClickSome } from "../data/extension-pages";
 import { TEAM_A, TEAM_B, USER_1 } from "../data/identity-test-helpers";
 import { requireInstanceBadge } from "../data/instance-actions/gate";
 import {

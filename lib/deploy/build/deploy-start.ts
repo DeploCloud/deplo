@@ -8,7 +8,7 @@ import { activityText } from "../../i18n/activity-text";
 import { loadAppGraph } from "../../data/app-graph-load";
 import { deploymentToRow } from "../../data/app-graph-rows/deployment";
 import { assertDataCopyIntact } from "../../data/data-copy";
-import { clearDeploymentLogs } from "../../data/deployment-logs";
+import { clearDeploymentLogs } from "../../data/deployments/logs";
 import { assertNotPausedForMove } from "../../data/deplo-move/source-guard";
 import { primaryDomainRow } from "../../data/domains/primary-domain";
 import { assertNotMigrating } from "../../data/migration-guard";

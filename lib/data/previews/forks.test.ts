@@ -15,7 +15,7 @@ import { deployPreviewRow } from "../../deploy/preview-lifecycle/deploy";
 import { openOrSyncPreview } from "../../deploy/preview-lifecycle/open-sync";
 import { previewsDueForReaping } from "../../deploy/preview-lifecycle/reaper";
 import { TEAM_A, USER_1 } from "../identity-test-helpers";
-import { approvePreview, redeployPreview } from "../previews";
+import { approvePreview, redeployPreview } from "./index";
 import {
   PR,
   deploymentsOf,

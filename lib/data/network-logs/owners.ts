@@ -37,7 +37,7 @@ export interface Owner {
   address: "own" | "shared" | "other" | "none" | null;
 }
 
-export interface Tagged {
+interface Tagged {
   ms: number;
   owner: Owner;
   hold: Hold | null;

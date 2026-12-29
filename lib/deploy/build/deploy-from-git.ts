@@ -1,6 +1,6 @@
 import "server-only";
 
-import { autoReadEnvExample } from "../../data/env-example";
+import { autoReadEnvExample } from "../../data/env/example";
 import { normalizeBuildConfig } from "../../frameworks";
 import {
   forkCloneUrl,

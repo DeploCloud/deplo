@@ -8,7 +8,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
-import { markLinkedAppsPending } from "../database-links";
+import { markLinkedAppsPending } from "./links";
 import { encryptSecret } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { waitForReturningLinks } from "../../infra/agent-link/registry";
@@ -28,7 +28,7 @@ import {
   MAX_PORT,
   isValidExposePort,
 } from "../../databases/ports";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "../backups/rows";
 import { assertNotMigrating } from "../migration-guard";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import type { Database } from "../../types/database";

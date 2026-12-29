@@ -21,7 +21,7 @@ import {
   seedServer,
   SERVER_1,
 } from "../app-graph-test-helpers";
-import { completePendingAppMigration } from "../app-migration";
+import { completePendingAppMigration } from "../apps/server-move";
 import {
   stackComesBackAlone,
   stackPublishesOn,
@@ -37,7 +37,7 @@ import type { AlertKey } from "../../types/notification";
 import { saveNotificationChannel } from "../notifications";
 import { restartDatabase } from "../databases/lifecycle";
 import { databasePublicHost, rerouteDatabase } from "../databases/stack";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "../backups/rows";
 import { seedDatabase } from "../backup-test-helpers";
 import { mountsFor } from "../databases/rows";
 import { portsNeedAddress } from "./binding";

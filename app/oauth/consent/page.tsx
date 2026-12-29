@@ -5,7 +5,7 @@ import {
   consentScope,
   getOAuthClientForConsent,
   listConnectableTeamIds,
-} from "@/lib/data/mcp-clients";
+} from "@/lib/data/mcp/clients";
 import {
   PasswordChangeRequiredError,
   TwoFactorRequiredError,

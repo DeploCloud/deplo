@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { FieldLabel } from "@/components/ui/info-tip";
 import { gqlAction } from "@/lib/graphql-client";
-import type { GitConnectionDTO } from "@/lib/data/git-connections";
+import type { GitConnectionDTO } from "@/lib/data/git/connections";
 import { Spinner } from "@/components/ui/spinner";
 
 export function EditDialog({

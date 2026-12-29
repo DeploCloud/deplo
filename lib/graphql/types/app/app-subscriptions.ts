@@ -14,7 +14,7 @@ import { userError } from "../../../i18n/user-error";
 
 builder.subscriptionType({});
 
-export interface ShellPulse {
+interface ShellPulse {
   activeDeployments: number;
   changed: TeamChangeKind | null;
   changedBy: string | null;

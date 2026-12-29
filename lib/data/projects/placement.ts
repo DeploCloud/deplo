@@ -12,13 +12,13 @@ import { actorName } from "../../auth/current-user";
 import { currentMemberScope, requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
-import { relocateApps } from "../relocate-apps";
+import { relocateApps } from "../apps/relocate";
 import { CLASH_SUBJECT, assertNoNameClash } from "../name-clash";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
 import { stackName } from "../../deploy/deploy-key";
 import { requireAppCapability, requireNodeCapability } from "../node-access";
 import { inProjectScope } from "../../auth/request-context";
-import { appInScope } from "../node-scope";
+import { appInScope } from "../node-access/scope";
 import { assertContainerNotMigrating } from "../migration-guard";
 import { userError } from "../../i18n/user-error";
 

@@ -31,7 +31,7 @@ import {
   __resetThisReleaseForTest,
   __setThisReleaseForTest,
 } from "../data/update-stops/decision";
-import { __resetHostTimezoneForTest } from "../data/auto-updates";
+import { __resetHostTimezoneForTest } from "../data/updates/auto";
 import { holdKeyedLock } from "../data/keyed-mutex";
 import { SETTINGS_ID } from "../data/instance-settings/settings-store";
 import { runAutoUpdateTick, tickDue, workInProgress } from "./scheduler";

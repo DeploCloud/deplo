@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 import { appIconProbeTarget } from "../../apps/favicon-detect";
 import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
-import { finalizeDeploymentLogs } from "../../data/deployment-logs";
+import { finalizeDeploymentLogs } from "../../data/deployments/logs";
 import { primaryDomainName } from "../../data/domains/primary-domain";
 import { getDb } from "../../db/client";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";

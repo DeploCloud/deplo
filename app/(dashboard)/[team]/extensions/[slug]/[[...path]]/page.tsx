@@ -6,7 +6,7 @@ import { targetOf } from "@/components/extensions/page-href";
 import {
   getExtensionPage,
   issueContextToken,
-} from "@/lib/data/extension-pages";
+} from "@/lib/data/extensions/pages";
 
 const pathOf = (segments: string[] = []) => `/${segments.join("/")}`;
 

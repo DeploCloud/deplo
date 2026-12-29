@@ -58,7 +58,7 @@ function attributeCopyError(e: unknown): Error {
   return mapVolumeCopyUnsupported(e, "destination");
 }
 
-export function isNotADirectory(e: unknown): boolean {
+function isNotADirectory(e: unknown): boolean {
   return e instanceof Error && /is a file, not a directory/.test(e.message);
 }
 
@@ -249,6 +249,81 @@ async function sourceHasData(
   return archiveHasEntries(source.exportVolume(volumeName));
 }
 
+async function relayArchive(input: {
+  dest: AgentConnection;
+  // What the errors call it: `from` was read as a `noun`, `into` is where it lands.
+  from: string;
+  noun: string;
+  into: string;
+  read: () => AsyncIterable<Buffer>;
+  write: (chunks: AsyncIterable<Buffer>) => Promise<{
+    ok: boolean;
+    error: string;
+    bytesWritten?: number;
+    sha256?: string;
+    dropped?: DroppedEntries;
+  }>;
+  onBytes?: OnBytes;
+  signal?: AbortSignal;
+}): Promise<VolumeCopyResult> {
+  const { dest, from, noun, into, read, write, onBytes, signal } = input;
+  const hash = createHash("sha256");
+  let bytes = 0;
+  const head: Buffer[] = [];
+  let headBytes = 0;
+  const counted = (async function* () {
+    for await (const chunk of read()) {
+      stopIfAborted(signal);
+      bytes += chunk.length;
+      hash.update(chunk);
+      if (headBytes < ARCHIVE_HEAD_BYTES) {
+        head.push(Buffer.from(chunk));
+        headBytes += chunk.length;
+      }
+      report(onBytes, chunk.length);
+      yield chunk;
+    }
+  })();
+
+  let res: Awaited<ReturnType<typeof write>>;
+  try {
+    res = await write(counted);
+  } catch (e) {
+    stopIfAborted(signal);
+    throw attributeCopyError(e);
+  }
+  if (!res.ok) throw new Error(res.error || `agent failed to import ${into}`);
+
+  const digest = hash.digest("hex");
+  if (!(await relayedArchiveHeldEntries(head)))
+    throw new Error(
+      `nothing was copied out of "${from}" - the ${noun} is empty or no longer on that host`,
+    );
+  if (!res.sha256 && (await destMustProveTheCopy(dest)))
+    throw new Error(
+      `the copy of "${from}" arrived unverified: the destination host reported no digest`,
+    );
+  if (res.sha256 && res.sha256 !== digest)
+    throw new Error(
+      `the copy of "${from}" arrived corrupted: ${bytes} bytes sent, digest ${res.sha256} received instead of ${digest}`,
+    );
+  if (
+    res.bytesWritten != null &&
+    res.bytesWritten > 0 &&
+    res.bytesWritten !== bytes
+  )
+    throw new Error(
+      `the copy of "${from}" was truncated: ${bytes} bytes sent, ${res.bytesWritten} written`,
+    );
+
+  return {
+    bytes,
+    sha256: digest,
+    empty: false,
+    dropped: await droppedNote(dest, res.dropped),
+  };
+}
+
 export async function copyVolumeBetween(
   source: { exportVolume(name: string): AsyncIterable<Buffer> },
   dest: AgentConnection,
@@ -266,70 +341,16 @@ export async function copyVolumeBetween(
     throw attributeCopyError(e);
   }
 
-  const hash = createHash("sha256");
-  let bytes = 0;
-  const head: Buffer[] = [];
-  let headBytes = 0;
-  const counted = (async function* () {
-    for await (const chunk of source.exportVolume(volumeName)) {
-      stopIfAborted(signal);
-      bytes += chunk.length;
-      hash.update(chunk);
-      if (headBytes < ARCHIVE_HEAD_BYTES) {
-        head.push(Buffer.from(chunk));
-        headBytes += chunk.length;
-      }
-      report(onBytes, chunk.length);
-      yield chunk;
-    }
-  })();
-
-  let res: {
-    ok: boolean;
-    error: string;
-    bytesWritten?: number;
-    sha256?: string;
-    dropped?: DroppedEntries;
-  };
-  try {
-    res = await dest.importVolume(targetName, true, counted);
-  } catch (e) {
-    stopIfAborted(signal);
-    throw attributeCopyError(e);
-  }
-  if (!res.ok)
-    throw new Error(
-      res.error || `agent failed to import the data volume "${targetName}"`,
-    );
-
-  const digest = hash.digest("hex");
-  if (!(await relayedArchiveHeldEntries(head)))
-    throw new Error(
-      `nothing was copied out of "${volumeName}" - the volume is empty or no longer on that host`,
-    );
-  if (!res.sha256 && (await destMustProveTheCopy(dest)))
-    throw new Error(
-      `the copy of "${volumeName}" arrived unverified: the destination host reported no digest`,
-    );
-  if (res.sha256 && res.sha256 !== digest)
-    throw new Error(
-      `the copy of "${volumeName}" arrived corrupted: ${bytes} bytes sent, digest ${res.sha256} received instead of ${digest}`,
-    );
-  if (
-    res.bytesWritten != null &&
-    res.bytesWritten > 0 &&
-    res.bytesWritten !== bytes
-  )
-    throw new Error(
-      `the copy of "${volumeName}" was truncated: ${bytes} bytes sent, ${res.bytesWritten} written`,
-    );
-
-  return {
-    bytes,
-    sha256: digest,
-    empty: false,
-    dropped: await droppedNote(dest, res.dropped),
-  };
+  return relayArchive({
+    dest,
+    from: volumeName,
+    noun: "volume",
+    into: `the data volume "${targetName}"`,
+    read: () => source.exportVolume(volumeName),
+    write: (chunks) => dest.importVolume(targetName, true, chunks),
+    onBytes,
+    signal,
+  });
 }
 
 export async function copyHostPathBetween(
@@ -341,7 +362,6 @@ export async function copyHostPathBetween(
   targetPath: string,
   onBytes?: OnBytes,
   signal?: AbortSignal,
-  wipe = true,
 ): Promise<VolumeCopyResult> {
   let file = false;
   try {
@@ -363,71 +383,17 @@ export async function copyHostPathBetween(
     }
   }
 
-  const hash = createHash("sha256");
-  let bytes = 0;
-  const head: Buffer[] = [];
-  let headBytes = 0;
-  const counted = (async function* () {
-    for await (const chunk of source.exportHostPath(sourcePath, file)) {
-      stopIfAborted(signal);
-      bytes += chunk.length;
-      hash.update(chunk);
-      if (headBytes < ARCHIVE_HEAD_BYTES) {
-        head.push(Buffer.from(chunk));
-        headBytes += chunk.length;
-      }
-      report(onBytes, chunk.length);
-      yield chunk;
-    }
-  })();
-
-  let res: {
-    ok: boolean;
-    error: string;
-    bytesWritten?: number;
-    sha256?: string;
-    dropped?: DroppedEntries;
-  };
-  try {
-    res = await dest.importHostPath(targetPath, wipe, counted, file);
-  } catch (e) {
-    stopIfAborted(signal);
-    throw attributeCopyError(e);
-  }
-  if (!res.ok)
-    throw new Error(
-      res.error || `agent failed to import the directory "${targetPath}"`,
-    );
-
-  const digest = hash.digest("hex");
-  if (!(await relayedArchiveHeldEntries(head)))
-    throw new Error(
-      `nothing was copied out of "${sourcePath}" - the directory is empty or no longer on that host`,
-    );
-  if (!res.sha256 && (await destMustProveTheCopy(dest)))
-    throw new Error(
-      `the copy of "${sourcePath}" arrived unverified: the destination host reported no digest`,
-    );
-  if (res.sha256 && res.sha256 !== digest)
-    throw new Error(
-      `the copy of "${sourcePath}" arrived corrupted: ${bytes} bytes sent, digest ${res.sha256} received instead of ${digest}`,
-    );
-  if (
-    res.bytesWritten != null &&
-    res.bytesWritten > 0 &&
-    res.bytesWritten !== bytes
-  )
-    throw new Error(
-      `the copy of "${sourcePath}" was truncated: ${bytes} bytes sent, ${res.bytesWritten} written`,
-    );
-
-  return {
-    bytes,
-    sha256: digest,
-    empty: false,
-    file,
-    dropped: await droppedNote(dest, res.dropped),
-  };
+  const copied = await relayArchive({
+    dest,
+    from: sourcePath,
+    noun: "directory",
+    into: `the directory "${targetPath}"`,
+    read: () => source.exportHostPath(sourcePath, file),
+    write: (chunks) => dest.importHostPath(targetPath, true, chunks, file),
+    onBytes,
+    signal,
+  });
+  return { ...copied, file };
 }
 
 export async function copyFilesBetween(

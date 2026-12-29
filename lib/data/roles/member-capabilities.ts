@@ -14,7 +14,7 @@ import {
   expandLegacyCapabilities,
   NODE_GRANTABLE_CAPABILITIES,
 } from "../../membership-shared";
-import { withView } from "../folder-access";
+import { withView } from "../folders/access";
 import { permissionName } from "../../membership";
 import {
   ALL_CAPABILITIES,
@@ -169,26 +169,32 @@ export async function syncMembersOfRole(
       ),
     );
   const ids = members.map((m) => m.id);
-  if (ids.length > 0) {
-    await tx
-      .delete(membershipCapabilitiesTable)
-      .where(
-        and(
-          inArray(membershipCapabilitiesTable.membershipId, ids),
-          memberCapabilityRow,
-        ),
-      );
-    await tx
-      .insert(membershipCapabilitiesTable)
-      .values(
-        ids.flatMap((membershipId) =>
-          caps.map((capability) => ({ membershipId, capability })),
-        ),
-      );
-  }
+  if (ids.length > 0) await replaceMemberCapabilities(tx, ids, caps);
   // Its function permissions too, for custom holders as well: a scope change can take one out of their reach.
   await syncExtensionGrants(tx, { roleIds: [roleId] });
   return ids.length;
+}
+
+export async function replaceMemberCapabilities(
+  tx: DbTx,
+  membershipIds: string[],
+  caps: Capability[],
+): Promise<void> {
+  await tx
+    .delete(membershipCapabilitiesTable)
+    .where(
+      and(
+        inArray(membershipCapabilitiesTable.membershipId, membershipIds),
+        memberCapabilityRow,
+      ),
+    );
+  await tx
+    .insert(membershipCapabilitiesTable)
+    .values(
+      membershipIds.flatMap((membershipId) =>
+        caps.map((capability) => ({ membershipId, capability })),
+      ),
+    );
 }
 
 function sanitizeCapabilities(caps: Capability[] | undefined): Capability[] {

@@ -24,7 +24,7 @@ import { capabilitiesForRole } from "../../membership-shared";
 import { listFolders } from "../folders";
 import { listProjects } from "../projects/read";
 import { listApps } from "../apps/listing";
-import { getMemberAccess } from "../user-access";
+import { getMemberAccess } from "../users/access-read";
 import { listRoles } from "../roles/role-list";
 import { importMigrationMembers } from "./member-invites";
 import { scanMigrationSource } from "./scan";

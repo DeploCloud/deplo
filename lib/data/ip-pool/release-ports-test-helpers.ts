@@ -51,7 +51,8 @@ import { insertDomain } from "../app-graph-load";
 import { uniqueAutoDomainName } from "../domains/hostname-claim";
 import { fakeAddressBook } from "./address-book-test-helpers";
 import { setPoolAddress } from "./pool";
-import { assignAddress, releaseAddress } from "./assign";
+import { assignAddress } from "./assign";
+import { releaseAddress } from "./release";
 
 export const STAFF = "user_staff";
 export const SERVER_2 = "srv_2";

@@ -176,6 +176,11 @@ const registerSchema = z.object({
   teamImage: z.string().max(MAX_AVATAR_STRING_LEN).nullish(),
 });
 
+const setupRefused = (res: { error?: unknown; field?: string }) =>
+  new GraphQLError(safeMessage(res.error), {
+    extensions: res.field ? { field: res.field } : undefined,
+  });
+
 builder.mutationFields((t) => ({
   login: t.field({
     type: AuthPayloadRef,
@@ -299,10 +304,7 @@ builder.mutationFields((t) => ({
       ]);
       if (limited) throw limited;
       const res = await completeSetup(parsed.data);
-      if (!res.ok)
-        throw new GraphQLError(safeMessage(res.error), {
-          extensions: res.field ? { field: res.field } : undefined,
-        });
+      if (!res.ok) throw setupRefused(res);
       return { viewer: await getCurrentUser() };
     },
   }),
@@ -327,10 +329,7 @@ builder.mutationFields((t) => ({
       ]);
       if (limited) throw limited;
       const res = await finishSetup(parsed.data);
-      if (!res.ok)
-        throw new GraphQLError(safeMessage(res.error), {
-          extensions: res.field ? { field: res.field } : undefined,
-        });
+      if (!res.ok) throw setupRefused(res);
       return { viewer: await getCurrentUser() };
     },
   }),

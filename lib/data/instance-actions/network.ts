@@ -5,7 +5,8 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { notFound } from "../../extensions/host/v1";
-import { assignAddressAs, releaseAddressAs } from "../ip-pool/assign";
+import { assignAddressAs } from "../ip-pool/assign";
+import { releaseAddressAs } from "../ip-pool/release";
 import { heldOn, poolLock } from "../ip-pool/binding";
 import {
   cleanPoolAddress,

@@ -35,8 +35,8 @@ import {
   requireMountHostVolumes,
 } from "../../membership";
 import { assertCloneTargetSafe } from "../../git/clone-url";
-import { listGithubInstallations } from "../github";
-import { gitConnectionHostInTeam, urlHost } from "../git-connections";
+import { listGithubInstallations } from "../git/github";
+import { gitConnectionHostInTeam, urlHost } from "../git/connections";
 import type { DeploySource } from "../../types/app";
 import type { GitRepo } from "../../types/build";
 import {

@@ -1,7 +1,26 @@
 import "server-only";
 
-import { and, eq, ne, notInArray, sql } from "drizzle-orm";
-import { appendLog } from "../../data/deployment-logs";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  notExists,
+  notInArray,
+  sql,
+} from "drizzle-orm";
+import { completePendingAppMigration } from "../../data/apps/server-move";
+import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
+import {
+  appendLog,
+  clearDeploymentLogs,
+  finalizeDeploymentLogs,
+} from "../../data/deployments/logs";
+import { sweepSupersededAppImages } from "../../data/docker-cleanup/deploy-sweep";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {

@@ -62,7 +62,7 @@ export interface ImportRunDTO {
   sessionId: string | null;
 }
 
-export interface MigrationSessionRun extends ImportRunDTO {
+interface MigrationSessionRun extends ImportRunDTO {
   members: MigrationInvite[];
 }
 
@@ -70,20 +70,7 @@ export async function resumableMigration(): Promise<ImportRunDTO | null> {
   const teamId = await requireActiveTeamId();
   const user = await getCurrentUser();
   if (!user) return null;
-  const [row] = await getDb()
-    .select()
-    .from(runsTable)
-    .where(
-      and(
-        eq(runsTable.teamId, teamId),
-        isNull(runsTable.reportSeenAt),
-        ne(runsTable.status, "queued"),
-        or(eq(runsTable.actorUserId, user.id), eq(runsTable.status, "running")),
-      ),
-    )
-    .orderBy(desc(runsTable.seq))
-    .limit(1);
-  return row ? (await toRunDTOs([row]))[0] : null;
+  return newestUnseenRun(user.id, [teamId]);
 }
 
 export async function resumableMigrationAnywhere(): Promise<ImportRunDTO | null> {
@@ -92,15 +79,22 @@ export async function resumableMigrationAnywhere(): Promise<ImportRunDTO | null>
   if (!user) return null;
   const mine = (await teamsForUser(user.id)).map((t) => t.id);
   if (mine.length === 0) return null;
+  return newestUnseenRun(user.id, mine);
+}
+
+async function newestUnseenRun(
+  userId: string,
+  teamIds: string[],
+): Promise<ImportRunDTO | null> {
   const [row] = await getDb()
     .select()
     .from(runsTable)
     .where(
       and(
-        inArray(runsTable.teamId, mine),
+        inArray(runsTable.teamId, teamIds),
         isNull(runsTable.reportSeenAt),
         ne(runsTable.status, "queued"),
-        or(eq(runsTable.actorUserId, user.id), eq(runsTable.status, "running")),
+        or(eq(runsTable.actorUserId, userId), eq(runsTable.status, "running")),
       ),
     )
     .orderBy(desc(runsTable.seq))

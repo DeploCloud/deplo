@@ -39,7 +39,7 @@ const FINISHED =
   "This copy already finished. Copying this Deplo again needs a new move code.";
 
 // The ONLY gate of every step: never a session, never an API token (ADR-0035).
-export async function authenticateMoveCode(
+async function authenticateMoveCode(
   raw: string,
   peerInstance: string,
   peerUrl: string,

@@ -34,7 +34,8 @@ import { withKeyedLock } from "../keyed-mutex";
 import { requireAppCapability } from "../node-access";
 import { serverAddresses } from "../servers/addresses";
 import { getServerById, listAllServers } from "../servers/roster";
-import { assignAddressAs, releaseAddressAs } from "./assign";
+import { assignAddressAs } from "./assign";
+import { releaseAddressAs } from "./release";
 import { heldOn, poolLock, type HeldAddress } from "./binding";
 import { cleanPoolAddress } from "./pool";
 import { mayGive, subnetsOn, type PlacedSubnet } from "./subnet-rules";
@@ -43,7 +44,7 @@ import { mayGive, subnetsOn, type PlacedSubnet } from "./subnet-rules";
 const MOST_HELD = 256;
 const COUNTABLE = BigInt(2) ** BigInt(32);
 
-export interface IpSubnetDTO {
+interface IpSubnetDTO {
   cidr: string;
   family: "ipv4" | "ipv6";
   use: SubnetUse;

@@ -7,13 +7,13 @@ import {
   uninstallExtension,
   updateExtension,
   type InstalledExtension,
-} from "@/lib/data/extension-packages";
+} from "@/lib/data/extensions/packages";
 import {
   deleteRemovedExtensionData,
   listRemovedExtensionData,
   type RemovedExtensionData,
-} from "@/lib/data/extension-storage/removed";
-import type { ExtensionSetting } from "@/lib/data/extension-settings";
+} from "@/lib/data/extensions/storage/removed";
+import type { ExtensionSetting } from "@/lib/data/extensions/settings";
 import type { CompatProblem, StrandedExtension } from "@/lib/extensions/compat";
 import type { WorkerHealth } from "@/lib/extensions/breaker";
 

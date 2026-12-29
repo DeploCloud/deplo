@@ -51,7 +51,7 @@ export interface InstanceBranding extends PublicBrand {
   poweredBy: boolean;
 }
 
-export interface BrandingInput {
+interface BrandingInput {
   name?: string | null;
   logoLight?: string | null;
   logoDark?: string | null;

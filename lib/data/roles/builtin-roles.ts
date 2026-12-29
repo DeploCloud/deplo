@@ -18,7 +18,7 @@ import {
   capabilitiesForRole,
   sameCapabilities,
 } from "../../membership-shared";
-import { memberScopeFor } from "../node-scope";
+import { memberScopeFor } from "../node-access/scope";
 import { type Capability, type Role } from "../../types/identity";
 import { actorName, assertNameFree, roleInTeam, type Db } from "./role-guards";
 import {

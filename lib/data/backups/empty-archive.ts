@@ -3,7 +3,7 @@ import "server-only";
 import { gunzipSync } from "node:zlib";
 
 import { tarEntries } from "../../infra/tar-stream";
-import { openArtifactDownload } from "../backup-transport";
+import { openArtifactDownload } from "./transport";
 import type { DestinationWithSecrets } from "../destinations/credentials";
 
 // An App's archive this small is read back whole; a bigger one holds data by its size alone.

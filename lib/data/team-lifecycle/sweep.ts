@@ -17,7 +17,7 @@ import {
 } from "../../scheduler/lease";
 import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
 import { instanceFrozen } from "../deplo-move/freeze";
-import { noDeployInFlight } from "../restart-loop-guard";
+import { noDeployInFlight } from "../restarts/loop-guard";
 import { runDueAppClosures } from "./app-suspension";
 import { runDueTeamClosures } from "./closure";
 import {
@@ -53,7 +53,7 @@ async function finish(what: "stop" | "start"): Promise<number> {
 export const retryPendingStops = () => finish("stop");
 
 /** Starts what a reactivation could not, for the same reasons. */
-export const retryPendingStarts = () => finish("start");
+const retryPendingStarts = () => finish("start");
 
 async function nothingSuspended(): Promise<boolean> {
   const [row] = await getDb()

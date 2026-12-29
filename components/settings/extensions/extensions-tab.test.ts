@@ -14,7 +14,7 @@ import {
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
 import { withIntl } from "@/lib/i18n/render-test-helpers";
-import type { StagedPackage } from "@/lib/data/extension-packages";
+import type { StagedPackage } from "@/lib/data/extensions/packages";
 import { __resetServerConnectionForTests } from "@/lib/server-connection";
 import { ExtensionsTab } from "./extensions-tab";
 

@@ -14,7 +14,7 @@ import type { AgentConnection } from "../../infra/agent-client/connection";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { seedServer, SERVER_1 } from "../app-graph-test-helpers";
 import { seedDatabase } from "../backup-test-helpers";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "../backups/rows";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { mountsFor } from "../databases/rows";
 import { teardownDatabaseStack } from "../databases/stack";

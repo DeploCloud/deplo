@@ -38,8 +38,10 @@ import {
   PRODUCT,
   type RefusedUpdate,
   type UpdateInfo,
-} from "@/components/settings/updates/deplo-updates-state";
-import type { UpdateLogEntry } from "@/lib/data/update-log";
+  updateProgress,
+} from "./deplo-updates-state";
+import { Spinner } from "@/components/ui/spinner";
+import type { UpdateLogEntry } from "@/lib/data/updates/log";
 import { cn } from "@/lib/utils";
 import {
   AutoUpdateRow,

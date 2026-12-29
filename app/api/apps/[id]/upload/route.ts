@@ -4,7 +4,7 @@ import { getAppById } from "@/lib/data/apps/listing";
 import { setAppUpload } from "@/lib/data/apps/settings";
 import { appDeployInFlight } from "@/lib/data/deployments/deployment-queries";
 import { requireAppCapability } from "@/lib/data/node-access";
-import { inTeamOf } from "@/lib/data/resource-team";
+import { inTeamOf } from "@/lib/data/teams/resource-team";
 import {
   storeUpload,
   pruneUploads,

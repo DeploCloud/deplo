@@ -24,9 +24,9 @@ import { appInTeam } from "../app-graph-load";
 import { appCapabilities, requireAppCapability } from "../node-access";
 import { userError, type UserError } from "../../i18n/user-error";
 
-export type ScreenshotTheme = "light" | "dark";
+type ScreenshotTheme = "light" | "dark";
 
-export interface DeploymentScreenshot {
+interface DeploymentScreenshot {
   deploymentId: string;
   capturedAt: string;
   lightUrl: string;

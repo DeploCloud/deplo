@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { githubFullName } from "../github/repo-id";
-import { readGitCredential } from "../data/git-connections";
+import { readGitCredential } from "../data/git/connections";
 import { providerFor } from "../git/providers/registry";
 import { extractArchive } from "../deploy/upload";
 import { normalizeRootRel } from "../deploy/source";

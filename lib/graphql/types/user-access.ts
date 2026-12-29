@@ -1,19 +1,16 @@
 import { builder } from "../builder";
 import type { Capability, Role } from "@/lib/types/identity";
 import { CapabilityEnum, MemberRankEnum } from "./enums";
-import {
-  setMemberAccess,
-  setUserTeamAccess,
-  type AccessNodeGrant,
-  type UserTeamAccessDTO,
-} from "@/lib/data/user-access";
+import { setMemberAccess, setUserTeamAccess } from "@/lib/data/users/access";
+import { type AccessNodeGrant } from "@/lib/data/users/node-grants";
+import { type UserTeamAccessDTO } from "@/lib/data/users/access-read";
 
 const AccessTargetKindEnum = builder.enumType("AccessTargetKind", {
   values: ["project", "folder", "app"] as const,
   description: "What a per-target capability set is attached to.",
 });
 
-export const AccessTargetRef = builder
+const AccessTargetRef = builder
   .objectRef<AccessNodeGrant>("AccessTarget")
   .implement({
     description:
@@ -29,7 +26,7 @@ export const AccessTargetRef = builder
     }),
   });
 
-export const UserTeamAccessRef = builder
+const UserTeamAccessRef = builder
   .objectRef<UserTeamAccessDTO>("UserTeamAccess")
   .implement({
     description:

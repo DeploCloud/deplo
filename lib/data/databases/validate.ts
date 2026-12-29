@@ -58,7 +58,7 @@ export function assertPasswordSafe(password: string): void {
     throw userError("databases.password.unsafe");
 }
 
-export function isValidImageRef(ref: string): boolean {
+function isValidImageRef(ref: string): boolean {
   return /^[A-Za-z0-9][A-Za-z0-9._\-/:@]*$/.test(ref);
 }
 

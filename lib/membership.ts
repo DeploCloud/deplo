@@ -33,8 +33,13 @@ import {
 } from "./types/identity";
 import { currentIdentity, narrowedScope } from "./auth/request-context";
 import { requestIsHttps } from "./public-url";
-import { ACTIVE_TEAM_COOKIE, ACTIVE_TEAM_TTL_SECONDS } from "./team-path";
-import { memberScopeFor, type NodeScope } from "./data/node-scope";
+import {
+  ACTIVE_TEAM_COOKIE,
+  ACTIVE_TEAM_TTL_SECONDS,
+  TEAM_HEADER,
+  pickActiveTeam,
+} from "./team-path";
+import { memberScopeFor, type NodeScope } from "./data/node-access/scope";
 import { databases as databasesTable } from "./db/schema/control-plane/databases";
 import { userError } from "./i18n/user-error";
 import { teamBounds, withinBounds } from "./data/team-lifecycle/bounds";

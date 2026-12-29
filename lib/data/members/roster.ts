@@ -6,7 +6,6 @@ import {
   appGrants as appGrantsTable,
   folderGrants as folderGrantsTable,
   memberships as membershipsTable,
-  membershipCapabilities as membershipCapabilitiesTable,
   projectGrants as projectGrantsTable,
   teamRoles as teamRolesTable,
   teamRoleCapabilities as teamRoleCapabilitiesTable,
@@ -29,7 +28,10 @@ import {
 } from "../../membership";
 import { accessDelta } from "../../membership-shared";
 import { ensureTeamRoles } from "../roles/builtin-roles";
-import { effectiveRoleCapabilities } from "../roles/member-capabilities";
+import {
+  capabilitiesByMembership,
+  effectiveRoleCapabilities,
+} from "../roles/member-capabilities";
 import { loadRoleScopes } from "../roles/scope";
 import type { Capability, Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
@@ -52,29 +54,6 @@ export interface MemberDTO {
   avatarColor: string;
   avatarUrl: string | null;
   createdAt: string;
-}
-
-async function capabilitiesByMembership(
-  db: ReturnType<typeof getDb> | DbTx,
-  membershipIds: string[],
-): Promise<Map<string, Capability[]>> {
-  const byId = new Map<string, Capability[]>();
-  if (membershipIds.length === 0) return byId;
-  const rows = await db
-    .select({
-      membershipId: membershipCapabilitiesTable.membershipId,
-      capability: membershipCapabilitiesTable.capability,
-    })
-    .from(membershipCapabilitiesTable)
-    .where(inArray(membershipCapabilitiesTable.membershipId, membershipIds));
-  for (const r of rows) {
-    // A function permission (ext.*) shares the table and is never a Capability.
-    if (r.capability.startsWith("ext.")) continue;
-    const list = byId.get(r.membershipId) ?? [];
-    list.push(r.capability as Capability);
-    byId.set(r.membershipId, list);
-  }
-  return byId;
 }
 
 export async function listMembers(): Promise<MemberDTO[]> {

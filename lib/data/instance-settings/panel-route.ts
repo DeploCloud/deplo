@@ -64,6 +64,7 @@ import {
   type ErrorKey,
 } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
+import { saveInstanceSettings } from "./save";
 
 // Read on screen in the reader's language; API tokens and MCP get English.
 export const say = (key: ErrorKey) => translateError(currentLocale(), key);
@@ -246,18 +247,7 @@ export async function setPanelFallback(
       );
     });
 
-    const now = nowIso();
-    await getDb()
-      .insert(instanceSettings)
-      .values({
-        id: SETTINGS_ID,
-        panelFallbackDisabled: !enabled,
-        updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: instanceSettings.id,
-        set: { panelFallbackDisabled: !enabled, updatedAt: now },
-      });
+    await saveInstanceSettings({ panelFallbackDisabled: !enabled });
   });
 
   await recordActivity(
