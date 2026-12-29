@@ -16,12 +16,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import { AnimatedHeight } from "@/components/shared/animated-height";
+import { DomainConfigFields } from "@/components/domains/domain-config-fields";
 import {
-  DomainConfigFields,
   initialDomainConfig,
   resolveDomainConfig,
   type DomainConfigState,
-} from "@/components/domains/domain-config-fields";
+} from "@/components/domains/domain-config";
 import { usePendingCreate } from "@/components/shared/pending-create";
 import { gqlAction } from "@/lib/graphql-client";
 import { DomainNameField } from "./domain-name-field";

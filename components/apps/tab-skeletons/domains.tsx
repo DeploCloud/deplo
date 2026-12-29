@@ -8,7 +8,7 @@ import {
   DomainTableFrame,
   DomainsIntro,
 } from "@/components/domains/domain-table";
-import { DomainRowSkeleton } from "@/components/domains/domain-row";
+import { DomainRowSkeleton } from "@/components/domains/domain-row-skeleton";
 
 export function DomainsSkeleton() {
   const t = useTranslations("app.skeleton");
