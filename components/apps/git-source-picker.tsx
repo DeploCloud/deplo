@@ -31,7 +31,7 @@ import {
   type RepoSelection,
 } from "@/components/apps/repo-browser";
 import { GitProviderMark } from "@/components/shared/brand-icons";
-import { ConnectGitProviderDialog } from "@/components/settings/git-connect-dialog";
+import { ConnectGitProviderDialog } from "@/components/settings/git/git-connect-dialog";
 import type { GitConnectionDTO } from "@/lib/data/git-connections";
 import type { GitProviderChoice } from "@/lib/types/git";
 

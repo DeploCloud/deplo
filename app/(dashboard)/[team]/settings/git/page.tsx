@@ -13,7 +13,7 @@ import { tokenScopesLine } from "@/lib/git/provider-access";
 import type { GitProviderId } from "@/lib/types/git";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { safeReturnPath } from "@/lib/utils";
-import { GitPanel } from "@/components/settings/git-panel";
+import { GitPanel } from "@/components/settings/git/git-panel";
 import { GitLockedArt } from "@/components/art/access";
 
 export async function generateMetadata() {
