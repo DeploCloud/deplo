@@ -14,10 +14,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { SourceMoveStatus } from "@/lib/data/deplo-move/source";
-import {
-  MigrationWizard,
-  MigrationWizardSkeleton,
-} from "./migration-wizard/wizard";
+import { MigrationWizard } from "@/components/settings/migrations/migration-wizard/wizard";
+import { MigrationWizardSkeleton } from "@/components/settings/migrations/migration-wizard/wizard-skeleton";
 import { MigrationsHistory } from "./migrations-history";
 import type { ImportRun, ServerChoice, TargetTeam } from "./types";
 

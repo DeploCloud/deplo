@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { gqlAction } from "@/lib/graphql-client";
 import type { PendingMachine } from "../install-step/machine-state";
 import { useSourceCopy, type SourceKind } from "../sources";
-import { type ReviewGroup } from "../review-step";
+import { type ReviewGroup } from "@/components/settings/migrations/review-step";
 import { stepAfterScan, type StepId } from "../steps";
 import {
   addTeam,
