@@ -37,6 +37,10 @@ import { loadAppGraph, loadDomainsForApp } from "../app-graph-load";
 import { renameRehosted } from "../domains/rehost";
 import { repointRedirects } from "../domains/www-pairing";
 import { assertNotMigrating } from "../migration-guard";
+import {
+  assertNotStoreManaged,
+  assertNotStoreUpdating,
+} from "../app-store/guard";
 import { hasPendingLock } from "../keyed-mutex";
 import { assertQuotaServer } from "../quotas/placement";
 import { requireAppCapability } from "../node-access";
@@ -129,6 +133,8 @@ async function sourceWriter(
   move?: { deploy: boolean },
 ): Promise<SourceWriter> {
   const { membership } = await requireAppCapability(id, "configure_apps");
+  // A move keeps the source it has.
+  if (!move) await assertNotStoreManaged(id);
   const teamId = membership.teamId;
   const [row] = await getDb()
     .select({ serverId: appsTable.serverId, slug: appsTable.slug })
@@ -449,6 +455,7 @@ export async function relocateAppOffServer(
   const app = await loadAppGraph(id);
   if (!app) throw userError("apps.notFound");
   assertNotMigrating("app", app.name, app.migrationRunId);
+  await assertNotStoreUpdating(app);
   await applyAppSource(
     id,
     {

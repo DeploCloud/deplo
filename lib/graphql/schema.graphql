@@ -1724,6 +1724,11 @@ input CreateAppInput {
   """
   sharedVarIds: [ID!]
   source: DeploySource!
+
+  """
+  An App Store release. Its own compose is used, `compose` is ignored, and the app is kept updated.
+  """
+  store: StoreReleaseInput
 }
 
 input CreateBackupScheduleInput {
@@ -9130,6 +9135,13 @@ type StoreAppVariant {
   storeAppSlug: String
   variantName: String
   variantSlug: String
+}
+
+"""One release of an App Store app."""
+input StoreReleaseInput {
+  release: Int!
+  templateSlug: String!
+  variantSlug: String!
 }
 
 """A working extension the offered Deplo version would stop."""

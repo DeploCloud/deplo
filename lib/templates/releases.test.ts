@@ -2,7 +2,7 @@ import { beforeEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
 
 import { getTemplateVariant } from "./catalog";
-import { fakeCatalog } from "./release-test-helpers";
+import { catalogEntry, fakeCatalog } from "./release-test-helpers";
 import {
   getStoreRelease,
   latestStoreRelease,
@@ -122,40 +122,8 @@ test("a catalog without releases has none; one that does not answer is an error,
   assert.deepEqual(await storeReleaseNumbers("notes", "default"), []);
 });
 
-const family = {
-  name: "Notes",
-  slug: "notes",
-  logo: null,
-  accent: null,
-  variants: [
-    {
-      name: "Default",
-      slug: "default",
-      shortDescription: "A short description of the app.",
-      description: "A long enough description of the app.",
-      category: {
-        name: "CMS",
-        slug: "cms",
-        icon: "globe",
-        description: "Blogs, sites and the tools around them.",
-      },
-      developedBy: { label: "Acme", url: "https://example.com" },
-      links: { website: "https://example.com" },
-      lastUpdate: "2026-01-01T00:00:00.000Z",
-      createdAt: "2026-01-01T00:00:00.000Z",
-      logo: null,
-      accent: null,
-      images: [],
-      files: {
-        config: "/files/notes/default/template.toml",
-        compose: "/files/notes/default/docker-compose.yml",
-      },
-    },
-  ],
-};
-
 test("a variant with releases is read from its latest one, any other from its files", async () => {
-  catalog.files.set("/templates/notes", JSON.stringify(family));
+  catalog.files.set("/templates/notes", JSON.stringify(catalogEntry));
   catalog.files.set(
     "/files/notes/default/docker-compose.yml",
     compose("latest"),

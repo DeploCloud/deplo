@@ -29,6 +29,7 @@ import { normalizeBuildMethod } from "../../frameworks";
 import { DEFAULT_ROLLBACK_KEEP, MAX_ROLLBACK_KEEP } from "../../types/app";
 import { healthCheckToRow } from "../app-graph-rows/health-check";
 import { requireAppCapability } from "../node-access";
+import { assertNotStoreManaged } from "../app-store/guard";
 import { listGithubInstallations } from "../git/github";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
@@ -231,6 +232,7 @@ export async function setAppUpload(
   upload: UploadArchive,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
+  await assertNotStoreManaged(id);
   const actor = await actorName();
   const before = await loadAppGraph(id);
   const ownLabels = await loadAppTraefikLabels(id);

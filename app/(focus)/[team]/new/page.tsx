@@ -299,6 +299,13 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
                 logo,
                 veil,
                 compose: blueprint?.compose ?? "",
+                store: template.release
+                  ? {
+                      templateSlug: template.slug,
+                      variantSlug: template.variant.slug,
+                      release: template.release.number,
+                    }
+                  : undefined,
                 facts: blueprint?.compose
                   ? composeFacts(blueprint.compose)
                   : undefined,

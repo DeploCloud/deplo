@@ -54,6 +54,10 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   app_preview_env_vars: { kind: "copy", rekey: { value_enc: SECRET } },
   // Run by the old Deplo on its own servers; the deployments they built stay as history.
   app_previews: { kind: "skip" },
+  app_store_installs: COPY,
+  // Their copies of the App's data stay on the old Deplo's servers.
+  app_store_update_changes: { kind: "local" },
+  app_store_updates: { kind: "local" },
   app_volumes: COPY,
   apps: {
     kind: "copy",

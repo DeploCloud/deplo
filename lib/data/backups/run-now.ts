@@ -52,7 +52,7 @@ export async function runBackup(
   });
 }
 
-/** Answers whether the run missed its pause and asks to be tried again; never throws. */
+/** Answers whether the run asks to be tried again: it missed its pause, or its App was being updated. Never throws. */
 export async function runScheduledBackup(
   backup: Backup,
   opts: { secondTry?: boolean } = {},
@@ -84,7 +84,10 @@ export async function runScheduledBackup(
         await saySkippedOnce(backup.teamId, backup, "Scheduler", e.text);
       else await alertMissed(backup, "down");
     }
-    return e instanceof PauseMissedError;
+    return (
+      e instanceof PauseMissedError ||
+      (e instanceof UserError && e.key === "apps.store.updating")
+    );
   }
   return false;
 }

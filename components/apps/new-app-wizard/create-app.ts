@@ -191,6 +191,11 @@ export function buildCreateAppInput({
     logo: isTemplate ? template!.logo : null,
     logoFromStore: isTemplate,
     compose: useCompose ? compose : null,
+    // A compose changed by hand is no longer the release: that App is its team's to update.
+    store:
+      templateCompose && compose === template!.compose
+        ? template!.store
+        : undefined,
     env: filledEnv.length
       ? filledEnv.map((e) => ({
           key: e.key.trim(),

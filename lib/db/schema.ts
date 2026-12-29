@@ -17,6 +17,7 @@ export * from "./schema/control-plane/access-control";
 export * from "./schema/control-plane/account-links";
 export * from "./schema/control-plane/activity";
 export * from "./schema/control-plane/api-tokens";
+export * from "./schema/control-plane/app-store";
 export * from "./schema/control-plane/apps";
 export * from "./schema/control-plane/backups";
 export * from "./schema/control-plane/certificates";
@@ -60,6 +61,7 @@ import * as cpAccessControl from "./schema/control-plane/access-control";
 import * as cpAccountLinks from "./schema/control-plane/account-links";
 import * as cpActivity from "./schema/control-plane/activity";
 import * as cpApiTokens from "./schema/control-plane/api-tokens";
+import * as cpAppStore from "./schema/control-plane/app-store";
 import * as cpApps from "./schema/control-plane/apps";
 import * as cpBackups from "./schema/control-plane/backups";
 import * as cpCertificates from "./schema/control-plane/certificates";
@@ -103,6 +105,7 @@ export const schema = {
   ...cpAccountLinks,
   ...cpActivity,
   ...cpApiTokens,
+  ...cpAppStore,
   ...cpApps,
   ...cpBackups,
   ...cpCertificates,

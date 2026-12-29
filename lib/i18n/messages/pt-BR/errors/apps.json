@@ -185,6 +185,9 @@
   "store": {
     "catalogSilent": "A App Store não respondeu. Tente de novo em instantes.",
     "untrusted": "Esta versão de {app} não é assinada pela App Store, então {brand} não a instala.",
-    "releaseGone": "Essa versão de {app} não está na App Store."
+    "releaseGone": "Essa versão de {app} não está na App Store.",
+    "managed": "{brand} mantém este App atualizado pela App Store, então a origem dele não pode ser alterada. Escolha Personalizar nas configurações para alterar você mesmo.",
+    "updating": "{name} está sendo atualizado. Espere a atualização terminar.",
+    "needsNewerDeplo": "Esta versão de {app} precisa de um {brand} mais recente. Atualize o {brand} primeiro."
   }
 }

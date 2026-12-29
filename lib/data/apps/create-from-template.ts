@@ -61,6 +61,11 @@ export async function createAppFromTemplate(
     logo,
     logoFromTemplate: true,
     compose: blueprint.compose,
+    store: template.release && {
+      templateSlug: template.slug,
+      variantSlug: template.variant.slug,
+      release: template.release.number,
+    },
     env: [
       ...withoutInputs(blueprint.env, inputs),
       ...inputVariables(inputs, values).map(({ key, value, secret }) => ({

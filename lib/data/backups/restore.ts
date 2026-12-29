@@ -30,6 +30,7 @@ import { stopIfSuspended } from "../team-lifecycle/suspension";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
 import { teamBackupRun } from "./target-lookup";
+import { assertNotStoreUpdating } from "../app-store/guard";
 
 export async function restoreBackup(
   runId: string,
@@ -77,6 +78,8 @@ export async function restoreBackup(
       run.databaseId,
       run.appId,
     );
+    if (run.appId)
+      await assertNotStoreUpdating({ id: run.appId, name: target.label });
     try {
       if (run.targetKind === "app" && target.appId)
         await setAppStatus(target.appId, "restoring");

@@ -143,6 +143,8 @@ export const backupRuns = pgTable(
     // How long the App was paused for a consistent volume copy; NULL when it was not.
     heldMs: bigint("held_ms", { mode: "number" }),
     sha256: text("sha256"),
+    // The App Store release the App ran when it was backed up; NULL for any other App.
+    storeRelease: integer("store_release"),
     orphanedAt: isoTimestamptz("orphaned_at"),
     // When the schedule that made it was deleted: nothing prunes it any more, a person removes it.
     scheduleGoneAt: isoTimestamptz("schedule_gone_at"),

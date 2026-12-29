@@ -16,6 +16,7 @@ import {
   assertNotAlreadyBackingUp,
 } from "./execute-backup";
 import { requireBackupCapability } from "./target-access";
+import { assertNotStoreUpdating } from "../app-store/guard";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
 import { settleRestored, stopRestored } from "./restore";
 import {
@@ -82,6 +83,7 @@ export async function prepareUploadRestore(input: {
     });
 
     target = await resolveTarget(teamId, input.kind, databaseId, appId);
+    if (appId) await assertNotStoreUpdating({ id: appId, name: target.label });
 
     const blocked = uploadRestoreRefusal(target);
     if (blocked) throw blocked;

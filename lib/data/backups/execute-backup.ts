@@ -4,6 +4,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
 import { hasPendingLock } from "../keyed-mutex";
+import { assertNotStoreUpdating } from "../app-store/guard";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
@@ -128,7 +129,8 @@ export async function assertNoBackupStarting(
   await getDb().transaction((tx) => claimTarget(tx, teamId, targetId));
 }
 
-async function claimTarget(
+/** One holder at a time: a backup, a restore or an App Store update of the same target meet here. */
+export async function claimTarget(
   tx: DbTx,
   teamId: string,
   targetId: string,
@@ -201,11 +203,14 @@ export async function executeBackup(
     startedAt,
     finishedAt: null,
   };
+  let label = await targetLabel(teamId, opts.kind, opts.databaseId, opts.appId);
   const before = await getDb().transaction(async (tx) => {
     if (targetKey) {
       // Two runs that both passed the checks above meet here, and the second finds the first's row.
       await claimTarget(tx, teamId, targetKey);
       assertNotRestoring();
+      if (opts.kind === "app")
+        await assertNotStoreUpdating({ id: targetKey, name: label }, tx);
     }
     await tx.insert(backupRunsTable).values(backupRunToRow(run));
     if (opts.backupId) {
@@ -226,7 +231,6 @@ export async function executeBackup(
   publishTeamChanged(teamId, "backup");
   opts.onStarted?.(runId);
 
-  let label = await targetLabel(teamId, opts.kind, opts.databaseId, opts.appId);
   let activityAppId: string | null = opts.kind === "app" ? opts.appId : null;
   let activityDatabaseId: string | null =
     opts.kind === "database" ? opts.databaseId : null;

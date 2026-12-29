@@ -66,6 +66,7 @@ builder.mutationFields((t) => ({
         logoFromTemplate:
           input.logoFromStore ?? input.logoFromTemplate ?? false,
         compose: input.compose ?? null,
+        store: input.store ?? null,
         serverId: input.serverId ?? undefined,
         buildServerId: input.buildServerId ?? null,
         composeUpArgs: input.composeUpArgs ?? null,

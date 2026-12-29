@@ -110,3 +110,36 @@ export function fakeCatalog(template = "notes") {
     stranger: pair,
   };
 }
+
+/** What the catalog answers for `/templates/notes`. */
+export const catalogEntry = {
+  name: "Notes",
+  slug: "notes",
+  logo: null,
+  accent: null,
+  variants: [
+    {
+      name: "Default",
+      slug: "default",
+      shortDescription: "A short description of the app.",
+      description: "A long enough description of the app.",
+      category: {
+        name: "CMS",
+        slug: "cms",
+        icon: "globe",
+        description: "Blogs, sites and the tools around them.",
+      },
+      developedBy: { label: "Acme", url: "https://example.com" },
+      links: { website: "https://example.com" },
+      lastUpdate: "2026-01-01T00:00:00.000Z",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      logo: null,
+      accent: null,
+      images: [],
+      files: {
+        config: "/files/notes/default/template.toml",
+        compose: "/files/notes/default/docker-compose.yml",
+      },
+    },
+  ],
+};

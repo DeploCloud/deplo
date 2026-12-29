@@ -23,6 +23,10 @@ import {
 } from "../../membership";
 import { inAppScope } from "../../auth/request-context";
 import { assertNotMigrating } from "../migration-guard";
+import {
+  assertCapabilityDuringUpdate,
+  storeUpdateRunning,
+} from "../app-store/guard";
 import { type Capability } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
 import { type NodeRef, resolveFrom, withView } from "./resolve";
@@ -229,6 +233,7 @@ export async function requireAppCapability(
       appId,
     );
   }
+  assertCapabilityDuringUpdate({ id: appId, ...gate }, cap);
   return gate.ctx;
 }
 
@@ -267,6 +272,7 @@ async function appReach(
   deleting: boolean;
   name: string;
   migrationRunId: string | null;
+  updating: boolean;
 } | null> {
   const rows = await getDb()
     .select({
@@ -277,6 +283,7 @@ async function appReach(
       name: appsTable.name,
       migrationRunId: appsTable.migrationRunId,
       environmentId: appsTable.environmentId,
+      updating: storeUpdateRunning,
     })
     .from(appsTable)
     .where(eq(appsTable.id, appId))
@@ -303,5 +310,6 @@ async function appReach(
     deleting: app.deletingAt != null,
     name: app.name,
     migrationRunId: app.migrationRunId ?? null,
+    updating: app.updating,
   };
 }

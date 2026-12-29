@@ -21,6 +21,7 @@ import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
+import { appStoreUpdates } from "../../db/schema/control-plane/app-store";
 import { cronJobs as cronJobsTable } from "../../db/schema/control-plane/crons";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
@@ -527,6 +528,10 @@ async function moveToTeam(
             .returning({ id: appsTable.id });
           // Somebody else transferred it while this one waited its turn.
           if (moved.length === 0) throw userError("apps.notFound");
+          await tx
+            .update(appStoreUpdates)
+            .set({ teamId: destTeamId })
+            .where(eq(appStoreUpdates.appId, appId));
           // A start its team's reactivation still owes.
           await tx
             .update(suspensionRunning)

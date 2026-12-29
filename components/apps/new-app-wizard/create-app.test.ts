@@ -125,3 +125,33 @@ test("an image typed without a tag is created with the port it declares", async 
   assert.match(String(asked.mock.calls[0].arguments[0]), /image=nginx$/);
   assert.equal(portOf(await withImagePort(input)), 3000, "unread keeps 3000");
 });
+
+test("an App Store app follows its release, until its compose is changed by hand", () => {
+  const store = { templateSlug: "notes", variantSlug: "default", release: 2 };
+  const fromStore = (compose: string) =>
+    buildCreateAppInput(
+      repoApp({
+        source: "compose",
+        isTemplate: true,
+        useCompose: true,
+        templateCompose: true,
+        compose,
+        template: {
+          id: "notes",
+          name: "Notes",
+          description: "",
+          alerts: [],
+          logo: null,
+          compose: "services: {}\n",
+          store,
+          env: [],
+          expose: null,
+          exposes: [],
+          autoDomain: null,
+          mounts: [],
+        },
+      }),
+    )?.store;
+  assert.deepEqual(fromStore("services: {}\n"), store);
+  assert.equal(fromStore("services: {}\n# mine\n"), undefined);
+});

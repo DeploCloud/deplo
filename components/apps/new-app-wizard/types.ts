@@ -37,6 +37,7 @@ export interface WizardTemplate {
   logo: string | null;
   veil?: LogoAccent;
   compose: string;
+  store?: { templateSlug: string; variantSlug: string; release: number };
   /** Read on the server: the wizard has no YAML parser. */
   facts?: ComposeFacts;
   env: { key: string; value: string }[];

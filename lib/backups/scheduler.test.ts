@@ -27,6 +27,8 @@ import {
   invalidateSchedulesPaused,
   resumeMoveSchedules,
 } from "../data/deplo-move/schedules";
+import { seedUpdate } from "../data/app-store/app-store-test-helpers";
+import { appStoreUpdates } from "../db/schema/control-plane/app-store";
 import { runBackup } from "../data/backups/run-now";
 import { activities } from "../db/schema/control-plane/activity";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
@@ -221,6 +223,20 @@ test("a suspended App's schedule waits; the team's others run", async () => {
   await tick(new Date(NOW.getTime() + 60_000));
   assert.equal((await runsFor("bkp_app")).length, 1);
   assert.equal((await runsFor("bkp_db")).length, 2);
+});
+
+test("a schedule due while its App is updated waits for the update, and is not missed", async () => {
+  await seedApp(db, { id: "prj_web", slug: "web" });
+  await seedDue("bkp_app", { targetKind: "app", appId: "prj_web" });
+  await seedDue("bkp_db");
+  await seedUpdate(db, "prj_web");
+  await tick(NOW);
+  assert.equal((await runsFor("bkp_app")).length, 0);
+  assert.equal((await runsFor("bkp_db")).length, 1);
+
+  await db.update(appStoreUpdates).set({ status: "done" });
+  await tick(new Date(NOW.getTime() + 60_000));
+  assert.equal((await runsFor("bkp_app")).length, 1);
 });
 
 test("dedup: two ticks in the same minute fire a schedule only once", async () => {

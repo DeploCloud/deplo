@@ -2437,6 +2437,13 @@
       "when": 1798417899712,
       "tag": "0358_activity_run",
       "breakpoints": true
+    },
+    {
+      "idx": 359,
+      "version": "7",
+      "when": 1798417959712,
+      "tag": "0359_app_store",
+      "breakpoints": true
     }
   ]
 }

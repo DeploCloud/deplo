@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { getAppById } from "@/lib/data/apps/listing";
 import { setAppUpload } from "@/lib/data/apps/settings";
 import { appDeployInFlight } from "@/lib/data/deployments/deployment-queries";
+import { assertNotStoreManaged } from "@/lib/data/app-store/guard";
 import { requireAppCapability } from "@/lib/data/node-access";
 import { inTeamOf } from "@/lib/data/teams/resource-team";
 import {
@@ -50,6 +51,7 @@ async function receiveUpload(
   try {
     // Gate BEFORE any bytes hit disk: setAppUpload re-checks only once the whole stream is written.
     await requireAppCapability(appId, "configure_apps");
+    await assertNotStoreManaged(appId);
   } catch (err) {
     const message =
       userFacingMessage(err) ??

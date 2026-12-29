@@ -185,6 +185,9 @@
   "store": {
     "catalogSilent": "The App Store didn't answer. Try again in a moment.",
     "untrusted": "This version of {app} isn't signed by the App Store, so {brand} won't install it.",
-    "releaseGone": "That version of {app} isn't in the App Store."
+    "releaseGone": "That version of {app} isn't in the App Store.",
+    "managed": "{brand} keeps this App updated from the App Store, so its source cannot be changed. Choose Customize in its settings to change it yourself.",
+    "updating": "{name} is being updated. Wait for the update to finish.",
+    "needsNewerDeplo": "This version of {app} needs a newer {brand}. Update {brand} first."
   }
 }
