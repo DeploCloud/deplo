@@ -1,6 +1,6 @@
 {
   "name": "deplo",
-  "version": "1.0.0-rc.11",
+  "version": "1.0.0-rc.12",
   "deplo": {
     "agent": "1.0.0-rc.12",
     "agentMin": "0.5.5",
