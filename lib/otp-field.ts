@@ -6,7 +6,7 @@ export function isComplete(value: string, length: number): boolean {
   return value.length === length;
 }
 
-export interface OtpEdit {
+interface OtpEdit {
   value: string;
   caret: number;
 }

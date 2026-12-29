@@ -33,7 +33,7 @@ import { ACTIVE_TEAM_COOKIE } from "../team-path";
 import { userError } from "../i18n/user-error";
 import type { AuthenticationResponseJSON } from "@simplewebauthn/browser";
 
-export interface LoginResult {
+interface LoginResult {
   ok: boolean;
   error?: Error;
   requiresTwoFactor?: boolean;

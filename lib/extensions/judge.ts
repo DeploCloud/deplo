@@ -104,7 +104,7 @@ export interface Run {
   fn: string | null;
 }
 
-export type RefusalCode =
+type RefusalCode =
   "FORBIDDEN" | "RATE_LIMITED" | "BAD_INPUT" | "UNAVAILABLE" | "CONFLICT";
 
 /** A no of the Judge, with its code; the reason stays in the log. */
@@ -205,7 +205,7 @@ export async function openRun(input: {
 export const STORAGE_SCHEMA = "storage.schema";
 export const STORAGE_DROP = "storage.drop";
 // An admin setting one of the extension's settings: a worker only reads them.
-export const SETTINGS_WRITE = "settings.write";
+const SETTINGS_WRITE = "settings.write";
 const DEPLO_OWN: readonly string[] = [
   STORAGE_SCHEMA,
   STORAGE_DROP,

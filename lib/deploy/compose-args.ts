@@ -1,5 +1,5 @@
-export const COMPOSE_UP_ARGS_MAX_TOKENS = 24;
-export const COMPOSE_UP_ARGS_MAX_TOKEN_LENGTH = 128;
+const COMPOSE_UP_ARGS_MAX_TOKENS = 24;
+const COMPOSE_UP_ARGS_MAX_TOKEN_LENGTH = 128;
 
 const DENIED = new Set([
   "-p",
@@ -92,7 +92,7 @@ export function forcedComposeUpArgs(raw: string | null | undefined): {
   return { args, dropped };
 }
 
-export type ComposeUpArgsIssue =
+type ComposeUpArgsIssue =
   | { id: "tooMany"; count: number; max: number }
   | { id: "flagFirst"; token: string }
   | { id: "tooLong"; start: string; max: number }

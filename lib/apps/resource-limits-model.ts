@@ -115,7 +115,7 @@ export interface ResourceSize {
   cpuCores: number;
 }
 
-export type HostCapacity = ResourceSize;
+type HostCapacity = ResourceSize;
 
 export function sizeFitsHost(
   size: ResourceSize,

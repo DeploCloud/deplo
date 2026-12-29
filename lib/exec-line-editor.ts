@@ -1,4 +1,4 @@
-export interface LineEditorHost {
+interface LineEditorHost {
   write(data: string): void;
   cols(): number;
   reset(): void;

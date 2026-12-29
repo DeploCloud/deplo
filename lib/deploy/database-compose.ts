@@ -10,7 +10,7 @@ import { formatHostPort } from "../host-address";
 import { deploImageClaim } from "./deplo-image";
 import { userError } from "../i18n/user-error";
 
-export const DB_IMAGES: Record<DatabaseType, (v: string) => string> = {
+const DB_IMAGES: Record<DatabaseType, (v: string) => string> = {
   postgres: (v) => `postgres:${v}-alpine`,
   mysql: (v) => `mysql:${v}`,
   mariadb: (v) => `mariadb:${v}`,

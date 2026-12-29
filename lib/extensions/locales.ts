@@ -8,7 +8,7 @@ import type { Manifest } from "@deplocloud/sdk/manifest";
 import { installationDir } from "./files";
 import type { ManifestChanges, ManifestDiff } from "./manifest-diff";
 
-export type Messages = Record<string, string>;
+type Messages = Record<string, string>;
 
 // Decoded as checkPackage does, which takes a byte order mark.
 function parse(raw: Uint8Array | undefined): Messages {

@@ -1,6 +1,6 @@
 export type DeviceKind = "desktop" | "mobile" | "tablet" | "unknown";
 
-export interface UserAgentInfo {
+interface UserAgentInfo {
   browser: string | null;
   os: string | null;
   device: DeviceKind;

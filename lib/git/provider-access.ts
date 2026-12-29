@@ -98,10 +98,7 @@ const GITEA: AccessRequirement[] = [
   },
 ];
 
-export const PROVIDER_ACCESS: Record<
-  GitProviderId | "github",
-  AccessRequirement[]
-> = {
+const PROVIDER_ACCESS: Record<GitProviderId | "github", AccessRequirement[]> = {
   github: GITHUB,
   gitlab: GITLAB,
   bitbucket: BITBUCKET,
@@ -109,7 +106,7 @@ export const PROVIDER_ACCESS: Record<
   git: [],
 };
 
-export interface AccessFeatures {
+interface AccessFeatures {
   previews?: boolean;
   clone?: boolean;
 }

@@ -6,7 +6,7 @@ import type { VolumeMount } from "../types/container";
 // https://deplo.build/docs/guides/configure/storage#rows-you-did-not-add
 
 /** A place Docker would give an unnamed volume. `service` null: a single-image App's one container. */
-export interface UnnamedPlace {
+interface UnnamedPlace {
   service: string | null;
   path: string;
   origin: "image" | "compose";

@@ -1,4 +1,4 @@
-export interface PortBearingApp {
+interface PortBearingApp {
   build: { port: number };
 }
 

@@ -4,11 +4,11 @@ import type { Messages } from "../i18n/catalog";
 import type { DatabaseType } from "../types/database";
 
 // securityUpdates.subjects, from useTranslations or createTranslator.
-export type SubjectWords = ReturnType<
+type SubjectWords = ReturnType<
   typeof createTranslator<Messages, "securityUpdates.subjects">
 >;
 
-export interface SecurityCount {
+interface SecurityCount {
   count: number;
   exploited: number;
 }

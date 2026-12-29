@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 
-export const CONTEXT_CHUNK_BYTES = 1024 * 1024;
+const CONTEXT_CHUNK_BYTES = 1024 * 1024;
 
 // Streams `dir` as a ustar archive in ~chunkBytes pieces; stopping early kills tar.
 export async function* tarDirChunks(

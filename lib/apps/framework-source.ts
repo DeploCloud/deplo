@@ -66,7 +66,7 @@ function hintsFor(
 }
 
 // The files at the app's root in its repo, and a way to read one: GitHub or a connected provider.
-export interface RepoRoot {
+interface RepoRoot {
   files: string[];
   read(name: string): Promise<string | null>;
 }

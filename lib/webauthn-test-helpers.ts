@@ -33,7 +33,7 @@ export const FLAG = {
   at: 0x40,
 } as const;
 
-export interface Authenticator {
+interface Authenticator {
   credentialId: Buffer;
   counter: number;
   register(opts: {

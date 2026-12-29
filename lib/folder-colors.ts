@@ -1,4 +1,4 @@
-export interface FolderColor {
+interface FolderColor {
   name: string;
   value: string;
 }

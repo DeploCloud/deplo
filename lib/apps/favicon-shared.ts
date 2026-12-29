@@ -31,7 +31,7 @@ export function isGithubRepo(
   }
 }
 
-export type FaviconSourceKind =
+type FaviconSourceKind =
   "github" | "connection" | "upload" | "app-files" | "none";
 
 export function faviconSourceKind(app: {

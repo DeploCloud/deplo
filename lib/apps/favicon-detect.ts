@@ -72,7 +72,7 @@ export async function detectGithubFavicon(
   return toLogoDataUri(bytes, best.path);
 }
 
-export async function detectConnectionFavicon(
+async function detectConnectionFavicon(
   repo: GitRepo,
   rootDirectory: string | null | undefined,
 ): Promise<string | null> {
@@ -156,7 +156,7 @@ export async function detectTreeFavicon(
   return toLogoDataUri(bytes, best.path);
 }
 
-export async function detectUploadFavicon(
+async function detectUploadFavicon(
   archive: UploadArchive,
   rootDirectory?: string | null,
 ): Promise<string | null> {
@@ -188,7 +188,7 @@ export async function detectServedAppFavicon(
   return found ? toLogoDataUri(found.bytes, found.path, found.mime) : null;
 }
 
-export async function detectComposeAppFavicon(
+async function detectComposeAppFavicon(
   serverId: string,
   slug: string,
   target: ServedIconTarget | null,
@@ -198,7 +198,7 @@ export async function detectComposeAppFavicon(
   return target ? detectServedAppFavicon(serverId, target) : null;
 }
 
-export interface FaviconDetectApp {
+interface FaviconDetectApp {
   id: string;
   slug: string;
   serverId: string;

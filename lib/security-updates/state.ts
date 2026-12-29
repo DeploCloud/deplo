@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { instanceSettings } from "../db/schema/control-plane/instance";
 
-export interface SecurityState {
+interface SecurityState {
   checkedAt: string | null;
   failingSince: string | null;
   kevFetchedAt: string | null;

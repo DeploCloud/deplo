@@ -6,7 +6,7 @@ import { schema } from "../db/schema";
 // Which key a re-keyed column is sealed with: lib/crypto's `secrets`, or Better Auth's own.
 export type MoveKey = "secrets" | "better-auth";
 
-export type TablePolicy =
+type TablePolicy =
   | {
       kind: "copy";
       // Opened on the old Deplo, sealed again under the new one's DEPLO_SECRET.
@@ -300,7 +300,7 @@ export interface ForeignKey {
 }
 
 // Constraints that exist only in the SQL migrations, so drizzle's schema cannot report them.
-export const SQL_ONLY_FOREIGN_KEYS: readonly ForeignKey[] = [
+const SQL_ONLY_FOREIGN_KEYS: readonly ForeignKey[] = [
   {
     table: "api_tokens",
     columns: ["oauth_client_id"],
@@ -310,7 +310,7 @@ export const SQL_ONLY_FOREIGN_KEYS: readonly ForeignKey[] = [
   },
 ];
 
-export interface TableShape {
+interface TableShape {
   name: string;
   columns: string[];
   notNull: Set<string>;
@@ -366,7 +366,7 @@ export function foreignKeys(): ForeignKey[] {
   return fks;
 }
 
-export function policyOf(table: string): TablePolicy {
+function policyOf(table: string): TablePolicy {
   const p = MOVE_TABLES[table];
   if (!p) throw new Error(`Table ${table} has no Deplo move policy.`);
   return p;

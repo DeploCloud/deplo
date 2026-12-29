@@ -1,6 +1,6 @@
 import type { BuildConfig, BuildMethod } from "./types/build";
 
-export const BUILD_METHOD_IDS: readonly BuildMethod[] = [
+const BUILD_METHOD_IDS: readonly BuildMethod[] = [
   "railpack",
   "dockerfile",
   "compose",

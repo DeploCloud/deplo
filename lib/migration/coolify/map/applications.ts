@@ -141,9 +141,7 @@ export function coolifyApplication(
   };
 }
 
-export function coolifyHealthCheck(
-  row: CoolifyApplication,
-): HealthCheck | null {
+function coolifyHealthCheck(row: CoolifyApplication): HealthCheck | null {
   if (!row.health_check_enabled) return null;
   const interval = row.health_check_interval ?? HEALTH_CHECK_DEFAULTS.intervalS;
   const timeout = row.health_check_timeout ?? HEALTH_CHECK_DEFAULTS.timeoutS;

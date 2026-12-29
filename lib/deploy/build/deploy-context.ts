@@ -22,7 +22,7 @@ import { rerouteApp } from "./reroute";
 import { composeBuildsFromSource } from "./source-compose";
 import { messageOf } from "../../utils";
 
-export type DeployLegOutcome = "agent" | "failed" | "stack";
+type DeployLegOutcome = "agent" | "failed" | "stack";
 
 export interface DeployLegResult {
   // "stack": the source's compose file was deployed, and that path committed the outcome itself.

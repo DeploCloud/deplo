@@ -45,12 +45,12 @@ import {
 import type { LogLevel } from "../types/deployment";
 import { messageOf } from "../utils";
 
-export interface AgentDeploySink {
+interface AgentDeploySink {
   log: (level: LogLevel, text: string) => void;
   phase?: (phase: DeployPhase) => void;
 }
 
-export interface AgentDeployResult {
+interface AgentDeployResult {
   ready: boolean;
   commitSha: string;
   // The agent's own reason for a failure, already in the log.
@@ -65,7 +65,7 @@ export interface AgentDeployResult {
   imageVolumes?: string[];
 }
 
-export async function fileVolumePathsForApp(appId: string): Promise<string[]> {
+async function fileVolumePathsForApp(appId: string): Promise<string[]> {
   const rows = await getDb()
     .select({ path: appVolumesTable.projectPath })
     .from(appVolumesTable)

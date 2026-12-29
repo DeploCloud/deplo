@@ -337,7 +337,7 @@ async function assertTreeWithinBudget(dir: string): Promise<void> {
   }
 }
 
-export async function rejectSymlinks(dir: string): Promise<void> {
+async function rejectSymlinks(dir: string): Promise<void> {
   const stack = [dir];
   while (stack.length) {
     const current = stack.pop()!;

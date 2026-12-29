@@ -285,7 +285,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   },
 };
 
-export type CapabilityCategoryKey =
+type CapabilityCategoryKey =
   | "apps"
   | "app-config"
   | "organization"
@@ -467,7 +467,7 @@ export const LEGACY_CAPABILITY_EXPANSION: Record<string, Capability[]> = {
   manage_s3: ["manage_backup_destinations"],
 };
 
-export const LEGACY_CAPABILITY_NAMES = Object.keys(LEGACY_CAPABILITY_EXPANSION);
+const LEGACY_CAPABILITY_NAMES = Object.keys(LEGACY_CAPABILITY_EXPANSION);
 
 export const RETIRED_CAPABILITY_NAMES = LEGACY_CAPABILITY_NAMES.filter(
   (n) => !(ALL_CAPABILITIES as string[]).includes(n),

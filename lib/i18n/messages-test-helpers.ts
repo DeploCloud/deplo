@@ -3,7 +3,7 @@ import { createTranslator } from "next-intl";
 import { RAW } from "./catalog";
 import { LOCALES, type Locale } from "./locales";
 
-export type Tree = { [key: string]: string | Tree };
+type Tree = { [key: string]: string | Tree };
 
 export function leaves(tree: Tree, prefix = ""): Map<string, string> {
   const out = new Map<string, string>();

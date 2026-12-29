@@ -30,7 +30,7 @@ import {
 export const SRV_A = "srv_a";
 export const SRV_B = "srv_b";
 
-export type Harness = { db: TestDb; pg: PGlite };
+type Harness = { db: TestDb; pg: PGlite };
 
 export function setupSupervisor(): Harness {
   const h = {} as Harness;

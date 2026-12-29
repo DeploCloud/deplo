@@ -13,7 +13,7 @@ export interface OsvHit {
 }
 
 // One affected package of one OSV record: what security_findings are built from.
-export interface OsvAffectedRow {
+interface OsvAffectedRow {
   vulnId: string;
   ecosystem: string;
   name: string;
@@ -120,7 +120,7 @@ export async function osvVuln(id: string): Promise<OsvRecord | null> {
   return (await res.json()) as OsvRecord;
 }
 
-export function severityOfTenths(tenths: number): Severity | null {
+function severityOfTenths(tenths: number): Severity | null {
   if (tenths >= 90) return "critical";
   if (tenths >= 70) return "high";
   if (tenths >= 40) return "medium";
@@ -154,7 +154,7 @@ function recordConditional(lists: (OsvSeverity[] | undefined)[]) {
   return said.length ? said.every(Boolean) : null;
 }
 
-export interface RecordSeverity {
+interface RecordSeverity {
   severity: Severity | null;
   cvssTenths: number | null;
   conditional: boolean | null;

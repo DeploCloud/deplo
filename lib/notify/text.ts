@@ -34,7 +34,7 @@ export function notifyText(
   return t(key, values as never);
 }
 
-export interface AlertCopy {
+interface AlertCopy {
   title: string;
   body: string;
 }

@@ -11,7 +11,7 @@ import {
   extensionSettings,
 } from "../db/schema/control-plane/extensions";
 
-export interface StoredSetting {
+interface StoredSetting {
   value: string;
   allowPrivate: boolean;
 }

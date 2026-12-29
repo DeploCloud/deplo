@@ -46,14 +46,14 @@ const DB_KIND: Record<DeploExportDatabase["type"], SourceDbKind> = {
   clickhouse: "clickhouse",
 };
 
-export function dbKindOf(d: Pick<DeploExportDatabase, "type">): SourceDbKind {
+function dbKindOf(d: Pick<DeploExportDatabase, "type">): SourceDbKind {
   return DB_KIND[d.type] ?? "unknown";
 }
 
 const pairs = (vars: Pick<DeploExportVar, "key" | "value">[]): EnvPair[] =>
   vars.map(({ key, value }) => ({ key, value }));
 
-export function sharedVarsOf(vars: DeploExportVar[]): SourceSharedEnv | null {
+function sharedVarsOf(vars: DeploExportVar[]): SourceSharedEnv | null {
   if (vars.length === 0) return null;
   return {
     envEntries: pairs(vars),
@@ -61,7 +61,7 @@ export function sharedVarsOf(vars: DeploExportVar[]): SourceSharedEnv | null {
   };
 }
 
-export interface Placement {
+interface Placement {
   projectId: string;
   environmentId: string;
 }
@@ -69,7 +69,7 @@ export interface Placement {
 const TOP = "top";
 
 // Apps outside any project are grouped per folder (and the top level); the import lands each group where it was.
-export function placementOf(
+function placementOf(
   x: DeploExport,
   w: {
     projectId?: string | null;
@@ -429,13 +429,13 @@ export function teamShared(x: DeploExport) {
   return sharedVarsOf(x.sharedVars.filter((v) => v.teamWide));
 }
 
-export function projectShared(x: DeploExport, projectId: string) {
+function projectShared(x: DeploExport, projectId: string) {
   return sharedVarsOf(
     x.sharedVars.filter((v) => !v.teamWide && v.projectIds.includes(projectId)),
   );
 }
 
-export function environmentShared(x: DeploExport, at: Placement) {
+function environmentShared(x: DeploExport, at: Placement) {
   return sharedVarsOf(
     x.sharedVars.filter(
       (v) =>

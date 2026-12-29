@@ -12,7 +12,7 @@ import {
 const EPSS_API = "https://api.first.org/data/v1/epss";
 const PER_CALL = 100;
 
-export interface Epss {
+interface Epss {
   scoreBp: number;
   percentileBp: number;
 }

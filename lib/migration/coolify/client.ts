@@ -12,7 +12,7 @@ export const COOLIFY_PANEL: PanelIdentity = {
   portHint: ":8000",
 };
 
-export interface CoolifyProject {
+interface CoolifyProject {
   uuid: string;
   name?: string | null;
   description?: string | null;
@@ -25,7 +25,7 @@ export interface CoolifyEnvironment {
   project_id?: number | null;
 }
 
-export interface CoolifyServerSettings {
+interface CoolifyServerSettings {
   is_reachable?: boolean | null;
   is_usable?: boolean | null;
   is_swarm_manager?: boolean | null;
@@ -43,14 +43,14 @@ export interface CoolifyServer {
   settings?: CoolifyServerSettings | null;
 }
 
-export interface CoolifyServerResource {
+interface CoolifyServerResource {
   uuid: string;
   name?: string | null;
   type?: string | null;
   status?: string | null;
 }
 
-export interface CoolifyApplicationSettings {
+interface CoolifyApplicationSettings {
   is_static?: boolean | null;
   is_spa?: boolean | null;
   is_force_https_enabled?: boolean | null;
@@ -168,7 +168,7 @@ export interface CoolifyEnv {
   is_shared?: boolean | null;
 }
 
-export interface CoolifyStorage {
+interface CoolifyStorage {
   uuid?: string | null;
   name?: string | null;
   mount_path?: string | null;
@@ -206,7 +206,7 @@ export interface CoolifyS3Storage {
   secret?: string | null;
 }
 
-export interface CoolifyDatabaseBackup {
+interface CoolifyDatabaseBackup {
   uuid?: string | null;
   database_type?: string | null;
   enabled?: boolean | null;
@@ -216,7 +216,7 @@ export interface CoolifyDatabaseBackup {
   database_backup_retention_amount_s3?: number | null;
 }
 
-export interface CoolifyTeam {
+interface CoolifyTeam {
   id?: number | null;
   name?: string | null;
   description?: string | null;

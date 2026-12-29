@@ -16,7 +16,7 @@ export interface RepoTriggerConfig {
   skipUnchanged?: boolean;
 }
 
-export interface RawPushPayload {
+interface RawPushPayload {
   ref?: string;
   deleted?: boolean;
   forced?: boolean;

@@ -31,8 +31,6 @@ export interface Alert extends Localized {
   dedupe?: { id: string; state: string };
 }
 
-export { CHANNEL_TIMEOUT_MS };
-
 let retryDelaysMs = [1_000, 5_000];
 export function __setRetryDelaysForTest(ms: number[]): void {
   retryDelaysMs = ms;

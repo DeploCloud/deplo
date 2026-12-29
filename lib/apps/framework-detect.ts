@@ -56,7 +56,7 @@ export function rootFileNames(
   return out;
 }
 
-export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
+type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 
 const LOCKFILES: readonly (readonly [string, PackageManager])[] = [
   ["bun.lock", "bun"],

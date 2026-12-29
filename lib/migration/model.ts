@@ -49,7 +49,7 @@ export interface SourceDomainRules {
   certificate?: SourceCertificate;
 }
 
-export type SourceCertificate =
+type SourceCertificate =
   | { certPem: string; keyPem: string }
   | { withheld: "admin" | "missing" | "unreadable" | "old" };
 
@@ -72,7 +72,7 @@ export interface SourcePort {
   protocol?: string | null;
 }
 
-export interface SourceSecurity {
+interface SourceSecurity {
   securityId: string;
   username: string;
   password: string;
@@ -384,14 +384,14 @@ export interface SourceFolder {
 export type SourceLanding =
   { kind: "folder"; folders: SourceFolder[] } | { kind: "top" };
 
-export interface SourceNodeScope {
+interface SourceNodeScope {
   projectIds: string[];
   environmentIds: string[];
   folderIds: string[];
   appIds: string[];
 }
 
-export interface SourceRole {
+interface SourceRole {
   id: string;
   name: string;
   description: string | null;
@@ -489,7 +489,7 @@ export interface SourceSchedule {
   native?: SourceCronSettings | null;
 }
 
-export interface SourceCronSettings {
+interface SourceCronSettings {
   description?: string;
   timezone?: string;
   shell?: string;

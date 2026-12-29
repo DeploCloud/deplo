@@ -3,7 +3,7 @@ import "server-only";
 import { showsPoweredBy, type BrandState } from "../branding/current";
 import type { EmailMessage } from "./email";
 
-export interface EmailBrand {
+interface EmailBrand {
   state: BrandState;
   signature: string | null;
   // Absolute: a mail client has no panel to resolve a path against.

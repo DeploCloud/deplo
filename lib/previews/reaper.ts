@@ -56,9 +56,7 @@ const state: ReaperState = (g[STATE_KEY] ??= {
   lastChecked: "",
 });
 
-export async function runPreviewReaperTick(
-  now: Date = new Date(),
-): Promise<void> {
+async function runPreviewReaperTick(now: Date = new Date()): Promise<void> {
   if (await instanceFrozen()) return;
   if (state.ticking) return;
   state.ticking = true;

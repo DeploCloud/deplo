@@ -2,7 +2,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
 import type { DestinationStatus } from "@/lib/types/backup";
 
-export interface DestinationProbe {
+interface DestinationProbe {
   id: string;
   status: DestinationStatus;
   lastTestError: string | null;

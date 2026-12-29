@@ -2,7 +2,7 @@ import { isReservedSharedName } from "./deploy/compose-lint/reserved-names";
 import type { Domain } from "./types/domain";
 
 // Why a compose domain reaches nothing; its words live in domains.routing.
-export type DomainRoutingIssue = {
+type DomainRoutingIssue = {
   key: "noContainer" | "reserved" | "missing";
   service: string;
 };

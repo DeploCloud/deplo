@@ -26,7 +26,7 @@ import {
 const TICK_MS = 5 * 60_000;
 // A deploy's containers settle first, then its image is read.
 const SOON_MS = 20_000;
-export const FULL_MATCH_EVERY_MS = 6 * 60 * 60_000;
+const FULL_MATCH_EVERY_MS = 6 * 60 * 60_000;
 const KEV_EVERY_MS = 24 * 60 * 60_000;
 
 interface SchedulerState {

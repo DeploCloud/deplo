@@ -1,4 +1,4 @@
-export const AVATAR_COLORS = [
+const AVATAR_COLORS = [
   "#50e3c2",
   "#f5a623",
   "#7928ca",

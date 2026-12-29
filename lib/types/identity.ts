@@ -141,7 +141,7 @@ export interface Membership {
   createdAt: string;
 }
 
-export type RegistrationLinkStatus = "pending" | "used" | "revoked";
+type RegistrationLinkStatus = "pending" | "used" | "revoked";
 
 export interface RegistrationLink {
   id: ID;

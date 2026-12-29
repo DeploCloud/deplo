@@ -21,7 +21,7 @@ export function isIpv4(s: string): boolean {
   return !!m && m.slice(1).every((o) => Number(o) <= 255);
 }
 
-export function isIpv6(s: string): boolean {
+function isIpv6(s: string): boolean {
   return s.includes(":") && canonicalIpv6(s.trim()) !== null;
 }
 
@@ -249,14 +249,14 @@ export function assertLetsencryptQuota(
   }
 }
 
-export function cloudflareCertResolver(): string {
+function cloudflareCertResolver(): string {
   return process.env.DEPLO_CLOUDFLARE_CERT_RESOLVER?.trim() || "cloudflare";
 }
 
 // A temporary address nothing outside reaches. No authority can validate it, and every failed try counts
 // against Let's Encrypt's limits, so its router keeps HTTPS on the proxy's own certificate.
 // KEEP IN SYNC with private_generated_host in scripts/install/panel/host-helpers.sh.
-export function isPrivateTemporaryAddress(name: string): boolean {
+function isPrivateTemporaryAddress(name: string): boolean {
   const ip = wildcardEmbeddedIp(name);
   return ip != null && (isPrivateIpv4(ip) || isLoopbackIp(ip));
 }
@@ -435,7 +435,7 @@ export function rehostEmbeddedWildcard(
   );
 }
 
-export interface BlueprintHosts {
+interface BlueprintHosts {
   autoDomain?: string | null;
   extraDomains?:
     | { service: string; port: number; host: string; path?: string | null }[]

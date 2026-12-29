@@ -1,7 +1,7 @@
 export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 200;
 
-export const PASSWORD_RULES = [
+const PASSWORD_RULES = [
   {
     id: "length",
     regex: new RegExp(`.{${PASSWORD_MIN_LENGTH},}`),
@@ -17,8 +17,8 @@ export const PASSWORD_RULES = [
   },
 ] as const;
 
-export type PasswordRuleId = (typeof PASSWORD_RULES)[number]["id"];
-export type PasswordRuleStatus = {
+type PasswordRuleId = (typeof PASSWORD_RULES)[number]["id"];
+type PasswordRuleStatus = {
   id: PasswordRuleId;
   text: string;
   met: boolean;

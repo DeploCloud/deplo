@@ -3,13 +3,13 @@ import type { ID } from "./identity";
 export type ServerStatus =
   "online" | "warning" | "error" | "offline" | "provisioning";
 
-export interface ServerAgent {
+interface ServerAgent {
   certFingerprint: string;
   certPem: string;
   version: string;
 }
 
-export interface ServerBootstrap {
+interface ServerBootstrap {
   tokenHash: string;
   expiresAt: string;
   usedAt: string | null;

@@ -1,10 +1,10 @@
 import type { LogLine } from "./types/deployment";
 
-export type BuildPhaseKey =
+type BuildPhaseKey =
   "initialize" | "clone" | "extract" | "pull" | "prepare" | "build" | "deploy";
 
 // `key` names the phase under deployments.phases.
-export interface BuildPhase {
+interface BuildPhase {
   key: BuildPhaseKey;
   startMs: number;
   ms: number;

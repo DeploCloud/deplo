@@ -9,7 +9,7 @@ import { safeReturnPath } from "@/lib/utils";
 import { userError } from "../i18n/user-error";
 import { brandName } from "../branding/current";
 
-export interface AppManifest {
+interface AppManifest {
   name: string;
   url: string;
   hook_attributes: { url: string; active: boolean };

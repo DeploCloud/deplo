@@ -19,7 +19,7 @@ export const MOVE_PEER_URL_HEADER = "x-deplo-move-peer-url";
 // The filename of an uploaded archive, on the `upload` step's response.
 export const MOVE_FILENAME_HEADER = "x-deplo-move-filename";
 
-export const MOVE_STEPS = [
+const MOVE_STEPS = [
   "hello",
   "dump",
   "workload",

@@ -20,7 +20,7 @@ import {
 
 type Rec = Record<string, unknown>;
 
-export interface SourceComposeResult {
+interface SourceComposeResult {
   // The stack as stored on the app: paths stay relative to the checkout.
   yaml: string;
   notes: string[];
@@ -216,7 +216,7 @@ const checkoutRel = (p: string) => {
   return n === "." ? "" : n.replace(/^\.\//, "").replace(/\/+$/, "");
 };
 
-export interface SwappableEnvFile {
+interface SwappableEnvFile {
   service: string;
   file: string;
   folder: string;

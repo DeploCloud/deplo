@@ -3,7 +3,7 @@ import type { CronRunStatus } from "../types/cron";
 
 type Crons = Messages["crons"];
 
-export interface CronRunStatusMeta {
+interface CronRunStatusMeta {
   variant: "success" | "destructive" | "warning" | "muted";
   // Keys under crons.runStatus and crons.runNote.
   label: keyof Crons["runStatus"];

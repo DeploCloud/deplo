@@ -158,7 +158,7 @@ function startOne(serverId: string, depId: string, key: string): void {
     });
 }
 
-export function scheduleServer(serverId: string): void {
+function scheduleServer(serverId: string): void {
   const lane = laneFor(serverId);
   lane.dirty = true;
   if (lane.pumping) return;

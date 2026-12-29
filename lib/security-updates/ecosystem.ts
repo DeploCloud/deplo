@@ -1,5 +1,5 @@
 import { parseImageRef } from "../registry/image-ref";
-export interface Purl {
+interface Purl {
   type: string;
   namespace: string;
   name: string;
@@ -13,7 +13,7 @@ export interface OsvQuery {
   version: string;
 }
 
-export interface Distro {
+interface Distro {
   id: string;
   version: string;
 }

@@ -11,7 +11,7 @@ import { buildUsageReport, DAY_MS, USAGE_REPORT_URL } from "./report";
 
 const TIMEOUT_MS = 10_000;
 
-export type UsageSendOutcome = "skipped" | "sent" | "failed";
+type UsageSendOutcome = "skipped" | "sent" | "failed";
 
 // The maintenance sweep is the only caller (ADR-0033). Every rule that says "do not send" lives here.
 export async function sendUsageReport(

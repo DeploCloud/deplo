@@ -1,5 +1,5 @@
 // The agents the connect wizard knows, as stored on api_tokens.mcp_agent.
-export const MCP_AGENT_IDS = [
+const MCP_AGENT_IDS = [
   "claude-web",
   "chatgpt",
   "claude-code",

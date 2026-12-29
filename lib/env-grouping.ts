@@ -2,13 +2,13 @@ export const TOP_LEVEL = "__top_level__";
 
 export const TOP_LEVEL_NAME = "Standalone";
 
-export interface GroupableApp {
+interface GroupableApp {
   id: string;
   name: string;
   projectId: string | null;
 }
 
-export interface GroupProject {
+interface GroupProject {
   id: string;
   name: string;
   color?: string | null;

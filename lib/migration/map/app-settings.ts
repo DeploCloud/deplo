@@ -19,7 +19,7 @@ import type {
 
 import { type Mapped, truncate } from "./source-platform";
 
-export type ResourceInput = {
+type ResourceInput = {
   [K in keyof ResourceLimits]?: ResourceLimits[K] | null;
 };
 

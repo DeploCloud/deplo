@@ -55,7 +55,7 @@ import {
   type DeployTarget,
 } from "./deployment-state";
 
-export interface ComposeStackApp {
+interface ComposeStackApp {
   id: string;
   teamId: string;
   environmentId?: string | null;
@@ -70,7 +70,7 @@ export interface ComposeStackApp {
   volumes?: VolumeMount[] | null;
 }
 
-export interface ComposeStackOpts {
+interface ComposeStackOpts {
   depId: string;
   // Set for a stack read from the app's own source: its paths live in the agent's working copy.
   sourceDir?: string;

@@ -18,7 +18,7 @@ const MAX_REDIRECTS = 3;
 const TIMEOUT_MS = 10_000;
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 
-export interface ComposeFromUrl {
+interface ComposeFromUrl {
   compose: string;
   config: string;
   logo: string | null;

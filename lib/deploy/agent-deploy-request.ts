@@ -89,7 +89,7 @@ export function buildSpecFor(build: BuildConfig): BuildSpec {
   };
 }
 
-export interface DockerfileDescriptor {
+interface DockerfileDescriptor {
   dockerfilePath: string;
   contextPath: string;
   targetStage: string;
@@ -254,7 +254,7 @@ function buildFieldsFor(build: BuildConfig): Partial<DeployRequest> {
   };
 }
 
-export const COMPOSE_FILE_NAMES = [
+const COMPOSE_FILE_NAMES = [
   "compose.yaml",
   "compose.yml",
   "docker-compose.yaml",

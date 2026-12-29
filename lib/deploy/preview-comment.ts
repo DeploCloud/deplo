@@ -17,7 +17,7 @@ import { brandName } from "../branding/current";
 
 const MARKER = "<!-- deplo-preview -->";
 
-export type PreviewCommentState =
+type PreviewCommentState =
   | { kind: "building" }
   | { kind: "ready" }
   | { kind: "failed" }
@@ -86,7 +86,7 @@ export function previewCommentBody(input: {
   return parts.join("\n") + "\n";
 }
 
-export const COMMENT_RETRY_DELAYS_MS = [2_000, 6_000, 15_000];
+const COMMENT_RETRY_DELAYS_MS = [2_000, 6_000, 15_000];
 
 export async function retryTransient<T>(
   fn: () => Promise<T>,

@@ -2,7 +2,7 @@ import { parseEnvBlob, sharedRefsIn } from "../../map/env";
 import type { SharedRef } from "../../map/env";
 import type { CoolifyEnv } from "../client";
 
-export interface CoolifyEnvRead {
+interface CoolifyEnvRead {
   blob: string;
   previewKeys: string[];
   previewBlob: string;

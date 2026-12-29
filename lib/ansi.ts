@@ -1,4 +1,4 @@
-export interface AnsiSegment {
+interface AnsiSegment {
   text: string;
   className: string;
 }

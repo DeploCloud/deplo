@@ -1,4 +1,4 @@
-export interface OomSample {
+interface OomSample {
   name: string;
   containerId: string;
   oomKills: number;

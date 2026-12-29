@@ -102,7 +102,7 @@ function appInstallRoot(ecosystem: string, location: string): boolean {
   return false;
 }
 
-export interface Scoped {
+interface Scoped {
   fix: string;
   ecosystem: string;
   packageName: string;

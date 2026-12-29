@@ -5,7 +5,7 @@ import { bash, shellFn } from "./install-script-test-helpers";
 
 test("a fatal shell error still names the transcript", async () => {
   const quote = (s: string) => `'${s.replaceAll("'", `'\\''`)}'`;
-  const harness = (file: string, body: string) => `set -Eeuo pipefail
+  const harness = `set -Eeuo pipefail
 UI_ACTION=install; UI_PHASE="Reverse proxy"; UI_LOG=/tmp/deplo-test.log; UI_TTY=0
 spin_kill() { :; }; blank() { :; }
 err() { printf 'ERR %s\\n' "$1"; }; note() { printf 'NOTE %s\\n' "$1"; }
@@ -14,10 +14,10 @@ __CLEANUP__
 __ON_ERR__
 trap 'ui_cleanup' EXIT
 trap 'on_err $LINENO' ERR
-${body}`;
+`;
 
   for (const file of ["install.sh", "install-agent.sh", "uninstall.sh"]) {
-    const script = harness(file, "")
+    const script = harness
       .replace("__CLEANUP__", await shellFn(file, "ui_cleanup"))
       .replace("__ON_ERR__", await shellFn(file, "on_err"));
 

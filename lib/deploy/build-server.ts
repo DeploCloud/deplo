@@ -10,14 +10,14 @@ import { isBuildFallbackServer, isDeploHostServer } from "./domains";
 import type { App } from "../types/app";
 import type { Server } from "../types/server";
 
-export type BuildServerChoice =
+type BuildServerChoice =
   | { serverId: string; reason: "pinned" | "automatic" }
   | {
       serverId: null;
       reason: "own-server" | "none-available" | "arch-mismatch";
     };
 
-export interface BuildPlan {
+interface BuildPlan {
   chain: string[];
   local: boolean;
   missed: {

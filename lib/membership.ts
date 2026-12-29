@@ -78,7 +78,7 @@ import {
   teamAddresses,
 } from "./data/ip-pool/binding";
 
-export { CAPABILITY_META, capabilitiesForRole } from "./membership-shared";
+export { capabilitiesForRole } from "./membership-shared";
 
 export const teamsWhereUserHolds = cache(async function teamsWhereUserHolds(
   userId: string,
@@ -148,7 +148,7 @@ export class PasswordChangeRequiredError extends UserError {
 }
 
 // Who asks for a second factor: a team, or one of its roles.
-export type TwoFactorMandate = { team: string; role?: string | null };
+type TwoFactorMandate = { team: string; role?: string | null };
 
 function mandateName(m: TwoFactorMandate, inTeam = false) {
   return (locale: Locale): string =>
@@ -424,7 +424,7 @@ export interface ActiveMembership {
   membership: Pick<Membership, "teamId" | "role" | "capabilities">;
 }
 
-export interface PersonMembership extends ActiveMembership {
+interface PersonMembership extends ActiveMembership {
   userId: string;
   membership: Membership;
 }
@@ -710,7 +710,7 @@ export async function storedInstanceAdmin(userId: string): Promise<boolean> {
   );
 }
 
-export type ResourceKind = "app" | "database" | "project";
+type ResourceKind = "app" | "database" | "project";
 
 /** Whether the member sees one resource of the team, by the same rules Deplo shows it to them with. */
 export async function memberReachesResource(

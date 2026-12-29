@@ -21,7 +21,7 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { SCREENSHOT_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 
 // Besides the app's production deployment, which is always kept.
-export const SCREENSHOTS_KEPT = 20;
+const SCREENSHOTS_KEPT = 20;
 export const SCREENSHOT_RETRY_MS = 60_000;
 
 export type CaptureResult =

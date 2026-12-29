@@ -5,7 +5,7 @@ import type { CommitSignature } from "../types/deployment";
 import { githubGet, OWNER_REPO_RE } from "./app";
 import { githubFullName } from "./repo-id";
 
-export interface BranchHead {
+interface BranchHead {
   sha: string;
   message: string;
   author: string;

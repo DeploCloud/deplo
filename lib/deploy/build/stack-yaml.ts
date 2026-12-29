@@ -47,7 +47,7 @@ export function readStackEnvFromYaml(
   }
 }
 
-export type StackVolume = {
+type StackVolume = {
   type?: "named" | "app" | "host";
   name: string;
   projectPath?: string;

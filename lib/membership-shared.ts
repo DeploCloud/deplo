@@ -5,15 +5,7 @@ import {
   expandLegacyCapabilities,
 } from "./capabilities";
 
-export {
-  CAPABILITY_META,
-  CAPABILITY_CATEGORIES,
-  LEGACY_CAPABILITY_EXPANSION,
-  RETIRED_CAPABILITY_NAMES,
-  expandLegacyCapabilities,
-  capabilitySearchText,
-  type CapabilityMeta,
-} from "./capabilities";
+export { CAPABILITY_META, expandLegacyCapabilities } from "./capabilities";
 
 export const CAPABILITY_PRESETS: Record<Role, Capability[]> = {
   owner: [...ALL_CAPABILITIES],

@@ -2,7 +2,7 @@ import "server-only";
 
 import { spawn } from "node:child_process";
 
-export interface StreamOpts {
+interface StreamOpts {
   cwd?: string;
   env?: NodeJS.ProcessEnv;
   timeout?: number;

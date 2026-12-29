@@ -20,7 +20,7 @@ import { userError } from "../i18n/user-error";
 const UA = "Deplo";
 const STATE_KIND = "github-user";
 
-export function githubCallbackUrl(publicBase: string): string {
+function githubCallbackUrl(publicBase: string): string {
   return `${publicBase.replace(/\/+$/, "")}/api/github/callback`;
 }
 
@@ -184,7 +184,7 @@ export async function completeUserAuthorize(
   return login;
 }
 
-export interface GithubUserSignIn {
+interface GithubUserSignIn {
   login: string;
   token: string;
 }

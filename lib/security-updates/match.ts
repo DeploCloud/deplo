@@ -212,7 +212,7 @@ interface Subject {
   fixed: number;
 }
 
-export interface MatchResult {
+interface MatchResult {
   workloads: number;
   findings: number;
 }

@@ -79,7 +79,7 @@ async function answersAsDeplo(baseUrl: string): Promise<boolean> {
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export class PanelNotIdentifiedError extends UserError {
+class PanelNotIdentifiedError extends UserError {
   constructor(key: ErrorKey, params?: ErrorParams) {
     super(key, params);
     this.name = "PanelNotIdentifiedError";

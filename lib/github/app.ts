@@ -78,7 +78,7 @@ async function findInstallation(
   return { app: assembleGithubApp(appRows[0]), install };
 }
 
-export interface InstallationAccount {
+interface InstallationAccount {
   installationId: number;
   accountLogin: string;
   accountType: "User" | "Organization";
@@ -255,7 +255,7 @@ async function firstTeamInstallationId(teamId: string): Promise<string | null> {
   return rows[0]?.id ?? null;
 }
 
-export interface GithubRepoSummary {
+interface GithubRepoSummary {
   fullName: string;
   name: string;
   private: boolean;
@@ -394,7 +394,7 @@ export async function checkRepoVisible(
     });
 }
 
-export interface RepoTreeBlob {
+interface RepoTreeBlob {
   path: string;
   size: number;
   sha: string;
@@ -494,7 +494,7 @@ export async function installationCloneUrl(
   return `https://x-access-token:${token}@github.com/${path}.git`;
 }
 
-export interface GithubAppAccess {
+interface GithubAppAccess {
   missingCore: AccessRequirement[];
   missingPreviews: AccessRequirement[];
   missingClone: AccessRequirement[];

@@ -35,7 +35,7 @@ export const UPDATE_SOURCE = /* GraphQL */ `
   }
 `;
 
-export const CURRENT_SOURCE = /* GraphQL */ `
+const CURRENT_SOURCE = /* GraphQL */ `
   query McpAppSource($q: String) {
     apps(q: $q) {
       id

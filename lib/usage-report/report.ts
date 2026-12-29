@@ -29,7 +29,7 @@ export const USAGE_REPORT_SCHEMA = 1;
 export const USAGE_REPORT_URL = "https://usage.deplo.build/v1/report";
 const HOSTS_CAP = 500;
 
-export interface UsageReportHost {
+interface UsageReportHost {
   agentVersion: string | null;
   dockerVersion: string;
   arch: string;
@@ -38,7 +38,7 @@ export interface UsageReportHost {
   importOnly: boolean;
 }
 
-export interface UsageReport {
+interface UsageReport {
   schema: number;
   instanceId: string | null;
   deploVersion: string;

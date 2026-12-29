@@ -23,7 +23,7 @@ import {
   teardownPreviewStack,
 } from "./stack-teardown";
 
-export type PreviewCloseReason =
+type PreviewCloseReason =
   "merged" | "closed" | "idle" | "closedOnGithub" | "manual";
 
 export async function closePreview(

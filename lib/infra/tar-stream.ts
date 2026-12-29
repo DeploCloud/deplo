@@ -1,14 +1,14 @@
 const BLOCK_SIZE = 512;
 const MAX_META_BYTES = 64 * 1024;
 
-export interface TarEntry {
+interface TarEntry {
   name: string;
   size: number;
   mode: number;
   bytes: Buffer | null;
 }
 
-export interface TarEntriesOptions {
+interface TarEntriesOptions {
   read?: (entry: { name: string; size: number }) => boolean;
   maxScanBytes?: number;
 }
@@ -276,7 +276,7 @@ function normalizeEntryName(name: string): string {
   return name.replace(/^\.\/+/, "");
 }
 
-export interface ReadTarEntryOptions {
+interface ReadTarEntryOptions {
   name: string;
   maxEntryBytes: number;
   maxScanBytes: number;

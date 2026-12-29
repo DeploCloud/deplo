@@ -58,12 +58,6 @@ import type {
   ReadConnectionLogResponse,
   ReadServerLogRequest,
 } from "../../agent/gen/index.deplo.agent.v1";
-export type {
-  HostInfoResponse,
-  TraefikConfigResponse,
-  RestartControlPlaneResponse,
-  UpdateControlPlaneResponse,
-} from "../../agent/gen/index.deplo.agent.v1";
 import type { AttachHandle } from "../../attach/types";
 
 export interface AgentProbeHttpRequest {

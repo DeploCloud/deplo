@@ -7,7 +7,7 @@ import { rateLimits } from "./db/schema/control-plane/instance";
 import { sha256Hex } from "./crypto";
 import { userError, type UserError } from "./i18n/user-error";
 
-export interface RateLimitResult {
+interface RateLimitResult {
   ok: boolean;
   remaining: number;
   retryAfterSec: number;

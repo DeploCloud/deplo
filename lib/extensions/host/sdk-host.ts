@@ -71,7 +71,7 @@ export interface CallContext {
   sent?: number;
 }
 
-export const TOASTS_PER_RUN = 5;
+const TOASTS_PER_RUN = 5;
 export const RUN_INPUT_MB = 64;
 
 // What a call on no Deplo resource is refused for besides its schema.

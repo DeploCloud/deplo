@@ -171,7 +171,7 @@ function announcement(e: UpdateLogEntry) {
   };
 }
 
-export async function announceAutomaticUpdates(): Promise<void> {
+async function announceAutomaticUpdates(): Promise<void> {
   const pending = await unannouncedAutomatic();
   if (pending.length === 0) return;
   const teams = await teamsForInstanceAlerts();

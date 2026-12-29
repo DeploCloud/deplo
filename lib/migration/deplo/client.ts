@@ -17,7 +17,7 @@ import {
   type UserError,
 } from "../../i18n/user-error";
 
-export const DEPLO_PANEL: PanelIdentity = { name: "Deplo" };
+const DEPLO_PANEL: PanelIdentity = { name: "Deplo" };
 
 // A source older than the request answers it as one naming neither a volume nor a path.
 export class DeploTooOldError extends Error {}
@@ -73,7 +73,7 @@ async function refusal(res: Response): Promise<UserError> {
     : userError("migrations.deplo.answered", { status: res.status });
 }
 
-export async function graphql<T>(
+async function graphql<T>(
   c: SourceCredential,
   query: string,
   variables: Record<string, unknown> = {},
@@ -206,7 +206,7 @@ export async function setRunning(
     );
 }
 
-export interface DataRequest {
+interface DataRequest {
   kind: WorkloadKind;
   id: string;
   volume?: string;

@@ -41,7 +41,7 @@ import { builtByDeplo } from "./fix-kind";
 import { registryState, repoDigestFor, repositoryOf } from "./registry-check";
 
 // ponytail: a few images per server per tick; a large backfill takes a few ticks, raise if fleets grow.
-export const INVENTORIES_PER_TICK = 3;
+const INVENTORIES_PER_TICK = 3;
 const RETRY_FAILED_MS = 24 * 60 * 60_000;
 
 type WorkloadRow = typeof workloadImages.$inferInsert;
@@ -311,7 +311,7 @@ async function storeInventory(
   });
 }
 
-export interface ServerRefresh {
+interface ServerRefresh {
   // False when the server could not be asked: its rows are left as they were.
   reached: boolean;
   inventoried: number;

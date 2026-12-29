@@ -1,4 +1,4 @@
-export type OutOfReach = "elsewhere" | "other-host";
+type OutOfReach = "elsewhere" | "other-host";
 
 export interface Neighbour {
   name: string;
@@ -14,7 +14,7 @@ export interface ForeignName {
   why: OutOfReach;
 }
 
-export interface CrossNetworkRef {
+interface CrossNetworkRef {
   key: string;
   name: string;
   where: string;
@@ -77,7 +77,7 @@ export function crossNetworkMessage(ref: CrossNetworkRef): string {
   );
 }
 
-export interface NameClash {
+interface NameClash {
   name: string;
   where: string;
 }

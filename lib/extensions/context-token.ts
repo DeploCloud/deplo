@@ -8,7 +8,7 @@ import { b64url, deriveKey } from "../crypto";
 export const CONTEXT_TOKEN_TTL_MS = 10 * 60_000;
 const PREFIX = "ect1";
 
-export interface ContextClaims {
+interface ContextClaims {
   installationId: string;
   slug: string;
   userId: string;

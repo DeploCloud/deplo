@@ -33,7 +33,7 @@ export function authRequestHeaders(
 const AUTH_COOKIE_PREFIX = "deplo.";
 const SECURE_PREFIX = "__Secure-";
 
-export function withBothCookieNames(cookie: string): string {
+function withBothCookieNames(cookie: string): string {
   if (!cookie.includes(AUTH_COOKIE_PREFIX)) return cookie;
   const pairs = cookie.split("; ").filter(Boolean);
   const names = new Set(pairs.map((p) => p.slice(0, p.indexOf("="))));

@@ -17,12 +17,12 @@ import {
 // Every proxy orders its certificates from the authority Deplo names, never the one its file says (ADR-0050).
 
 /** The ACME directory and, for a test one, the root it is served under. Null directory: Let's Encrypt. */
-export interface AcmeAuthority {
+interface AcmeAuthority {
   directory: string | null;
   caPem: string | null;
 }
 
-export const ACME_CA_CONFIG = "deplo-acme-ca";
+const ACME_CA_CONFIG = "deplo-acme-ca";
 const ACME_CA_TARGET = "/deplo-acme-ca.pem";
 const CA_ENV = "LEGO_CA_CERTIFICATES";
 

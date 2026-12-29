@@ -1,4 +1,4 @@
-export type GapSpan = [startTs: number, endTs: number];
+type GapSpan = [startTs: number, endTs: number];
 
 export const GAP_MS = 22_500;
 

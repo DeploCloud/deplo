@@ -2,24 +2,24 @@ import "server-only";
 
 import { randomBytes, randomUUID } from "node:crypto";
 
-export interface BlueprintEnv {
+interface BlueprintEnv {
   key: string;
   value: string;
 }
 
-export interface BlueprintExpose {
+interface BlueprintExpose {
   service: string;
   port: number;
   host?: string;
   path?: string;
 }
 
-export interface BlueprintMount {
+interface BlueprintMount {
   filePath: string;
   content: string;
 }
 
-export interface TemplateBlueprint {
+interface TemplateBlueprint {
   compose: string;
   env: BlueprintEnv[];
   expose: BlueprintExpose | null;

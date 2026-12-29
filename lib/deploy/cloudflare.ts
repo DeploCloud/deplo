@@ -18,7 +18,7 @@ export const CLOUDFLARE_IPV4_RANGES = [
   "131.0.72.0/22",
 ] as const;
 
-export const CLOUDFLARE_IPV6_RANGES = [
+const CLOUDFLARE_IPV6_RANGES = [
   "2400:cb00::/32",
   "2606:4700::/32",
   "2803:f800::/32",
@@ -98,7 +98,7 @@ export function isCloudflareIp(ip: string): boolean {
 
 export type DomainDnsClass = "valid" | "cloudflare" | "misconfigured";
 
-export interface DnsAnswers {
+interface DnsAnswers {
   a: string[];
   aaaa: string[];
 }
@@ -115,7 +115,7 @@ export interface StrayRecord {
   address: string;
 }
 
-export interface DnsVerdict {
+interface DnsVerdict {
   status: DomainDnsClass;
   stray: StrayRecord | null;
 }
@@ -146,7 +146,7 @@ export function classifyDnsRecords(
   return { status: "misconfigured", stray };
 }
 
-export interface DomainReach {
+interface DomainReach {
   status: DomainStatus;
   proxied?: boolean | null;
 }
@@ -179,7 +179,7 @@ export type CloudflareMode = "flexible" | "strict" | "full";
 
 export const OFFLINE_PAGE_HEADER = "x-deplo-offline";
 
-export interface CloudflareProbeAnswer {
+interface CloudflareProbeAnswer {
   status: number;
   location: string | null;
   offlinePage: boolean;

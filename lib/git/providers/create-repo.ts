@@ -9,7 +9,7 @@ import type { GitCredential } from "./types";
 import { userError } from "../../i18n/user-error";
 
 // Deplo only ever CREATES a repository and writes its first commit: there is no delete here, on purpose.
-export interface RepoOwner {
+interface RepoOwner {
   id: string;
   login: string;
   personal: boolean;
@@ -29,7 +29,7 @@ export interface CreatedRepo {
   branch: string;
 }
 
-export interface RepoCreator {
+interface RepoCreator {
   listOwners(c: GitCredential): Promise<RepoOwner[]>;
   create(
     c: GitCredential,

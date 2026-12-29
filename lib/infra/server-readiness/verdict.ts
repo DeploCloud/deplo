@@ -15,7 +15,7 @@ export function readinessVerdict(
   return "ready";
 }
 
-export function readinessSummary(
+function readinessSummary(
   verdict: ReadinessVerdict,
   checks: ReadinessCheck[],
 ): string {

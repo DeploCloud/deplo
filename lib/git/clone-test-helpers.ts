@@ -18,7 +18,7 @@ function header(name: string, size: number, mode: number, type = "0"): Buffer {
   return h;
 }
 
-export interface TarFile {
+interface TarFile {
   name: string;
   content: string | Buffer;
   mode?: number;
@@ -51,7 +51,7 @@ export async function* chunksOf(
   for (let i = 0; i < buf.length; i += size) yield buf.subarray(i, i + size);
 }
 
-export interface RecordedCall {
+interface RecordedCall {
   method: string;
   url: string;
   body: unknown;
