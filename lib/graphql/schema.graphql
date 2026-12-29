@@ -5148,7 +5148,7 @@ type Mutation {
   """
   Take over an app from the App Store: its compose file becomes yours to change, and its updates stop.
   """
-  customizeStoreApp(appId: ID!): App
+  customizeStoreApp(id: ID!): App
 
   """
   Delete every finished deployment for one app (appId given) or across the whole active team (appId omitted), optionally narrowed to the deployments view filters: one owning server (serverId), one environment, and/or one status. In-progress deployments are left, and so is the version each App runs now. Returns how many were deleted.
@@ -5395,7 +5395,7 @@ type Mutation {
   """
   Put back the version and the data an app had before its last update; what was written since is lost. Returns at once: follow `store.last`.
   """
-  goBackStoreApp(appId: ID!): App
+  goBackStoreApp(id: ID!): App
 
   """
   Beta: Point a migration at another team: the machines Deplo installed its server agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.
@@ -5480,7 +5480,7 @@ type Mutation {
   """
   Let Deplo keep an app updated from the App Store. Refused unless `storeMatch` is set.
   """
-  manageStoreApp(appId: ID!): App
+  manageStoreApp(id: ID!): App
 
   """
   Mint a single-use registration link. Returns the absolute /register URL.
@@ -6197,9 +6197,6 @@ type Mutation {
   """
   setSharedVarNote(id: ID!, note: String): Boolean
 
-  """Turn the automatic updates of an app from the App Store on or off."""
-  setStoreAppAutoUpdate(appId: ID!, enabled: Boolean!): App
-
   """
   Turn the new-repository cards on the Overview on or off, for the caller in the active team only.
   """
@@ -6561,7 +6558,7 @@ type Mutation {
   """
   Update an app to the newest version in the App Store, one safe step at a time, each with a copy of its data first. Returns at once: follow `store.last`.
   """
-  updateStoreApp(appId: ID!): App
+  updateStoreApp(id: ID!): App
   updateTeam(input: UpdateTeamInput!): Team
 
   """
@@ -7779,6 +7776,10 @@ type Query {
   What takes one server's disk: every team's apps and databases, and what a cleanup would free. Instance admins only; null when its server agent cannot measure.
   """
   serverDiskUsage(serverId: ID!): ServerDiskUsage
+
+  """
+  Beta: the last check of what a customer's container on this server can reach of the server itself.
+  """
   serverHostAudit(serverId: ID!): HostAudit
 
   """A fresh live metrics snapshot for one server."""
@@ -7851,6 +7852,10 @@ type Query {
 
   """Beta: the days a closing team or App waits before it is deleted."""
   teamClosureGraceDays: Int
+
+  """
+  Beta: the active team's own addresses, and whether its apps may send mail.
+  """
   teamNetwork: TeamNetwork
 
   """
@@ -7863,6 +7868,8 @@ type Query {
 
   """Every role of the active team - defaults first, then the team's own."""
   teamRoles: [TeamRole!]
+
+  """Beta: the address ranges the active team holds, one server at a time."""
   teamSubnets: [TeamSubnet!]
 
   """List the deployable variants of the apps in the App Store."""

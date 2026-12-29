@@ -46,24 +46,24 @@ import { useAction } from "@/lib/use-graphql";
 type Next = Omit<StoreAppNext, "message"> & { message: string | null };
 
 const UPDATE = /* GraphQL */ `
-  mutation ($appId: ID!) {
-    updateStoreApp(appId: $appId) {
+  mutation ($id: ID!) {
+    updateStoreApp(id: $id) {
       id
     }
   }
 `;
 
 const GO_BACK = /* GraphQL */ `
-  mutation ($appId: ID!) {
-    goBackStoreApp(appId: $appId) {
+  mutation ($id: ID!) {
+    goBackStoreApp(id: $id) {
       id
     }
   }
 `;
 
 const SET_AUTO = /* GraphQL */ `
-  mutation ($appId: ID!, $enabled: Boolean!) {
-    setStoreAppAutoUpdate(appId: $appId, enabled: $enabled) {
+  mutation ($id: ID!, $enabled: Boolean!) {
+    updateAppSettings(id: $id, input: { storeAutoUpdate: $enabled }) {
       id
     }
   }
@@ -74,7 +74,7 @@ const strong = (c: React.ReactNode) => <strong>{c}</strong>;
 function useRun(appId: string) {
   const router = useRouter();
   return async (mutation: string) => {
-    const res = await gqlAction(mutation, { appId });
+    const res = await gqlAction(mutation, { id: appId });
     if (res.ok) router.refresh();
     return res;
   };
@@ -341,7 +341,7 @@ function AutoRow({
   const can = useAppCan("configure_apps");
   const draft = useSavedDraft(enabled, {
     anchor: "automatic-updates",
-    save: (value) => gqlAction(SET_AUTO, { appId, enabled: value }),
+    save: (value) => gqlAction(SET_AUTO, { id: appId, enabled: value }),
   });
   return (
     <FeatureRow

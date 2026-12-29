@@ -108,8 +108,13 @@ const read = async (userId?: string) => {
   assert.equal(error, null);
   return data.app;
 };
-const mutate = (name: string, args = "", userId?: string) =>
-  ask(`mutation { ${name}(appId: "${APP}"${args}) { id } }`, userId);
+const mutate = (name: string, userId?: string) =>
+  ask(`mutation { ${name}(id: "${APP}") { id } }`, userId);
+const setAuto = (on: boolean, userId?: string) =>
+  ask(
+    `mutation { updateAppSettings(id: "${APP}", input: { storeAutoUpdate: ${on} }) { id } }`,
+    userId,
+  );
 
 test("an App of its team's own says which release it runs, and shows its compose", async () => {
   catalog.put(2, { compose: compose(1), version: "1.0.1" });
@@ -251,38 +256,33 @@ test("Customize hands the App over as it is, and following it again needs a matc
   assert.match((await mutate("manageStoreApp")).error!, /isn't an unchanged/);
 });
 
-test("automatic updates are switched per App, through its settings too", async () => {
-  assert.match(
-    (await mutate("setStoreAppAutoUpdate", ", enabled: false")).error!,
-    /doesn't keep/,
-  );
+test("automatic updates are switched per App", async () => {
+  assert.match((await setAuto(false)).error!, /doesn't keep/);
   await seedInstall(db, APP);
-  await mutate("setStoreAppAutoUpdate", ", enabled: false");
+  await setAuto(false);
   assert.equal((await installOf(db, APP)).autoUpdate, false);
-  const { error } = await ask(
-    `mutation { updateAppSettings(id: "${APP}", input: { storeAutoUpdate: true }) { id } }`,
-  );
-  assert.equal(error, null);
+  assert.equal((await setAuto(true)).error, null);
   assert.equal((await installOf(db, APP)).autoUpdate, true);
 });
 
 test("each of the five asks for its own permission, and stays in its team", async () => {
   await seedInstall(db, APP);
-  const all = [
-    ["updateStoreApp", ""],
-    ["goBackStoreApp", ""],
-    ["setStoreAppAutoUpdate", ", enabled: false"],
-    ["customizeStoreApp", ""],
-    ["manageStoreApp", ""],
-  ] as const;
-  for (const [name, args] of all)
-    assert.ok((await mutate(name, args, VIEWER)).error, name);
+  const all: [string, (userId?: string) => ReturnType<typeof ask>][] = [
+    ...[
+      "updateStoreApp",
+      "goBackStoreApp",
+      "customizeStoreApp",
+      "manageStoreApp",
+    ].map((name): [string, (userId?: string) => ReturnType<typeof ask>] => [
+      name,
+      (userId) => mutate(name, userId),
+    ]),
+    ["storeAutoUpdate", (userId) => setAuto(false, userId)],
+  ];
+  for (const [name, call] of all) assert.ok((await call(VIEWER)).error, name);
   await pg.query("update apps set team_id = $1 where id = $2", [TEAM_B, APP]);
-  for (const [name, args] of all)
-    assert.ok(
-      (await mutate(name, args)).error,
-      `${name} on another team's App`,
-    );
+  for (const [name, call] of all)
+    assert.ok((await call()).error, `${name} on another team's App`);
   assert.equal((await installOf(db, APP)).autoUpdate, true);
 });
 

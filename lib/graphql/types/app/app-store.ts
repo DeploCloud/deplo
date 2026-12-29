@@ -13,7 +13,6 @@ import {
 import {
   customizeStoreApp,
   manageStoreApp,
-  setStoreAppAutoUpdate,
 } from "@/lib/data/app-store/settings";
 import { NEXT_BLOCKED } from "@/lib/data/app-store/hops";
 import { goBackStoreApp, updateStoreApp } from "@/lib/data/app-store/update";
@@ -156,10 +155,10 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "deploy_apps" },
     description:
       "Update an app to the newest version in the App Store, one safe step at a time, each with a copy of its data first. Returns at once: follow `store.last`.",
-    args: { appId: t.arg.id({ required: true }) },
-    resolve: async (_r, { appId }) => {
-      await updateStoreApp(appId);
-      return reloadApp(appId);
+    args: { id: t.arg.id({ required: true }) },
+    resolve: async (_r, { id }) => {
+      await updateStoreApp(id);
+      return reloadApp(id);
     },
   }),
   goBackStoreApp: t.field({
@@ -167,24 +166,10 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "restore_backups" },
     description:
       "Put back the version and the data an app had before its last update; what was written since is lost. Returns at once: follow `store.last`.",
-    args: { appId: t.arg.id({ required: true }) },
-    resolve: async (_r, { appId }) => {
-      await goBackStoreApp(appId);
-      return reloadApp(appId);
-    },
-  }),
-  setStoreAppAutoUpdate: t.field({
-    type: AppRef,
-    authScopes: { capability: "configure_apps" },
-    description:
-      "Turn the automatic updates of an app from the App Store on or off.",
-    args: {
-      appId: t.arg.id({ required: true }),
-      enabled: t.arg.boolean({ required: true }),
-    },
-    resolve: async (_r, { appId, enabled }) => {
-      await setStoreAppAutoUpdate(appId, enabled);
-      return reloadApp(appId);
+    args: { id: t.arg.id({ required: true }) },
+    resolve: async (_r, { id }) => {
+      await goBackStoreApp(id);
+      return reloadApp(id);
     },
   }),
   customizeStoreApp: t.field({
@@ -192,10 +177,10 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "configure_apps" },
     description:
       "Take over an app from the App Store: its compose file becomes yours to change, and its updates stop.",
-    args: { appId: t.arg.id({ required: true }) },
-    resolve: async (_r, { appId }) => {
-      await customizeStoreApp(appId);
-      return reloadApp(appId);
+    args: { id: t.arg.id({ required: true }) },
+    resolve: async (_r, { id }) => {
+      await customizeStoreApp(id);
+      return reloadApp(id);
     },
   }),
   manageStoreApp: t.field({
@@ -203,10 +188,10 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "configure_apps" },
     description:
       "Let Deplo keep an app updated from the App Store. Refused unless `storeMatch` is set.",
-    args: { appId: t.arg.id({ required: true }) },
-    resolve: async (_r, { appId }) => {
-      await manageStoreApp(appId);
-      return reloadApp(appId);
+    args: { id: t.arg.id({ required: true }) },
+    resolve: async (_r, { id }) => {
+      await manageStoreApp(id);
+      return reloadApp(id);
     },
   }),
 }));

@@ -12,16 +12,16 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
 
 const CUSTOMIZE = /* GraphQL */ `
-  mutation ($appId: ID!) {
-    customizeStoreApp(appId: $appId) {
+  mutation ($id: ID!) {
+    customizeStoreApp(id: $id) {
       id
     }
   }
 `;
 
 const MANAGE = /* GraphQL */ `
-  mutation ($appId: ID!) {
-    manageStoreApp(appId: $appId) {
+  mutation ($id: ID!) {
+    manageStoreApp(id: $id) {
       id
     }
   }
@@ -32,7 +32,7 @@ const strong = (c: React.ReactNode) => <strong>{c}</strong>;
 function useMoveTo(appId: string, mutation: string, href: string) {
   const router = useRouter();
   return async () => {
-    const res = await gqlAction(mutation, { appId });
+    const res = await gqlAction(mutation, { id: appId });
     if (res.ok) {
       router.push(href);
       router.refresh();
