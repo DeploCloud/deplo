@@ -33,7 +33,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useDialogTarget } from "@/components/shared/use-dialog-target";
-import { S3KeyFields } from "@/components/storage/create-destination";
+import { S3KeyFields } from "@/components/storage/destination-fields";
 import { DocsLink } from "@/components/ui/docs-link";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {

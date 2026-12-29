@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Cloud, Plus, Server } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import {
@@ -19,7 +19,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { BetaChip } from "@/components/shared/beta-chip";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -40,16 +39,16 @@ import {
 } from "@/components/ui/tooltip";
 import { useRouter } from "@/lib/nav";
 import { AnimatedHeight } from "@/components/shared/animated-height";
-import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { usePendingCreate } from "@/components/shared/pending-create";
 import { useServerChoice } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
-import { KindCard } from "@/components/shared/kind-card";
 import { firstLine } from "@/components/storage/destination-actions";
 import { offerRecoveryKey } from "@/components/storage/recovery-key";
 import { useBrand } from "@/components/brand/brand-provider";
 import { S3_ARGS_ALLOWED, validateS3Args } from "@/lib/backups/s3-args";
 import type { DestinationKind, S3Provider } from "@/lib/types/backup";
+import { DestinationKindPicker } from "./destination-kind-picker";
+import { ServerFields, S3KeyFields } from "./destination-fields";
 
 // minio and other carry a description, not a product name: backups.create.providers.
 const PROVIDERS: { id: S3Provider; name?: string; endpointHint: string }[] = [
@@ -88,7 +87,7 @@ function endpointOrHint(typed: string, hint: string): string {
   return value.includes("...") ? "" : value;
 }
 
-interface DestinationServerOption {
+export interface DestinationServerOption {
   id: string;
   name: string;
   storageOnly: boolean;
@@ -102,40 +101,6 @@ const EMPTY_S3 = {
   accessKey: "",
   secretKey: "",
 };
-
-export function DestinationKindPicker({
-  kind,
-  onChange,
-}: {
-  kind: DestinationKind;
-  onChange: (kind: DestinationKind) => void;
-}) {
-  const t = useTranslations("backups.create");
-  if (!useServerChoice()) return null;
-  return (
-    <div
-      role="radiogroup"
-      aria-label={t("type")}
-      className="grid grid-cols-2 gap-3"
-    >
-      <KindCard
-        selected={kind === "server"}
-        onSelect={() => onChange("server")}
-        icon={<Server className="size-4" />}
-        title={t("server")}
-        caption={t("serverCaption")}
-        badge={<BetaChip />}
-      />
-      <KindCard
-        selected={kind === "s3"}
-        onSelect={() => onChange("s3")}
-        icon={<Cloud className="size-4" />}
-        title={t("s3")}
-        caption={t("s3Caption")}
-      />
-    </div>
-  );
-}
 
 /** Tested as it is added, so a wrong key is seen now and not at the first nightly backup. */
 async function testNew(id: string, unreachable: string) {
@@ -544,96 +509,5 @@ export function CreateDestination({
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-export function S3KeyFields({
-  accessKey,
-  secretKey,
-  onAccessKey,
-  onSecretKey,
-  placeholder,
-}: {
-  accessKey: string;
-  secretKey: string;
-  onAccessKey: React.ChangeEventHandler<HTMLInputElement>;
-  onSecretKey: React.ChangeEventHandler<HTMLInputElement>;
-  placeholder?: string;
-}) {
-  const t = useTranslations("backups.create");
-  const id = React.useId();
-  return (
-    <>
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-access`}>{t("accessKey")}</Label>
-        <Input
-          id={`${id}-access`}
-          value={accessKey}
-          onChange={onAccessKey}
-          placeholder={placeholder}
-          className="font-mono text-xs"
-          autoComplete="off"
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`${id}-secret`}>{t("secretKey")}</Label>
-        <Input
-          id={`${id}-secret`}
-          type="password"
-          value={secretKey}
-          onChange={onSecretKey}
-          placeholder={placeholder}
-          className="font-mono text-xs"
-          autoComplete="off"
-        />
-      </div>
-    </>
-  );
-}
-
-function ServerFields({
-  servers,
-  serverId,
-  onServerChange,
-}: {
-  servers: DestinationServerOption[];
-  serverId: string;
-  onServerChange: (v: string) => void;
-}) {
-  const t = useTranslations("backups.create");
-  if (servers.length === 0) {
-    return (
-      <p className="rounded-xl border border-border bg-surface p-3 text-xs text-muted-foreground">
-        {t("noServer")}
-      </p>
-    );
-  }
-  return (
-    <div className="space-y-2">
-      <FieldLabel info={t("serverInfo")} docs="backups.destinations">
-        {t("server")}
-      </FieldLabel>
-      <Select value={serverId} onValueChange={onServerChange}>
-        <SelectTrigger>
-          <SelectValue placeholder={t("selectServer")} />
-        </SelectTrigger>
-        <SelectContent>
-          {servers.map((s) => (
-            <SelectItem key={s.id} value={s.id}>
-              <span className="flex items-center gap-2">
-                <Server className="size-4 text-muted-foreground" />
-                {s.name}
-                <ServerRoleHint isDeploHost={s.isDeploHost} />
-                {s.storageOnly && (
-                  <Badge variant="muted" className="text-[10px] font-normal">
-                    {t("storageOnly")}
-                  </Badge>
-                )}
-              </span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
   );
 }

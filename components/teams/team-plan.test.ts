@@ -9,7 +9,7 @@ import {
 } from "@/components/shared/server-move-card";
 import { BuildServerPanel } from "@/components/apps/settings/build-server-panel";
 import { PreviewServerField } from "@/components/apps/settings/preview-settings-form";
-import { DestinationKindPicker } from "@/components/storage/create-destination";
+import { DestinationKindPicker } from "@/components/storage/destination-kind-picker";
 import { TeamDangerZone } from "@/components/settings/team-danger-zone";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import { TeamPlanProvider } from "./team-plan";
