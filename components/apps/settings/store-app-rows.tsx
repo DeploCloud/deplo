@@ -42,7 +42,15 @@ function useMoveTo(appId: string, mutation: string, href: string) {
 }
 
 /** Takes an App out of the App Store's hands. */
-export function CustomizeRow({ appId, slug }: { appId: string; slug: string }) {
+export function CustomizeRow({
+  appId,
+  slug,
+  updating,
+}: {
+  appId: string;
+  slug: string;
+  updating: boolean;
+}) {
   const t = useTranslations("appSettings.updates.customize");
   const customize = useMoveTo(
     appId,
@@ -63,7 +71,7 @@ export function CustomizeRow({ appId, slug }: { appId: string; slug: string }) {
       control={
         <ConfirmAction
           trigger={
-            <Button size="sm" variant="outline">
+            <Button size="sm" variant="outline" disabled={updating}>
               {t("action")}
             </Button>
           }

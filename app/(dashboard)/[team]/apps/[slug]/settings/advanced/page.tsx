@@ -33,6 +33,7 @@ import { PublishedPortsForm } from "@/components/apps/settings/published-ports-f
 import { CronSettingsForm } from "@/components/crons/cron-settings-form";
 import { BuildCachePanel } from "@/components/apps/settings/build-cache-panel";
 import { BuildServerPanel } from "@/components/apps/settings/build-server-panel";
+import { heldByStoreUpdate } from "@/lib/data/app-store/guard";
 import { getStoreAppMatch } from "@/lib/data/app-store/read";
 import {
   CustomizeRow,
@@ -199,7 +200,11 @@ export default async function AppAdvancedSettingsPage(
 
         {canConfigure &&
           (project.storeManaged ? (
-            <CustomizeRow appId={project.id} slug={slug} />
+            <CustomizeRow
+              appId={project.id}
+              slug={slug}
+              updating={await heldByStoreUpdate(project.id)}
+            />
           ) : (
             <Suspense fallback={null}>
               <KeepUpdatedOffer appId={project.id} slug={slug} />

@@ -41,7 +41,7 @@ export default async function AppUpdatesPage(
           }
         }
         last={store.last}
-        running={project.status === "active"}
+        running={project.status !== "idle"}
       />
     </section>
   );

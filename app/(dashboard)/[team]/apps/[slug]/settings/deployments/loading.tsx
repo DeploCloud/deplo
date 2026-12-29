@@ -1,3 +1,5 @@
+"use client";
+
 import { Rocket } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAppNav } from "@/components/apps/app-nav-store";

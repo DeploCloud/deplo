@@ -17,7 +17,8 @@
   },
   "pullRequests": {
     "needsGithub": "Les aperçus de pull requests nécessitent un dépôt GitHub",
-    "deploysFrom": "Cette App fait son deploy depuis {source, select, image {une image déjà construite} upload {une archive téléversée} compose {un fichier compose} store {l'App Store} other {une simple URL Git}}, donc {brand} ne reçoit jamais ses pull requests. Connectez-la à un dépôt GitHub et ces réglages s'activent."
+    "deploysFrom": "Cette App fait son deploy depuis {source, select, image {une image déjà construite} upload {une archive téléversée} compose {un fichier compose} other {une simple URL Git}}, donc {brand} ne reçoit jamais ses pull requests. Connectez-la à un dépôt GitHub et ces réglages s'activent.",
+    "fromStore": "Cette App vient de l'App Store, elle n'a donc pas de pull requests à prévisualiser."
   },
   "general": {
     "nameRequired": "L'App a besoin d'un nom",
@@ -392,7 +393,7 @@
       "stopped": "{brand} l'installe tout seul une fois l'App en cours d'exécution.",
       "off": "Les mises à jour automatiques sont désactivées, elle vous attend donc.",
       "held": "{brand} ne réessaie pas cette version tout seul, elle vous attend donc.",
-      "needsYou": "{brand} ne l'installe pas tout seul. Lisez d'abord ceci :"
+      "needsYou": "Elle change quelque chose que vous devez savoir, {brand} ne l'installe donc pas tout seul."
     },
     "auto": {
       "title": "Mises à jour automatiques",
@@ -413,7 +414,7 @@
     "running": {
       "title": "Mise à jour vers la version {version} en cours",
       "back": "Retour à la version {version} en cours",
-      "leave": "Elle continue si vous quittez cette page."
+      "leave": "Vous pouvez quitter cette page."
     },
     "phase": {
       "starting": "Préparation",

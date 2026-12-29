@@ -15,7 +15,7 @@ import {
 import { toast } from "sonner";
 
 import {
-  CapabilityFieldset,
+  CapabilityTip,
   useAppCan,
   useAppReadOnly,
 } from "@/components/apps/app-capabilities";
@@ -121,9 +121,7 @@ export function StoreUpdates({
         </div>
         {last && !updating && <LastRow appId={appId} last={last} />}
       </AnimatedHeight>
-      <CapabilityFieldset cap="configure_apps">
-        <AutoRow appId={appId} enabled={autoUpdate} />
-      </CapabilityFieldset>
+      <AutoRow appId={appId} enabled={autoUpdate} updating={updating} />
     </RowsCard>
   );
 }
@@ -302,8 +300,17 @@ function LastRow({ appId, last }: { appId: string; last: StoreAppLast }) {
   );
 }
 
-function AutoRow({ appId, enabled }: { appId: string; enabled: boolean }) {
+function AutoRow({
+  appId,
+  enabled,
+  updating,
+}: {
+  appId: string;
+  enabled: boolean;
+  updating: boolean;
+}) {
   const t = useTranslations("appSettings.updates.auto");
+  const can = useAppCan("configure_apps");
   const draft = useSavedDraft(enabled, {
     anchor: "automatic-updates",
     save: (value) => gqlAction(SET_AUTO, { appId, enabled: value }),
@@ -316,11 +323,14 @@ function AutoRow({ appId, enabled }: { appId: string; enabled: boolean }) {
       title={t("title")}
       description={t("description")}
       control={
-        <Switch
-          checked={draft.value}
-          onCheckedChange={draft.set}
-          aria-label={t("title")}
-        />
+        <CapabilityTip cap="configure_apps">
+          <Switch
+            checked={draft.value}
+            onCheckedChange={draft.set}
+            disabled={!can || updating}
+            aria-label={t("title")}
+          />
+        </CapabilityTip>
       }
     />
   );
