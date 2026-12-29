@@ -3,7 +3,7 @@ import "server-only";
 import yaml from "../../yaml";
 
 import type { VolumeMount } from "../../types/container";
-import { servicesOf } from "../compose-lint/document";
+import { isRecord, servicesOf } from "../compose-lint/document";
 import { probeEverySecondWhileStarting } from "../health-check";
 import { INFRA_NETWORK } from "../network";
 import { BRIEFLY, STAND_IN_LABEL, standInName } from "../overlap";
@@ -36,9 +36,6 @@ const TWICE_NETWORK_KEYS = new Set([
   "driver",
 ]);
 
-const isRec = (v: unknown): v is Record<string, unknown> =>
-  Boolean(v) && typeof v === "object" && !Array.isArray(v);
-
 /** The most copies any service of the stack asks for through `deploy.replicas`. */
 export function stackReplicas(compose: string | null): number {
   return Math.max(
@@ -67,7 +64,7 @@ export function stackOverlapBlocker(
   const services = rendered.services ?? {};
   const taken = new Set(takenNames.map((n) => n.toLowerCase()));
   for (const [name, svc] of Object.entries(services)) {
-    const key = ONE_COPY_KEYS.find((k) => isRec(svc) && svc[k] != null);
+    const key = ONE_COPY_KEYS.find((k) => isRecord(svc) && svc[k] != null);
     if (key)
       return why(
         `Service \`${name}\` sets \`${key}\`, which two copies of the stack can't both have`,
@@ -79,9 +76,9 @@ export function stackOverlapBlocker(
       );
   }
   for (const [key, def] of Object.entries(
-    isRec(rendered.networks) ? rendered.networks : {},
+    isRecord(rendered.networks) ? rendered.networks : {},
   )) {
-    if (key === INFRA_NETWORK || !isRec(def)) continue;
+    if (key === INFRA_NETWORK || !isRecord(def)) continue;
     const fixed = Object.keys(def).find(
       (k) =>
         !TWICE_NETWORK_KEYS.has(k) || (k === "driver" && def[k] !== "bridge"),
@@ -102,7 +99,7 @@ export function probeRoutedServices(
 ): void {
   for (const [name, port] of routedPorts) {
     const svc = services[name];
-    if (!isRec(svc) || svc.healthcheck != null) continue;
+    if (!isRecord(svc) || svc.healthcheck != null) continue;
     svc.healthcheck = portProbeHealthCheck(port, agentProbe);
     probeEverySecondWhileStarting(svc);
     if (agentProbe)
@@ -115,7 +112,7 @@ export function probeRoutedServices(
 
 function renameDependsOn(deps: unknown): unknown {
   if (Array.isArray(deps)) return deps.map((d) => standInName(String(d)));
-  if (!isRec(deps)) return deps;
+  if (!isRecord(deps)) return deps;
   return Object.fromEntries(
     Object.entries(deps).map(([k, v]) => [standInName(k), v]),
   );
@@ -125,7 +122,7 @@ function renameDependsOn(deps: unknown): unknown {
 function standInNetworks(nets: unknown, service: string): App {
   const joined: App = Array.isArray(nets)
     ? Object.fromEntries(nets.map((k) => [String(k), null]))
-    : isRec(nets)
+    : isRecord(nets)
       ? { ...nets }
       : { default: null };
   for (const key of Object.keys(joined)) {
@@ -133,7 +130,7 @@ function standInNetworks(nets: unknown, service: string): App {
       joined[key] = null;
       continue;
     }
-    const own = isRec(joined[key]) ? joined[key] : {};
+    const own = isRecord(joined[key]) ? joined[key] : {};
     const aliases = Array.isArray(own.aliases) ? own.aliases : [];
     joined[key] = { ...own, aliases: [...aliases, service] };
   }
@@ -145,7 +142,7 @@ export function standInStack(rendered: string): string {
   const doc = (yaml.load(rendered) as ComposeDoc) ?? {};
   const services: Record<string, App> = Object.create(null);
   for (const [name, svc] of Object.entries(doc.services ?? {})) {
-    if (!isRec(svc)) continue;
+    if (!isRecord(svc)) continue;
     // Its images are built already, by the live stack's own build.
     delete svc.build;
     svc.labels = [

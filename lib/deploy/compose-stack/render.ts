@@ -58,6 +58,7 @@ import {
   stackReplicas,
 } from "./stand-in";
 import type { App, ComposeDoc, ComposeStackInput } from "./types";
+import { messageOf } from "../../utils";
 
 function readComposeKeepingEnvText(compose: string): string {
   try {
@@ -82,7 +83,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
     doc = (yaml.load(readComposeKeepingEnvText(compose)) as ComposeDoc) ?? {};
   } catch (e) {
     throw userError("deploy.compose.invalid", {
-      error: e instanceof Error ? e.message : String(e),
+      error: messageOf(e),
     });
   }
   if (!doc.services || typeof doc.services !== "object") {

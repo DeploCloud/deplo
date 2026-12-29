@@ -2,7 +2,7 @@ import { posix } from "node:path";
 
 import { mapLimit } from "../../utils";
 import { blocker, type Note } from "../note";
-import { composeServices } from "../map/compose-read";
+import { composeServiceNames } from "../../deploy/compose-lint/routing";
 import { deploFilesPath } from "../map/source-platform";
 import {
   composeVolumeHostNames,
@@ -512,7 +512,7 @@ async function stopService(
     // Degraded, restarting or no answer: something of it may still be writing.
     if (state.status.startsWith("exited")) return;
     if (!allowed)
-      allowed = stopDeadlineMs(composeServices(state.compose).length);
+      allowed = stopDeadlineMs(composeServiceNames(state.compose).length);
     if (Date.now() - started >= allowed)
       throw new StopAcceptedError(
         `Coolify accepted the stop for that service but had not reported it stopped ${Math.round(allowed / 1000)} seconds later.`,
