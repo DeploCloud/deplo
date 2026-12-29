@@ -37,12 +37,12 @@ import {
   __resetMigrationFetchForTest,
   __setMigrationFetchForTest,
 } from "../migration/transport";
-import { __resetCoolifyIndexForTest } from "../migration/coolify/adapter";
-import { __resetCoolifyRateLimitForTest } from "../migration/coolify/client";
 import { decryptSecret } from "../crypto";
 import { importMigrationProject } from "./migration-import/project-import";
 import { beginMigration } from "./migration-import/run-lifecycle";
 import { scanMigrationSource } from "./migration-import/scan";
+import { __resetCoolifyRateLimitForTest } from "../migration/coolify/request";
+import { __resetCoolifyIndexForTest } from "../migration/coolify/resource-index";
 
 let db: TestDb;
 let pg: PGlite;

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { coolifyNotes } from "./platform-notes";
 import { APP } from "./map-test-helpers";
-import type { CoolifyApplication } from "../client";
+import type { CoolifyApplication } from "../api-types";
 
 test("coolifyNotes never puts a basic-auth credential in the report", () => {
   const notes = coolifyNotes({

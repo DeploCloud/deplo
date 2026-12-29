@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  __resetCoolifyRateLimitForTest,
   listDatabaseBackups,
   listProjects,
   listS3Storages,
@@ -14,6 +13,7 @@ import {
   __setMigrationFetchForTest,
   normalizeSourceBaseUrl,
 } from "../transport";
+import { __resetCoolifyRateLimitForTest } from "./request";
 
 const cred = {
   kind: "coolify" as const,

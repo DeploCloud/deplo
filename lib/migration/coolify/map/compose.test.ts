@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 
 import { coolifyCompose } from "./compose";
 import { APP } from "./map-test-helpers";
-import type { CoolifyApplication } from "../client";
 import { noteText } from "../../note";
+import type { CoolifyApplication } from "../api-types";
 
 test("a stack keeps the compose its author wrote", () => {
   const raw = "services:\n  app:\n    image: nginx\n";

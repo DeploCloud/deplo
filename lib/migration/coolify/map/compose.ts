@@ -3,12 +3,12 @@ import { composeServiceNames } from "../../../deploy/compose-lint/routing";
 import { composeServiceExposingPort } from "../../map/compose-read";
 import { deploFilesPath } from "../../map/source-platform";
 import type { SourceCompose, SourceMount } from "../../model";
-import type { CoolifyApplication, CoolifyService } from "../client";
 import { coolifyFallbackPort } from "./applications";
 import { coolifyServiceFqdns, parseCoolifyFqdns } from "./domains";
 import type { CoolifyExtras } from "./extras";
 import { coolifyGitUrl } from "./git-source";
 import { coolifyNotes } from "./platform-notes";
+import type { CoolifyApplication, CoolifyService } from "../api-types";
 
 function fileNamesFromCompose(compose: string | null): Map<string, string> {
   const out = new Map<string, string>();

@@ -34,12 +34,12 @@ import {
   __setMigrationFetchForTest,
   __resetMigrationFetchForTest,
 } from "../migration/transport";
-import { __resetCoolifyRateLimitForTest } from "../migration/coolify/client";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import { beginMigration } from "./migration-import/run-lifecycle";
 import { moveMigrationServiceData } from "./migration-data/move";
 import { planMigrationDataMove } from "./migration-data/plan";
 import { EMPTY_TAR_GZ, tarGzOf } from "../test/tar-fixture";
+import { __resetCoolifyRateLimitForTest } from "../migration/coolify/request";
 
 let db: TestDb;
 let pg: PGlite;

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { coolifyDatabase, coolifyDbKind, coolifyDbKindOf } from "./databases";
-import type { CoolifyDatabase } from "../client";
+import type { CoolifyDatabase } from "../api-types";
 
 test("coolifyDbKind answers in Deplo's own spelling", () => {
   assert.equal(coolifyDbKind("postgresql"), "postgres");

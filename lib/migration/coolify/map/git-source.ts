@@ -1,4 +1,4 @@
-import type { CoolifyApplication } from "../client";
+import type { CoolifyApplication } from "../api-types";
 
 const SOURCE_HOSTS: Record<string, string> = {
   githubapp: "https://github.com",

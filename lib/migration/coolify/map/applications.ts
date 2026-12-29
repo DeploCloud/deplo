@@ -6,11 +6,11 @@ import type {
   SourceOrigin,
   SourcePort,
 } from "../../model";
-import type { CoolifyApplication } from "../client";
 import { parseCoolifyFqdns } from "./domains";
 import type { CoolifyExtras } from "./extras";
 import { coolifyGitUrl } from "./git-source";
 import { coolifyNotes } from "./platform-notes";
+import type { CoolifyApplication } from "../api-types";
 
 export function coolifyPorts(
   mappings: string | null | undefined,

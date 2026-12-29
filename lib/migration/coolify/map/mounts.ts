@@ -1,6 +1,6 @@
 import { isDataHostPath, isTextFileContent } from "../../map/volume-discovery";
 import type { SourceMount } from "../../model";
-import type { CoolifyStorages } from "../client";
+import type { CoolifyStorages } from "../api-types";
 
 function withoutResourceUuid(
   name: string | undefined,
