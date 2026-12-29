@@ -16,6 +16,7 @@ import { rerouteApp } from "../../deploy/build/reroute";
 import { stopContainer } from "../../deploy/build/stack-lifecycle";
 import { deployRuns } from "../../deploy/deploy-queue";
 import { activityText } from "../../i18n/activity-text";
+import { keyErrorText, localizeErrorText } from "../../i18n/error-match";
 import { userError } from "../../i18n/user-error";
 import { newId, nowIso } from "../../ids";
 import { withLinkWait } from "../../infra/agent-client/channel-pool";
@@ -493,7 +494,7 @@ async function putBack(
 }
 
 const both = (a: string | null, b: string | null) =>
-  [a, b].filter(Boolean).join(" ") || null;
+  [a, b].filter(Boolean).join("\n") || null;
 
 /** Nothing of the new version ran: the App only has to start again. */
 async function startAgain(
@@ -578,6 +579,8 @@ async function finish(
   const goingBack = hold.update.finishedAt !== null;
   await hold.save({ phase: null, ...end, finishedAt: nowIso() });
   const { appId, teamId, fromVersion, toVersion } = hold.update;
+  const error = end.error ?? "";
+  const quoted = keyErrorText(error) ?? error;
   const { name: app = "", slug } = (await loadAppGraph(appId)) ?? {};
   await recordActivity(
     "app",
@@ -587,12 +590,12 @@ async function finish(
         ? activityText("apps.storeGoBackFailed", {
             app,
             version: fromVersion,
-            error: end.error ?? "",
+            error: quoted,
           })
         : activityText("apps.storeUpdateFailed", {
             app,
             version: toVersion,
-            error: end.error ?? "",
+            error: quoted,
           }),
     actor,
     appId,
@@ -602,7 +605,7 @@ async function finish(
     dispatchAlert({
       teamId,
       key: "store_app_update_failed",
-      ...localized((t) => ({
+      ...localized((t, locale) => ({
         title: goingBack
           ? t("apps.storeGoBackFailed.title", {
               name: app,
@@ -618,7 +621,10 @@ async function finish(
               dataBack
                 ? "apps.storeUpdateFailed.body"
                 : "apps.storeUpdateFailed.kept",
-              { previous: fromVersion, error: end.error ?? "" },
+              {
+                previous: fromVersion,
+                error: localizeErrorText(locale, error),
+              },
             ),
       })),
       path: `/apps/${slug}/settings`,

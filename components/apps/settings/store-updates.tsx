@@ -236,7 +236,7 @@ function LastRow({ appId, last }: { appId: string; last: StoreAppLast }) {
   const mayGoBack = last.canGoBack && can && !readOnly;
 
   const error = last.error && (
-    <p className="mt-3 rounded-xl border border-border bg-surface p-3 text-xs break-words text-muted-foreground">
+    <p className="mt-3 rounded-xl border border-border bg-surface p-3 text-xs break-words whitespace-pre-line text-muted-foreground">
       {last.error}
     </p>
   );

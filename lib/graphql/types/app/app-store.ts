@@ -16,6 +16,7 @@ import {
 } from "@/lib/data/app-store/settings";
 import { NEXT_BLOCKED } from "@/lib/data/app-store/hops";
 import { goBackStoreApp, updateStoreApp } from "@/lib/data/app-store/update";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 import { currentLocale } from "@/lib/i18n/request-locale";
 
 const StatusEnum = builder.enumType("AppStoreUpdateStatus", {
@@ -74,7 +75,11 @@ const LastRef = builder.objectRef<StoreAppLast>("AppStoreUpdate").implement({
     }),
     fromVersion: t.exposeString("fromVersion"),
     toVersion: t.exposeString("toVersion"),
-    error: t.exposeString("error", { nullable: true }),
+    error: t.string({
+      nullable: true,
+      resolve: ({ error }) =>
+        error && localizeErrorText(currentLocale(), error),
+    }),
     automatic: t.exposeBoolean("automatic"),
     startedAt: t.exposeString("startedAt"),
     finishedAt: t.exposeString("finishedAt", { nullable: true }),

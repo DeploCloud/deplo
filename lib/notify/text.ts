@@ -45,10 +45,13 @@ export interface Localized extends AlertCopy {
 }
 
 export function localized(
-  write: (t: (key: NotifyKey, values?: Values) => string) => AlertCopy,
+  write: (
+    t: (key: NotifyKey, values?: Values) => string,
+    locale: Locale,
+  ) => AlertCopy,
 ): Required<Localized> {
   const text = (locale: Locale) =>
-    write((key, values) => notifyText(locale, key, values));
+    write((key, values) => notifyText(locale, key, values), locale);
   return { ...text(DEFAULT_LOCALE), text };
 }
 

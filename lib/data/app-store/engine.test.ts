@@ -12,7 +12,10 @@ process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-pg-"));
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __resetTestDb, __setTestDb } from "../../db/client";
 import { decryptSecret, encryptSecret } from "../../crypto";
-import { activities as activity } from "../../db/schema/control-plane/activity";
+import {
+  activities as activity,
+  activityParams,
+} from "../../db/schema/control-plane/activity";
 import {
   appStoreInstalls,
   appStoreUpdates,
@@ -290,6 +293,11 @@ test("an App that answered before has to answer after", async () => {
   box.at.probe = () => (box.status = box.version() === "2" ? 502 : 200);
   await update();
   assert.match((await last()).error!, /answered before/);
+  const [said] = await db
+    .select({ value: activityParams.value })
+    .from(activityParams)
+    .where(and(eq(activityParams.name, "error"), eq(activityParams.kind, "e")));
+  assert.equal(said.value, "apps.store.noAnswer");
   await assertAsBefore(env);
 
   box.calls = [];

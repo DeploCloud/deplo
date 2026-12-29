@@ -5,6 +5,7 @@ import { getAppBySlug } from "@/lib/data/apps/listing";
 import { getStoreApp } from "@/lib/data/app-store/read";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { StoreUpdates } from "@/components/apps/settings/store-updates";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 import type { Locale } from "@/lib/i18n/locales";
 
 export async function generateMetadata() {
@@ -42,7 +43,13 @@ export default async function AppUpdatesPage(
         }
         nextBlocked={store.nextBlocked}
         notCopied={store.notCopied}
-        last={store.last}
+        last={
+          store.last && {
+            ...store.last,
+            error:
+              store.last.error && localizeErrorText(locale, store.last.error),
+          }
+        }
         running={project.status !== "idle"}
       />
     </section>

@@ -12,6 +12,7 @@ import { encryptSecret } from "../../../crypto";
 import { appVolumes } from "../../../db/schema/control-plane/apps";
 import { envVars } from "../../../db/schema/control-plane/env-vars";
 import { runWithLocale } from "../../../i18n/request-locale";
+import { translateError } from "../../../i18n/user-error";
 import { reachableCapabilities } from "../../../membership";
 import { fakeCatalog } from "../../../templates/release-test-helpers";
 import {
@@ -232,6 +233,13 @@ test("the last update says whether there is a way back", async () => {
     "update app_store_updates set archive_deleted_at = null, status = 'failed'",
   );
   assert.equal(await back(), false, "it was put back already");
+  await pg.exec(
+    "update app_store_updates set error = 'This App is already up to date.'",
+  );
+  assert.equal(
+    (await runWithLocale("it", () => read())).store.last.error,
+    translateError("it", "apps.store.upToDate"),
+  );
   await pg.exec("update app_store_updates set phase = 'restoring'");
   assert.equal(await back(), true, "its data could not be put back yet");
   await pg.exec(
