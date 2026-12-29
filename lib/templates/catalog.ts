@@ -3,6 +3,8 @@ import "server-only";
 import { z } from "zod";
 import { MAX_LOGO_BYTES } from "@/lib/apps/logo-shared";
 import { templatesApiBase } from "./api-base";
+import { held } from "./held";
+import { latestStoreRelease } from "./releases";
 import {
   apiTemplateSchema,
   slugSchema,
@@ -22,7 +24,6 @@ const CATALOG_TTL = 300;
 const STOREFRONT_TTL = 60;
 const IMAGE_TTL = 3600;
 const TIMEOUT_MS = 10_000;
-const REFRESH_DELAY_MS = 1_000;
 
 function apiUrl(path: string): string {
   return `${templatesApiBase()}${path}`;
@@ -45,43 +46,6 @@ function get(
       : { cache: "no-store" }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-}
-
-const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-
-interface Held<T> {
-  at: number;
-  value?: T;
-  loading?: Promise<T>;
-}
-
-// Kept in memory and refreshed behind the reader, so a page never waits for the catalog twice.
-function held<T>(name: string, ttl: number, load: (last?: T) => Promise<T>) {
-  const key = Symbol.for(`deplo.templates.${name}`);
-  return async (): Promise<T> => {
-    const cell = ((globalThis as Record<symbol, unknown>)[key] ??= {
-      at: 0,
-    }) as Held<T>;
-    const last = cell.value;
-    if (last !== undefined && Date.now() - cell.at < ttl * 1000) return last;
-    // Reading the catalog takes ~100ms of CPU: a refresh waits until this reader has its page.
-    cell.loading ??= (
-      last === undefined
-        ? load()
-        : pause(REFRESH_DELAY_MS).then(() => load(last))
-    )
-      .then((value) => {
-        cell.value = value;
-        cell.at = Date.now();
-        return value;
-      })
-      .finally(() => {
-        cell.loading = undefined;
-      });
-    if (last === undefined) return cell.loading;
-    cell.loading.catch(() => {});
-    return last;
-  };
 }
 
 // The service writes English and leaves out templates with inputs unasked; one older than either refuses the parameters.
@@ -233,11 +197,22 @@ export async function getTemplateVariant(
   const selected = family.variants.find(({ slug }) => slug === variant.data);
   if (!selected) return null;
 
+  const latest = await latestStoreRelease(template.data, variant.data);
+  if (latest) {
+    const { compose, config, release: number, version } = latest;
+    return {
+      ...family,
+      variant: selected,
+      compose,
+      config,
+      release: { number, version },
+    };
+  }
   const [compose, config] = await Promise.all([
     templateFile(selected.files.compose, template.data),
     templateFile(selected.files.config, template.data),
   ]);
-  return { ...family, variant: selected, compose, config };
+  return { ...family, variant: selected, compose, config, release: null };
 }
 
 async function templateImageBytes(url: string): Promise<Buffer | null> {
