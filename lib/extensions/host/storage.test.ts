@@ -15,10 +15,11 @@ import {
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
 import { holdKeyedLock } from "../../data/keyed-mutex";
 import { packDepx } from "../depx-test-helpers";
-import { STORAGE_SCHEMA, openRun, type Run } from "../judge";
+import { STORAGE_SCHEMA } from "../judge";
 import { STORAGE_AT_ONCE } from "./executor";
 import { install, seedInstance } from "./host-test-helpers";
 import { type CallContext, hostCall, RUN_INPUT_MB } from "./sdk-host";
+import { openRun, type Run } from "../judge/run";
 
 let db: TestDb;
 let pg: PGlite;

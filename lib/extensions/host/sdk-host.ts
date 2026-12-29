@@ -27,18 +27,7 @@ import {
 import { membershipFor, teamsForUser } from "../../membership";
 import { rateLimit } from "../../security";
 import { isInstanceAction } from "../catalog";
-import {
-  ExtensionRefused,
-  execute,
-  executeOwn,
-  type Installation,
-  installationOf,
-  isNoTeam,
-  judge,
-  profileInstallation,
-  type Refusal,
-  type Run,
-} from "../judge";
+import { execute, executeOwn, judge } from "../judge";
 import {
   runRead,
   runStorage,
@@ -53,6 +42,13 @@ import { runOwn, type Toast } from "./executor-own";
 import { CALLS_PER_RUN, type CallReply, OVER_CALLS } from "./protocol";
 import { teamOfResource } from "./resource-team";
 import { isV1Read, notFound, V1_READS } from "./v1";
+import {
+  type Installation,
+  installationOf,
+  profileInstallation,
+} from "../judge/installation";
+import { ExtensionRefused, isNoTeam, type Refusal } from "../judge/refusal";
+import type { Run } from "../judge/run";
 
 export const CALLS_PER_MINUTE = 600;
 // The profile's own extension answers every customer of the instance (decision 2026-12-25).

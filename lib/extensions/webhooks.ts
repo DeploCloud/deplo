@@ -17,8 +17,8 @@ import { clientKeyAddress } from "../host-address";
 import { rateLimit, rateLimitSpent } from "../security";
 import { isPaused } from "./breaker";
 import { isBusy } from "./host/process";
-import { profileInstallation } from "./judge";
 import { DEFAULT_TIMEOUT_MS, runWorker } from "./worker-run";
+import { profileInstallation } from "./judge/installation";
 
 export const REQUESTS_PER_MINUTE = 120;
 export const PUBLIC_REQUESTS_PER_MINUTE = 1200;

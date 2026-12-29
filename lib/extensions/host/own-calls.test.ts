@@ -23,10 +23,11 @@ import {
   __resetDnsLookupForTest,
   __setDnsLookupForTest,
 } from "../../outbound-url";
-import { judge, openRun } from "../judge";
+import { judge } from "../judge";
 import { runWorker } from "../worker-run";
 import { stopHost } from "./process";
 import { asAdmin, install, probeDepx, seedInstance } from "./host-test-helpers";
+import { openRun } from "../judge/run";
 
 const TOKEN = "s3cret-token";
 const manifest = {

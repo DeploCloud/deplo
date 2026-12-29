@@ -5,7 +5,6 @@ import {
   type Caller,
   fetchDestination,
   type Manifest,
-  NEVER_GRANTED,
   readAction,
   STORAGE_CALLS,
 } from "@deplocloud/sdk/manifest";
@@ -18,14 +17,8 @@ import {
 } from "../auth/request-context";
 import { staffNeedsTwoFactor } from "../auth/staff-two-factor";
 import { getDb } from "../db/client";
-import {
-  extensionDecisions,
-  extensionInstallations,
-  extensionRuns,
-} from "../db/schema/control-plane/extensions";
+import { extensionDecisions } from "../db/schema/control-plane/extensions";
 import { users } from "../db/schema/control-plane/identity";
-// eslint-disable-next-line no-restricted-imports -- a read of the stored profile, one of the Judge's locks: nothing acts.
-import { instanceProfile } from "../data/hosting/profile";
 import { newId, nowIso } from "../ids";
 import {
   memberExtensionGrants,
@@ -36,8 +29,7 @@ import {
   storedInstanceAdmin,
   userInstanceGrants,
 } from "../membership";
-import { NODE_GRANTABLE_CAPABILITIES } from "../membership-shared";
-import { ALL_CAPABILITIES, type Capability } from "../types/identity";
+import type { Capability } from "../types/identity";
 import {
   EXTENSION_ACTIONS,
   EXTENSION_ONLY_PERMISSIONS,
@@ -50,96 +42,24 @@ import {
 } from "./catalog";
 import { isV1Read } from "./host/v1";
 import { approvedDestinations, storedSettings } from "./settings";
-import { trustedSigner } from "./signing-keys";
-
-export type Trigger = "ui" | "cron" | "event" | "webhook" | "install";
-
-export type Installation = Pick<
-  typeof extensionInstallations.$inferSelect,
-  "slug" | "status" | "origin" | "signedBy" | "manifest"
->;
-
-type ProfileRow = Pick<Installation, "origin" | "signedBy" | "manifest">;
-
-// Locks 2 and 3 of ADR-0053: from the profile and signed, then of the profile this Deplo has.
-async function profileProblem(row: ProfileRow): Promise<string | null> {
-  if (row.origin !== "profile" || !trustedSigner(row.signedBy))
-    return "the installation is not the profile's, signed";
-  const profile = await instanceProfile();
-  return profile !== "standard" &&
-    (row.manifest as Partial<Manifest>).profile === profile
-    ? null
-    : "the extension is not for this Deplo's profile";
-}
-
-/** Whether this is the extension of the instance's own profile, signed by a key Deplo trusts; asked again on every use. */
-export async function profileInstallation(row: ProfileRow): Promise<boolean> {
-  return (await profileProblem(row)) === null;
-}
-
-export async function installationOf(
-  run: Run,
-): Promise<Installation | undefined> {
-  const [row] = await getDb()
-    .select({
-      slug: extensionInstallations.slug,
-      status: extensionInstallations.status,
-      origin: extensionInstallations.origin,
-      signedBy: extensionInstallations.signedBy,
-      manifest: extensionInstallations.manifest,
-    })
-    .from(extensionInstallations)
-    .where(eq(extensionInstallations.id, run.installationId ?? ""))
-    .limit(1);
-  return row;
-}
-
-/** One trigger: a click runs for its person, anything else runs as the extension alone. */
-export interface Run {
-  id: string;
-  // Null only on Deplo's own drop of data no installation is on record for.
-  installationId: string | null;
-  teamId: string | null;
-  userId: string | null;
-  fn: string | null;
-}
-
-type RefusalCode =
-  "FORBIDDEN" | "RATE_LIMITED" | "BAD_INPUT" | "UNAVAILABLE" | "CONFLICT";
-
-/** A no of the Judge, with its code; the reason stays in the log. */
-export class ExtensionRefused extends Error {
-  constructor(
-    readonly code: RefusalCode,
-    message: string = code,
-  ) {
-    super(message);
-  }
-}
-
-/** The one answer to a filter's "no", so the extension learns nothing from it. */
-export class ExtensionForbidden extends ExtensionRefused {
-  constructor() {
-    super("FORBIDDEN");
-  }
-}
-
-/** What a check after the filters refuses with: rate, support, input or quota (architecture §3). */
-export interface Refusal {
-  code: Exclude<RefusalCode, "FORBIDDEN">;
-  reason: string;
-  message: string;
-}
-
-const NO_TEAM: Refusal = {
-  code: "BAD_INPUT",
-  reason: "a Deplo action needs a team",
-  message:
-    "Deplo found no team for this call: name an existing resource, or give a teamId.",
-};
-
-export const isNoTeam = (e: unknown) =>
-  e instanceof ExtensionRefused && e.message === NO_TEAM.message;
+import {
+  functionPermissionProblem,
+  type FunctionPerson,
+  heldPermissions,
+} from "./judge/function-permission";
+import {
+  type Installation,
+  installationOf,
+  profileInstallation,
+  profileProblem,
+} from "./judge/installation";
+import {
+  ExtensionForbidden,
+  ExtensionRefused,
+  NO_TEAM,
+  type Refusal,
+} from "./judge/refusal";
+import { openRun, type Run } from "./judge/run";
 
 // Only `judge` issues one, and the Executor spends each one once (ADR-0053).
 const issued = new WeakSet<Decision>();
@@ -167,39 +87,6 @@ const issue = (fields: Omit<Decision, typeof issuedByJudge>): Decision => {
   issued.add(d);
   return d;
 };
-
-/** Opens the group every decision of one trigger lands in; no row, no run. */
-export async function openRun(input: {
-  installationId: string | null;
-  trigger: Trigger;
-  teamId: string | null;
-  // The clicked function on a "ui" run, else the name the extension gives its work.
-  mainAction: string;
-  userId?: string;
-}): Promise<Run> {
-  const userId = input.userId ?? null;
-  if ((input.trigger === "ui") !== (userId !== null))
-    throw new Error("Only a click runs for a person.");
-  if (input.installationId === null && input.trigger !== "install")
-    throw new Error("Only Deplo runs with no installation.");
-  const id = newId("extrun");
-  await getDb().insert(extensionRuns).values({
-    id,
-    installationId: input.installationId,
-    teamId: input.teamId,
-    triggeredByUser: userId,
-    trigger: input.trigger,
-    mainAction: input.mainAction,
-    startedAt: nowIso(),
-  });
-  return {
-    id,
-    installationId: input.installationId,
-    teamId: input.teamId,
-    userId,
-    fn: userId ? input.mainAction : null,
-  };
-}
 
 // Deplo's own DDL on `ext_<slug>`: building it at install, dropping it when the admin deletes the data.
 export const STORAGE_SCHEMA = "storage.schema";
@@ -363,26 +250,6 @@ export async function judgeClick(run: Run, input?: unknown): Promise<Caller> {
     permissions: heldPermissions(action, person, manifest),
   };
 }
-
-// The extension's own permissions this click could have used: one of reach `resource` on the resource it names.
-const heldPermissions = (
-  action: ActionPermission | null,
-  person: FunctionPerson,
-  manifest: Partial<Manifest>,
-): string[] =>
-  (manifest.user_permissions ?? [])
-    .filter(
-      ({ name, reach }) =>
-        functionPermissionProblem(
-          {
-            permission: name,
-            resource: reach === "resource" ? action?.resource : undefined,
-          },
-          person,
-          manifest,
-        ) === null,
-    )
-    .map((u) => u.name);
 
 // A request that came in on one of the manifest's webhooks.
 const WEBHOOK = "webhook";
@@ -593,81 +460,6 @@ async function actionProblem(
       ? (EXTENSION_ONLY_PERMISSIONS as readonly string[]).includes(name)
       : (PARAMETRIZED_PERMISSIONS as readonly string[]).includes(name);
   return known ? null : "not an extension permission";
-}
-
-/** Who clicks, as filter 3 reads them: their effective capabilities and function permissions, and reach. */
-export interface FunctionPerson {
-  capabilities: readonly Capability[];
-  extensionPermissions: readonly string[];
-  wholeTeam: boolean;
-  instanceAdmin: boolean;
-  // A hosting Deplo's staff with no second factor: no function of reach `instance` is theirs to click.
-  needsTwoFactor: boolean;
-  // Whether their reach covers the resource the click names; left out when nothing names one (the sidebar).
-  reachesResource?: boolean;
-}
-
-/** Filter 3 on a member: why the function's permission does not let them click it, or null. */
-export function functionPermissionProblem(
-  action: ActionPermission | null,
-  person: FunctionPerson,
-  manifest: Partial<Manifest>,
-): string | null {
-  if (action === null) return "the function is not in the manifest";
-  const permission = action.permission;
-  if ((NEVER_GRANTED as readonly string[]).includes(permission))
-    return "the function's permission is never granted";
-  if (permission.startsWith("ext."))
-    return extensionPermissionProblem(action, person, manifest);
-  if (action.resource) return "a Deplo capability names no resource";
-  if (!(ALL_CAPABILITIES as string[]).includes(permission))
-    return "the function's permission is unknown";
-  if (
-    permission !== "view" &&
-    !person.capabilities.includes(permission as Capability)
-  )
-    return "the person lacks the function's permission";
-  // A capability a role can hold on part of the team passes only team-wide: never matched to a resource (2026-12-20).
-  // `view` is the exception: being a member is enough (extension-permissions.md).
-  if (
-    permission !== "view" &&
-    (NODE_GRANTABLE_CAPABILITIES as string[]).includes(permission) &&
-    !person.wholeTeam
-  )
-    return "the person's role reaches only part of the team";
-  return null;
-}
-
-function extensionPermissionProblem(
-  { permission, resource }: ActionPermission,
-  person: FunctionPerson,
-  manifest: Partial<Manifest>,
-): string | null {
-  if (!permission.startsWith(`ext.${manifest.slug}.`))
-    return "the function's permission belongs to another extension";
-  const declared = manifest.user_permissions?.find(
-    (u) => u.name === permission,
-  );
-  if (!declared) return "the function's permission is not declared";
-  if (resource && declared.reach !== "resource")
-    return "only a resource permission names a resource";
-  // Given person by person from their account, or held by an instance admin (decisions §4i).
-  if (declared.reach === "instance") {
-    if (person.needsTwoFactor) return "the person has no second factor";
-    return person.instanceAdmin ||
-      person.extensionPermissions.includes(permission)
-      ? null
-      : "the person lacks the function's permission";
-  }
-  if (!person.extensionPermissions.includes(permission))
-    return "the person lacks the function's permission";
-  if (declared.reach === "resource" && resource)
-    return person.reachesResource === false
-      ? "the person's reach does not cover the resource"
-      : null;
-  if (!person.wholeTeam)
-    return "the person's role reaches only part of the team";
-  return null;
 }
 
 /** Whoever clicks a function of reach `instance` of the profile's extension: never asked for a team, only named. */

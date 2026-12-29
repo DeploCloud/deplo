@@ -38,7 +38,8 @@ import {
 import type { Toast } from "./host/executor-own";
 import type { ErrorCode, Failure, Group, Outcome } from "./host/protocol";
 import { hostCall, type CallContext } from "./host/sdk-host";
-import { judgeClick, judgeTrigger, openRun, type Trigger } from "./judge";
+import { judgeClick, judgeTrigger } from "./judge";
+import { openRun, type Trigger } from "./judge/run";
 
 // extension-package.md §4: 32 MB unless the manifest says (64 at most), and 10 s for one run.
 const DEFAULT_MEMORY_MB = 32;

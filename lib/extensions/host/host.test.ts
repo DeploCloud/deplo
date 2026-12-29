@@ -13,7 +13,6 @@ import {
 } from "../../db/schema/control-plane/extensions";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { TEAM_A, TEAM_B, USER_1 } from "../../data/identity-test-helpers";
-import { openRun } from "../judge";
 import { runWorker } from "../worker-run";
 import { stopHost } from "./process";
 import { hostCall } from "./sdk-host";
@@ -28,6 +27,7 @@ import {
   probeWorker,
   seedInstance,
 } from "./host-test-helpers";
+import { openRun } from "../judge/run";
 
 let db: TestDb;
 let pg: PGlite;

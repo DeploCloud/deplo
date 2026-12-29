@@ -69,17 +69,11 @@ import {
   hostCall,
   PROFILE_CALLS_PER_MINUTE,
 } from "./host/sdk-host";
-import {
-  ExtensionForbidden,
-  ExtensionRefused,
-  execute,
-  executeOwn,
-  judge,
-  judgeClick,
-  openRun,
-  profileInstallation,
-} from "./judge";
+import { execute, executeOwn, judge, judgeClick } from "./judge";
 import { runWorker } from "./worker-run";
+import { profileInstallation } from "./judge/installation";
+import { ExtensionForbidden, ExtensionRefused } from "./judge/refusal";
+import { openRun } from "./judge/run";
 
 const STAFF = "user_staff";
 const PLAIN = "user_plain";

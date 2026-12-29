@@ -50,16 +50,11 @@ import {
   type ExtensionAction,
 } from "./catalog";
 import { packDepx, UPTIME, zipDepx } from "./depx-test-helpers";
-import {
-  ExtensionForbidden,
-  STORAGE_SCHEMA,
-  execute,
-  judge,
-  openRun,
-  type Run,
-} from "./judge";
+import { STORAGE_SCHEMA, execute, judge } from "./judge";
 
 import { POST } from "@/app/api/extensions/packages/route";
+import { ExtensionForbidden } from "./judge/refusal";
+import { openRun, type Run } from "./judge/run";
 
 // The debug extension declares Deplo's whole catalog, so a new action is covered here on its own.
 const PARAM_EXAMPLES: Record<
