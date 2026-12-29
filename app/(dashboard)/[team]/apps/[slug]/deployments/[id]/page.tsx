@@ -31,12 +31,14 @@ import { DeploymentSections } from "@/components/apps/deployment-sections";
 import {
   BackToDeployments,
   DeploymentDetailsCard,
-  DeploymentDomainList,
-  DeploymentShortcuts,
-  DeploymentDomainsMeta,
   DeploymentSummary,
-  type DeploymentDomain,
 } from "@/components/apps/deployment-details";
+import {
+  DeploymentDomainList,
+  DeploymentDomainsMeta,
+  type DeploymentDomain,
+} from "@/components/apps/deployment-domains";
+import { DeploymentShortcuts } from "@/components/apps/deployment-shortcuts";
 import {
   effectiveFramework,
   supportsFrameworkDetection,

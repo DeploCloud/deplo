@@ -4,8 +4,8 @@ import { useParams } from "next/navigation";
 import {
   BackToDeployments,
   DeploymentDetailsCardSkeleton,
-  DeploymentShortcuts,
 } from "@/components/apps/deployment-details";
+import { DeploymentShortcuts } from "@/components/apps/deployment-shortcuts";
 import { DeploymentSectionsSkeleton } from "@/components/apps/deployment-sections";
 
 export function DeploymentDetailSkeleton() {

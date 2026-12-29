@@ -5,10 +5,8 @@ import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
-import {
-  PreviewsTableSkeleton,
-  PullRequestsIntro,
-} from "@/components/apps/previews/previews-table";
+import { PreviewsTableSkeleton } from "@/components/apps/previews/previews-table-skeleton";
+import { PullRequestsIntro } from "@/components/apps/previews/pull-requests-intro";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { useAppNav } from "@/components/apps/app-nav-store";
 import {

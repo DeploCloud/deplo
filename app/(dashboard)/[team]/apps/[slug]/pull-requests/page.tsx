@@ -11,10 +11,8 @@ import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { GitAccessNotice } from "@/components/shared/git-access-notice";
 import { Button } from "@/components/ui/button";
 import { DeployPullRequestDialog } from "@/components/apps/previews/deploy-pull-request-dialog";
-import {
-  PreviewsTable,
-  PullRequestsIntro,
-} from "@/components/apps/previews/previews-table";
+import { PreviewsTable } from "@/components/apps/previews/previews-table";
+import { PullRequestsIntro } from "@/components/apps/previews/pull-requests-intro";
 import {
   PreviewsNeedGithub,
   PreviewsOff,
