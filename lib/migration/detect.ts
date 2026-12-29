@@ -52,7 +52,7 @@ const PROBE: Record<
   deplo: (c) => deploTeam(c),
 };
 
-const DEPLO_PANEL: PanelIdentity = { name: "Deplo", portHint: ":3000" };
+const DEPLO_PANEL: PanelIdentity = { name: "Deplo" };
 
 // Deplo's /api/health answers {"ok":true} word for word as Dokploy's, so only the GraphQL endpoint tells them apart.
 async function answersAsDeplo(baseUrl: string): Promise<boolean> {
@@ -79,7 +79,7 @@ async function answersAsDeplo(baseUrl: string): Promise<boolean> {
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export class PanelNotIdentifiedError extends UserError {
+class PanelNotIdentifiedError extends UserError {
   constructor(key: ErrorKey, params?: ErrorParams) {
     super(key, params);
     this.name = "PanelNotIdentifiedError";

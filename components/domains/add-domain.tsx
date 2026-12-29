@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { servicesOf } from "@/lib/deploy/compose-lint/document";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
@@ -17,27 +16,28 @@ import {
 import { Button } from "@/components/ui/button";
 import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import { AnimatedHeight } from "@/components/shared/animated-height";
+import { DomainConfigFields } from "@/components/domains/domain-config-fields";
 import {
-  DomainConfigFields,
   initialDomainConfig,
   resolveDomainConfig,
   type DomainConfigState,
-} from "@/components/domains/domain-config-fields";
+} from "@/components/domains/domain-config";
 import { usePendingCreate } from "@/components/shared/pending-create";
 import { gqlAction } from "@/lib/graphql-client";
 import { DomainNameField } from "./domain-name-field";
 import { AutoDnsField } from "./auto-dns-field";
-import { coveringZone } from "@/lib/dns-zone";
+import { coveringZone } from "@/lib/domains/dns-zone";
 import { DocsLink } from "@/components/ui/docs-link";
 
-export interface AddDomainApp {
+interface AddDomainApp {
   id: string;
   name: string;
-  compose?: string | null;
+  /** The compose file's services, empty for any other App. */
+  services: string[];
   defaultPort?: number;
 }
 
-export interface AddDomainProps {
+interface AddDomainProps {
   project: AddDomainApp;
   suggestedDomain?: string;
   // Domains connected for automatic DNS that the viewer may use in this team.
@@ -65,10 +65,7 @@ export function AddDomain({
   const autoDns = zone !== null;
   const tunnel = autoDns && wantsTunnel;
 
-  const services = React.useMemo(
-    () => Object.keys(servicesOf(project.compose ?? null) ?? {}),
-    [project.compose],
-  );
+  const { services } = project;
 
   function reset() {
     setName("");

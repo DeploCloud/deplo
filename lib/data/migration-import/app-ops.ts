@@ -5,7 +5,7 @@ import { blocker, type Note } from "../../migration/note";
 import type { NativeOps } from "../../migration/model";
 import { DEFAULT_ROLLBACK_KEEP } from "../../types/app";
 import { setAppComposeUpArgs, setAppRollbackKeep } from "../apps/settings";
-import { setDeployHookEnabled } from "../deploy-hook";
+import { setDeployHookEnabled } from "../deployments/deploy-hook";
 
 // A new app starts with Deplo's defaults, so only what differs is written.
 export async function landNativeOps(

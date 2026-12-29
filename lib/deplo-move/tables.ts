@@ -6,7 +6,7 @@ import { schema } from "../db/schema";
 // Which key a re-keyed column is sealed with: lib/crypto's `secrets`, or Better Auth's own.
 export type MoveKey = "secrets" | "better-auth";
 
-export type TablePolicy =
+type TablePolicy =
   | {
       kind: "copy";
       // Opened on the old Deplo, sealed again under the new one's DEPLO_SECRET.
@@ -33,6 +33,8 @@ const BA: MoveKey = "better-auth";
 
 export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   account: COPY,
+  // Hashes only: an activation link mailed before the move still opens on the new Deplo.
+  account_links: COPY,
   activities: COPY,
   activity_params: COPY,
   api_token_apps: COPY,
@@ -106,9 +108,13 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   env_vars: { kind: "copy", rekey: { value_enc: SECRET } },
   environment_grants: COPY,
   environments: COPY,
+  extension_badges: COPY,
   extension_decisions: COPY,
+  extension_destinations: COPY,
   extension_installations: COPY,
   extension_runs: COPY,
+  extension_settings: { kind: "copy", rekey: { value_enc: SECRET } },
+  extension_user_grants: COPY,
   epss_scores: { kind: "skip" },
   folder_grants: COPY,
   folders: { kind: "copy", deferred: ["parent_id"] },
@@ -156,6 +162,7 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
       "panel_tunnel_id",
       "panel_tunnel_dns_record_id",
       "panel_tunnel_api_token_enc",
+      "profile",
       "booted_version",
       "agent_rollout_by",
       "network_sweep_at",
@@ -210,6 +217,8 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   // The update stops this install has passed (ADR-0041); a new Deplo has passed its own.
   passed_update_stops: { kind: "local" },
   passkey: COPY,
+  // The old Deplo's own deleted teams, which it goes on cleaning up after.
+  pending_backup_sweeps: { kind: "local" },
   // The old Deplo's clean-up of its own servers; this Deplo's queue stays.
   pending_teardowns: { kind: "skip" },
   project_grants: COPY,
@@ -221,6 +230,16 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   registration_links: { kind: "copy", rekey: { token_enc: SECRET } },
   registries: { kind: "copy", rekey: { password_enc: SECRET } },
   scheduler_lease: { kind: "skip" },
+  // The old machines' addresses: this Deplo keeps the pool of its own.
+  server_ip_addresses: { kind: "local" },
+  server_ip_subnets: { kind: "local" },
+  // Only as history: one still held is copied closed (decision 2026-12-25).
+  ip_assignments: COPY,
+  ip_ports_left: { kind: "skip", clear: true },
+  // Whose an App or a database was, for the logs of that time.
+  workload_transfers: COPY,
+  // Probed again on the new Deplo's own link.
+  server_reach_probes: { kind: "skip", clear: true },
   security_findings: { kind: "skip", clear: true },
   // A team's decisions, with who made them: they move with the team.
   security_ignores: COPY,
@@ -252,6 +271,16 @@ export const MOVE_TABLES: Readonly<Record<string, TablePolicy>> = {
   team_role_scope_projects: COPY,
   team_roles: COPY,
   teams: COPY,
+  team_ceiling_capabilities: COPY,
+  team_ceilings: COPY,
+  team_quotas: COPY,
+  team_traffic: COPY,
+  workload_traffic: COPY,
+  // Sampled again by the Deplo that receives the servers.
+  team_server_usage: { kind: "skip", clear: true },
+  team_workload_usage: { kind: "skip", clear: true },
+  workload_server_usage: { kind: "skip", clear: true },
+  suspension_running: COPY,
   // Re-read from each proxy: a server's import starts over on the Deplo it links to.
   tls_certificate_kept: { kind: "skip", clear: true },
   tls_certificate_teams: COPY,
@@ -271,7 +300,7 @@ export interface ForeignKey {
 }
 
 // Constraints that exist only in the SQL migrations, so drizzle's schema cannot report them.
-export const SQL_ONLY_FOREIGN_KEYS: readonly ForeignKey[] = [
+const SQL_ONLY_FOREIGN_KEYS: readonly ForeignKey[] = [
   {
     table: "api_tokens",
     columns: ["oauth_client_id"],
@@ -281,7 +310,7 @@ export const SQL_ONLY_FOREIGN_KEYS: readonly ForeignKey[] = [
   },
 ];
 
-export interface TableShape {
+interface TableShape {
   name: string;
   columns: string[];
   notNull: Set<string>;
@@ -337,7 +366,7 @@ export function foreignKeys(): ForeignKey[] {
   return fks;
 }
 
-export function policyOf(table: string): TablePolicy {
+function policyOf(table: string): TablePolicy {
   const p = MOVE_TABLES[table];
   if (!p) throw new Error(`Table ${table} has no Deplo move policy.`);
   return p;
@@ -391,6 +420,7 @@ export const UNCONSTRAINED_SERVER_COLUMNS: Readonly<
   Record<string, readonly string[]>
 > = {
   deployments: ["server_id", "build_server_id"],
+  ip_assignments: ["server_id"],
   migration_run_servers: ["to_id"],
   migration_run_targets: ["server_id", "build_server_id"],
 };

@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { listEnv, listEnvManageableApps } from "@/lib/data/env";
-import { listEnvExampleKeys } from "@/lib/data/env-example";
+import { listEnvExampleKeys } from "@/lib/data/env/example";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { listSharedVarsForApp } from "@/lib/data/shared-vars/app-view";
 import { listSharedVars } from "@/lib/data/shared-vars/team-view";
@@ -11,12 +11,13 @@ import { listProjects } from "@/lib/data/projects/read";
 import { composeDeclaredEnvKeys } from "@/lib/deploy/compose-stack/compose-read";
 import { listAllEnvironmentsForTeam } from "@/lib/data/environments";
 import { hasCapability, reachesWholeTeam } from "@/lib/membership";
-import { listPreviewEnvVars } from "@/lib/data/previews";
+import { listPreviewEnvVars } from "@/lib/data/previews/env-vars";
 import { EnvManager } from "@/components/env/env-manager";
 import { PendingChangesNotice } from "@/components/apps/pending-changes-notice";
 import { visiblePendingChanges } from "@/lib/apps/pending-changes";
 import { PreviewOverrides } from "@/components/env/preview-overrides";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { AppEnvLockedArt } from "@/components/art/access";
 
 export async function generateMetadata() {
@@ -93,18 +94,20 @@ export default async function AppEnvPage(
         pendingChangesAt={visiblePendingChanges(project)}
         neverDeployed={project.latestDeploymentId == null}
       />
-      <EnvManager
-        appId={project.id}
-        vars={vars}
-        pending={pending}
-        sharedVars={sharedVars}
-        sharedVarDetails={sharedVarDetails}
-        composeKeys={composeDeclaredEnvKeys(project.compose)}
-        canCreateShared={teamWideEnv}
-        apps={teamApps}
-        projects={projects}
-        environments={environments}
-      />
+      <ExtensionSlots of={{ "app.variables": [project.id] }}>
+        <EnvManager
+          appId={project.id}
+          vars={vars}
+          pending={pending}
+          sharedVars={sharedVars}
+          sharedVarDetails={sharedVarDetails}
+          composeKeys={composeDeclaredEnvKeys(project.compose)}
+          canCreateShared={teamWideEnv}
+          apps={teamApps}
+          projects={projects}
+          environments={environments}
+        />
+      </ExtensionSlots>
       {previews && (
         <PreviewOverrides appId={project.id} overrides={previewOverrides} />
       )}

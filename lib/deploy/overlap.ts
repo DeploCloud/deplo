@@ -26,8 +26,7 @@ export type OverlapStacks = {
   stack?: boolean;
 };
 
-export type DeployOverlap =
-  { overlap: true } | { overlap: false; reason: string };
+type DeployOverlap = { overlap: true } | { overlap: false; reason: string };
 
 export function deployOverlap(opts: {
   ports: App["ports"];

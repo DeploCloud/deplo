@@ -4,7 +4,7 @@ import * as React from "react";
 
 import type { DatabaseType } from "@/lib/types/database";
 
-export type DbNavState = {
+type DbNavState = {
   id: string;
   cronsEnabled: boolean;
   logo: string | null;
@@ -14,7 +14,7 @@ export type DbNavState = {
 let current: DbNavState | null = null;
 const listeners = new Set<() => void>();
 
-export function setDbNav(next: DbNavState | null): void {
+function setDbNav(next: DbNavState | null): void {
   current = next;
   for (const listener of listeners) listener();
 }

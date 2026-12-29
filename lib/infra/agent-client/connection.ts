@@ -16,6 +16,25 @@ import type {
   S3Target,
   StoreTarget,
   RestoreChunk_Header,
+  ApplyTeamBandwidthRequest,
+  ApplyTeamBandwidthResponse,
+  TeamUsage,
+  AddressUsersRequest,
+  AddressUsersResponse,
+  BindAddressRequest,
+  BindAddressResponse,
+  UnbindAddressRequest,
+  UnbindAddressResponse,
+  SetNetworkEgressRequest,
+  SetNetworkEgressResponse,
+  ApplyHostFirewallRequest,
+  ApplyHostFirewallResponse,
+  ApplyTeamSmtpRequest,
+  ApplyTeamSmtpResponse,
+  AuditHostReachRequest,
+  AuditHostReachResponse,
+  ApplyServerLogsRequest,
+  ApplyServerLogsResponse,
   ClaimServerRequest,
   ClaimServerResponse,
   DockerCleanupRequest,
@@ -35,12 +54,9 @@ import type {
   UpdateControlPlaneRequest,
   UpdateControlPlaneResponse,
   LinkAddresses,
-} from "../../agent/gen/index.deplo.agent.v1";
-export type {
-  HostInfoResponse,
-  TraefikConfigResponse,
-  RestartControlPlaneResponse,
-  UpdateControlPlaneResponse,
+  ReadAccessLogResponse,
+  ReadConnectionLogResponse,
+  ReadServerLogRequest,
 } from "../../agent/gen/index.deplo.agent.v1";
 import type { AttachHandle } from "../../attach/types";
 
@@ -111,6 +127,8 @@ export interface AgentStartJobRequest {
   user: string;
   // The NAME rides argv, the VALUE the docker client's own env, so a secret is never readable from ps.
   env: { name: string; value: string }[];
+  // The caller's own handle: a start whose answer was lost can still be polled.
+  jobId: string;
 }
 
 export interface AgentJobStatus {
@@ -134,7 +152,28 @@ export interface FollowLogsOptions {
   timestamps?: boolean;
 }
 
-export interface AgentConnection {
+export interface NetworkRpc {
+  bindAddress(req: BindAddressRequest): Promise<BindAddressResponse>;
+  unbindAddress(req: UnbindAddressRequest): Promise<UnbindAddressResponse>;
+  addressUsers(req: AddressUsersRequest): Promise<AddressUsersResponse>;
+  setNetworkEgress(
+    req: SetNetworkEgressRequest,
+  ): Promise<SetNetworkEgressResponse>;
+  applyHostFirewall(
+    req: ApplyHostFirewallRequest,
+  ): Promise<ApplyHostFirewallResponse>;
+  applyTeamSmtp(req: ApplyTeamSmtpRequest): Promise<ApplyTeamSmtpResponse>;
+  auditHostReach(req: AuditHostReachRequest): Promise<AuditHostReachResponse>;
+  applyServerLogs(
+    req: ApplyServerLogsRequest,
+  ): Promise<ApplyServerLogsResponse>;
+  readConnectionLog(
+    req: ReadServerLogRequest,
+  ): Promise<ReadConnectionLogResponse>;
+  readAccessLog(req: ReadServerLogRequest): Promise<ReadAccessLogResponse>;
+}
+
+export interface AgentConnection extends NetworkRpc {
   hello(timeoutMs?: number): Promise<HelloResponse>;
   metrics(dataDir?: string): Promise<HostMetrics>;
   containerStats(
@@ -183,6 +222,10 @@ export interface AgentConnection {
   }): Promise<{ ok: boolean; error: string }>;
   exportVolume(volumeName: string): AsyncGenerator<Buffer, void, unknown>;
   volumeUsage(volumeNames: string[]): Promise<Map<string, number>>;
+  teamUsage(teamIds: string[]): Promise<TeamUsage[]>;
+  applyTeamBandwidth(
+    req: ApplyTeamBandwidthRequest,
+  ): Promise<ApplyTeamBandwidthResponse>;
   /** What the volumes hold together, and their biggest file: a copy rebuilding it holds it twice meanwhile. */
   volumeSizes(
     volumeNames: string[],

@@ -18,7 +18,7 @@ export const CLOUDFLARE_IPV4_RANGES = [
   "131.0.72.0/22",
 ] as const;
 
-export const CLOUDFLARE_IPV6_RANGES = [
+const CLOUDFLARE_IPV6_RANGES = [
   "2400:cb00::/32",
   "2606:4700::/32",
   "2803:f800::/32",
@@ -87,11 +87,6 @@ function inV6Cidr(ipInt: bigint, cidr: string): boolean {
   return (ipInt & mask) === (baseInt & mask);
 }
 
-/** Every address a name resolves to is Cloudflare's: its record is proxied ("orange cloud"), not DNS only. */
-export function resolvesToCloudflare(addresses: readonly string[]): boolean {
-  return addresses.length > 0 && addresses.every(isCloudflareIp);
-}
-
 export function isCloudflareIp(ip: string): boolean {
   if (ip.includes(":")) {
     const v6 = ipv6ToBigInt(ip);
@@ -103,7 +98,7 @@ export function isCloudflareIp(ip: string): boolean {
 
 export type DomainDnsClass = "valid" | "cloudflare" | "misconfigured";
 
-export interface DnsAnswers {
+interface DnsAnswers {
   a: string[];
   aaaa: string[];
 }
@@ -120,7 +115,7 @@ export interface StrayRecord {
   address: string;
 }
 
-export interface DnsVerdict {
+interface DnsVerdict {
   status: DomainDnsClass;
   stray: StrayRecord | null;
 }
@@ -151,7 +146,7 @@ export function classifyDnsRecords(
   return { status: "misconfigured", stray };
 }
 
-export interface DomainReach {
+interface DomainReach {
   status: DomainStatus;
   proxied?: boolean | null;
 }
@@ -184,10 +179,12 @@ export type CloudflareMode = "flexible" | "strict" | "full";
 
 export const OFFLINE_PAGE_HEADER = "x-deplo-offline";
 
-export interface CloudflareProbeAnswer {
+interface CloudflareProbeAnswer {
   status: number;
   location: string | null;
   offlinePage: boolean;
+  /** The answer sets a cookie of the app's own: a login or consent wall, never the proxy. */
+  setsCookie: boolean;
 }
 
 export function cloudflareModeFrom(
@@ -195,7 +192,10 @@ export function cloudflareModeFrom(
   answer: CloudflareProbeAnswer,
 ): CloudflareMode | null {
   // Flexible dials port 80, and the server sends it straight back to the same https address.
-  if ((answer.status === 301 || answer.status === 308) && answer.location) {
+  // The proxy's own redirect is a 302 (a 301 before 1.0) and sets no cookie; an app's 302 to itself does.
+  const redirects = [301, 308].includes(answer.status);
+  const proxyLike = [302, 307].includes(answer.status) && !answer.setsCookie;
+  if ((redirects || proxyLike) && answer.location) {
     const target = new URL(answer.location, url);
     if (target.href === new URL(url).href) return "flexible";
   }

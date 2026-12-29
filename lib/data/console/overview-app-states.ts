@@ -6,9 +6,10 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { serverAnswers } from "../../infra/agent-link/registry";
-import { requireActiveTeamId } from "../../membership";
+import { reachesWholeTeam, requireActiveTeamId } from "../../membership";
 import { appCapabilitiesForTeam } from "../node-access";
 import { inAppScope } from "../../auth/request-context";
 import { GAP_MS } from "../../monitoring/chart-gaps";
@@ -19,7 +20,7 @@ import {
 import { metricsStreamUnsupported } from "../../monitoring/stream-modes";
 import { HEALTH_CHECK_DEFAULTS } from "../../deploy/health-check";
 import type { AppStatus } from "../../types/app";
-import type { AppRuntime } from "./runtime";
+import type { AppRuntime } from "./runtime-summary";
 
 export type OverviewRuntime = Pick<
   AppRuntime,
@@ -34,6 +35,11 @@ export interface OverviewAppState {
   status: AppStatus;
   neverDeployed: boolean;
   restartsPaused: boolean;
+  runtime: OverviewRuntime | null;
+}
+
+export interface OverviewDatabaseState {
+  databaseId: string;
   runtime: OverviewRuntime | null;
 }
 
@@ -72,6 +78,8 @@ const fallback: FallbackState = (globalFallback[FALLBACK_KEY] ??= {
 });
 
 const PROBE_CONCURRENCY = 4;
+const DATABASE_PROBE_MS = 15_000;
+const MAX_ID_PARAMS = 1_000;
 
 /** The latest sample, unless it is older than `since`: a sample from before a start says the App is down. */
 export function fromTelemetry(
@@ -249,8 +257,6 @@ export async function loadOverviewAppStates(
   probe: RuntimeProbe,
 ): Promise<OverviewAppState[]> {
   const ids = [...new Set(requestedIds.map(String))];
-  if (ids.length > 1_000)
-    throw new Error("Overview supports at most 1000 distinct apps");
   if (ids.length === 0) return [];
 
   const teamId = await requireActiveTeamId();
@@ -274,11 +280,13 @@ export async function loadOverviewAppStates(
     .where(
       and(
         eq(appsTable.teamId, teamId),
-        inArray(appsTable.id, ids),
+        // A longer list reads the whole team: a statement takes only so many parameters.
+        ids.length <= MAX_ID_PARAMS ? inArray(appsTable.id, ids) : undefined,
         isNull(appsTable.deletingAt),
       ),
     );
-  const scoped = rows.filter(inAppScope);
+  const asked = new Set(ids);
+  const scoped = rows.filter((row) => asked.has(row.id) && inAppScope(row));
   const capabilities = await appCapabilitiesForTeam(teamId, scoped);
   const visible = scoped.filter(
     (row) => (capabilities.get(row.id)?.length ?? 0) > 0,
@@ -392,5 +400,46 @@ export async function loadOverviewAppStates(
   return ids.flatMap((id) => {
     const state = byId.get(id);
     return state ? [state] : [];
+  });
+}
+
+/** The same read for the databases of the Storage page, so a team's list is one request. */
+export async function loadOverviewDatabaseStates(
+  requestedIds: string[],
+  probe: RuntimeProbe,
+): Promise<OverviewDatabaseState[]> {
+  const asked = new Set(requestedIds);
+  const teamId = await requireActiveTeamId();
+  // A database belongs to the whole team: who reaches only part of it sees none.
+  if (asked.size === 0 || !(await reachesWholeTeam())) return [];
+  const rows = await getDb()
+    .select({
+      id: databasesTable.id,
+      serverId: databasesTable.serverId,
+      status: databasesTable.status,
+    })
+    .from(databasesTable)
+    .where(eq(databasesTable.teamId, teamId));
+  const visible = rows.filter((row) => asked.has(row.id));
+  const running = visible.filter((row) => row.status === "running");
+  const cutOff = await serversCutOff(running);
+  const now = Date.now();
+  prune(new Set(running.map((row) => row.id)));
+  return visible.map(({ id, serverId, status }) => {
+    if (status !== "running") {
+      fallback.cache.delete(id);
+      return { databaseId: id, runtime: null };
+    }
+    if (cutOff.has(id)) return { databaseId: id, runtime: UNREACHABLE };
+    const live = fromTelemetry(id, now, 0);
+    // Nothing running may be a sample from before the last start: only the server agent knows.
+    if (live && live.running > 0 && !metricsStreamUnsupported(serverId))
+      return { databaseId: id, runtime: live };
+    enqueue(id, DATABASE_PROBE_MS, probe);
+    const probed = fallback.cache.get(id);
+    return {
+      databaseId: id,
+      runtime: probed ? fromFallback(probed.value) : null,
+    };
   });
 }

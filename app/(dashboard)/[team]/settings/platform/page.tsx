@@ -1,12 +1,12 @@
-import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
-import { LIMITS } from "@deplocloud/sdk/package";
+import { notFound, redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import {
   DeploSettingsHeader,
   DeploSettingsPanel,
 } from "@/components/settings/deplo-settings-panel/settings-tabs";
 import { getInstanceSettings } from "@/lib/data/instance-settings/settings-store";
+import { instanceProfile } from "@/lib/data/hosting/profile";
 import { getInstanceEmail } from "@/lib/data/instance-settings/instance-email";
 import { viewerIsInstanceOwner } from "@/lib/data/instance-owner";
 import { listAllUsers } from "@/lib/data/members/instance-users";
@@ -14,11 +14,15 @@ import { listAllServers } from "@/lib/data/servers/roster";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { canExposePorts, isInstanceAdmin } from "@/lib/membership";
 import { reportedAgentVersion } from "@/lib/version";
+import { savedUpdates } from "@/lib/data/updates/saved";
 import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
-import { securityUpdatesStatus } from "@/lib/data/security-updates/settings";
-import { canaryReleasesEnabled } from "@/lib/data/release-channel";
+import { canaryReleasesEnabled } from "@/lib/data/updates/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
-import { experimentalFeaturesState } from "@/lib/data/experimental-features/settings";
+import {
+  betaFeatureOn,
+  listBetaFeatures,
+} from "@/lib/data/beta-features/settings";
+import { runWithLocale } from "@/lib/i18n/request-locale";
 import { getTeamIdentity } from "@/lib/data/teams";
 import {
   listBuildServerChoices,
@@ -36,6 +40,7 @@ import {
   currentTargetMove,
   moveStatus,
 } from "@/lib/data/deplo-move/target-status";
+import { networkLogDays } from "@/lib/data/hosting/server-setup";
 import type { MigrationsTabData } from "@/components/settings/migrations/migrations-tab";
 import {
   getInstanceBranding,
@@ -67,8 +72,17 @@ export async function generateMetadata() {
   };
 }
 
-export default async function DeploSettingsPage() {
+export default async function DeploSettingsPage(
+  props: PageProps<"/[team]/settings/platform">,
+) {
   if (!(await isInstanceAdmin())) notFound();
+  // Extensions was a tab here: the alerts already sent link to it.
+  if (
+    (await props.searchParams).tab === "extensions" &&
+    (await betaFeatureOn("extensions"))
+  )
+    redirect(`/${(await props.params).team}/settings/extensions`);
+  const locale = await getLocale();
   const branding = brandingDraft(await getInstanceBranding());
   const [
     settings,
@@ -76,12 +90,12 @@ export default async function DeploSettingsPage() {
     users,
     servers,
     fleet,
+    updates,
     viewer,
-    security,
     developerMode,
     migrations,
     canary,
-    experimentalFeatures,
+    betaFeatures,
     email,
   ] = await Promise.all([
     getInstanceSettings(),
@@ -89,14 +103,17 @@ export default async function DeploSettingsPage() {
     listAllUsers(),
     listAllServers(),
     fleetAgentStatus(),
+    // Never holds the page back: it reads them again by itself.
+    savedUpdates().catch(() => null),
     getCurrentUser(),
-    securityUpdatesStatus(),
     readDeveloperMode(),
     migrationsTab(),
     canaryReleasesEnabled(),
-    experimentalFeaturesState(),
+    runWithLocale(locale, () => listBetaFeatures()),
     getInstanceEmail(),
   ]);
+
+  const profile = await instanceProfile();
 
   const ownerCandidates = users
     .filter((u) => u.isInstanceAdmin && !u.isInstanceOwner && !u.suspended)
@@ -109,15 +126,7 @@ export default async function DeploSettingsPage() {
 
   const owner = users.find((u) => u.isInstanceOwner);
 
-  const hosts = servers
-    .filter((s) => !s.importOnly)
-    .map((s) => ({
-      name: s.name,
-      deploHost: isDeploHostServer(s),
-      agentVersion: reportedAgentVersion(s),
-      dockerVersion: s.dockerVersion,
-      hostArch: s.hostArch,
-    }));
+  const host = servers.find((s) => !s.importOnly && isDeploHostServer(s));
 
   return (
     <div className="space-y-3">
@@ -127,22 +136,30 @@ export default async function DeploSettingsPage() {
           canary,
           enabled: developerMode.enabled,
         }}
+        facts={{
+          host: settings.deploHostName,
+          agent: (host && reportedAgentVersion(host)) ?? fleet.expected,
+          profile,
+          owner: {
+            name: settings.ownerName,
+            avatarUrl: owner?.avatarUrl ?? null,
+            viewerIsOwner,
+            viewerTwoFactorEnabled: viewer?.twoFactorEnabled ?? false,
+            candidates: ownerCandidates,
+          },
+        }}
       />
       <DeploSettingsPanel
         settings={settings}
-        viewerIsOwner={viewerIsOwner}
-        viewerTwoFactorEnabled={viewer?.twoFactorEnabled ?? false}
-        ownerCandidates={ownerCandidates}
-        ownerAvatarUrl={owner?.avatarUrl ?? null}
         fleet={fleet}
-        hosts={hosts}
-        security={security}
+        updates={updates}
+        canary={canary}
         developerMode={developerMode}
-        experimentalFeatures={experimentalFeatures}
+        betaFeatures={betaFeatures}
         migrations={migrations}
         branding={branding}
         email={email}
-        extensionMaxBytes={LIMITS.archive}
+        networkLogDays={profile === "hosting" ? await networkLogDays() : null}
       />
     </div>
   );

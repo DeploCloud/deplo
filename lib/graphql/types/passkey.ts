@@ -6,7 +6,7 @@ import {
   renamePasskey,
   startPasskeyRegistration,
   type PasskeyDTO,
-} from "@/lib/data/passkeys";
+} from "@/lib/data/account/passkeys";
 
 const PasskeyKindEnum = builder.enumType("PasskeyKind", {
   description:

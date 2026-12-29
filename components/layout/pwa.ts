@@ -48,7 +48,7 @@ export function isIos(): boolean {
   );
 }
 
-export type InstallState = "installed" | "prompt" | "ios" | "unavailable";
+type InstallState = "installed" | "prompt" | "ios" | "unavailable";
 
 export function useInstallState(): InstallState {
   const subscribe = React.useCallback((cb: () => void) => {
@@ -84,4 +84,14 @@ export function pushSupported(): boolean {
     "PushManager" in window &&
     window.isSecureContext
   );
+}
+
+/** On sign-out this browser stops getting the account's alerts. Nothing to wait for: signing out never hangs or fails on it. */
+export function stopPushHere(): void {
+  if (!("serviceWorker" in navigator)) return;
+  void navigator.serviceWorker
+    .getRegistration()
+    .then((reg) => reg?.pushManager?.getSubscription())
+    .then((sub) => sub?.unsubscribe())
+    .catch(() => {});
 }

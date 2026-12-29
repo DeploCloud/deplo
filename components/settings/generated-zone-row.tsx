@@ -1,12 +1,12 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { Link2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
-import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
+import { StackField } from "@/components/settings/deplo-settings-panel/general-parts";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
-import { WILDCARD_DOMAIN } from "@/lib/wildcard-dns";
+import { WILDCARD_DOMAIN } from "@/lib/domains/wildcard-dns";
 
 export function GeneratedZoneRow({ zone }: { zone: string | null }) {
   const t = useTranslations("platform.generatedZone");
@@ -22,16 +22,20 @@ export function GeneratedZoneRow({ zone }: { zone: string | null }) {
   });
 
   return (
-    <SettingItem
+    <StackField
       id="generated-zone-row"
       changed={draft.dirty}
-      icon={Globe}
       title={t("title")}
       htmlFor="generated-zone"
-      info={t("info")}
+      info={
+        <>
+          {t("description")} {t("info")}
+        </>
+      }
       docs="instance.appAddresses"
-      description={t("description")}
-      control={
+    >
+      <div className="relative">
+        <Link2 className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground" />
         <Input
           id="generated-zone"
           value={draft.value}
@@ -39,9 +43,9 @@ export function GeneratedZoneRow({ zone }: { zone: string | null }) {
           placeholder={WILDCARD_DOMAIN}
           autoComplete="off"
           spellCheck={false}
-          className="w-full sm:w-56"
+          className="h-11 ps-10"
         />
-      }
-    />
+      </div>
+    </StackField>
   );
 }

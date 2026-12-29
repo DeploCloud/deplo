@@ -17,10 +17,18 @@ import {
   setAppTraefikLabels,
 } from "./traefik-labels";
 import { updateAppSource } from "./source";
+import { assertComposeSavable } from "./source-guards";
+import { UserError } from "../../i18n/user-error";
+import { runWithLocale } from "../../i18n/request-locale";
 import { updateUserAdmin } from "../members/instance-users";
 
 let db: TestDb;
 let pg: PGlite;
+const setProfile = (profile: "hosting" | "standard" | undefined) => {
+  (globalThis as Record<symbol, unknown>)[
+    Symbol.for("deplo.instance-profile")
+  ] = profile;
+};
 const label = { key: "traefik.enable", value: "false" };
 const asUser = <T>(fn: () => T) =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
@@ -34,6 +42,7 @@ after(async () => {
   await pg.close();
 });
 beforeEach(async () => {
+  setProfile(undefined);
   await pg.exec(
     "TRUNCATE apps, servers, users, teams RESTART IDENTITY CASCADE",
   );
@@ -69,6 +78,30 @@ test("team owners cannot configure proxy labels or grant themselves permission",
   assert.equal((await db.select().from(appTraefikLabels)).length, 0);
 });
 
+test("a compose that reaches the server is refused whole in the reader's language", async () => {
+  await runWithLocale("it", () =>
+    asUser(() =>
+      assert.rejects(
+        assertComposeSavable(
+          "services:\n  a:\n    image: x\n    privileged: true\n    volumes: ['/:/h', 'v:/d']\n    networks: [n]\nvolumes:\n  v: { external: true }\nnetworks:\n  n: { external: true }\n",
+        ),
+        (e: unknown) => {
+          assert.ok(e instanceof UserError);
+          assert.match(
+            e.localized,
+            /questa usa una cartella del server, `privileged`, un volume non dichiarato, una rete fuori da questa App\./,
+          );
+          assert.match(
+            e.message,
+            /this one uses a folder on the server, `privileged`, a volume/,
+          );
+          return true;
+        },
+      ),
+    ),
+  );
+});
+
 test("instance admins can delegate; delegated users remain limited to their apps", async () => {
   await runWithIdentity({ userId: "admin", teamId: TEAM_A }, () =>
     updateUserAdmin({
@@ -92,6 +125,7 @@ test("instance admins can delegate; delegated users remain limited to their apps
   assert.deepEqual(await appTraefikOverrides("app1"), {
     allowTraefikLabels: true,
     traefikLabels: [label],
+    ownNamesOnly: false,
   });
 });
 
@@ -148,6 +182,7 @@ test("previews never inherit custom routing", async () => {
   assert.deepEqual(await appTraefikOverrides("app1", true), {
     allowTraefikLabels: false,
     traefikLabels: [],
+    ownNamesOnly: false,
   });
 });
 
@@ -168,6 +203,7 @@ test("repeated saves replace labels, validation is atomic, empty restores defaul
   assert.deepEqual(await appTraefikOverrides("app1"), {
     allowTraefikLabels: false,
     traefikLabels: [],
+    ownNamesOnly: false,
   });
 });
 
@@ -213,5 +249,64 @@ test("clearing an unused Compose field preserves editor authorization", async ()
   assert.deepEqual(await appTraefikOverrides("app1"), {
     allowTraefikLabels: true,
     traefikLabels: [label],
+    ownNamesOnly: false,
   });
+});
+
+test("a label naming another App's router is refused at save with the hosting profile", async () => {
+  setProfile("hosting");
+  await db
+    .update(users)
+    .set({ canConfigureTraefik: true })
+    .where(eq(users.id, USER_1));
+  const [{ slug }] = await db
+    .select({ slug: apps.slug })
+    .from(apps)
+    .where(eq(apps.id, "app1"));
+  const rule = (name: string) => ({
+    key: `traefik.http.routers.${name}.rule`,
+    value: "Host(`shop.acme.com`)",
+  });
+  const compose = (name: string) =>
+    `services:\n  web:\n    image: nginx\n    labels:\n      ${rule(name).key}: x\n`;
+  await asUser(async () => {
+    await assert.rejects(
+      setAppTraefikLabels("app1", [rule("deplo-victim__1")]),
+      /belongs to another App/,
+    );
+    await setAppTraefikLabels("app1", [rule(`deplo-${slug}`)]);
+    await assert.rejects(
+      authorizeComposeTraefik(compose("deplo-victim")),
+      /belongs to another App/,
+    );
+    await assert.rejects(
+      updateAppSource("app1", {
+        source: "compose",
+        repo: null,
+        dockerImage: null,
+        compose: compose("deplo-victim"),
+      }),
+      /belongs to another App/,
+    );
+    await authorizeComposeTraefik(compose(`deplo-${slug}-web-x`), slug);
+  });
+});
+
+test("a standard Deplo keeps saving and rendering a label on another App's router", async () => {
+  setProfile("standard");
+  await db
+    .update(users)
+    .set({ canConfigureTraefik: true })
+    .where(eq(users.id, USER_1));
+  const other = { key: "traefik.http.routers.deplo-web.priority", value: "5" };
+  const compose = `services:\n  web:\n    image: nginx\n    labels:\n      ${other.key}: "5"\n`;
+  await asUser(async () => {
+    await setAppTraefikLabels("app1", [other]);
+    assert.equal(await authorizeComposeTraefik(compose, "shop"), USER_1);
+  });
+  assert.equal((await appTraefikOverrides("app1")).ownNamesOnly, false);
+  setProfile("hosting");
+  assert.equal((await appTraefikOverrides("app1")).ownNamesOnly, true);
+  assert.equal((await appTraefikOverrides("app1", true)).ownNamesOnly, true);
+  assert.equal((await appTraefikOverrides("app2")).ownNamesOnly, true);
 });

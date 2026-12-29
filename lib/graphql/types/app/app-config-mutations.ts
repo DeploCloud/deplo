@@ -27,7 +27,10 @@ import {
 import { renameApp, updateAppHealthCheck } from "@/lib/data/apps/settings";
 import { moveAppToServer, updateAppSource } from "@/lib/data/apps/source";
 import { setAppVolumes } from "@/lib/data/apps/volumes";
-import { revealDeployHook, rotateDeployHook } from "@/lib/data/deploy-hook";
+import {
+  revealDeployHook,
+  rotateDeployHook,
+} from "@/lib/data/deployments/deploy-hook";
 
 const TraefikLabelInput = builder.inputType("TraefikLabelInput", {
   fields: (t) => ({

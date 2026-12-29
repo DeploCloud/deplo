@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getActiveTeamId, teamsForUser } from "./membership";
 import { getCurrentUser } from "./auth/current-user";
 import { myTeamSlugOwning } from "./data/teams";
-import { withTeam } from "./team-path";
+import { loginPath, withTeam } from "./team-path";
 
 export type LegacyProps = {
   params: Promise<{ rest?: string[] }>;
@@ -49,9 +49,8 @@ export async function legacyRedirect(
   const { rest = [] } = await props.params;
   const path = `/${[section, ...rest].join("/")}${querySuffix(await props.searchParams)}`;
   const slug = await teamFor(section, rest);
-  // A stale session passes the proxy; sign-in keeps the target when safeNext allows it.
-  if (!slug && !(await getCurrentUser()))
-    redirect(`/login?next=${encodeURIComponent(path)}`);
+  // A stale session passes the proxy.
+  if (!slug && !(await getCurrentUser())) redirect(loginPath(path));
   if (!slug) redirect("/welcome");
   redirect(withTeam(path, slug));
 }

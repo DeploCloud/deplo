@@ -8,7 +8,7 @@ import {
   servers as serversTable,
 } from "../../db/schema/control-plane/servers";
 import { serverToRow } from "../infra-rows";
-import { sourceAgentReachable } from "../agent-reach";
+import { sourceAgentReachable } from "./agent-reach";
 import { isDeploHostServer, isThisMachineAddress } from "../../deploy/domains";
 import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
@@ -27,8 +27,10 @@ import { markDeploHost } from "./agent-identity";
 import { canonicalHost, parseHostAddress } from "../../host-address";
 import type { Server } from "../../types/server";
 import { userError } from "../../i18n/user-error";
+import { isHostingProfile } from "../hosting/profile";
+import { activityText } from "../../i18n/activity-text";
 
-export interface AddServerInput {
+interface AddServerInput {
   name: string;
   /** A migration source's machine; for any other server only where its Apps answer (ADR-0050). */
   host?: string;
@@ -39,9 +41,11 @@ export interface AddServerInput {
   teamIds?: string[];
   /** The admin read that, on an http Deplo, the install travels unencrypted. */
   acceptUnencrypted?: boolean;
+  /** DEP-287: on a hosting Deplo, staff accept a server that cannot keep container users apart. */
+  acceptSharedUserIds?: boolean;
 }
 
-export interface AddServerResult {
+interface AddServerResult {
   server: Server;
   installCommand: string;
 }
@@ -109,6 +113,7 @@ export async function addServer(
     generatedAddressFamily: null,
     preferredAddress: null,
     importOnly,
+    acceptSharedUserIds: input.acceptSharedUserIds ?? false,
     uninstallPending: false,
     uninstallError: "",
     hostArch: "",
@@ -125,7 +130,7 @@ export async function addServer(
   });
   await recordActivity(
     "server",
-    `Added server ${server.name}`,
+    activityText("servers.added", { server: server.name }),
     actor,
     null,
     teamId,
@@ -142,6 +147,7 @@ export async function addServer(
       storageOnly: server.storageOnly,
       buildOnly: server.buildOnly,
       importOnly: server.importOnly,
+      hosting: await isHostingProfile(),
     }),
   };
 }
@@ -236,7 +242,12 @@ export async function ensureDeploHostServer(): Promise<void> {
   }
 
   if (existing) {
-    if (existing.agent || existing.status !== "provisioning") return;
+    // The installer mints a new token when this machine's agent is gone: enrolling again is what it asks for.
+    const renewed =
+      !!existing.bootstrap?.usedAt &&
+      existing.bootstrap.tokenHash !== stored.tokenHash;
+    if (!renewed && (existing.agent || existing.status !== "provisioning"))
+      return;
     await getDb()
       .update(serversTable)
       .set({
@@ -308,9 +319,10 @@ export async function reissueBootstrap(
     })
     .where(eq(serversTable.id, id));
   const fresh = (await getServerById(id))!;
+  const hosting = await isHostingProfile();
   await recordActivity(
     "server",
-    `Reissued install command for server ${server.name}`,
+    activityText("servers.installReissued", { server: server.name }),
     user.name,
     null,
     teamId,
@@ -323,11 +335,13 @@ export async function reissueBootstrap(
       fingerprint,
       insecure,
       pin,
-      // The same server again: the installer replaces its agent rather than stopping at it.
-      reinstall: true,
+      // The same server again: the installer replaces its agent rather than stopping at it. In hosting
+      // one never linked is still new: its machine must have no containers.
+      reinstall: !hosting || !!server.agent || isDeploHostServer(server),
       storageOnly: fresh.storageOnly,
       buildOnly: fresh.buildOnly,
       importOnly: fresh.importOnly,
+      hosting,
     }),
   };
 }

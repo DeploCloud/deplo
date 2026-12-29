@@ -18,7 +18,7 @@ import {
   TEAM_B,
   USER_1,
 } from "../data/leaf-test-helpers";
-import { getMcpSettings, setMcpSettings } from "../data/mcp-settings";
+import { getMcpSettings, setMcpSettings } from "../data/mcp/settings";
 
 let db: TestDb;
 let pg: PGlite;

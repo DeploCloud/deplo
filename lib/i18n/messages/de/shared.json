@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Außerhalb deines Zugriffs",
-    "description": "Deine Rolle reicht nur für einen Teil dieses Teams. {what} gehört zum ganzen Team."
+    "description": "Deine Rolle reicht nur für einen Teil dieses Teams. Diese Seite ist für Rollen, die für das ganze Team gelten."
   },
   "recopy": {
     "nothingLeft": "{panel} hat für {name} nichts mehr, also gibt es nichts zu kopieren.",
@@ -203,7 +203,8 @@
     "consequence": "{name} ist während der Kopie offline. Schlägt die Kopie fehl, bleibt sie auf {server}.",
     "moveTo": "Verschieben auf",
     "pick": "Server wählen",
-    "neighbours": "Erreicht {names} nicht mehr über den Namen: {count, plural, one {sie bleibt} other {sie bleiben}} auf {server}."
+    "neighbours": "Erreicht {names} nicht mehr über den Namen: {count, plural, one {sie bleibt} other {sie bleiben}} auf {server}.",
+    "usedBy": "{names} {count, plural, one {erreicht} other {erreichen}} sie nicht mehr über den Namen: {count, plural, one {sie bleibt} other {sie bleiben}} auf {server}."
   },
   "serverRole": {
     "host": "{brand}-Host",
@@ -259,7 +260,8 @@
     "idle": "Gestoppt",
     "stopped": "Gestoppt",
     "canceled": "Abgebrochen",
-    "notDeployed": "Nicht deployt"
+    "notDeployed": "Nicht deployt",
+    "suspended": "Gesperrt"
   },
   "appStatus": {
     "unreachable": "Der Server dieser App antwortet {brand} nicht, daher gilt die App als offline. Die Seite Server zeigt, warum.",

@@ -10,7 +10,7 @@ import {
 } from "../../db/schema/control-plane/deployments";
 import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
-import { requireCapability } from "../../membership";
+import { hasCapabilityAnywhere, requireCapability } from "../../membership";
 import { healthCheckIssue } from "../../apps/health-check-model";
 import {
   composeUpArgsIssue,
@@ -29,7 +29,7 @@ import { normalizeBuildMethod } from "../../frameworks";
 import { DEFAULT_ROLLBACK_KEEP, MAX_ROLLBACK_KEEP } from "../../types/app";
 import { healthCheckToRow } from "../app-graph-rows/health-check";
 import { requireAppCapability } from "../node-access";
-import { listGithubInstallations } from "../github";
+import { listGithubInstallations } from "../git/github";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import { loadAppGraph } from "../app-graph-load";
@@ -40,9 +40,10 @@ import {
   scaleConflicts,
   validReplicas,
 } from "../../deploy/replicas";
-import { dropAppWebhook, syncAppWebhook } from "../git-connections";
+import { dropAppWebhook, syncAppWebhook } from "../git/connections";
 import { publishAppChanged } from "../../graphql/pubsub";
-import { cleanAppName } from "./create";
+import { cleanAppName } from "./new-app";
+import { loadAppTraefikLabels } from "./traefik-labels";
 import type { UploadArchive } from "../../types/app";
 import type { HealthCheck } from "../../types/container";
 import { stackReplicas } from "../../deploy/compose-stack/stand-in";
@@ -52,13 +53,14 @@ export async function updateAppOwned(
   id: string,
   teamId: string,
   set: Partial<typeof appsTable.$inferInsert>,
-): Promise<void> {
-  const updated = await getDb()
+): Promise<string> {
+  const [updated] = await getDb()
     .update(appsTable)
     .set(set)
     .where(and(eq(appsTable.id, id), eq(appsTable.teamId, teamId)))
-    .returning({ id: appsTable.id });
-  if (updated.length === 0) throw userError("apps.notFound");
+    .returning({ name: appsTable.name });
+  if (!updated) throw userError("apps.notFound");
+  return updated.name;
 }
 
 export async function updateAppHealthCheck(
@@ -94,16 +96,14 @@ export async function setAppRestartLoopGuard(
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   const actor = await actorName();
-  const rows = await getDb()
-    .update(appsTable)
-    .set({ restartLoopGuard: enabled, updatedAt: nowIso() })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
-    .returning({ name: appsTable.name });
-  if (rows.length === 0) throw userError("apps.notFound");
+  const name = await updateAppOwned(id, membership.teamId, {
+    restartLoopGuard: enabled,
+    updatedAt: nowIso(),
+  });
   await recordActivity(
     "app",
     activityText(enabled ? "apps.restartLoopOn" : "apps.restartLoopOff", {
-      app: rows[0].name,
+      app: name,
     }),
     actor,
     id,
@@ -117,21 +117,16 @@ export async function setAppRestartWhenUnresponsive(
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   const actor = await actorName();
-  const rows = await getDb()
-    .update(appsTable)
-    .set({
-      restartWhenUnresponsive: enabled,
-      pendingChangesAt: nowIso(),
-      updatedAt: nowIso(),
-    })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
-    .returning({ name: appsTable.name });
-  if (rows.length === 0) throw userError("apps.notFound");
+  const name = await updateAppOwned(id, membership.teamId, {
+    restartWhenUnresponsive: enabled,
+    pendingChangesAt: nowIso(),
+    updatedAt: nowIso(),
+  });
   await recordActivity(
     "app",
     activityText(
       enabled ? "apps.restartUnresponsiveOn" : "apps.restartUnresponsiveOff",
-      { app: rows[0].name },
+      { app: name },
     ),
     actor,
     id,
@@ -153,10 +148,11 @@ export async function setAppReplicas(
     throw userError("apps.notFound");
   if (usesComposeStack(app)) throw userError("apps.replicas.composeOwns");
   if (replicasRefusal(app, n)) throw userError("apps.replicas.keepsData");
-  await getDb()
-    .update(appsTable)
-    .set({ replicas: n, updatedAt: nowIso() })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
+  await updateAppOwned(id, membership.teamId, {
+    replicas: n,
+    pendingChangesAt: nowIso(),
+    updatedAt: nowIso(),
+  });
   await recordActivity(
     "app",
     activityText("apps.replicas", { app: app.name, count: n }),
@@ -180,10 +176,11 @@ export async function setAppStickySessions(
     ? stackReplicas(app.compose)
     : app.replicas;
   if (enabled && replicas < 2) throw userError("apps.replicas.stickyNeedsMore");
-  await getDb()
-    .update(appsTable)
-    .set({ stickySessions: enabled, updatedAt: nowIso() })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)));
+  await updateAppOwned(id, membership.teamId, {
+    stickySessions: enabled,
+    pendingChangesAt: nowIso(),
+    updatedAt: nowIso(),
+  });
   await recordActivity(
     "app",
     activityText(enabled ? "apps.stickyOn" : "apps.stickyOff", {
@@ -201,12 +198,10 @@ export async function setAppScreenshots(
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   const actor = await actorName();
-  const rows = await getDb()
-    .update(appsTable)
-    .set({ screenshotsEnabled: enabled, updatedAt: nowIso() })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
-    .returning({ name: appsTable.name });
-  if (rows.length === 0) throw userError("apps.notFound");
+  const name = await updateAppOwned(id, membership.teamId, {
+    screenshotsEnabled: enabled,
+    updatedAt: nowIso(),
+  });
   if (!enabled) {
     await getDb()
       .delete(deploymentScreenshots)
@@ -224,7 +219,7 @@ export async function setAppScreenshots(
   await recordActivity(
     "app",
     activityText(enabled ? "apps.screenshotsOn" : "apps.screenshotsOff", {
-      app: rows[0].name,
+      app: name,
     }),
     actor,
     id,
@@ -238,10 +233,13 @@ export async function setAppUpload(
   const { membership } = await requireAppCapability(id, "configure_apps");
   const actor = await actorName();
   const before = await loadAppGraph(id);
+  const ownLabels = await loadAppTraefikLabels(id);
   await updateAppOwned(id, membership.teamId, {
     source: "upload",
     // A stack the old source carried is re-read from the new archive on the next deploy.
     compose: null,
+    hostReachBy: null,
+    ...(ownLabels.length ? {} : { traefikLabelsBy: null }),
     uploadId: upload.id,
     uploadFilename: upload.filename,
     uploadPath: upload.path,
@@ -250,6 +248,7 @@ export async function setAppUpload(
     repoProvider: null,
     repoUrl: null,
     repoRepo: null,
+    repoGithubId: null,
     repoBranch: null,
     repoInstallationId: null,
     repoConnectionId: null,
@@ -305,7 +304,9 @@ export async function previewRepoFramework(input: {
   buildMethod: string;
   rootDirectory?: string | null;
 }): Promise<RepoBuildHints> {
-  await requireCapability("create_apps");
+  // Held in one folder or project is enough: the wizard opens there too.
+  if (!(await hasCapabilityAnywhere("create_apps")))
+    await requireCapability("create_apps");
   const raw = input.buildMethod.trim().toLowerCase();
   const method = raw === "auto" ? raw : normalizeBuildMethod(raw);
   if (!method || !supportsFrameworkDetection(method))
@@ -344,12 +345,10 @@ export async function setAppFramework(
   const value = framework?.trim() || null;
   if (value !== null && !isFrameworkId(value))
     throw userError("apps.frameworkUnknown", { value });
-  const updated = await getDb()
-    .update(appsTable)
-    .set({ frameworkOverride: value, updatedAt: nowIso() })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
-    .returning({ id: appsTable.id });
-  if (updated.length === 0) throw userError("apps.notFound");
+  await updateAppOwned(id, membership.teamId, {
+    frameworkOverride: value,
+    updatedAt: nowIso(),
+  });
   await recordActivity(
     "app",
     value
@@ -381,15 +380,11 @@ export async function setAppComposeUpArgs(
     if (scaleConflicts(app?.compose, raw).length > 0)
       throw userError("apps.replicas.keepsData");
   }
-  const updated = await getDb()
-    .update(appsTable)
-    .set({
-      composeUpArgs: raw ? parseComposeUpArgs(raw).join(" ") : null,
-      updatedAt: nowIso(),
-    })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
-    .returning({ id: appsTable.id });
-  if (updated.length === 0) throw userError("apps.notFound");
+  await updateAppOwned(id, membership.teamId, {
+    composeUpArgs: raw ? parseComposeUpArgs(raw).join(" ") : null,
+    pendingChangesAt: nowIso(),
+    updatedAt: nowIso(),
+  });
   await recordActivity(
     "app",
     raw
@@ -413,12 +408,10 @@ export async function setAppRollbackKeep(
   const keep = Number.isFinite(count)
     ? Math.min(MAX_ROLLBACK_KEEP, Math.max(0, Math.trunc(count)))
     : DEFAULT_ROLLBACK_KEEP;
-  const updated = await getDb()
-    .update(appsTable)
-    .set({ rollbackKeep: keep, updatedAt: nowIso() })
-    .where(and(eq(appsTable.id, id), eq(appsTable.teamId, membership.teamId)))
-    .returning({ id: appsTable.id });
-  if (updated.length === 0) throw userError("apps.notFound");
+  await updateAppOwned(id, membership.teamId, {
+    rollbackKeep: keep,
+    updatedAt: nowIso(),
+  });
   await recordActivity(
     "app",
     keep === 0

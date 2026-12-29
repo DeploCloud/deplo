@@ -90,7 +90,10 @@ export function parseEnvFile(
       ? single[2]
       : (hash ? raw.slice(0, hash.index) : raw).trim();
     let inline = single ? single[3] : hash?.[1];
-    if (quote && !single) {
+    // `"Acme" <no-reply@acme.com>`: closed on its own line, so nothing below belongs to it.
+    const closed =
+      quote && new RegExp(`^${quote}[^${quote}]*${quote}\\s`).test(rest);
+    if (quote && !single && !closed) {
       const close = new RegExp(`${quote}\\s*(?:#(.*))?$`);
       const end = lines.findIndex((l, j) => j > i && close.test(l.trimEnd()));
       if (end !== -1) {

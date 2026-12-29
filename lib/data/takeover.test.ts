@@ -302,6 +302,37 @@ test("the loss list reads the live marker, so a copy run again clears it", async
   assert.deepEqual(await takeoverDataLoss("run_1"), []);
 });
 
+test("a service that never came across counts as lost until another run brings it", async () => {
+  await seedPending();
+  await seedFinishedRun("run_1");
+  await db.execute(
+    `insert into migration_run_items (id, run_id, path, source_kind, source_name, source_id, outcome, target_kind, target_id, message)
+     values ('item_1', 'run_1', 'mx / production / web', 'application', 'web', 'src_web', 'failed', 'app', null, 'Import failed.');`,
+  );
+  await assert.rejects(
+    () => asUser(ADMIN, () => requestTakeover("run_1")),
+    /\(web\)/,
+  );
+  await seedFinishedRun("run_2");
+  await db.execute(
+    `insert into migration_run_items (id, run_id, path, source_kind, source_name, source_id, outcome, target_kind, target_id, message)
+     values ('item_2', 'run_2', 'mx / production / web', 'application', 'web', 'src_web', 'created', 'app', 'app_1', null);`,
+  );
+  assert.deepEqual(await takeoverDataLoss(), []);
+});
+
+test("a project that failed whole counts as lost, once", async () => {
+  await seedPending();
+  await seedFinishedRun("run_1");
+  await db.execute(
+    `insert into migration_run_targets (id, run_id, project_id, project_name, service_id, state)
+     values ('tgt_a', 'run_1', 'p1', 'netcase', 'svc_a', 'failed'),
+            ('tgt_b', 'run_1', 'p1', 'netcase', 'svc_b', 'failed'),
+            ('tgt_c', 'run_1', 'p2', 'empty', '', 'done');`,
+  );
+  assert.deepEqual(await takeoverDataLoss(), ["netcase"]);
+});
+
 test("the machine is not taken, nor handed back, while a migration is still running", async () => {
   await seedPending();
   await seedFinishedRun("run_1");
@@ -322,6 +353,18 @@ test("the machine is not taken, nor handed back, while a migration is still runn
     `update migration_runs set status = 'done' where id = 'run_live';`,
   );
   await asUser(ADMIN, () => requestTakeover("run_1"));
+  assert.equal((await read())?.state, "ready");
+});
+
+test("once the machine is asked for, backing out waits for the host's answer", async () => {
+  await seedPending();
+  await seedFinishedRun("run_1");
+  await asUser(ADMIN, () => requestTakeover("run_1"));
+  await assert.rejects(
+    () => asUser(ADMIN, () => cancelTakeover()),
+    /already moved on/,
+    "the host may be stopping the old platform, and removes it next",
+  );
   assert.equal((await read())?.state, "ready");
 });
 
@@ -491,21 +534,19 @@ test("a clean takeover is still an instance admin's", async () => {
   assert.equal((await read())?.state, "pending");
 });
 
-test("backing out never overwrites a cutover the host finished meanwhile", async () => {
+test("backing out never overwrites a takeover asked for meanwhile", async () => {
   await seedPending();
-  await seedFinishedRun("run_1");
-  await asUser(ADMIN, () => requestTakeover("run_1"));
   await assert.rejects(
     withRequestCache(() =>
       asUser(ADMIN, async () => {
-        assert.equal((await takeoverStatus())?.state, "ready");
+        assert.equal((await takeoverStatus())?.state, "pending");
         await pg.query(
-          `update instance_settings set takeover_state = 'done' where id = 'default'`,
+          `update instance_settings set takeover_state = 'ready' where id = 'default'`,
         );
         return cancelTakeover();
       }),
     ),
     /already moved on/,
   );
-  assert.equal((await read())?.state, "done");
+  assert.equal((await read())?.state, "ready");
 });

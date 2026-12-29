@@ -159,15 +159,17 @@ const answer = (
   status: number,
   location: string | null = null,
   offlinePage = false,
-) => ({ status, location, offlinePage });
+  setsCookie = false,
+) => ({ status, location, offlinePage, setsCookie });
 
-test("cloudflareModeFrom: a permanent redirect onto the same address is Flexible", () => {
+test("cloudflareModeFrom: the proxy's redirect onto the same address is Flexible", () => {
+  assert.equal(cloudflareModeFrom(URL_, answer(302, URL_)), "flexible");
   assert.equal(cloudflareModeFrom(URL_, answer(301, URL_)), "flexible");
   assert.equal(cloudflareModeFrom(URL_, answer(308, "/docs")), "flexible");
 });
 
 test("cloudflareModeFrom: an app's own redirects say nothing about the mode", () => {
-  assert.equal(cloudflareModeFrom(URL_, answer(302, URL_)), null);
+  assert.equal(cloudflareModeFrom(URL_, answer(302, URL_, false, true)), null);
   assert.equal(
     cloudflareModeFrom(URL_, answer(301, "https://app.acme.com/login")),
     null,

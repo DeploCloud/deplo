@@ -1,8 +1,25 @@
 import "server-only";
 
-import { and, eq, inArray, lte, ne, notInArray, sql } from "drizzle-orm";
-import { completePendingAppMigration } from "../../data/app-migration";
-import { appendLog, finalizeDeploymentLogs } from "../../data/deployment-logs";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  notExists,
+  notInArray,
+  sql,
+} from "drizzle-orm";
+import { completePendingAppMigration } from "../../data/apps/server-move";
+import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
+import {
+  appendLog,
+  clearDeploymentLogs,
+  finalizeDeploymentLogs,
+} from "../../data/deployments/logs";
 import { sweepSupersededAppImages } from "../../data/docker-cleanup/deploy-sweep";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -10,14 +27,10 @@ import {
   deployments as deploymentsTable,
   appPreviews as appPreviewsTable,
 } from "../../db/schema/control-plane/deployments";
-import { publishAppChanged, publishTeamChanged } from "../../graphql/pubsub";
+import { publishAppChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
-import { dispatchAlert } from "../../notify/dispatch";
-import { localized } from "../../notify/text";
 import type { Deployment, LogLine } from "../../types/deployment";
-import { formatBytes } from "../../utils";
 import { syncPreviewComment } from "../preview-comment";
-import { captureAfterReady } from "./screenshot";
 import { destroyStack } from "./stack-lifecycle";
 
 export function log(
@@ -26,27 +39,6 @@ export function log(
   text: string,
 ): void {
   appendLog(depId, { ts: nowIso(), level, text });
-}
-
-export async function settleMove(
-  depId: string,
-  appId: string,
-  serverId: string,
-): Promise<void> {
-  const outcome = await completePendingAppMigration(
-    appId,
-    serverId,
-    (level, text) => log(depId, level, text),
-  ).catch((e) => {
-    log(
-      depId,
-      "warn",
-      `data migration step failed: ${e instanceof Error ? e.message : String(e)}`,
-    );
-    return "nothing" as const;
-  });
-  if (outcome === "rolled-back" || outcome === "held")
-    await setDep(depId, { status: "error" });
 }
 
 export async function setDep(
@@ -120,6 +112,12 @@ export function targetFor(
     : { ...common, kind: "app" };
 }
 
+// Another deploy may be queued already: stopping that one goes back to how this one ended.
+const settledAs = (status: string) =>
+  status === "queued" || status === "building"
+    ? {}
+    : { statusBeforeDeploy: status };
+
 export async function settlePreviewDeployState(
   previewId: string,
   deployKey: string,
@@ -128,7 +126,7 @@ export async function settlePreviewDeployState(
   const rows = await getDb()
     .update(appPreviewsTable)
     .set({
-      ...(status === undefined ? {} : { status }),
+      ...(status === undefined ? {} : { status, ...settledAs(status) }),
       // The stack is about to exist again: from here on a teardown is owed.
       ...(status === "building" ? { tornDownAt: null } : {}),
       lastActivityAt: nowIso(),
@@ -144,18 +142,38 @@ export async function settlePreviewDeployState(
     )
     .returning({ id: appPreviewsTable.id });
   if (rows.length > 0) return true;
-  if (status === "active" || status === "error") {
-    const gone = await destroyStack(deployKey, { removeVolumes: true })
-      .then(() => true)
-      .catch(() => false);
-    if (gone) {
-      await getDb()
-        .update(appPreviewsTable)
-        .set({ tornDownAt: nowIso(), updatedAt: nowIso() })
-        .where(eq(appPreviewsTable.id, previewId));
-    }
-  }
+  if (status === "active" || status === "error")
+    await removeLatePreview(previewId, deployKey);
   return false;
+}
+
+export async function removeLatePreview(
+  previewId: string,
+  deployKey: string,
+): Promise<void> {
+  const gone = await destroyStack(deployKey, { removeVolumes: true })
+    .then(() => true)
+    .catch(() => false);
+  // Not gone is written too: the close that came first saw no stack left, and the reaper has to come back.
+  await getDb()
+    .update(appPreviewsTable)
+    .set({ tornDownAt: gone ? nowIso() : null, updatedAt: nowIso() })
+    .where(eq(appPreviewsTable.id, previewId));
+}
+
+/** The pull request says what a stopped build left behind, instead of "Building" for good. */
+export function commentStoppedBuilds(
+  previews: { id: string; status: string }[],
+): void {
+  for (const p of previews)
+    void syncPreviewComment(p.id, {
+      kind:
+        p.status === "active"
+          ? "ready"
+          : p.status === "error"
+            ? "failed"
+            : "canceled",
+    });
 }
 
 export async function setDeployState(
@@ -173,30 +191,15 @@ export async function setDeployState(
   } else {
     await getDb()
       .update(appsTable)
-      .set({ ...patch, updatedAt: nowIso() })
+      .set({
+        ...patch,
+        ...(patch.status ? settledAs(patch.status) : {}),
+        updatedAt: nowIso(),
+      })
       .where(eq(appsTable.id, target.appId));
   }
   publishAppChanged(target.appId);
   return true;
-}
-
-// Only changes made before the build started are in it; one made during the build still needs a deploy.
-export async function clearPendingChangesCoveredBy(
-  appId: string,
-  depId: string,
-): Promise<void> {
-  await getDb()
-    .update(appsTable)
-    .set({ pendingChangesAt: null })
-    .where(
-      and(
-        eq(appsTable.id, appId),
-        lte(
-          appsTable.pendingChangesAt,
-          sql`(select ${deploymentsTable.startedAt} from ${deploymentsTable} where ${deploymentsTable.id} = ${depId})`,
-        ),
-      ),
-    );
 }
 
 type DeployStatusTable = typeof appsTable | typeof appPreviewsTable;
@@ -208,196 +211,3 @@ export const statusBeforeDeploy = (t: DeployStatusTable) =>
 // A stopped build changed nothing on the server, so the status goes back to what it was.
 export const statusAfterStoppedBuild = (t: DeployStatusTable) =>
   sql<string>`coalesce(${t.statusBeforeDeploy}, 'idle')`;
-
-async function markStopped(depId: string, target: DeployTarget): Promise<void> {
-  log(
-    depId,
-    "warn",
-    "Build stopped by user - result discarded. A build already running on the host may finish in the background; its output is not deployed.",
-  );
-  const settled =
-    target.kind === "preview"
-      ? await getDb()
-          .update(appPreviewsTable)
-          .set({
-            status: statusAfterStoppedBuild(appPreviewsTable),
-            updatedAt: nowIso(),
-          })
-          .where(
-            and(
-              eq(appPreviewsTable.id, target.previewId),
-              eq(appPreviewsTable.latestDeploymentId, depId),
-              inArray(appPreviewsTable.status, ["queued", "building"]),
-            ),
-          )
-          .returning({ id: appPreviewsTable.id })
-      : await getDb()
-          .update(appsTable)
-          .set({
-            status: statusAfterStoppedBuild(appsTable),
-            updatedAt: nowIso(),
-          })
-          .where(
-            and(
-              eq(appsTable.id, target.appId),
-              eq(appsTable.latestDeploymentId, depId),
-              inArray(appsTable.status, ["queued", "building"]),
-            ),
-          )
-          .returning({ id: appsTable.id });
-  if (settled.length > 0) publishAppChanged(target.appId);
-}
-
-export async function commitOutcome(
-  depId: string,
-  target: DeployTarget,
-  depPatch: Partial<Deployment>,
-  appPatch: Partial<typeof appsTable.$inferInsert>,
-  opts: { rollback?: boolean } = {},
-): Promise<boolean> {
-  // The CAS is the cancel check: a "Stop build" that already claimed the row must win over this outcome.
-  if (!(await setDep(depId, depPatch, { onlyIfNotCanceled: true }))) {
-    await markStopped(depId, target);
-    return false;
-  }
-  const ok = depPatch.status === "ready";
-  await setDeployState(
-    target,
-    ok && target.kind !== "preview"
-      ? {
-          ...appPatch,
-          restartLoopStoppedAt: null,
-          restartsPausedAt: null,
-          recoveryAlertOwed: false,
-        }
-      : appPatch,
-  );
-  if (ok && target.kind !== "preview")
-    await clearPendingChangesCoveredBy(target.appId, depId);
-  if (ok)
-    void import("../../security-updates/scheduler").then((m) => m.checkSoon());
-  const what =
-    target.kind === "preview"
-      ? `${target.name} #${target.prNumber}`
-      : target.name;
-  dispatchAlert({
-    teamId: target.teamId,
-    key: ok ? "deployment_succeeded" : "deployment_failed",
-    ...localized((t) => {
-      const copy = ok
-        ? opts.rollback
-          ? "deployments.rolledBack"
-          : "deployments.deployed"
-        : "deployments.failed";
-      return {
-        title: t(`${copy}.title`, { name: what }),
-        body: t(`${copy}.body`),
-      };
-    }),
-    path:
-      target.kind === "preview"
-        ? `/apps/${target.slug}/pull-requests`
-        : `/apps/${target.slug}`,
-    appId: target.appId,
-  });
-  // Lists and counts on the team's open pages read the outcome.
-  publishTeamChanged(target.teamId, "activity");
-  if (target.kind === "preview" && depPatch.status) {
-    const kind =
-      depPatch.status === "ready"
-        ? ("ready" as const)
-        : depPatch.status === "error"
-          ? ("failed" as const)
-          : null;
-    if (kind) void syncPreviewComment(target.previewId, { kind });
-  }
-  return true;
-}
-
-// Off the queue lane on purpose: a sweep or a screenshot takes long, and the next deploy must not wait on it.
-export function afterDeployReady(depId: string, serverId: string): void {
-  captureAfterReady(depId);
-  void sweepSupersededAppImages(serverId).then((freed) => {
-    if (freed <= 0) return;
-    log(
-      depId,
-      "info",
-      `Reclaimed ${formatBytes(freed)} of superseded images and build cache`,
-    );
-    void finalizeDeploymentLogs(depId);
-  });
-}
-
-export async function settleIfCanceled(
-  depId: string,
-  target: DeployTarget,
-): Promise<boolean> {
-  const rows = await getDb()
-    .select({ status: deploymentsTable.status })
-    .from(deploymentsTable)
-    .where(eq(deploymentsTable.id, depId))
-    .limit(1);
-  if (rows[0]?.status !== "canceled") return false;
-  await markStopped(depId, target);
-  return true;
-}
-
-export function isInFlightStatus(s: Deployment["status"]): boolean {
-  return s === "queued" || s === "building";
-}
-
-// Queued deploys are DURABLE across a restart: no build ever started, so only `building` is orphaned.
-export async function reconcileInFlightDeployments(): Promise<number> {
-  const db = getDb();
-  const orphaned = await db
-    .select({
-      id: deploymentsTable.id,
-      appId: deploymentsTable.appId,
-      teamId: appsTable.teamId,
-    })
-    .from(deploymentsTable)
-    .innerJoin(appsTable, eq(appsTable.id, deploymentsTable.appId))
-    .where(eq(deploymentsTable.status, "building"));
-  if (orphaned.length > 0) {
-    const affectedApps = new Set(orphaned.map((d) => d.appId));
-    await db
-      .update(deploymentsTable)
-      .set({ status: "error" })
-      .where(eq(deploymentsTable.status, "building"));
-    for (const dep of orphaned) {
-      log(
-        dep.id,
-        "error",
-        "Deployment interrupted by a control-plane restart and marked failed.",
-      );
-    }
-    await Promise.all(orphaned.map((d) => finalizeDeploymentLogs(d.id)));
-    await db
-      .update(appsTable)
-      .set({ status: "error", updatedAt: nowIso() })
-      .where(
-        and(
-          inArray(appsTable.id, [...affectedApps]),
-          eq(appsTable.status, "building"),
-        ),
-      );
-    for (const appId of affectedApps) publishAppChanged(appId);
-    const perTeam = new Map<string, number>();
-    for (const d of orphaned)
-      perTeam.set(d.teamId, (perTeam.get(d.teamId) ?? 0) + 1);
-    for (const [teamId, n] of perTeam)
-      dispatchAlert({
-        teamId,
-        key: "deployment_interrupted",
-        ...localized((t) => ({
-          title: t("deployments.interrupted.title", { count: n }),
-          body: t("deployments.interrupted.body"),
-        })),
-        path: "/deployments",
-      });
-    console.warn(
-      `[deplo] reconciled ${orphaned.length} interrupted deployment(s) to error on startup`,
-    );
-  }
-  return orphaned.length;
-}

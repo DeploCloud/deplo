@@ -9,7 +9,7 @@ import { providerFor } from "../../git/providers/registry";
 import { requireActiveTeamId } from "../../membership";
 import type { SourceGitConnection } from "../../migration/model";
 import { blocker, type Note } from "../../migration/note";
-import { connectGitProvider } from "../git-connections";
+import { connectGitProvider } from "../git/connections";
 
 const ATTACH =
   "Attach a git connection under the app's Source settings before deploying.";

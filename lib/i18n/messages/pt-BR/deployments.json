@@ -48,9 +48,9 @@
     "notDeployed": "Sem deploy",
     "approve": {
       "title": "Fazer deploy do código deste fork?",
-      "description": "A pull request #{number} vem de <strong>{repo}</strong>, um repositório que você não controla.",
+      "description": "A pull request #{number} vem de <strong>{repo}</strong>, um repositório que você não controla. Você está aprovando o commit <code>{sha}</code>.",
       "aFork": "um fork",
-      "consequence": "Aprovar roda esse código no seu servidor, e novos commits fazem deploy automaticamente. Variáveis secretas nunca são passadas para a prévia de um fork.",
+      "consequence": "Aprovar roda esse código no seu servidor. Um novo commit espera sua aprovação de novo. A prévia de um fork não recebe as variáveis do App, só as substituições de prévia não secretas.",
       "confirm": "Aprovar e fazer deploy"
     },
     "openTip": "Abrir esta prévia em uma nova aba",
@@ -263,6 +263,7 @@
     "consequence": "As Apps em execução não são afetadas, mas não dá para desfazer.",
     "delete": "Excluir",
     "deleteAllTitle": "{count, plural, one {Excluir # deploy concluído?} other {Excluir # deploys concluídos?}}",
+    "deleteAllAtLeast": "{count, plural, one {Excluir pelo menos # deploy concluído?} other {Excluir pelo menos # deploys concluídos?}}",
     "deleteAllDescription": "Cada deploy concluído de <strong>{scope}</strong> é removido, com os logs do build. Builds em andamento ficam.",
     "deleteAll": "Excluir todos",
     "stopAllTitle": "{count, plural, one {Parar # build em andamento?} other {Parar # builds em andamento?}}",
@@ -271,7 +272,9 @@
   },
   "row": {
     "migrating": "Esta App ainda está sendo migrada",
+    "suspended": "Esta App está suspensa",
     "cancelFirst": "Cancele este build antes de poder excluí-lo",
+    "running": "A App executa esta versão, então ela não pode ser excluída",
     "select": "Selecionar para excluir",
     "selectLabel": "Selecionar o deploy {sha}",
     "openLogs": "Abrir os logs do build deste deploy",

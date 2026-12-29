@@ -8,7 +8,7 @@ import {
   GitTriggerEnum,
 } from "../enums";
 import { DeploymentRef } from "./deployment-object";
-import { getAppById } from "@/lib/data/apps/listing";
+import { getAppById, repoForReader } from "@/lib/data/apps/listing";
 import { summarizeOne, type AppSummary } from "@/lib/data/apps/summary";
 import { effectiveFramework } from "@/lib/apps/framework-catalog";
 import { listDeployments } from "@/lib/data/deployments/deployment-queries";
@@ -180,8 +180,9 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
     repo: t.field({
       type: GitRepoRef,
       nullable: true,
-      description: "Where a git app is cloned from; null for any other source.",
-      resolve: (p) => p.repo ?? null,
+      description:
+        "Where a git app is cloned from; null for any other source. A credential in its URL is left out unless you can configure the app.",
+      resolve: async (p) => (await repoForReader(p)) ?? null,
     }),
     compose: t.string({
       nullable: true,
@@ -276,8 +277,8 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
     rollbackKeep: t.exposeInt("rollbackKeep", {
       description:
         "How many previous deployments this app can be rolled back to (0-20, " +
-        "default 3). Retention: its server keeps this many of the app's images " +
-        "behind the running one. 0 means there is nothing to go back to.",
+        "default 1). Retention: its server keeps this many of the app's images " +
+        "behind the running one, at most 1 while its disk is almost full. 0 means there is nothing to go back to.",
     }),
     domainCount: t.exposeInt("domainCount"),
     createdAt: t.exposeString("createdAt"),

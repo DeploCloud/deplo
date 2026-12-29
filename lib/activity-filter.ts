@@ -20,18 +20,25 @@ export const ACTIVITY_RANGES: { value: string; days: number }[] = [
 ];
 
 export interface ActivityParams {
+  // What extensions ran is a list of its own: beside people's actions it buries them.
+  view: "team" | "extensions";
   actorUserIds: string[];
   types: ActivityType[];
   resourceIds: string[];
+  extensions: string[];
+  instance: boolean;
   range: string;
   from: string;
   to: string;
 }
 
 export const EMPTY_ACTIVITY_PARAMS: ActivityParams = {
+  view: "team",
   actorUserIds: [],
   types: [],
   resourceIds: [],
+  extensions: [],
+  instance: false,
   range: "",
   from: "",
   to: "",
@@ -42,13 +49,20 @@ export function hasActivityFilters(p: ActivityParams): boolean {
     p.actorUserIds.length > 0 ||
     p.types.length > 0 ||
     p.resourceIds.length > 0 ||
+    p.extensions.length > 0 ||
+    p.instance ||
     p.range !== "" ||
     p.from !== "" ||
     p.to !== ""
   );
 }
 
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+// The shape alone lets 2026-02-31 through, which the database then refuses.
+function realDay(v: string): string {
+  if (!/^[12]\d{3}-\d{2}-\d{2}$/.test(v)) return "";
+  const at = new Date(`${v}T00:00:00.000Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().startsWith(v) ? v : "";
+}
 
 function one(v: string | string[] | undefined): string {
   return (Array.isArray(v) ? v[0] : v) ?? "";
@@ -65,23 +79,34 @@ export function parseActivityParams(
   sp: Record<string, string | string[] | undefined>,
 ): ActivityParams {
   const range = one(sp.range);
-  const from = one(sp.from);
-  const to = one(sp.to);
+  const types = list(sp.event) as ActivityType[];
+  const extensions = list(sp.extension);
+  // A link from before the two lists asks for the second by what it filters.
+  const runs =
+    one(sp.view) === "extensions" ||
+    extensions.length > 0 ||
+    types.includes("extension");
   return {
+    view: runs ? "extensions" : "team",
     actorUserIds: list(sp.actor),
-    types: list(sp.event) as ActivityType[],
+    types: runs ? [] : types,
     resourceIds: list(sp.resource),
+    extensions,
+    instance: one(sp.instance) === "1",
     range: ACTIVITY_RANGES.some((r) => r.value === range) ? range : "",
-    from: ISO_DAY.test(from) ? from : "",
-    to: ISO_DAY.test(to) ? to : "",
+    from: realDay(one(sp.from)),
+    to: realDay(one(sp.to)),
   };
 }
 
 export function activityHref(p: ActivityParams, base = "/activity"): string {
   const q = new URLSearchParams();
+  if (p.view === "extensions") q.set("view", p.view);
   if (p.actorUserIds.length) q.set("actor", p.actorUserIds.join(","));
   if (p.types.length) q.set("event", p.types.join(","));
   if (p.resourceIds.length) q.set("resource", p.resourceIds.join(","));
+  if (p.extensions.length) q.set("extension", p.extensions.join(","));
+  if (p.instance) q.set("instance", "1");
   if (p.range) q.set("range", p.range);
   else {
     if (p.from) q.set("from", p.from);
@@ -121,7 +146,13 @@ export function activityCountWindow(
 }
 
 export type ActivityScope =
-  { kind: "resource"; resourceId: string } | { kind: "actor"; userId: string };
+  | { kind: "resource"; resourceId: string }
+  | { kind: "actor"; userId: string }
+  | { kind: "extension"; slug: string };
+
+/** What `view` reads: extension runs alone, or the log without them. */
+export const runsOf = (p: ActivityParams) =>
+  p.view === "extensions" ? ("only" as const) : false;
 
 export function scopedActivityFilter(
   p: ActivityParams,
@@ -131,6 +162,9 @@ export function scopedActivityFilter(
   actorUserIds: string[];
   types: ActivityType[];
   resourceIds: string[];
+  extensions: string[];
+  instance?: boolean;
+  runs: "only" | false;
   from?: string;
   to?: string;
 } {
@@ -138,6 +172,11 @@ export function scopedActivityFilter(
     actorUserIds: scope.kind === "actor" ? [scope.userId] : p.actorUserIds,
     types: p.types,
     resourceIds: scope.kind === "resource" ? [scope.resourceId] : p.resourceIds,
+    // Only an extension also works with no team.
+    ...(scope.kind === "extension"
+      ? { extensions: [scope.slug], instance: p.instance }
+      : { extensions: p.extensions }),
+    runs: runsOf(p),
     ...activityWindow(p, now),
   };
 }

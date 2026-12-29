@@ -3,7 +3,7 @@ import { matchesQuery } from "@/lib/match-query";
 import {
   createAppFromTemplate,
   type CreateAppFromTemplateInput,
-} from "@/lib/data/apps/create";
+} from "@/lib/data/apps/create-from-template";
 import { listCatalog } from "@/lib/templates/catalog";
 import type { TemplateInput } from "@/lib/templates/schema";
 import { AppRef } from "./app/app-object";

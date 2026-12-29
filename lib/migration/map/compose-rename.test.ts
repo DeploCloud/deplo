@@ -149,3 +149,31 @@ test("a key that merely ENDS in host is not a hostname", () => {
   );
   assert.match(out.compose, /GHOST: db/);
 });
+
+test("a service that shares another's network or volumes follows its new name", () => {
+  const { compose } = renameClashingServices(
+    [
+      "services:",
+      "  vpn:",
+      "    image: gluetun",
+      "  torrent:",
+      "    image: qbittorrent",
+      "    network_mode: service:vpn",
+      "    ipc: service:vpn",
+      "    volumes_from:",
+      "      - vpn:ro",
+      "  worker:",
+      "    extends:",
+      "      service: vpn",
+    ].join("\n"),
+    new Set(["vpn"]),
+    "media",
+  );
+  const doc = yaml.load(compose) as {
+    services: Record<string, Record<string, unknown>>;
+  };
+  assert.equal(doc.services.torrent.network_mode, "service:media-vpn");
+  assert.equal(doc.services.torrent.ipc, "service:media-vpn");
+  assert.deepEqual(doc.services.torrent.volumes_from, ["media-vpn:ro"]);
+  assert.deepEqual(doc.services.worker.extends, { service: "media-vpn" });
+});

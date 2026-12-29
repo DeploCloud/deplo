@@ -13,7 +13,7 @@ import { isBuildFallbackServer, isDeploHostServer } from "@/lib/deploy/domains";
 import { serverLabel } from "@/lib/utils";
 import { AGENT_VERSION, agentReach, reportedAgentVersion } from "@/lib/version";
 import { serverAgentUpdate } from "@/lib/data/servers/agent-maintenance";
-import { offlineAdviceIn } from "@/lib/data/server-health";
+import { offlineAdviceIn } from "@/lib/data/servers/health";
 import type { TeamOption } from "@/components/servers/server-team-access";
 import {
   ServerHealthProvider,
@@ -31,6 +31,9 @@ import { leftByAnotherDeplo } from "@/lib/data/servers/panel-claim";
 import { diskWarnings } from "@/lib/data/servers/disk-full";
 import { serverWildcardIp } from "@/lib/data/servers/addresses";
 import { installTravelsUnencrypted } from "@/lib/data/servers/enrollment";
+import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { hasOwnAddresses } from "@/lib/data/ip-pool/held";
+import { serversRefusedForSharedUserIds } from "@/lib/data/hosting/userns";
 
 export async function generateMetadata(
   props: PageProps<"/[team]/settings/servers/[id]">,
@@ -71,6 +74,9 @@ export default async function ServerDetailPage(
     advice,
     generatedAddress,
     usages,
+    hosting,
+    refusals,
+    ownAddresses,
   ] = await Promise.all([
     getServerTeamIds(id),
     listAllTeamsForAdmin(),
@@ -79,11 +85,15 @@ export default async function ServerDetailPage(
     offlineAdviceIn(ts, server),
     serverWildcardIp(server).catch(() => null),
     serverUsages([id]),
+    isHostingProfile(),
+    serversRefusedForSharedUserIds([server]),
+    hasOwnAddresses(id),
   ]);
 
   const [hydrated] = await hydrateServerSpecs([server]);
   const diskWarning =
     (await diskWarnings([{ id, name: serverLabel(server) }])).get(id) ?? "";
+  const refusal = refusals.get(id);
   const isDeploHost = isDeploHostServer(server);
   const teams: TeamOption[] = teamsRaw.map((t) => ({
     id: t.id,
@@ -129,6 +139,8 @@ export default async function ServerDetailPage(
       : "usable",
     agentUpdate,
     installUnencrypted: await installTravelsUnencrypted(hydrated),
+    hosting,
+    ownAddresses,
   };
 
   return (
@@ -162,6 +174,21 @@ export default async function ServerDetailPage(
                     >
                       <TriangleAlert className="size-3" />
                       {t("diskAlmostFull")}
+                    </Badge>
+                  </SimpleTooltip>
+                )}
+                {refusal && (
+                  <SimpleTooltip
+                    content={ts(`card.${refusal}`, { name: summary.name })}
+                  >
+                    <Badge
+                      variant="warning"
+                      className="shrink-0 gap-1 whitespace-nowrap"
+                    >
+                      <TriangleAlert className="size-3" />
+                      {refusal === "agentTooOld"
+                        ? ts("agent.tooOld")
+                        : t("sharedUserIds")}
                     </Badge>
                   </SimpleTooltip>
                 )}

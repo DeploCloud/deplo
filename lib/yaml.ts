@@ -7,9 +7,14 @@ import {
 } from "yaml";
 
 export { isAlias, isMap, isScalar, isSeq, visit, Scalar } from "yaml";
-export type { Document, YAMLMap, YAMLSeq } from "yaml";
+export type { Document, YAMLMap } from "yaml";
 
-const READ = { merge: true, logLevel: "error" } as const;
+// A known tag like `!!binary` becomes bytes no gate reads and goes out tagged, for compose to decode on the server.
+const READ = {
+  merge: true,
+  logLevel: "error",
+  resolveKnownTags: false,
+} as const;
 
 function asLoadError(e: unknown): unknown {
   if (!(e instanceof YAMLParseError)) return e;
@@ -32,8 +37,6 @@ export function load(src: string): unknown {
 export function parseDocument(src: string): Document {
   return parseYamlDocument(src, READ);
 }
-
-export { dump };
 
 const yaml = { load, dump, parseDocument };
 export default yaml;

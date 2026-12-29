@@ -1,0 +1,1 @@
+ALTER TABLE "ip_assignments" ADD COLUMN "release_open" boolean DEFAULT false NOT NULL;

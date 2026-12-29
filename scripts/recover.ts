@@ -11,12 +11,14 @@ import {
 } from "../lib/db/schema/auth";
 import { hashPassword } from "../lib/crypto";
 import { createOwnerWithTemporaryPassword } from "../lib/auth/create-account";
+import { revokeLinkSessions } from "../lib/auth/link-sessions";
 import {
   isDeploHostServer,
   isWildcardIp,
   wildcardEmbeddedIp,
   panelFallbackHost,
 } from "../lib/deploy/domains";
+import { parseHostAddress } from "../lib/host-address";
 
 const CMD = process.env.DEPLO_RECOVER_CMD || "bun run recover";
 
@@ -42,8 +44,8 @@ Deplo recover - break-glass account recovery (run on the Deplo host)
       Lift a suspension.
 
   ${CMD} panel-address <address|->
-      Move the panel's own route onto <address> (a domain, optionally with
-      http:// or https://), on the server that runs Deplo. Pass "-" for the
+      Move the panel's own route onto <address> (a domain or an IPv4, always
+      over https), on the server that runs Deplo. Pass "-" for the
       generated deplo-<hex>.deplo.site address, which also turns the backup address
       back on. Deplo makes the move the next time it starts. The way back in
       when the panel's domain is what broke.
@@ -54,8 +56,8 @@ Deplo recover - break-glass account recovery (run on the Deplo host)
 
   ${CMD} server-address <server> <address>
       Rewrite where a server's apps are reached (<server> is its name or id).
-      Direct write, no check - for undoing a mistyped address when the panel
-      itself can no longer fix it.
+      Direct write, never dialed first - for undoing a mistyped address when
+      the panel itself can no longer fix it.
 `.trim();
 
 function fail(message: string): never {
@@ -211,6 +213,7 @@ async function cmdOwner(handle: string) {
       .update(usersTable)
       .set({ isInstanceAdmin: true, suspended: false })
       .where(eq(usersTable.id, user.id));
+    await revokeLinkSessions(tx, user.id);
     await tx
       .insert(instanceSettings)
       .values({ id: "default", ownerUserId: user.id, updatedAt: now })
@@ -234,6 +237,7 @@ async function cmdAdmin(handle: string) {
     .update(usersTable)
     .set({ isInstanceAdmin: true })
     .where(eq(usersTable.id, user.id));
+  await revokeLinkSessions(getDb(), user.id);
   console.log(`\n  @${user.username} is now an instance admin.\n`);
 }
 
@@ -264,6 +268,11 @@ async function cmdBootstrapOwner(email: string) {
 
 async function cmdServerAddress(handle: string, address?: string) {
   if (!address) fail(`\`server-address\` needs the new address.\n\n${USAGE}`);
+  const to = parseHostAddress(address)?.host;
+  if (!to)
+    fail(
+      `"${address}" is not an address. Use an IP address or a domain like server.example.com`,
+    );
   const rows = await getDb()
     .select({
       id: serversTable.id,
@@ -282,9 +291,9 @@ async function cmdServerAddress(handle: string, address?: string) {
     );
   await getDb()
     .update(serversTable)
-    .set({ host: address, ip: address })
+    .set({ host: to, ip: to })
     .where(eq(serversTable.id, server.id));
-  console.log(`\n  ${server.name}: ${server.ip} -> ${address}\n`);
+  console.log(`\n  ${server.name}: ${server.ip} -> ${to}\n`);
 }
 
 /**
@@ -293,7 +302,7 @@ async function cmdServerAddress(handle: string, address?: string) {
  */
 export async function requestPanelAddress(
   arg: string,
-): Promise<{ server: string; domain: string; https: boolean | null }> {
+): Promise<{ server: string; domain: string }> {
   const servers = await getDb()
     .select({
       id: serversTable.id,
@@ -312,8 +321,6 @@ export async function requestPanelAddress(
     );
 
   let domain: string;
-  // null: the generated address keeps whatever scheme the proxy serves today.
-  let https: boolean | null = null;
   if (arg === "-") {
     domain = panelFallbackHost(
       isWildcardIp(server.ip ?? "") ? server.ip : undefined,
@@ -325,31 +332,28 @@ export async function requestPanelAddress(
   } else {
     let parsed: URL;
     try {
-      parsed = new URL(/^https?:\/\//i.test(arg) ? arg : `https://${arg}`);
+      parsed = new URL(`https://${arg.replace(/^https?:\/\//i, "")}`);
     } catch {
       fail(`"${arg}" is not an address. Use a domain like deplo.example.com`);
     }
     domain = parsed.hostname;
-    https = parsed.protocol === "https:";
   }
 
   const set = {
     panelMoveDomain: domain,
-    panelMoveHttps: https,
     updatedAt: new Date().toISOString(),
   };
   await getDb()
     .insert(instanceSettings)
     .values({ id: "default", ...set })
     .onConflictDoUpdate({ target: instanceSettings.id, set });
-  return { server: server.id, domain, https };
+  return { server: server.id, domain };
 }
 
 async function cmdPanelAddress(arg: string) {
-  const { domain, https } = await requestPanelAddress(arg);
-  const scheme = https === null ? "" : ` (${https ? "https" : "http"})`;
+  const { domain } = await requestPanelAddress(arg);
   const restart = CMD.startsWith("deplo ") ? "`deplo restart`" : "a restart";
-  console.log(`\n  panel: moves to ${domain}${scheme}`);
+  console.log(`\n  panel: moves to https://${domain}`);
   console.log(
     `  Deplo makes the move as it starts: run ${restart} now, then open the new address.\n`,
   );

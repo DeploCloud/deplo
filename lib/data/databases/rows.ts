@@ -9,7 +9,7 @@ import {
   databases as databasesTable,
 } from "../../db/schema/control-plane/databases";
 import { teamDatabaseOrder } from "../../db/schema/control-plane/display-order";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "../backups/rows";
 import {
   reachesWholeTeam,
   requireActiveTeamId,
@@ -21,6 +21,7 @@ import { decryptSecret } from "../../crypto";
 import { assertNotMigrating } from "../migration-guard";
 import type { Database, DatabaseMount } from "../../types/database";
 import { userError } from "../../i18n/user-error";
+import { byRankThenNewest, mergeOrder } from "../custom-order";
 
 export interface DatabaseDTO extends Omit<Database, "connectionStringEnc"> {
   connectionStringMasked: string;
@@ -166,12 +167,7 @@ export async function listDatabases(query?: string): Promise<DatabaseDTO[]> {
   return rows
     .map((r) => toDTO(assembleDatabase(r, mounts.get(r.id) ?? [])))
     .filter((d) => !query || matchesQuery(query, d.name, d.id))
-    .sort((a, b) => {
-      const ra = rank.get(a.id) ?? Infinity;
-      const rb = rank.get(b.id) ?? Infinity;
-      if (ra !== rb) return ra - rb;
-      return a.createdAt < b.createdAt ? 1 : -1;
-    });
+    .sort(byRankThenNewest(rank, (x) => x.createdAt));
 }
 
 export async function reorderDatabases(orderedIds: string[]): Promise<void> {
@@ -184,16 +180,7 @@ export async function reorderDatabases(orderedIds: string[]): Promise<void> {
         .where(eq(databasesTable.teamId, teamId))
         .orderBy(desc(databasesTable.createdAt))
     ).map((r) => r.id);
-    const valid = new Set(teamDbIds);
-    const seen = new Set<string>();
-    const next: string[] = [];
-    for (const id of orderedIds) {
-      if (valid.has(id) && !seen.has(id)) {
-        seen.add(id);
-        next.push(id);
-      }
-    }
-    for (const id of teamDbIds) if (!seen.has(id)) next.push(id);
+    const next = mergeOrder(orderedIds, teamDbIds);
     await tx
       .delete(teamDatabaseOrder)
       .where(eq(teamDatabaseOrder.teamId, teamId));

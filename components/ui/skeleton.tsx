@@ -9,15 +9,10 @@ import { PULSE } from "@/components/motion/presets";
 function Skeleton({
   className,
   shimmer = false,
-  shimmerDelay,
-  style,
 }: {
   className?: string;
-  style?: React.CSSProperties;
   /** A streak sweeps across instead of the whole bar blinking. */
   shimmer?: boolean;
-  /** Ms; staggers a row of shimmering bars into a wave. */
-  shimmerDelay?: number;
 }) {
   if (shimmer)
     return (
@@ -27,40 +22,24 @@ function Skeleton({
           "relative overflow-hidden rounded-md bg-muted",
           className,
         )}
-        style={style}
       >
-        <Shimmer delay={shimmerDelay} />
+        <Shimmer />
       </div>
     );
   return (
     <motion.div
       data-slot="skeleton"
       className={cn("rounded-md bg-muted", className)}
-      style={style}
       {...PULSE}
     />
   );
 }
 
 /** One line box of the text it stands for: same type classes, same height. */
-function TextLine({
-  type,
-  className,
-  shimmer,
-  shimmerDelay,
-}: {
-  type?: string;
-  className?: string;
-  shimmer?: boolean;
-  shimmerDelay?: number;
-}) {
+function TextLine({ type, className }: { type?: string; className?: string }) {
   return (
     <div className={cn("flex h-lh items-center", type)}>
-      <Skeleton
-        className={cn("h-[1em]", className)}
-        shimmer={shimmer}
-        shimmerDelay={shimmerDelay}
-      />
+      <Skeleton className={cn("h-[1em]", className)} />
     </div>
   );
 }

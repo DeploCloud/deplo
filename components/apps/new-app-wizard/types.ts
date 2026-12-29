@@ -1,3 +1,4 @@
+import type { ComposeFacts } from "@/lib/deploy/compose-lint/facts";
 import type { LogoAccent } from "@/lib/templates/logo-color";
 import type { TemplateInput } from "@/lib/templates/schema";
 
@@ -36,6 +37,8 @@ export interface WizardTemplate {
   logo: string | null;
   veil?: LogoAccent;
   compose: string;
+  /** Read on the server: the wizard has no YAML parser. */
+  facts?: ComposeFacts;
   env: { key: string; value: string }[];
   expose: { service: string; port: number; path?: string } | null;
   exposes: { service: string; port: number; host?: string; path?: string }[];

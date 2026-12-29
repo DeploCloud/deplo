@@ -10,7 +10,7 @@ import {
   PostgresArchive,
 } from "../../agent/gen/index.deplo.agent.v1";
 import { connectBackupAgent } from "../../infra/agent-client/preflight";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "../backups/rows";
 import { databaseDescriptor } from "../backups/target-descriptor";
 import { readUpload } from "../../deploy/upload";
 import { connectAgent } from "../../infra/agent-client/connect";
@@ -19,7 +19,7 @@ import {
   AgentUnreachableError,
 } from "../../infra/agent-client/errors";
 import { canMountHostVolumes, isInstanceAdmin } from "../../membership";
-import { sourceAgentReachable } from "../agent-reach";
+import { sourceAgentReachable } from "../servers/agent-reach";
 import { landedFor, type Landed } from "../migration-data/landed-targets";
 import { hasAppCapability } from "../node-access";
 import { assertExportGate, trailExport } from "./export";
@@ -217,7 +217,6 @@ export async function openDatabaseDump(
     ageRecipient: recipient,
     streamOut: true,
     archive: PostgresArchive.POSTGRES_ARCHIVE_NONE,
-    memberFingerprint: "",
   });
   return {
     chunks: (async function* () {

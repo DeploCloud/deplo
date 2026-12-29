@@ -14,5 +14,230 @@
   "welcome": {
     "title": "Welcome, {name}",
     "description": "You are not in a team right now. Create one to keep going."
+  },
+  "lifecycle": {
+    "banner": {
+      "suspended": "This team is suspended: it is stopped and read-only. You can still download backups.",
+      "appSuspended": "This App is suspended: it is stopped and read-only. You can still download its backups.",
+      "pay": "Pay now"
+    },
+    "admin": {
+      "title": "Teams",
+      "description": "Every team on this instance. Suspend or close one, or limit what its members can do.",
+      "columns": {
+        "team": "Team",
+        "members": "Members",
+        "apps": "Apps",
+        "status": "Status",
+        "permissions": "Permissions",
+        "actions": "Actions",
+        "resources": "Resources",
+        "limits": "Limits"
+      },
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "closing": "Closes {date}",
+        "held": "On hold: this {brand} was copied",
+        "heldTip": "This closure was set before the copy, so it does not run here. To delete it here, cancel the closure and close it again."
+      },
+      "reasonTip": "Reason: {reason}",
+      "plan": {
+        "all": "All",
+        "limited": "{count} of {total}"
+      },
+      "menu": "Actions for {team}",
+      "editPlan": "Limit permissions",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "close": "Close team",
+      "cancelClose": "Cancel closure",
+      "reason": "Reason",
+      "reasonPlaceholder": "Only staff see this",
+      "payUrl": "Payment link",
+      "payUrlHint": "Optional. Members see it on the suspended banner.",
+      "payUrlPlaceholder": "https://",
+      "changePayUrl": "Change payment link",
+      "changePayUrlTitle": "Payment link for {team}",
+      "changePayUrlDescription": "Members see the new link right away. Leave it empty to remove it.",
+      "savePayUrl": "Save link",
+      "payUrlSaved": "Payment link saved",
+      "suspendTitle": "Suspend {team}?",
+      "suspendDescription": "Every App and database stops and members can't change anything. Data and backups stay.",
+      "suspended": "Team suspended",
+      "reactivateTitle": "Reactivate {team}?",
+      "reactivateDescription": "What was running when it was suspended starts again, and members can make changes.",
+      "reactivated": "Team reactivated",
+      "notStarted": "{count, plural, one {# App or database did not start} other {# Apps or databases did not start}}: {names}",
+      "closeTitle": "Close {team}?",
+      "closeDescription": "It stops now and is deleted with all its data on {date}. You can cancel until then.",
+      "closeNowDescription": "It stops now and is deleted for good with all its data. You can't cancel this.",
+      "closing": "Team closes on {date}",
+      "cancelCloseTitle": "Keep {team}?",
+      "cancelCloseDescription": "Nothing is deleted. The team stays suspended until you reactivate it.",
+      "closeCancelled": "Closure cancelled",
+      "apps": "Apps",
+      "pendingStops": "Not stopped yet: {names}. {brand} keeps trying.",
+      "appsDialog": {
+        "title": "Apps in {team}",
+        "description": "Suspend or close one App while the rest of the team carries on.",
+        "empty": "This team has no Apps yet."
+      },
+      "app": {
+        "menu": "Actions for {app}",
+        "close": "Close App",
+        "suspendTitle": "Suspend {app}?",
+        "suspendDescription": "The App and its previews stop and the team can't change it. Its data and backups stay.",
+        "payUrlHint": "Optional. The team sees it on the App's pages.",
+        "changePayUrlTitle": "Payment link for {app}",
+        "changePayUrlDescription": "The team sees the new link right away. Leave it empty to remove it.",
+        "suspended": "App suspended",
+        "reactivateTitle": "Reactivate {app}?",
+        "reactivateDescription": "What was running when it was suspended starts again, and the team can change it.",
+        "reactivated": "App reactivated",
+        "closeTitle": "Close {app}?",
+        "closeDescription": "It stops now and is deleted with its data and backups on {date}. You can cancel until then.",
+        "closeNowDescription": "It stops now and is deleted for good with its data and backups. You can't cancel this.",
+        "closesTeam": "This is the last App of {team}, so the team closes with it.",
+        "closesTeamHosting": "This is the last App of {team}, so the team closes with it, and members with no other team lose their account.",
+        "closing": "App closes on {date}",
+        "cancelCloseTitle": "Keep {app}?",
+        "cancelCloseDescription": "Nothing is deleted. The App stays suspended until you reactivate it.",
+        "closeCancelled": "Closure cancelled"
+      },
+      "ceiling": {
+        "title": "Permissions for {team}",
+        "description": "The most any member of this team can do, owners included.",
+        "presets": "Presets",
+        "preset": {
+          "none": "No limit",
+          "singleApp": "One App",
+          "managed": "Managed",
+          "custom": "Custom"
+        },
+        "noLimit": "Members can do everything their role allows.",
+        "pickerHint": "Tick what this team may use. A role can list more, but it has no effect here.",
+        "saved": "Permissions saved"
+      },
+      "grace": {
+        "card": "Closing teams and Apps",
+        "title": "Grace period",
+        "description": "How long a closed team or App waits before everything in it is deleted.",
+        "unit": "{count, plural, one {day} other {days}}"
+      },
+      "quota": {
+        "title": "Resources for {team}",
+        "description": "What this team's plan includes. The team sees these values; they limit nothing.",
+        "field": {
+          "memoryMb": "Memory",
+          "diskGb": "Disk",
+          "pids": "Processes",
+          "bandwidthMbit": "Bandwidth",
+          "cpuMillis": "CPU",
+          "maxApps": "Apps",
+          "maxDatabases": "Databases",
+          "backupGb": "Backup space",
+          "upgradeUrl": "Upgrade link"
+        },
+        "unit": {
+          "cores": "cores",
+          "gib": "GiB",
+          "count": "max",
+          "mbit": "Mbit/s"
+        },
+        "blankHint": "Leave a field empty when the plan does not include it.",
+        "remove": "Remove plan",
+        "saved": "Resources saved",
+        "removed": "Plan removed",
+        "none": "No plan",
+        "limited": "Plan set",
+        "cores": "{count, plural, one {# core} other {# cores}}",
+        "disk": "{size} disk"
+      },
+      "limits": {
+        "title": "Limits for {team}",
+        "description": "The most this team should use. The team sees these values; they stop nothing.",
+        "blankHint": "Leave a field empty for no limit.",
+        "remove": "Remove limits",
+        "saved": "Limits saved",
+        "removed": "Limits removed",
+        "none": "No limit",
+        "limited": "Limits set"
+      },
+      "editQuota": "Set resources",
+      "editLimits": "Set limits",
+      "smtp": {
+        "open": "Open port 25",
+        "close": "Close port 25",
+        "opened": "The Apps of {team} can send mail on port 25.",
+        "closed": "The Apps of {team} cannot send mail on port 25 anymore.",
+        "notApplied": "Not changed yet on {servers}: each one takes it when it next connects, or at the next deploy there."
+      }
+    }
+  },
+  "noServices": {
+    "title": "No active services",
+    "description": "This account has no active services right now. If you think this is a mistake, contact whoever gave you access."
+  },
+  "resources": {
+    "title": "Resources",
+    "description": "What your team can use, and what its Apps and databases use now.",
+    "cpu": "CPU",
+    "memory": "Memory",
+    "disk": "Disk",
+    "processes": "Processes",
+    "traffic": "Traffic this month",
+    "cpuOf": "{used} of {total, plural, one {# core} other {# cores}}",
+    "usedOf": "{used} of {total}",
+    "trafficValue": "{out} sent, {in} received",
+    "speedLimit": "{speed} Mbit/s in your plan",
+    "checked": "Checked",
+    "columns": {
+      "name": "Name",
+      "memory": "Memory now"
+    },
+    "cap": "Up to {size}",
+    "reserve": "{size} kept for it",
+    "cores": "{count, plural, one {# core} other {# cores}}",
+    "noData": "No data yet",
+    "noDataOf": "No data yet, up to {total}",
+    "bandwidth": "Bandwidth",
+    "apps": "Apps",
+    "databases": "Databases",
+    "backups": "Backup space",
+    "upgrade": "Upgrade plan",
+    "network": {
+      "title": "Network",
+      "addresses": "Your addresses",
+      "addressesHint": "Ports your Apps publish open on these addresses, and your Apps reach the internet from them.",
+      "noAddresses": "Your Apps use the server's shared address. To publish ports, ask your provider for an address of your own.",
+      "onServer": "on {server}",
+      "onServerForApp": "on {server}, for {app}",
+      "subnets": "Your subnets",
+      "subnetsHint": "Choose which App gets which address. Only an App with an address of its own can publish ports.",
+      "subnetUse": "{held} of {size} in use, on {server}",
+      "subnetUseMany": "{held} in use, on {server}",
+      "useAddress": "Use an address",
+      "useTitle": "Use an address of {cidr}",
+      "useDescription": "Its ports open here, at the latest by its next deploy. Apps of one environment go out from their first address.",
+      "address": "Address",
+      "forWhom": "Who gets it",
+      "wholeTeam": "The whole team",
+      "used": "{address} is in use",
+      "leave": "Stop using",
+      "leaveTitle": "Stop using {address}?",
+      "leaveDescription": "Domains that point there stop working, and the ports open on it close or move to another address of yours.",
+      "smtp": "Sending mail directly (port 25)",
+      "smtpOpenHint": "Your Apps can send mail straight to other mail servers.",
+      "smtpClosedHint": "Send mail through a mail service on port 587 or 465. To send directly, ask your provider to open port 25.",
+      "open": "Open",
+      "closed": "Closed"
+    }
+  },
+  "lastApp": {
+    "one": "This is the last App of this team, so the team is deleted with everything left in it, databases and backups included.",
+    "oneHosting": "This is the last App of this team, so the team is deleted with everything left in it, databases and backups included, and members with no other team lose their account.",
+    "many": "No App is left in this team after this, so the team is deleted with everything left in it, databases and backups included.",
+    "manyHosting": "No App is left in this team after this, so the team is deleted with everything left in it, databases and backups included, and members with no other team lose their account."
   }
 }

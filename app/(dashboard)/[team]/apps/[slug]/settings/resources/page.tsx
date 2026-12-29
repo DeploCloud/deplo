@@ -2,9 +2,9 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Cpu } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
-import { getAppMetricsHistory } from "@/lib/data/container-metrics";
+import { getAppMetricsHistory } from "@/lib/data/monitoring/containers";
 import { hasAppCapability } from "@/lib/data/node-access";
-import { listServers } from "@/lib/data/servers/roster";
+import { getServer } from "@/lib/data/servers/roster";
 import { canMountHostVolumes } from "@/lib/membership";
 import { serverLabel, usesComposeStack } from "@/lib/utils";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
@@ -23,12 +23,11 @@ export default async function AppResourcesSettingsPage(
   const project = await getAppBySlug(slug);
   if (!project) notFound();
 
-  const [servers, canViewMetrics, canProtectFromOom] = await Promise.all([
-    listServers(),
+  const [server, canViewMetrics, canProtectFromOom] = await Promise.all([
+    getServer(project.serverId),
     hasAppCapability(project.id, "view_metrics"),
     canMountHostVolumes(),
   ]);
-  const server = servers.find((s) => s.id === project.serverId);
   const usage = canViewMetrics ? await getAppMetricsHistory(project.id) : null;
   const t = await getTranslations("shell.nav.label");
   const ts = await getTranslations("appSettings.sections");

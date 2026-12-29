@@ -1,31 +1,21 @@
-import type * as React from "react";
+import { Code, Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
+
 import {
-  Box,
-  Decal,
-  FaceRect,
-  IsoArt,
-  IsoGrid,
-  Path,
-  Ring,
-  UNIT,
-  fit,
-  floor,
-  tone,
-  type BoxShape,
-  type P,
-} from "@/components/iso/iso";
-import { Iso } from "@/components/iso/iso-motion";
-import {
-  MARCH,
-  blink,
-  enter,
-  glide,
-  loop,
-  track,
-  wave,
-} from "@/components/iso/moves";
-import { DEPLO, Mark } from "@/components/iso/parts";
+  Badge,
+  Cylinder,
+  DOTTED,
+  FlatArt,
+  INK,
+  LIVE,
+  Line,
+  Mark,
+  Plug,
+  Rack,
+  Tile,
+} from "@/components/art/flat";
+import { Moving } from "@/components/art/move";
+import { drift, enter, glide, loop } from "@/components/art/moves";
 import { cn } from "@/lib/utils";
 import type { SourceView } from "./source-step";
 import type { MigrationPath, StepId } from "./steps";
@@ -42,7 +32,7 @@ export type MigrationState =
   "connect" | "install" | "review" | "moving" | "done";
 
 // null: any panel. "unknown": Other panels was picked, the scan has not named it yet.
-export type GraphicSource = SourceKind | "unknown" | null;
+type GraphicSource = SourceKind | "unknown" | null;
 
 export function graphicSource({
   step,
@@ -78,39 +68,16 @@ function graphicLabel(
   return t(`graphic.${state}`, { source });
 }
 
-const CABLE_LEFT: Record<MigrationState, number> = {
-  connect: 0.8,
-  install: 0.6,
-  review: 0.4,
+// How far the old panel's plug still has to go to reach Deplo's.
+const REACH: Record<MigrationState, number> = {
+  connect: 0,
+  install: 5,
+  review: 10,
   moving: 0,
   done: 0,
 };
 
-const PACKETS = 3;
-const SOURCE: BoxShape = { at: [0, 3, 0], size: [2, 2, 2] };
-const TARGET: BoxShape = { at: [3, 0, 0], size: [2, 2, 2] };
-// Out of the source's side, round the corner, into Deplo's front.
-const CABLE: P[] = [
-  [2, 4, 0],
-  [4, 4, 0],
-  [4, 2, 0],
-];
-const MARK = 0.8;
-
-// Out of the source, two nodes along x, round the corner, two nodes to Deplo.
-const packet = (delay: number) =>
-  loop(
-    "packet",
-    { x: [0, 96, 192, 192], y: [0, 55.4, 0, 0], opacity: [0, 1, 1, 0, 0] },
-    {
-      duration: 1.8,
-      times: [0, 0.45, 0.8, 1],
-      ease: "linear",
-      delay,
-      opacity: track([0, 0.1, 0.8, 0.9, 1]),
-    },
-    { opacity: 0 },
-  );
+const FACE = 22;
 
 // Before the scan the face shows what it could be: the two marks trade places, half a period apart.
 const swap = (delay: number) => ({
@@ -128,175 +95,172 @@ const swap = (delay: number) => ({
   initial: { opacity: 0 },
 });
 
+// Down the belt, from the old panel into Deplo.
+const ride = (delay: number) =>
+  loop(
+    "ride",
+    { x: [0, 84], opacity: [0, 1, 1, 0] },
+    {
+      duration: 3.6,
+      ease: "linear",
+      delay,
+      opacity: {
+        times: [0, 0.15, 0.85, 1],
+        duration: 3.6,
+        repeat: Infinity,
+        delay,
+      },
+    },
+    { x: 42, opacity: 1 },
+  );
+
+// Placed by hand at each breakpoint.
+export const GRAPHIC_SIZE =
+  "h-auto w-full max-w-md xl:max-w-120 xl:-translate-x-px xl:-translate-y-2.5 2xl:max-w-127.5 2xl:-translate-x-1 2xl:-translate-y-4.5 3xl:max-w-142.25 3xl:translate-y-0";
+
 export function MigrationGraphic({
   state = "connect",
   kind = null,
-  grid = false,
   className,
 }: {
   state?: MigrationState;
   kind?: GraphicSource;
-  grid?: boolean;
   className?: string;
 }) {
   const t = useTranslations("migrations");
   const done = state === "done";
   const moving = state === "moving";
-  const cable = done ? "var(--success)" : "var(--info)";
-  const rail = (
-    <Path
-      points={CABLE}
-      className="stroke-ring"
-      strokeWidth="1.5"
-      strokeDasharray="2 6"
-    />
-  );
+  const source = done || moving ? 18 : 24;
   return (
-    <IsoArt
+    <FlatArt
       label={graphicLabel(t, state, kind)}
-      view={fit([SOURCE, TARGET, { at: [0, 0, 0], size: [4.3, 4.3, 0] }])}
+      view="8 26 224 118"
       className={cn("h-32 w-auto", className)}
     >
-      {grid ? (
-        // The grid is the floor here: the machines stand on its whole steps.
-        <IsoGrid at={[2.5, 2.5, 0]} radius={420} />
-      ) : (
-        <>
-          <Box at={[-0.3, 2.7, 0]} size={[2.6, 2.6, 0]} tone={floor} />
-          <Box at={[2.7, -0.3, 0]} size={[2.6, 2.6, 0]} tone={floor} />
-        </>
-      )}
+      <Line d="M14 138H226" ink={INK.faint} />
+      <Rack x={source} dash={done ? "3 3.5" : undefined} lit={done ? 0 : 4} />
+      <SourceFace kind={kind} x={source + 25} done={done} />
 
-      <Machine box={SOURCE} lit={!done}>
-        <Decal face="left" at={[1 - MARK / 2, 5, 1.25 + MARK / 2]}>
-          {kind === "unknown" ? (
-            PICKABLE_KINDS.map((k, i) => (
-              <Iso key={k} move={swap((-i * SWAP_HALF_MS) / 1000)}>
-                <SourceFace kind={k} className="text-foreground" />
-              </Iso>
-            ))
-          ) : (
-            <Iso
-              key={kind ?? "panel"}
-              move={enter({ opacity: 0, scale: 0.9 }, 0.42, 0, "easeOut")}
-            >
-              <SourceFace
-                kind={kind ?? "panel"}
-                dim={done}
-                className={done ? "text-border" : "text-foreground"}
-              />
-            </Iso>
-          )}
-        </Decal>
-      </Machine>
-
-      <Machine box={TARGET} tone={DEPLO} lit={done}>
-        <Mark at={[4 - MARK / 2, 2, 1.25 + MARK / 2]} size={MARK} />
-      </Machine>
-      {done && (
-        <Iso move={wave(2.6)}>
-          <Ring at={[3, 0, 2]} size={[2, 2, 0]} color="var(--success)" />
-        </Iso>
-      )}
-
-      {done ? rail : <Iso move={MARCH}>{rail}</Iso>}
-      {/* The cable's length is a fact about the step, so it eases there rather than loops. */}
-      <Iso
-        move={glide(
-          { strokeDashoffset: CABLE_LEFT[state] },
-          0.7,
-          [0.16, 1, 0.3, 1],
-        )}
-      >
-        <Path
-          points={CABLE}
-          pathLength={1}
-          strokeDasharray="1 1"
-          stroke={cable}
-          strokeWidth="2"
-        />
-      </Iso>
-      {moving &&
-        Array.from({ length: PACKETS }, (_, i) => (
-          <Iso key={i} move={packet(i * 0.6)}>
-            <Box
-              at={[1.85, 3.85, 0]}
-              size={[0.3, 0.3, 0.3]}
-              tone={tone("var(--warning)")}
-            />
-          </Iso>
-        ))}
-
-      <FaceRect
-        box={SOURCE}
-        face="right"
-        u={[0.4, 0.6]}
-        v={[0.03, 0.15]}
-        fill={done ? "var(--success)" : "var(--iso-left)"}
-        stroke="var(--ring)"
-      />
-      <FaceRect
-        box={TARGET}
-        face="left"
-        u={[0.4, 0.6]}
-        v={[0.03, 0.15]}
-        fill={cable}
-        stroke={DEPLO.stroke}
-      />
-    </IsoArt>
+      {done ? <Landed /> : moving ? <Belt /> : <Plugs reach={REACH[state]} />}
+    </FlatArt>
   );
 }
 
-/** A server: its face on top, a status light and a slot below it. */
-function Machine({
-  box,
-  tone: t,
-  lit,
-  children,
-}: {
-  box: BoxShape;
-  tone?: typeof DEPLO;
-  lit: boolean;
-  children: React.ReactNode;
-}) {
-  const brand = t === DEPLO;
-  const light = (
-    <FaceRect
-      box={box}
-      face="left"
-      u={[0.12, 0.2]}
-      v={[0.36, 0.44]}
-      fill={lit ? "var(--success)" : brand ? DEPLO.stroke : "var(--border)"}
-    />
-  );
+function Plugs({ reach }: { reach: number }) {
   return (
-    <Box {...box} tone={t}>
-      {children}
-      {lit && !brand ? <Iso move={blink()}>{light}</Iso> : light}
-      <FaceRect
-        box={box}
-        face="left"
-        u={[0.3, 0.88]}
-        v={[0.38, 0.42]}
-        fill={brand ? DEPLO.stroke : "var(--border)"}
-      />
-    </Box>
+    <>
+      <Rack x={166} ink={INK.text} led={LIVE} />
+      <Mark x={191} y={46} size={19} />
+      <Moving move={glide({ x: reach }, 0.7, [0.16, 1, 0.3, 1])}>
+        <Moving move={drift(4, 0)}>
+          <Line d="M60 104H97" />
+          <Plug x={97} y={104} dir={1} prongs />
+        </Moving>
+      </Moving>
+      <Rack x={24} />
+      <Line d="M166 104H146" ink={LIVE} />
+      <Plug x={146} y={104} dir={-1} ink={LIVE} fill={LIVE} />
+    </>
   );
 }
 
+function Belt() {
+  return (
+    <>
+      <Line d="M72 116H168" />
+      {[82, 107, 133, 158].map((x) => (
+        <circle key={x} cx={x} cy={123} r={5} stroke={INK.line} />
+      ))}
+      <Moving move={ride(0)}>
+        <Cylinder x={78} y={114} w={18} h={22} />
+      </Moving>
+      <Moving move={ride(1.2)}>
+        <Tile x={78} y={103} size={20} icon={Code} ink={LIVE} iconInk={LIVE} />
+      </Moving>
+      <Moving move={ride(2.4)}>
+        <Tile x={78} y={103} size={20} icon={Globe} />
+      </Moving>
+      <Line d="M108 74h22m-7 -6l7 6l-7 6" ink={LIVE} />
+      <Rack x={172} ink={INK.text} led={LIVE} />
+      <Mark x={197} y={46} size={19} />
+    </>
+  );
+}
+
+function Landed() {
+  return (
+    <>
+      <Line d="M78 102H104" dash={DOTTED} />
+      <Rack x={112} ink={INK.text} led={LIVE} />
+      <Mark x={137} y={46} size={19} />
+      <Badge x={162} y={62} r={9} />
+      {[
+        <Cylinder key="data" x={184} y={138} />,
+        <Tile key="site" x={211} y={126} size={23} icon={Globe} />,
+        <Tile key="app" x={198} y={96} size={23} icon={Code} />,
+      ].map((piece, i) => (
+        <Moving
+          key={piece.key}
+          move={enter({ opacity: 0, y: -10 }, 0.45, 0.15 + i * 0.12)}
+        >
+          {piece}
+        </Moving>
+      ))}
+    </>
+  );
+}
+
+/** The old panel's own mark above its machine, or the one it could still turn out to be. */
 function SourceFace({
   kind,
+  x,
+  done,
+}: {
+  kind: GraphicSource;
+  x: number;
+  done: boolean;
+}) {
+  if (kind === "unknown")
+    return PICKABLE_KINDS.map((k, i) => (
+      <Moving key={k} move={swap((-i * SWAP_HALF_MS) / 1000)}>
+        <Face kind={k} x={x} className="text-foreground" />
+      </Moving>
+    ));
+  return (
+    <Moving
+      key={kind ?? "panel"}
+      move={enter({ opacity: 0, scale: 0.9 }, 0.42, 0, "easeOut")}
+    >
+      <Face
+        kind={kind ?? "panel"}
+        x={x}
+        dim={done}
+        className={done ? "text-border" : "text-foreground"}
+      />
+    </Moving>
+  );
+}
+
+function Face({
+  kind,
+  x,
   dim = false,
   className,
 }: {
   kind: MarkKind;
+  x: number;
   dim?: boolean;
   className?: string;
 }) {
-  const side = MARK * UNIT;
   return (
-    <g className={className} stroke="none">
-      <svg width={side} height={side} viewBox={SOURCE_ART[kind].viewBox}>
+    <g className={className}>
+      <svg
+        x={x - FACE / 2}
+        y={46 - FACE / 2}
+        width={FACE}
+        height={FACE}
+        viewBox={SOURCE_ART[kind].viewBox}
+      >
         {markPaths(SOURCE_ART[kind], dim)}
       </svg>
     </g>

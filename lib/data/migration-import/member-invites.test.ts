@@ -5,10 +5,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { runWithIdentity } from "../../auth/request-context";
 import { TEAM_B, USER_1 } from "../identity-test-helpers";
-import {
-  importMigrationMembers,
-  listMigrationRunMembers,
-} from "./member-invites";
+import { importMigrationMembers, runMembersOf } from "./member-invites";
 import { beginMigration } from "./run-lifecycle";
 import { migrationSessionRuns } from "./run-queries";
 import { scanMigrationSource } from "./scan";
@@ -94,12 +91,32 @@ test("the run records its people, and asking twice mints nothing new", async () 
   );
   assert.equal(links.rows[0].n, 2);
 
-  const recorded = await asOwner(() => listMigrationRunMembers(runId));
+  const recorded = await asOwner(() => runMembersOf(runId));
   assert.deepEqual(recorded.map((m) => m.email).sort(), [
     "dev@acme.test",
     "owner@acme.test",
   ]);
   assert.ok(recorded.every((m) => m.link));
+});
+
+test("a restart half way through the people goes on with the rest", async () => {
+  const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await asOwner(() => importMigrationMembers({ ...CONNECT, runId }));
+  await db.execute(
+    "delete from migration_run_members where email = 'owner@acme.test'",
+  );
+
+  const people = await asOwner(() =>
+    importMigrationMembers({ ...CONNECT, runId }),
+  );
+  assert.deepEqual(
+    people.map((m) => m.email),
+    ["dev@acme.test", "owner@acme.test"],
+  );
+  const links = await db.execute(
+    "select count(*)::int as n from registration_links",
+  );
+  assert.equal(links.rows[0].n, 3, "nobody already done gets another link");
 });
 
 test("the session lists every team of one walk, with its people", async () => {

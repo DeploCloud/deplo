@@ -1,4 +1,11 @@
-import { pgTable, text, integer, boolean, index } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  integer,
+  boolean,
+  index,
+  doublePrecision,
+} from "drizzle-orm/pg-core";
 
 import { isoTimestamptz } from "../columns";
 import { users } from "./identity";
@@ -16,8 +23,9 @@ export const instanceSettings = pgTable("instance_settings", {
   panelFallbackDisabled: boolean("panel_fallback_disabled")
     .notNull()
     .default(false),
-  // `deplo recover panel-address` leaves the move here for the running panel; null https keeps the route's scheme.
+  // `deplo recover panel-address` leaves the move here for the running panel.
   panelMoveDomain: text("panel_move_domain"),
+  // Nothing reads it since 1.0. 0.9 does, and a failed update rolls back onto this database: drop it next.
   panelMoveHttps: boolean("panel_move_https"),
   // Nothing reads it since 0.8.2. 0.8.1 does, and a failed update rolls back onto this database: drop it next.
   gravatarEnabled: boolean("gravatar_enabled").notNull().default(false),
@@ -46,13 +54,19 @@ export const instanceSettings = pgTable("instance_settings", {
   // The version this process booted on, and who asked for the agent rollout that follows a panel update.
   bootedVersion: text("booted_version"),
   agentRolloutBy: text("agent_rollout_by"),
-  // Offer canary (pre-release) versions of Deplo as updates. Never installs one by itself.
+  // Offer canary (pre-release) versions of Deplo as updates.
   canaryReleases: boolean("canary_releases").notNull().default(false),
   // Developer mode: also offer the newest commits of this branch that pass lint and CI, built on the host.
   devMode: boolean("dev_mode").notNull().default(false),
+  // Set the first time developer mode goes on; its channel stays on offer until the instance is back on stable.
+  devModeUnlocked: boolean("dev_mode_unlocked").notNull().default(false),
   devModeBranch: text("dev_mode_branch").notNull().default("main"),
   // https://deplo.build/docs/operations/update#automatic-updates
   autoUpdatesEnabled: boolean("auto_updates_enabled").notNull().default(true),
+  // An admin took the risk: canaries and developer mode's commits install themselves too.
+  autoUpdatesPrerelease: boolean("auto_updates_prerelease")
+    .notNull()
+    .default(false),
   autoUpdateHour: integer("auto_update_hour").notNull().default(2),
   autoUpdateTimezone: text("auto_update_timezone"),
   autoUpdatePostponedUntil: isoTimestamptz("auto_update_postponed_until"),
@@ -61,8 +75,8 @@ export const instanceSettings = pgTable("instance_settings", {
   usageInstanceId: text("usage_instance_id"),
   usageInstanceIdMintedAt: isoTimestamptz("usage_instance_id_minted_at"),
   usageReportSentAt: isoTimestamptz("usage_report_sent_at"),
-  // Every feature still in testing at once: lib/data/experimental-features/catalog.ts.
-  experimentalFeaturesEnabled: boolean("experimental_features_enabled")
+  // The Extensions beta feature. Its old name stays: 0.9.2 still reads it after a rollback.
+  extensionsEnabled: boolean("experimental_features_enabled")
     .notNull()
     .default(false),
   // ADR-0038: when this machine last matched (or failed to reach OSV). Checks are always on;
@@ -75,7 +89,7 @@ export const instanceSettings = pgTable("instance_settings", {
   kevFetchedAt: isoTimestamptz("kev_fetched_at"),
   // Unread: tunnels left Experiments. Kept while the rollback stable still reads it.
   experimentTunnels: boolean("experiment_tunnels").notNull().default(true),
-  // The English Activity catalog old entries were last keyed against (lib/data/activity-backfill.ts).
+  // The English Activity catalog old entries were last keyed against (lib/data/activity/backfill.ts).
   activityKeysCatalog: text("activity_keys_catalog"),
   // DEP-305: the zone generated App addresses are named in; null is deplo.site.
   generatedDomainZone: text("generated_domain_zone"),
@@ -85,6 +99,17 @@ export const instanceSettings = pgTable("instance_settings", {
   emailSmtpPort: integer("email_smtp_port"),
   emailSmtpUser: text("email_smtp_user"),
   emailSecretEnc: text("email_secret_enc"),
+  // standard | hosting, written once at the first boot from DEPLO_PROFILE; nothing changes it after.
+  profile: text("profile"),
+  // DEP-279: how long a closed team waits before it is deleted for good.
+  teamClosureGraceDays: integer("team_closure_grace_days").notNull().default(7),
+  // How many times its cores a server may hand out as team CPU.
+  quotaCpuOvercommit: doublePrecision("quota_cpu_overcommit")
+    .notNull()
+    .default(4),
+  // Hosting: how long each server keeps its network logs.
+  connectionLogDays: integer("connection_log_days").notNull().default(30),
+  accessLogDays: integer("access_log_days").notNull().default(90),
   updatedAt: isoTimestamptz("updated_at").notNull(),
 });
 

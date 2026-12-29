@@ -1,6 +1,6 @@
 {
   "notFound": "Migration not found",
-  "alreadyRunning": "{actor} already has a migration running in this team. Wait for it to finish, or stop it from Settings → {brand} → Migrations.",
+  "alreadyRunning": "{actor} already has a migration running in this team. Wait for it to finish, or stop it from Settings → Platform → Migrations.",
   "alreadyReverted": "This import was already taken back out.",
   "privateAddress": "Only an instance admin can point {brand} at a private address",
   "apiKeyMissing": "Paste the panel's API key",
@@ -10,7 +10,7 @@
   "panelSilent": "{panel} did not answer for {service} this time. Nothing was copied and nothing here was changed - run the copy again.",
   "serviceGone": "That service is no longer on the {panel} instance.",
   "nothingLanded": "This import did not create anything for {service}, so there is nothing here to copy its data into. Import its configuration first.",
-  "stillMigrating": "{name} is still being brought over by a migration. Wait for it to finish, or stop it from Settings → {brand} → Migrations - until then this {what, select, app {app} database {database} project {project} environment {environment} other {{what}}} is the migration's to write.",
+  "stillMigrating": "{name} is still being brought over by a migration. Wait for it to finish, or stop it from Settings → Platform → Migrations - until then this {what, select, app {app} database {database} project {project} environment {environment} other {{what}}} is the migration's to write.",
   "dataNotCopied": "{name}'s data did not come across: {error}. Starting it now would run it on empty storage. Bring the data over yourself, or choose \"Deploy anyway\" on its page to accept starting without it.",
   "start": {
     "nothingSelected": "Nothing is selected, so there is nothing to migrate.",
@@ -48,6 +48,9 @@
     "tooOldToHandOver": "That {brand} is too old to hand itself over. Update it, then connect again.",
     "newer": "That {brand} is newer than this one. Update this {brand}, then connect again.",
     "older": "That {brand} is older than this one. Update it, then connect again."
+  },
+  "dokploy": {
+    "keyReadOnly": "This API key can only read, so every variable and every database password would arrive hidden, and nothing could be stopped before its data is copied. Make one with full access in Dokploy, under Settings, Profile, API/CLI, and connect again."
   },
   "coolify": {
     "tokenRecipe": "Mint a new token with root ticked, from an admin or owner, and connect again.",

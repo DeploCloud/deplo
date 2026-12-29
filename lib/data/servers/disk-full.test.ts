@@ -11,7 +11,7 @@ import { seedServerRow } from "../infra-test-helpers";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import {
   __setBiggestDeadlineForTest,
-  diskFullSentence,
+  diskFullText,
   diskWarnings,
   noteDiskUse,
 } from "./disk-full";
@@ -55,10 +55,10 @@ test("a disk past 90% is said once in Activity, and again only after it was back
 
 test("the warning names how full the disk is and what takes it, biggest first", async () => {
   assert.equal(
-    diskFullSentence("eu-4", 92.7, [
+    diskFullText("eu-4", 92.7, [
       { name: "lab-grow", bytes: 1.6 * 1024 ** 3 },
       { name: "a copy of fise", bytes: 48 * 1024 ** 2 },
-    ]),
+    ]).english,
     "eu-4's disk is 92% full. Biggest: lab-grow (1.6 GB), a copy of fise (48.0 MB). Free some space on it, or Apps there cannot write.",
   );
   const sample = {

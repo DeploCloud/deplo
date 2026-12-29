@@ -47,6 +47,11 @@ export function savableDrafts(drafts: Draft[]): Draft[] {
   return drafts.filter((d) => KEY_RE.test(d.key.trim()));
 }
 
+/** What stays after `saved` went to the server: drafts it did not hold, or that changed since. */
+export function unsavedDrafts(drafts: Draft[], saved: Draft[]): Draft[] {
+  return drafts.filter((d) => !saved.includes(d) && hasContent(d));
+}
+
 // A pasted .env takes the place of the draft it landed in; a name twice keeps its last line.
 export function pasteIntoDrafts(
   drafts: Draft[],

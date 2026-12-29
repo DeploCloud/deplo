@@ -7,13 +7,14 @@ import { toast } from "sonner";
 import { gqlAction } from "@/lib/graphql-client";
 import type { PendingMachine } from "../install-step/machine-state";
 import { useSourceCopy, type SourceKind } from "../sources";
-import { type ReviewGroup } from "../review-step";
+import { type ReviewGroup } from "@/components/settings/migrations/review-step";
 import { stepAfterScan, type StepId } from "../steps";
 import {
   addTeam,
   retarget,
   teamLabel,
   uncoveredTeams,
+  withoutTeam,
   type QueuedTeam,
   type SourceTeam,
   type TeamTarget,
@@ -27,6 +28,7 @@ import {
   type ServerChoice,
   type TargetTeam,
 } from "../types";
+import { everyMachine } from "../machines";
 import { FLEET, HAND_OVER_SOURCES, IDENTIFY, SCAN } from "./operations";
 import {
   defaultChoice,
@@ -210,7 +212,7 @@ export function useSourceQueue({
     if (indexes.length === 0) return;
     const first = plans[indexes[0]];
     setTeamPlans(plans);
-    setPlan(first);
+    setPlan({ ...first, servers: everyMachine(Object.values(plans)) });
     latestPlan.current = first;
     if (first.otherTeams) setPanelTeams(first.otherTeams);
     setChosen(
@@ -296,6 +298,11 @@ export function useSourceQueue({
       return;
     }
     const fresh = res.data;
+    const seen = new Set(
+      (teamPlansRef.current[i]?.projects ?? [])
+        .flatMap(importableOf)
+        .map((s) => s.sourceId),
+    );
     setTeamPlans((prev) => ({ ...prev, [i]: fresh }));
     const mine = new Set([
       ...fresh.projects.flatMap(importableOf).map((s) => s.sourceId),
@@ -303,7 +310,9 @@ export function useSourceQueue({
     ]);
     setChosen((prev) => {
       const next = new Set([...prev].filter((id) => !mine.has(id)));
-      for (const id of defaultChoice(fresh)) next.add(id);
+      // What was unticked stays out, wherever the team lands.
+      for (const id of defaultChoice(fresh))
+        if (!seen.has(id) || prev.has(id)) next.add(id);
       return next;
     });
     const fleet = into ? (fleetsRef.current[into] ?? ownFleet) : ownFleet;
@@ -319,6 +328,11 @@ export function useSourceQueue({
     updateQueue(
       queueRef.current.map((e, j) => (j === i ? { ...e, image } : e)),
     );
+  }
+
+  function removeTeam(i: number) {
+    updateQueue(queueRef.current.filter((_, j) => j !== i));
+    setTeamPlans((prev) => withoutTeam(prev, i));
   }
 
   function updateQueue(next: QueuedTeam[]) {
@@ -483,6 +497,7 @@ export function useSourceQueue({
     queue,
     queueRef,
     updateQueue,
+    removeTeam,
     at,
     atRef,
     setAt,

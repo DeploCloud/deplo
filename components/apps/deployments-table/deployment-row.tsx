@@ -8,6 +8,7 @@ import { withTeam } from "@/lib/team-path";
 import { GitBranch, Hammer } from "lucide-react";
 import { DeploymentCreator } from "@/components/apps/deployment-creator";
 import { DeploymentTags } from "@/components/apps/deployment-tags";
+import { SlotChips } from "@/components/extensions/slot-chips";
 import { AppLogo } from "@/components/shared/project-logo";
 import { Bone } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -57,6 +58,7 @@ export interface DeploymentRow {
   rollbackOf?: string | null;
   redeploy?: boolean;
   appMigrating?: boolean;
+  appReadOnly?: boolean;
 }
 
 export function useOpenDeployment() {
@@ -82,7 +84,9 @@ export function DeploymentTableRow({
   showApp,
   showServer,
   canManage,
+  canDelete,
   canRollbackApps,
+  running,
   checked,
   liveStatus,
   onOpen,
@@ -95,7 +99,10 @@ export function DeploymentTableRow({
   showApp: boolean;
   showServer: boolean;
   canManage: boolean;
+  canDelete: boolean;
   canRollbackApps: boolean;
+  /** The version its App runs, which stays. */
+  running: boolean;
   checked: boolean;
   liveStatus: DeploymentStatus;
   onOpen: (d: DeploymentRow, e: React.MouseEvent<HTMLTableRowElement>) => void;
@@ -117,22 +124,28 @@ export function DeploymentTableRow({
         if (e.button === 1) onOpen(d, e);
       }}
     >
-      {canManage && (
+      {canDelete && (
         <TableCell data-no-row-nav className="max-md:hidden">
           <SimpleTooltip
             content={
               d.appMigrating
                 ? t("migrating")
-                : inProgress
-                  ? t("cancelFirst")
-                  : t("select")
+                : d.appReadOnly
+                  ? t("suspended")
+                  : inProgress
+                    ? t("cancelFirst")
+                    : running
+                      ? t("running")
+                      : t("select")
             }
           >
             <span className="inline-flex">
               <Bone box loading={loading} className="rounded-sm">
                 <Checkbox
                   checked={checked}
-                  disabled={inProgress || d.appMigrating}
+                  disabled={
+                    inProgress || d.appMigrating || d.appReadOnly || running
+                  }
                   onCheckedChange={(v) => onToggle(v === true)}
                   aria-label={t("selectLabel", { sha: d.commitSha })}
                 />
@@ -208,22 +221,34 @@ export function DeploymentTableRow({
       )}
 
       <TableCell className="max-md:order-2">
-        <Bone box loading={loading}>
-          <StatusBadge status={liveStatus} />
-        </Bone>
-      </TableCell>
-
-      <TableCell className="max-md:hidden">
-        <span className="flex items-center gap-1.5 text-muted-foreground">
-          <GitBranch className="size-3.5 shrink-0" />
-          <span className="truncate font-mono text-xs">
-            <Bone loading={loading}>{d.branch}</Bone>
-          </span>
+        <span className="flex items-center gap-1.5">
+          <Bone box loading={loading}>
+            <StatusBadge status={liveStatus} />
+          </Bone>
+          <SlotChips
+            slot="deployment.badge"
+            id={d.id}
+            on={{ appId: d.appId, deploymentId: d.id }}
+          />
         </span>
       </TableCell>
 
+      <TableCell className="max-md:hidden">
+        {d.branch && (
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <GitBranch className="size-3.5 shrink-0" />
+            <span className="truncate font-mono text-xs">
+              <Bone loading={loading}>{d.branch}</Bone>
+            </span>
+          </span>
+        )}
+      </TableCell>
+
       <TableCell className="max-md:order-4 max-md:text-sm max-md:text-muted-foreground">
-        <p className="whitespace-nowrap text-foreground max-md:text-muted-foreground">
+        <p
+          className="whitespace-nowrap text-foreground max-md:text-muted-foreground"
+          suppressHydrationWarning
+        >
           <Bone loading={loading}>{f.timeAgo(d.createdAt)}</Bone>
         </p>
         <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground max-md:hidden">
@@ -251,13 +276,14 @@ export function DeploymentTableRow({
             pullRequestUrl={d.pullRequestUrl}
             isPreview={d.prNumber != null}
             previewId={d.previewId}
-            canDelete={canManage && !d.appMigrating}
+            canDelete={canDelete && !d.appMigrating && !running}
             canDeploy={canManage && !d.appMigrating}
             canRollback={d.canRollback && !d.appMigrating}
             canRollbackApps={canRollbackApps}
             rollbackRebuilds={d.rollbackRebuilds}
             commitSha={d.commitSha}
             commitMessage={d.commitMessage}
+            appReadOnly={d.appReadOnly}
             onRemoved={onRemoved}
             onRestored={onRestored}
           />

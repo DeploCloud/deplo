@@ -39,6 +39,7 @@ import {
   type ServiceInstance,
 } from "@/components/monitoring/service-list";
 import { gqlAction } from "@/lib/graphql-client";
+import { serverNow } from "@/lib/http/server-clock";
 import { usePoll } from "@/components/shared/use-poll";
 import type { ResourceLimits } from "@/lib/types/container";
 import { MetricsNotRunningArt } from "@/components/art/apps";
@@ -150,7 +151,7 @@ export function ContainerMonitoringDashboard({
   );
   const [last, setLast] = React.useState<ContainerLive | null>(null);
   const [markers, setMarkers] = React.useState<ChartMarker[]>([]);
-  const [now, setNow] = React.useState<number>(() => Date.now());
+  const [now, setNow] = React.useState(0);
   const pollMs = React.useMemo(
     () => pollIntervalFor(samples.map((x) => x.ts)),
     [samples],
@@ -158,7 +159,6 @@ export function ContainerMonitoringDashboard({
 
   usePoll(
     async (signal) => {
-      setNow(Date.now());
       const res = await gqlAction<
         Record<
           string,
@@ -183,6 +183,7 @@ export function ContainerMonitoringDashboard({
         }),
         { signal },
       );
+      setNow(serverNow());
       if (!res.ok || !res.data) return;
       setLast(res.data.live);
       const marked = res.data.markers;

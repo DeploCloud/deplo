@@ -1,82 +1,44 @@
-import {
-  Box,
-  Decal,
-  FaceRect,
-  IsoArt,
-  Ring,
-  UNIT,
-  fit,
-  floor,
-  tone,
-  type BoxShape,
-} from "@/components/iso/iso";
 import { useTranslations } from "next-intl";
 
+import { Dot, FlatArt, INK, Line, Plate } from "@/components/art/flat";
 import { cn } from "@/lib/utils";
 
-const FLOOR: BoxShape = { at: [-0.3, -0.3, 0], size: [3, 2.6, 0] };
-const TRAY: BoxShape = { at: [0, 0, 0], size: [2.4, 2, 0.12] };
-const WALL = 0.5;
-const ARCHIVE: BoxShape = { at: [0.7, 0.55, 1.4], size: [1, 0.9, 1.2] };
-const AMBER = "var(--warning)";
+const DROP =
+  "transition-transform duration-300 ease-out group-hover:translate-y-2 group-data-[active]:translate-y-2 motion-reduce:transition-none";
 
-// The hover and drag-over cue the drop zone gives: the archive settles into the tray.
-const drop =
-  "transition-[translate] duration-300 ease-out group-hover:translate-y-[58.2px] group-data-[active]:translate-y-[58.2px] motion-reduce:transition-none";
-
+/** An archive over the tray it goes in; hovering or dragging over the zone lowers it. */
 export function UploadGraphic({ className }: { className?: string }) {
   const t = useTranslations("newApp.upload");
   return (
-    <IsoArt
+    <FlatArt
       label={t("art")}
-      view={fit([FLOOR, ARCHIVE])}
-      className={cn("size-28", className)}
+      view="46 8 148 138"
+      className={cn("w-36", className)}
     >
-      <Box {...FLOOR} tone={floor} />
-      <Box at={[0, 0, 0]} size={[0.12, 2, WALL]} />
-      <Box at={[0, 0, 0]} size={[2.4, 0.12, WALL]} />
-      <Box {...TRAY} />
-      <Ring
-        at={[0.7, 0.55, 0.12]}
-        size={[1, 0.9, 0]}
-        color="var(--muted-foreground)"
-        className="[stroke-dasharray:4_4]"
+      <path
+        d="M52 100V130Q52 140 62 140H178Q188 140 188 130V100H156Q150 100 148 106T140 114H100Q94 114 92 106T84 100Z"
+        fill={INK.fill}
+        stroke={INK.line}
       />
-
-      <g className={drop}>
-        <Box {...ARCHIVE} tone={tone(AMBER)}>
-          {[0.82, 0.58, 0.34].map((v) => (
-            <FaceRect
-              key={v}
-              box={ARCHIVE}
-              face="left"
-              u={[0.46, 0.54]}
-              v={[v, v + 0.13]}
-              fill={AMBER}
-            />
-          ))}
-          <FaceRect
-            box={ARCHIVE}
-            face="left"
-            u={[0.38, 0.62]}
-            v={[0.08, 0.24]}
-            fill="var(--iso-top)"
-            stroke={AMBER}
-          />
-        </Box>
+      <g className={DROP}>
+        <path
+          d="M94 14H132L148 30V88Q148 94 142 94H100Q94 94 94 88Z"
+          fill={INK.fill}
+          stroke="var(--violet)"
+        />
+        <Line d="M132 14V30H148" ink="var(--violet)" />
+        <Line d="M114 22h6M120 30h-6M114 38h6M120 46h-6" ink={INK.text} />
+        <Plate
+          x={111}
+          y={54}
+          w={12}
+          h={18}
+          q={3}
+          ink={INK.text}
+          fill={INK.page}
+        />
+        <Dot x={117} y={66} r={1.8} />
       </g>
-
-      <Box at={[0, 1.88, 0]} size={[2.4, 0.12, WALL]}>
-        <Decal face="left" at={[0.95, 2, WALL]}>
-          <path
-            d={`M${0.1 * UNIT} ${0.12 * UNIT}l${0.15 * UNIT} ${0.15 * UNIT}l${0.15 * UNIT} ${-0.15 * UNIT}`}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="stroke-ring transition-[stroke,translate] duration-300 ease-out group-hover:translate-y-1 group-hover:stroke-[var(--warning)] group-data-[active]:translate-y-1 group-data-[active]:stroke-[var(--warning)] motion-reduce:transition-none"
-          />
-        </Decal>
-      </Box>
-      <Box at={[2.28, 0, 0]} size={[0.12, 2, WALL]} />
-    </IsoArt>
+    </FlatArt>
   );
 }

@@ -1,6 +1,14 @@
 export const DOCKER_HUB_REGISTRY = "docker.io";
 
-export interface ParsedImageRef {
+/** The host of a registry's address: Docker keeps one login per host, whatever path came with it. */
+export function registryHost(address: string): string {
+  return address
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .split("/")[0]!;
+}
+
+interface ParsedImageRef {
   registry: string;
   repository: string;
   tag: string;

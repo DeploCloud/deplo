@@ -18,19 +18,25 @@ import {
   seedDeployment,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
-import { clearPendingChangesCoveredBy } from "../deploy/build/deployment-state";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { envVars as envVarsTable } from "../db/schema/control-plane/env-vars";
 import { eq } from "drizzle-orm";
 import { upsertEnv, deleteEnv } from "./env";
 import { updateAppResources } from "./apps/resources";
+import {
+  setAppComposeUpArgs,
+  setAppReplicas,
+  setAppStickySessions,
+} from "./apps/settings";
 import { updateAppSource } from "./apps/source";
+import { setAppVolumes } from "./apps/volumes";
 import {
   dismissPendingChanges,
   markPendingChangesForSharedVar,
 } from "./pending-changes";
 import { setSharedVarAppLink } from "./shared-vars/app-links";
 import { saveSharedVar } from "./shared-vars/authoring";
+import { clearPendingChangesCoveredBy } from "../deploy/build/deploy-outcome";
 
 let db: TestDb;
 let pg: PGlite;
@@ -99,6 +105,24 @@ test("a setting that only a deploy applies stamps the app", async () => {
   assert.notEqual(await pendingAt("prj_1"), null);
 });
 
+test("storage, replicas and compose flags stamp the app", async () => {
+  await seedApp(db, { id: "prj_1", teamId: TEAM_A });
+  for (const save of [
+    () => setAppReplicas("prj_1", 2),
+    () => setAppStickySessions("prj_1", true),
+    () => setAppReplicas("prj_1", 1),
+    () =>
+      setAppVolumes("prj_1", [
+        { id: "", name: "", mountPath: "/data", readOnly: false },
+      ]),
+    () => setAppComposeUpArgs("prj_1", "--no-deps"),
+  ]) {
+    await clearPending("prj_1");
+    await asUser1(save);
+    assert.notEqual(await pendingAt("prj_1"), null, String(save));
+  }
+});
+
 test("editing the compose stamps the app", async () => {
   await seedApp(db, { id: "prj_1", teamId: TEAM_A, source: "compose" });
   await asUser1(() =>
@@ -110,6 +134,21 @@ test("editing the compose stamps the app", async () => {
     }),
   );
   assert.notEqual(await pendingAt("prj_1"), null);
+});
+
+test("an app does not become a Compose app with no compose file", async () => {
+  await seedApp(db, { id: "prj_1", teamId: TEAM_A });
+  await assert.rejects(
+    asUser1(() =>
+      updateAppSource("prj_1", {
+        source: "compose",
+        repo: null,
+        dockerImage: null,
+      }),
+    ),
+    /Paste the compose file/,
+  );
+  assert.equal(await pendingAt("prj_1"), null);
 });
 
 test("a shared var stamps the apps it is linked to, and no others", async () => {
@@ -137,6 +176,22 @@ test("a shared var stamps the apps it is linked to, and no others", async () => 
   await clearPending("prj_1");
   await asUser1(() => setSharedVarAppLink(varId, "prj_2", true));
   assert.notEqual(await pendingAt("prj_2"), null);
+
+  await clearPending("prj_1");
+  await clearPending("prj_2");
+  await asUser1(() =>
+    saveSharedVar({
+      id: varId,
+      key: "SHARED",
+      value: "v1",
+      type: "plain",
+      teamWide: true,
+      environmentIds: [],
+      projectIds: [],
+      appIds: ["prj_1"],
+    }),
+  );
+  assert.notEqual(await pendingAt("prj_2"), null, "it still runs with it");
 });
 
 test("dismissing clears the stamp, and the next change brings it back", async () => {
@@ -199,4 +254,14 @@ test("a change made during the build survives the deploy", async () => {
   });
   await clearPendingChangesCoveredBy("prj_1", "dpl_1");
   assert.equal(await stampOf("prj_1"), "2026-10-02T10:05:00.000Z");
+});
+
+test("saving Volumes marks the app: a running container has the old ones", async () => {
+  await seedApp(db, { id: "prj_1", serverId: "srv_1" });
+  await asUser1(() =>
+    setAppVolumes("prj_1", [
+      { id: "", name: "data", mountPath: "/data", readOnly: false },
+    ]),
+  );
+  assert.ok(await pendingAt("prj_1"));
 });

@@ -9,6 +9,15 @@ is_real_domain() {
   esac
 }
 
+# The host in what was typed or pasted as the domain: an address bar gives https://panel.acme.com/ too.
+domain_host() {
+  local d
+  d="$(printf '%s' "$1" | tr 'A-Z' 'a-z')"
+  d="${d#http://}"; d="${d#https://}"; d="${d%%/*}"
+  case "$d" in *:*:*) ;; *:*) d="${d%%:*}" ;; esac
+  printf '%s' "${d%.}"
+}
+
 # The 8-char hex of an IPv4, the label the wildcard routes on: 1.2.3.4 -> 01020304.
 # KEEP IN SYNC with `ipToHex` in lib/deploy/domains.ts.
 ip_hex() {
@@ -20,6 +29,19 @@ ip_hex() {
   # `10#0$n` so a zero-padded or empty octet is not read as octal, which under
   # `set -e` would end the install on an arithmetic error.
   printf '%02x%02x%02x%02x' "$((10#0$1))" "$((10#0$2))" "$((10#0$3))" "$((10#0$4))"
+}
+
+# KEEP IN SYNC with `isIpv4` in lib/deploy/domains.ts.
+is_ipv4() {
+  local IFS=. o
+  case "$1" in "" | *[!0-9.]* | *.) return 1 ;; esac
+  # shellcheck disable=SC2086
+  set -- $1
+  [ $# -eq 4 ] || return 1
+  for o in "$@"; do
+    case "$o" in "" | 0?* | ????*) return 1 ;; esac
+    [ "$o" -le 255 ] || return 1
+  done
 }
 
 # The label an address rides in under deplo.site: an IPv4 in hex, an IPv6 as
@@ -95,6 +117,21 @@ is_private_ip() {
     *) return 1 ;;
   esac
 }
+
+# A generated host built on a private address: no authority can validate it, and every
+# failed try counts against Let's Encrypt's limits.
+# KEEP IN SYNC with isPrivateTemporaryAddress in lib/deploy/domains.ts.
+private_generated_host() {
+  local hex="${1%%.*}"
+  case "$1" in *-*.deplo.site | *-*.nip.io | *-*.sslip.io) ;; *) return 1 ;; esac
+  hex="${hex##*-}"
+  case "$hex" in *[!0-9a-fA-F]*) return 1 ;; ????????) ;; *) return 1 ;; esac
+  is_private_ip "$((16#${hex:0:2})).$((16#${hex:2:2})).$((16#${hex:4:2})).$((16#${hex:6:2}))"
+}
+
+# A host served over HTTPS on the proxy's own certificate, with none ordered.
+# KEEP IN SYNC with servesOwnCertificate in lib/deploy/domains.ts.
+own_certificate_host() { is_ipv4 "$1" || private_generated_host "$1"; }
 
 detect_ip() {
   local ip=""

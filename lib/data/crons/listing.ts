@@ -18,7 +18,7 @@ import { gateApp, gateDatabase } from "./gates";
 import { envKeysFor } from "./job-env";
 import { appServices, routedServiceOf } from "./target-services";
 
-export async function jobsFor(where: SQL): Promise<CronJobDTO[]> {
+async function jobsFor(where: SQL): Promise<CronJobDTO[]> {
   const rows = await getDb()
     .select()
     .from(cronJobsTable)
@@ -32,7 +32,7 @@ export async function jobsFor(where: SQL): Promise<CronJobDTO[]> {
   return rows.map((r) => toJobDTO(r, keys.get(r.id) ?? [], running.has(r.id)));
 }
 
-export async function inFlightJobIds(jobIds: string[]): Promise<Set<string>> {
+async function inFlightJobIds(jobIds: string[]): Promise<Set<string>> {
   if (jobIds.length === 0) return new Set();
   const rows = await getDb()
     .selectDistinct({ jobId: cronRunsTable.jobId })
@@ -92,7 +92,7 @@ export const listDatabaseCronJobs = cache(
   },
 );
 
-export interface TeamCronJob {
+interface TeamCronJob {
   id: string;
   teamId: string;
   name: string;

@@ -1,4 +1,4 @@
-export const AGE_MAGIC = "age-encryption.org/v1\n";
+const AGE_MAGIC = "age-encryption.org/v1\n";
 
 export const ARTIFACT_MAGIC_BYTES = AGE_MAGIC.length;
 

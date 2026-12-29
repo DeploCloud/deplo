@@ -9,6 +9,10 @@
   "provisioning": "Il database è ancora in fase di creazione - aspetta che finisca prima di {action, select, start {avviarlo o fermarlo} restart {riavviarlo} redeploy {rifarne il deploy} rebuild {ricostruirlo} other {modificarlo}}.",
   "clickhouseTemplate": "I nuovi database ClickHouse si creano dall'App ClickHouse nell'App Store.",
   "versionInvalid": "La versione deve essere un tag di immagine valido.",
+  "version": {
+    "unreadable": "I dati di questo database sono della versione {from}, e la versione {to} non può aprirli. Crea un nuovo database con la versione {to}, poi caricaci un backup di questo con Ripristina da file, nella sua scheda Backup.",
+    "step": "I dati di questo database sono della versione {from}, e la versione {to} non può aggiornarli in un solo passo. Passa prima alla versione {via} e rifai il deploy."
+  },
   "customCommandMultiline": "Il comando personalizzato deve stare su una sola riga.",
   "customImageInvalid": "L'immagine personalizzata deve essere un semplice riferimento a un'immagine (repo[:tag] o repo@digest), senza spazi né virgolette.",
   "nameTaken": "In questo team esiste già un database chiamato “{name}”.",
@@ -31,7 +35,8 @@
     "required": "Serve una porta del server per esporre pubblicamente il database",
     "invalid": "La porta {port} non è valida - scegli una porta non privilegiata ({min}-{max})",
     "taken": "La porta {port} è già in uso su {server}. Scegli un'altra porta.",
-    "noneFree": "Impossibile trovare automaticamente una porta libera su questo server. Inseriscine una a mano."
+    "noneFree": "Impossibile trovare automaticamente una porta libera su questo server. Inseriscine una a mano.",
+    "needsDedicatedIp": "Un database pubblico richiede un indirizzo tutto tuo. Chiedi al tuo provider un IP dedicato sul server di questo database."
   },
   "server": {
     "noneAvailable": "Nessun server disponibile",
@@ -59,6 +64,7 @@
   },
   "password": {
     "unsafe": "La password non può contenere $ o spazi",
+    "mysqlUnsafe": "Un nuovo database MySQL non accetta apici o barre rovesciate nella password. Scegline una senza.",
     "notRunning": "Avvia il database prima di cambiarne la password.",
     "runFailed": "Non è stato possibile cambiare la password nel database: {error}",
     "rejected": "Il motore ha rifiutato il cambio di password: {error}",
@@ -69,7 +75,8 @@
     "clash": "{db} non può essere spostato su {server}: {clash}.",
     "nothingToMove": "{volumes} non è su quel server, quindi non c'era niente da spostare",
     "copyFailed": "Copia dei dati di {db} su {server} non riuscita: {error}. Lo spostamento è stato annullato - il database è ancora sul suo server originale.",
-    "copyFailedStopped": "Copia dei dati di {db} su {server} non riuscita: {error}. Lo spostamento è stato annullato - il database è ancora sul suo server originale, ma lì non si è avviato: premi Avvia."
+    "copyFailedStopped": "Copia dei dati di {db} su {server} non riuscita: {error}. Lo spostamento è stato annullato - il database è ancora sul suo server originale, ma lì non si è avviato: premi Avvia.",
+    "justMoved": "{db} è stato appena spostato su un altro server. Ricarica la pagina, poi riprova."
   },
   "transfer": {
     "provisioning": "{db} è ancora in fase di creazione - riprova tra poco.",

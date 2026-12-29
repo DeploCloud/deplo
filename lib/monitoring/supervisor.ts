@@ -7,7 +7,7 @@ import {
   markServerSeen,
   observedTraefik,
 } from "../data/servers/agent-handshake";
-import { healthFromHello, recordServerHealth } from "../data/server-health";
+import { healthFromHello, recordServerHealth } from "../data/servers/health";
 import { classifyServerHealth } from "../infra/server-health";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import {
@@ -15,10 +15,11 @@ import {
   AgentTooOldError,
   AgentUnreachableError,
 } from "../infra/agent-client/errors";
+import { HEALTH_HELLO_TIMEOUT_MS } from "../infra/agent-client/deadlines";
 import { connectMetricsStreamAgent } from "../infra/agent-client/preflight";
 import { linkMayCome, onAgentLink } from "../infra/agent-link/registry";
-import { isMetricsSavingEnabled } from "../data/monitoring-settings";
-import { applyRestartEvents } from "../data/restart-events";
+import { isMetricsSavingEnabled } from "../data/monitoring/settings";
+import { applyRestartEvents } from "../data/restarts/events";
 import { measureServerForCollector } from "../data/monitoring";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -26,8 +27,8 @@ import { databases as databasesTable } from "../db/schema/control-plane/database
 import {
   aggregateContainerStats,
   toContainerSample,
-} from "../data/container-metrics";
-import { reconcileAppStatusFromTelemetry } from "../data/app-status-reconcile";
+} from "../data/monitoring/containers";
+import { reconcileAppStatusFromTelemetry } from "../data/apps/status-reconcile";
 import { AGENT_VERSION } from "../version";
 import type { ServerMetrics } from "../data/monitoring";
 import type {
@@ -49,6 +50,7 @@ import {
   recordMemberSample,
 } from "./container-history";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import { messageOf } from "../utils";
 
 // Move it and GAP_MS must move too - chart-gaps.test.ts pins the relationship.
 export const RECONNECT_BACKOFF_CAP_MS = 10_000;
@@ -57,10 +59,13 @@ export const STREAM_INTERVAL_MS = 5_000;
 
 const MIN_STREAM_MS = STREAM_INTERVAL_MS;
 
-// Must stay under the 15s THROTTLE_MS in lib/data/server-health.ts, or the heartbeat is dropped.
+// Must stay under the 15s THROTTLE_MS in lib/data/servers/health.ts, or the heartbeat is dropped.
 export const HEALTH_WRITE_MS = 8_000;
 
 export const APP_STATUS_RECONCILE_MS = 30_000;
+
+// How often an open stream asks the agent again what only its Hello says, such as whether Docker runs.
+const HELLO_REFRESH_MS = 30_000;
 
 const RECONCILE_MS = 30_000;
 
@@ -246,7 +251,7 @@ async function runStreamLoop(
 
       // The probe's verdict, so a storage-only server's missing Docker reads the same everywhere.
       const server = await getServerById(serverId).catch(() => null);
-      const connHealth = server && healthFromHello(server, hello);
+      let connHealth = server && healthFromHello(server, hello);
 
       await markServerSeen(
         serverId,
@@ -257,6 +262,7 @@ async function runStreamLoop(
         hello.hostArch,
       );
       let lastHealthWriteAt = Date.now();
+      let lastHelloAt = lastHealthWriteAt;
       let lastStatusReconcileAt = 0;
       let capacityWritten = false;
       if (connHealth)
@@ -285,6 +291,25 @@ async function runStreamLoop(
         const healthDue = now - lastHealthWriteAt >= HEALTH_WRITE_MS;
         if (healthDue) {
           lastHealthWriteAt = now;
+          if (now - lastHelloAt >= HELLO_REFRESH_MS) {
+            lastHelloAt = now;
+            const [again, row] = await Promise.all([
+              conn.hello(HEALTH_HELLO_TIMEOUT_MS).catch(() => null),
+              getServerById(serverId).catch(() => null),
+            ]);
+            if (again && row) {
+              connHealth = healthFromHello(row, again);
+              facts.serverName = row.name;
+              facts.traefik = observedTraefik(again) ?? facts.traefik;
+              await markServerSeen(
+                serverId,
+                again.agentVersion,
+                observedTraefik(again),
+                undefined,
+                again.dockerVersion,
+              );
+            }
+          }
           if (connHealth)
             await recordServerHealth(
               serverId,
@@ -411,7 +436,7 @@ export async function reconcileMetricsStreams(): Promise<void> {
         : runStreamLoop(s.id, s.name, abort.signal)
     ).catch((e) => {
       console.warn(
-        `[monitoring] stream loop for ${s.name} exited: ${e instanceof Error ? e.message : String(e)}`,
+        `[monitoring] stream loop for ${s.name} exited: ${messageOf(e)}`,
       );
     });
   }

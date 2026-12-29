@@ -300,6 +300,7 @@ const PUBLIC_FIELDS = new Set([
   "M.logout",
   "M.completeSetup",
   "M.registerThroughLink",
+  "M.activateAccount",
   "M.verifyTwoFactorLogin",
   "M.passkeyChallenge",
   "M.verifyPasskeyLogin",
@@ -651,6 +652,15 @@ test("a suspended account's token authenticates as nobody", async () => {
   );
   assert.equal(ctx.viewer, null, "a suspended user resolves to no viewer");
   assert.deepEqual(ctx.capabilities, [], "and to no capabilities");
+});
+
+test("a mangled language cookie leaves the API working", async () => {
+  const ctx = await buildContext(
+    new Request("http://localhost/api/graphql", {
+      headers: { cookie: "deplo_locale=100%", "accept-language": "it" },
+    }),
+  );
+  assert.equal(ctx.locale, "it");
 });
 
 test("a team the token cannot act in is a 403 that names it, never another team", async (t) => {

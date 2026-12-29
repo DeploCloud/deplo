@@ -7,6 +7,7 @@ import {
   type ErrorKey,
   type ErrorParams,
 } from "../i18n/user-error";
+import { messageOf } from "../utils";
 
 const API = "https://api.cloudflare.com/client/v4";
 export const TUNNEL_TARGET_SUFFIX = ".cfargotunnel.com";
@@ -47,7 +48,7 @@ async function cf<T>(
   } catch (e) {
     throw new CloudflareError(
       "domains.cloudflare.unreachable",
-      { error: e instanceof Error ? e.message : String(e) },
+      { error: messageOf(e) },
       0,
     );
   }
@@ -228,20 +229,6 @@ export async function dnsRecords(
     `/zones/${zoneId}/dns_records?name=${encodeURIComponent(name)}`,
   );
   return (res ?? []).filter((r) => r.name.toLowerCase() === name);
-}
-
-/** Every record of a zone, for a name nothing uses yet. ponytail: one page of 5,000; page through a zone bigger than that. */
-export async function zoneDnsRecords(
-  token: string,
-  zoneId: string,
-): Promise<DnsRecord[]> {
-  return (
-    (await cf<DnsRecord[]>(
-      token,
-      "GET",
-      `/zones/${zoneId}/dns_records?per_page=5000`,
-    )) ?? []
-  );
 }
 
 export async function deleteDnsRecord(

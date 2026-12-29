@@ -6,6 +6,7 @@ import {
   newDraft,
   pasteIntoDrafts,
   savableDrafts,
+  unsavedDrafts,
   type KnownVar,
 } from "./env-drafts-model";
 
@@ -64,4 +65,17 @@ test("only drafts with a valid name are saved", () => {
     ]).map((d) => d.key),
     ["OK"],
   );
+});
+
+test("a save keeps what it did not hold", () => {
+  const saved = newDraft({ key: "OK", value: "1" });
+  const unnamed = newDraft({ value: "typed first" });
+  const during = newDraft({ key: "LATER", value: "2" });
+  const drafts = [saved, unnamed, newDraft()];
+  assert.deepEqual(unsavedDrafts([...drafts, during], savableDrafts(drafts)), [
+    unnamed,
+    during,
+  ]);
+  const edited = { ...saved, value: "changed while it saved" };
+  assert.deepEqual(unsavedDrafts([edited], [saved]), [edited]);
 });

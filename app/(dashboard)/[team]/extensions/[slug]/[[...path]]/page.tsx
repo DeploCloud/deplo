@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
-import { ExtensionShell } from "@/components/extensions/extension-shell";
-import { ExtensionPageNotice } from "@/components/extensions/page-notice";
+import { ExtensionPageFrame } from "@/components/extensions/extension-page";
+import { targetOf } from "@/components/extensions/page-href";
 import {
   getExtensionPage,
   issueContextToken,
-} from "@/lib/data/extension-pages";
+} from "@/lib/data/extensions/pages";
 
 const pathOf = (segments: string[] = []) => `/${segments.join("/")}`;
 
@@ -22,31 +22,18 @@ export default async function ExtensionPage(
   props: PageProps<"/[team]/extensions/[slug]/[[...path]]">,
 ) {
   const { slug, path } = await props.params;
+  const searchParams = await props.searchParams;
   const lang = await getLocale();
   const view = await getExtensionPage(slug, pathOf(path), lang);
   const token = view && (await issueContextToken(view.installationId));
   if (!view || !token) notFound();
   return (
-    <>
-      {view.worker && view.worker.state !== "running" && (
-        <div className="px-4 pt-6 sm:px-6">
-          <ExtensionPageNotice
-            installationId={view.installationId}
-            name={view.name}
-            worker={view.worker}
-            canResume={view.isAdmin}
-          />
-        </div>
-      )}
-      <ExtensionShell
-        key={`${view.installationId}${view.page.path}`}
-        installationId={view.installationId}
-        frameUrl={view.frameUrl}
-        title={view.page.title}
-        lang={lang}
-        messages={view.messages}
-        initialToken={token}
-      />
-    </>
+    <ExtensionPageFrame
+      view={view}
+      token={token}
+      lang={lang}
+      searchParams={searchParams}
+      target={targetOf(searchParams)}
+    />
   );
 }

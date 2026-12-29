@@ -3,8 +3,8 @@
 import * as React from "react";
 import { lastLocalRefresh, useRouter } from "@/lib/nav";
 
-/** What changed in the active team: someone's action or a finished deploy, a backup run, a cron run. */
-export type PulseKind = "activity" | "backup" | "cron";
+/** What changed in the active team: someone's action or a finished deploy, a backup run, a cron run, an extension's run. */
+export type PulseKind = "activity" | "backup" | "cron" | "extension";
 type Listener = (kind: PulseKind) => void;
 
 // One refresh per burst, never more than one every 5 s, so a busy team cannot flood the server.
@@ -98,7 +98,7 @@ export function useTeamPulse() {
   return React.useContext(PulseContext);
 }
 
-/** A list that changes without an Activity entry (a backup or cron run starting) refreshes on its own kind. */
+/** A list that changes without an Activity entry (a backup, cron or extension run) refreshes on its own kind. */
 export function LivePulse({ kind }: { kind: Exclude<PulseKind, "activity"> }) {
   const pulse = useTeamPulse();
   React.useEffect(() => {

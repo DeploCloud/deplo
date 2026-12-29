@@ -9,6 +9,7 @@ import {
   __setMigrationFetchForTest,
   describeTransportError,
   PanelUnreachableError,
+  panelSaid,
   sendRequest,
   type PanelIdentity,
 } from "./transport";
@@ -21,6 +22,19 @@ const certFail = (baseUrl: string, code = "DEPTH_ZERO_SELF_SIGNED_CERT") =>
     baseUrl,
     DOKPLOY,
   );
+
+test("a Deplo is never sent to plain http: it answers on https alone", () => {
+  const fail = (code: string) =>
+    describeTransportError(
+      Object.assign(new TypeError("fetch failed"), { cause: { code } }),
+      "https://deplo.acme.com",
+      { name: "Deplo" },
+    );
+  assert.match(fail("CERT_HAS_EXPIRED"), /valid certificate/);
+  assert.match(fail("ECONNREFUSED"), /Check the address/);
+  for (const code of ["CERT_HAS_EXPIRED", "ECONNREFUSED"])
+    assert.doesNotMatch(fail(code), /http:\/\/|undefined/);
+});
 
 test("a hostname with an untrusted certificate is given the way out", () => {
   const onName = certFail("https://dokploy.acme.com");
@@ -117,4 +131,12 @@ test("a cancelled request is not retried past the cancel", async () => {
   } finally {
     __resetMigrationFetchForTest();
   }
+});
+
+test("what a panel answered is quoted in its words, not its JSON", () => {
+  assert.equal(panelSaid('{"message":" Unauthorized "}'), "Unauthorized");
+  assert.equal(panelSaid("Invalid API key\n"), "Invalid API key");
+  assert.equal(panelSaid('{"code":7}'), '{"code":7}');
+  assert.equal(panelSaid("null"), "null");
+  assert.equal(panelSaid("<html>nginx</html>"), "");
 });

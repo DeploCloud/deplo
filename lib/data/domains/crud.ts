@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -9,7 +9,7 @@ import {
   domainMiddlewares as domainMiddlewaresTable,
   domainCorsOrigins as domainCorsOriginsTable,
 } from "../../db/schema/control-plane/domains";
-import { getCurrentUser, actorName } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
@@ -33,12 +33,14 @@ import {
 } from "../app-graph-rows/domain";
 import { appCapabilitiesForTeam, requireAppCapability } from "../node-access";
 import { withKeyedLock } from "../keyed-mutex";
-import type { WwwRedirect } from "../../www-redirect";
+import { followSuspendedHosts } from "../team-lifecycle/suspended-page";
+import type { WwwRedirect } from "../../domains/www-redirect";
 import type {
   CertProvider,
   Domain,
   DomainEntrypoint,
 } from "../../types/domain";
+import { assertContainerPort } from "../apps/ports";
 import { DOMAIN_RE, assertHostnameClaimable } from "./hostname-claim";
 import { appServerAddresses, checkDomainDns } from "./dns-check";
 import {
@@ -52,7 +54,11 @@ import {
   resolveApp,
 } from "./route-config";
 import { syncProductionUrl, successorPrimary } from "./primary-domain";
-import { applyWwwRedirect, repointRedirects } from "./www-pairing";
+import {
+  applyWwwRedirect,
+  assertWwwRedirect,
+  repointRedirects,
+} from "./www-pairing";
 import {
   managedDnsDomainIds,
   provisionDomainDns,
@@ -63,6 +69,7 @@ import {
   undoProvision,
   type ProvisionedDns,
 } from "../dns-providers/provision";
+import { resyncServerTunnel } from "../dns-providers/tunnels";
 import {
   recordSwitchKind,
   settleRecordSwitch,
@@ -141,7 +148,7 @@ export async function addDomain(
   config: DomainConfig = {},
 ): Promise<Domain> {
   // Check-then-write: one hostname at a time is what closes the race between two teams adding the same name.
-  return withKeyedLock(`domain:${name.trim().toLowerCase()}`, () =>
+  return withKeyedLock(`domain:${cleanHost(name)}`, () =>
     addDomainUnlocked(appId, name, config),
   );
 }
@@ -151,14 +158,14 @@ async function addDomainUnlocked(
   name: string,
   config: DomainConfig,
 ): Promise<Domain> {
-  const { membership } = await requireAppCapability(appId, "manage_domains");
-  const user = (await getCurrentUser())!;
-  const clean = name
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/\/$/, "");
+  const { membership, userId } = await requireAppCapability(
+    appId,
+    "manage_domains",
+  );
+  const actor = await actorName();
+  const clean = cleanHost(name);
   if (!DOMAIN_RE.test(clean)) throw userError("domains.nameInvalid");
+  assertContainerPort(config.port);
   const project = await loadAppGraph(appId);
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
@@ -181,12 +188,7 @@ async function addDomainUnlocked(
     );
   await assertHostnameClaimable(clean, membership.teamId);
 
-  // Another App's paths on this hostname: one DNS record serves them all, so this one is served the same way.
-  const [shared] = await getDb()
-    .select({ tunnel: domainsTable.tunnel })
-    .from(domainsTable)
-    .where(and(eq(domainsTable.name, clean), ne(domainsTable.appId, appId)))
-    .limit(1);
+  const shared = await hostnameServedBy(clean);
   const service = resolveApp(config.service, project, isCompose);
   if (isCompose && config.port == null) throw userError("domains.portRequired");
   const middlewares = normalizeMiddlewares(config.middlewares);
@@ -197,6 +199,13 @@ async function addDomainUnlocked(
     tunnel ? "cloudflare" : (config.certProvider ?? "none"),
   );
 
+  if (config.www && config.www !== "none" && !tunnel)
+    await assertWwwRedirect(
+      { appId, name: clean, pathPrefix, certProvider: config.certProvider },
+      config.www,
+      membership.teamId,
+    );
+
   const stripPrefix = Boolean(pathPrefix && config.stripPrefix);
   const existing = await loadDomainsForApp(appId);
   const isFirst = existing.length === 0;
@@ -206,7 +215,7 @@ async function addDomainUnlocked(
     appId,
     hostname: clean,
     teamId: membership.teamId,
-    userId: user.id,
+    userId,
     tunnel,
     proxied,
   });
@@ -248,20 +257,45 @@ async function addDomainUnlocked(
     if (dns) await undoProvision(dns);
     throw e;
   }
-  if (dns) await rememberDomainDns(domain.id, dns);
+  if (dns) {
+    await rememberDomainDns(domain.id, dns);
+    // Two added at once each wrote the tunnel's routes without the other.
+    if (dns.tunnelRowId) await resyncServerTunnel(dns.tunnelRowId);
+  }
   if (config.www && config.www !== "none" && !tunnel)
-    await applyWwwRedirect(domain, config.www, membership.teamId);
+    await applyWwwRedirect(domain, config.www, membership.teamId, userId);
   await syncProductionUrl(appId);
+  await followSuspendedHosts([clean]);
   await recordActivity(
     "domain",
     activityText("domains.added", {
       domain: clean,
       dns: dnsKind(dns, tunnel),
     }),
-    user.name,
+    actor,
     appId,
   );
   return domain;
+}
+
+/** The other paths on this hostname: one DNS record serves them all, so a new one is served the same way. */
+async function hostnameServedBy(
+  name: string,
+): Promise<{ tunnel: boolean | null } | undefined> {
+  const [row] = await getDb()
+    .select({ tunnel: domainsTable.tunnel })
+    .from(domainsTable)
+    .where(eq(domainsTable.name, name))
+    .limit(1);
+  return row;
+}
+
+function cleanHost(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/$/, "");
 }
 
 function dnsKind(dns: ProvisionedDns | null, tunnel: boolean): string {
@@ -289,9 +323,8 @@ export async function updateDomain(
   id: string,
   patch: DomainPatch,
 ): Promise<string> {
-  return withKeyedLock(
-    `domain:${(patch.name ?? "").trim().toLowerCase() || id}`,
-    () => updateDomainUnlocked(id, patch),
+  return withKeyedLock(`domain:${cleanHost(patch.name ?? "") || id}`, () =>
+    updateDomainUnlocked(id, patch),
   );
 }
 
@@ -299,10 +332,10 @@ async function updateDomainUnlocked(
   id: string,
   patch: DomainPatch,
 ): Promise<string> {
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const current = await loadDomain(id);
   if (!current) throw userError("notFound");
-  const { membership } = await requireAppCapability(
+  const { membership, userId } = await requireAppCapability(
     current.appId,
     "manage_domains",
   );
@@ -310,15 +343,12 @@ async function updateDomainUnlocked(
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
 
+  assertContainerPort(patch.port);
   const isCompose = usesComposeStack(project);
 
   let nextName = current.name;
   if (patch.name !== undefined) {
-    nextName = patch.name
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, "")
-      .replace(/\/$/, "");
+    nextName = cleanHost(patch.name);
     if (!DOMAIN_RE.test(nextName)) throw userError("domains.nameInvalid");
   }
   const renamed = nextName !== current.name;
@@ -376,12 +406,17 @@ async function updateDomainUnlocked(
     next.stripPrefix = strip ? true : undefined;
   }
   if (patch.service !== undefined) next.service = nextApp ?? undefined;
-  if (patch.proxied !== undefined) {
+  // The form sends the switch on every save: only a flip may decide the route again.
+  if (
+    patch.proxied !== undefined &&
+    patch.proxied !== (current.proxied === true)
+  ) {
     next.proxied = patch.proxied || undefined;
     next.ssl = isRoutableDomain(next);
   }
   const wasTunnel = current.tunnel === true;
-  const tunnel = patch.tunnel ?? wasTunnel;
+  const shared = renamed ? await hostnameServedBy(nextName) : undefined;
+  const tunnel = shared ? shared.tunnel === true : (patch.tunnel ?? wasTunnel);
   // A tunnel decides its own HTTPS and proxying; the edit form does not offer them.
   if (tunnel) {
     next.tunnel = true;
@@ -401,12 +436,14 @@ async function updateDomainUnlocked(
     (current.certProvider ?? "letsencrypt") !== "letsencrypt"
   )
     await assertTeamLetsencryptQuota(membership.teamId, "letsencrypt");
+  if (patch.www !== undefined)
+    await assertWwwRedirect(next, patch.www, membership.teamId, current.name);
   const dns = renamed
     ? await provisionDomainDns({
         appId: current.appId,
         hostname: nextName,
         teamId: membership.teamId,
-        userId: user.id,
+        userId,
         tunnel,
         proxied: next.proxied === true,
       })
@@ -461,29 +498,34 @@ async function updateDomainUnlocked(
     throw e;
   }
   const dom = next;
-  const dnsWarning = renamed
-    ? await swapDomainDns(id, current.name, dns)
-    : null;
+  const warnings: (string | null)[] = [];
+  if (renamed) warnings.push(await swapDomainDns(id, current.name, dns));
   if (switched) await settleRecordSwitch(switched);
   if (renamed)
-    await repointRedirects(
-      dom.appId,
-      current.name,
-      dom.name,
-      membership.teamId,
+    warnings.push(
+      await repointRedirects(
+        dom.appId,
+        current.name,
+        dom.name,
+        membership.teamId,
+        userId,
+      ),
     );
   if (patch.www !== undefined)
-    await applyWwwRedirect(dom, patch.www, membership.teamId);
+    warnings.push(
+      await applyWwwRedirect(dom, patch.www, membership.teamId, userId),
+    );
   await syncProductionUrl(dom.appId);
+  await followSuspendedHosts([current.name, dom.name]);
   await recordActivity(
     "domain",
     activityText(renamed ? "domains.renamed" : "domains.updated", {
       from: current.name,
       domain: dom.name,
       switch: recordSwitchKind(switched),
-      warning: dnsWarning || "none",
+      warning: warnings.filter(Boolean).join("; ") || "none",
     }),
-    user.name,
+    actor,
     dom.appId,
   );
   return dom.appId;
@@ -495,18 +537,17 @@ export async function removeDomain(id: string): Promise<string> {
   if (!dom) throw userError("notFound");
   await requireAppCapability(dom.appId, "manage_domains");
   const rest = (await loadDomainsForApp(dom.appId)).filter((d) => d.id !== id);
-  const dependents = rest.filter((d) => d.redirectTo === dom.name);
+  // Another path of this hostname still answers: what redirects to it stays.
+  const hostStays = rest.some((d) => d.name === dom.name);
+  const dependents = hostStays
+    ? []
+    : rest.filter((d) => d.redirectTo === dom.name);
   const orphaned = dependents.filter((d) => d.source === "redirect");
   const freed = dependents.filter((d) => d.source !== "redirect");
-  const orphanedIds = new Set(orphaned.map((d) => d.id));
   const heldDns = await takeDomainDns([dom, ...orphaned].map((d) => d.id));
   const heir = dom.primary
     ? successorPrimary(
-        rest.filter(
-          (d) =>
-            !orphanedIds.has(d.id) &&
-            (!d.redirectTo || d.redirectTo === dom.name),
-        ),
+        rest.filter((d) => !d.redirectTo || freed.includes(d)),
         dom,
       )
     : null;

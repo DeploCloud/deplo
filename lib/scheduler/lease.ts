@@ -1,9 +1,11 @@
 import "server-only";
 
+import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { hostname } from "node:os";
 
 import { getPool, isPostgresEnabled } from "../db/pg";
+import { messageOf } from "../utils";
 
 export const LEASE_STALE_MS = 2 * 60 * 60 * 1000;
 
@@ -21,11 +23,20 @@ export const AUTO_UPDATE_LEASE = "auto-updates";
 
 export const MAINTENANCE_SWEEP_LEASE = "maintenance-sweep";
 
+export const TEAM_LIFECYCLE_LEASE = "team-lifecycle";
+
+export const TEAM_USAGE_LEASE = "team-usage";
+
 export const EXTENSION_SCHEDULER_LEASE = "extension-scheduler";
 
 export interface LeaseRow {
   owner: string;
   heartbeatAt: Date;
+}
+
+/** What a process holds its leases as: ownedByDeadLocalProcess reads the host and the pid back. */
+export function leaseOwner(): string {
+  return `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
 }
 
 export function canAcquire(
@@ -131,6 +142,9 @@ export function stopAcquiringLeases(): void {
   gs[STOPPING_KEY] = true;
 }
 
+/** This process is on its way out: what it can no longer finish is left to the next one. */
+export const shuttingDown = (): boolean => gs[STOPPING_KEY] === true;
+
 export async function acquireLease(
   name: string,
   owner: string,
@@ -170,9 +184,7 @@ async function acquireNow(
     await releasePostgres(name, holder);
     return await acquirePostgres(name, owner, staleMs);
   } catch (e) {
-    console.warn(
-      `[backups] scheduler lease acquire failed: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.warn(`[backups] scheduler lease acquire failed: ${messageOf(e)}`);
     return false;
   }
 }
@@ -185,9 +197,7 @@ export async function releaseLease(name: string, owner: string): Promise<void> {
   try {
     await releasePostgres(name, owner);
   } catch (e) {
-    console.warn(
-      `[backups] scheduler lease release failed: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.warn(`[backups] scheduler lease release failed: ${messageOf(e)}`);
   }
 }
 

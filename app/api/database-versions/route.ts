@@ -57,7 +57,8 @@ async function versionsFor(engine: DatabaseType): Promise<string[]> {
     compareDesc,
   );
   const versions = merged.slice(0, 40);
-  cache.set(engine, { at: Date.now(), versions });
+  // Only what the registry said is worth keeping: a moment offline must not hide new versions for hours.
+  if (live.length > 0) cache.set(engine, { at: Date.now(), versions });
   return versions;
 }
 

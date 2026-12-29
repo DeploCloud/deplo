@@ -6,6 +6,7 @@ import { memberships as membershipsTable } from "../../db/schema/control-plane/a
 import { actorName as acting } from "../../auth/current-user";
 import { recordActivity } from "../activity";
 import type { ActivityType } from "../../types/activity";
+import type { ActivityText } from "../../i18n/activity-text";
 
 export async function actorName(): Promise<string> {
   return acting().catch(() => "an admin");
@@ -14,7 +15,7 @@ export async function actorName(): Promise<string> {
 export async function recordForEveryTeamOf(
   type: ActivityType,
   userId: string,
-  message: string,
+  text: ActivityText,
 ): Promise<void> {
   const rows = await getDb()
     .selectDistinct({ teamId: membershipsTable.teamId })
@@ -24,7 +25,7 @@ export async function recordForEveryTeamOf(
   for (const { teamId } of rows)
     await recordActivity(
       type,
-      message,
+      text,
       actor,
       null,
       teamId,

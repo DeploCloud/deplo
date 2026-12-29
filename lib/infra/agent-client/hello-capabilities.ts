@@ -36,6 +36,23 @@ export const LOGS_TIMERANGE_CAPABILITY = "logs.timerange";
 
 export const VOLUME_USAGE_CAPABILITY = "volume-usage";
 
+// Without it the agent cannot count a team's traffic.
+export const QUOTA_BANDWIDTH_CAPABILITY = "quota.bandwidth";
+// Without it the agent counts a team's traffic whole, never each App's.
+export const QUOTA_BANDWIDTH_WORKLOADS_CAPABILITY = "quota.bandwidth.workloads";
+// SetNetworkEgress needs Docker 28 or later on the server.
+export const IP_BIND_CAPABILITY = "ip.bind";
+// AddressUsers: who is on an address, read from Docker.
+export const ADDRESS_USERS_CAPABILITY = "address.users";
+export const NETWORK_EGRESS_CAPABILITY = "network.egress-ip";
+export const SMTP_BLOCK_CAPABILITY = "egress.smtp-block";
+export const HOST_GUARD_CAPABILITY = "host.guard";
+export const HOST_AUDIT_CAPABILITY = "host.audit";
+export const EGRESS_LOG_CAPABILITY = "egress.log";
+export const ACCESS_LOG_CAPABILITY = "proxy.access-log";
+// A container's root is another user on the server.
+export const USERNS_REMAP_CAPABILITY = "host.userns-remap";
+
 export const SELF_UPDATE_CAPABILITY = "self-update";
 
 export const SELF_UNINSTALL_CAPABILITY = "self-uninstall";
@@ -94,8 +111,6 @@ export const DEPLOY_CANCEL_CAPABILITY = "deploy.cancel";
 export const REROUTE_PULL_CAPABILITY = "reroute.pull";
 // Without it a reroute brings the whole stack up: a stopped service starts, and its health is waited on.
 export const REROUTE_SERVICES_CAPABILITY = "reroute.services";
-// Without it Deplo cannot prove an address reaches the server, so the addresses it was added at stay in use.
-export const ADDRESS_PROVE_CAPABILITY = "address.prove";
 // ClaimServer: the agent sets aside what another Deplo left on its machine (ADR-0050).
 export const PANEL_CLAIM_CAPABILITY = "panel.claim";
 

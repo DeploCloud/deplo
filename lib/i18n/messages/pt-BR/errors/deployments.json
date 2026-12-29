@@ -1,6 +1,7 @@
 {
   "notFound": "Deploy não encontrado",
   "previewRebuild": "Um deploy de prévia é refeito a partir da prévia dele",
+  "runsNow": "Esta é a versão que a App executa, então ela fica no histórico. Faça outro deploy para excluí-la.",
   "rollback": {
     "noImage": "Esta App não faz build de uma imagem que {brand} possa rodar de novo, então não tem para onde voltar. Só uma App que faz deploy de um repositório ou de um arquivo enviado pode.",
     "productionOnly": "Só é possível voltar para um deploy de produção - a prévia de uma pull request é removida junto com a pull request.",
@@ -31,6 +32,7 @@
     "prNotOpen": "A pull request #{number} não está aberta em {repo}",
     "closed": "Esta pull request está fechada, então a prévia dela não é refeita",
     "approveFork": "Aprove esta pull request de um fork antes de fazer o build",
+    "moved": "Chegaram novos commits nesta pull request desde que você a abriu. Veja-os e aprove-a de novo.",
     "baseDomainInvalid": "\"{domain}\" não é um nome de host. Use algo como preview.example.com, e aponte um registro DNS curinga para este servidor.",
     "limitRange": "Mantenha o limite de prévias entre 1 e 50",
     "idleRange": "Mantenha o limite de inatividade entre 1 e 365 dias",

@@ -12,7 +12,7 @@ import {
   OpenAiIcon,
   VsCodeIcon,
   WindsurfIcon,
-} from "@/components/shared/brand-icons";
+} from "@/components/shared/service-icons";
 
 export type AgentId = McpAgentId;
 

@@ -163,9 +163,10 @@ describe("Deplo move table policy", () => {
 
   test("only a table nothing points at loses rows to a server the map leaves out", () => {
     const dropped = serverDroppedTables();
+    // A server left out of the move takes its addresses and their history with it.
     assert.deepEqual(
       [...dropped].sort(),
-      ["migration_run_servers"],
+      ["ip_assignments", "migration_run_servers"],
       "a new table here is a decision: refuse it with needsServer, or drop it",
     );
     for (const table of dropped) {
@@ -231,6 +232,8 @@ describe("Deplo move table policy", () => {
       const t = r.t.replace(/"/g, "");
       const p = MOVE_TABLES[t];
       if (p?.kind !== "copy" || p.mapped || r.pk) return [];
+      // Unique only while held, and every copied assignment is closed.
+      if (t === "ip_assignments") return [];
       return r.cols.some((c) => serverColumns(t).includes(c))
         ? [`${t}(${r.cols})`]
         : [];

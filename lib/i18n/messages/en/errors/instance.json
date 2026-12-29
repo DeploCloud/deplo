@@ -23,7 +23,6 @@
   },
   "panelAddress": {
     "notAddress": "\"{raw}\" is not an address. Use a domain like deplo.example.com",
-    "scheme": "The panel address must start with https:// or http://",
     "credentials": "The panel address cannot carry a username or password",
     "path": "The panel address is a host, without a path after it",
     "ip": "The panel address is a domain name, not an IP address. {brand} generates one for you if you have none.",
@@ -51,7 +50,8 @@
   },
   "autoUpdates": {
     "hour": "Pick an hour from 00:00 to 23:00.",
-    "nothingToPostpone": "There is no update to postpone."
+    "nothingToPostpone": "There is no update to postpone.",
+    "prereleaseLocked": "Pick the Canary channel first: canary versions and commits install automatically only there."
   },
   "branding": {
     "nameTooLong": "The name can be at most {max} characters",
@@ -81,7 +81,23 @@
     "dataNotFound": "That data was already deleted or belongs to an installed extension.",
     "notNewer": "{name} {installed} is installed, and {version} is not newer. To go back to an earlier version, uninstall it first: its data is kept.",
     "updateStorageChanged": "{name} {version} would drop or change data the installed version keeps: {changes}. An update can only add data.",
-    "updatedMeanwhile": "Someone already updated {name} to {version}. Reload the page, then upload the file again."
+    "updatedMeanwhile": "Someone already updated {name} to {version}. Reload the page, then upload the file again.",
+    "developerOnly": "Extensions can be uploaded only in developer mode. An instance admin turns it on in Settings → Platform.",
+    "profileOnly": "{name} is made for hosting providers and comes inside {brand}: it can't be uploaded.",
+    "profileOwned": "{name} is part of this hosting {brand}: it updates together with it, and can't be replaced or uninstalled.",
+    "slugReserved": "The slug {slug} belongs to the extension that comes with this hosting {brand}. Give yours another slug in its manifest.",
+    "settingRequired": "Fill in {label}: the extension needs it.",
+    "settingUnknown": "This extension has no such setting.",
+    "settingTooLong": "{label} can be at most {max} characters long.",
+    "destinationsFull": "An extension can have at most {max} approved addresses. Remove one first.",
+    "noPermission": "You don't have permission to do this.",
+    "paused": "The extension is paused after repeated errors. Try again later.",
+    "busy": "The extension has too much to do right now. Try again in a moment.",
+    "off": "The extension is turned off or no longer installed.",
+    "betaInUse": "Uninstall every extension first: they need this on.",
+    "betaProfile": "The hosting extension is part of this instance and needs this on."
   },
-  "experimentalOff": "{label} is an experimental feature, and experimental features are off. An instance admin turns them on in Settings → Platform."
+  "betaOff": "{label} is a beta feature, and it is off. An instance admin turns it on in Settings → Platform.",
+  "networkLogDays": "Keep network logs for a whole number of days, at least 1.",
+  "betaUnknown": "There is no such beta feature."
 }

@@ -1,5 +1,8 @@
 import type { ID } from "./identity";
 
+/** The longest payment link a suspended team's banner carries. */
+export const PAY_URL_MAX = 2048;
+
 export interface Team {
   id: ID;
   name: string;

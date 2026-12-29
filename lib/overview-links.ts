@@ -4,6 +4,14 @@ export interface OverviewPlacement {
   environmentId?: string | null;
 }
 
+/** The folder something shows in, or null for the top: one shared alone has a folder its viewer cannot open. */
+export function shownFolder(
+  folders: readonly { id: string }[],
+): (folderId: string | null | undefined) => string | null {
+  const ids = new Set(folders.map((f) => f.id));
+  return (id) => (id && ids.has(id) ? id : null);
+}
+
 export function folderHref(id: string, view: "grid" | "list" = "grid"): string {
   const params = new URLSearchParams();
   params.set("folder", id);
@@ -46,6 +54,19 @@ function placementParams(
     if (p.environmentId) params.set("env", p.environmentId);
   }
   return params;
+}
+
+/** The place rides along with a search, so clearing it goes back there. */
+export function overviewSearchHref(
+  place: OverviewPlacement,
+  filter: { query: string; needs?: string; view: "grid" | "list" },
+): string {
+  const params = placementParams(place);
+  if (filter.query.trim()) params.set("q", filter.query.trim());
+  if (filter.needs) params.set("needs", filter.needs);
+  if (filter.view === "list") params.set("view", "list");
+  const qs = params.toString();
+  return qs ? `/?${qs}` : "/";
 }
 
 export function newAppHref(

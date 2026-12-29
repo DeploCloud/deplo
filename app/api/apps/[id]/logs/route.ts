@@ -2,10 +2,11 @@ import { type NextRequest } from "next/server";
 import { getCurrentUser, whileSignedIn } from "@/lib/auth/current-user";
 import { resolveLogsTarget } from "@/lib/data/console";
 import { memberHoldsAppCapability } from "@/lib/data/node-access";
+import { inTeamOf } from "@/lib/data/teams/resource-team";
 import { requireActiveTeamId } from "@/lib/membership";
 import * as logs from "@/lib/logs/session";
 import { sessionEventStream } from "@/lib/attach/event-stream";
-import { SessionLimitError } from "@/lib/live-session-guard";
+import { SessionLimitError } from "@/lib/attach/live-session-guard";
 import { logsStreamName, openLogs } from "@/lib/logs/follow";
 import { parseLogWindow } from "@/lib/logs/window";
 import { logMaxDays } from "@/lib/data/instance-settings/settings-store";
@@ -26,6 +27,14 @@ export const GET = withRequestLocale(async function GET(
   if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: appId } = await ctx.params;
+  return inTeamOf("app", appId, () => followLogs(request, appId, user.id));
+});
+
+async function followLogs(
+  request: NextRequest,
+  appId: string,
+  userId: string,
+): Promise<Response> {
   const target = request.nextUrl.searchParams.get("container") ?? undefined;
   // Number(null) is 0 (finite), so a missing param must fall back to 500, never --tail 0 (follow-only, empty viewer).
   const rawTail = request.nextUrl.searchParams.get("tail");
@@ -52,8 +61,8 @@ export const GET = withRequestLocale(async function GET(
   }
 
   const teamId = await requireActiveTeamId();
-  const authorize = await whileSignedIn(user.id, () =>
-    memberHoldsAppCapability(user.id, teamId, appId, "view_logs"),
+  const authorize = await whileSignedIn(userId, () =>
+    memberHoldsAppCapability(userId, teamId, appId, "view_logs"),
   );
   let session;
   try {
@@ -64,7 +73,7 @@ export const GET = withRequestLocale(async function GET(
       window,
     );
     session = logs.open(
-      { appId, teamId, userId: user.id, authorize },
+      { appId, teamId, userId, authorize },
       logsStreamName(resolved.group),
       handle,
       close,
@@ -76,12 +85,13 @@ export const GET = withRequestLocale(async function GET(
     );
   }
   return sessionEventStream(request, session, logs.subscribe);
-});
+}
 
 export const DELETE = withRequestLocale(async function DELETE(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/logs">,
 ) {
+  if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
   if (!user) return errorResponse("auth.unauthorized", 401);
 

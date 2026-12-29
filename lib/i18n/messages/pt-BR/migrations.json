@@ -139,6 +139,8 @@
     "bringOver": "Trazer para cá",
     "title": "Seus Projects estão no {brand}",
     "lead": "Nenhum deploy foi feito ainda. Abra uma app, confira e clique em Deploy quando quiser o tráfego.",
+    "failedTitle": "{count, plural, one {# item não chegou} other {# itens não chegaram}}",
+    "failedLead": "O log diz quais e por quê. Corrija e migre de novo: o que já chegou é mantido.",
     "showLog": "Ver o log"
   },
   "removeSources": {
@@ -214,6 +216,8 @@
     "liveCopy": "Manter tudo funcionando no {panel}",
     "liveCopyHint": "Cria uma cópia para testes ou staging. Os bancos de dados chegam como snapshot, os arquivos são copiados enquanto as apps continuam gravando, e crons, backups e deploy no push chegam desligados. Você escolhe quando trocar.",
     "stopped": "<n>{count}</n> {count, plural, one {serviço é parado no {panel} quando isto começa e não é iniciado de novo.} other {serviços são parados no {panel} quando isto começa e não são iniciados de novo.}}",
+    "replaced": "Já aqui: {names}. Os dados trazidos por uma migração anterior são copiados de novo e substituem os atuais.",
+    "replaceTitle": "Substituir os dados daqui?",
     "migrateTeams": "Migrar {count, plural, one {# equipe} other {# equipes}}",
     "start": "Iniciar a migração"
   },
@@ -327,7 +331,7 @@
     "team": "equipe {at} de {of}",
     "removing": "Removendo o que veio",
     "notStarted": "Ainda não iniciada",
-    "project": "Project {at} de {of}",
+    "step": "{at} de {of}",
     "stop": "Parar",
     "stopTitle": "Parar a migração e desfazê-la?",
     "stopConfirm": "Parar e desfazer",

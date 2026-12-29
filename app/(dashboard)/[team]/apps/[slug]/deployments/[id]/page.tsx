@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
+import { SlotPanel } from "@/components/extensions/slot-panel";
 import {
   getLogs,
   getQueuePosition,
@@ -12,8 +14,10 @@ import {
   isFirstDeployment,
 } from "@/lib/data/deployments/deployment-queries";
 import { listDomains } from "@/lib/data/domains/crud";
+import { environmentName } from "@/lib/data/environments";
 import { domainScheme } from "@/lib/deploy/domains";
 import {
+  appBuildsItsOwnImage,
   githubPullRequestUrl,
   gitProfileUrl,
   repoCommitUrl,
@@ -27,18 +31,20 @@ import { DeploymentSections } from "@/components/apps/deployment-sections";
 import {
   BackToDeployments,
   DeploymentDetailsCard,
-  DeploymentDomainList,
-  DeploymentShortcuts,
-  DeploymentDomainsMeta,
   DeploymentSummary,
-  type DeploymentDomain,
 } from "@/components/apps/deployment-details";
+import {
+  DeploymentDomainList,
+  DeploymentDomainsMeta,
+  type DeploymentDomain,
+} from "@/components/apps/deployment-domains";
+import { DeploymentShortcuts } from "@/components/apps/deployment-shortcuts";
 import {
   effectiveFramework,
   supportsFrameworkDetection,
 } from "@/lib/apps/framework-catalog";
 import { BUILD_METHOD_NAMES } from "@/lib/apps/build-method";
-import { waitOf } from "@/lib/deployment-status";
+import { waitOf } from "@/lib/apps/deployment-status";
 import { DeploymentLogsLockedArt } from "@/components/art/access";
 
 export async function generateMetadata() {
@@ -70,10 +76,15 @@ export default async function DeploymentDetailPage(
     hasAppCapability(project.id, "open_app_console"),
     hasAppCapability(project.id, "manage_env"),
   ]);
-  const logs = canReadLogs ? await getLogs(id) : [];
-  const queuePosition = await getQueuePosition(id);
-  const firstEver = await isFirstDeployment(deployment);
-  const shot = await getDeploymentScreenshot(id);
+  const [logs, queuePosition, firstEver, shot, environment] = await Promise.all(
+    [
+      canReadLogs ? getLogs(id) : [],
+      getQueuePosition(id),
+      isFirstDeployment(deployment),
+      getDeploymentScreenshot(id),
+      environmentName(project.environmentId),
+    ],
+  );
   const sourceWords = await getTranslations("newApp.appSource");
   const tl = await getTranslations("app.pages.logs");
   const tp = await getTranslations("permissions.caps");
@@ -117,6 +128,7 @@ export default async function DeploymentDetailPage(
       <DeploymentDetailsCard
         slug={slug}
         deployment={deployment}
+        environmentName={environment}
         cover={
           shot && (
             <DeploymentCover
@@ -163,7 +175,11 @@ export default async function DeploymentDetailPage(
         summary={
           <DeploymentSummary
             framework={framework}
-            method={BUILD_METHOD_NAMES[project.build.buildMethod]}
+            method={
+              appBuildsItsOwnImage(project)
+                ? BUILD_METHOD_NAMES[project.build.buildMethod]
+                : null
+            }
             serverName={deployment.serverName}
             buildServerName={deployment.buildServerName}
           />
@@ -184,6 +200,14 @@ export default async function DeploymentDetailPage(
         }
         domainsMeta={<DeploymentDomainsMeta domains={domains} />}
       />
+
+      <ExtensionSlots of={{ "deployment.details": [id] }}>
+        <SlotPanel
+          slot="deployment.details"
+          id={id}
+          on={{ appId: project.id, deploymentId: id, name: project.name }}
+        />
+      </ExtensionSlots>
 
       <DeploymentShortcuts
         slug={slug}

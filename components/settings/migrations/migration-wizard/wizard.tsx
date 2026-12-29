@@ -3,32 +3,31 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
-import { useUrlStep } from "@/lib/wizard-step";
+import { useUrlStep } from "@/lib/ui/wizard-step";
 import { cn } from "@/lib/utils";
-
-import { TEAM_HEADER } from "@/lib/team-path";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { LeftoverDiskGraphic } from "@/components/takeover/leftover-disk-graphic";
 import { WizardStepper } from "@/components/shared/wizard-stepper";
 import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
-import { InstallStep } from "../install-step/install-step";
+import { InstallStep } from "@/components/settings/migrations/install-step/install-step";
 import {
   graphicSource,
+  GRAPHIC_SIZE,
   MigrationGraphic,
   type MigrationState,
-} from "../migration-graphic";
-import { type SourceKind } from "../sources";
-import { ReviewStep } from "../review-step";
-import { PeopleStep } from "../people-step";
-import { hasMigrationPeople } from "../people";
-import { MigrationConsole } from "../migration-console";
-import { ChooseStep } from "../choose-step";
+} from "@/components/settings/migrations/migration-graphic";
+import { type SourceKind } from "@/components/settings/migrations/sources";
+import { ReviewStep } from "@/components/settings/migrations/review-step";
+import { PeopleStep } from "@/components/settings/migrations/people-step";
+import { hasMigrationPeople } from "@/components/settings/migrations/people";
+import { MigrationConsole } from "@/components/settings/migrations/migration-console";
+import { ChooseStep } from "@/components/settings/migrations/choose-step";
 import {
   SourceStep,
   type MoveContext,
   type SourcePick,
   type SourceView,
-} from "../source-step";
+} from "@/components/settings/migrations/source-step";
 import {
   reviewShows,
   stepAfterReport,
@@ -37,7 +36,7 @@ import {
   type MigrationPath,
   type StepId,
   type TakeoverMode,
-} from "../steps";
+} from "@/components/settings/migrations/steps";
 import { useMoveIn } from "@/components/deplo-move/use-move-in";
 import {
   MoveConnectStep,
@@ -47,9 +46,12 @@ import {
   TakeoverStep,
   type TakeoverState,
 } from "@/components/takeover/takeover-actions";
-import { teamsAfter } from "../queue";
-import { type ImportRun, type ServerChoice, type TargetTeam } from "../types";
-import { ABANDON } from "./operations";
+import { teamsAfter } from "@/components/settings/migrations/queue";
+import {
+  type ImportRun,
+  type ServerChoice,
+  type TargetTeam,
+} from "@/components/settings/migrations/types";
 import { lastStep, NO_PROGRESS } from "./session";
 import { useSourceQueue } from "./use-source-queue";
 import { useMigrationRun } from "./use-migration-run";
@@ -57,6 +59,7 @@ import { ConnectStep } from "./connect-step";
 import { MovingPanel } from "./moving-panel";
 import { ReportCard } from "./report-card";
 import { DoneStep } from "./done-step";
+import { useAbandonOnLeave } from "./use-abandon-on-leave";
 
 function stepForHandover(
   state: Exclude<TakeoverState, "cancelled"> | undefined,
@@ -153,8 +156,7 @@ export function MigrationWizard({
     setApiKey,
     scanning,
     queue,
-    queueRef,
-    updateQueue,
+    removeTeam,
     at,
     adding,
     plan,
@@ -220,6 +222,8 @@ export function MigrationWizard({
     startChain,
     stopRun,
     closeReport,
+    bringMoreTeams,
+    leaveReport,
     resetToStart,
     forgetQueue,
   } = run;
@@ -330,34 +334,10 @@ export function MigrationWizard({
     !awaitingRun &&
     (plan != null || url.trim() !== "" || apiKey.trim() !== "");
 
-  const abandonRef = React.useRef(false);
-  React.useEffect(() => {
-    abandonRef.current = guarded && plan != null && !starting && !running;
-  });
-  React.useEffect(() => {
-    const abandon = () => {
-      if (!abandonRef.current) return;
-      abandonRef.current = false;
-      void fetch("/api/graphql", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          [TEAM_HEADER]: sourcesTeam.current,
-        },
-        body: JSON.stringify({ query: ABANDON }),
-        credentials: "same-origin",
-        keepalive: true,
-      }).catch(() => {});
-    };
-    const onPageHide = (e: PageTransitionEvent) => {
-      if (!e.persisted) abandon();
-    };
-    window.addEventListener("pagehide", onPageHide);
-    return () => {
-      window.removeEventListener("pagehide", onPageHide);
-      abandon();
-    };
-  }, [sourcesTeam]);
+  useAbandonOnLeave(
+    guarded && plan != null && !starting && !running,
+    sourcesTeam,
+  );
 
   return (
     <>
@@ -376,7 +356,7 @@ export function MigrationWizard({
           report={isTakeover ? null : teamReports.length > 0 ? totals : report}
           teams={teamReports.length > 1 ? teamReports : null}
           uncovered={uncovered}
-          onAddTeam={() => setStep("connect")}
+          onAddTeam={bringMoreTeams}
           isInstanceAdmin={isInstanceAdmin}
           sourcesTeamId={lastSourcesTeam}
           onShowLog={consoleRuns.length > 0 ? () => setLogOpen(true) : null}
@@ -401,7 +381,7 @@ export function MigrationWizard({
         <div className="mx-auto flex w-full flex-col items-center gap-8 pt-8">
           {step === "takeover" &&
           (takeover?.state === "pending" || takeover?.state === "failed") ? (
-            <LeftoverDiskGraphic grid className="w-full max-w-xl" />
+            <LeftoverDiskGraphic className="w-full max-w-xl" />
           ) : (
             <MigrationGraphic
               state={pose}
@@ -412,11 +392,7 @@ export function MigrationWizard({
                 kind,
                 resumed: takenOver,
               })}
-              grid
-              className={cn(
-                "h-auto w-full",
-                isTakeover ? "max-w-xl" : "max-w-md",
-              )}
+              className={isTakeover ? "h-auto w-full max-w-xl" : GRAPHIC_SIZE}
             />
           )}
 
@@ -523,10 +499,11 @@ export function MigrationWizard({
                     onAdd={() => void identifyAndAdd()}
                     onRetarget={(i, target) => retargetAt(i, target)}
                     onSetImage={(i, image) => setTeamImage(i, image)}
-                    onRemove={(i) =>
-                      updateQueue(queueRef.current.filter((_, j) => j !== i))
-                    }
-                    onSubmit={submitConnect}
+                    onRemove={removeTeam}
+                    onSubmit={(e) => {
+                      leaveReport();
+                      void submitConnect(e);
+                    }}
                     onBack={
                       reach("choose")
                         ? () => setStep("choose")
@@ -561,7 +538,7 @@ export function MigrationWizard({
                       report={teamReports.length > 0 ? totals : report}
                       teams={teamReports.length > 1 ? teamReports : null}
                       uncovered={uncovered}
-                      onAddTeam={() => setStep("connect")}
+                      onAddTeam={bringMoreTeams}
                       onShowLog={() => setLogOpen(true)}
                       onContinue={acknowledgeReport}
                       isInstanceAdmin={isInstanceAdmin}
@@ -646,38 +623,5 @@ export function MigrationWizard({
         live={feed != null}
       />
     </>
-  );
-}
-
-const IDLE_MOVE = {
-  source: null,
-  activeTargetId: null,
-  readiness: { ready: true, reason: null },
-  openOutbound: false,
-};
-
-// The landing every visit without a run in flight opens on.
-export function MigrationWizardSkeleton() {
-  return (
-    <div className="mx-auto flex w-full flex-col items-center gap-8 pt-8">
-      <MigrationGraphic
-        state="connect"
-        kind={null}
-        grid
-        className="h-auto w-full max-w-md"
-      />
-      <div inert className="relative z-10 w-full max-w-xl min-w-0">
-        <AnimatedHeight scroll={false} className="space-y-6">
-          <div>
-            <SourceStep
-              move={IDLE_MOVE}
-              view="sources"
-              onViewChange={() => {}}
-              onPick={() => {}}
-            />
-          </div>
-        </AnimatedHeight>
-      </div>
-    </div>
   );
 }

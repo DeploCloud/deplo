@@ -3,7 +3,7 @@
   "optional": "(optional)",
   "page": {
     "metaTitle": "App domains",
-    "noGeneratedAddress": "No generated address here: {brand} doesn’t know this server’s address.",
+    "noGeneratedAddress": "No generated address here: {brand} doesn’t know this server’s address. An admin can set it in the server’s settings.",
     "emptyTitle": "No domains",
     "emptyDescription": "Add a custom domain to this app."
   },
@@ -174,7 +174,7 @@
     "cachesForget": "Caches forget {name}'s old record",
     "hitVerify": "Hit Verify once the record is in place.",
     "onItsOwn": "It starts routing on its own once the record is in place.",
-    "everyThirty": "Checked every 30 seconds, at the domain's own name servers."
+    "automatic": "Checked automatically, at the domain's own name servers."
   },
   "notices": {
     "viewDomains": "View domains"

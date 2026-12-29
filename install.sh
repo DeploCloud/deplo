@@ -48,10 +48,18 @@ leave_refused_note() {
   local version="${DEPLO_VERSION:-}"
   case "$version" in [0-9]*) ;; *) version="" ;; esac
   mkdir -p "$(dirname "$REFUSED_NOTE")"
-  printf 'version=%s\nreason=%s\nat=%s\n' "$version" "$(printf '%s' "$1" | head -n1 | cut -c1-300)" \
-    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >"$REFUSED_NOTE"
+  printf 'version=%s\nreason=%s\nat=%s\nstep=%s\n' "$version" "$(printf '%s' "$1" | head -n1 | cut -c1-300)" \
+    "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "${UPDATE_STEP:-}" >"$REFUSED_NOTE"
   chmod 644 "$REFUSED_NOTE"
   REFUSED_LEFT=1
+}
+# Where an update is, for the Updates tab. KEEP IN SYNC with lib/data/update-stops/step.ts.
+STEP_NOTE="$DEPLO_DIR/data/update-step"
+update_step() {
+  [ "${MODE:-}" = update ] && [ "${CHECK_ONLY:-}" != true ] || return 0
+  UPDATE_STEP="$1"
+  { printf 'step=%s\nat=%s\n' "$1" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" >"$STEP_NOTE.new" &&
+    chmod 644 "$STEP_NOTE.new" && mv -f "$STEP_NOTE.new" "$STEP_NOTE"; } 2>/dev/null || true
 }
 # An update that stopped before the new version ran: the Updates tab says why.
 ui_on_exit() {
@@ -346,6 +354,8 @@ usage() {
   printf '   --owner-email <e>     create the owner account with a temporary password\n'
   printf '   --owner-password <p>  that password; the owner replaces it at first sign-in\n'
   printf '                         (DEPLO_OWNER_PASSWORD keeps it out of the process list)\n'
+  printf '   --hosting        set this Deplo up to host customers (once, at the first install)\n'
+  printf '   --no-userns-remap  with --hosting: accept a server that cannot keep container users apart\n'
   printf '   --yes            take every default\n'
   printf '   --force          continue even if the preflight failed\n'
   printf '   --plain          ASCII output, no colour, no spinners\n'
@@ -372,9 +382,15 @@ IP_FAMILY="${DEPLO_IP_FAMILY:-}"
 # The background half of a takeover, run by deplo-takeover.service: same script,
 # same steps, and at the end it waits for the dashboard instead of a person.
 TAKEOVER_WORKER=false
+DEPLO_HOSTING="${DEPLO_HOSTING:-0}"
+NO_USERNS_REMAP="${DEPLO_NO_USERNS_REMAP:-0}"
 # Kept verbatim for the sudo re-exec below, which happens after they are consumed.
 ORIG_ARGS=("$@")
 while [ $# -gt 0 ]; do
+  case "$1" in
+    --owner-email | --owner-password | --domain | --email | --version | --log-file)
+      [ $# -ge 2 ] || { ui_init; err "$1 needs a value."; exit 1; } ;;
+  esac
   case "$1" in
     --check)     CHECK_ONLY=true ;;
     --yes|-y)    ASSUME_YES=true ;;
@@ -391,6 +407,8 @@ while [ $# -gt 0 ]; do
     --ipv6)      IP_FAMILY=ipv6 ;;
     --log-file)  UI_LOG="${2:-}"; shift ;;
     --takeover-worker) TAKEOVER_WORKER=true; ASSUME_YES=true ;;
+    --hosting)   DEPLO_HOSTING=1 ;;
+    --no-userns-remap) NO_USERNS_REMAP=1 ;;
     --help|-h)   WANT_HELP=true ;;
     *)
       ui_init
@@ -451,6 +469,15 @@ is_real_domain() {
   esac
 }
 
+# The host in what was typed or pasted as the domain: an address bar gives https://panel.acme.com/ too.
+domain_host() {
+  local d
+  d="$(printf '%s' "$1" | tr 'A-Z' 'a-z')"
+  d="${d#http://}"; d="${d#https://}"; d="${d%%/*}"
+  case "$d" in *:*:*) ;; *:*) d="${d%%:*}" ;; esac
+  printf '%s' "${d%.}"
+}
+
 # The 8-char hex of an IPv4, the label the wildcard routes on: 1.2.3.4 -> 01020304.
 # KEEP IN SYNC with `ipToHex` in lib/deploy/domains.ts.
 ip_hex() {
@@ -462,6 +489,19 @@ ip_hex() {
   # `10#0$n` so a zero-padded or empty octet is not read as octal, which under
   # `set -e` would end the install on an arithmetic error.
   printf '%02x%02x%02x%02x' "$((10#0$1))" "$((10#0$2))" "$((10#0$3))" "$((10#0$4))"
+}
+
+# KEEP IN SYNC with `isIpv4` in lib/deploy/domains.ts.
+is_ipv4() {
+  local IFS=. o
+  case "$1" in "" | *[!0-9.]* | *.) return 1 ;; esac
+  # shellcheck disable=SC2086
+  set -- $1
+  [ $# -eq 4 ] || return 1
+  for o in "$@"; do
+    case "$o" in "" | 0?* | ????*) return 1 ;; esac
+    [ "$o" -le 255 ] || return 1
+  done
 }
 
 # The label an address rides in under deplo.site: an IPv4 in hex, an IPv6 as
@@ -537,6 +577,21 @@ is_private_ip() {
     *) return 1 ;;
   esac
 }
+
+# A generated host built on a private address: no authority can validate it, and every
+# failed try counts against Let's Encrypt's limits.
+# KEEP IN SYNC with isPrivateTemporaryAddress in lib/deploy/domains.ts.
+private_generated_host() {
+  local hex="${1%%.*}"
+  case "$1" in *-*.deplo.site | *-*.nip.io | *-*.sslip.io) ;; *) return 1 ;; esac
+  hex="${hex##*-}"
+  case "$hex" in *[!0-9a-fA-F]*) return 1 ;; ????????) ;; *) return 1 ;; esac
+  is_private_ip "$((16#${hex:0:2})).$((16#${hex:2:2})).$((16#${hex:4:2})).$((16#${hex:6:2}))"
+}
+
+# A host served over HTTPS on the proxy's own certificate, with none ordered.
+# KEEP IN SYNC with servesOwnCertificate in lib/deploy/domains.ts.
+own_certificate_host() { is_ipv4 "$1" || private_generated_host "$1"; }
 
 detect_ip() {
   local ip=""
@@ -724,9 +779,10 @@ keep_ra_route() {
 
 # Docker gives a network IPv6 only when asked. Every network gets a /64 from a
 # private /48, sent out through the host the same way IPv4 is.
+# The route is kept on an IPv4 install too: any IPv6 network turns forwarding on.
 configure_docker_ipv6() {
-  [ "$IP_FAMILY" = ipv6 ] || return 0
   keep_ra_route
+  [ "$IP_FAMILY" = ipv6 ] || return 0
   local cfg=/etc/docker/daemon.json tmp major ula running
   if [ -f "$cfg" ] && grep -q '"com.docker.network.enable_ipv6"' "$cfg" 2>/dev/null; then
     ok "Docker networks already get IPv6"
@@ -1097,6 +1153,7 @@ installed_version() {
 # An update never moves backwards: a canary panel is ahead of the newest stable.
 resolve_version() {
   local tag current
+  VERSION_UNKNOWN=false
   [ "${DEPLO_SKIP_NET_CHECKS:-0}" = 1 ] && return 0
   if canary_channel; then
     tag="$(curl -fsS --max-time 5 'https://api.github.com/repos/DeploCloud/deplo/releases?per_page=20' \
@@ -1108,7 +1165,7 @@ resolve_version() {
       | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1 || true)"
   fi
   # The git tag carries a `v`, the image tag does not.
-  case "$tag" in v[0-9]* | [0-9]*) DEPLO_VERSION="${tag#v}" ;; esac
+  case "$tag" in v[0-9]* | [0-9]*) DEPLO_VERSION="${tag#v}" ;; *) VERSION_UNKNOWN=true ;; esac
   current="$(installed_version)"
   if [ "$MODE" = update ] && [ -n "$current" ] \
     && { [ "$DEPLO_VERSION" = latest ] || semver_lt "$DEPLO_VERSION" "$current"; }; then
@@ -1190,10 +1247,10 @@ route_through_stops() {
     # KEEP IN SYNC with both reasons in `decideUpdate` (lib/data/update-stops/decision.ts).
     if [ -n "$current" ] && ! semver_lt "$current" "$stop"; then
       if [ "$current" = "$stop" ] || release_is_stop "$current"; then
-        warn "Deplo v$goal becomes available once v$current has finished getting ready."
+        err "Deplo v$goal becomes available once v$current has finished getting ready."
         note "Settings > Deplo > Updates shows what it is still waiting on."
       else
-        warn "Deplo v$goal has to come after v$stop, which this instance skipped."
+        err "Deplo v$goal has to come after v$stop, which this instance skipped."
       fi
       UI_ERR_SEEN=1
       exit 1
@@ -1303,6 +1360,10 @@ fi
 
 MODE="install"
 [ -f "$ENV_FILE" ] && MODE="update"
+# The secrets are written long before the panel first answers: a run after an interrupted
+# install reuses them like an update, but there is no Deplo to update yet.
+FIRST_INSTALL=false
+{ [ "$MODE" = update ] && [ -n "$(state_get installed_at)" ]; } || FIRST_INSTALL=true
 
 # The worker keeps the image the install chose: a re-run is an update, and an
 # update in the middle of a takeover is not what anyone asked for.
@@ -1326,6 +1387,9 @@ fi
 if [ "$CHECK_ONLY" = true ]; then
   ui_title "Deplo Preflight - $VERSION_LABEL" \
     "Checks whether this machine can run Deplo. Nothing here is changed."
+elif [ "$FIRST_INSTALL" = true ] && [ "$MODE" = update ]; then
+  ui_title "Deplo Installer - $VERSION_LABEL" \
+    "Finishes the install that was interrupted. Nothing to configure."
 elif [ "$MODE" = update ]; then
   ui_title "Deplo Updater - $VERSION_LABEL" \
     "Updates Deplo in place, in about a minute. Your apps keep running."
@@ -1341,6 +1405,7 @@ fi
 # a host that cannot finish says so in ten seconds instead of after installing
 # Docker. Failures stop the run (--force overrides); warnings never do.
 phase "Preflight"
+update_step check
 
 PF_FAIL=0
 PF_WARN=0
@@ -1388,10 +1453,14 @@ if [ "${CPU_CORES:-0}" -ge 2 ]; then ok "CPU: ${CPU_CORES} cores"
 elif [ "${CPU_CORES:-0}" -ge 1 ]; then pf_warn "Only ${CPU_CORES} CPU $(plural "$CPU_CORES" core)." "A build takes the whole machine. 2 cores is the minimum, 4 the recommendation."
 else skip "CPU: cannot tell how many cores this host has"; fi
 
+# An update only adds the new version's image, and a takeover's worker already has it.
+DISK_NEED=8
+[ "$FIRST_INSTALL" = true ] || DISK_NEED=4
+[ "$TAKEOVER_WORKER" != true ] || DISK_NEED=0
 DISK_GB="$(df -PBG / 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}' || true)"
 if [ "${DISK_GB:-0}" -ge 30 ]; then ok "Disk: ${DISK_GB} GB free on /"
-elif [ "${DISK_GB:-0}" -ge 8 ]; then pf_warn "${DISK_GB} GB free on /." "Images and build caches grow fast; 30 GB is the recommended minimum."
-else pf_fail "Only ${DISK_GB:-0} GB free on /." "Docker images alone need more than this. Free some space and re-run."; fi
+elif [ "${DISK_GB:-0}" -ge "$DISK_NEED" ]; then pf_warn "${DISK_GB} GB free on /." "Images and build caches grow fast; 30 GB is the recommended minimum."
+else pf_fail "Only ${DISK_GB:-0} GB free on /." "Deplo's own images need $DISK_NEED GB. Free some space and re-run."; fi
 
 # Docker -----------------------------------------------------------------------
 if command -v docker >/dev/null 2>&1; then
@@ -1569,7 +1638,7 @@ NAT64_PENDING=false
 if [ "$IPV6_ONLY" = true ] && [ "${DEPLO_SKIP_NET_CHECKS:-0}" != 1 ]; then
   if [ "$CHECK_ONLY" != true ]; then
     ensure_nat64 || PF_FAIL=$((PF_FAIL + 1))
-    if [ "$IMAGE_PINNED" = false ] && [ "$DEPLO_VERSION" = latest ]; then
+    if [ "$IMAGE_PINNED" = false ] && { [ "$DEPLO_VERSION" = latest ] || [ "${VERSION_UNKNOWN:-false}" = true ]; }; then
       resolve_version
       route_through_stops
       DEPLO_IMAGE="ghcr.io/deplocloud/deplo:${DEPLO_VERSION}"
@@ -1590,11 +1659,17 @@ else
   [ "$NAT64_PENDING" = true ] || can_reach "https://ghcr.io/v2/" || NET_BAD="$NET_BAD ghcr.io"
   command -v docker >/dev/null 2>&1 || can_reach "https://download.docker.com" || NET_BAD="$NET_BAD download.docker.com"
   spin_kill
-  if [ -n "$NET_BAD" ]; then
+  if [ -n "$NET_BAD" ] && [ "$TAKEOVER_WORKER" = true ]; then
+    pf_warn "Cannot reach:$NET_BAD." "The takeover goes on: Deplo's image is already on this machine."
+  elif [ -n "$NET_BAD" ]; then
     pf_fail "Cannot reach:$NET_BAD." "Deplo pulls its image from ghcr.io. Check egress, a proxy, or a firewall."
   elif [ "$NAT64_PENDING" != true ]; then
     ok "Outbound HTTPS reaches ghcr.io"
   fi
+fi
+# Going on would put the installed version back and call it an update.
+if [ "${VERSION_UNKNOWN:-false}" = true ] && [ "$FIRST_INSTALL" = false ] && [ "$NAT64_PENDING" = false ]; then
+  pf_fail "GitHub did not say which version of Deplo is the newest." "Try again in a few minutes, or name one with --version <version>."
 fi
 
 # The IPv4 is asked of the internet too: behind NAT the host's own is private.
@@ -1634,12 +1709,10 @@ FALLBACK_HOST="deplo-$(ip_label "$TARGET_IP" || ip_hex 127.0.0.1).deplo.site"
 # What the panel serves RIGHT NOW. Its settings page moves the panel's address and
 # its certificate contact by rewriting the proxy's stack file, never this .env, so
 # re-rendering from .env put a panel on its own domain back on the generated host.
-live_panel_route() { # "<host> <web|websecure>" of the deplo-panel router
+live_panel_route() { # the host of the deplo-panel router
   [ -f "$TRAEFIK_COMPOSE" ] || return 0
   awk '
-    /Host\(`/ && host == "" { host = $0; sub(/^.*Host\(`/, "", host); sub(/`\).*$/, "", host); next }
-    host != "" && /^[[:space:]]*-[[:space:]]*websecure[[:space:]]*$/ { print host, "websecure"; exit }
-    host != "" && /^[[:space:]]*-[[:space:]]*web[[:space:]]*$/ { print host, "web"; exit }
+    /Host\(`/ { sub(/^.*Host\(`/, ""); sub(/`\).*$/, ""); print; exit }
   ' "$TRAEFIK_COMPOSE"
 }
 # The Cloudflare Tunnel connector the panel runs beside its proxy, carried over as it is:
@@ -1676,14 +1749,21 @@ names_this_machine() {
   return 1
 }
 
+# The public address did not answer this time, and the host embeds a public IPv4: behind NAT it may still be ours.
+maybe_public_address() {
+  [ -n "$V4_LOCAL" ] && [ -z "$PUBLIC_IP" ] || return 1
+  case "$1" in *-v6-*) return 1 ;; esac
+  ! private_generated_host "$1"
+}
+
 # An update keeps the backup address the proxy routes, and keeps it off when it was turned off (#234). It
 # is named again only by a run that moves to the other kind of address, or once it names this machine no more.
 FALLBACK_OFF=false
 adopt_live_fallback() {
   [ "$MODE" = update ] || return 0
   [ -z "$FAMILY_FLAG" ] || [ "$FAMILY_FLAG" = "$(grep '^DEPLO_IP_FAMILY=' "$ENV_FILE" 2>/dev/null | cut -d= -f2- || true)" ] || return 0
-  local panel="" host
-  read -r panel _ <<<"$(live_panel_route)" || true
+  local panel host
+  panel="$(live_panel_route)"
   [ -n "$panel" ] || return 0
   host="$(live_panel_fallback)"
   if [ -z "$host" ]; then
@@ -1691,18 +1771,27 @@ adopt_live_fallback() {
     is_generated_host "$panel" || { FALLBACK_OFF=true; return 0; }
     host="$panel"
   fi
-  [ "${DEPLO_SKIP_NET_CHECKS:-0}" = 1 ] || names_this_machine "$host" || return 0
+  [ "${DEPLO_SKIP_NET_CHECKS:-0}" = 1 ] || names_this_machine "$host" || maybe_public_address "$host" || return 0
   FALLBACK_HOST="$host"
 }
 
 # The domain, before Let's Encrypt is asked for anything -------------------------
 # A certificate ordered for a name that does not point here fails the HTTP-01
 # challenge and eats a rate limit that lasts an hour. Resolve it first.
-PANEL_HTTPS=true
+if [ -n "${DEPLO_DOMAIN:-}" ]; then
+  TYPED_DOMAIN="$DEPLO_DOMAIN"
+  DEPLO_DOMAIN="$(domain_host "$TYPED_DOMAIN")"
+  case "$DEPLO_DOMAIN" in
+    "" | *[!a-z0-9.:-]*)
+      err "'$TYPED_DOMAIN' is not a domain. Pass one like panel.example.com."
+      UI_ERR_SEEN=1
+      exit 1 ;;
+  esac
+fi
 adopt_live_panel_route() {
   [ "$MODE" = update ] && [ -z "${DEPLO_DOMAIN:-}" ] && [ -f "$ENV_FILE" ] || return 0
-  local host="" entry=""
-  read -r host entry <<<"$(live_panel_route)" || true
+  local host
+  host="$(live_panel_route)"
   # Nothing to read from: an instance installed before the panel owned its route.
   if [ -z "$host" ]; then
     DEPLO_DOMAIN="$(grep '^DEPLO_DOMAIN=' "$ENV_FILE" | cut -d= -f2- || true)"
@@ -1712,8 +1801,6 @@ adopt_live_panel_route() {
   # A generated host is not a domain: storing it as one would pin the panel to an
   # IP that moves, or to the kind of address this run is moving off.
   is_generated_host "$host" || DEPLO_DOMAIN="$host"
-  # Plain http is the operator's advanced opt-out, made from the panel itself.
-  [ "$entry" != web ] || PANEL_HTTPS=false
 }
 adopt_live_panel_route
 adopt_live_fallback
@@ -1724,10 +1811,9 @@ if [ -n "${DEPLO_DOMAIN:-}" ] && [ "$DEPLO_DOMAIN" = "${LIVE_PANEL_HOST:-}" ]; t
   TRAEFIK_TUNNEL_SERVICE="$(live_tunnel_service)"
 fi
 
-# A bare address reads as a domain to the lexical check below, and no certificate
-# authority issues for one. The generated host is the better answer.
-if [ -n "${DEPLO_DOMAIN:-}" ] && { ip_hex "${DEPLO_DOMAIN}" || ip_label "${DEPLO_DOMAIN}"; } >/dev/null 2>&1; then
-  pf_warn "'$DEPLO_DOMAIN' is an IP address, not a domain, so the dashboard stays on https://$FALLBACK_HOST."
+# An IPv4 is served on the proxy's own certificate. No route takes an IPv6 or a malformed one.
+if [ -n "${DEPLO_DOMAIN:-}" ] && ! is_ipv4 "$DEPLO_DOMAIN" && { ip_hex "${DEPLO_DOMAIN}" || ip_label "${DEPLO_DOMAIN}"; } >/dev/null 2>&1; then
+  pf_warn "'$DEPLO_DOMAIN' is not an address the dashboard can use, so it stays on https://$FALLBACK_HOST."
   DEPLO_DOMAIN=""
 fi
 
@@ -1735,6 +1821,8 @@ if is_real_domain "${DEPLO_DOMAIN:-}"; then
   DOMAIN_IPS="$(resolve_target "$DEPLO_DOMAIN" | tr '\n' ' ' | sed 's/ *$//' || true)"
   if [ -n "$TRAEFIK_TUNNEL_SERVICE" ]; then
     ok "$DEPLO_DOMAIN $G_ARROW Cloudflare Tunnel"
+  elif is_ipv4 "$DEPLO_DOMAIN"; then
+    ok "$DEPLO_DOMAIN, HTTPS on Deplo's own certificate"
   elif [ -z "$DOMAIN_IPS" ]; then
     pf_warn "$DEPLO_DOMAIN does not resolve yet." \
       "Point its $DNS_RECORD record at $TARGET_IP.$([ "$FALLBACK_OFF" = true ] || printf ' The dashboard answers on https://%s meanwhile.' "$FALLBACK_HOST")"
@@ -1793,6 +1881,194 @@ fi
 # ==============================================================================
 # 1. Docker
 # ==============================================================================
+# Hosting profile (DEP-287): customers' container users stay apart from the host's, and no
+# process in a container gains privileges. Set by --hosting or DEPLO_HOSTING=1.
+# https://deplo.build/docs/hosting-providers/server-security
+
+# How many user ids this machine has. An unprivileged LXC container maps 65536: too few for a
+# second range of 65536 that also holds the nobody user (65534) images run as.
+userns_ids_available() {
+  awk '{ n += $3 } END { print n + 0 }' /proc/self/uid_map 2>/dev/null || echo 0
+}
+
+userns_range_too_small() {
+  local have
+  have="$(userns_ids_available)"
+  [ "${have:-0}" -lt 165536 ]
+}
+
+# A remap the daemon already runs (an operator's range that fits an LXC, say) keeps users apart.
+userns_remap_active() {
+  docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -q 'name=userns'
+}
+
+# Whether every resolver a container would be handed is this machine itself (WSL, a local dnsmasq):
+# the host guard refuses containers there, so a build would find no DNS. Docker drops loopback ones itself.
+resolvers_only_on_host() {
+  local own ns found=1
+  own=" $(ip -o addr show 2>/dev/null | awk '{ sub(/\/.*/, "", $4); printf "%s ", $4 }' || true)"
+  for ns in $(awk '/^nameserver/ { print $2 }' /etc/resolv.conf 2>/dev/null || true); do
+    case "$ns" in 127.* | ::1) continue ;; esac
+    case "$own" in *" $ns "*) found=0 ;; *) return 1 ;; esac
+  done
+  return "$found"
+}
+
+# Writes no-new-privileges into daemon.json, keeping the rest, and userns-remap when $1 = yes
+# ($1 = keep: a remap already runs; no: none). Public resolvers too, when the only ones are the host's.
+configure_docker_hosting() {
+  local remap="$1" CFG=/etc/docker/daemon.json TMP RUNNING dns=no
+  local said="Docker keeps customers' containers apart" how="own user ids, no new privileges"
+  [ "$remap" != no ] || { said="No process in a container gains privileges"; how=""; }
+  ! resolvers_only_on_host || dns=yes
+  TMP="$(mktemp)"
+  if [ ! -f "$CFG" ]; then
+    echo '{}' > "$TMP.in"
+  else
+    cp "$CFG" "$TMP.in"
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import json,sys
+src, remap = sys.argv[1], sys.argv[2] == "yes"
+with open(src) as f: d = json.load(f)
+d["no-new-privileges"] = True
+if remap: d["userns-remap"] = d.get("userns-remap") or "default"
+if sys.argv[3] == "yes": d["dns"] = d.get("dns") or ["1.1.1.1", "8.8.8.8"]
+sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$TMP" 2>/dev/null || {
+      err "Could not parse $CFG as JSON, leaving it untouched."; rm -f "$TMP" "$TMP.in"; return 1; }
+  elif command -v jq >/dev/null 2>&1; then
+    jq --arg r "$remap" --arg n "$dns" '.["no-new-privileges"] = true
+      | if $r == "yes" then .["userns-remap"] = (.["userns-remap"] // "default") else . end
+      | if $n == "yes" then .dns = (.dns // ["1.1.1.1", "8.8.8.8"]) else . end' \
+      "$TMP.in" > "$TMP" 2>/dev/null || {
+      err "Could not parse $CFG as JSON, leaving it untouched."; rm -f "$TMP" "$TMP.in"; return 1; }
+  else
+    err "Neither python3 nor jq is available to write $CFG safely."; rm -f "$TMP" "$TMP.in"; return 1
+  fi
+  rm -f "$TMP.in"
+  if cmp -s "$TMP" "$CFG" 2>/dev/null; then
+    rm -f "$TMP"; ok "$said" "$how"; return 0
+  fi
+  if command -v dockerd >/dev/null 2>&1 \
+     && ! dockerd --validate --config-file="$TMP" >&9 2>&9; then
+    err "The hosting Docker settings failed validation, leaving $CFG untouched."
+    rm -f "$TMP"; return 1
+  fi
+  RUNNING="$(docker ps -q 2>/dev/null | wc -l | tr -d ' ' || true)"
+  [ -f "$CFG" ] && cp "$CFG" "$CFG.deplo-bak"
+  mkdir -p /etc/docker
+  install -m 0644 "$TMP" "$CFG"
+  rm -f "$TMP"
+  [ "$dns" = no ] || note "This server is its own DNS resolver, so containers use public ones: \"dns\" in $CFG changes them."
+  # A remap gives Docker a fresh store: what runs now would vanish from view, so never under a workload.
+  if [ "${RUNNING:-0}" -gt 0 ]; then
+    err "Docker is running $RUNNING container(s), so it was NOT restarted."
+    err "Apply the hosting settings in a maintenance window: systemctl restart docker"
+    return 0
+  fi
+  systemctl restart docker >&9 2>&9 || true
+  local i=0
+  until docker info >/dev/null 2>&1; do
+    i=$((i + 1)); [ "$i" -ge 20 ] && break
+    sleep 1
+  done
+  if docker info >/dev/null 2>&1; then
+    ok "$said" "$how"
+  else
+    err "Docker did not come back with the hosting settings - rolling back."
+    if [ -f "$CFG.deplo-bak" ]; then mv "$CFG.deplo-bak" "$CFG"; else rm -f "$CFG"; fi
+    systemctl restart docker >&9 2>&9 || true
+    return 1
+  fi
+}
+
+# $1 = stop: refuse a host that cannot hold a remap (the panel installer); otherwise warn (a server
+# agent: the panel decides whether to accept it).
+apply_hosting_docker() {
+  local on_small="$1" remap=yes containers
+  if userns_remap_active; then
+    remap=keep
+  elif [ "${NO_USERNS_REMAP:-0}" = 1 ]; then
+    remap=no
+    warn "Installing without separate user ids (--no-userns-remap)."
+    note "Customers' containers share user ids with each other on this server."
+  elif userns_range_too_small; then
+    if [ "$on_small" = stop ]; then
+      err "This server cannot keep customers' container users apart."
+      note "It has only $(userns_ids_available) user ids (an unprivileged LXC container has 65536)."
+      note "Use a virtual machine or a privileged container, or re-run with --no-userns-remap to accept it."
+      exit 1
+    fi
+    remap=no
+    warn "This server cannot keep customers' container users apart ($(userns_ids_available) user ids)."
+    note "Deplo refuses it until staff accept that when they add the server."
+  elif ! containers="$(docker ps -aq 2>/dev/null)"; then
+    # It may hold containers nobody can count now, and a remap would hide them.
+    remap=no
+    warn "Docker is not answering, so it does not get separate user ids."
+  elif [ "$on_small" = warn ] && [ -n "$containers" ]; then
+    # A remap gives Docker a fresh store: these containers and their volumes would vanish from it.
+    remap=no
+    warn "Docker already has containers, so it does not get separate user ids."
+  fi
+  configure_docker_hosting "$remap" || {
+    err "The hosting Docker settings were not applied."
+    exit 1
+  }
+}
+
+# The proxy's blocks in a hosting install; $1 is the folder next to its compose file.
+hosting_traefik_blocks() {
+  local dir="$1"
+  mkdir -p "$dir/access-log"
+  TRAEFIK_ACCESS_LOG="$(printf '%s\n' \
+    '      - --accesslog=true' \
+    '      - --accesslog.format=json' \
+    '      - --accesslog.filepath=/var/log/deplo-access/access.log' \
+    '      - --accesslog.fields.defaultmode=drop' \
+    '      - --accesslog.fields.headers.defaultmode=drop' \
+    '      - --accesslog.fields.names.StartUTC=keep' \
+    '      - --accesslog.fields.names.RequestHost=keep' \
+    '      - --accesslog.fields.names.RequestMethod=keep' \
+    '      - --accesslog.fields.names.RequestPath=keep' \
+    '      - --accesslog.fields.names.DownstreamStatus=keep' \
+    '      - --accesslog.fields.names.ClientHost=keep' \
+    '      - --accesslog.fields.names.DownstreamContentSize=keep' \
+    '      - --accesslog.fields.names.Duration=keep' \
+    '      - --accesslog.fields.names.RouterName=keep' \
+    '      - --accesslog.fields.names.ServiceName=keep')"
+  TRAEFIK_ACCESS_LOG_MOUNT="      - $dir/access-log:/var/log/deplo-access"
+  # Both read root-only files of the host: the socket, and the certificates.
+  TRAEFIK_USERNS='    userns_mode: "host"'
+}
+
+# The profile is written at the first boot only, so a Deplo in use never becomes a hosting one.
+# A re-run of a hosting install is its update, and stays one.
+resolve_hosting() {
+  [ -f "$ENV_FILE" ] || return 0
+  # Updates re-run this with no flags, so the choice is read back.
+  if grep -q '^DEPLO_NO_USERNS_REMAP=1$' "$ENV_FILE"; then NO_USERNS_REMAP=1; fi
+  if grep -q '^DEPLO_PROFILE=hosting$' "$ENV_FILE"; then DEPLO_HOSTING=1; return 0; fi
+  [ "${DEPLO_HOSTING:-0}" = 1 ] || return 0
+  err "This server already runs Deplo: --hosting only sets up a new install."
+  note "Re-run without --hosting to update it, or install the hosting Deplo on a clean server."
+  # Nothing was updated, so the Updates tab has no refusal to show.
+  REFUSED_LEFT=1
+  exit 1
+}
+resolve_hosting
+
+# A fresh hosting install only: on an update the containers are Deplo's own.
+refuse_used_docker() {
+  { [ "${DEPLO_HOSTING:-0}" = 1 ] && [ ! -f "$ENV_FILE" ]; } || return 0
+  local found
+  found="$(docker ps -aq | wc -l | tr -d ' ')"
+  [ "$found" != 0 ] || return 0
+  err "Docker on this server already has $found container(s): --hosting needs a clean server."
+  note "Docker's settings were not changed. Install the hosting Deplo on a server without containers."
+  exit 1
+}
+
 phase "Docker"
 
 docker_version() { docker --version 2>/dev/null | awk '{print $3}' | tr -d , || true; }
@@ -1831,6 +2107,32 @@ if ! docker compose version >/dev/null 2>&1; then
   note "Update Docker (it bundles the compose plugin) and re-run."
   exit 1
 fi
+
+refuse_used_docker
+
+# Every build runs through buildx, and a distribution's own Docker packages leave it out.
+ensure_buildx() {
+  docker buildx version >/dev/null 2>&1 && { ok "Docker Buildx $(docker buildx version 2>/dev/null | awk '{print $2}')"; return; }
+  spin_start "Installing Docker Buildx"
+  # Docker's own repository and the distribution's name the package differently.
+  local pkg
+  if command -v apt-get >/dev/null 2>&1; then apt-get update -qq >&9 2>&9 </dev/null || true; fi
+  for pkg in docker-buildx-plugin docker-buildx docker-cli-buildx; do
+    if command -v apt-get >/dev/null 2>&1; then
+      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$pkg" || true
+    elif command -v dnf >/dev/null 2>&1; then dnf install -y -q "$pkg" || true
+    elif command -v yum >/dev/null 2>&1; then yum install -y -q "$pkg" || true
+    elif command -v zypper >/dev/null 2>&1; then zypper --non-interactive install -y "$pkg" || true
+    elif command -v pacman >/dev/null 2>&1; then pacman -Sy --noconfirm "$pkg" || true
+    elif command -v apk >/dev/null 2>&1; then apk add --no-cache "$pkg" || true
+    fi >&9 2>&9 </dev/null
+    if docker buildx version >/dev/null 2>&1; then spin_ok "Docker Buildx installed"; return; fi
+  done
+  spin_warn "Could not install Docker Buildx"
+  note "Apps built from a repository or a Dockerfile will not build until it is there."
+}
+
+ensure_buildx
 
 # The agent clones repositories with the HOST's git. Without it every app that
 # deploys from a repo fails with `exec: "git": executable file not found`, and the
@@ -1994,6 +2296,12 @@ configure_docker_address_pools
 configure_docker_ipv6
 ensure_clat
 
+if [ "${DEPLO_HOSTING:-0}" = 1 ]; then
+  apply_hosting_docker stop
+  # The panel reads its own data folder on the host, owned by the host's root.
+  PANEL_USERNS='    userns_mode: "host"'
+fi
+
 # ==============================================================================
 # 2. Workspace, secrets and the platform network
 # ==============================================================================
@@ -2010,9 +2318,19 @@ ensure_default_cert || warn "Could not mint the fallback certificate; Traefik wi
 
 # The contact is editable from the panel, which writes it into the proxy's command
 # line: read it back, or an update resets it to admin@<host> behind the operator.
+# The admin@<old host> Deplo made up is dropped, so it follows the panel to a new host.
+live_acme_contact() {
+  local email old
+  email="$(live_acme_email)"
+  [ -n "$email" ] || email="$(grep '^ACME_EMAIL=' "$ENV_FILE" | cut -d= -f2- || true)"
+  for old in "$(live_panel_route)" "$(live_panel_fallback)" \
+    "$(grep '^DEPLO_DOMAIN=' "$ENV_FILE" | cut -d= -f2- || true)"; do
+    [ -n "$old" ] && [ "$email" = "admin@$old" ] && return 0
+  done
+  printf '%s' "$email"
+}
 if [ -z "${ACME_EMAIL:-}" ] && [ -f "$ENV_FILE" ]; then
-  ACME_EMAIL="$(live_acme_email)"
-  [ -n "$ACME_EMAIL" ] || ACME_EMAIL="$(grep '^ACME_EMAIL=' "$ENV_FILE" | cut -d= -f2- || true)"
+  ACME_EMAIL="$(live_acme_contact)"
 fi
 
 # Let's Encrypt sends expiry notices here, so admin@<the panel's own host> beats
@@ -2020,7 +2338,7 @@ fi
 # refuses as a contact, taking ACME registration and every certificate on this
 # host with it. Changeable from the panel afterwards, and never asked for.
 if [ -z "${ACME_EMAIL:-}" ]; then
-  if is_real_domain "${DEPLO_DOMAIN:-}"; then
+  if is_real_domain "${DEPLO_DOMAIN:-}" && ! is_ipv4 "$DEPLO_DOMAIN"; then
     ACME_EMAIL="admin@$DEPLO_DOMAIN"
   else
     ACME_EMAIL="admin@$FALLBACK_HOST"
@@ -2060,6 +2378,10 @@ env_put() {
 env_put DEPLO_DOMAIN "${DEPLO_DOMAIN:-}"
 env_put ACME_EMAIL "${ACME_EMAIL:-}"
 env_put DEPLO_IP_FAMILY "$IP_FAMILY"
+if [ "${DEPLO_HOSTING:-0}" = 1 ]; then
+  env_put DEPLO_PROFILE hosting
+  [ "${NO_USERNS_REMAP:-0}" != 1 ] || env_put DEPLO_NO_USERNS_REMAP 1
+fi
 
 # The token that lets THIS machine enroll itself as a server (agent 0). Appended
 # rather than written in the block above so an instance installed before host
@@ -2068,6 +2390,10 @@ env_put DEPLO_IP_FAMILY "$IP_FAMILY"
 # Deplo reads it from its environment and arms a one-time bootstrap on the server
 # row; the agent installer below presents the same token to claim it.
 trace_off                        # the enrollment token, here and at its one use
+# A token enrolls once: with the agent gone (uninstalled, data kept), the panel needs a new one.
+if [ "$MODE" = update ] && [ -z "$TAKEOVER" ] && [ ! -s /var/lib/deplo-agent/agent.crt ]; then
+  sed -i '/^DEPLO_HOST_BOOTSTRAP_TOKEN=/d' "$ENV_FILE"
+fi
 if ! grep -q '^DEPLO_HOST_BOOTSTRAP_TOKEN=' "$ENV_FILE"; then
   echo "DEPLO_HOST_BOOTSTRAP_TOKEN=$(openssl rand -base64 32 | tr -d '/+=\n')" >> "$ENV_FILE"
 fi
@@ -2151,8 +2477,7 @@ fi
 # still holds 443 Deplo's proxy sits on a loopback port nobody opens: the way in
 # is the same host over http, through that panel's proxy (takeover_side_door),
 # and the cutover changes nothing about the panel but who answers on 443.
-panel_url() { local s=https; [ "${PANEL_HTTPS:-true}" = true ] || s=http; printf '%s://%s' "$s" "$PANEL_HOST"; }
-PUBLIC_URL="$(panel_url)"
+PUBLIC_URL="https://$PANEL_HOST"
 
 # The first-account link. Takes the base as an argument because during a takeover
 # the way in is the side door.
@@ -2204,17 +2529,15 @@ offline_router() {
 # an hour - exactly the hour the cutover then needs it. The default certificate
 # serves the loopback port meanwhile; the cutover re-renders with the resolver.
 panel_router() { # $1 router name, $2 host
-  local tls='            tls:\n              certResolver: letsencrypt\n' entry=websecure
+  local tls='            tls:\n              certResolver: letsencrypt\n'
   [ "$HTTPS_PORT" = 443 ] || tls='            tls: {}\n'
+  ! own_certificate_host "$2" || tls='            tls: {}\n'
   # Only Cloudflare reaches a tunnel's name, and it serves the certificate itself.
   [ -z "${TRAEFIK_TUNNEL_SERVICE:-}" ] || [ "$1" != deplo-panel ] || tls='            tls: {}\n'
-  # No `tls` key at all is what makes a route plain http - the opt-out the panel
-  # writes, and which an update re-rendering it as websecure took away.
-  [ "${PANEL_HTTPS:-true}" = true ] || { tls=''; entry=web; }
-  printf '          %s:\n            rule: Host(`%s`)\n            entryPoints:\n              - %s\n            service: deplo-panel\n            priority: 2\n'"$tls" "$1" "$2" "$entry"
+  printf '          %s:\n            rule: Host(`%s`)\n            entryPoints:\n              - websecure\n            service: deplo-panel\n            priority: 2\n'"$tls" "$1" "$2"
   # Servers link in on this same name (ADR-0040). Never a bare Path(): this proxy
   # routes every app too, and would take the path from all of them.
-  printf '          %s-link:\n            rule: Host(`%s`) && Path(`/api/agent/link`)\n            entryPoints:\n              - %s\n            service: deplo-link\n            priority: 3\n'"$tls" "$1" "$2" "$entry"
+  printf '          %s-link:\n            rule: Host(`%s`) && Path(`/api/agent/link`)\n            entryPoints:\n              - websecure\n            service: deplo-link\n            priority: 3\n'"$tls" "$1" "$2"
 }
 
 # The certificates the operator installed from the panel live in this same file,
@@ -2266,12 +2589,13 @@ phase "Reverse proxy"
 # The panel's own blocks come in TRAEFIK_*, empty on a server; no ACME_EMAIL, no contact.
 # container_name is how the agent knows OUR proxy: without it the panel's settings go read-only.
 traefik_compose() {
-# traefik:v3.7, not v3.3: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
+# Pinned, and never v3.3 or older: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
 cat <<YAML
 services:
   traefik:
-    image: traefik:v3.7.20
+    image: traefik:v3.8.3
     container_name: deplo-traefik
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -2286,9 +2610,13 @@ services:
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=deplo
 ${TRAEFIK_FILE_PROVIDER:-}
+${TRAEFIK_ACCESS_LOG:-}
       - --entrypoints.web.address=:80
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      # Temporary: a browser remembers a 301, and one it met while an app served
+      # over plain HTTP was down would keep it on an https nothing answers.
+      - --entrypoints.web.http.redirections.entrypoint.permanent=false
       # Pinned BELOW the routes on :80. A Traefik entrypoint redirection is a
       # router of its own at a priority nothing can outrank (measured: a route at
       # MaxInt32 still gets the 301), so without this every plain-HTTP route on
@@ -2315,6 +2643,7 @@ ${ACME_EMAIL:+      - --certificatesresolvers.letsencrypt.acme.email=$ACME_EMAIL
       - "${PROXY_BIND:-}${HTTPS_PORT:-443}:443"
     volumes:
       - $1:/acme
+${TRAEFIK_ACCESS_LOG_MOUNT:-}
 ${TRAEFIK_CERT_MOUNT:-}
     networks:
       - deplo
@@ -2327,7 +2656,8 @@ ${TRAEFIK_CONFIG_MOUNT:-}
   # This filter is the actual boundary - GET-only (POST=0), and only the four
   # endpoints the docker provider reads.
   deplo-socket-proxy:
-    image: tecnativa/docker-socket-proxy:v0.5.0
+    image: tecnativa/docker-socket-proxy:3.4@sha256:4b1720d61e834edd1045a6ea10ed1695d86a61b9e84ea4a4fd07069298cc8fd2
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -2364,7 +2694,17 @@ YAML
 # lines from an empty block are harmless YAML, but stripped so the file an operator
 # opens on the host reads like one somebody wrote.
 write_traefik_compose() {
+  [ "${DEPLO_HOSTING:-0}" = 1 ] && hosting_traefik_blocks "$(dirname "$TRAEFIK_COMPOSE")"
   traefik_compose /opt/deplo/acme | sed '/^$/d' > "$TRAEFIK_COMPOSE"
+}
+
+# Compose never looks inside an inline config, so a panel moved to a new host kept the old one.
+traefik_configs() { [ -f "$TRAEFIK_COMPOSE" ] && sed -n '/^configs:$/,/^networks:$/p' "$TRAEFIK_COMPOSE"; return 0; }
+traefik_up() { # $1 the configs before this run rendered the stack
+  local changed=""
+  [ -z "$1" ] || [ "$1" = "$(traefik_configs)" ] || changed=1
+  docker compose -f "$TRAEFIK_COMPOSE" --env-file "$ENV_FILE" up -d ${changed:+--force-recreate} >&9 2>&9 </dev/null
+  reconnect_proxy_networks
 }
 
 # A recreated proxy is off every Environment's network, and only a deploy puts it
@@ -2376,6 +2716,34 @@ reconnect_proxy_networks() {
     docker network connect "$net" deplo-traefik >&9 2>&9 || true
   done
 }
+
+# The dashboard THROUGH the proxy on 443, which is the only proof that counts: the
+# panel itself never went down.
+panel_answers_on_443() {
+  curl -fsk -o /dev/null --max-time 4 --resolve "$PANEL_HOST:443:127.0.0.1" \
+    "https://$PANEL_HOST/api/health" </dev/null 2>/dev/null
+}
+wait_for_proxy() {
+  local tries="$1" i=0
+  while [ "$i" -lt "$tries" ]; do
+    panel_answers_on_443 && return 0
+    i=$((i + 1)); sleep 2
+  done
+  return 1
+}
+
+# Whether the dashboard answered on its address before this update touched the proxy: one that
+# did and no longer does is rolled back.
+PROXY_ANSWERED=false
+note_proxy_answers() {
+  [ "$MODE" = update ] || return 0
+  local PANEL_HOST
+  PANEL_HOST="$(live_panel_route)"
+  if [ -n "$PANEL_HOST" ] && panel_answers_on_443; then PROXY_ANSWERED=true; fi
+}
+
+# A stack file as this update found it, for the rollback.
+keep_before() { cp -p "$1" "$1.before" 2>/dev/null || rm -f "$1.before"; }
 
 # The interim ports were picked at preflight and are bound only now, minutes
 # later: the other panel's proxy can have started in between and taken one.
@@ -2405,11 +2773,14 @@ takeover_repick_ports() {
   render_traefik_panel_config
 }
 takeover_repick_ports
+note_proxy_answers
+keep_before "$TRAEFIK_COMPOSE"
+TRAEFIK_CONFIGS="$(traefik_configs)"
 write_traefik_compose
 TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, Let's Encrypt for $PANEL_HOST"
+! own_certificate_host "$PANEL_HOST" || TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, its own certificate for $PANEL_HOST"
 spin_start "Starting Traefik and its socket proxy"
-docker compose -f "$TRAEFIK_COMPOSE" --env-file "$ENV_FILE" up -d >&9 2>&9 </dev/null
-reconnect_proxy_networks
+traefik_up "$TRAEFIK_CONFIGS"
 spin_ok "Traefik running" "$TRAEFIK_NOTE"
 
 # The server agent manages the proxy at $AGENT_DATA/traefik - that is the one
@@ -2432,6 +2803,7 @@ fi
 # 4. Postgres + the Deplo control plane
 # ==============================================================================
 phase "Control plane"
+update_step backup
 
 # On an update, the way back. The image tag is what gets rolled back if the new
 # version never answers; the dump is what an operator restores by hand if a
@@ -2446,17 +2818,21 @@ if [ "$MODE" = update ]; then
     mkdir -p "$BACKUP_DIR"; chmod 700 "$BACKUP_DIR"
     DUMP_PATH="$BACKUP_DIR/pre-update-$(date -u '+%Y%m%d-%H%M%S').sql.gz"
     spin_start "Dumping the panel's database before updating"
-    if docker exec deplo-postgres-1 pg_dump -U deplo -d deplo 2>&9 | gzip > "$DUMP_PATH"; then
+    # Under its own name once whole: `deplo recover database` takes the newest one.
+    rm -f "$BACKUP_DIR"/pre-update-*.part
+    if docker exec deplo-postgres-1 pg_dump -U deplo -d deplo 2>&9 | gzip > "$DUMP_PATH.part" &&
+      mv "$DUMP_PATH.part" "$DUMP_PATH"; then
       chmod 600 "$DUMP_PATH"
       # The version the copy belongs to: `deplo recover database` puts both back.
       [ -z "$PREV_IMAGE" ] || printf '%s\n' "$PREV_IMAGE" > "${DUMP_PATH%.sql.gz}.image"
       spin_ok "Pre-update dump saved" "$(du -h "$DUMP_PATH" 2>/dev/null | awk '{print $1}' || true)"
       # Three is enough to cover "the last update broke it" without turning the
-      # panel's own disk into a backup destination.
-      ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
+      # panel's own disk into a backup destination. While a version keeps being refused nothing goes:
+      # the copy from before its first try is the one worth having.
+      [ -f "$REFUSED_NOTE" ] || ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
         while IFS= read -r old; do rm -f "$old" "${old%.sql.gz}.image"; done || true
     else
-      rm -f "$DUMP_PATH"; DUMP_PATH=""
+      rm -f "$DUMP_PATH.part"; DUMP_PATH=""
       spin_warn "Could not dump the database - continuing without a pre-update copy"
     fi
   fi
@@ -2500,6 +2876,7 @@ services:
     restart: unless-stopped
     # Fixed, so a recreated container still owns the scheduler leases its predecessor held.
     hostname: deplo
+${PANEL_USERNS:-}
     logging:
       driver: local
       options:
@@ -2536,6 +2913,8 @@ services:
       - DEPLO_ACME_EMAIL=\${ACME_EMAIL}
       # off: whoever runs this install manages Deplo's updates, so the panel never installs one itself.
       - DEPLO_AUTO_UPDATE=\${DEPLO_AUTO_UPDATE:-}
+      # hosting: read once, at the first boot (EXT-4).
+      - DEPLO_PROFILE=\${DEPLO_PROFILE:-}
     # NO docker.sock. The panel is the one container on this host reachable from
     # the internet, and a socket mount is root on the box for whoever reaches it -
     # so ADR-0006's "the control plane never touches a Docker socket" has to hold
@@ -2560,8 +2939,6 @@ networks:
     internal: true
 EOF
 }
-
-write_panel_compose
 
 # The host CLI. Deplo's break-glass tool lives INSIDE the panel image (there is
 # no source tree on the host to `bun run`), and nobody should have to know the
@@ -2600,6 +2977,7 @@ restore_database() {
     return 1
   fi
   chmod 600 "\$keep"
+  sed -n "/^    image: postgres:/!s|^    image: ||p" "$DEPLO_DIR/docker-compose.yml" > "\${keep%.sql.gz}.image"
   dc stop deplo
   if ! dc exec -T postgres psql -q -v ON_ERROR_STOP=1 -U deplo -d postgres \\
       -c 'DROP DATABASE deplo WITH (FORCE)' -c 'CREATE DATABASE deplo OWNER deplo' ||
@@ -2609,7 +2987,7 @@ restore_database() {
   fi
   if [ -n "\$image" ]; then
     sed -i "/^    image: postgres:/!s|^    image: .*|    image: \$image|" "$DEPLO_DIR/docker-compose.yml"
-    sed -i "s|^image=.*|image=\$image|" "$STATE_FILE" 2>/dev/null || true
+    sed -i -e "s|^image=.*|image=\$image|" -e "s|^version=.*|version=\${image##*:}|" "$STATE_FILE" 2>/dev/null || true
   fi
   dc up -d deplo
   echo "  Restored. The database as it was is in \$keep."
@@ -2681,6 +3059,7 @@ fi
 # public, so let Docker's own message through rather than guessing the cause.
 # A pinned image is only ever skipped when it is REALLY here: an update must
 # still pull, or `latest` would never move again.
+[ "$IMAGE_PINNED" = true ] || update_step download
 if [ "$IMAGE_PINNED" = true ] && docker image inspect "$DEPLO_IMAGE" >/dev/null 2>&9; then
   skip "$DEPLO_IMAGE is already on this host"
 elif ! spin_run "Pulling $DEPLO_IMAGE" docker pull "$DEPLO_IMAGE"; then
@@ -2690,8 +3069,14 @@ elif ! spin_run "Pulling $DEPLO_IMAGE" docker pull "$DEPLO_IMAGE"; then
   exit 1
 fi
 
+# Only now: a version that cannot be pulled must not be the one the host CLI runs, nor the installed one.
+keep_before "$DEPLO_DIR/docker-compose.yml"
+write_panel_compose
+
+update_step restart
+STACK_UP=true
 spin_run "Starting Postgres and the Deplo control plane" \
-  docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d
+  docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d || STACK_UP=false
 
 # Over loopback, never the domain: DNS may not point here yet and the certificate
 # may not have issued, while 127.0.0.1 answers from the moment the panel is up.
@@ -2715,37 +3100,61 @@ panel_started() {
   state_set image "$DEPLO_IMAGE"
   state_set version "$DEPLO_VERSION"
   state_set installed_at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-  rm -f "$REFUSED_NOTE"
+  rm -f "$REFUSED_NOTE" "$STEP_NOTE" "$DEPLO_DIR/docker-compose.yml.before" "$TRAEFIK_COMPOSE.before"
+}
+
+# Both stacks as the update found them: an older image under a newer setup can lose the host's
+# files, and a proxy set up by a broken one stays broken.
+put_back_stacks() {
+  local configs
+  [ ! -f "$DEPLO_DIR/docker-compose.yml.before" ] \
+    || mv -f "$DEPLO_DIR/docker-compose.yml.before" "$DEPLO_DIR/docker-compose.yml"
+  sed -i "/^    image: postgres:/!s|^    image: .*|    image: $PREV_IMAGE|" "$DEPLO_DIR/docker-compose.yml"
+  [ -f "$TRAEFIK_COMPOSE.before" ] || return 0
+  if cmp -s "$TRAEFIK_COMPOSE.before" "$TRAEFIK_COMPOSE"; then rm -f "$TRAEFIK_COMPOSE.before"; return 0; fi
+  configs="$(traefik_configs)"
+  mv -f "$TRAEFIK_COMPOSE.before" "$TRAEFIK_COMPOSE"
+  traefik_up "$configs" || true
 }
 
 # Back to the image that answered before, the database as it is. Why the new one
 # did not start is read before `up -d` recreates its container, and left for the
-# Updates tab (ADR-0041); a release that refuses to start logs one line saying so.
+# Updates tab (ADR-0041); a release that refuses to start logs one line saying so, else $1 says it.
 roll_back_update() {
-  local reason
-  reason="$(docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" logs --no-color deplo \
-    </dev/null 2>&1 | tr -d '\r' | sed -n 's/^.*\[deplo\] Update refused: //p' | tail -n1 | cut -c1-300 || true)"
+  local logs reason
+  logs="$(docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" logs --no-color --tail 300 deplo \
+    </dev/null 2>&1 | tr -d '\r' || true)"
+  printf '%s\n' "$logs" >&9
+  reason="$(printf '%s\n' "$logs" | sed -n 's/^.*\[deplo\] Update refused: //p' | tail -n1 | cut -c1-300 || true)"
   warn "Rolling back to $PREV_IMAGE"
   [ -z "$reason" ] || note "$reason"
-  leave_refused_note "${reason:-The new version did not start, so Deplo went back to the one that was running.}"
-  sed -i "s|^    image: $DEPLO_IMAGE\$|    image: $PREV_IMAGE|" "$DEPLO_DIR/docker-compose.yml"
+  leave_refused_note "${reason:-${1:-The new version did not start, so Deplo went back to the one that was running.}}"
+  put_back_stacks
   docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d >&9 2>&9 || true
   wait_for_panel 30 || return 1
   ok "Rolled back - the panel is answering on $PREV_IMAGE again"
-  [ -n "$reason" ] || note "The failed version's logs: docker compose -f $DEPLO_DIR/docker-compose.yml logs deplo"
+  [ -n "$reason" ] || note "The failed version's own logs are in $UI_LOG"
   [ -z "$DUMP_PATH" ] || note "Pre-update database dump: $DUMP_PATH - put it back with: deplo recover database"
 }
 
-spin_start "Waiting for the control plane to answer"
-if wait_for_panel 60; then
+update_step start
+[ "$STACK_UP" = false ] || spin_start "Waiting for the control plane to answer"
+OFF_ADDRESS=""
+if [ "$STACK_UP" = true ] && wait_for_panel 60 \
+  && { [ "$PROXY_ANSWERED" != true ] || wait_for_proxy 30 || { OFF_ADDRESS=1; false; }; }; then
   spin_ok "Control plane running" "$DEPLO_IMAGE"
   panel_started
 else
-  spin_err "The control plane did not answer on $AGENT_BOOTSTRAP_URL after 2 minutes"
+  if [ -n "$OFF_ADDRESS" ]; then
+    spin_err "The control plane runs, but no longer answers on https://$PANEL_HOST"
+  elif [ "$STACK_UP" = true ]; then
+    spin_err "The control plane did not answer on $AGENT_BOOTSTRAP_URL after 2 minutes"
+  fi
   # An UPDATE has somewhere to go back to. A first install does not, and pretending
   # otherwise would just hide the logs the operator needs.
-  if [ "$MODE" = update ] && [ -n "$PREV_IMAGE" ] && [ "$PREV_IMAGE" != "$DEPLO_IMAGE" ]; then
-    roll_back_update && exit 1
+  if [ "$MODE" = update ] && [ -n "$PREV_IMAGE" ] \
+    && { [ -n "$OFF_ADDRESS" ] || [ "$PREV_IMAGE" != "$DEPLO_IMAGE" ]; }; then
+    roll_back_update "${OFF_ADDRESS:+The new version did not answer on its address, so Deplo went back to the one that was running.}" && exit 1
     err "The rollback did not come up either."
   fi
   note "Logs: docker compose -f $DEPLO_DIR/docker-compose.yml logs deplo"
@@ -2813,10 +3222,19 @@ agent_is_ours() {
 # This machine's own server: its agent is replaced, never refused as a second install.
 run_agent_installer() {
   if grep -q token-stdin "$1"; then
-    printf '%s\n' "$HOST_TOKEN" | DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" bash "$1" - "$AGENT_BOOTSTRAP_URL" --quiet
+    printf '%s\n' "$HOST_TOKEN" | DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" DEPLO_NO_USERNS_REMAP="${NO_USERNS_REMAP:-0}" bash "$1" - "$AGENT_BOOTSTRAP_URL" --quiet
   else
-    DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" bash "$1" "$HOST_TOKEN" "$AGENT_BOOTSTRAP_URL" --quiet
+    DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" DEPLO_NO_USERNS_REMAP="${NO_USERNS_REMAP:-0}" bash "$1" "$HOST_TOKEN" "$AGENT_BOOTSTRAP_URL" --quiet
   fi
+}
+
+# Installed is not enrolled: the certificate is what the panel answers with.
+agent_enrolled() {
+  local i=0
+  until [ -s /var/lib/deplo-agent/agent.crt ]; do
+    i=$((i + 1)); [ "$i" -lt 30 ] || return 1
+    sleep 1
+  done
 }
 
 enroll_this_host() {
@@ -2824,7 +3242,8 @@ enroll_this_host() {
     # Only an UPDATE keeps an agent that is here: a fresh install minted a new
     # secret, so a new CA, and an agent enrolled with the previous one answers
     # nothing - it read as "already installed" and every deploy then failed.
-    if [ "$MODE" = update ] && agent_is_ours; then
+    # Its certificate says it enrolled: without one, a re-run is the way to finish.
+    if [ "$MODE" = update ] && [ -s /var/lib/deplo-agent/agent.crt ] && agent_is_ours; then
       ok "Server agent already installed on this host"
       return 0
     fi
@@ -2843,7 +3262,7 @@ enroll_this_host() {
   trace_off                      # $HOST_TOKEN is on this command line
   code="$(curl -sSL -o "$script" -w '%{http_code}' \
             "$AGENT_BOOTSTRAP_URL/install-agent.sh" </dev/null 2>&9 || true)"
-  if [ "$code" = 200 ] && run_agent_installer "$script" >&9 2>&9; then
+  if [ "$code" = 200 ] && run_agent_installer "$script" >&9 2>&9 && agent_enrolled; then
     trace_on
     rm -f "$script"
     spin_ok "Server agent installed" "this host is now a Deplo server"
@@ -3026,22 +3445,29 @@ foreign_ids() {
 # the ports Deplo's proxy is about to take, and two copies of one app would run.
 foreign_stop() {
   local ids svc n c pol saved=""
+  ids="$(foreign_ids)"
+  # A cutover cut off by a reboot runs again from the top: what it already stopped
+  # keeps the record of how it was, or a rollback would leave it down.
+  if [ "$(state_get foreign_stopped || true)" != 1 ]; then
+    for svc in $(foreign_services); do
+      n="$(docker service inspect "$svc" --format '{{.Spec.Mode.Replicated.Replicas}}' 2>/dev/null || true)"
+      state_set "foreign_replicas_$svc" "${n:-1}"
+    done
+    # The policy of EVERYTHING this touches, plus whether it was running: `--restart=no`
+    # below hits the ones already down too, and an unrecorded one never gets it back.
+    for c in $ids; do
+      pol="$(docker inspect "$c" --format '{{or .HostConfig.RestartPolicy.Name "no"}}:{{if .State.Running}}1{{else}}0{{end}}' 2>/dev/null || true)"
+      [ -n "$pol" ] && saved="$saved $c:$pol"
+    done
+    state_set foreign_restart "${saved# }"
+    state_set foreign_stopped 1
+  fi
   for svc in $(foreign_services); do
-    n="$(docker service inspect "$svc" --format '{{.Spec.Mode.Replicated.Replicas}}' 2>/dev/null || true)"
-    state_set "foreign_replicas_$svc" "${n:-1}"
     # --detach, or this blocks until the service converges - and a panel whose
     # database is already at zero never will.
     docker service update --detach --replicas 0 "$svc" >&9 2>&9 || true
   done
-  ids="$(foreign_ids)"
   [ -n "$ids" ] || return 0
-  # The policy of EVERYTHING this touches, plus whether it was running: `--restart=no`
-  # below hits the ones already down too, and an unrecorded one never gets it back.
-  for c in $ids; do
-    pol="$(docker inspect "$c" --format '{{or .HostConfig.RestartPolicy.Name "no"}}:{{if .State.Running}}1{{else}}0{{end}}' 2>/dev/null || true)"
-    [ -n "$pol" ] && saved="$saved $c:$pol"
-  done
-  state_set foreign_restart "${saved# }"
   # shellcheck disable=SC2086
   docker update --restart=no $ids >&9 2>&9 || true
   # shellcheck disable=SC2086
@@ -3062,6 +3488,7 @@ foreign_start() {
     docker update --restart="${pol:-no}" "$c" >&9 2>&9 || true
     [ "$run" = 0 ] || docker start "$c" >&9 2>&9 || true
   done
+  state_set foreign_stopped 0
 }
 
 # The certificates the domains pointing here already have. Best effort by design:
@@ -3135,21 +3562,6 @@ takeover_apply_ports() { # $1 http, $2 https
   render_traefik_panel_config
   write_traefik_compose
   takeover_up_stacks
-}
-
-# The dashboard THROUGH the proxy on 443, which is the only proof that counts: the
-# panel itself never went down.
-panel_answers_on_443() {
-  curl -fsk -o /dev/null --max-time 4 --resolve "$PANEL_HOST:443:127.0.0.1" \
-    "https://$PANEL_HOST/api/health" </dev/null 2>/dev/null
-}
-wait_for_proxy() {
-  local tries="$1" i=0
-  while [ "$i" -lt "$tries" ]; do
-    panel_answers_on_443 && return 0
-    i=$((i + 1)); sleep 2
-  done
-  return 1
 }
 
 takeover_up_stacks() {
@@ -3354,6 +3766,15 @@ remove_platform_dir_below() {
   done
 }
 
+# Dokploy's installer adds a timer that looks after its proxy every minute, for good.
+foreign_units_remove() {
+  local units="dokploy-traefik.timer dokploy-traefik.service" u
+  # shellcheck disable=SC2086
+  systemctl disable --now $units >&9 2>&9 || true
+  for u in $units; do rm -f "/etc/systemd/system/$u"; done
+  systemctl daemon-reload >&9 2>&9 || true
+}
+
 foreign_remove() {
   blank
   phase "Removing $FOREIGN_LABEL"
@@ -3379,6 +3800,7 @@ foreign_remove() {
   # survive every `docker rm`. A Dokploy host has a swarm because Dokploy made it
   # one, so everything in it is its.
   if [ "$TAKEOVER" = dokploy ]; then
+    foreign_units_remove
     svcs="$(docker service ls --format '{{.Name}}' 2>/dev/null || true)"
     if [ -n "$svcs" ]; then
       step "Removing $(printf '%s\n' "$svcs" | wc -l | tr -d ' ') swarm service(s)"
@@ -3631,7 +4053,7 @@ takeover_next() {
 # 6. Summary
 # ==============================================================================
 TOTAL=$(( SECONDS - UI_T0 ))
-if [ "$MODE" = update ]; then
+if [ "$FIRST_INSTALL" != true ]; then
   card_open "Deplo updated in ${TOTAL}s"
 else
   card_open "Deplo installed in ${TOTAL}s"
@@ -3650,7 +4072,7 @@ if [ -n "$TAKEOVER_DOOR" ]; then
 else
   card_kv "Dashboard" "$PUBLIC_URL"
 fi
-[ "$USE_DOMAIN" = true ] && [ "$FALLBACK_OFF" != true ] && card_kv "Backup address" "https://$FALLBACK_HOST"
+[ "$USE_DOMAIN" = true ] && [ "$FALLBACK_OFF" != true ] && card_kv "Also at" "https://$FALLBACK_HOST"
 card_kv "Version" "$VERSION_LABEL"
 card_kv "Data dir" "$DEPLO_DIR"
 card_kv "Database" "Postgres, private network only"
@@ -3667,14 +4089,19 @@ card_close
 # The DNS, certificate and callback notes. A takeover gets them too: on a machine
 # whose ports have just changed hands they matter more, not less.
 closing_notes() {
-  if [ "$USE_DOMAIN" = true ]; then
+  if is_ipv4 "$PANEL_HOST"; then
+    note "The browser warns about the certificate: Deplo signs its own for an IP address."
+    [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, where this network reaches it."
+  elif [ "$USE_DOMAIN" = true ]; then
     note "Point $DEPLO_DOMAIN at $TARGET_IP; the certificate issues on the first request."
     [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, so the panel stays reachable while its DNS moves."
   else
     note "$FALLBACK_HOST already resolves to this server, so there is no DNS to set up."
+    if private_generated_host "$FALLBACK_HOST"; then
+      note "The browser warns about the certificate: none can issue for a private address."
     # Only true while the panel is still on its interim ports: the challenge needs
     # 80, so nothing can issue until the cutover moves them.
-    if [ "$HTTP_PORT" = 80 ]; then
+    elif [ "$HTTP_PORT" = 80 ]; then
       note "Its certificate issues on the first request."
     else
       note "The browser warns about the certificate: none can issue while Deplo waits"
@@ -3714,7 +4141,7 @@ if [ -n "$TAKEOVER" ]; then
 fi
 
 printf ' %bNext%b\n' "$C_B" "$C_OFF"
-if [ "$MODE" != update ]; then
+if [ "$FIRST_INSTALL" = true ]; then
   printf '   1  Open %b%s%b and %s.\n' "$C_ACC" "$(first_url)" "$C_OFF" "$(first_action)"
   printf '   2  Connect a repository from Settings > Git.\n'
   printf '   3  Deploy your first app.\n\n'

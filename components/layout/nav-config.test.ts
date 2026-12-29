@@ -1,14 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { Layers } from "lucide-react";
+import { PlatformIcon } from "@/components/brand/platform-icon";
 
-import { sidebarMenuFor } from "./nav-config/active-route";
+import { segmentLabelKey, sidebarMenuFor } from "./nav-config/active-route";
 import { appNav, appSettingsNav, type AppNavFlags } from "./nav-config/app-nav";
 import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
-import { SETTINGS_NAV } from "./nav-config/settings-nav";
+import { NAV, SERVER_LOAD_NAV } from "./nav-config/main-nav";
+import { canSee } from "./nav-config/nav-item";
+import {
+  HOSTING_NAV,
+  RESOURCES_NAV,
+  SETTINGS_NAV,
+} from "./nav-config/settings-nav";
 
 const FLAGS: AppNavFlags = {
+  extensions: [],
   pathname: "/apps/blog",
   canManageEnv: true,
   canBackup: true,
@@ -170,9 +177,7 @@ test("the sidebar swaps to a sub-menu only where there is one", () => {
   assert.equal(at("/settings"), "settings");
   assert.equal(at("/settings/servers"), "settings");
   assert.equal(at("/apps/shop/settings-preview"), "service");
-  assert.equal(at("/extensions"), "extensions");
-  assert.equal(at("/extensions/debug"), "extensions");
-  assert.equal(at("/extensions-of-mine"), "main");
+  assert.equal(at("/extensions/debug"), "main");
   assert.equal(sidebarMenuFor("/apps/shop/settings").appSlug, "shop");
   assert.equal(sidebarMenuFor("/storage/databases/db_1").dbId, "db_1");
   assert.equal(sidebarMenuFor("/").appSlug, null);
@@ -187,10 +192,42 @@ test("System closes on Deplo, wearing the mark", () => {
       "/settings/servers",
       "/settings/certificates",
       "/settings/users",
+      "/settings/teams",
+      "/settings/network-logs",
+      "/settings/extensions",
       "/settings/platform",
     ],
   );
-  assert.equal(system.items.at(-1)?.icon, Layers);
+  assert.equal(system.items.at(-1)?.icon, PlatformIcon);
+});
+
+test("Network logs shows only to an admin of a hosting instance", () => {
+  const logs = SETTINGS_NAV.flatMap((s) => s.items).find(
+    (i) => i.href === "/settings/network-logs",
+  )!;
+  assert.equal(canSee(logs, new Set([HOSTING_NAV]), true), true);
+  assert.equal(canSee(logs, new Set([HOSTING_NAV]), false), false);
+  assert.equal(canSee(logs, new Set(), true), false);
+});
+
+test("Resources shows only to a team that has something there", () => {
+  const resources = SETTINGS_NAV.flatMap((s) => s.items).find(
+    (i) => i.href === "/settings/resources",
+  )!;
+  assert.equal(canSee(resources, new Set(), true), false);
+  assert.equal(canSee(resources, new Set([RESOURCES_NAV]), false), true);
+});
+
+test("Monitoring of whole servers shows only to whoever may read their load", () => {
+  const monitoring = NAV.flatMap((s) => s.items).find(
+    (i) => i.href === "/monitoring",
+  )!;
+  const customer = new Set(["view_metrics"]);
+  assert.equal(canSee(monitoring, customer, false), false);
+  assert.equal(
+    canSee(monitoring, new Set([...customer, SERVER_LOAD_NAV]), false),
+    true,
+  );
 });
 
 test("Migrations is a tab of the Platform page, not a page of its own", () => {
@@ -200,4 +237,11 @@ test("Migrations is a tab of the Platform page, not a page of its own", () => {
     (i) => i.href === "/settings/platform",
   );
   assert.equal(deplo?.requiresAdmin, true);
+});
+
+test("a kebab-case page names its camelCase nav label in the breadcrumb", () => {
+  assert.equal(segmentLabelKey("instance-roles"), "instanceRoles");
+  assert.equal(segmentLabelKey("agents"), "aiAgents");
+  assert.equal(segmentLabelKey("platform"), "instance");
+  assert.equal(segmentLabelKey("servers"), "servers");
 });

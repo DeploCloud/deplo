@@ -14,6 +14,7 @@ import { requireOwnOrSession } from "./acting-token";
 import { teamsReachedByTokens, tokenReach } from "./reach";
 import { trail } from "./activity-trail";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function revokeToken(id: string): Promise<void> {
   const { id: userId } = await assertUser();
@@ -46,9 +47,9 @@ export async function revokeToken(id: string): Promise<void> {
   const mcp = gone[0].oauthClientId != null;
   await trail(
     reach,
-    mcp
-      ? `Revoked ${gone[0].name}'s MCP access`
-      : `Revoked the ${gone[0].name} API token`,
+    activityText(mcp ? "tokens.mcpRevoked" : "tokens.revoked", {
+      name: gone[0].name,
+    }),
     "token_revoked",
     mcp ? "mcp" : "security",
   );

@@ -29,7 +29,7 @@ import { DROPDOWN_KIT, type MenuKit } from "@/components/apps/menu-kit";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip, MenuSubTooltip } from "@/components/ui/tooltip";
 import { ColorPickerDialog } from "@/components/apps/folder-color-picker";
-import { ShareFolderDialog } from "@/components/apps/share-folder-dialog";
+import { onDemand } from "@/components/shared/on-demand";
 import { useBulkAppActions } from "@/components/apps/bulk-app-actions";
 import { DeleteGroupDialog } from "@/components/apps/delete-group-dialog";
 import { cn, readableTextColor, tintedCardStyle } from "@/lib/utils";
@@ -56,10 +56,15 @@ export interface FolderCardData {
 
 export { folderHref };
 
+const ShareFolderDialog = onDemand(() =>
+  import("@/components/apps/share-folder-dialog").then(
+    (m) => m.ShareFolderDialog,
+  ),
+);
+
 export function FolderCard({
   folder,
   view = "grid",
-  isAdminOverride = false,
   dragHandle,
   dragActive = false,
   dropActive = false,
@@ -69,7 +74,6 @@ export function FolderCard({
 }: {
   folder: FolderCardData;
   view?: "grid" | "list";
-  isAdminOverride?: boolean;
   dragHandle?: React.ReactNode;
   dragActive?: boolean;
   dropActive?: boolean;
@@ -95,9 +99,10 @@ export function FolderCard({
   );
 
   const caps = folder.capabilities ?? [];
-  const canManageThisFolder = isAdminOverride || caps.includes("deploy");
-  const canShare = isAdminOverride || (folder.isOwner ?? false);
-  const canDeleteApps = isAdminOverride || caps.includes("delete_apps");
+  const canOrganize = caps.includes("organize_folders");
+  const canDelete = caps.includes("delete_folders");
+  const canShare = folder.isOwner ?? false;
+  const canDeleteApps = caps.includes("delete_apps");
 
   const href = folderHref(folder.id, view);
   const count = folder.appCount;
@@ -161,7 +166,7 @@ export function FolderCard({
         </K.Item>
       </SimpleTooltip>
       {bulk.items(K)}
-      {canManageThisFolder && (
+      {canOrganize && (
         <>
           <SimpleTooltip content={t("renameTip")} side="left">
             <K.Item onSelect={rename.start}>
@@ -221,7 +226,11 @@ export function FolderCard({
                   ))}
               </MenuSubTooltip>
             )}
-          <K.Separator />
+        </>
+      )}
+      {canDelete && (
+        <>
+          {canOrganize && <K.Separator />}
           <SimpleTooltip content={t("deleteTip")} side="left">
             <K.Item variant="destructive" onSelect={() => setDeleteOpen(true)}>
               <Trash2 className="size-4" />
@@ -232,7 +241,7 @@ export function FolderCard({
       )}
       {canShare && (
         <>
-          {canManageThisFolder && <K.Separator />}
+          {(canOrganize || canDelete) && <K.Separator />}
           <SimpleTooltip content={t("shareTip")} side="left">
             <K.Item onSelect={() => setShareOpen(true)}>
               <Share2 className="size-4" />
@@ -245,7 +254,7 @@ export function FolderCard({
   );
 
   const actions =
-    canManageThisFolder || canShare || bulk.available ? (
+    canOrganize || canDelete || canShare || bulk.available ? (
       <div className="pointer-events-auto relative z-10 flex items-center gap-1 self-center [&_button:hover]:bg-card-hover">
         {dragHandle}
         <div
@@ -288,31 +297,30 @@ export function FolderCard({
   );
 
   const dialogs =
-    canManageThisFolder || canShare ? (
+    canOrganize || canDelete || canShare ? (
       <>
-        {canManageThisFolder && (
-          <>
-            <ColorPickerDialog
-              open={colorOpen}
-              onOpenChange={setColorOpen}
-              title={t("colourTitle")}
-              value={folder.color ?? null}
-              idPrefix={`folder-${folder.id}`}
-              onSave={changeColor}
-            />
-
-            <DeleteGroupDialog
-              kind="folder"
-              id={folder.id}
-              name={folder.name}
-              appCount={count}
-              canDeleteApps={canDeleteApps}
-              open={deleteOpen}
-              onOpenChange={setDeleteOpen}
-              onDeleted={onDeleted}
-              onRestored={onRestored}
-            />
-          </>
+        {canOrganize && (
+          <ColorPickerDialog
+            open={colorOpen}
+            onOpenChange={setColorOpen}
+            title={t("colourTitle")}
+            value={folder.color ?? null}
+            idPrefix={`folder-${folder.id}`}
+            onSave={changeColor}
+          />
+        )}
+        {canDelete && (
+          <DeleteGroupDialog
+            kind="folder"
+            id={folder.id}
+            name={folder.name}
+            appCount={count}
+            canDeleteApps={canDeleteApps}
+            open={deleteOpen}
+            onOpenChange={setDeleteOpen}
+            onDeleted={onDeleted}
+            onRestored={onRestored}
+          />
         )}
         {canShare && (
           <ShareFolderDialog

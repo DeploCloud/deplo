@@ -1,8 +1,10 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { GET } from "@/app/(scripts)/install-agent.sh/route";
 import { renderInstallScript } from "../install-script";
 import { __resetReleaseCacheForTests } from "../release";
 import { FAKE, shVar, stubReleaseFetch } from "./install-script-test-helpers";
@@ -37,7 +39,18 @@ test("renderInstallScript returns null when no release can be resolved", async (
     assert.equal(
       script,
       null,
-      "unresolvable release must 503 (null), not serve unverifiable installer",
+      "an unresolvable release must not serve an unverifiable installer",
+    );
+    const served = await GET();
+    assert.equal(served.status, 200, "curl -f would hide the reason");
+    const ran = spawnSync("bash", ["-s"], {
+      input: await served.text(),
+      encoding: "utf8",
+    });
+    assert.equal(ran.status, 1);
+    assert.match(
+      ran.stderr,
+      /could not be downloaded[^]*run this command again/,
     );
   } finally {
     globalThis.fetch = orig;

@@ -11,6 +11,8 @@ import { recordActivity } from "../activity";
 import { deleteBackupsWithTarget } from "../backups/artifact-delete";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { withKeyedLock } from "../keyed-mutex";
+import { releasesWaitingOn } from "../ip-pool/binding";
+import { forgetRow } from "../team-lifecycle/running";
 import { enqueueTeardowns } from "../teardown-queue";
 import { assertDataCopyIntact, clearDataCopyError } from "../data-copy";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
@@ -18,57 +20,66 @@ import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { assertNotProvisioning, databaseExists, requireDatabase } from "./rows";
 import {
   databasePassword,
-  renderDatabaseStackYaml,
+  databaseRendered,
+  renderDatabaseStack,
   rerouteDatabase,
   rerouteRequest,
   teardownDatabaseStack,
 } from "./stack";
 import { REROUTE_PULL_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { translateError, userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function setDatabaseRunning(
   id: string,
   running: boolean,
 ): Promise<void> {
   const teamId = (await requireCapability("control_databases")).teamId;
-  const db = await requireDatabase(id, teamId);
-  const host = db.host;
-  const serverId = db.serverId;
   await withKeyedLock(id, async () => {
     const cur = await requireDatabase(id, teamId);
     assertNotProvisioning(cur, "start");
     await assertNotPausedForMove("database", id);
-    // Reroute before starting: compose start returns the container to the network it was CREATED on.
-    if (running && (await rerouteDatabase(id)) === "rerouted") {
-      await getDb()
-        .update(databasesTable)
-        .set({ status: "running", restartLoopStoppedAt: null })
-        .where(eq(databasesTable.id, id));
-      publishDatabaseChanged(id);
-      return;
-    }
-    const conn = await connectAgent(serverId);
-    try {
-      const res = running
-        ? await conn.startStack(host)
-        : await conn.stopStack(host);
-      if (!res.ok)
-        throw new Error(
-          res.error ||
-            `agent failed to ${running ? "start" : "stop"} the database`,
-        );
-    } finally {
-      conn.close();
-    }
+    if (!running) await forgetRow({ kind: "database", id });
+    await switchDatabaseStack(cur, running);
+  });
+}
+
+/** Ungated: what Start and Stop do to a database's stack, for a caller that resolved it through its own gate. */
+export async function switchDatabaseStack(
+  db: { id: string; host: string; serverId: string },
+  running: boolean,
+): Promise<void> {
+  const { id, host, serverId } = db;
+  // Reroute before starting: compose start returns the container to the network it was CREATED on.
+  if (running && (await rerouteDatabase(id, { start: true })) === "rerouted") {
     await getDb()
       .update(databasesTable)
-      .set({
-        status: running ? "running" : "stopped",
-        ...(running ? { restartLoopStoppedAt: null } : {}),
-      })
+      .set({ status: "running", restartLoopStoppedAt: null })
       .where(eq(databasesTable.id, id));
     publishDatabaseChanged(id);
-  });
+    return;
+  }
+  const conn = await connectAgent(serverId);
+  try {
+    const res = running
+      ? await conn.startStack(host)
+      : await conn.stopStack(host);
+    if (!res.ok)
+      throw new Error(
+        res.error ||
+          `agent failed to ${running ? "start" : "stop"} the database`,
+      );
+  } finally {
+    conn.close();
+  }
+  await getDb()
+    .update(databasesTable)
+    .set({
+      status: running ? "running" : "stopped",
+      ...(running ? { restartLoopStoppedAt: null } : {}),
+    })
+    .where(eq(databasesTable.id, id));
+  publishDatabaseChanged(id);
 }
 
 export async function restartDatabase(id: string): Promise<void> {
@@ -81,6 +92,8 @@ export async function restartDatabase(id: string): Promise<void> {
     assertNotProvisioning(cur, "restart");
     assertDataCopyIntact(cur.name, cur.dataCopyError);
     await assertNotPausedForMove("database", id);
+    // A stopped one starts as Start does: rendered again, so on the address its team holds now.
+    if (cur.status !== "running") return switchDatabaseStack(cur, true);
     const conn = await connectAgent(cur.serverId);
     try {
       const stop = await conn.stopStack(cur.host);
@@ -100,7 +113,7 @@ export async function restartDatabase(id: string): Promise<void> {
   });
   await recordActivity(
     "database",
-    `Restarted database ${name}`,
+    activityText("databases.restarted", { database: name }),
     actor,
     null,
     teamId,
@@ -125,7 +138,8 @@ export async function redeployDatabase(
     await assertNotPausedForMove("database", id);
     // Redis auth rides a --requirepass flag re-applied on every boot, so an empty password disables it.
     const password = databasePassword(cur);
-    const yaml = renderDatabaseStackYaml(cur, password);
+    const waiting = await releasesWaitingOn("database", id, cur.serverId);
+    const yaml = await renderDatabaseStack(cur, password);
     const conn = await connectAgent(cur.serverId);
     try {
       // A HARD gate: an older agent ignores pull_images and would report an update it never made.
@@ -142,6 +156,7 @@ export async function redeployDatabase(
     } finally {
       conn.close();
     }
+    await databaseRendered(cur, waiting);
     await getDb()
       .update(databasesTable)
       .set({ status: "running" })
@@ -153,8 +168,8 @@ export async function redeployDatabase(
   await recordActivity(
     "database",
     opts.pull
-      ? `Updated database ${name} to the latest build of its image`
-      : `Redeployed database ${name}`,
+      ? activityText("databases.imageUpdated", { database: name })
+      : activityText("databases.redeployed", { database: name }),
     actor,
     null,
     teamId,
@@ -173,7 +188,8 @@ export async function wipeDatabase(id: string): Promise<void> {
     assertNotProvisioning(cur, "rebuild");
     await assertNotPausedForMove("database", id);
     const password = databasePassword(cur);
-    const yaml = renderDatabaseStackYaml(cur, password);
+    const waiting = await releasesWaitingOn("database", id, cur.serverId);
+    const yaml = await renderDatabaseStack(cur, password);
     const conn = await connectAgent(cur.serverId);
     try {
       const down = await conn.destroyStack(cur.host, true);
@@ -193,6 +209,7 @@ export async function wipeDatabase(id: string): Promise<void> {
     } finally {
       conn.close();
     }
+    await databaseRendered(cur, waiting);
     await getDb()
       .update(databasesTable)
       .set({ status: "running" })
@@ -202,7 +219,7 @@ export async function wipeDatabase(id: string): Promise<void> {
   });
   await recordActivity(
     "database",
-    `Rebuilt database ${name} from scratch (data volume wiped)`,
+    activityText("databases.rebuilt", { database: name }),
     actor,
     null,
     teamId,
@@ -217,11 +234,12 @@ export async function deleteDatabase(
 ): Promise<void> {
   const { membership } = await requireCapability("delete_databases");
   const actor = await actorName();
-  const db = await requireDatabase(id, membership.teamId);
-  const server = await getServerById(db.serverId);
-  const where = server ? server.name : "its server";
+  await requireDatabase(id, membership.teamId);
   await withKeyedLock(id, async () => {
     if (!(await databaseExists(id))) return;
+    const db = await requireDatabase(id, membership.teamId);
+    const server = await getServerById(db.serverId);
+    const where = server ? server.name : "its server";
     let failure: {
       key: "notRemoved" | "unreachable";
       error: string;
@@ -277,9 +295,17 @@ export async function deleteDatabase(
     await recordActivity(
       "database",
       failure
-        ? `Deleted database ${db.name} from Deplo, but ${failure.why}. Deplo ` +
-            `will retry the teardown of its container and volume on ${where}.`
-        : `Deleted database ${db.name}`,
+        ? activityText(
+            failure.key === "notRemoved"
+              ? "databases.deletedNotRemoved"
+              : "databases.deletedUnreachable",
+            {
+              database: db.name,
+              server: server?.name ?? "none",
+              error: failure.error,
+            },
+          )
+        : activityText("databases.deleted", { database: db.name }),
       actor,
       null,
       db.teamId,

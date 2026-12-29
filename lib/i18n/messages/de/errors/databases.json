@@ -9,6 +9,10 @@
   "provisioning": "Die Datenbank wird noch eingerichtet - warte, bis sie fertig ist, bevor du sie {action, select, start {startest oder stoppst} restart {neu startest} redeploy {erneut deployst} rebuild {neu aufbaust} other {bearbeitest}}.",
   "clickhouseTemplate": "Neue ClickHouse-Datenbanken entstehen aus der ClickHouse-App im App Store.",
   "versionInvalid": "Die Version muss ein gültiger Image-Tag sein.",
+  "version": {
+    "unreadable": "Die Daten dieser Datenbank stammen von Version {from}, und Version {to} kann sie nicht öffnen. Erstelle eine neue Datenbank mit Version {to} und spiele dort im Tab Backups mit Aus Datei wiederherstellen ein Backup dieser Datenbank ein.",
+    "step": "Die Daten dieser Datenbank stammen von Version {from}, und Version {to} kann sie nicht in einem Schritt aktualisieren. Wechsle zuerst zu Version {via} und deploye sie erneut."
+  },
   "customCommandMultiline": "Der eigene Befehl muss in eine Zeile passen.",
   "customImageInvalid": "Das eigene Image muss ein einfacher Image-Verweis sein (repo[:tag] oder repo@digest), ohne Leerzeichen und Anführungszeichen.",
   "nameTaken": "In diesem Team gibt es bereits eine Datenbank namens \"{name}\".",
@@ -31,7 +35,8 @@
     "required": "Um die Datenbank öffentlich erreichbar zu machen, ist ein Port auf dem Server nötig",
     "invalid": "Port {port} ist ungültig - wähle einen nicht privilegierten Port ({min}-{max})",
     "taken": "Port {port} ist auf {server} bereits belegt. Wähle einen anderen Port.",
-    "noneFree": "Auf diesem Server wurde automatisch kein freier Port gefunden. Gib einen von Hand ein."
+    "noneFree": "Auf diesem Server wurde automatisch kein freier Port gefunden. Gib einen von Hand ein.",
+    "needsDedicatedIp": "Eine öffentliche Datenbank braucht eine eigene Adresse. Bitte deinen Anbieter um eine dedizierte IP auf dem Server dieser Datenbank."
   },
   "server": {
     "noneAvailable": "Kein Server verfügbar",
@@ -59,6 +64,7 @@
   },
   "password": {
     "unsafe": "Das Passwort darf kein $ und keine Leerzeichen enthalten",
+    "mysqlUnsafe": "Eine neue MySQL-Datenbank erlaubt im Passwort weder Hochkomma noch Backslash. Wähle eines ohne diese Zeichen.",
     "notRunning": "Starte die Datenbank, bevor du ihr Passwort änderst.",
     "runFailed": "Das Passwort konnte in der Datenbank nicht geändert werden: {error}",
     "rejected": "Die Engine hat die Passwortänderung abgelehnt: {error}",
@@ -69,7 +75,8 @@
     "clash": "{db} kann nicht auf {server} umziehen: {clash}.",
     "nothingToMove": "{volumes} ist nicht auf diesem Server, es gab also nichts zu verschieben",
     "copyFailed": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiter auf ihrem ursprünglichen Server.",
-    "copyFailedStopped": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiter auf ihrem ursprünglichen Server, ist dort aber nicht gestartet: klick auf Starten."
+    "copyFailedStopped": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiter auf ihrem ursprünglichen Server, ist dort aber nicht gestartet: klick auf Starten.",
+    "justMoved": "{db} wurde gerade auf einen anderen Server verschoben. Lade die Seite neu und versuche es dann erneut."
   },
   "transfer": {
     "provisioning": "{db} wird noch erstellt - versuch es gleich noch einmal.",

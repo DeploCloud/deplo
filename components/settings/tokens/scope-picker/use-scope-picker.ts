@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { filterScopeTree } from "@/lib/token-scope-search";
+import { filterScopeTree } from "@/lib/auth/token-scope-search";
 import type {
   ScopeTreeApp,
   ScopeTreeFolder,
@@ -119,7 +119,9 @@ export function useScopePicker({
     onChange({
       teamIds: [...next.teams],
       projectIds: [...next.projects],
-      environmentIds: [...(next.environments ?? environments)],
+      environmentIds: selection.environmentIds && [
+        ...(next.environments ?? environments),
+      ],
       folderIds: [...next.folders],
       appIds: [...next.apps],
     });

@@ -2,11 +2,15 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { runWithIdentity } from "../../auth/request-context";
 import { startMigrationRun } from "../migration-runner/start";
 import { migrationRuns as runsTable } from "../../db/schema/control-plane/migration";
 import { TEAM_B, USER_1 } from "../identity-test-helpers";
+import { servers as serversTable } from "../../db/schema/control-plane/servers";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import { SERVER_1 } from "../app-graph-test-helpers";
 import { __setMigrationFetchForTest } from "../../migration/transport";
 import { importMigrationProject } from "./project-import";
 import { stopMigration } from "./revert";
@@ -20,6 +24,7 @@ import {
   CONNECT,
   asOwner,
   importProject,
+  provisionServer1,
   openMigrationHarness,
   closeMigrationHarness,
   resetMigrationHarness,
@@ -250,4 +255,47 @@ test("the platform is on the row, not derived from the address", async () => {
     )
   ).rows as { platform: string }[];
   assert.equal(row.platform, "coolify");
+});
+
+test("a second team that cannot be queued starts nothing at all", async () => {
+  await provisionServer1(db);
+  await db
+    .update(serversTable)
+    .set({ ip: "dokploy.acme.test", host: "dokploy.acme.test" })
+    .where(eq(serversTable.id, SERVER_1));
+  __setAgentConnectorForTest(
+    async () =>
+      ({
+        hello: async () => ({ contractVersion: 1, dockerAvailable: true }),
+        close: () => {},
+      }) as unknown as Awaited<
+        ReturnType<
+          typeof import("../../infra/agent-client/connect").connectAgent
+        >
+      >,
+  );
+  const targets = [
+    {
+      projectId: "dok-prj-blink",
+      projectName: "Blink",
+      serviceId: "dok-app-web",
+    },
+  ];
+  const before = (await db.select().from(runsTable)).length;
+  await assert.rejects(
+    () =>
+      asOwner(() =>
+        startMigrationRun({
+          url: URL_BASE,
+          apiKey: CONNECT.apiKey,
+          targets,
+          servers: [],
+          queued: [
+            { apiKey: CONNECT.apiKey, teamId: TEAM_B, targets, servers: [] },
+          ],
+        }),
+      ),
+    /create projects/i,
+  );
+  assert.equal((await db.select().from(runsTable)).length, before);
 });

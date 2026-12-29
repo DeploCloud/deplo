@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* An extension's page has its own stylesheet. */
+@source not "../extensions";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -37,21 +39,12 @@
   --warning: #a35200;
   --info: #0068d6;
 
-  /* The terminal slab (console + attach + log panes). Deliberately
-     theme-INDEPENDENT: a terminal is black in both themes, because the ANSI
-     colours an app prints into it are its own and are tuned for a dark
-     background - a light slab makes a container's bright-yellow warning
-     unreadable. Defined here, and read back at runtime by the xterm theme, so
-     the emulator and the Tailwind wrapper around it can never drift to two
-     different blacks. TRUE black: an off-black slab reads as a panel that
-     failed to match the console next to it. */
+  /* Black in both themes: an app's ANSI colours are tuned for a dark background.
+     The xterm theme reads it back at runtime, so the two never drift. */
   --terminal: #000;
 
-  /* Every other row of a LIVE log pane. The stream never stops moving, and one
-     unbroken black field gives the eye nothing to hold a line against; the band
-     is a hair lighter than the slab, so it separates lines without becoming a
-     colour of its own. Only the live panes stripe - a build log is a finished
-     transcript, read once, top to bottom. */
+  /* Every other row of a live log pane, so the eye has a line to hold on to.
+     A build log does not stripe: it is read once, top to bottom. */
   --terminal-stripe: #0a0a0a;
 
   /* Log type, set on :root so one preference reaches every pane at once - the
@@ -105,16 +98,6 @@
      shimmer is - a wash that reads as a hint on white is invisible on black. */
   --tpl-veil-l: 0.62;
   --tpl-veil-a: 0.16;
-
-  /* The isometric illustrations' solids (components/iso): three greys for a
-     neutral block, and the base a coloured block's sides are mixed toward. */
-  --iso-top: #fafafa;
-  --iso-left: #e4e4e7;
-  --iso-right: #f0f0f1;
-  --iso-floor: #f4f4f5;
-  --iso-base: #ffffff;
-  --iso-shade-left: 45%;
-  --iso-shade-right: 25%;
 
   @apply selection:bg-white/10;
 }
@@ -177,14 +160,6 @@
 
   --tpl-veil-l: 0.68;
   --tpl-veil-a: 0.22;
-
-  --iso-top: #2b2b2b;
-  --iso-left: #000000;
-  --iso-right: #141414;
-  --iso-floor: #161616;
-  --iso-base: #000000;
-  --iso-shade-left: 30%;
-  --iso-shade-right: 17%;
 }
 
 @theme inline {
@@ -318,11 +293,9 @@ p:not([class*="leading-"]) {
   background-color: var(--card);
 }
 
-/* The gutter below is reserved ALWAYS, so the compensation react-remove-scroll
-   adds when a dialog, sheet or menu locks the body is a SECOND one - and every
-   modal in the app slid the whole page left by a scrollbar's width on open.
-   Unlayered and more specific than its own `body[data-scroll-locked]`, which it
-   injects into <head> at runtime. The lock itself (overflow) is untouched. */
+/* The gutter below is always reserved, so the padding react-remove-scroll adds
+   under an open modal would shift the page. More specific than its own
+   `body[data-scroll-locked]`, which it injects at runtime. */
 html body[data-scroll-locked] {
   margin-right: 0 !important;
   padding-right: 0 !important;
@@ -335,14 +308,9 @@ html body[data-scroll-locked] {
   html {
     -webkit-text-size-adjust: 100%;
   }
-  /* A grid with no `grid-cols-*` at the current breakpoint lays its items out in
-     IMPLICIT tracks, and an implicit track is `auto`, which can never shrink
-     below its widest item's min-content. One unbreakable string (a generated host,
-     a webhook URL, a row of badges) therefore pushed the track past the phone's
-     width and the whole page scrolled sideways. `grid-cols-*` already expands to
-     `repeat(N, minmax(0, 1fr))`; this gives the implicit track the same floor, so
-     "one column on mobile" behaves like every other column count and `truncate`
-     does its job. `auto-cols-*` (utilities layer) still wins over it. */
+  /* An implicit track is `auto` and never shrinks below its widest item, so one
+     unbreakable string scrolled the page sideways on a phone. Same floor as
+     `grid-cols-*`; `auto-cols-*` still wins. */
   .grid {
     grid-auto-columns: minmax(0, 1fr);
   }
@@ -352,11 +320,8 @@ html body[data-scroll-locked] {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    /* Half the strings on screen are not prose: an error from Docker, a
-       generated host, a container id - and one of them longer than a phone's
-       width used to paint straight past the page edge. Only ever breaks a word
-       that has no other way to fit; `truncate` and `whitespace-pre` still win
-       where they are set. */
+    /* Docker errors, hosts and ids can be wider than a phone. Only breaks a word
+       with no other way to fit; `truncate` and `whitespace-pre` still win. */
     overflow-wrap: break-word;
     /* No word left alone on a last line, in any of the six languages. */
     text-wrap: pretty;
@@ -386,23 +351,14 @@ html body[data-scroll-locked] {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  /* …but never around a surface that focused ITSELF.
-     Every overlay (dialog, sheet, popover, menu, select) is a `tabindex="-1"`
-     container that Radix focuses programmatically: on open, and again when its
-     focus trap pulls focus back after a click that landed outside it. That last
-     case is why clicking a modal's backdrop drew a ring around the whole modal
-     for the length of its exit animation. A focus ring answers "you tabbed
-     here", and an element with `tabindex="-1"` is one nobody can tab to, so on
-     a container it is never that answer, only noise. The real controls inside
-     keep their rings, which is where the question is ever asked. */
+  /* But never around an overlay: Radix focuses its `tabindex="-1"` container on
+     open and after a click outside, and nobody can tab to one. The controls
+     inside keep their rings. */
   :focus-visible[tabindex="-1"] {
     outline: none;
   }
-  /* Interactive affordance: every real button (and role=button) shows the hand
-     cursor so anything clickable reads as clickable. Lives in @layer base, so a
-     cursor-* utility on the element (drag handles' cursor-grab, the few
-     cursor-default controls, disabled:cursor-not-allowed) always wins over it.
-     Disabled controls are excluded - they use pointer-events-none anyway. */
+  /* Everything clickable shows the hand. In the base layer, so a `cursor-*`
+     utility on the element wins. */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
@@ -500,17 +456,9 @@ html body[data-scroll-locked] {
   padding-inline: 1.5rem;
 }
 
-/* A scroll box whose rows are focusable (option lists, pickers, wizard bodies).
-   Focus indicators paint OUTSIDE the element - the base rule above is a 2px
-   outline at a 2px offset, and a field's ring reaches just as far, while a
-   scroll container clips everything at its padding edge. A full-width row in a
-   zero-padding scroll box therefore comes out with its focus ring sliced down
-   both sides - and the first and last rows lose theirs along the top and the
-   bottom, which in a dialog is every footer button there is. This reserves
-   exactly that much room on both axes and hands it straight back to the layout
-   with a matching negative margin, so nothing moves; the scroll-padding does the
-   same for keyboard navigation, landing a row tabbed into view just inside the
-   box instead of flush against its edge. */
+/* A scroll box with focusable rows clips their focus rings at its padding edge.
+   This reserves the room and gives it back with a matching negative margin, so
+   nothing moves; the scroll-padding does the same for keyboard navigation. */
 @utility focus-safe-scroll {
   padding-inline: 0.25rem;
   margin-inline: -0.25rem;
@@ -519,29 +467,42 @@ html body[data-scroll-locked] {
   scroll-padding-block: 0.25rem;
 }
 
-/* One row in a log console. `content-visibility` lets the browser skip layout
-   and paint for the rows that are off screen, which is what makes a pane
-   holding thousands of lines scroll smoothly without a virtualizer: a log row
-   is cheap to lay out but there are a great many of them, and the DOM ceiling
-   in container-logs.tsx is 5,000. `contain-intrinsic-size` supplies the size
-   the browser then does NOT measure, so the scrollbar stays honest instead of
-   growing as you scroll; `auto` means the real height is remembered once a row
-   has been rendered, so a wrapped stack trace stops being guessed at. */
+/* One log row. The browser skips the rows off screen, so thousands of lines
+   scroll smoothly without a virtualizer; `auto` remembers a row's real height
+   once rendered, which keeps the scrollbar honest. */
 @utility log-row {
   content-visibility: auto;
   contain-intrinsic-size: auto 22px;
 }
 
-/* A horizontal rail that scrolls without showing a scrollbar. The rail is
-   driven by its own arrow buttons and by trackpad/touch swipe; a permanent
-   bar under every row would be four of them stacked down the store page.
-   Keyboard reaches every card through the links inside it, so nothing is
-   trapped behind the hidden bar. */
+/* A rail driven by its own arrows and by swipe. Keyboard reaches every card
+   through the links inside it, so nothing is trapped behind the hidden bar. */
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* The flat illustrations (components/art/flat.tsx): greys quieter than the page's
+   own, and hairlines that keep their weight at any size. */
+.flat-art {
+  --card: var(--background);
+  --secondary: color-mix(in srgb, var(--foreground) 5.5%, var(--background));
+  --border: color-mix(in srgb, var(--foreground) 12%, var(--background));
+  --ring: color-mix(in srgb, var(--foreground) 21%, var(--background));
+  --muted-foreground: color-mix(
+    in srgb,
+    var(--foreground) 44%,
+    var(--background)
+  );
+}
+.flat-art * {
+  vector-effect: non-scaling-stroke;
+}
+.flat-art [data-scale],
+.flat-art [data-scale] * {
+  vector-effect: none;
 }
 
 /* Subtle grid / shimmer helpers reused across pages. The alpha is in the colour,
@@ -559,14 +520,9 @@ html body[data-scroll-locked] {
 /* Template store: the monochrome veil a card wears in its logo's hue. */
 /* ------------------------------------------------------------------ */
 
-/* The server sends ONE number, `--tpl-hue` (0-359, the dominant hue of the
-   template's logo). Lightness, chroma and alpha are fixed here, so the wash can
-   never come out as two tints and a garish logo cannot produce a garish card.
-   Both gradient stops carry the hue, the far one at zero alpha, because
-   fading to `transparent` interpolates through grey and dirties the wash.
-   `isolation: isolate` is load-bearing: it makes the element a stacking context
-   so the `z-index: -1` pseudo paints above the card's own background and below
-   its content, without a wrapper and without touching a single child. */
+/* The server sends only `--tpl-hue`, the logo's dominant hue. The far stop keeps
+   the hue at zero alpha, because `transparent` interpolates through grey.
+   `isolation` lets the `z-index: -1` pseudo paint above the card's background. */
 .tpl-veil {
   position: relative;
   isolation: isolate;
@@ -591,11 +547,8 @@ html body[data-scroll-locked] {
   );
 }
 
-/* A logo drawn in a single neutral has no hue, but it still has a colour: its
-   own ink. Wash the card in that instead of leaving it the only flat tile in
-   the grid - chroma 0, and the lightness of the ink itself (white on the dark
-   theme, near-black on the light one), so a white wordmark lights its card
-   white. Same gradient, same alpha, two variables. */
+/* A logo in a single neutral has no hue, so its card is washed in its own ink:
+   white on the dark theme, near-black on the light one. */
 .dark .tpl-veil-neutral {
   --tpl-veil-c: 0;
   --tpl-veil-l: 1;
@@ -619,15 +572,9 @@ html body[data-scroll-locked] {
   opacity: 1;
 }
 
-/* A logo drawn only in black vanishes on the dark theme's near-black card, and
-   one drawn only in white vanishes on the light theme's white one. Give it the
-   plate it would have had on paper, and only in the theme where it needs one,
-   because on the other surface the same logo is already perfect.
-
-   The plate is `--card-foreground`: by construction the colour that contrasts
-   with the card it sits on, so this needs no new token and follows the theme
-   for free. A logo that has any COLOUR never gets one - chroma carries it even
-   when its lightness sits near the card's. */
+/* A logo only in black vanishes on the dark theme, one only in white on the
+   light one. It gets a plate there, in the colour that contrasts with the card;
+   a logo with any colour never needs one. */
 .dark .tpl-plate-dark,
 :root:not(.dark) .tpl-plate-light {
   background-color: var(--card-foreground);
@@ -730,6 +677,38 @@ html body[data-scroll-locked] {
     padding-bottom: 0.25rem;
     background: var(--card);
   }
+}
+
+/* The ground of the Updates page: deplo.build's dusk with its paper grain, or its night, which update-sky.tsx moves. */
+.update-ground {
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.35'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    radial-gradient(70% 60% at 85% 100%, #f8b9cf 0%, transparent 70%),
+    radial-gradient(60% 50% at 10% 95%, #fbcdb8 0%, transparent 70%),
+    radial-gradient(70% 70% at 30% 10%, #9fb0f2 0%, transparent 70%),
+    linear-gradient(to bottom, #8fa0ec 0%, #b7b8f3 45%, #f3c4d8 100%);
+}
+.update-ground::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px #c3c7d6,
+    inset 0 0 0 3px rgb(255 255 255 / 0.55);
+  pointer-events: none;
+}
+.dark .update-ground {
+  background-image: linear-gradient(
+    #050519 0%,
+    #06061f 8%,
+    #1d0c45 41%,
+    #4a1350 74%,
+    #8a2a3a 100%
+  );
+}
+.dark .update-ground::after {
+  content: none;
 }
 
 /* Below md no text is smaller than 12px: the 10px and 11px badges and notes read at 12. */

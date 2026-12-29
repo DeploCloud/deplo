@@ -27,6 +27,7 @@ import {
   isThisMachineAddress,
 } from "../../deploy/domains";
 import { canonicalHost } from "../../host-address";
+import { instanceProfile } from "../hosting/profile";
 import { nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
 import { instanceFingerprint } from "../../migration/deplo/instance";
@@ -234,6 +235,8 @@ export async function inspect(
       olderSide(hello) === "old" ? "move.oldIsOlder" : "move.thisIsOlder",
       { version: hello.version },
     );
+  if (hello.profile !== (await instanceProfile()))
+    throw userError("move.profileDiffers");
   const self = deploHostSelfAddresses();
   const here = landingServers(hello, await listAllServers());
   const issues: UserError[] = [];
@@ -288,6 +291,14 @@ export async function inspect(
     warnings: [
       ...(hello.counts.apps > 0 ? [DOMAINS_WARNING] : []),
       ...addressWarning(hello.panelUrl),
+      ...(hello.dedicatedIpTeams?.length
+        ? [
+            translateError(currentLocale(), "move.dedicatedIpsStay", {
+              count: hello.dedicatedIpTeams.length,
+              teams: hello.dedicatedIpTeams.join(", "),
+            }),
+          ]
+        : []),
       ...unreachable.map(
         (s) =>
           `The old Deplo cannot reach ${s.name} right now, so its data cannot be copied until it is back.`,

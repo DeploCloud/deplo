@@ -6,18 +6,23 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { RefreshCw, Wifi, WifiOff } from "lucide-react";
+import { useRouter } from "@/lib/nav";
 import { Button } from "@/components/ui/button";
 import { usePoll } from "@/components/shared/use-poll";
 import {
   checkServerConnection,
   getServerConnectionSnapshot,
+  isServerLeaving,
   probeServerReachable,
+  resumeServerConnection,
   subscribeServerConnection,
 } from "@/lib/server-connection";
+import { checkSignedIn } from "@/lib/auth/signed-out";
 import { Spinner } from "@/components/ui/spinner";
 import { FloatingPill } from "@/components/shared/floating-bar";
 
 const HEARTBEAT_INTERVAL_MS = 10_000;
+const SIGNED_IN_INTERVAL_MS = 30_000;
 
 export function ServerConnectionGuard() {
   const state = React.useSyncExternalStore(
@@ -32,6 +37,11 @@ export function ServerConnectionGuard() {
     enabled: !disconnected,
     immediate: false,
   });
+  usePoll(() => checkSignedIn(), SIGNED_IN_INTERVAL_MS, {
+    enabled: !disconnected,
+    immediate: false,
+    focus: true,
+  });
   React.useEffect(() => {
     if (disconnected) return;
     const onOffline = () => void checkServerConnection();
@@ -41,7 +51,9 @@ export function ServerConnectionGuard() {
 
   return (
     <AnimatePresence>
-      {disconnected && <DisconnectedNotification key="disconnected" />}
+      {disconnected && !isServerLeaving() && (
+        <DisconnectedNotification key="disconnected" />
+      )}
     </AnimatePresence>
   );
 }
@@ -49,7 +61,7 @@ export function ServerConnectionGuard() {
 const RECONNECT_BASE_DELAY_MS = 2_000;
 const RECONNECT_MAX_DELAY_MS = 30_000;
 const RECONNECT_BACKOFF = 1.7;
-const RESTORED_RELOAD_DELAY_MS = 900;
+const RESTORED_NOTE_MS = 900;
 
 type ReconnectPhase = "reconnecting" | "restored";
 
@@ -67,13 +79,14 @@ function useAutoReconnect(): {
     ms: RECONNECT_BASE_DELAY_MS,
   });
 
+  const router = useRouter();
   const retryNowRef = React.useRef<() => void>(() => {});
   const retryNow = React.useCallback(() => retryNowRef.current(), []);
 
   React.useEffect(() => {
     let delay = RECONNECT_BASE_DELAY_MS;
     let attemptTimer: number | null = null;
-    let reloadTimer: number | null = null;
+    let resumeTimer: number | null = null;
     let checkingNow = false;
     let stopped = false;
 
@@ -97,9 +110,11 @@ function useAutoReconnect(): {
       if (reachable) {
         stopped = true;
         setPhase("restored");
-        reloadTimer = window.setTimeout(
-          () => window.location.reload(),
-          RESTORED_RELOAD_DELAY_MS,
+        // What was being typed stays. A panel that came back as another version makes Next reload the page itself.
+        router.refresh();
+        resumeTimer = window.setTimeout(
+          resumeServerConnection,
+          RESTORED_NOTE_MS,
         );
         return;
       }
@@ -129,11 +144,11 @@ function useAutoReconnect(): {
     return () => {
       stopped = true;
       if (attemptTimer !== null) window.clearTimeout(attemptTimer);
-      if (reloadTimer !== null) window.clearTimeout(reloadTimer);
+      if (resumeTimer !== null) window.clearTimeout(resumeTimer);
       window.removeEventListener("online", onOnline);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [router]);
 
   return { phase, checking, cycleKey: cycle.key, cycleMs: cycle.ms, retryNow };
 }
@@ -229,45 +244,35 @@ function DisconnectedNotification() {
         >
           {restored ? t("restored") : t("lost")}
         </span>
-        <span className="hidden text-sm whitespace-nowrap text-muted-foreground sm:inline">
-          {restored ? t("reloadingNote") : t("pausedNote")}
-        </span>
-        <span className="mx-1.5 h-5 w-px bg-border" />
-        <Button
-          size="sm"
-          variant="secondary"
-          className="relative overflow-hidden rounded-full"
-          onClick={() => (restored ? window.location.reload() : retryNow())}
-        >
-          {!restored && !checking && (
-            <motion.span
-              key={cycleKey}
-              aria-hidden
-              className="absolute inset-0 origin-left bg-[color-mix(in_srgb,var(--foreground)_12%,var(--secondary))] motion-reduce:hidden"
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: cycleMs / 1000, ease: "linear" }}
-            />
-          )}
-          <span className="relative z-10 inline-flex items-center gap-2">
-            {restored ? (
-              <>
-                <Spinner className="" />
-                {t("reloading")}
-              </>
-            ) : checking ? (
-              <>
-                <Spinner className="" />
-                {t("checking")}
-              </>
-            ) : (
-              <>
-                <RefreshCw />
-                {t("retry")}
-              </>
-            )}
-          </span>
-        </Button>
+        {!restored && (
+          <>
+            <span className="hidden text-sm whitespace-nowrap text-muted-foreground sm:inline">
+              {t("pausedNote")}
+            </span>
+            <span className="mx-1.5 h-5 w-px bg-border" />
+            <Button
+              size="sm"
+              variant="secondary"
+              className="relative overflow-hidden rounded-full"
+              onClick={retryNow}
+            >
+              {!checking && (
+                <motion.span
+                  key={cycleKey}
+                  aria-hidden
+                  className="absolute inset-0 origin-left bg-[color-mix(in_srgb,var(--foreground)_12%,var(--secondary))] motion-reduce:hidden"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: cycleMs / 1000, ease: "linear" }}
+                />
+              )}
+              <span className="relative z-10 inline-flex items-center gap-2">
+                {checking ? <Spinner className="" /> : <RefreshCw />}
+                {checking ? t("checking") : t("retry")}
+              </span>
+            </Button>
+          </>
+        )}
       </FloatingPill>
     </div>,
     document.body,

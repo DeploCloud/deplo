@@ -19,13 +19,14 @@ import {
 import { InfoTip } from "@/components/ui/info-tip";
 import { Bone } from "@/components/ui/skeleton";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { useCanCreateTeam } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 
 const dangerButton =
   "self-start border-destructive/40 text-destructive hover:bg-destructive-wash-strong hover:text-destructive";
 
-export interface TransferCandidate {
+interface TransferCandidate {
   userId: string;
   username: string;
   name: string;
@@ -49,6 +50,7 @@ export function TeamDangerZone({
   viewerTwoFactorEnabled: boolean;
 }) {
   const t = useTranslations("members.team");
+  const canCreateTeam = useCanCreateTeam();
   return (
     <DangerFrame twoColumns={canDelete && canTransfer}>
       {canTransfer && (
@@ -61,8 +63,12 @@ export function TeamDangerZone({
         <div className="flex flex-col justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm font-medium">{t("deleteTitle")}</p>
-            <p className="mt-1 min-h-[2lh] text-xs text-muted-foreground">
-              {onlyTeam ? t("onlyTeam") : t("deleteHint")}
+            <p className="mt-1 min-h-[2lh] max-w-md text-xs text-balance text-muted-foreground">
+              {!onlyTeam
+                ? t("deleteHint")
+                : canCreateTeam
+                  ? t("onlyTeam")
+                  : t("onlyTeamHosting")}
             </p>
           </div>
           <ConfirmAction
@@ -143,7 +149,7 @@ function SectionSkeleton({
       <div className="min-w-0">
         <p className="text-sm font-medium">{title}</p>
         {/* Two lines either way: a team of one reads the short text, a shared one the long. */}
-        <p className="mt-1 min-h-[2lh] text-xs text-muted-foreground">
+        <p className="mt-1 min-h-[2lh] max-w-md text-xs text-balance text-muted-foreground">
           <Bone>{description}</Bone>
         </p>
       </div>
@@ -196,7 +202,7 @@ function TransferOwnership({
     <div className="flex flex-col justify-between gap-3">
       <div className="min-w-0">
         <p className="text-sm font-medium">{t("team.transferTitle")}</p>
-        <p className="mt-1 min-h-[2lh] text-xs text-muted-foreground">
+        <p className="mt-1 min-h-[2lh] max-w-md text-xs text-balance text-muted-foreground">
           {alone ? t("team.alone") : t("team.transferHint")}
         </p>
       </div>

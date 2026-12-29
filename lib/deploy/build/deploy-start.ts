@@ -1,16 +1,18 @@
 import "server-only";
 import { appTraefikOverrides } from "../../data/apps/traefik-labels";
+import { currentExtension } from "../../auth/request-context";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, gt, lt, notExists } from "drizzle-orm";
 import { recordActivity, resolveActorUserId } from "../../data/activity";
 import { activityText } from "../../i18n/activity-text";
 import { loadAppGraph } from "../../data/app-graph-load";
 import { deploymentToRow } from "../../data/app-graph-rows/deployment";
 import { assertDataCopyIntact } from "../../data/data-copy";
-import { clearDeploymentLogs } from "../../data/deployment-logs";
+import { clearDeploymentLogs } from "../../data/deployments/logs";
 import { assertNotPausedForMove } from "../../data/deplo-move/source-guard";
 import { primaryDomainRow } from "../../data/domains/primary-domain";
 import { assertNotMigrating } from "../../data/migration-guard";
+import { assertTeamWritable } from "../../data/team-lifecycle/bounds";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {
@@ -22,6 +24,7 @@ import { branchHead } from "../../github/commits";
 import { githubFullName } from "../../github/repo-id";
 import { newId, nowIso } from "../../ids";
 import { userMayReachHost } from "../../membership";
+import { usesPastedCompose } from "../../utils";
 import type {
   CommitSignature,
   Deployment,
@@ -63,10 +66,14 @@ export async function startDeployment(
       commitSignature: CommitSignature | null;
       builtAt: string;
     } | null;
+    /** Deplo's own copy (a Deplo move, leaving a removed server): it lands in a suspended team, stopped. */
+    pastSuspension?: boolean;
   },
 ): Promise<string> {
   const project = await loadAppGraph(appId);
   if (!project) throw userError("apps.notFound");
+  // Hooks, git pushes and previews reach here without a member's capability check.
+  if (!opts.pastSuspension) await assertTeamWritable(project.teamId, appId);
   const preview = opts.preview ?? null;
   await appTraefikOverrides(appId, Boolean(preview));
   if (!preview && !project.migrateFromServerId)
@@ -74,7 +81,9 @@ export async function startDeployment(
   assertNotMigrating("app", project.name, project.migrationRunId);
   // A preview is its own stack; the app's is the one a copy is reading.
   if (!preview) await assertNotPausedForMove("app", appId);
-  await assertHostReachStillGranted(appId, project.name);
+  // A source's own file never reaches the host, so the mark is a pasted stack's the App has left.
+  if (usesPastedCompose(project))
+    await assertHostReachStillGranted(appId, project.name);
   const rollback = opts.rollback ?? null;
   const environment = opts.environment ?? (preview ? "preview" : "production");
   if (preview && environment !== "preview") {
@@ -83,14 +92,21 @@ export async function startDeployment(
   if (rollback && preview) {
     throw new Error("A pull request preview cannot be rolled back");
   }
-  const branch = opts.branch ?? project.repo?.branch ?? "main";
+  const branch = opts.branch ?? project.repo?.branch ?? "";
   // Known up front, so a building deploy already shows its commit; the build re-stamps the SHA it cloned.
   const fullName = githubFullName(project.repo);
-  const head =
+  const depId = newId("dpl");
+  const deployServerId = preview?.serverId || project.serverId;
+  const [head, primaryRow, creatorUserId, buildServerId] = await Promise.all([
     rollback || preview || !project.repo?.installationId || !fullName
       ? null
-      : await branchHead(fullName, branch, project.repo.installationId);
-  const primaryRow = preview ? null : await primaryDomainRow(appId);
+      : branchHead(fullName, branch, project.repo.installationId),
+    preview ? null : primaryDomainRow(appId),
+    opts.creatorProvider ? null : resolveActorUserId(opts.creator),
+    rollback?.imageRef
+      ? null
+      : resolveBuildServerFor(project, deployServerId, depId),
+  ]);
   const domain = preview ? preview.host : (primaryRow?.name ?? "");
   const scheme = preview
     ? domainScheme({ certProvider: preview.certProvider })
@@ -98,7 +114,6 @@ export async function startDeployment(
       ? domainScheme(primaryRow)
       : "https";
   const url = domain ? `${scheme}://${domain}` : "";
-  const depId = newId("dpl");
   const deployKey = preview ? preview.deployKey : project.slug;
 
   const dep: Deployment = {
@@ -130,26 +145,35 @@ export async function startDeployment(
     imageRef: rollback?.imageRef ?? null,
     rollbackOf: rollback?.deploymentId ?? null,
     creator: opts.creator,
-    creatorUserId: opts.creatorProvider
-      ? null
-      : await resolveActorUserId(opts.creator),
+    creatorUserId,
+    creatorExtension: opts.creatorProvider ? null : currentExtension(),
     creatorProvider: opts.creatorProvider ?? null,
     creatorUser: null,
-    serverId: preview?.serverId || project.serverId,
+    serverId: deployServerId,
     buildServerId: null,
   };
 
-  const deployServerId = preview?.serverId || project.serverId;
-  const buildServerId = rollback?.imageRef
-    ? null
-    : await resolveBuildServerFor(project, deployServerId, depId);
-  await getDb()
+  const [inserted] = await getDb()
     .insert(deploymentsTable)
     .values({
       ...deploymentToRow(dep),
       serverId: deployServerId,
       buildServerId,
-    });
+    })
+    .returning({ seq: deploymentsTable.seq });
+  // Two started at once: the newest one stays, whichever of them gets here first.
+  const isNewest = notExists(
+    getDb()
+      .select({ id: deploymentsTable.id })
+      .from(deploymentsTable)
+      .where(
+        and(
+          eq(deploymentsTable.appId, appId),
+          eq(deploymentsTable.deployKey, deployKey),
+          gt(deploymentsTable.seq, inserted!.seq),
+        ),
+      ),
+  );
   await clearDeploymentLogs(depId);
   if (preview) {
     await getDb()
@@ -163,7 +187,7 @@ export async function startDeployment(
         lastActivityAt: nowIso(),
         updatedAt: nowIso(),
       })
-      .where(eq(appPreviewsTable.id, preview.id));
+      .where(and(eq(appPreviewsTable.id, preview.id), isNewest));
   } else {
     await getDb()
       .update(appsTable)
@@ -174,7 +198,7 @@ export async function startDeployment(
         updatedAt: nowIso(),
         productionUrl: domain ? url : null,
       })
-      .where(eq(appsTable.id, appId));
+      .where(and(eq(appsTable.id, appId), isNewest));
   }
   await recordActivity(
     "deployment",
@@ -208,7 +232,7 @@ export async function startDeployment(
         eq(deploymentsTable.appId, appId),
         eq(deploymentsTable.deployKey, deployKey),
         eq(deploymentsTable.status, "queued"),
-        ne(deploymentsTable.id, depId),
+        lt(deploymentsTable.seq, inserted!.seq),
       ),
     );
 

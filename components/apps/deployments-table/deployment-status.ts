@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { gqlSubscribe } from "@/lib/graphql-client";
 import type { DeploymentStatus } from "@/lib/types/deployment";
-import { withLiveStatus } from "./status-overlay";
+import { shownStatus, withLiveStatus } from "./status-overlay";
 
 export const IN_PROGRESS = new Set<DeploymentStatus>(["queued", "building"]);
 
@@ -44,7 +44,7 @@ export function useLiveDeploymentStatuses(
 
   const statusOf = React.useCallback(
     (id: string, serverStatus: DeploymentStatus) =>
-      overlay.get(id) ?? serverStatus,
+      shownStatus(overlay, id, serverStatus, IN_PROGRESS.has(serverStatus)),
     [overlay],
   );
 
@@ -56,9 +56,9 @@ export function useLiveDeploymentStatuses(
   const slugKey = React.useMemo(() => {
     const s = new Set<string>();
     for (const r of rows)
-      if (IN_PROGRESS.has(overlay.get(r.id) ?? r.status)) s.add(r.appSlug);
+      if (IN_PROGRESS.has(statusOf(r.id, r.status))) s.add(r.appSlug);
     return [...s].sort().join(",");
-  }, [rows, overlay]);
+  }, [rows, statusOf]);
 
   React.useEffect(() => {
     if (!slugKey) return;

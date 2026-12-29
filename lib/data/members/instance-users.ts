@@ -12,15 +12,24 @@ import {
   twoFactor as twoFactorTable,
 } from "../../db/schema/auth";
 import { setUserPassword } from "../../auth/password-credential";
+import { revokeLinkSessions } from "../../auth/link-sessions";
 import { revokeAllSessions } from "../../auth/session-records";
+import { isStaffUser } from "../../auth/staff-two-factor";
 import { assertPasswordPolicy } from "../../auth/credential-rules";
 import { assertPasswordNotPwned } from "../../pwned-password";
 import { avatarUrlFor, teamAvatarUrl } from "../../avatar";
 import { instanceOwnerUserId } from "../instance-owner";
-import { requireInstanceAdmin } from "../../membership";
+import { requireInstanceAdmin, userInstanceGrants } from "../../membership";
+import { currentLocale } from "../../i18n/request-locale";
+import {
+  instancePermissionGroups,
+  setUserInstanceGrants,
+  type ExtensionPermissionGroup,
+} from "../roles/extension-grants";
 import { recordForEveryTeamOf } from "./activity-actor";
 import type { Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export interface GlobalUserDTO {
   userId: string;
@@ -55,6 +64,9 @@ export interface UserDetailDTO {
   twoFactorEnabled: boolean;
   passkeyCount: number;
   createdAt: string;
+  // Instance-reach function permissions: the extensions that declare some, and those this person was given.
+  extensionGroups: ExtensionPermissionGroup[];
+  extensionGrants: string[];
   teams: {
     teamId: string;
     teamName: string;
@@ -171,6 +183,8 @@ export async function getUserDetail(userId: string): Promise<UserDetailDTO> {
     twoFactorEnabled: u.twoFactorEnabled ?? false,
     passkeyCount: passkeyRows.length,
     createdAt: u.createdAt,
+    extensionGroups: await instancePermissionGroups(currentLocale()),
+    extensionGrants: await userInstanceGrants(userId),
     teams: teamRows.map((t) => ({
       teamId: t.teamId,
       teamName: t.teamName ?? "(unknown)",
@@ -200,6 +214,8 @@ export async function updateUserAdmin(input: {
   canExposePorts: boolean;
   canMountHostVolumes: boolean;
   canConfigureTraefik?: boolean;
+  // Left out: the grants stay as they are.
+  extensionGrants?: string[];
   newPassword?: string;
 }): Promise<void> {
   const { userId: actingUserId } = await requireInstanceAdmin();
@@ -274,6 +290,10 @@ export async function updateUserAdmin(input: {
         canConfigureTraefik: input.canConfigureTraefik,
       })
       .where(eq(usersTable.id, input.userId));
+    if (input.extensionGrants)
+      await setUserInstanceGrants(tx, input.userId, input.extensionGrants);
+    if (await isStaffUser(input.userId, tx))
+      await revokeLinkSessions(tx, input.userId);
     if (newPassword) await setUserPassword(input.userId, newPassword, tx);
   });
 
@@ -291,8 +311,10 @@ export async function updateUserAdmin(input: {
   await recordForEveryTeamOf(
     "member",
     input.userId,
-    `Updated user @${target.username}` +
-      (newPassword ? " (password reset)" : ""),
+    activityText("members.userUpdated", {
+      username: target.username,
+      password: newPassword ? "reset" : "kept",
+    }),
   );
 }
 
@@ -327,7 +349,7 @@ export async function resetUserTwoFactor(userId: string): Promise<void> {
   await recordForEveryTeamOf(
     "security",
     userId,
-    `Reset two-factor authentication for @${target.username}`,
+    activityText("members.twoFactorReset", { username: target.username }),
   );
 }
 
@@ -353,8 +375,9 @@ export async function resetUserPasskeys(userId: string): Promise<void> {
   await recordForEveryTeamOf(
     "security",
     userId,
-    removed.length === 1
-      ? `Removed @${target.username}'s passkey`
-      : `Removed @${target.username}'s ${removed.length} passkeys`,
+    activityText("members.passkeysReset", {
+      username: target.username,
+      count: removed.length,
+    }),
   );
 }

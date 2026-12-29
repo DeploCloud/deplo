@@ -12,7 +12,7 @@ import { deploMoves } from "../../db/schema/control-plane/deplo-move";
 import { translateError, UserError } from "../../i18n/user-error";
 
 // ADR-0035: only the NEW Deplo ever freezes, and only while the old one's database copy lands in it.
-export interface FrozenState {
+interface FrozenState {
   state: "copying";
   // The old Deplo it is copied from.
   peerUrl: string | null;
@@ -53,7 +53,7 @@ export function frozenMessage(f: Pick<FrozenState, "peerUrl">): string {
   return `A Deplo is being copied here from ${f.peerUrl ?? "another machine"}. Changes are paused until its data is in.`;
 }
 
-export const FROZEN_CACHE_MS = 2_000;
+const FROZEN_CACHE_MS = 2_000;
 
 // On globalThis: route handlers and instrumentation are separate bundles that must share one answer.
 const CACHE_KEY = Symbol.for("deplo.move.frozen");
@@ -101,7 +101,7 @@ async function readFrozen(
   };
 }
 
-export async function assertNotFrozen(): Promise<void> {
+async function assertNotFrozen(): Promise<void> {
   const frozen = await instanceFrozen();
   if (frozen) throw new InstanceFrozenError(frozen);
 }

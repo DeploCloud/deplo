@@ -1,6 +1,6 @@
 // A replica is a compose container named `<project>-<service>-<n>`; the index is read from the name, never stored.
 
-export interface ReplicaLabel {
+interface ReplicaLabel {
   // What the person reads and logs are tagged with: `web-2`.
   label: string;
   // The service's own name without the index: `web`.

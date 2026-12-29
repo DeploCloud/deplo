@@ -4,13 +4,16 @@ import { listServersForTeam, canHostWorkloads } from "../servers/roster";
 import {
   requireActiveTeamId,
   requireCapability,
-  canExposePorts,
+  requireExposePorts,
 } from "../../membership";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { mapCheckPortUnsupported } from "../../infra/agent-client/errors";
 import { MAX_PORT } from "../../databases/ports";
-import { hostPortClaimed } from "../host-ports";
+import { hostPortClaimed } from "../servers/host-ports";
 import { userError } from "../../i18n/user-error";
+import { withoutRefused } from "../hosting/userns";
+import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";
+import { capsServerChoice } from "../team-lifecycle/ceiling";
 
 const EXPOSE_PORT_MIN = 20000;
 const EXPOSE_PORT_MAX = 40000;
@@ -22,14 +25,35 @@ export async function resolveTeamServer(teamId: string, serverId?: string) {
   if (serverId) {
     server = servers.find((s) => s.id === serverId);
     if (!server) throw userError("databases.server.notFound");
-  } else if (servers.length === 1) {
-    server = servers[0];
+    await assertQuotaServer(teamId, server);
   } else {
-    throw userError("databases.server.pick");
+    // Only where the database could be provisioned, home or not.
+    server = await placeQuotaWorkload(
+      teamId,
+      servers.filter((s) => s.agent?.certFingerprint),
+    );
+    // A capped member has no picker to answer with.
+    if (!server) {
+      const open = await withoutRefused(servers);
+      if (open.length === 1 || (await capsServerChoice(teamId)))
+        server = open.find((s) => s.agent?.certFingerprint) ?? open[0];
+    }
+    if (!server) throw userError("databases.server.pick");
   }
   if (!server.agent?.certFingerprint)
     throw userError("databases.server.notProvisioned", { server: server.name });
   return server;
+}
+
+/** A public database: in hosting the team's address on that server (any, before it is known), elsewhere the person's grant. */
+export async function assertMayPublishDatabase(
+  serverId: string | null,
+  databaseId = "",
+): Promise<void> {
+  await requireExposePorts(
+    serverId ? { serverId, id: databaseId } : undefined,
+    "databases.port.needsDedicatedIp",
+  );
 }
 
 async function isHostPortFree(
@@ -75,8 +99,9 @@ export async function hostPortsInUse(
   ports: number[],
 ): Promise<{ checked: boolean; inUse: number[]; reason: string | null }> {
   const teamId = await requireActiveTeamId();
-  if (!(await canExposePorts())) throw userError("access.publishPorts");
+  await assertMayPublishDatabase(null);
   const server = await resolveTeamServer(teamId, serverId);
+  await assertMayPublishDatabase(server.id);
 
   const wanted = [...new Set(ports)]
     .filter((p) => Number.isInteger(p) && p >= 1 && p <= MAX_PORT)
@@ -107,8 +132,9 @@ export async function generateAvailableDbPort(input: {
   serverId?: string;
 }): Promise<number> {
   const { teamId } = await requireCapability("create_databases");
-  if (!(await canExposePorts())) throw userError("access.publishPorts");
+  await assertMayPublishDatabase(null);
   const server = await resolveTeamServer(teamId, input.serverId);
+  await assertMayPublishDatabase(server.id);
 
   const span = EXPOSE_PORT_MAX - EXPOSE_PORT_MIN + 1;
   const start = Math.floor(Math.random() * span);

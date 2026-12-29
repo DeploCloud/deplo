@@ -1,131 +1,45 @@
-import { test, before, after, beforeEach } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
-import type { PGlite } from "@electric-sql/pglite";
-import { and, asc, desc, eq, like } from "drizzle-orm";
-
+import { and, asc, eq, like } from "drizzle-orm";
 import { runWithIdentity } from "../../auth/request-context";
-import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
-import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
+import { getDb } from "../../db/client";
 import {
-  membershipCapabilities,
-  memberships,
   teamRoles,
   teamRoleCapabilities,
 } from "../../db/schema/control-plane/access-control";
-import {
-  extensionDecisions,
-  extensionInstallations,
-} from "../../db/schema/control-plane/extensions";
+import { extensionInstallations } from "../../db/schema/control-plane/extensions";
 import { users } from "../../db/schema/control-plane/identity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { projects } from "../../db/schema/control-plane/projects";
 import { packDepx } from "../../extensions/depx-test-helpers";
 import { install } from "../../extensions/host/host-test-helpers";
-import { judgeClick, openRun } from "../../extensions/judge";
 import { UserError } from "../../i18n/user-error";
-import { nowIso } from "../../ids";
-import { uninstallExtension } from "../extension-packages";
-import { addExistingMember, updateMember } from "../members/assignment";
-import { transferTeamOwnership } from "../team-ownership";
-import {
-  addUserToTeam,
-  setMemberAccess,
-  setUserTeamAccess,
-} from "../user-access";
-import { memberExtensionGrants as memberGrants } from "../../membership";
-import { CAPABILITY_PRESETS } from "../../membership-shared";
-import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import { uninstallExtension } from "../extensions/packages";
+import { updateMember } from "../members/assignment";
+import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { ensureTeamRoles, resetRole } from "./builtin-roles";
-import {
-  backfillExtensionGrants,
-  extensionPermissionGroups,
-} from "./extension-grants";
+import { extensionPermissionGroups } from "./extension-grants";
 import { createRole, updateRole } from "./role-editing";
 import { listRoles } from "./role-list";
+import {
+  DEV,
+  INSPECT,
+  MEMBER,
+  REPORT,
+  RUN,
+  VIEWER,
+  asOwner,
+  click,
+  db,
+  dbg,
+  extensionGrantsFixture,
+  held,
+} from "./extension-grants-test-helpers";
 
-const MEMBER = "user_member";
-const VIEWER = "user_viewer";
-const DEV = "user_dev";
+extensionGrantsFixture();
+
 const T0 = "2026-01-01T00:00:00.000Z";
-
-const INSPECT = "ext.dbg.inspect_app";
-const REPORT = "ext.dbg.read_report";
-const RUN = "ext.dbg.run_suite";
-
-const dbg = (over: Record<string, unknown> = {}) =>
-  packDepx({
-    slug: "dbg",
-    name: "Dbg",
-    permissions: [],
-    user_permissions: [
-      {
-        name: INSPECT,
-        label: "Inspect one app",
-        reach: "resource",
-        defaults: { owner: true, member: true, viewer: true },
-      },
-      {
-        name: REPORT,
-        label: "Read the report",
-        reach: "team",
-        defaults: { owner: true, member: true, viewer: false },
-      },
-      {
-        name: RUN,
-        label: "Run the suite",
-        reach: "instance",
-        defaults: { owner: true, member: false, viewer: false },
-      },
-    ],
-    actions: {
-      "dbg.inspect": INSPECT,
-      "dbg.report": REPORT,
-      "dbg.run": RUN,
-      "dbg.ping": "view",
-    },
-    ...over,
-  });
-
-let db: TestDb;
-let pg: PGlite;
-
-before(async () => {
-  ({ db, pg } = await makeTestDb());
-  __setTestDb(db);
-});
-
-after(async () => {
-  __resetTestDb();
-  await pg.close();
-});
-
-beforeEach(async () => {
-  process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-grants-"));
-  await truncateAll(pg);
-  await seedIdentity(db, {
-    users: [
-      { id: USER_1, teamId: TEAM_A, role: "owner" },
-      { id: MEMBER, teamId: TEAM_A, role: "member", isInstanceAdmin: false },
-      { id: VIEWER, teamId: TEAM_A, role: "viewer", isInstanceAdmin: false },
-      { id: DEV, teamId: TEAM_A, role: "member", isInstanceAdmin: false },
-      { id: "user_b", teamId: TEAM_B, role: "owner", isInstanceAdmin: false },
-    ],
-  });
-  await db.insert(instanceSettings).values({
-    id: "default",
-    experimentalFeaturesEnabled: true,
-    updatedAt: nowIso(),
-  });
-  // Team A has opened its roles once; team B never has, so its built-in roles do not exist yet.
-  await ensureTeamRoles(getDb(), TEAM_A);
-});
-
-const asOwner = <T>(fn: () => Promise<T>) =>
-  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
 
 async function granted(teamId: string): Promise<Record<string, string[]>> {
   const rows = await db
@@ -147,49 +61,12 @@ async function granted(teamId: string): Promise<Record<string, string[]>> {
   return out;
 }
 
-/** Clicks a function as a person of team A: null when filter 3 lets it through, else its reason. */
-async function click(userId: string, fn: string): Promise<string | null> {
-  const [row] = await db
-    .select({ id: extensionInstallations.id })
-    .from(extensionInstallations)
-    .where(eq(extensionInstallations.slug, "dbg"))
-    .orderBy(desc(extensionInstallations.installedAt));
-  const run = await openRun({
-    installationId: row.id,
-    trigger: "ui",
-    teamId: TEAM_A,
-    mainAction: fn,
-    userId,
-  });
-  await judgeClick(run).catch(() => {});
-  const [d] = await db
-    .select()
-    .from(extensionDecisions)
-    .where(eq(extensionDecisions.runId, run.id));
-  return d.reason;
-}
-
 async function customRole(): Promise<string> {
   const role = await asOwner(() =>
     createRole({ name: "Dev", capabilities: ["view"] }),
   );
   await asOwner(() => updateMember({ userId: DEV, roleId: role.id }));
   return role.id;
-}
-
-/** The function permissions written on a member's own row: what every check reads. */
-async function held(userId: string): Promise<string[]> {
-  const rows = await db
-    .select({ name: membershipCapabilities.capability })
-    .from(membershipCapabilities)
-    .where(
-      and(
-        eq(membershipCapabilities.membershipId, `mem_${userId}`),
-        like(membershipCapabilities.capability, "ext.%"),
-      ),
-    )
-    .orderBy(asc(membershipCapabilities.capability));
-  return rows.map((r) => r.name);
 }
 
 test("an install gives every built-in role and its holders their defaults, instance reach aside", async () => {
@@ -237,7 +114,7 @@ test("filter 3 passes an ext permission the person's role holds, by reach", asyn
   );
   assert.equal(await click(VIEWER, "dbg.inspect"), null);
   assert.equal(await click(VIEWER, "dbg.ping"), null);
-  // Instance reach is given to nobody: the instance admin uses it, an owner who is not one does not.
+  // Instance reach is in no role: the instance admin uses it, an owner who is not one does not.
   assert.equal(await click(USER_1, "dbg.run"), null);
   await db
     .update(users)
@@ -245,11 +122,11 @@ test("filter 3 passes an ext permission the person's role holds, by reach", asyn
     .where(eq(users.id, USER_1));
   assert.equal(
     await click(USER_1, "dbg.run"),
-    "only an instance admin uses an instance permission",
+    "the person lacks the function's permission",
   );
   assert.equal(
     await click(MEMBER, "dbg.run"),
-    "only an instance admin uses an instance permission",
+    "the person lacks the function's permission",
   );
 });
 
@@ -417,7 +294,7 @@ test("uninstall takes the grants out; a reinstall starts again from the defaults
   );
   await asOwner(() => uninstallExtension(first));
   assert.deepEqual(await granted(TEAM_A), {});
-  assert.deepEqual(await asOwner(() => extensionPermissionGroups()), []);
+  assert.deepEqual(await asOwner(() => extensionPermissionGroups("en")), []);
   // The removed installation is no longer judged at all.
   assert.equal(
     await click(USER_1, "dbg.report"),
@@ -436,7 +313,7 @@ test("uninstall takes the grants out; a reinstall starts again from the defaults
   );
 });
 
-test("the roles editor lists one group per active extension, only with experimental features on", async () => {
+test("the roles editor lists one group per active extension, only with beta features on", async () => {
   const id = await install(
     packDepx(
       {
@@ -467,7 +344,7 @@ test("the roles editor lists one group per active extension, only with experimen
       },
     ),
   );
-  const groups = await asOwner(() => extensionPermissionGroups());
+  const groups = await asOwner(() => extensionPermissionGroups("en"));
   assert.deepEqual(groups, [
     {
       slug: "dbg",
@@ -480,286 +357,6 @@ test("the roles editor lists one group per active extension, only with experimen
       ],
     },
   ]);
-  await db.update(instanceSettings).set({ experimentalFeaturesEnabled: false });
-  assert.deepEqual(await asOwner(() => extensionPermissionGroups()), []);
-});
-
-const builtinRole = async (key: string) =>
-  (
-    await db
-      .select({ id: teamRoles.id })
-      .from(teamRoles)
-      .where(and(eq(teamRoles.teamId, TEAM_A), eq(teamRoles.builtinKey, key)))
-  )[0].id;
-
-test("the Judge reads the member's own set, never their role", async () => {
-  await install(dbg());
-  // A role row changed behind Deplo's back reaches nobody until a role edit re-writes its holders.
-  await db
-    .delete(teamRoleCapabilities)
-    .where(
-      and(
-        eq(teamRoleCapabilities.roleId, await builtinRole("member")),
-        eq(teamRoleCapabilities.capability, REPORT),
-      ),
-    );
-  assert.equal(await click(MEMBER, "dbg.report"), null);
-  await db
-    .delete(membershipCapabilities)
-    .where(
-      and(
-        eq(membershipCapabilities.membershipId, `mem_${MEMBER}`),
-        eq(membershipCapabilities.capability, REPORT),
-      ),
-    );
-  assert.equal(
-    await click(MEMBER, "dbg.report"),
-    "the person lacks the function's permission",
-  );
-});
-
-test("every way a member gets a role writes its function permissions on them", async () => {
-  await install(dbg());
-  const viewer = await builtinRole("viewer");
-  const member = await builtinRole("member");
-  // The member editor, the role picker, and the instance admin's access editor.
-  await asOwner(() =>
-    setMemberAccess({ userId: MEMBER, roleId: viewer, granular: false }),
-  );
-  assert.deepEqual(await held(MEMBER), [INSPECT]);
-  await asOwner(() => updateMember({ userId: MEMBER, roleId: member }));
-  assert.deepEqual(await held(MEMBER), [INSPECT, REPORT]);
-  await asOwner(() =>
-    setUserTeamAccess({
-      userId: MEMBER,
-      teamId: TEAM_A,
-      roleId: viewer,
-      granular: false,
-    }),
-  );
-  assert.deepEqual(await held(MEMBER), [INSPECT]);
-  // Joining a team, and being handed it.
-  await asOwner(() =>
-    addUserToTeam({ userId: "user_b", teamId: TEAM_A, roleId: member }),
-  );
-  assert.deepEqual((await memberGrants("user_b", TEAM_A)).sort(), [
-    INSPECT,
-    REPORT,
-  ]);
-  await asOwner(() =>
-    transferTeamOwnership({ userId: VIEWER, password: "password1" }),
-  );
-  assert.deepEqual(await held(VIEWER), [INSPECT, REPORT]);
-  // Uninstalling takes them off the members too.
-  const [row] = await db
-    .select({ id: extensionInstallations.id })
-    .from(extensionInstallations);
-  await asOwner(() => uninstallExtension(row.id));
-  for (const u of [USER_1, MEMBER, VIEWER]) assert.deepEqual(await held(u), []);
-});
-
-test("a Custom member holds their own function permissions, bounded by the actor and their reach", async () => {
-  await install(dbg());
-  const viewer = await builtinRole("viewer");
-  await asOwner(() =>
-    setMemberAccess({
-      userId: MEMBER,
-      roleId: viewer,
-      granular: false,
-      extensionPermissions: [REPORT],
-    }),
-  );
-  assert.deepEqual(await held(MEMBER), [REPORT]);
-  const [m] = await db
-    .select({ custom: memberships.customCapabilities })
-    .from(memberships)
-    .where(eq(memberships.userId, MEMBER));
-  assert.equal(m.custom, true);
-  assert.equal(await click(MEMBER, "dbg.report"), null);
-  assert.equal(
-    await click(MEMBER, "dbg.inspect"),
-    "the person lacks the function's permission",
-  );
-  // Editing the role they are based on leaves their own set alone.
-  await asOwner(() =>
-    updateRole({
-      id: viewer,
-      name: "Viewer",
-      extensionPermissions: [INSPECT, REPORT],
-    }),
-  );
-  assert.deepEqual(await held(MEMBER), [REPORT]);
-  assert.deepEqual(await held(VIEWER), [INSPECT, REPORT]);
-
-  // Only what the actor holds: a member given manage_members cannot hand out what they lack.
-  const memberRole = await builtinRole("member");
-  await asOwner(() =>
-    updateRole({
-      id: memberRole,
-      name: "Member",
-      capabilities: [...CAPABILITY_PRESETS.member, "manage_members"],
-      extensionPermissions: [],
-    }),
-  );
-  await assert.rejects(
-    runWithIdentity({ userId: DEV, teamId: TEAM_A }, () =>
-      setMemberAccess({
-        userId: MEMBER,
-        roleId: viewer,
-        granular: false,
-        extensionPermissions: [INSPECT],
-      }),
-    ),
-    (e) => e instanceof UserError && e.key === "teams.access.beyondYours",
-  );
-  await assert.rejects(
-    asOwner(() =>
-      setMemberAccess({
-        userId: VIEWER,
-        roleId: viewer,
-        granular: false,
-        extensionPermissions: [RUN],
-      }),
-    ),
-    (e) => e instanceof UserError && e.key === "members.roles.extensionGone",
-  );
-  // Limited to a few places, a Custom set keeps only resource reach.
-  await asOwner(() =>
-    setMemberAccess({
-      userId: VIEWER,
-      roleId: viewer,
-      granular: true,
-      grants: [],
-      extensionPermissions: [INSPECT, REPORT],
-    }),
-  );
-  assert.deepEqual(await held(VIEWER), [INSPECT]);
-});
-
-test("assigning a role is bounded like a capability: none that gives function permissions the actor lacks", async () => {
-  await install(dbg());
-  const viewer = await builtinRole("viewer");
-  const memberRole = await builtinRole("member");
-  await asOwner(() =>
-    updateRole({
-      id: memberRole,
-      name: "Member",
-      capabilities: [...CAPABILITY_PRESETS.member, "manage_members"],
-      extensionPermissions: [],
-    }),
-  );
-  const asDev = <T>(fn: () => Promise<T>) =>
-    runWithIdentity({ userId: DEV, teamId: TEAM_A }, fn);
-  // The viewer role gives INSPECT, which DEV does not hold.
-  await assert.rejects(
-    asDev(() => updateMember({ userId: MEMBER, roleId: viewer })),
-    (e) => e instanceof UserError && e.key === "members.roleBeyondYours",
-  );
-  await assert.rejects(
-    asDev(() =>
-      setMemberAccess({ userId: MEMBER, roleId: viewer, granular: false }),
-    ),
-    (e) => e instanceof UserError && e.key === "teams.access.beyondYours",
-  );
-  assert.deepEqual(await held(MEMBER), []);
-  await asOwner(() =>
-    updateRole({ id: viewer, name: "Viewer", extensionPermissions: [] }),
-  );
-  await asDev(() => updateMember({ userId: MEMBER, roleId: viewer }));
-  await asDev(() =>
-    setMemberAccess({ userId: MEMBER, roleId: memberRole, granular: false }),
-  );
-});
-
-test("the boot backfill writes the rows role holders miss, once, and leaves own sets alone", async () => {
-  await install(dbg());
-  const viewer = await builtinRole("viewer");
-  await asOwner(() =>
-    setMemberAccess({
-      userId: DEV,
-      roleId: viewer,
-      granular: false,
-      extensionPermissions: [],
-    }),
-  );
-  // An install made before members held their function permissions.
-  await db
-    .delete(membershipCapabilities)
-    .where(like(membershipCapabilities.capability, "ext.%"));
-  await backfillExtensionGrants();
-  assert.deepEqual(await held(USER_1), [INSPECT, REPORT]);
-  assert.deepEqual(await held(MEMBER), [INSPECT, REPORT]);
-  assert.deepEqual(await held(VIEWER), [INSPECT]);
-  assert.deepEqual(await held(DEV), []);
-  const before = await db.select().from(membershipCapabilities);
-  await backfillExtensionGrants();
-  assert.deepEqual(await db.select().from(membershipCapabilities), before);
-});
-
-test("adopting a built-in role writes its function permissions with it, or neither", async () => {
-  await install(dbg());
-  await pg.exec(`
-    create function refuse() returns trigger language plpgsql as $$ begin raise exception 'grants down'; end $$;
-    create trigger refuse before insert on membership_capabilities for each row
-      when (new.capability like 'ext.%') execute function refuse();`);
-  try {
-    await assert.rejects(
-      ensureTeamRoles(getDb(), TEAM_B),
-      /insert into "membership_capabilities"/,
-    );
-  } finally {
-    await pg.exec(
-      `drop trigger refuse on membership_capabilities; drop function refuse();`,
-    );
-  }
-  const [b] = await db
-    .select({ roleId: memberships.roleId })
-    .from(memberships)
-    .where(eq(memberships.userId, "user_b"));
-  assert.equal(b.roleId, null);
-  await ensureTeamRoles(getDb(), TEAM_B);
-  assert.deepEqual(await held("user_b"), [INSPECT, REPORT]);
-});
-
-test("a hand-picked set that matches a role is bounded by the role's function permissions", async () => {
-  await install(dbg());
-  const viewer = await builtinRole("viewer");
-  const memberRole = await builtinRole("member");
-  await asOwner(() =>
-    updateRole({
-      id: memberRole,
-      name: "Member",
-      capabilities: [...CAPABILITY_PRESETS.member, "manage_members"],
-      extensionPermissions: [],
-    }),
-  );
-  const asDev = <T>(fn: () => Promise<T>) =>
-    runWithIdentity({ userId: DEV, teamId: TEAM_A }, fn);
-  const viewerSet = {
-    role: "viewer" as const,
-    capabilities: [...CAPABILITY_PRESETS.viewer],
-  };
-  // The set matches the Viewer role, which gives INSPECT: DEV does not hold it.
-  await assert.rejects(
-    asDev(() => updateMember({ userId: MEMBER, ...viewerSet })),
-    (e) => e instanceof UserError && e.key === "members.roleBeyondYours",
-  );
-  await assert.rejects(
-    asDev(() => addExistingMember({ userId: "user_b", ...viewerSet })),
-    (e) => e instanceof UserError && e.key === "members.roleBeyondYours",
-  );
-  const [before] = await db
-    .select({ roleId: memberships.roleId })
-    .from(memberships)
-    .where(eq(memberships.userId, MEMBER));
-  assert.equal(before.roleId, memberRole);
-  await asOwner(() =>
-    updateRole({ id: viewer, name: "Viewer", extensionPermissions: [] }),
-  );
-  await asDev(() => updateMember({ userId: MEMBER, ...viewerSet }));
-  const [m] = await db
-    .select({ roleId: memberships.roleId })
-    .from(memberships)
-    .where(eq(memberships.userId, MEMBER));
-  assert.equal(m.roleId, viewer);
+  await db.update(instanceSettings).set({ extensionsEnabled: false });
+  assert.deepEqual(await asOwner(() => extensionPermissionGroups("en")), []);
 });

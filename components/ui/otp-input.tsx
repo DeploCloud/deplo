@@ -9,30 +9,29 @@ import {
   isComplete,
   moveCaret,
   pasteDigits,
+  refocus,
   typeOrFill,
-} from "@/lib/otp-field";
+} from "@/lib/auth/otp-field";
 import { cn } from "@/lib/utils";
+
+const DIGITS = 6;
 
 export function OtpInput({
   value,
   onChange,
   onComplete,
-  length = 6,
   disabled = false,
   autoFocus = false,
   invalid = false,
   label,
-  className,
 }: {
   value: string;
   onChange: (value: string) => void;
   onComplete?: (value: string) => void;
-  length?: number;
   disabled?: boolean;
   autoFocus?: boolean;
   invalid?: boolean;
   label?: string;
-  className?: string;
 }) {
   const t = useTranslations("common.otp");
   const refs = React.useRef<(HTMLInputElement | null)[]>([]);
@@ -49,29 +48,29 @@ export function OtpInput({
 
   const filledRef = React.useRef(value.length > 0);
   React.useEffect(() => {
-    const wasFilled = filledRef.current;
-    filledRef.current = value.length > 0;
-    if (!disabled && wasFilled && value.length === 0) focusBox(0);
+    const next = refocus(filledRef.current, value, disabled);
+    filledRef.current = next.filled;
+    if (next.focus) focusBox(0);
   }, [value, disabled, focusBox]);
 
   function apply(edit: { value: string; caret: number }) {
     editedRef.current = edit.value;
     if (edit.value !== value) onChange(edit.value);
     focusBox(edit.caret);
-    if (edit.value !== value && isComplete(edit.value, length))
+    if (edit.value !== value && isComplete(edit.value, DIGITS))
       onComplete?.(edit.value);
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>, i: number) {
     if (e.key === "Backspace") {
       e.preventDefault();
-      apply(backspace(value, i, length));
+      apply(backspace(value, i, DIGITS));
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      focusBox(moveCaret(value, i, -1, length));
+      focusBox(moveCaret(value, i, -1, DIGITS));
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
-      focusBox(moveCaret(value, i, 1, length));
+      focusBox(moveCaret(value, i, 1, DIGITS));
     }
   }
 
@@ -79,9 +78,9 @@ export function OtpInput({
     <div
       role="group"
       aria-label={label ?? t("label")}
-      className={cn("flex items-center justify-center gap-2", className)}
+      className="flex items-center justify-center gap-2"
     >
-      {Array.from({ length }, (_, i) => {
+      {Array.from({ length: DIGITS }, (_, i) => {
         const char = value[i] ?? "";
         return (
           <input
@@ -97,20 +96,20 @@ export function OtpInput({
             value={char}
             disabled={disabled}
             autoFocus={autoFocus && i === 0}
-            aria-label={t("digit", { index: i + 1, count: length })}
+            aria-label={t("digit", { index: i + 1, count: DIGITS })}
             aria-invalid={invalid || undefined}
             onChange={(e) => {
-              apply(typeOrFill(value, i, e.target.value, !char, length));
+              apply(typeOrFill(value, i, e.target.value, !char, DIGITS));
             }}
             onKeyDown={(e) => onKeyDown(e, i)}
             onPaste={(e) => {
               e.preventDefault();
               apply(
-                pasteDigits(value, i, e.clipboardData.getData("text"), length),
+                pasteDigits(value, i, e.clipboardData.getData("text"), DIGITS),
               );
             }}
             onFocus={() => {
-              const legal = caretFor(editedRef.current, length);
+              const legal = caretFor(editedRef.current, DIGITS);
               if (i > legal) focusBox(legal);
               else refs.current[i]?.select();
             }}

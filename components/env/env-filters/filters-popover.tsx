@@ -21,7 +21,7 @@ function matches(opt: FacetOption, q: string): boolean {
 }
 
 // What a section reads of a facet: an env facet and a toolbar facet both fit.
-export type SectionFacet = Pick<
+type SectionFacet = Pick<
   EnvFacet<never>,
   "label" | "icon" | "options" | "searchable"
 >;

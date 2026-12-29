@@ -2,7 +2,8 @@ import "server-only";
 
 import { and, eq, inArray, isNull } from "drizzle-orm";
 
-import { getCurrentUser, actorName } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
+import { currentExtension } from "../../auth/request-context";
 import { getDb } from "../../db/client";
 import { apps } from "../../db/schema/control-plane/apps";
 import {
@@ -12,17 +13,22 @@ import {
 } from "../../db/schema/control-plane/security-updates";
 import { newId, nowIso } from "../../ids";
 import { requireCapability } from "../../membership";
-import { joinNames } from "../../utils";
+import {
+  activityText,
+  namedTarget,
+  type ActivityParams,
+} from "../../i18n/activity-text";
 import { recordActivity } from "../activity";
 import { getDatabase } from "../databases/rows";
 import { requireAppCapability } from "../node-access";
+import { findingsImage } from "./read";
 import { userError } from "../../i18n/user-error";
 
-export const IGNORE_DAYS = [30, 90, 180] as const;
+const IGNORE_DAYS = [30, 90, 180] as const;
 const VULN_ID = /^[A-Za-z0-9._:-]{1,100}$/;
 const MAX_REASON = 500;
 
-export interface IgnoreTarget {
+interface IgnoreTarget {
   appId?: string | null;
   databaseId?: string | null;
   vulnIds: string[];
@@ -38,7 +44,7 @@ async function resolveTarget(t: IgnoreTarget) {
   if (Boolean(t.appId) === Boolean(t.databaseId))
     throw userError("instance.securityUpdates.oneTarget");
   if (t.appId) {
-    const { teamId } = await requireAppCapability(
+    const { teamId, userId } = await requireAppCapability(
       t.appId,
       "ignore_security_updates",
     );
@@ -50,16 +56,24 @@ async function resolveTarget(t: IgnoreTarget) {
     if (!app) throw userError("apps.notFound");
     return {
       teamId,
+      userId,
       appId: t.appId,
       databaseId: null,
       name: app.name,
       vulnIds,
     };
   }
-  const { teamId } = await requireCapability("ignore_security_updates");
+  const { teamId, userId } = await requireCapability("ignore_security_updates");
   const db = await getDatabase(t.databaseId!);
   if (!db || db.teamId !== teamId) throw userError("databases.notFound");
-  return { teamId, appId: null, databaseId: db.id, name: db.name, vulnIds };
+  return {
+    teamId,
+    userId,
+    appId: null,
+    databaseId: db.id,
+    name: db.name,
+    vulnIds,
+  };
 }
 
 function subjectOf(appId: string | null, databaseId: string | null) {
@@ -77,18 +91,11 @@ async function describe(
   appId: string | null,
   databaseId: string | null,
   vulnIds: string[],
-): Promise<string> {
+): Promise<ActivityParams> {
   const rows = await getDb()
     .selectDistinct({ name: securityFindings.packageName })
     .from(securityFindings)
-    .innerJoin(
-      workloadImages,
-      and(
-        eq(workloadImages.serverId, securityFindings.serverId),
-        eq(workloadImages.workloadId, securityFindings.workloadId),
-        eq(workloadImages.service, securityFindings.service),
-      ),
-    )
+    .innerJoin(workloadImages, findingsImage)
     .where(
       and(
         eq(workloadImages.teamId, teamId),
@@ -100,8 +107,14 @@ async function describe(
     );
   const names = rows.map((r) => r.name).sort();
   if (names.length === 0)
-    return vulnIds.length === 1 ? vulnIds[0] : `${vulnIds.length} advisories`;
-  return `the ${joinNames(names)} security ${names.length === 1 ? "update" : "updates"}`;
+    return vulnIds.length === 1
+      ? { what: "id", last: vulnIds[0] }
+      : { what: "many", count: vulnIds.length };
+  return {
+    what: "packages",
+    rest: names.slice(0, -1).join(", ") || "none",
+    last: names[names.length - 1],
+  };
 }
 
 export async function ignoreSecurityUpdate(
@@ -112,7 +125,7 @@ export async function ignoreSecurityUpdate(
   if (!(IGNORE_DAYS as readonly number[]).includes(days))
     throw userError("instance.securityUpdates.days");
   const reason = (t.reason ?? "").trim().slice(0, MAX_REASON);
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   const now = nowIso();
   const expiresAt = new Date(Date.now() + days * 86_400_000).toISOString();
   await getDb()
@@ -126,8 +139,9 @@ export async function ignoreSecurityUpdate(
         vulnId,
         reason,
         expiresAt,
-        createdBy: user.name,
-        createdByUserId: user.id,
+        createdBy: actor,
+        createdByUserId: target.userId,
+        createdByExtension: currentExtension(),
         createdAt: now,
       })),
     )
@@ -138,10 +152,12 @@ export async function ignoreSecurityUpdate(
         securityIgnores.vulnId,
       ],
       set: {
+        teamId: target.teamId,
         reason,
         expiresAt,
-        createdBy: user.name,
-        createdByUserId: user.id,
+        createdBy: actor,
+        createdByUserId: target.userId,
+        createdByExtension: currentExtension(),
         createdAt: now,
       },
     });
@@ -153,8 +169,13 @@ export async function ignoreSecurityUpdate(
   );
   await recordActivity(
     "security_update",
-    `Ignored ${what} in ${target.name} until ${expiresAt.slice(0, 10)}${reason ? `: ${reason}` : ""}`,
-    user.name,
+    activityText("security.ignored", {
+      ...what,
+      ...namedTarget(target.appId ? "app" : "database", target.name),
+      date: expiresAt.slice(0, 10),
+      reason: reason || "none",
+    }),
+    actor,
     target.appId,
     target.teamId,
     null,
@@ -168,8 +189,8 @@ export async function unignoreSecurityUpdate(t: IgnoreTarget): Promise<void> {
   const removed = await getDb()
     .delete(securityIgnores)
     .where(
+      // By app or database alone: resolveTarget checked the team, and a moved one keeps its old team's rows.
       and(
-        eq(securityIgnores.teamId, target.teamId),
         subjectOf(target.appId, target.databaseId),
         inArray(securityIgnores.vulnId, target.vulnIds),
       ),
@@ -184,7 +205,10 @@ export async function unignoreSecurityUpdate(t: IgnoreTarget): Promise<void> {
   );
   await recordActivity(
     "security_update",
-    `Stopped ignoring ${what} in ${target.name}`,
+    activityText("security.unignored", {
+      ...what,
+      ...namedTarget(target.appId ? "app" : "database", target.name),
+    }),
     actor,
     target.appId,
     target.teamId,

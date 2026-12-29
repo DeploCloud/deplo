@@ -49,6 +49,17 @@ const TabsList = React.forwardRef<
 });
 TabsList.displayName = TabsPrimitive.List.displayName;
 
+// Radix focuses the tab from code on a click, which the browser shows as keyboard focus: a ring.
+export function focusQuietly(
+  e: Pick<
+    React.MouseEvent<HTMLButtonElement>,
+    "button" | "ctrlKey" | "currentTarget"
+  >,
+) {
+  if (e.button === 0 && !e.ctrlKey)
+    e.currentTarget.focus({ focusVisible: false, preventScroll: true });
+}
+
 const TRIGGER_ICON = "gap-2 [&_svg]:size-4 [&_svg]:shrink-0";
 
 const triggerClass =
@@ -57,9 +68,13 @@ const triggerClass =
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
+>(({ className, onMouseDown, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
+    onMouseDown={(e) => {
+      onMouseDown?.(e);
+      focusQuietly(e);
+    }}
     className={cn(
       triggerClass,
       SLIDING_ITEM_FOCUS,
@@ -159,9 +174,13 @@ const underlineTabClass =
 const UnderlineTabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
+>(({ className, onMouseDown, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
+    onMouseDown={(e) => {
+      onMouseDown?.(e);
+      focusQuietly(e);
+    }}
     className={cn(
       underlineTabClass,
       SLIDING_ITEM_FOCUS,

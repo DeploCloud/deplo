@@ -14,13 +14,15 @@ import {
   signBootstrapCsr,
 } from "../../agent/bootstrap";
 import { dropAgentChannel } from "../../infra/agent-client/channel-pool";
-import { AGENT_VERSION, agentUpdateAvailable } from "../../version";
+import { agentBehind } from "../../version";
 import { recordActivity } from "../activity";
+import { fleetAgentTarget } from "../developer-mode/agent-build";
 import { agentSeen } from "./agent-update-state";
 import { agentLinkUrl } from "./panel-address";
 import { listAllServers } from "./roster";
+import { activityText } from "../../i18n/activity-text";
 
-export type BootstrapCallHome = {
+type BootstrapCallHome = {
   csrPem: string;
   advertisedHost?: string;
   /** Where the call came from, as the panel's proxy saw it (ADR-0050). */
@@ -31,7 +33,7 @@ export type BootstrapCallHome = {
   | { proof: string }
 );
 
-export interface BootstrapCompletion {
+interface BootstrapCompletion {
   certPem: string;
   caPem: string;
   /** The agent's primary link address: the control plane chooses it (ADR-0040). */
@@ -119,7 +121,7 @@ export async function recordFirstLink(serverId: string): Promise<void> {
         .limit(1);
       await recordActivity(
         "server",
-        `Connected server ${first.name}`,
+        activityText("servers.connected", { server: first.name }),
         "Deplo",
         null,
         team?.id ?? null,
@@ -161,8 +163,13 @@ export async function markServerSeen(
     }
     await getDb().update(serversTable).set(set).where(eq(serversTable.id, id));
     // ponytail: one primary-key statement per Hello; fold into the update above if it ever shows up.
-    if (agentVersion)
-      await agentSeen(id, !agentUpdateAvailable(agentVersion, AGENT_VERSION));
+    if (agentVersion) {
+      const target = fleetAgentTarget();
+      await agentSeen(
+        id,
+        target !== null && !agentBehind(agentVersion, target),
+      );
+    }
   } catch (e) {
     console.error("[deplo] markServerSeen failed:", e);
   }

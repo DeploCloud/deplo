@@ -9,6 +9,10 @@
   "provisioning": "Database is still provisioning - wait for it to finish before {action, select, start {starting or stopping it} restart {restarting it} redeploy {redeploying it} rebuild {rebuilding it} other {editing it}}.",
   "clickhouseTemplate": "New ClickHouse databases come from the ClickHouse app in the App Store.",
   "versionInvalid": "Version must be a valid image tag.",
+  "version": {
+    "unreadable": "This database's data was written by version {from}, and version {to} cannot open it. Create a new database on version {to}, then put a backup of this one in it with Restore from file on its Backups tab.",
+    "step": "This database's data was written by version {from}, and version {to} cannot upgrade it in one step. Change it to version {via} and redeploy it first."
+  },
   "customCommandMultiline": "Custom command must be a single line.",
   "customImageInvalid": "Custom image must be a plain image reference (repo[:tag] or repo@digest) with no spaces or quotes.",
   "nameTaken": "A database named \"{name}\" already exists in this team.",
@@ -31,7 +35,8 @@
     "required": "A host port is required to expose the database publicly",
     "invalid": "Port {port} is invalid - choose an unprivileged port ({min}-{max})",
     "taken": "Port {port} is already in use on {server}. Pick a different port.",
-    "noneFree": "Could not find a free port on this server automatically. Enter one manually."
+    "noneFree": "Could not find a free port on this server automatically. Enter one manually.",
+    "needsDedicatedIp": "A public database needs an address of your own. Ask your provider for a dedicated IP on this database's server."
   },
   "server": {
     "noneAvailable": "No server available",
@@ -59,6 +64,7 @@
   },
   "password": {
     "unsafe": "Password may not contain $ or whitespace",
+    "mysqlUnsafe": "A new MySQL database cannot take a single quote or a backslash in its password. Choose one without them.",
     "notRunning": "Start the database before rotating its password.",
     "runFailed": "Could not change the password inside the database: {error}",
     "rejected": "The engine rejected the password change: {error}",
@@ -69,7 +75,8 @@
     "clash": "{db} cannot move to {server}: {clash}.",
     "nothingToMove": "{volumes} is not on that server, so there was nothing to move",
     "copyFailed": "Failed to copy {db}'s data to {server}: {error}. The move was rolled back - the database is still on its original server.",
-    "copyFailedStopped": "Failed to copy {db}'s data to {server}: {error}. The move was rolled back - the database is still on its original server, but it did not start there: press Start."
+    "copyFailedStopped": "Failed to copy {db}'s data to {server}: {error}. The move was rolled back - the database is still on its original server, but it did not start there: press Start.",
+    "justMoved": "{db} was just moved to another server. Reload the page, then try again."
   },
   "transfer": {
     "provisioning": "{db} is still being created - try again shortly.",

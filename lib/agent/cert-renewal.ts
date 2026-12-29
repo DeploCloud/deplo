@@ -17,12 +17,13 @@ import {
   stageNextCert,
 } from "../data/servers/agent-identity";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import { messageOf } from "../utils";
 
 export const CERT_RENEWAL_CAPABILITY = "cert-renewal";
 
 const RENEWAL_WINDOW_MS = 30 * 24 * 3_600_000;
 /** The key rotates this often over the link, so a copy that misses one is locked out (ADR-0050). */
-export const KEY_ROTATION_MS = 30 * 24 * 3_600_000;
+const KEY_ROTATION_MS = 30 * 24 * 3_600_000;
 
 function leafDates(certPem: string): { from: Date; to: Date } | null {
   try {
@@ -40,7 +41,7 @@ function leafNotAfter(certPem: string): Date | null {
 }
 
 /** Its dates are a schedule: due once its key is a rotation old, or its date is near or gone. */
-export function rotationDue(certPem: string, now = Date.now()): boolean | null {
+function rotationDue(certPem: string, now = Date.now()): boolean | null {
   const d = leafDates(certPem);
   if (!d) return null;
   return dateNear(d, now) || now - d.from.getTime() >= KEY_ROTATION_MS;
@@ -163,7 +164,7 @@ export async function sweepExpiringAgentCerts(): Promise<void> {
       if (r.renewed || r.reason.startsWith("waiting for"))
         console.log(`[cert-renewal] ${s.name}: ${r.reason}`);
     } catch (e) {
-      const why = e instanceof Error ? e.message : String(e);
+      const why = messageOf(e);
       console.warn(`[cert-renewal] ${s.name} (${s.id}): ${why}`);
       dispatchServerAlert(s.id, {
         key: "agent_certificate_failed",

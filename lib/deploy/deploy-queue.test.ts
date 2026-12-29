@@ -33,6 +33,9 @@ import {
   __resetQueueForTest,
 } from "./deploy-queue";
 import { startDeployment } from "./build/deploy-start";
+import { stopAcquiringLeases } from "../scheduler/lease";
+import { LINK_WAIT_MS } from "../infra/agent-link/protocol";
+import { linkWaitMs, withLinkWait } from "../infra/agent-client/channel-pool";
 
 let db: TestDb;
 let pg: PGlite;
@@ -475,6 +478,45 @@ test("startDeployment supersedes an older still-queued deploy of the same servic
   await finish(fresh);
 });
 
+test("two deploys started at once leave the newest one to run", async () => {
+  const { runner, started, finish } = makeFakeRunner();
+  await seedServer(db, SRV_A);
+  await setConcurrency(SRV_A, 1);
+  await seedApp(db, { id: "svc_y", serverId: SRV_A, status: "building" });
+  await seedApp(db, { id: "svc_x", serverId: SRV_A, status: "active" });
+  await seedDeployment(db, {
+    id: "busy",
+    appId: "svc_y",
+    serverId: SRV_A,
+    status: "queued",
+    createdAt: "2026-01-01T00:00:01.000Z",
+  });
+  __setRunnerForTest(runner);
+  enqueueDeployment({ depId: "busy", serverId: SRV_A, appId: "svc_y" });
+  await waitFor(() => started.length === 1, "the lane is taken");
+
+  await Promise.all(
+    [1, 2, 3].map(() => startDeployment("svc_x", { creator: "Owner" })),
+  );
+  const rows = await db
+    .select()
+    .from(deploymentsTable)
+    .where(eq(deploymentsTable.appId, "svc_x"))
+    .orderBy(deploymentsTable.seq);
+  assert.deepEqual(
+    rows.map((r) => r.status),
+    ["canceled", "canceled", "queued"],
+  );
+  const [app] = await db
+    .select()
+    .from(appsTable)
+    .where(eq(appsTable.id, "svc_x"));
+  assert.equal(app.latestDeploymentId, rows[2]!.id);
+  await finish("busy");
+  await waitFor(() => started.length === 2, "the newest one runs");
+  await finish(rows[2]!.id);
+});
+
 test("deploy_concurrency is clamped to at least 1", async () => {
   const { runner, started, finish } = makeFakeRunner();
   __setRunnerForTest(runner);
@@ -654,4 +696,56 @@ test("a deploy waiting for GitHub is skipped, and starts by itself when the wait
   await waitFor(() => started.length === 1, "started after the wait", 3000);
   await finish("d_w");
   await settle();
+});
+
+test("a deploy waits for its server as long as any other, whoever queued it", async () => {
+  const waits: Record<string, number> = {};
+  const { runner, started, finish } = makeFakeRunner();
+  __setRunnerForTest((depId) => {
+    waits[depId] = linkWaitMs();
+    return runner(depId);
+  });
+  await seedServer(db, SRV_A);
+  for (const n of [1, 2]) {
+    await seedApp(db, { id: `svc_${n}`, serverId: SRV_A, status: "queued" });
+    await seedDeployment(db, {
+      id: `d_${n}`,
+      appId: `svc_${n}`,
+      serverId: SRV_A,
+      status: "queued",
+      createdAt: `2026-01-01T00:00:0${n}.000Z`,
+    });
+  }
+  await withLinkWait(2_000, async () =>
+    enqueueDeployment({ depId: "d_1", serverId: SRV_A, appId: "svc_1" }),
+  );
+  await waitFor(() => started.length === 1, "the first");
+  await finish("d_1");
+  await waitFor(() => started.length === 2, "the second");
+  await finish("d_2");
+  assert.deepEqual(waits, { d_1: LINK_WAIT_MS, d_2: LINK_WAIT_MS });
+});
+
+test("on its way out, Deplo starts no queued deploy: the next start takes it", async (t) => {
+  await seedServer(db, SRV_A);
+  await seedApp(db, { id: "prj_1", serverId: SRV_A });
+  await seedDeployment(db, {
+    id: "dpl_1",
+    appId: "prj_1",
+    status: "queued",
+    serverId: SRV_A,
+  });
+  const { runner, started, finish } = makeFakeRunner();
+  __setRunnerForTest(runner);
+  const stopping = Symbol.for("deplo.scheduler.lease.stopping");
+  const g = globalThis as unknown as Record<symbol, unknown>;
+  t.after(() => delete g[stopping]);
+  stopAcquiringLeases();
+  await startDeployQueue();
+  await settle();
+  assert.deepEqual(started, []);
+  delete g[stopping];
+  await startDeployQueue();
+  await waitFor(() => started.length === 1, "the next start runs it");
+  await finish("dpl_1");
 });

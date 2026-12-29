@@ -15,9 +15,10 @@ import { cn } from "@/lib/utils";
 
 const MAX_ROWS = 80;
 
-function allTimezones(): string[] {
+export function allTimezones(): string[] {
   try {
-    return Intl.supportedValuesOf("timeZone");
+    // Chrome's own list leaves UTC out.
+    return [...new Set(["UTC", ...Intl.supportedValuesOf("timeZone")])];
   } catch {
     return ["UTC"];
   }

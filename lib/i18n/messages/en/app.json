@@ -32,12 +32,13 @@
     "line": "L{line}"
   },
   "logs": {
-    "art": "An empty log pane filling with lines of output, one after another",
+    "art": "A log window with one line in red",
     "failure": {
       "unreachable": "This server is offline. Check that the machine is on and connected to the internet.",
       "notFound": "That part of the app no longer exists on its server.",
       "denied": "That log does not belong to this app.",
       "forbidden": "You no longer have access to these logs.",
+      "replaced": "Too many live logs are open, so a newer one took this one's place. Close another, then reconnect.",
       "failed": "The log stream failed."
     },
     "stream": {
@@ -101,7 +102,8 @@
     "connectingTitle": "Connecting to the console",
     "connectingDescription": "The app just started, attaching now.",
     "notRunningTitle": "App is not running",
-    "notRunningDescription": "Deploy this app, then come back to open a console in it."
+    "notRunningDescription": "Deploy this app, then come back to open a console in it.",
+    "failedDescription": "The app isn't answering yet. Try again in a moment."
   },
   "image": {
     "searchingTags": "Searching tags",
@@ -148,6 +150,7 @@
   },
   "production": {
     "title": "Production deployment",
+    "titleIn": "{environment} deployment",
     "buildLogs": "Build logs",
     "visit": "Visit",
     "source": "Source",
@@ -418,5 +421,13 @@
       "emptyTitle": "No pull request previews yet",
       "emptyDescription": "Open a pull request against this app's deploy branch and {brand} builds it a preview with its own URL, then posts the link on the pull request."
     }
+  },
+  "extensions": {
+    "failed": "{name} could not do this.",
+    "confirm": "This runs in the {name} extension, on <strong>{app}</strong>.",
+    "confirmAlone": "This runs in the {name} extension.",
+    "more": "{count, plural, one {Show # more} other {Show # more}}",
+    "less": "Show less",
+    "menu": "Extensions"
   }
 }

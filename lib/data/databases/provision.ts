@@ -5,10 +5,10 @@ import { and, eq } from "drizzle-orm";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { databaseToRow } from "../backup-rows";
+import { databaseToRow } from "../backups/rows";
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
-import { requireCapability, canExposePorts } from "../../membership";
+import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
@@ -41,14 +41,26 @@ import {
   sanitizeDbIdentifier,
 } from "./validate";
 import { databaseExists, toDTO, type DatabaseDTO } from "./rows";
-import { renderDatabaseStackYaml, rerouteRequest } from "./stack";
-import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
+import {
+  databaseEndpoint,
+  renderDatabaseStack,
+  rerouteDatabase,
+  rerouteRequest,
+} from "./stack";
+import { releasesWaitingOn } from "../ip-pool/binding";
+import {
+  assertHostPortAvailable,
+  assertMayPublishDatabase,
+  resolveTeamServer,
+} from "./server-ports";
+import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 import {
   RETIRED_DATABASE_TYPES,
   type Database,
   type DatabaseType,
 } from "../../types/database";
 import { translateError, userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function createDatabase(
   input: {
@@ -65,7 +77,8 @@ export async function createDatabase(
     exposedPort?: number;
     customImage?: string | null;
   },
-  opts: { imported?: boolean } = {},
+  // `besideApp`: the server is its App's, so nobody picked it.
+  opts: { imported?: boolean; besideApp?: boolean } = {},
 ): Promise<DatabaseDTO> {
   const { membership } = await requireCapability("create_databases");
   if (!opts.imported && RETIRED_DATABASE_TYPES.has(input.type))
@@ -80,6 +93,13 @@ export async function createDatabase(
   if (customImage) assertCustomImage(customImage);
   if (input.password) {
     assertPasswordSafe(input.password);
+    // MySQL's image puts its first password in SQL unescaped; an imported one comes with its data.
+    if (
+      input.type === "mysql" &&
+      !opts.imported &&
+      /['\\]/.test(input.password)
+    )
+      throw userError("databases.password.mysqlUnsafe");
     if (!input.passwordIsGenerated) {
       assertPasswordPolicy(input.password);
       await assertPasswordNotPwned(input.password);
@@ -87,10 +107,12 @@ export async function createDatabase(
   }
 
   const exposed = input.exposedPublicly ?? false;
-  if (exposed && !(await canExposePorts()))
-    throw userError("access.publishPorts");
+  if (exposed) await assertMayPublishDatabase(null);
 
+  if (input.serverId && !opts.besideApp)
+    await assertServerChoiceAllowed(teamId);
   const server = await resolveTeamServer(teamId, input.serverId);
+  if (exposed) await assertMayPublishDatabase(server.id);
 
   const nameTaken = await getDb()
     .select({ id: databasesTable.id })
@@ -157,8 +179,18 @@ export async function createDatabase(
     type: input.type,
     username,
     password,
-    host: exposedPort != null ? server.host : service,
-    port: exposedPort != null ? exposedPort : port,
+    ...(await databaseEndpoint(
+      {
+        id,
+        teamId,
+        serverId: server.id,
+        host: service,
+        port,
+        exposedPublicly: exposed,
+        exposedPort,
+      },
+      server,
+    )),
     dbName,
   });
 
@@ -206,7 +238,7 @@ export async function createDatabase(
   });
   await recordActivity(
     "database",
-    `Created database ${name} (${input.type})`,
+    activityText("databases.created", { database: name, type: input.type }),
     actor,
     null,
     teamId,
@@ -238,11 +270,26 @@ export async function createDatabase(
   return toDTO(db);
 }
 
+/** At startup: a database whose creation a restart cut short could be neither started nor redeployed. In error it can, with whatever data it has. */
+export async function reconcileInterruptedDatabases(): Promise<number> {
+  const cut = await getDb()
+    .update(databasesTable)
+    .set({ status: "error" })
+    .where(eq(databasesTable.status, "provisioning"))
+    .returning({ id: databasesTable.id });
+  for (const { id } of cut) publishDatabaseChanged(id);
+  if (cut.length > 0)
+    console.warn(
+      `[deplo] ${cut.length} database(s) were being created when Deplo stopped: redeploy them`,
+    );
+  return cut.length;
+}
+
 async function provisionDatabase(
   db: Database,
   password: string,
 ): Promise<void> {
-  const yaml = renderDatabaseStackYaml(db, password);
+  const yaml = await renderDatabaseStack(db, password);
   await withKeyedLock(db.id, async () => {
     if (!(await databaseExists(db.id))) return;
     const conn = await connectAgent(db.serverId);
@@ -257,6 +304,11 @@ async function provisionDatabase(
       .update(databasesTable)
       .set({ status: "running" })
       .where(eq(databasesTable.id, db.id));
+    // An address given back meanwhile is still in the file that just came up.
+    if ((await releasesWaitingOn("database", db.id, db.serverId)).length > 0)
+      await rerouteDatabase(db.id).catch((e) =>
+        console.warn(`[deplo] moving ${db.name} off a released address:`, e),
+      );
     publishDatabaseChanged(db.id);
     dispatchAlert({
       teamId: db.teamId,

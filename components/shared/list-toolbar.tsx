@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 export type { ListView };
 
-export interface ToolbarFacet {
+interface ToolbarFacet {
   id: string;
   label: string;
   icon?: React.ComponentType<{ className?: string }>;
@@ -42,10 +42,8 @@ export function ListToolbar({
   sort,
   view,
   onView,
-  gridLabel,
   listLabel,
   action,
-  className,
 }: {
   query: string;
   onQuery: (v: string) => void;
@@ -56,10 +54,8 @@ export function ListToolbar({
   sort?: React.ReactNode;
   view?: ListView;
   onView?: (v: ListView) => void;
-  gridLabel?: string;
   listLabel?: string;
   action?: React.ReactNode;
-  className?: string;
 }) {
   const t = useTranslations("shared");
   const shown = facets.filter(
@@ -96,12 +92,7 @@ export function ListToolbar({
   );
 
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center gap-2 lg:flex-nowrap",
-        className,
-      )}
-    >
+    <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
       <div className="flex w-full gap-2 md:contents">
         <div className="relative min-w-[11rem] flex-1 basis-full sm:basis-auto">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -122,12 +113,7 @@ export function ListToolbar({
             {sections}
             {sort}
             {view && onView && (
-              <ViewChoice
-                view={view}
-                onView={onView}
-                gridLabel={gridLabel}
-                listLabel={listLabel}
-              />
+              <ViewChoice view={view} onView={onView} listLabel={listLabel} />
             )}
           </FilterSheet>
         )}
@@ -141,12 +127,7 @@ export function ListToolbar({
         )}
         {sort}
         {view && onView && (
-          <ViewToggle
-            view={view}
-            onView={onView}
-            gridLabel={gridLabel}
-            listLabel={listLabel}
-          />
+          <ViewToggle view={view} onView={onView} listLabel={listLabel} />
         )}
       </div>
 

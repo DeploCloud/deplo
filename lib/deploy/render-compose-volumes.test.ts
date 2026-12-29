@@ -321,3 +321,14 @@ test("project file mount round-trips through parseStackVolumes as type: project"
     },
   ]);
 });
+
+test("a one-letter volume is not taken for a Windows drive, and reads back under its name", () => {
+  const volumes = [
+    { name: "d", mountPath: "/d", readOnly: false },
+    { name: "data", mountPath: "/data", readOnly: true },
+  ];
+  const yaml = renderCompose({ ...base, volumes });
+  assert.match(yaml, /\n {6}- deplo-demo-d:\/d\n/);
+  assert.match(yaml, /\n {2}deplo-demo-d:\n {4}name: deplo-demo-d\n/);
+  assert.deepEqual(parseStackVolumes(yaml, "deplo-demo"), volumes);
+});

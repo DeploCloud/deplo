@@ -61,7 +61,7 @@ export function RestoreRunDialog({
       onOpenChange={onOpenChange}
       title={t("run.restoreTitle")}
       confirmLabel={t("actions.restore")}
-      successMessage={t("run.restoreStarted")}
+      successMessage={t("run.restoreDone")}
       confirmText={target.name}
       description={
         <>

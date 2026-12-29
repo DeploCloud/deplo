@@ -2,25 +2,14 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/lib/nav";
 import {
   Boxes,
   Eraser,
   Plug,
   SquareTerminal,
   TerminalSquare,
-  TriangleAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Bone } from "@/components/ui/skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -38,17 +27,13 @@ import {
   type AttachStatus,
 } from "@/components/apps/container-attach";
 import { ExecTerminal } from "@/components/apps/exec-terminal";
-import {
-  acknowledgeConsole,
-  useConsoleAck,
-} from "@/components/apps/console-ack";
 import type { ConsoleControls } from "@/components/console/console-controls";
 import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
 import type { ConsoleInstance } from "@/lib/data/console";
 import { cn } from "@/lib/utils";
-import { DocsLink } from "@/components/ui/docs-link";
-import { Pulse } from "@/components/motion/pulse";
+import { ConsoleStatus } from "./console-status";
+import { ConsoleWarningGate } from "./console-warning-gate";
 
 type Shell = "auto" | "sh" | "bash";
 
@@ -86,9 +71,9 @@ export function ConsolePane({
   probeShell: (containerName: string) => Promise<string | null>;
 }) {
   const t = useTranslations("monitoring.console");
-  const [active, setActive] = React.useState(
-    () => instances.find((i) => i.name === initialName) ?? instances[0],
-  );
+  const [picked, setPicked] = React.useState(initialName);
+  // A deploy renames the containers: the pane follows what the server has now.
+  const active = instances.find((i) => i.name === picked) ?? instances[0];
   const [shell, setShell] = React.useState<Shell>("auto");
   const [mode, setMode] = React.useState<"exec" | "attach">("exec");
   const [attachStatus, setAttachStatus] =
@@ -115,7 +100,7 @@ export function ConsolePane({
   function switchInstance(name: string) {
     const next = instances.find((i) => i.name === name);
     if (!next || next.name === active.name) return;
-    setActive(next);
+    setPicked(next.name);
     setMode("exec");
     setControls(null);
   }
@@ -295,7 +280,7 @@ export function ConsolePane({
   );
 }
 
-function ShellPicker({
+export function ShellPicker({
   value,
   onChange,
 }: {
@@ -325,7 +310,7 @@ function ShellPicker({
   );
 }
 
-function ModeTabs({ attachable }: { attachable: boolean }) {
+export function ModeTabs({ attachable }: { attachable: boolean }) {
   const t = useTranslations("monitoring.console");
   return (
     <TabsList className="h-9 gap-0 rounded-lg border border-border bg-background/60 p-1">
@@ -351,56 +336,7 @@ function ModeTabs({ attachable }: { attachable: boolean }) {
   );
 }
 
-const NO_OP = () => {};
-
-/** The pane before its page has loaded: the toolbar idle over an empty terminal. */
-export function ConsolePaneSkeleton({ title }: { title: PaneTitle }) {
-  const t = useTranslations("monitoring.console");
-  return (
-    <Tabs value="exec" className="flex min-h-0 flex-1 flex-col">
-      <div
-        inert
-        className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2"
-      >
-        <TerminalSquare className="size-4 shrink-0 text-muted-foreground" />
-        <PaneTitleLink title={title} loading />
-        <span className="shrink-0 font-mono text-xs text-muted-foreground">
-          <Bone>db-database</Bone>
-        </span>
-        <Bone box>
-          <ConsoleStatus label={t("running")} tone="good" />
-        </Bone>
-        <ShellPicker value="auto" onChange={NO_OP} />
-        <ModeTabs attachable />
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          <Button
-            variant="ghost"
-            disabled
-            aria-label={t("clear")}
-            className="size-9"
-          >
-            <Eraser className="size-3.5" />
-          </Button>
-          <CopyButton value="" size="icon" className="size-9" />
-          <DownloadButton
-            value=""
-            filename="console.txt"
-            size="icon"
-            className="size-9"
-          />
-        </div>
-      </div>
-      <TabsContent
-        value="exec"
-        className="mt-0 flex min-h-0 flex-1 flex-col focus-visible:ring-0"
-      >
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 bg-terminal p-2" />
-        </div>
-      </TabsContent>
-    </Tabs>
-  );
-}
+export const NO_OP = () => {};
 
 export function ConsoleEmpty({
   title,
@@ -421,79 +357,5 @@ export function ConsoleEmpty({
         {children}
       </div>
     </div>
-  );
-}
-
-function ConsoleStatus({
-  label,
-  tone,
-  pulse,
-}: {
-  label: string;
-  tone: "good" | "bad" | "idle";
-  pulse?: boolean;
-}) {
-  return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center gap-1.5 text-[11px]",
-        tone === "good"
-          ? "text-[var(--success)]"
-          : tone === "bad"
-            ? "text-destructive"
-            : "text-muted-foreground",
-      )}
-    >
-      <Pulse active={pulse}>
-        <span
-          className={cn(
-            "size-1.5 rounded-full",
-            tone === "good"
-              ? "bg-[var(--success)]"
-              : tone === "bad"
-                ? "bg-destructive"
-                : "bg-ring",
-          )}
-        />
-      </Pulse>
-      {label}
-    </span>
-  );
-}
-
-function ConsoleWarningGate({ href }: { href: string }) {
-  const t = useTranslations("monitoring.console.gate");
-  const acknowledged = useConsoleAck();
-  const router = useRouter();
-  if (acknowledged !== false) return null;
-
-  return (
-    <Dialog open>
-      <DialogContent
-        hideClose
-        onInteractOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={(e) => e.preventDefault()}
-        className="max-w-md"
-      >
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <TriangleAlert className="size-5 text-[var(--warning)]" />
-            {t("title")}
-          </DialogTitle>
-          <DialogDescription>
-            {t.rich("description", {
-              strong: (c) => <strong>{c}</strong>,
-            })}{" "}
-            <DocsLink topic="console.overview" />
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => router.push(href)}>
-            {t("leave")}
-          </Button>
-          <Button onClick={acknowledgeConsole}>{t("understand")}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

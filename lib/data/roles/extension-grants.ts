@@ -7,7 +7,9 @@ import {
   inArray,
   isNotNull,
   like,
+  ne,
   notExists,
+  notInArray,
   notLike,
   sql,
 } from "drizzle-orm";
@@ -19,22 +21,29 @@ import {
   teamRoles as teamRolesTable,
   teamRoleCapabilities as teamRoleCapabilitiesTable,
 } from "../../db/schema/control-plane/access-control";
-import { extensionInstallations } from "../../db/schema/control-plane/extensions";
+import {
+  extensionInstallations,
+  extensionUserGrants,
+} from "../../db/schema/control-plane/extensions";
+import { nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import { memberExtensionGrants } from "../../membership";
 import { type Role } from "../../types/identity";
 import { assetUrl } from "../../extensions/files";
-import { experimentalFeaturesOn } from "../experimental-features/settings";
+import { extensionMessages, localizeManifest } from "../../extensions/locales";
+import { settingsPermission } from "../../extensions/settings-permission";
+import { messagesFor } from "../../i18n/catalog";
+import { asLocale, DEFAULT_LOCALE, type Locale } from "../../i18n/locales";
+import { currentLocale } from "../../i18n/request-locale";
+import { betaFeatureOn } from "../beta-features/settings";
 import { type Db } from "./role-guards";
 
 // A function permission is a row beside the capabilities, named ext.<slug>.<function>.
-export type UserPermission = NonNullable<Manifest["user_permissions"]>[number];
+type UserPermission = NonNullable<Manifest["user_permissions"]>[number];
 type Reach = UserPermission["reach"];
 
-// `instance` reach has no store yet (architecture §14): only an instance admin uses it, and nobody is given it.
+// What roles hold; `instance` reach is given person by person instead (extension_user_grants, decisions §4i).
 const ASSIGNABLE: readonly Reach[] = ["resource", "team"];
-
-export const isExtensionPermission = (name: string) => name.startsWith("ext.");
 
 /** Rows of a role that are Deplo capabilities, never an extension's function permission. */
 export const capabilityRow = notLike(
@@ -58,36 +67,55 @@ export interface ExtensionPermissionGroup {
 const assignable = (m: Partial<Manifest>) =>
   (m.user_permissions ?? []).filter((u) => ASSIGNABLE.includes(u.reach));
 
-async function activeManifests(
-  db: Db,
-): Promise<{ id: string; version: string; manifest: Partial<Manifest> }[]> {
+const hasSettings = (m: Partial<Manifest>) =>
+  Object.keys(m.settings ?? {}).length > 0;
+
+// Its instance-reach functions, and changing its settings when it asks for some.
+const instanceWide = (m: Partial<Manifest>) => [
+  ...(m.user_permissions ?? [])
+    .filter((u) => u.reach === "instance")
+    .map((u) => u.name),
+  ...(m.slug && hasSettings(m) ? [settingsPermission(m.slug)] : []),
+];
+
+// An incompatible one runs nothing but keeps what roles and members were given, for when it is back.
+async function liveManifests(db: Db): Promise<
+  {
+    id: string;
+    version: string;
+    active: boolean;
+    manifest: Partial<Manifest>;
+  }[]
+> {
   const rows = await db
     .select({
       id: extensionInstallations.id,
       version: extensionInstallations.version,
+      status: extensionInstallations.status,
       manifest: extensionInstallations.manifest,
     })
     .from(extensionInstallations)
-    .where(eq(extensionInstallations.status, "active"))
+    .where(ne(extensionInstallations.status, "removed"))
     .orderBy(extensionInstallations.slug);
   return rows.map((r) => ({
     id: r.id,
     version: r.version,
+    active: r.status === "active",
     manifest: r.manifest as Partial<Manifest>,
   }));
 }
 
-/** The function permissions anybody can hold right now, with their reach: active installations only. */
+/** The function permissions anybody can hold right now, with their reach: a removed extension's are gone. */
 async function assignableReaches(db: Db): Promise<Map<string, Reach>> {
   return new Map(
-    (await activeManifests(db)).flatMap(({ manifest }) =>
+    (await liveManifests(db)).flatMap(({ manifest }) =>
       assignable(manifest).map((u) => [u.name, u.reach] as const),
     ),
   );
 }
 
 /** What a holder keeps of `names`, like effectiveRoleCapabilities: a limited reach keeps only `resource`. */
-export function effectiveExtensionGrants(
+function effectiveExtensionGrants(
   names: readonly string[],
   reaches: ReadonlyMap<string, Reach>,
   limited: boolean,
@@ -107,30 +135,127 @@ export async function effectiveExtensionGrantsNow(
   return effectiveExtensionGrants(names, await assignableReaches(db), limited);
 }
 
-/** One group per active extension with function permissions, for the editors; none with experimental features off. */
-export async function extensionPermissionGroups(): Promise<
-  ExtensionPermissionGroup[]
-> {
-  if (!(await experimentalFeaturesOn())) return [];
-  return (await activeManifests(getDb())).flatMap(
-    ({ id, version, manifest: m }) => {
-      const permissions = (m.user_permissions ?? []).map(
-        ({ name, label, reach }) => ({ name, label, reach }),
-      );
-      if (!permissions.length) return [];
-      return [
-        {
+/** One group per installed extension, in `lang`; none with beta features off. */
+async function installedGroups(
+  lang: string,
+): Promise<(ExtensionPermissionGroup & { hasSettings: boolean })[]> {
+  if (!(await betaFeatureOn("extensions"))) return [];
+  return Promise.all(
+    (await liveManifests(getDb())).map(
+      async ({ id, version, active, manifest }) => {
+        const m = localizeManifest(manifest, await extensionMessages(id, lang));
+        return {
           slug: m.slug ?? "",
           name: m.name ?? m.slug ?? "",
-          iconUrl: m.ui?.icon ? assetUrl(id, version, m.ui.icon) : null,
-          permissions,
-        },
-      ];
-    },
+          iconUrl:
+            active && m.ui?.icon ? assetUrl(id, version, m.ui.icon) : null,
+          permissions: (m.user_permissions ?? []).map(
+            ({ name, label, reach }) => ({ name, label, reach }),
+          ),
+          hasSettings: hasSettings(m),
+        };
+      },
+    ),
   );
 }
 
-/** The function permissions each role holds that an active extension still declares. */
+/** The extensions with function permissions, for the role and member editors. */
+export async function extensionPermissionGroups(
+  lang: string,
+): Promise<ExtensionPermissionGroup[]> {
+  return (await installedGroups(lang))
+    .filter((g) => g.permissions.length > 0)
+    .map(({ slug, name, iconUrl, permissions }) => ({
+      slug,
+      name,
+      iconUrl,
+      permissions,
+    }));
+}
+
+/** What an instance admin can give a person of each extension, for the account page: its instance-reach functions and its settings. */
+export async function instancePermissionGroups(
+  lang: string,
+): Promise<ExtensionPermissionGroup[]> {
+  const { extensionSettings } = messagesFor(asLocale(lang) ?? DEFAULT_LOCALE)
+    .account.userEditor.permissions;
+  return (await installedGroups(lang))
+    .map(({ hasSettings: settable, ...g }) => ({
+      ...g,
+      permissions: [
+        ...g.permissions.filter((p) => p.reach === "instance"),
+        ...(settable
+          ? [
+              {
+                name: settingsPermission(g.slug),
+                label: extensionSettings,
+                reach: "instance" as const,
+              },
+            ]
+          : []),
+      ],
+    }))
+    .filter((g) => g.permissions.length > 0);
+}
+
+/** What a refusal calls `names`: the labels the editors show, else the name itself. */
+export async function extensionPermissionLabels(
+  db: Db,
+  names: readonly string[],
+): Promise<(locale: Locale) => string> {
+  // Removed ones first: an installed extension's label wins.
+  const rows = await db
+    .select({
+      id: extensionInstallations.id,
+      manifest: extensionInstallations.manifest,
+    })
+    .from(extensionInstallations)
+    .orderBy(sql`${extensionInstallations.status} = 'removed' desc`);
+  const read = async (lang: Locale) => {
+    const labels = new Map<string, string>();
+    for (const { id, manifest } of rows) {
+      const m = localizeManifest(
+        manifest as Partial<Manifest>,
+        await extensionMessages(id, lang),
+      );
+      for (const u of m.user_permissions ?? []) labels.set(u.name, u.label);
+    }
+    return names.map((n) => labels.get(n) ?? n).join(", ");
+  };
+  const lang = currentLocale();
+  const [english, own] = [await read(DEFAULT_LOCALE), await read(lang)];
+  return (locale) => (locale === lang ? own : english);
+}
+
+/** Replaces the instance-reach permissions given to a person; a name no installed extension offers so is refused. */
+export async function setUserInstanceGrants(
+  tx: DbTx,
+  userId: string,
+  names: readonly string[],
+): Promise<void> {
+  const live = new Set(
+    (await liveManifests(tx)).flatMap(({ manifest }) => instanceWide(manifest)),
+  );
+  const wanted = [...new Set(names)];
+  const unknown = wanted.filter((n) => !live.has(n));
+  if (unknown.length)
+    throw userError("members.roles.extensionGone", {
+      permissions: await extensionPermissionLabels(tx, unknown),
+    });
+  await tx
+    .delete(extensionUserGrants)
+    .where(eq(extensionUserGrants.userId, userId));
+  if (wanted.length)
+    await tx.insert(extensionUserGrants).values(
+      wanted.map((permission) => ({
+        userId,
+        permission,
+        grantedAt: nowIso(),
+      })),
+    );
+}
+
+/** The function permissions each role holds that an installed extension still declares. */
 export async function roleExtensionPermissions(
   db: Db,
   roleIds: string[],
@@ -156,21 +281,48 @@ export async function roleExtensionPermissions(
   return out;
 }
 
-/** What a role gives its holders that the actor does not hold: they may not assign it, like a capability. */
-export async function roleExtensionBeyond(
+/** The function permissions a role gives its holders. */
+export async function roleExtensionGrants(
   db: Db,
   role: { roleId: string; scoped: boolean },
-  actor: { userId: string; teamId: string },
 ): Promise<string[]> {
-  const gives = await effectiveExtensionGrantsNow(
+  return effectiveExtensionGrantsNow(
     db,
     (await roleExtensionPermissions(db, [role.roleId])).get(role.roleId) ?? [],
     role.scoped,
   );
+}
+
+/** What a role gives its holders that the actor does not hold: they may not assign it, like a capability. Nothing for the Owner, who may give any role as it stands: a manifest can keep a permission from owners. */
+export async function roleExtensionBeyond(
+  db: Db,
+  role: { roleId: string; scoped: boolean },
+  actor: { userId: string; teamId: string; role: Role },
+): Promise<string[]> {
+  if (actor.role === "owner") return [];
+  const gives = await roleExtensionGrants(db, role);
   const held = new Set(
     await memberExtensionGrants(actor.userId, actor.teamId, db),
   );
   return gives.filter((n) => !held.has(n));
+}
+
+/** Lifting a role's limit hands its holders the whole set, so it is bounded like every other widening. */
+export async function assertLiftWithinActor(
+  db: Db,
+  roleId: string,
+  actor: { userId: string; teamId: string; role: Role },
+): Promise<void> {
+  const beyond = await roleExtensionBeyond(
+    db,
+    { roleId, scoped: false },
+    actor,
+  );
+  if (beyond.length)
+    throw userError("members.roles.beyondYours", {
+      subject: "role",
+      permissions: await extensionPermissionLabels(db, beyond),
+    });
 }
 
 async function assertGrantable(
@@ -178,30 +330,31 @@ async function assertGrantable(
   names: string[],
   before: readonly string[],
   actor: { userId: string; teamId: string } | null,
-  beyondError: (beyond: string[]) => Error,
+  beyondError: (labels: (locale: Locale) => string) => Error,
 ): Promise<Set<string>> {
   const live = new Set((await assignableReaches(db)).keys());
   const unknown = names.filter((n) => !live.has(n));
   if (unknown.length)
     throw userError("members.roles.extensionGone", {
-      permissions: unknown.join(", "),
+      permissions: await extensionPermissionLabels(db, unknown),
     });
   if (actor) {
     const held = new Set(
       await memberExtensionGrants(actor.userId, actor.teamId, db),
     );
     const beyond = names.filter((n) => !before.includes(n) && !held.has(n));
-    if (beyond.length) throw beyondError(beyond);
+    if (beyond.length)
+      throw beyondError(await extensionPermissionLabels(db, beyond));
   }
   return live;
 }
 
-/** Replaces a role's function permissions; an actor gives only what they hold, like a capability. */
+/** Replaces a role's function permissions; an actor (null for the manifest's own defaults) gives only what they hold, like a capability. */
 export async function writeRoleExtensionPermissions(
   tx: DbTx,
   roleId: string,
   wanted: string[],
-  actor: { userId: string; teamId: string },
+  actor: { userId: string; teamId: string } | null,
 ): Promise<void> {
   const names = [...new Set(wanted)];
   const current = await roleExtensionPermissions(tx, [roleId]);
@@ -210,11 +363,8 @@ export async function writeRoleExtensionPermissions(
     names,
     current.get(roleId) ?? [],
     actor,
-    (beyond) =>
-      userError("members.roles.beyondYours", {
-        subject: "role",
-        permissions: beyond.join(", "),
-      }),
+    (permissions) =>
+      userError("members.roles.beyondYours", { subject: "role", permissions }),
   );
   if (live.size)
     await tx
@@ -231,12 +381,13 @@ export async function writeRoleExtensionPermissions(
       .values(names.map((capability) => ({ roleId, capability })));
 }
 
-/** A hand-picked "Custom" set's function permissions; an actor (null for an instance admin) gives only what they hold. */
+/** A hand-picked "Custom" set's function permissions; an actor (null for an instance admin) gives only what they hold, or what the member's role gives. */
 export async function writeMemberExtensionPermissions(
   tx: DbTx,
   membershipId: string,
   wanted: string[],
   actor: { userId: string; teamId: string } | null,
+  fromRole: readonly string[] = [],
 ): Promise<void> {
   const names = [...new Set(wanted)];
   const before = await tx
@@ -251,10 +402,9 @@ export async function writeMemberExtensionPermissions(
   await assertGrantable(
     tx,
     names,
-    before.map((r) => r.name),
+    [...before.map((r) => r.name), ...fromRole],
     actor,
-    (beyond) =>
-      userError("teams.access.beyondYours", { permission: beyond[0] }),
+    (permission) => userError("teams.access.beyondYours", { permission }),
   );
   await replaceMemberGrants(tx, [membershipId], () => names);
 }
@@ -397,12 +547,12 @@ export async function backfillExtensionGrants(): Promise<void> {
   );
 }
 
-/** The defaults one built-in role gets from every active extension. */
+/** The defaults one built-in role gets from every installed extension. */
 export async function builtinExtensionDefaults(
   db: Db,
   key: Role,
 ): Promise<string[]> {
-  return (await activeManifests(db)).flatMap(({ manifest }) =>
+  return (await liveManifests(db)).flatMap(({ manifest }) =>
     assignable(manifest)
       .filter((u) => u.defaults[key])
       .map((u) => u.name),
@@ -449,23 +599,45 @@ export async function updateExtensionGrants(
     ...next,
     user_permissions: assignable(next).filter((u) => !was.has(u.name)),
   });
-  // Every holder is read again against the new manifest: removed names and a narrower reach drop out.
+  // A person keeps an instance permission only while the new version still gives it that reach.
+  const stillInstance = instanceWide(next);
+  await tx
+    .delete(extensionUserGrants)
+    .where(
+      and(
+        like(extensionUserGrants.permission, `ext.${next.slug}.%`),
+        stillInstance.length
+          ? notInArray(extensionUserGrants.permission, stillInstance)
+          : undefined,
+      ),
+    );
+  // Read again against the new manifest: by row for what drops out, by role for a limited one whose holders have none yet.
+  const mine = `ext.${next.slug}.%`;
   const holders = await tx
     .selectDistinct({ id: membershipCapabilitiesTable.membershipId })
     .from(membershipCapabilitiesTable)
-    .where(like(membershipCapabilitiesTable.capability, `ext.${next.slug}.%`));
+    .where(like(membershipCapabilitiesTable.capability, mine));
+  const roles = await tx
+    .selectDistinct({ id: teamRoleCapabilitiesTable.roleId })
+    .from(teamRoleCapabilitiesTable)
+    .where(like(teamRoleCapabilitiesTable.capability, mine));
   await syncExtensionGrants(tx, { membershipIds: holders.map((h) => h.id) });
+  await syncExtensionGrants(tx, { roleIds: roles.map((r) => r.id) });
 }
 
-/** Uninstalling takes the extension's function permissions out of every role and member; a reinstall starts from its defaults. */
-export async function revokeExtensionPermissions(slug: string): Promise<void> {
+/** Takes the extension's function permissions out of every role and member; what installs next starts from its defaults. */
+export async function dropExtensionPermissions(
+  tx: DbTx,
+  slug: string,
+): Promise<void> {
   const prefix = `ext.${slug}.%`;
-  await getDb().transaction(async (tx) => {
-    await tx
-      .delete(teamRoleCapabilitiesTable)
-      .where(like(teamRoleCapabilitiesTable.capability, prefix));
-    await tx
-      .delete(membershipCapabilitiesTable)
-      .where(like(membershipCapabilitiesTable.capability, prefix));
-  });
+  await tx
+    .delete(teamRoleCapabilitiesTable)
+    .where(like(teamRoleCapabilitiesTable.capability, prefix));
+  await tx
+    .delete(membershipCapabilitiesTable)
+    .where(like(membershipCapabilitiesTable.capability, prefix));
+  await tx
+    .delete(extensionUserGrants)
+    .where(like(extensionUserGrants.permission, prefix));
 }

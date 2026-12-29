@@ -14,17 +14,16 @@ import { getCurrentUser } from "../../auth/current-user";
 import { recordActivity } from "../activity";
 import { runAsMigration } from "../migration-guard";
 import { publishMigrationChanged } from "../../graphql/pubsub";
+import { assertTeamStays } from "../team-lifecycle/empty-team";
 import { assertImportGate } from "./gates";
 import { appendRunItem, refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
 import { userError } from "../../i18n/user-error";
+import { messageOf } from "../../utils";
+import { activityText } from "../../i18n/activity-text";
 
 // What the run's log names as left behind is still here, so the run must not read as undone.
 const PARTLY_REVERTED = "partly-reverted";
-
-function revertError(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
 
 export async function stopMigration(runId: string): Promise<void> {
   const { teamId } = await assertImportGate();
@@ -93,15 +92,28 @@ async function runRevertMigration(
     };
   }
 
-  const rows = await getDb()
+  const items = await getDb()
     .select({
-      path: itemsTable.path,
       sourceName: itemsTable.sourceName,
       targetKind: itemsTable.targetKind,
       targetId: itemsTable.targetId,
+      outcome: itemsTable.outcome,
     })
     .from(itemsTable)
-    .where(and(eq(itemsTable.runId, runId), eq(itemsTable.outcome, "created")));
+    .where(
+      and(
+        eq(itemsTable.runId, runId),
+        inArray(itemsTable.outcome, ["created", "skipped"]),
+      ),
+    )
+    .orderBy(itemsTable.seq);
+  // A target first reported as skipped was here before this run, whatever data the run then copied into it.
+  const first = new Map(
+    items.toReversed().map((r) => [r.targetId, r.outcome] as const),
+  );
+  const rows = items.filter(
+    (r) => r.outcome === "created" && first.get(r.targetId) === "created",
+  );
 
   const idsOf = (kind: string) => [
     ...new Set(
@@ -124,12 +136,14 @@ async function runRevertMigration(
   };
 
   const appIds = idsOf("app");
+  // Before anything goes: refused further down, it would leave the Apps without their databases.
+  await assertTeamStays(teamId, appIds);
   if (appIds.length > 0) {
     const { deleteApps } = await import("../apps/delete");
     try {
       result.apps = await deleteApps(appIds);
     } catch (e) {
-      failed.push(`Apps: ${revertError(e)}`);
+      failed.push(`Apps: ${messageOf(e)}`);
     }
   }
 
@@ -139,7 +153,7 @@ async function runRevertMigration(
       await deleteDatabase(id);
       result.databases += 1;
     } catch (e) {
-      failed.push(`${nameOf(id)}: ${revertError(e)}`);
+      failed.push(`${nameOf(id)}: ${messageOf(e)}`);
     }
   }
 
@@ -150,7 +164,7 @@ async function runRevertMigration(
       await deleteProject(id);
       result.projects += 1;
     } catch (e) {
-      failed.push(`${nameOf(id)}: ${revertError(e)}`);
+      failed.push(`${nameOf(id)}: ${messageOf(e)}`);
     }
   }
 
@@ -163,7 +177,7 @@ async function runRevertMigration(
         await deleteSharedVar(id);
         result.sharedVars += 1;
       } catch (e) {
-        failed.push(`${nameOf(id)}: ${revertError(e)}`);
+        failed.push(`${nameOf(id)}: ${messageOf(e)}`);
       }
     }
   }
@@ -175,7 +189,7 @@ async function runRevertMigration(
       await deleteEnvironment(id);
       result.environments += 1;
     } catch (e) {
-      failed.push(`${nameOf(id)}: ${revertError(e)}`);
+      failed.push(`${nameOf(id)}: ${messageOf(e)}`);
     }
   }
 
@@ -202,8 +216,11 @@ async function runRevertMigration(
 
   await recordActivity(
     "project",
-    `Reverted a migration: removed ${result.apps} app(s), ` +
-      `${result.databases} database(s) and ${result.projects} project(s)`,
+    activityText("migrations.reverted", {
+      apps: result.apps,
+      databases: result.databases,
+      projects: result.projects,
+    }),
     (await getCurrentUser())?.name ?? "Someone",
     null,
     teamId,

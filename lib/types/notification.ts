@@ -24,6 +24,7 @@ export type AlertKey =
   | "app_unresponsive"
   | "app_restarts_paused"
   | "app_out_of_memory"
+  | "team_usage_high"
   | "security_update_available"
   | "cron_job_failed"
   | "cron_job_succeeded"
@@ -47,10 +48,14 @@ export type AlertKey =
   | "agent_certificate_failed"
   | "cleanup_failed"
   | "teardown_abandoned"
+  | "ip_ports_not_moved"
+  | "start_given_up"
   | "deplo_update_available"
   | "deplo_security_fix"
   | "deplo_auto_updated"
   | "deplo_auto_update_stopped"
+  | "extension_paused"
+  | "extension_log_full"
   | "member_joined"
   | "member_removed"
   | "member_access_changed"
@@ -73,6 +78,7 @@ export const ALL_ALERTS: AlertKey[] = [
   "app_unresponsive",
   "app_restarts_paused",
   "app_out_of_memory",
+  "team_usage_high",
   "security_update_available",
   "cron_job_failed",
   "cron_job_succeeded",
@@ -96,10 +102,14 @@ export const ALL_ALERTS: AlertKey[] = [
   "agent_certificate_failed",
   "cleanup_failed",
   "teardown_abandoned",
+  "ip_ports_not_moved",
+  "start_given_up",
   "deplo_update_available",
   "deplo_security_fix",
   "deplo_auto_updated",
   "deplo_auto_update_stopped",
+  "extension_paused",
+  "extension_log_full",
   "member_joined",
   "member_removed",
   "member_access_changed",

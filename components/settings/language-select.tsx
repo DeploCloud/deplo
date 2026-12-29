@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Languages } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import {
@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
+import { StackField } from "@/components/settings/deplo-settings-panel/general-parts";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,7 @@ import { LOCALE_NAMES, LOCALES, type Locale } from "@/lib/i18n/locales";
 // GraphQL enum values cannot hold a hyphen.
 const enumValue = (locale: Locale) => locale.replace("-", "_");
 
-export function LanguageSelect({
+function LanguageSelect({
   id,
   value,
   onChange,
@@ -31,13 +31,16 @@ export function LanguageSelect({
 }) {
   return (
     <Select value={value ?? undefined} onValueChange={onChange}>
-      <SelectTrigger id={id} className="w-full sm:w-64">
+      <SelectTrigger id={id} className="h-11">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {LOCALES.map((l) => (
           <SelectItem key={l} value={l} lang={l}>
-            {LOCALE_NAMES[l]}
+            <span className="flex items-center gap-2.5">
+              <LocaleFlag locale={l} className="size-5" />
+              {LOCALE_NAMES[l]}
+            </span>
           </SelectItem>
         ))}
       </SelectContent>
@@ -121,6 +124,7 @@ export function MyLanguageSection({
 
 export function DefaultLanguageRow({ locale }: { locale: Locale }) {
   const t = useTranslations("settings.language");
+  const label = useTranslations("common.language");
   const draft = useSavedDraft<Locale | null>(locale, {
     anchor: "default-language-row",
     save: (value) =>
@@ -130,20 +134,18 @@ export function DefaultLanguageRow({ locale }: { locale: Locale }) {
       ),
   });
   return (
-    <SettingItem
+    <StackField
       id="default-language-row"
       changed={draft.dirty}
-      icon={Languages}
-      title={t("defaultTitle")}
+      title={label("label")}
       htmlFor="default-language"
-      description={t("defaultDescription")}
-      control={
-        <LanguageSelect
-          id="default-language"
-          value={draft.value}
-          onChange={draft.set}
-        />
-      }
-    />
+      info={t("defaultDescription")}
+    >
+      <LanguageSelect
+        id="default-language"
+        value={draft.value}
+        onChange={draft.set}
+      />
+    </StackField>
   );
 }

@@ -10,7 +10,7 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { monitoringSettings } from "../../db/schema/control-plane/instance";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { seedIdentity, TEAM_A, USER_1 } from "../../data/identity-test-helpers";
-import { __resetMonitoringSettingsMemo } from "../../data/monitoring-settings";
+import { __resetMonitoringSettingsMemo } from "../../data/monitoring/settings";
 import { pubSub } from "../../graphql/pubsub";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import type {
@@ -30,7 +30,7 @@ import {
 export const SRV_A = "srv_a";
 export const SRV_B = "srv_b";
 
-export type Harness = { db: TestDb; pg: PGlite };
+type Harness = { db: TestDb; pg: PGlite };
 
 export function setupSupervisor(): Harness {
   const h = {} as Harness;
@@ -125,7 +125,10 @@ export function hello(over: Partial<HelloResponse> = {}): HelloResponse {
     traefikRunning: true,
     hostArch: "amd64",
     publicAddresses: [],
+    outgoingAddresses: [],
     listening: false,
+    diskQuota: "",
+    diskQuotaReason: "",
     ...over,
   };
 }
@@ -201,6 +204,8 @@ export class Feed {
   private consumed: (() => void) | null = null;
   private ended = false;
   closed = false;
+  /** What the agent's Hello says while the stream is open. */
+  hello = hello();
 
   constructor() {
     liveFeeds.push(this);
@@ -242,6 +247,7 @@ export class Feed {
   connection(): AgentConnection {
     return {
       streamMetrics: () => this.stream(),
+      hello: async () => this.hello,
       close: () => {
         this.closed = true;
         this.end();

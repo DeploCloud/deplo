@@ -1,6 +1,8 @@
 {
   "notFound": "App non trovata",
   "beingDeleted": "Questa App è in fase di eliminazione",
+  "createdUnfinished": "{app} è stata creata, ma non tutto è stato configurato: {error}",
+  "notSuspended": "Questa App non è sospesa.",
   "name": {
     "required": "Il nome dell'App è obbligatorio.",
     "tooLong": "Il nome dell'App deve avere al massimo {max} caratteri."
@@ -29,7 +31,9 @@
   },
   "lifecycle": {
     "notStopped": "Lo stack sul server di {app} non è stato fermato: {error}",
-    "notStarted": "Lo stack sul server di {app} non è stato avviato: {error}"
+    "notStarted": "Lo stack sul server di {app} non è stato avviato: {error}",
+    "deploying": "È in corso il deploy di {app}. Riavviala quando è finito.",
+    "moving": "{app} si sta spostando su un altro server e si avvia lì quando i suoi dati sono copiati. Fermala dopo."
   },
   "logo": {
     "unsupported": "Immagine del logo non supportata",
@@ -43,7 +47,8 @@
     "duplicate": "Questa App pubblica {port} due volte.",
     "tooMany": "Un'App può pubblicare al massimo {max} porte.",
     "composeOwns": "Uno stack compose pubblica le sue porte nel proprio file compose.",
-    "taken": "La porta {port} è già pubblicata su questo server. Scegline un'altra."
+    "taken": "La porta {port} è già pubblicata su questo server. Scegline un'altra.",
+    "needsDedicatedIp": "Le porte richiedono un indirizzo tutto tuo. Chiedi al tuo provider un IP dedicato, poi questa App potrà pubblicarle lì."
   },
   "resources": {
     "wholeNumber": "“{label}” deve essere un numero intero.",
@@ -71,6 +76,7 @@
     "imageRef": "Inserisci un riferimento di immagine valido (per esempio nginx:1.27 o ghcr.io/org/app).",
     "repoMissing": "Scegli il repository da cui questa App fa il deploy.",
     "composeMissing": "Incolla il file compose che questa App esegue.",
+    "rootOutsideRepo": "La cartella principale deve essere una cartella dentro il repository, senza \"..\".",
     "composeFilePath": "Il file compose deve essere un percorso dentro il repository, come docker-compose.yml o deploy/compose.yaml",
     "dataNotCopied": "I dati di {app} non sono arrivati dalla migrazione - copiali di nuovo, o scegli “Fai comunque il deploy” nella sua pagina, prima di spostarla.",
     "moveWhileBusy": "{app} è occupata con un deploy, una copia dei dati o un ripristino. Aspetta che finisca, poi spostala sull'altro server.",
@@ -89,7 +95,10 @@
     "externalMerge": "`{key}` unisce la configurazione di un altro file, che {brand} non può controllare prima del deploy - potrebbe aggirare i controlli e portare accesso al server o il nome host di un altro team. Copia invece in questo file compose ciò che ti serve.",
     "reservedName": "`{name}` è un nome a cui risponde l'infrastruttura di {brand}, e il proxy lo cerca dentro la tua rete - due servizi con lo stesso nome si dividono il traffico. Rinomina il servizio, o il suo `hostname:` se è quello a usare il nome.",
     "hostnameFromVariable": "`hostname` del servizio `{service}` viene da una variabile, quindi {brand} non può sapere a quale nome risponde sulla sua rete. Scrivi il valore nel file compose.",
-    "swappableEnvFile": "Il servizio `{service}` legge il file di variabili `{file}` da `./{folder}`, in cui il servizio `{writer}` può scrivere: un container potrebbe sostituirlo con un collegamento a un segreto del server. Monta quella cartella in sola lettura (`:ro`), o tieni il file di variabili fuori da lì."
+    "swappableEnvFile": "Il servizio `{service}` legge il file di variabili `{file}` da `./{folder}`, in cui il servizio `{writer}` può scrivere: un container potrebbe sostituirlo con un collegamento a un segreto del server. Monta quella cartella in sola lettura (`:ro`), o tieni il file di variabili fuori da lì.",
+    "portNeedsDedicatedIp": "Il servizio `{service}` pubblica una porta, e le porte richiedono un indirizzo tutto tuo. Chiedi al tuo provider un IP dedicato.",
+    "portAddressNotYours": "Il servizio `{service}` pubblica una porta su {address}, che non è un indirizzo del tuo team. Togli l'indirizzo e {brand} usa il tuo.",
+    "portAddressFromVariable": "Il servizio `{service}` prende l'indirizzo di una porta da una variabile, quindi {brand} non può sapere se è tuo. Scrivi l'indirizzo per esteso, oppure toglilo."
   },
   "composeArgs": {
     "tooMany": "Sono {count} argomenti - {max} è il massimo che un avvio accetta.",
@@ -128,7 +137,7 @@
     "nameClash": "Il nome del volume \"{name}\" è già usato dall'archiviazione di un'altra App. Scegli un nome diverso."
   },
   "files": {
-    "envFile": "Il file .env lo scrive {brand} dalle variabili dell'App - modificale in Impostazioni → Variabili.",
+    "envFile": "Il file .env lo scrive {brand} dalle variabili dell'App - modificale in Variabili.",
     "traversal": "Il percorso non può uscire dai file dell'App",
     "tooLarge": "Il file è troppo grande per essere salvato (massimo 1 MiB)",
     "serverSilent": "Il server che esegue questa App non ha risposto, quindi {brand} non ha potuto leggere questo file. Potrebbe essere offline.",
@@ -166,5 +175,11 @@
       "characters": "Usa solo lettere, cifre, punti, trattini e trattini bassi",
       "dotGit": "Il nome di un repository non può finire con .git"
     }
+  },
+  "suspended": {
+    "readOnly": "Questa App è sospesa, quindi non si può modificare. I suoi backup si possono ancora scaricare."
+  },
+  "closing": {
+    "cancelFirst": "Questa App è in chiusura. Annulla la chiusura prima di riattivarla."
   }
 }

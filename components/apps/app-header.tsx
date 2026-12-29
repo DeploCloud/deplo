@@ -22,8 +22,9 @@ export function AppHeader({
 }) {
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+      {/* With no redeploy (a suspended App), the menu alone joins the title row on a phone. */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between [&:not(:has([data-primary-action]))]:flex-row [&:not(:has([data-primary-action]))]:items-center [&:not(:has([data-primary-action]))]:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
           {logo}
           <div className="min-w-0">
             <div className="flex items-center gap-2">

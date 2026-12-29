@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TableHead } from "@/components/ui/table";
 
-export type SortDir = "asc" | "desc";
+type SortDir = "asc" | "desc";
 export type SortValue = string | number | boolean | null | undefined;
 export type SortState<K extends string> = { key: K; dir: SortDir } | null;
 

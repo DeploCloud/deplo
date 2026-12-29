@@ -1,3 +1,4 @@
+import { instanceProfile } from "@/lib/data/hosting/profile";
 import { builder } from "../builder";
 import { LocaleEnum } from "./enums";
 import {
@@ -15,7 +16,6 @@ import {
 import {
   getPanelHttps,
   setPanelFallback,
-  setPanelHttps,
   setPanelUrl,
   type PanelHttps,
 } from "@/lib/data/instance-settings/panel-route";
@@ -48,12 +48,23 @@ const PanelUrlSourceEnum = builder.enumType("PanelUrlSource", {
   values: ["stored", "environment", "request"] as const,
 });
 
+const InstanceProfileEnum = builder.enumType("InstanceProfile", {
+  description:
+    "standard: a team's own Deplo. hosting: a provider's, hosting its customers. Chosen at install, never changed.",
+  values: ["standard", "hosting"] as const,
+});
+
 export const InstanceSettingsRef = builder
   .objectRef<InstanceSettings>("InstanceSettings")
   .implement({
     description:
       "Settings that belong to this Deplo instance rather than to a team or a host: the address the panel answers on, and what version it runs.",
     fields: (t) => ({
+      profile: t.field({
+        type: InstanceProfileEnum,
+        description: "Beta: what this Deplo was installed for.",
+        resolve: () => instanceProfile(),
+      }),
       panelUrl: t.exposeString("panelUrl", {
         description:
           "The address Deplo uses for itself right now. Every install command, deploy hook URL and invite link is built from it.",
@@ -143,10 +154,6 @@ const PanelAddressImpactRef = builder
           "Whether the hostname moves. Everything a browser welds to an origin - passkeys, cookies, push subscriptions - dies on this.",
       }),
       schemeChanges: t.exposeBoolean("schemeChanges"),
-      losesHttps: t.exposeBoolean("losesHttps", {
-        description:
-          "https to http. Browsers that already loaded the panel over https keep refusing plain http on that hostname until the HSTS they remember expires.",
-      }),
       panelFallbackUrl: t.exposeString("panelFallbackUrl", { nullable: true }),
       passkeys: t.exposeInt("passkeys"),
       passkeyPeople: t.exposeInt("passkeyPeople"),
@@ -181,17 +188,17 @@ const PanelHttpsRef = builder.objectRef<PanelHttps>("PanelHttps").implement({
     }),
     enabled: t.exposeBoolean("enabled", {
       description:
-        "Whether the panel is served over https. False means plain http on :80, and it is an advanced opt-out: the only case for it is a panel no certificate can be issued for, on a network Let's Encrypt cannot reach.",
+        "Whether the panel is served over https. Always true on a route Deplo publishes, with a certificate the proxy signs itself where none can be issued. False only while `unavailable` says why the panel is not Deplo's to serve.",
     }),
     certificateTrusted: t.exposeBoolean("certificateTrusted", {
       nullable: true,
       description:
-        "Whether a browser accepts the certificate this address serves. False on the generated host, which no public certificate authority issues for, so the browser warns once. Null when it could not be read, which is not the same as untrusted.",
+        "Whether a browser accepts the certificate this address serves. False on an IP address or a generated host on a private network, which no public certificate authority issues for, so the browser warns once. Null when it could not be read, which is not the same as untrusted.",
     }),
     provider: t.exposeString("provider", {
       nullable: true,
       description:
-        "The certificate resolver it is ordered from, named as this host names it. Null when https is off, or when this host orders from nobody and serves a certificate you installed.",
+        "The certificate resolver it is ordered from, named as this host names it. Null when the address gets the proxy's own certificate, or when this host orders from nobody and serves a certificate you installed.",
     }),
     unavailable: t.exposeString("unavailable", { nullable: true }),
   }),
@@ -341,8 +348,9 @@ builder.mutationFields((t) => ({
     type: PanelDnsRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Resolve the panel's own hostname and classify it the way a custom domain is classified: `valid` when its A or AAAA records point at this host and none points elsewhere, `cloudflare` when they are Cloudflare's anycast addresses and the origin cannot be read from DNS, `misconfigured` when it answers with something else, `pending` when it does not resolve, and `unknown` when there is nothing to check (a bare IP, or no host address on record). A mutation despite writing nothing, for the same reason panelHttps is one: it leaves the process.",
-    resolve: () => checkPanelDns(),
+      "Resolve the panel's own hostname, or `address` before moving the panel there, and classify it the way a custom domain is classified: `valid` when its A or AAAA records point at this host and none points elsewhere, `cloudflare` when they are Cloudflare's anycast addresses and the origin cannot be read from DNS, `misconfigured` when it answers with something else, `pending` when it does not resolve, and `unknown` when there is nothing to check (a bare IP, or no host address on record). A mutation despite writing nothing, for the same reason panelHttps is one: it leaves the process.",
+    args: { address: t.arg.string({ required: false }) },
+    resolve: (_r, { address }) => checkPanelDns(address),
   }),
   panelHttps: t.field({
     type: PanelHttpsRef,
@@ -350,14 +358,6 @@ builder.mutationFields((t) => ({
     description:
       "Read how the panel is served off the proxy that publishes it, live. A mutation despite writing nothing, because it dials a server.",
     resolve: () => getPanelHttps(),
-  }),
-  setPanelHttps: t.field({
-    type: PanelHttpsRef,
-    authScopes: { instanceAdmin: true },
-    description:
-      "Serve the panel over https, or over plain http. Turning it off is for a panel whose address cannot get a certificate - it does not resolve publicly yet, :80 is closed, the box is internal - where https means a browser warning on a page nobody has logged into yet. Three things move together: the route goes to the :80 entrypoint (with that entrypoint's redirect pinned below it), the stored panel address takes the new scheme, and the session cookie drops its `__Secure-` prefix, without which the panel would load over http and be impossible to log into. The host's proxy is recreated to pick it up, so sites on that server - this panel included - are unreachable for the few seconds it takes to come back. On a Deplo installed before it published its own route, the first change ADOPTS that route: Deplo writes one beside the container labels the installer left and outranks them, after proving from inside the network that it knows where the panel listens.",
-    args: { enabled: t.arg.boolean({ required: true }) },
-    resolve: (_r, { enabled }) => setPanelHttps(enabled),
   }),
   setPanelFallback: t.field({
     type: InstanceSettingsRef,

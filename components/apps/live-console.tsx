@@ -2,13 +2,11 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { gql, gqlAction } from "@/lib/graphql-client";
+import { gqlAction } from "@/lib/graphql-client";
 import { EmptyState } from "@/components/shared/empty-state";
-import {
-  ConsoleEmpty,
-  ConsolePane,
-  ConsolePaneSkeleton,
-} from "@/components/console/console-pane";
+import { LoadFailed } from "@/components/shared/load-failed";
+import { ConsoleEmpty, ConsolePane } from "@/components/console/console-pane";
+import { ConsolePaneSkeleton } from "@/components/console/console-pane-skeleton";
 import { useLiveRunning } from "@/components/apps/app-live-status";
 import type { PaneTitle } from "@/components/shared/pane-title";
 import type { ConsoleInstance } from "@/lib/data/console";
@@ -63,15 +61,17 @@ export function LiveConsole({
   const [info, setInfo] = React.useState<ConsoleInfo | null>(
     initialRunning ? initialInfo : null,
   );
-  const loading = running && !info;
+  const [failed, setFailed] = React.useState<{ error?: string } | null>(null);
+  const [attempt, setAttempt] = React.useState(0);
 
   React.useEffect(() => {
     if (!running) return;
     let cancelled = false;
-    gql<ConsoleInfoResponse>(CONSOLE_INFO_QUERY, { appId })
-      .then((data) => {
+    void gqlAction<ConsoleInfoResponse>(CONSOLE_INFO_QUERY, { appId }).then(
+      (res) => {
         if (cancelled) return;
-        const ci = data.consoleInfo;
+        if (!res.ok) return setFailed({ error: res.error });
+        const ci = res.data?.consoleInfo;
         setInfo(
           ci?.running
             ? {
@@ -80,12 +80,13 @@ export function LiveConsole({
               }
             : null,
         );
-      })
-      .catch(() => {});
+        setFailed(ci?.running ? null : {});
+      },
+    );
     return () => {
       cancelled = true;
     };
-  }, [running, appId]);
+  }, [running, appId, attempt]);
 
   const probeShell = React.useCallback(
     async (containerName: string) => {
@@ -113,14 +114,22 @@ export function LiveConsole({
 
   return (
     <ConsoleEmpty title={title}>
-      {loading ? (
+      {!running || info ? (
+        <NotRunning />
+      ) : failed ? (
+        <LoadFailed
+          error={failed.error ?? t("failedDescription")}
+          onRetry={() => {
+            setFailed(null);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      ) : (
         <EmptyState
           graphic={<ConsoleConnectingArt />}
           title={t("connectingTitle")}
           description={t("connectingDescription")}
         />
-      ) : (
-        <NotRunning />
       )}
     </ConsoleEmpty>
   );

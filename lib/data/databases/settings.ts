@@ -21,7 +21,16 @@ import {
   assertCustomImage,
 } from "./validate";
 import { loadDatabase, requireDatabase } from "./rows";
+import { effectiveDatabaseImage } from "../../deploy/database-compose";
+import {
+  engineVersionOf,
+  versionBlocked,
+  versionLabel,
+} from "../../databases/version-change";
+import { readAgent } from "../../infra/agent-client/connect";
+import type { Database } from "../../types/database";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function renameDatabase(id: string, name: string): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
@@ -53,7 +62,7 @@ export async function renameDatabase(id: string, name: string): Promise<void> {
   publishDatabaseChanged(id);
   await recordActivity(
     "database",
-    `Renamed database ${cur.name} to ${clean}`,
+    activityText("databases.renamed", { from: cur.name, database: clean }),
     actor,
     null,
     teamId,
@@ -95,14 +104,29 @@ export async function updateDatabaseLogo(
   await recordActivity(
     "database",
     next
-      ? `Updated the logo of ${updated[0].name}`
-      : `Removed the logo of ${updated[0].name}`,
+      ? activityText("databases.logo", { database: updated[0].name })
+      : activityText("databases.logoRemoved", { database: updated[0].name }),
     actor,
     null,
     membership.teamId,
     null,
     id,
   );
+}
+
+async function updateOwned(
+  id: string,
+  teamId: string,
+  set: Partial<typeof databasesTable.$inferInsert>,
+): Promise<string> {
+  const [updated] = await getDb()
+    .update(databasesTable)
+    .set(set)
+    .where(and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)))
+    .returning({ name: databasesTable.name });
+  if (!updated) throw userError("notFound");
+  publishDatabaseChanged(id);
+  return updated.name;
 }
 
 export async function updateDatabaseResources(
@@ -115,21 +139,14 @@ export async function updateDatabaseResources(
   if (cleaned.oomScoreAdj != null && cleaned.oomScoreAdj < 0) {
     await requireMountHostVolumes();
   }
-  const updated = await getDb()
-    .update(databasesTable)
-    .set(resourceLimitsToRow(cleaned))
-    .where(
-      and(
-        eq(databasesTable.id, id),
-        eq(databasesTable.teamId, membership.teamId),
-      ),
-    )
-    .returning({ id: databasesTable.id, name: databasesTable.name });
-  if (updated.length === 0) throw userError("notFound");
-  publishDatabaseChanged(id);
+  const name = await updateOwned(
+    id,
+    membership.teamId,
+    resourceLimitsToRow(cleaned),
+  );
   await recordActivity(
     "database",
-    `Updated the resource limits of ${updated[0].name}`,
+    activityText("databases.resources", { database: name }),
     actor,
     null,
     membership.teamId,
@@ -144,27 +161,56 @@ export async function setDatabaseRestartLoopGuard(
 ): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
   const actor = await actorName();
-  const updated = await getDb()
-    .update(databasesTable)
-    .set({ restartLoopGuard: enabled })
-    .where(
-      and(
-        eq(databasesTable.id, id),
-        eq(databasesTable.teamId, membership.teamId),
-      ),
-    )
-    .returning({ name: databasesTable.name });
-  if (updated.length === 0) throw userError("notFound");
-  publishDatabaseChanged(id);
+  const name = await updateOwned(id, membership.teamId, {
+    restartLoopGuard: enabled,
+  });
   await recordActivity(
     "database",
-    `${enabled ? "Turned on" : "Turned off"} restart loop protection for ${updated[0].name}`,
+    activityText(
+      enabled ? "databases.restartLoopOn" : "databases.restartLoopOff",
+      { database: name },
+    ),
     actor,
     null,
     membership.teamId,
     null,
     id,
   );
+}
+
+/** The saved image starts on the files the last one left: one that cannot open them only shows at the redeploy. */
+async function assertVersionOpensData(
+  cur: Database,
+  patch: { version?: string; customImage?: string | null },
+): Promise<void> {
+  const saved = effectiveDatabaseImage(cur);
+  const next = effectiveDatabaseImage({ ...cur, ...patch });
+  // One that did not start has to be able to go back, and one never created has no files.
+  if (next === saved || cur.status === "error") return;
+  const to = engineVersionOf(cur.type, next);
+  const from = engineVersionOf(cur.type, (await deployedImage(cur)) ?? saved);
+  if (!to || !from) return;
+  const blocked = versionBlocked(cur.type, from, to);
+  if (!blocked) return;
+  const params = { from: versionLabel(from), to: versionLabel(to) };
+  throw blocked === "never"
+    ? userError("databases.version.unreadable", params)
+    : userError("databases.version.step", { ...params, via: blocked.via });
+}
+
+/** What it runs now: a version saved since and not redeployed has touched no file. */
+async function deployedImage(db: Database): Promise<string | null> {
+  try {
+    const conn = await readAgent(db.serverId);
+    try {
+      const { yaml } = await conn.readStack(db.host);
+      return /^\s+image:\s*(\S+)/m.exec(yaml)?.[1] ?? null;
+    } finally {
+      conn.close();
+    }
+  } catch {
+    return null;
+  }
 }
 
 export async function updateDatabaseImage(
@@ -197,22 +243,15 @@ export async function updateDatabaseImage(
     patch.version = v;
   }
   if (Object.keys(patch).length === 0) return;
+  await assertVersionOpensData(
+    await requireDatabase(id, membership.teamId),
+    patch,
+  );
 
-  const updated = await getDb()
-    .update(databasesTable)
-    .set(patch)
-    .where(
-      and(
-        eq(databasesTable.id, id),
-        eq(databasesTable.teamId, membership.teamId),
-      ),
-    )
-    .returning({ id: databasesTable.id, name: databasesTable.name });
-  if (updated.length === 0) throw userError("notFound");
-  publishDatabaseChanged(id);
+  const name = await updateOwned(id, membership.teamId, patch);
   await recordActivity(
     "database",
-    `Updated the image settings of ${updated[0].name}`,
+    activityText("databases.imageSettings", { database: name }),
     actor,
     null,
     membership.teamId,

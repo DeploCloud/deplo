@@ -2,20 +2,14 @@ import "server-only";
 
 import {
   BuildKind,
-  DeployPhase,
   type DeployRequest,
-  type DeployEvent,
   ReadyCheck,
-  type SourceCompose,
 } from "../agent/gen/index.deplo.agent.v1";
-import { explainNetworkError } from "./network";
-import { status as GrpcStatus } from "@grpc/grpc-js";
+import { prepareDeployNetwork } from "../data/ip-pool/egress";
 import { connectAgent } from "../infra/agent-client/connect";
-import type { AgentConnection } from "../infra/agent-client/connection";
 import { agentPreflight } from "../infra/agent-client/preflight";
 import { serverErrorText } from "../infra/server-health";
 import {
-  DEPLOY_CANCEL_CAPABILITY,
   DEPLOY_PULL_BASE_CAPABILITY,
   FILES_BIND_CHECK_CAPABILITY,
   RESTART_CAPABILITY,
@@ -28,10 +22,6 @@ import { stackFilesDir } from "./deploy-key";
 import { fileBindsUnderFilesDir } from "./file-binds";
 import { loadRegistryAuthsForApp } from "../data/registries";
 import { restartRuleForApp } from "./restart-rule-app";
-import { and, eq } from "drizzle-orm";
-import { getDb } from "../db/client";
-import { appVolumes as appVolumesTable } from "../db/schema/control-plane/apps";
-import { tarDir, tarDirChunks } from "./context-tar";
 import { offerBuiltImage } from "./build/build-reuse";
 import { deployOverlap, type OverlapStacks } from "./overlap";
 import { REPLICAS_AGENT_MESSAGE, REPLICAS_CAPABILITY } from "./replicas";
@@ -40,137 +30,17 @@ import {
   ADOPT_VOLUMES_CAPABILITY,
   adoptionsFor,
 } from "../data/apps/unnamed-volumes";
-import type { LogLevel } from "../types/deployment";
+import { messageOf } from "../utils";
+import { runningDeploys, stopOnAgent } from "./agent-deploy-cancel";
+import {
+  type AgentDeployResult,
+  type AgentDeploySink,
+  consumeStream,
+  openDeployStream,
+} from "./agent-deploy-stream";
+import { ensureFileBinds, fileVolumePathsForApp } from "./ensure-file-binds";
 
-export interface AgentDeploySink {
-  log: (level: LogLevel, text: string) => void;
-  phase?: (phase: DeployPhase) => void;
-}
-
-export interface AgentDeployResult {
-  ready: boolean;
-  commitSha: string;
-  // The agent's own reason for a failure, already in the log.
-  error?: string;
-  // The app listened here instead of the checked port.
-  observedPort?: number;
-  builtWith?: string;
-  // The compose file the source turned out to carry: render it and deploy it as a stack.
-  sourceCompose?: SourceCompose;
-  listeningPorts?: number[];
-  // What the image this deploy built declares as volumes, read where it was built.
-  imageVolumes?: string[];
-}
-
-export async function fileVolumePathsForApp(appId: string): Promise<string[]> {
-  const rows = await getDb()
-    .select({ path: appVolumesTable.projectPath })
-    .from(appVolumesTable)
-    .where(
-      and(eq(appVolumesTable.appId, appId), eq(appVolumesTable.type, "app")),
-    );
-  return rows.map((r) => r.path ?? "").filter(Boolean);
-}
-
-async function filesPathState(
-  conn: Pick<AgentConnection, "readFile">,
-  slug: string,
-  rel: string,
-): Promise<"file" | "folder" | "missing"> {
-  try {
-    await conn.readFile(slug, rel);
-    return "file";
-  } catch (e) {
-    const code = (e as { code?: number } | null)?.code;
-    const msg = e instanceof Error ? e.message : String(e);
-    if (code === GrpcStatus.NOT_FOUND) return "missing";
-    if (code === GrpcStatus.INVALID_ARGUMENT && /not a file/i.test(msg))
-      return "folder";
-    throw e;
-  }
-}
-
-// Docker answers a missing bind source with an empty DIRECTORY, so file-shaped binds are created first.
-export async function ensureFileBinds(
-  conn: Pick<
-    AgentConnection,
-    "readFile" | "writeFile" | "listFiles" | "deleteFile"
-  >,
-  slug: string,
-  rels: string[],
-  log: (level: "info" | "warn", text: string) => void,
-): Promise<void> {
-  for (const rel of rels) {
-    if (rel === ".env") continue;
-    const state = await filesPathState(conn, slug, rel);
-    if (state === "file") continue;
-    if (state === "folder") {
-      const entries = await conn.listFiles(slug, rel).catch((e) => {
-        if ((e as { code?: number } | null)?.code === GrpcStatus.NOT_FOUND)
-          return [];
-        throw e;
-      });
-      if (entries.length > 0) {
-        log(
-          "warn",
-          `${rel} in this app's Files is a folder with content, so it is mounted as a folder.`,
-        );
-        continue;
-      }
-      await conn.deleteFile(slug, rel);
-    }
-    await conn.writeFile(slug, rel, "");
-    log(
-      "info",
-      `Created an empty ${rel} in this app's Files, mounted as a file.`,
-    );
-  }
-}
-
-// The agent deploys running from this process, by the id the agent knows each by, with the server it runs on.
-const RUNNING_KEY = Symbol.for("deplo.agent-deploy.running");
-function runningDeploys(): Map<string, string> {
-  const g = globalThis as { [RUNNING_KEY]?: Map<string, string> };
-  return (g[RUNNING_KEY] ??= new Map());
-}
-
-/** Deploys on a server agent; while it runs, cancelAgentDeploys can stop it before it goes live. */
-export async function runAgentDeploy(
-  opts: Parameters<typeof deployOnAgent>[0],
-): Promise<AgentDeployResult> {
-  runningDeploys().set(opts.deployId, opts.serverId);
-  try {
-    return await deployOnAgent(opts);
-  } finally {
-    runningDeploys().delete(opts.deployId);
-  }
-}
-
-/** Tells the server agent running any of this deployment's deploys to stop it; an older agent finishes it. */
-export async function cancelAgentDeploys(deploymentId: string): Promise<void> {
-  // A deployment's agent deploys are its id, alone or with a suffix (`-stack`, `-volumes`).
-  const mine = [...runningDeploys()].filter(
-    ([id]) => id === deploymentId || id.startsWith(`${deploymentId}-`),
-  );
-  await Promise.all(
-    mine.map(async ([deployId, serverId]) => {
-      try {
-        const conn = await connectAgent(serverId);
-        try {
-          const { capabilities } = await conn.hello();
-          if (capabilities.includes(DEPLOY_CANCEL_CAPABILITY))
-            await conn.cancelDeploy(deployId);
-        } finally {
-          conn.close();
-        }
-      } catch (e) {
-        console.error(`[deplo] could not stop deploy ${deployId}:`, e);
-      }
-    }),
-  );
-}
-
-async function deployOnAgent(opts: {
+interface AgentDeployOptions {
   serverId: string;
   deployId: string;
   slug: string;
@@ -193,52 +63,68 @@ async function deployOnAgent(opts: {
   // The deployment row of a git build that may take on an earlier image of the same commit.
   reuseFor?: string;
   sink: AgentDeploySink;
-}): Promise<AgentDeployResult> {
-  const hello = await agentPreflight(opts.serverId);
-  if (!hello.dockerAvailable) {
-    throw new AgentUnavailableError(
-      "the agent reports Docker is not available on the target server",
-    );
+}
+
+/** Deploys on a server agent; while it runs, cancelAgentDeploys can stop it before it goes live. */
+export async function runAgentDeploy(
+  opts: AgentDeployOptions,
+): Promise<AgentDeployResult> {
+  runningDeploys().set(opts.deployId, {
+    serverId: opts.serverId,
+    canceled: false,
+  });
+  try {
+    return await deployOnAgent(opts);
+  } finally {
+    runningDeploys().delete(opts.deployId);
   }
-  // A HARD gate: an older agent reads `build_only` as absent and runs production on the build server.
-  if (opts.buildOnly && !hello.capabilities.includes("deploy.build-only")) {
+}
+
+// HARD gates: an older agent does not refuse what it cannot do, it does something else.
+function assertAgentCanDeploy(
+  opts: AgentDeployOptions,
+  capabilities: readonly string[],
+): void {
+  // An older agent reads `build_only` as absent and runs production on the build server.
+  if (opts.buildOnly && !capabilities.includes("deploy.build-only")) {
     throw new AgentUnavailableError(
       "this build server's agent is too old to build without deploying - update it " +
         "from Settings → Servers, or build this app on its own server",
     );
   }
-  // A HARD gate: an older agent ignores `commit` and would ship the branch tip (a rollback, an approved fork commit).
+  // An older agent ignores `commit` and would ship the branch tip (a rollback, an approved fork commit).
   if (
     opts.plan.kind === "git" &&
     opts.plan.commit &&
-    !hello.capabilities.includes("git.commit")
+    !capabilities.includes("git.commit")
   ) {
     throw new AgentUnavailableError(
       "this server's agent is too old to build a specific commit - update it " +
         "from Settings → Servers",
     );
   }
-  if (opts.noCache && !hello.capabilities.includes("deploy.nocache")) {
+}
+
+/** What the deploy goes on without, because this server's agent is too old for it. */
+function warnIgnoredByAgent(
+  opts: AgentDeployOptions,
+  capabilities: readonly string[],
+): void {
+  if (opts.noCache && !capabilities.includes("deploy.nocache")) {
     opts.sink.log(
       "warn",
       "This server's agent is too old to skip the build cache - this build may reuse " +
         "cached layers. Update the agent (reissue the install command from the server's actions menu).",
     );
   }
-  if (
-    opts.pullBase &&
-    !hello.capabilities.includes(DEPLOY_PULL_BASE_CAPABILITY)
-  ) {
+  if (opts.pullBase && !capabilities.includes(DEPLOY_PULL_BASE_CAPABILITY)) {
     opts.sink.log(
       "warn",
       "This server's agent is too old to fetch a fresh base image - this build may reuse " +
         "the copy already on the server. Deplo updates the agent on its own.",
     );
   }
-  if (
-    opts.forceRecreate &&
-    !hello.capabilities.includes("deploy.force-recreate")
-  ) {
+  if (opts.forceRecreate && !capabilities.includes("deploy.force-recreate")) {
     opts.sink.log(
       "warn",
       "This server's agent is too old to force a fresh container, if nothing about the " +
@@ -253,7 +139,7 @@ async function deployOnAgent(opts: {
   if (
     (plannedBuild?.installCommand === "" ||
       plannedBuild?.buildCommand === "") &&
-    !hello.capabilities.includes("build.skip_steps")
+    !capabilities.includes("build.skip_steps")
   ) {
     opts.sink.log(
       "warn",
@@ -261,6 +147,12 @@ async function deployOnAgent(opts: {
         "one instead. Update the agent (reissue the install command from the server's actions menu).",
     );
   }
+}
+
+async function requestFor(
+  opts: AgentDeployOptions,
+  capabilities: string[],
+): Promise<DeployRequest> {
   const req = await buildDeployRequest({
     ...opts,
     // A fork preview is a stranger's code, so every pull of this deploy goes unauthenticated.
@@ -268,23 +160,23 @@ async function deployOnAgent(opts: {
       ? []
       : await loadRegistryAuthsForApp(opts.appId),
   });
-  applyAgentFeatures(req, opts, hello.capabilities, opts.sink);
-  if (hello.capabilities.includes(ADOPT_VOLUMES_CAPABILITY))
+  applyAgentFeatures(req, opts, capabilities, opts.sink);
+  if (capabilities.includes(ADOPT_VOLUMES_CAPABILITY))
     req.adoptVolumes = await adoptionsFor(
       opts.appId,
       opts.slug,
       req.composeYaml,
     );
-  if (!opts.buildOnly && hello.capabilities.includes(RESTART_CAPABILITY))
+  if (!opts.buildOnly && capabilities.includes(RESTART_CAPABILITY))
     req.restartRule =
       (await restartRuleForApp(opts.appId, opts.ready)) ?? undefined;
   if (opts.overlap && !opts.buildOnly) {
     const replicas = opts.overlap.replicas;
-    if (replicas > 1 && !hello.capabilities.includes(REPLICAS_CAPABILITY))
+    if (replicas > 1 && !capabilities.includes(REPLICAS_CAPABILITY))
       throw new Error(REPLICAS_AGENT_MESSAGE);
     const choice = deployOverlap({
       ports: opts.overlap.ports,
-      capabilities: hello.capabilities,
+      capabilities,
       dockerVersion: (await getServerById(opts.serverId))?.dockerVersion,
       stack: opts.overlap.stack,
     });
@@ -302,11 +194,11 @@ async function deployOnAgent(opts: {
       opts.reuseFor,
       opts.serverId,
       req,
-      hello.capabilities,
+      capabilities,
     );
   if (
     req.composeUpArgs.length &&
-    !hello.capabilities.includes("deploy.compose-args")
+    !capabilities.includes("deploy.compose-args")
   ) {
     opts.sink.log(
       "warn",
@@ -317,7 +209,7 @@ async function deployOnAgent(opts: {
   }
   if (
     req.filesBindSources.length &&
-    !hello.capabilities.includes(FILES_BIND_CHECK_CAPABILITY)
+    !capabilities.includes(FILES_BIND_CHECK_CAPABILITY)
   ) {
     opts.sink.log(
       "warn",
@@ -325,6 +217,73 @@ async function deployOnAgent(opts: {
         "Update the agent (reissue the install command from the server's actions menu).",
     );
   }
+  return req;
+}
+
+/** Follows a deploy whose stream dropped, from the last event read, until it ends or the agent is gone for good. */
+async function followDeploy(
+  opts: AgentDeployOptions,
+  cursor: { seq: number },
+): Promise<AgentDeployResult> {
+  for (let attempt = 1; attempt <= REATTACH_MAX_TRIES; attempt++) {
+    await delay(REATTACH_BACKOFF_MS * attempt);
+    let conn: Awaited<ReturnType<typeof connectAgent>>;
+    try {
+      conn = await connectAgent(opts.serverId);
+    } catch {
+      continue;
+    }
+    try {
+      // An agent that never connects would hold the stream (and the app's deploy slot) for its 30-minute deadline.
+      await conn.hello();
+      opts.sink.log(
+        "info",
+        `Reattaching to deploy ${opts.deployId} (from #${cursor.seq})…`,
+      );
+      const outcome = await consumeStream(
+        conn.reattach({ deployId: opts.deployId, fromSeq: cursor.seq }),
+        opts.sink,
+        cursor,
+        () => {},
+      );
+      if (outcome.terminal) return outcome.terminal;
+    } catch (e) {
+      const msg = messageOf(e);
+      if (/not.?found/i.test(msg)) {
+        opts.sink.log(
+          "error",
+          `Agent has no record of deploy ${opts.deployId}; giving up.`,
+        );
+        return { ready: false, commitSha: "" };
+      }
+      opts.sink.log("warn", `Reattach attempt ${attempt} failed (${msg}).`);
+    } finally {
+      conn.close();
+    }
+  }
+  opts.sink.log(
+    "error",
+    "Could not reconnect to the agent to follow the deploy.",
+  );
+  // The slot frees on return: an agent still deploying would overlap the next one.
+  await stopOnAgent(opts.deployId, opts.serverId);
+  return { ready: false, commitSha: "" };
+}
+
+async function deployOnAgent(
+  opts: AgentDeployOptions,
+): Promise<AgentDeployResult> {
+  const hello = await agentPreflight(opts.serverId);
+  if (!hello.dockerAvailable) {
+    throw new AgentUnavailableError(
+      "the agent reports Docker is not available on the target server",
+    );
+  }
+  assertAgentCanDeploy(opts, hello.capabilities);
+  warnIgnoredByAgent(opts, hello.capabilities);
+  // Before the stack makes the network: one made without its egress has to be recreated.
+  if (!opts.buildOnly) await prepareDeployNetwork(hello.capabilities, opts);
+  const req = await requestFor(opts, hello.capabilities);
 
   // A reattach replays everything AFTER this seq, so a reconnect never double-logs and misses nothing.
   const cursor = { seq: 0 };
@@ -348,6 +307,10 @@ async function deployOnAgent(opts: {
       first.close();
       throw e;
     }
+  }
+  if (runningDeploys().get(opts.deployId)?.canceled) {
+    first.close();
+    return { ready: false, commitSha: "" };
   }
   try {
     const outcome = await consumeStream(
@@ -375,141 +338,14 @@ async function deployOnAgent(opts: {
     first.close();
   }
 
-  for (let attempt = 1; attempt <= REATTACH_MAX_TRIES; attempt++) {
-    await delay(REATTACH_BACKOFF_MS * attempt);
-    let conn: Awaited<ReturnType<typeof connectAgent>>;
-    try {
-      conn = await connectAgent(opts.serverId);
-    } catch {
-      continue;
-    }
-    try {
-      // An agent that never connects would hold the stream (and the app's deploy slot) for its 30-minute deadline.
-      await conn.hello();
-      opts.sink.log(
-        "info",
-        `Reattaching to deploy ${opts.deployId} (from #${cursor.seq})…`,
-      );
-      const outcome = await consumeStream(
-        conn.reattach({ deployId: opts.deployId, fromSeq: cursor.seq }),
-        opts.sink,
-        cursor,
-        () => {},
-      );
-      if (outcome.terminal) return outcome.terminal;
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      if (/not.?found/i.test(msg)) {
-        opts.sink.log(
-          "error",
-          `Agent has no record of deploy ${opts.deployId}; giving up.`,
-        );
-        return { ready: false, commitSha: "" };
-      }
-      opts.sink.log("warn", `Reattach attempt ${attempt} failed (${msg}).`);
-    } finally {
-      conn.close();
-    }
-  }
-  opts.sink.log(
-    "error",
-    "Could not reconnect to the agent to follow the deploy.",
-  );
-  // The slot frees on return: an agent still deploying would overlap the next one.
-  await cancelAgentDeploys(opts.deployId);
-  return { ready: false, commitSha: "" };
-}
-
-// An upload's build folder goes up in chunks when the agent can take them, else whole.
-export function openDeployStream(
-  conn: Pick<AgentConnection, "deploy" | "deployStream">,
-  req: DeployRequest,
-  plan: AgentBuildPlan,
-  capabilities: readonly string[],
-): AsyncGenerator<DeployEvent, void, unknown> {
-  const buildDir =
-    plan.kind === "dockerfile"
-      ? plan.buildDir
-      : plan.kind === "source-compose" && plan.source.kind === "upload"
-        ? plan.source.buildDir
-        : null;
-  if (!buildDir) return conn.deploy(req);
-  if (capabilities.includes("deploy.context_stream")) {
-    return conn.deployStream(req, tarDirChunks(buildDir));
-  }
-  return (async function* () {
-    yield* conn.deploy({ ...req, contextTar: await tarDir(buildDir) });
-  })();
+  return followDeploy(opts, cursor);
 }
 
 const REATTACH_MAX_TRIES = 5;
 const REATTACH_BACKOFF_MS = 1_000;
 const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-async function consumeStream(
-  stream: AsyncGenerator<DeployEvent, void, unknown>,
-  sink: AgentDeploySink,
-  cursor: { seq: number },
-  onFirst: () => void,
-): Promise<{ terminal: AgentDeployResult | null }> {
-  let sawAny = false;
-  for await (const ev of stream) {
-    if (!sawAny) {
-      sawAny = true;
-      onFirst();
-    }
-    const seq = Number(ev.seq ?? 0);
-    if (seq && seq <= cursor.seq) continue;
-    if (seq) cursor.seq = seq;
-    const terminal = handleEvent(ev, sink);
-    if (terminal !== undefined) return { terminal };
-  }
-  return { terminal: null };
-}
-
 export class AgentUnavailableError extends Error {}
-
-function handleEvent(
-  ev: DeployEvent,
-  sink: AgentDeploySink,
-): AgentDeployResult | undefined {
-  if (ev.log) {
-    sink.log(coerceLevel(ev.log.level), ev.log.text);
-    return undefined;
-  }
-  if (ev.phase) {
-    sink.phase?.(ev.phase.phase);
-    return undefined;
-  }
-  if (ev.result) {
-    if (!ev.result.ready && ev.result.error) {
-      sink.log("error", explainNetworkError(ev.result.error));
-    }
-    return {
-      ready: ev.result.ready,
-      commitSha: ev.result.commitSha || "",
-      error: ev.result.error || undefined,
-      observedPort: ev.result.observedPort || undefined,
-      builtWith: ev.result.builtWith || undefined,
-      sourceCompose: ev.result.sourceCompose,
-      listeningPorts: ev.result.listeningPorts,
-      imageVolumes: ev.result.imageVolumes ?? [],
-    };
-  }
-  return undefined;
-}
-
-const LEVELS = new Set<LogLevel>([
-  "info",
-  "warn",
-  "error",
-  "debug",
-  "command",
-  "success",
-]);
-function coerceLevel(s: string): LogLevel {
-  return LEVELS.has(s as LogLevel) ? (s as LogLevel) : "info";
-}
 
 // Each new behaviour is the agent's to honour: an older one gets the request it understands.
 function applyAgentFeatures(

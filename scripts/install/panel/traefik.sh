@@ -9,7 +9,17 @@ phase "Reverse proxy"
 # lines from an empty block are harmless YAML, but stripped so the file an operator
 # opens on the host reads like one somebody wrote.
 write_traefik_compose() {
+  [ "${DEPLO_HOSTING:-0}" = 1 ] && hosting_traefik_blocks "$(dirname "$TRAEFIK_COMPOSE")"
   traefik_compose /opt/deplo/acme | sed '/^$/d' > "$TRAEFIK_COMPOSE"
+}
+
+# Compose never looks inside an inline config, so a panel moved to a new host kept the old one.
+traefik_configs() { [ -f "$TRAEFIK_COMPOSE" ] && sed -n '/^configs:$/,/^networks:$/p' "$TRAEFIK_COMPOSE"; return 0; }
+traefik_up() { # $1 the configs before this run rendered the stack
+  local changed=""
+  [ -z "$1" ] || [ "$1" = "$(traefik_configs)" ] || changed=1
+  docker compose -f "$TRAEFIK_COMPOSE" --env-file "$ENV_FILE" up -d ${changed:+--force-recreate} >&9 2>&9 </dev/null
+  reconnect_proxy_networks
 }
 
 # A recreated proxy is off every Environment's network, and only a deploy puts it
@@ -21,6 +31,34 @@ reconnect_proxy_networks() {
     docker network connect "$net" deplo-traefik >&9 2>&9 || true
   done
 }
+
+# The dashboard THROUGH the proxy on 443, which is the only proof that counts: the
+# panel itself never went down.
+panel_answers_on_443() {
+  curl -fsk -o /dev/null --max-time 4 --resolve "$PANEL_HOST:443:127.0.0.1" \
+    "https://$PANEL_HOST/api/health" </dev/null 2>/dev/null
+}
+wait_for_proxy() {
+  local tries="$1" i=0
+  while [ "$i" -lt "$tries" ]; do
+    panel_answers_on_443 && return 0
+    i=$((i + 1)); sleep 2
+  done
+  return 1
+}
+
+# Whether the dashboard answered on its address before this update touched the proxy: one that
+# did and no longer does is rolled back.
+PROXY_ANSWERED=false
+note_proxy_answers() {
+  [ "$MODE" = update ] || return 0
+  local PANEL_HOST
+  PANEL_HOST="$(live_panel_route)"
+  if [ -n "$PANEL_HOST" ] && panel_answers_on_443; then PROXY_ANSWERED=true; fi
+}
+
+# A stack file as this update found it, for the rollback.
+keep_before() { cp -p "$1" "$1.before" 2>/dev/null || rm -f "$1.before"; }
 
 # The interim ports were picked at preflight and are bound only now, minutes
 # later: the other panel's proxy can have started in between and taken one.
@@ -50,11 +88,14 @@ takeover_repick_ports() {
   render_traefik_panel_config
 }
 takeover_repick_ports
+note_proxy_answers
+keep_before "$TRAEFIK_COMPOSE"
+TRAEFIK_CONFIGS="$(traefik_configs)"
 write_traefik_compose
 TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, Let's Encrypt for $PANEL_HOST"
+! own_certificate_host "$PANEL_HOST" || TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, its own certificate for $PANEL_HOST"
 spin_start "Starting Traefik and its socket proxy"
-docker compose -f "$TRAEFIK_COMPOSE" --env-file "$ENV_FILE" up -d >&9 2>&9 </dev/null
-reconnect_proxy_networks
+traefik_up "$TRAEFIK_CONFIGS"
 spin_ok "Traefik running" "$TRAEFIK_NOTE"
 
 # The server agent manages the proxy at $AGENT_DATA/traefik - that is the one

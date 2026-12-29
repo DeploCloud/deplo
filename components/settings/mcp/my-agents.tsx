@@ -20,7 +20,7 @@ import { RowActions } from "@/components/shared/row-actions";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
-import type { MyMcpAgentDTO } from "@/lib/data/mcp-clients";
+import type { MyMcpAgentDTO } from "@/lib/data/mcp/clients";
 import { AGENTS } from "./agents";
 import { AgentMark } from "./connect-wizard/agent-picker";
 import { RobotMark } from "./robot-mark";
@@ -143,7 +143,10 @@ function AgentRow({
       <AgentMark agent={def} />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{agent.name}</p>
-        <p className="mt-1 truncate text-xs text-muted-foreground">
+        <p
+          className="mt-1 truncate text-xs text-muted-foreground"
+          suppressHydrationWarning
+        >
           {agent.lastUsedAt
             ? t("lastUsed", { when: f.timeAgo(agent.lastUsedAt) })
             : t("notUsed")}

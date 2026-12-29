@@ -1,7 +1,7 @@
 import type { HostMount, NamedVolume } from "../model";
 
 import type { Mapped } from "./source-platform";
-import { isDataHostPath } from "./volume-discovery";
+import { isAnonymousVolume, isDataHostPath } from "./volume-discovery";
 
 export interface VolumePair {
   sourceVolume: string;
@@ -17,23 +17,54 @@ export interface PairedHostMount {
   stackRelative: boolean;
 }
 
+function sharedTail(a: string, b: string): number {
+  if (a === b) return Infinity;
+  const x = a.split("/").reverse();
+  const y = b.split("/").reverse();
+  let n = 0;
+  while (n < x.length && x[n] && x[n] === y[n]) n++;
+  return n;
+}
+
+// Services of one stack may mount different directories at one path: the directory's own name tells them apart.
 export function pairHostMounts(
   source: HostMount[],
   target: HostMount[],
 ): PairedHostMount[] {
-  const out: PairedHostMount[] = [];
-  for (const s of source) {
-    if (!isDataHostPath(s.hostPath)) continue;
-    const hit = target.find((t) => t.mountPath === s.mountPath);
-    if (!hit) continue;
-    out.push({
-      sourcePath: s.hostPath,
-      targetPath: hit.hostPath,
-      mountPath: s.mountPath,
-      stackRelative: hit.stackRelative === true,
-    });
+  const from = source.filter((s) => isDataHostPath(s.hostPath));
+  const alone = (mounts: HostMount[], path: string) =>
+    mounts.filter((m) => m.mountPath === path).length === 1;
+  const fits = from
+    .flatMap((s) =>
+      target
+        .filter((t) => t.mountPath === s.mountPath)
+        .map((t) => ({ s, t, score: sharedTail(s.hostPath, t.hostPath) })),
+    )
+    .filter(
+      ({ s, score }) =>
+        score > 0 || (alone(from, s.mountPath) && alone(target, s.mountPath)),
+    )
+    .sort((a, b) => (a.score === b.score ? 0 : b.score > a.score ? 1 : -1));
+  const hits = new Map<HostMount, HostMount>();
+  const taken = new Set<HostMount>();
+  for (const { s, t } of fits) {
+    if (hits.has(s) || taken.has(t)) continue;
+    hits.set(s, t);
+    taken.add(t);
   }
-  return out;
+  return from.flatMap((s) => {
+    const hit = hits.get(s);
+    return hit
+      ? [
+          {
+            sourcePath: s.hostPath,
+            targetPath: hit.hostPath,
+            mountPath: s.mountPath,
+            stackRelative: hit.stackRelative === true,
+          },
+        ]
+      : [];
+  });
 }
 
 function volumeCarriesAlias(volumeName: string, alias: string): boolean {
@@ -41,10 +72,6 @@ function volumeCarriesAlias(volumeName: string, alias: string): boolean {
   if (volumeName === alias) return true;
   const tail = volumeName.slice(-(alias.length + 1));
   return tail === `_${alias}` || tail === `-${alias}`;
-}
-
-function isAnonymousVolume(name: string): boolean {
-  return /^[0-9a-f]{64}$/.test(name);
 }
 
 const EMPTY_BY_DESIGN: Record<string, string> = {
@@ -56,7 +83,7 @@ export function pairVolumes(
   source: NamedVolume[],
   target: NamedVolume[],
   opts: { singleData?: boolean } = {},
-): Mapped<VolumePair[]> {
+): Mapped<VolumePair[]> & { unclear: string[] } {
   const notes: string[] = [];
   const pairs: VolumePair[] = [];
   const takenTarget = new Set<string>();
@@ -67,7 +94,9 @@ export function pairVolumes(
   )) {
     if (!t.alias) continue;
     const hit = source.find(
-      (s) => !takenSource.has(s.name) && volumeCarriesAlias(s.name, t.alias!),
+      (s) =>
+        !takenSource.has(s.name) &&
+        (s.alias ? s.alias === t.alias : volumeCarriesAlias(s.name, t.alias!)),
     );
     if (!hit) continue;
     takenSource.add(hit.name);
@@ -80,21 +109,38 @@ export function pairVolumes(
     });
   }
 
-  for (const s of source) {
+  const unclear: string[] = [];
+  for (const s of [...source].sort(
+    (a, b) =>
+      Number(isAnonymousVolume(a.name)) - Number(isAnonymousVolume(b.name)),
+  )) {
     if (takenSource.has(s.name)) continue;
-    const hit = target.find(
+    const rivals = source.filter(
+      (o) =>
+        !pairs.some((p) => p.sourceVolume === o.name) &&
+        o.mountPath === s.mountPath &&
+        (isAnonymousVolume(s.name) || !isAnonymousVolume(o.name)),
+    );
+    const fits = target.filter(
       (t) => !takenTarget.has(t.name) && t.mountPath === s.mountPath,
     );
-    if (hit) {
-      takenTarget.add(hit.name);
+    if (fits.length === 0) continue;
+    // Guessing here would hand one service of the stack another one's data.
+    if (rivals.length > 1 || fits.length > 1) {
+      unclear.push(
+        `${s.name} is mounted at ${s.mountPath} on {panel}, where more than one service of this stack keeps a volume, and nothing tells which of them it is here - it was not copied.`,
+      );
       takenSource.add(s.name);
-      pairs.push({
-        sourceVolume: s.name,
-        targetVolume: hit.name,
-        mountPath: s.mountPath,
-        note: null,
-      });
+      continue;
     }
+    takenTarget.add(fits[0].name);
+    takenSource.add(s.name);
+    pairs.push({
+      sourceVolume: s.name,
+      targetVolume: fits[0].name,
+      mountPath: s.mountPath,
+      note: null,
+    });
   }
 
   if (
@@ -115,6 +161,7 @@ export function pairVolumes(
 
   for (const s of source)
     if (
+      !takenSource.has(s.name) &&
       !pairs.some((p) => p.sourceVolume === s.name) &&
       !isAnonymousVolume(s.name)
     )
@@ -130,5 +177,5 @@ export function pairVolumes(
         `${t.name} (${t.mountPath}) stays empty - nothing on {panel} is mounted there.`,
       );
 
-  return { value: pairs, notes };
+  return { value: pairs, notes, unclear };
 }

@@ -20,7 +20,9 @@ import {
   reportServerUnreachable,
   ServerUnreachableError,
 } from "./server-connection";
-import { TEAM_HEADER, teamSlugFromPath } from "./team-path";
+import { noteServerTime } from "./http/server-clock";
+import { checkSignedIn } from "./auth/signed-out";
+import { TEAM_HEADER, isPublicPath, teamSlugFromPath } from "./team-path";
 import { assertVariablesDeclared } from "./graphql-vars";
 
 function teamHeader(teamId?: string): Record<string, string> {
@@ -32,7 +34,7 @@ function teamHeader(teamId?: string): Record<string, string> {
   return slug ? { [TEAM_HEADER]: slug } : {};
 }
 
-export interface GqlOptions {
+interface GqlOptions {
   teamId?: string;
   signal?: AbortSignal;
 }
@@ -61,14 +63,34 @@ async function readJsonBody<T>(res: Response): Promise<T> {
   }
 }
 
+function refusal(errors: GraphQLRequestError["errors"]): GraphQLRequestError {
+  const [{ message, extensions }] = errors;
+  if (
+    extensions?.code !== "UNAUTHENTICATED" ||
+    typeof location === "undefined" ||
+    isPublicPath(location.pathname)
+  )
+    return new GraphQLRequestError(message, errors);
+  void checkSignedIn();
+  return new GraphQLRequestError(clientText("signedOut"), errors);
+}
+
 /** When GitHub lets this through again, if its limit is why the request failed. */
 export function retryAtOf(e: unknown): string | undefined {
-  const at =
-    e instanceof GraphQLRequestError
-      ? e.errors[0]?.extensions?.retryAt
-      : undefined;
-  return typeof at === "string" ? at : undefined;
+  return extensionOf(e, "retryAt");
 }
+
+function extensionOf(e: unknown, name: string): string | undefined {
+  const value =
+    e instanceof GraphQLRequestError
+      ? e.errors[0]?.extensions?.[name]
+      : undefined;
+  return typeof value === "string" ? value : undefined;
+}
+
+/** The write went in and only what follows it failed: the form must not come back to add it again. */
+const savedAnyway = (e: unknown): boolean =>
+  e instanceof GraphQLRequestError && e.errors[0]?.extensions?.saved === true;
 
 export async function gqlAction<TData = unknown, TPick = TData>(
   query: string,
@@ -86,7 +108,14 @@ export async function gqlAction<TData = unknown, TPick = TData>(
         : e instanceof Error
           ? e.message
           : clientText("somethingWrong");
-    return { ok: false, error, retryAt: retryAtOf(e) };
+    return {
+      ok: false,
+      error,
+      retryAt: retryAtOf(e),
+      ...(savedAnyway(e) && { saved: true }),
+      ...(e instanceof ServerUnreachableError && { lost: true }),
+      appSlug: extensionOf(e, "appSlug"),
+    };
   }
 }
 
@@ -116,13 +145,14 @@ export async function gql<TData = unknown>(
     throw unreachable();
   }
 
+  noteServerTime(res);
   const json = await readJsonBody<{
     data?: TData;
-    errors?: { message: string }[];
+    errors?: GraphQLRequestError["errors"];
   }>(res);
 
   if (json.errors?.length) {
-    throw new GraphQLRequestError(json.errors[0].message, json.errors);
+    throw refusal(json.errors);
   }
   if (!res.ok) {
     throw new GraphQLRequestError(
@@ -162,6 +192,7 @@ export function gqlSubscribe<TData = unknown>(
       throw unreachable();
     }
 
+    noteServerTime(res);
     if (!res.ok || !res.body) {
       const html = (res.headers.get("content-type") ?? "").includes(
         "text/html",
@@ -179,7 +210,8 @@ export function gqlSubscribe<TData = unknown>(
 
     while (!closed) {
       const { value, done } = await reader.read();
-      if (done) break;
+      // Only a "complete" event ends a stream; anything else is a cut.
+      if (done) throw unreachable();
       buffer += decoder.decode(value, { stream: true });
 
       let sep: number;
@@ -198,14 +230,14 @@ export function gqlSubscribe<TData = unknown>(
         if (event === "complete") return;
         if (event !== "next" || dataLines.length === 0) continue;
 
-        let json: { data?: TData; errors?: { message: string }[] };
+        let json: { data?: TData; errors?: GraphQLRequestError["errors"] };
         try {
           json = JSON.parse(dataLines.join("\n")) as typeof json;
         } catch {
           continue;
         }
         if (json.errors?.length) {
-          throw new GraphQLRequestError(json.errors[0].message, json.errors);
+          throw refusal(json.errors);
         }
         if (json.data !== undefined) onData(json.data as TData);
       }
@@ -215,7 +247,10 @@ export function gqlSubscribe<TData = unknown>(
   (async () => {
     let backoff = 1000;
     while (!closed) {
-      if (isServerDisconnected()) return;
+      if (isServerDisconnected()) {
+        await new Promise((r) => setTimeout(r, 1000));
+        continue;
+      }
       try {
         await connect();
         if (!closed) return;

@@ -20,14 +20,14 @@ import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 
-export type BackupStepId = "target" | "destination" | "schedule";
+type BackupStepId = "target" | "destination" | "schedule";
 
 export type BackupWizardStep<S extends BackupStepId> = {
   id: S;
   icon: React.ComponentType<{ className?: string }>;
 };
 
-export type CreateScheduleInput = {
+type CreateScheduleInput = {
   name: string;
   targetKind: "app" | "database";
   appId: string | null;

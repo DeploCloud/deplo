@@ -1,8 +1,5 @@
 import "server-only";
 
-import { hostname } from "node:os";
-import { randomBytes } from "node:crypto";
-
 import { gte } from "drizzle-orm";
 
 import { getDb } from "../db/client";
@@ -10,6 +7,7 @@ import { dockerCleanupRuns } from "../db/schema/control-plane/docker-cleanup";
 import { cronMatches } from "../backups/cron";
 import {
   acquireLease,
+  leaseOwner,
   releaseLease,
   DOCKER_CLEANUP_LEASE,
 } from "../scheduler/lease";
@@ -22,19 +20,16 @@ import {
 } from "../data/docker-cleanup/run-history";
 import { runScheduledCleanup } from "../data/docker-cleanup/sweep";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import { messageOf } from "../utils";
 
 const TICK_MS = 60_000;
 
 const CATCHUP_AFTER_MS = 25 * 60 * 60_000;
 
-// A disk this full is swept before the nightly run, at most once an hour.
+// A disk this full is swept before the nightly run, at most once an hour, and keeps fewer rollbacks.
 export const DISK_PRESSURE_PCT = 85;
 const DISK_PRESSURE_EVERY_MS = 60 * 60_000;
 const DISK_READING_FRESH_MS = 2 * 60_000;
-
-function makeOwner(): string {
-  return `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
-}
 
 interface SchedulerState {
   started: boolean;
@@ -50,7 +45,7 @@ const g = globalThis as unknown as { [STATE_KEY]?: SchedulerState };
 const state: SchedulerState = (g[STATE_KEY] ??= {
   started: false,
   timer: null,
-  owner: makeOwner(),
+  owner: leaseOwner(),
   lastFired: new Map(),
   ticking: false,
   disk: new Map(),
@@ -123,10 +118,10 @@ export async function runCleanupSchedulerTick(
       if (!(await acquireLease(DOCKER_CLEANUP_LEASE, state.owner))) break;
       state.lastFired.set(s.id, key);
       try {
-        await runScheduledCleanup(s.id, s.name);
+        await runScheduledCleanup(s.id, s.name, underDiskPressure(s.id, now));
       } catch (e) {
         console.warn(
-          `[cleanup] scheduled cleanup on ${s.name} errored: ${e instanceof Error ? e.message : String(e)}`,
+          `[cleanup] scheduled cleanup on ${s.name} errored: ${messageOf(e)}`,
         );
       }
     }

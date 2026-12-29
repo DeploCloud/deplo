@@ -92,8 +92,13 @@ export function ReportCard({
 }) {
   const t = useTranslations("migrations.report");
   const tc = useTranslations("common");
+  const { failed } = report;
   return (
-    <StepShell hero title={t("title")} lead={t("lead")}>
+    <StepShell
+      hero
+      title={failed ? t("failedTitle", { count: failed }) : t("title")}
+      lead={failed ? t("failedLead") : t("lead")}
+    >
       <ReportBody
         report={report}
         teams={teams}

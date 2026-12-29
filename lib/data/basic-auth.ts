@@ -3,8 +3,10 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { isUniqueViolation } from "../db/unique-violation";
 import { appBasicAuthUsers as basicAuthTable } from "../db/schema/control-plane/domains";
-import { getCurrentUser, actorName } from "../auth/current-user";
+import { actorName } from "../auth/current-user";
+import { currentExtension } from "../auth/request-context";
 import { newId, nowIso } from "../ids";
 import { recordActivity } from "./activity";
 import { activityText } from "../i18n/activity-text";
@@ -18,7 +20,7 @@ import { assertPasswordNotPwned } from "../pwned-password";
 import { assertPasswordPolicy } from "../auth/credential-rules";
 import { appInTeam } from "./app-graph-load";
 import { hasAppCapability, requireAppCapability } from "./node-access";
-import { authorOf, loadUserIdentities } from "./user-identity";
+import { authorOf, loadUserIdentities } from "./users/identity";
 import type { BasicAuthUser } from "../types/domain";
 import type { VarAuthor } from "../types/identity";
 import { userError } from "../i18n/user-error";
@@ -44,8 +46,8 @@ function toDTO(
     id: u.id,
     appId: u.appId,
     username: u.username,
-    createdBy: authorOf(u.createdByUserId, authors),
-    updatedBy: authorOf(u.updatedByUserId, authors),
+    createdBy: authorOf(u.createdByUserId, authors, u.createdByExtension),
+    updatedBy: authorOf(u.updatedByUserId, authors, u.updatedByExtension),
     imported: u.imported === true,
     createdAt: u.createdAt,
     updatedAt: u.updatedAt,
@@ -60,7 +62,9 @@ function assemble(row: typeof basicAuthTable.$inferSelect): BasicAuthUser {
     passwordEnc: row.passwordEnc,
     imported: row.imported,
     createdByUserId: row.createdByUserId,
+    createdByExtension: row.createdByExtension,
     updatedByUserId: row.updatedByUserId,
+    updatedByExtension: row.updatedByExtension,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
@@ -121,8 +125,11 @@ export async function addBasicAuthUser(
     imported?: boolean;
   },
 ): Promise<BasicAuthUserDTO> {
-  const { membership } = await requireAppCapability(appId, "manage_basic_auth");
-  const user = (await getCurrentUser())!;
+  const { membership, userId } = await requireAppCapability(
+    appId,
+    "manage_basic_auth",
+  );
+  const actor = await actorName();
   if (!(await appInTeam(appId, membership.teamId)))
     throw userError("apps.notFound");
   const name = username.trim();
@@ -150,16 +157,24 @@ export async function addBasicAuthUser(
     username: name,
     passwordEnc: encryptSecret(password),
     imported: opts?.imported === true,
-    createdByUserId: user.id,
-    updatedByUserId: user.id,
+    createdByUserId: userId,
+    createdByExtension: currentExtension(),
+    updatedByUserId: userId,
+    updatedByExtension: currentExtension(),
     createdAt: now,
     updatedAt: now,
   };
-  await getDb().insert(basicAuthTable).values(row);
+  try {
+    await getDb().insert(basicAuthTable).values(row);
+  } catch (e) {
+    if (isUniqueViolation(e, "app_basic_auth_users_app_username_uq"))
+      throw userError("apps.basicAuth.userExists");
+    throw e;
+  }
   await recordActivity(
     "domain",
     activityText("domains.basicAuthAdded", { name }),
-    user.name,
+    actor,
     appId,
   );
   return withAuthors(assemble(row));
@@ -169,7 +184,7 @@ export async function updateBasicAuthUserPassword(
   id: string,
   password: string,
 ): Promise<BasicAuthUserDTO> {
-  const user = (await getCurrentUser())!;
+  const actor = await actorName();
   if (!password) throw userError("auth.signIn.passwordRequired");
   const [existing] = await getDb()
     .select()
@@ -177,7 +192,7 @@ export async function updateBasicAuthUserPassword(
     .where(eq(basicAuthTable.id, id))
     .limit(1);
   if (!existing) throw userError("apps.basicAuth.notFound");
-  const { membership } = await requireAppCapability(
+  const { membership, userId } = await requireAppCapability(
     existing.appId,
     "manage_basic_auth",
   );
@@ -188,7 +203,8 @@ export async function updateBasicAuthUserPassword(
   const updated = {
     ...existing,
     passwordEnc: encryptSecret(password),
-    updatedByUserId: user.id,
+    updatedByUserId: userId,
+    updatedByExtension: currentExtension(),
     updatedAt: nowIso(),
   };
   await getDb()
@@ -196,13 +212,14 @@ export async function updateBasicAuthUserPassword(
     .set({
       passwordEnc: updated.passwordEnc,
       updatedByUserId: updated.updatedByUserId,
+      updatedByExtension: updated.updatedByExtension,
       updatedAt: updated.updatedAt,
     })
     .where(eq(basicAuthTable.id, id));
   await recordActivity(
     "domain",
     activityText("domains.basicAuthUpdated", { name: existing.username }),
-    user.name,
+    actor,
     existing.appId,
   );
   return withAuthors(assemble(updated));
@@ -267,13 +284,4 @@ export async function basicAuthCredentialForCapture(
   return password.ok
     ? { username: row.username, password: password.value }
     : null;
-}
-
-export async function appHasBasicAuth(appId: string): Promise<boolean> {
-  const hit = await getDb()
-    .select({ id: basicAuthTable.id })
-    .from(basicAuthTable)
-    .where(eq(basicAuthTable.appId, appId))
-    .limit(1);
-  return hit.length > 0;
 }

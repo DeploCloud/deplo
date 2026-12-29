@@ -16,6 +16,7 @@ const preview = (status: AppPreviewDTO["status"]): AppPreviewDTO => ({
   pullRequestUrl: "https://github.com/acme/web/pull/7",
   headBranch: "feat/dark-mode",
   baseBranch: "main",
+  headSha: "abc",
   headRepo: "acme/web",
   isFork: false,
   approved: true,

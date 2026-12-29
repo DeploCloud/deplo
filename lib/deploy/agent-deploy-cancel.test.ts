@@ -6,8 +6,8 @@ import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { seedServer } from "../data/app-graph-test-helpers";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
-import { cancelAgentDeploys } from "./agent-deploy";
-import { holdingAgent } from "./agent-deploy-test-helpers";
+import { holdingAgent, until } from "./agent-deploy-test-helpers";
+import { cancelAgentDeploys } from "./agent-deploy-cancel";
 
 let db: TestDb;
 let pg: PGlite;
@@ -51,6 +51,37 @@ describe("stopping a deployment on its server agent", () => {
     assert.deepEqual(agent.canceled, []);
   });
 
+  test("a deploy stopped before its agent heard of it never starts there", async () => {
+    const agent = holdingAgent();
+    let asked = false;
+    let go = () => {};
+    const held = new Promise<void>((r) => (go = r));
+    agent.beforeHello(async () => {
+      asked = true;
+      await held;
+    });
+    const result = agent.run("dpl_early");
+    await until(() => asked);
+    void cancelAgentDeploys("dpl_early");
+    agent.beforeHello(null);
+    go();
+    assert.equal((await result).ready, false);
+    assert.deepEqual(agent.started, []);
+  });
+
+  test("a stop that reaches the agent before the deploy does is sent again", async () => {
+    const agent = holdingAgent();
+    let arrive = () => {};
+    agent.beforeRegister(new Promise<void>((r) => (arrive = r)));
+    const result = agent.run("dpl_upload");
+    await until(() => agent.opened.includes("dpl_upload"));
+    const stopping = cancelAgentDeploys("dpl_upload");
+    await until(() => agent.canceled.length > 0);
+    arrive();
+    await stopping;
+    assert.equal((await result).ready, false);
+  });
+
   test("an agent without deploy.cancel is never asked, and finishes the deploy as before", async () => {
     const agent = holdingAgent(["deploy.build-only"]);
     const run = await agent.start("dpl_old");
@@ -59,5 +90,13 @@ describe("stopping a deployment on its server agent", () => {
     assert.deepEqual(agent.canceled, []);
     agent.finish("dpl_old");
     assert.equal((await run.result).ready, true);
+  });
+
+  test("a deploy stopped before its server agent heard of it never starts there", async () => {
+    const agent = holdingAgent();
+    const result = agent.run("dpl_early");
+    await cancelAgentDeploys("dpl_early");
+    assert.equal((await result).ready, false);
+    assert.equal(agent.isRunning("dpl_early"), false);
   });
 });

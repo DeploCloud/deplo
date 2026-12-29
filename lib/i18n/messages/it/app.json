@@ -32,12 +32,13 @@
     "line": "R{line}"
   },
   "logs": {
-    "art": "Un pannello dei log vuoto che si riempie di righe di output, una dopo l'altra",
+    "art": "Una finestra di log con una riga in rosso",
     "failure": {
       "unreachable": "Questo server è offline. Controlla che la macchina sia accesa e connessa a internet.",
       "notFound": "Quella parte dell'App non esiste più sul suo server.",
       "denied": "Quel log non appartiene a questa App.",
       "forbidden": "Non hai più accesso a questi log.",
+      "replaced": "Ci sono troppi log in diretta aperti, quindi uno più recente ha preso il posto di questo. Chiudine un altro, poi riconnetti.",
       "failed": "Lo stream dei log si è interrotto."
     },
     "stream": {
@@ -101,7 +102,8 @@
     "connectingTitle": "Connessione alla console",
     "connectingDescription": "L'App si è appena avviata, collegamento in corso.",
     "notRunningTitle": "L'App non è in esecuzione",
-    "notRunningDescription": "Fai il deploy di questa App, poi torna qui per aprirci una console."
+    "notRunningDescription": "Fai il deploy di questa App, poi torna qui per aprirci una console.",
+    "failedDescription": "L'App non risponde ancora. Riprova tra poco."
   },
   "image": {
     "searchingTags": "Ricerca dei tag",
@@ -148,6 +150,7 @@
   },
   "production": {
     "title": "Deploy di produzione",
+    "titleIn": "Deploy di {environment}",
     "buildLogs": "Log della build",
     "visit": "Visita",
     "source": "Sorgente",
@@ -418,5 +421,13 @@
       "emptyTitle": "Ancora nessuna anteprima di pull request",
       "emptyDescription": "Apri una pull request verso il branch di deploy di questa App e {brand} ne crea un'anteprima con un suo URL, poi pubblica il link sulla pull request."
     }
+  },
+  "extensions": {
+    "failed": "{name} non è riuscita a farlo.",
+    "confirm": "Lo esegue l'estensione {name}, su <strong>{app}</strong>.",
+    "confirmAlone": "Lo esegue l'estensione {name}.",
+    "more": "{count, plural, one {Mostra un altro} other {Mostra altri #}}",
+    "less": "Mostra meno",
+    "menu": "Estensioni"
   }
 }

@@ -20,7 +20,7 @@ import { stopPreview } from "./stack-teardown";
 import { translateError, userError } from "../../i18n/user-error";
 import { generatedDomainZone } from "../../data/instance-settings/generated-zone";
 
-export interface PullRequestFacts {
+interface PullRequestFacts {
   number: number;
   title: string;
   author: string;
@@ -33,7 +33,7 @@ export interface PullRequestFacts {
   isFork: boolean;
 }
 
-export interface OpenOrSyncResult {
+interface OpenOrSyncResult {
   previewId: string | null;
   deploymentId: string | null;
   refusal?: PreviewRefusal;

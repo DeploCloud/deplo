@@ -3,12 +3,15 @@ import { archiveExt } from "@/lib/deploy/upload-shared";
 import type { WizardTemplate } from "./types";
 
 export function parseRepo(url: string): {
+  url: string;
   repo: string;
   provider: "github" | "gitlab" | "bitbucket" | "git";
 } | null {
   const clean = url.trim().replace(/\.git$/, "");
+  const typed = url.trim();
+  const isUrl = /^https?:\/\//i.test(typed);
   const m = clean.match(
-    /(?:github|gitlab|bitbucket)\.com[/:]([\w.-]+\/[\w.-]+)/i,
+    /(github|gitlab|bitbucket)\.com[/:]([\w.-]+(?:\/[\w.-]+)+)/i,
   );
   const provider = /gitlab/i.test(clean)
     ? "gitlab"
@@ -17,14 +20,39 @@ export function parseRepo(url: string): {
       : /github/i.test(clean)
         ? "github"
         : "git";
-  if (m) return { repo: m[1], provider };
+  if (m) {
+    const host = m[1].toLowerCase();
+    // Only GitLab nests groups: elsewhere what follows the name is a page of the repository.
+    const repo =
+      host === "gitlab"
+        ? m[2].split("/-/")[0]
+        : m[2].split("/").slice(0, 2).join("/");
+    return {
+      url: isUrl ? repoAddress(typed, repo) : `https://${host}.com/${repo}`,
+      repo,
+      provider,
+    };
+  }
   if (/^[\w.-]+\/[\w.-]+$/.test(clean))
-    return { repo: clean, provider: "github" };
-  if (/^https?:\/\/.+\/.+/.test(clean)) {
-    const tail = clean.replace(/^https?:\/\/[^/]+\//, "");
-    return { repo: tail, provider: "git" };
+    return {
+      url: `https://github.com/${clean}`,
+      repo: clean,
+      provider: "github",
+    };
+  if (/^https?:\/\/.+\/.+/i.test(clean)) {
+    const repo = clean
+      .replace(/^https?:\/\/[^/]+\//i, "")
+      .split(/\/-\/|[?#]/)[0];
+    return { url: repoAddress(typed, repo), repo, provider: "git" };
   }
   return null;
+}
+
+/** The typed address without the page, branch or tab a browser adds after the repository. */
+function repoAddress(typed: string, repo: string): string {
+  const path = typed.indexOf("/", "https://".length);
+  const end = typed.indexOf(repo, path) + repo.length;
+  return typed.slice(0, typed.startsWith(".git", end) ? end + 4 : end);
 }
 
 export function nameFromImage(ref: string): string {

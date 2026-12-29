@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -10,6 +10,7 @@ import {
 } from "../../db/schema/control-plane/crons";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
+import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { composeServiceNames } from "../../deploy/compose-stack/compose-read";
 
 export type JobRow = typeof cronJobsTable.$inferSelect;
@@ -126,9 +127,13 @@ export async function listSchedulableJobs(): Promise<SchedulableJob[]> {
         eq(databasesTable.teamId, cronJobsTable.teamId),
       ),
     )
+    // A suspended team's or App's jobs wait for its reactivation.
+    .innerJoin(teamsTable, eq(teamsTable.id, cronJobsTable.teamId))
     .where(
       and(
         eq(cronJobsTable.enabled, true),
+        isNull(teamsTable.suspendedAt),
+        isNull(appsTable.suspendedAt),
         or(
           eq(appsTable.cronEnabled, true),
           eq(databasesTable.cronEnabled, true),
@@ -163,6 +168,28 @@ export async function listInFlightRuns(): Promise<InFlightRun[]> {
     if (target) out.push({ run: r.run, job: r.job, target });
   }
   return out;
+}
+
+/** Why a retry that waited its turn does not start any more, null when it may. */
+export async function retryStopped(r: InFlightRun): Promise<string | null> {
+  const [now] = await getDb()
+    .select({
+      enabled: cronJobsTable.enabled,
+      switchedOn: sql<boolean>`coalesce(${appsTable.cronEnabled}, ${databasesTable.cronEnabled}, false)`,
+      suspendedAt: sql<
+        string | null
+      >`coalesce(${teamsTable.suspendedAt}, ${appsTable.suspendedAt})`,
+    })
+    .from(cronJobsTable)
+    .innerJoin(teamsTable, eq(teamsTable.id, cronJobsTable.teamId))
+    .leftJoin(appsTable, eq(appsTable.id, cronJobsTable.appId))
+    .leftJoin(databasesTable, eq(databasesTable.id, cronJobsTable.databaseId))
+    .where(eq(cronJobsTable.id, r.job.id));
+  if (now?.suspendedAt) return "its team or App was suspended";
+  // Run now works on a job that is off, so its retry does too.
+  if (!now?.switchedOn || (!now.enabled && r.run.trigger !== "manual"))
+    return "its job was turned off";
+  return null;
 }
 
 /** Where the attempt in flight runs: the server it was launched on, else the one the target runs on now. */

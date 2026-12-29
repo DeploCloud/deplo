@@ -7,7 +7,9 @@
     "unknown": "Unknown server role \"{role}\". Pick \"everything\", \"build\" or \"storage\".",
     "importOnly": "{server} was installed only to import from another platform. Re-run the install command on the host to use it as a normal server.",
     "importByWizard": "A migration source is created by the import wizard, which installs the agent on the other platform's host for you.",
-    "storageOnly": "This server was installed to hold backups only and has no Docker on it. Re-run the install command on the host to change that."
+    "storageOnly": "This server was installed to hold backups only and has no Docker on it. Re-run the install command on the host to change that.",
+    "previews": "These apps run their previews on this server: {names}{more, plural, =0 {} other { …and # more}}. Give them another preview server first.",
+    "builds": "These apps build on this server: {names}{more, plural, =0 {} other { …and # more}}. Give them another build server first."
   },
   "backupsOnlyBuild": "{server} holds backups only - it has no Docker to build with.",
   "migrationSource": "{server} is a migration source - {brand} only reads from it, it does not run it.",
@@ -93,5 +95,38 @@
     "timedOut": "This server did not answer in time - it may be overloaded, or unreachable.",
     "offline": "This server is offline. Check that the machine is on and connected to the internet."
   },
-  "readinessMigrationSource": "{server} is a migration source - nothing is deployed there, so there is no readiness to check."
+  "readinessMigrationSource": "{server} is a migration source - nothing is deployed there, so there is no readiness to check.",
+  "hosting": {
+    "sharedUserIds": "{server} cannot keep customers' container users apart, so {brand} does not use it. Add it again and accept that under Advanced, or install it on a virtual machine.",
+    "agentTooOld": "The server agent on {server} is too old to say whether it keeps customers' container users apart, so {brand} does not use it. Update it first.",
+    "unavailable": "{server} cannot be used right now. Pick another server, or ask your provider.",
+    "auditTooOld": "This server agent is too old to check what customers' Apps can reach. Update it first."
+  },
+  "ipPool": {
+    "agentTooOld": "This server agent is too old for dedicated addresses. Update it first.",
+    "dockerTooOld": "Docker on this server is too old to send a team's traffic out from its own address. It needs version 28 or later.",
+    "notAnAddress": "{address} is not an IP address.",
+    "kindInvalid": "Pick shared or dedicated.",
+    "held": "A team holds {address}. Release it first.",
+    "bindFailed": "{server} could not take {address}. Check that the address is routed to it.",
+    "notDedicated": "{address} is not a dedicated address of this server. Mark it dedicated first.",
+    "taken": "{address} already belongs to a team.",
+    "portsLeftOn": "{address} cannot be given yet: the ports of {names} are still on it. It frees up once they are deployed or started again, or removed from this server.",
+    "appElsewhere": "That App is not in this team, or not on this server.",
+    "notAssigned": "That address is not assigned anymore.",
+    "usual": "{address} cannot belong to one team: {server} goes out from it, and so do all teams with no address of their own.",
+    "notASubnet": "{cidr} is not a subnet. Write it like 203.0.113.0/29, from /16 to /32, or like 2001:db8::/64, from /32 to /128.",
+    "subnetOverlaps": "{cidr} overlaps {other}, which is on {server}.",
+    "subnetInUse": "{count, plural, one {# address} other {# addresses}} of {cidr} are in use. Take them back first.",
+    "subnetFull": "This team already uses {max} addresses on this server, the most it can.",
+    "notYours": "{address} is not in a subnet of this team, or it is left out of it.",
+    "wholeTeamOnly": "Only someone who sees the whole team can give it an address. Choose one App."
+  },
+  "networkLogs": {
+    "hostingOnly": "Only a hosting {brand} keeps network logs.",
+    "host": "{host} is not a domain. Enter it without https:// or a path.",
+    "time": "Enter a valid date and time.",
+    "window": "Search from 1 minute to 24 hours before and after.",
+    "port": "A port is a number from 1 to 65535."
+  }
 }

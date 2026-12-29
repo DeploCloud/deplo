@@ -1,4 +1,4 @@
-import type { CoolifyApplication } from "../client";
+import type { CoolifyApplication } from "../api-types";
 
 export const APP: CoolifyApplication = {
   uuid: "app-1",

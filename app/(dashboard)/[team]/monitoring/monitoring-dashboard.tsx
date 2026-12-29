@@ -39,6 +39,7 @@ import {
 } from "@/components/monitoring/dashboard-parts";
 import { useKeep, useKept } from "@/components/monitoring/tab-memory";
 import { gqlAction } from "@/lib/graphql-client";
+import { serverNow } from "@/lib/http/server-clock";
 import { usePoll } from "@/components/shared/use-poll";
 import type { ServerMetrics } from "@/lib/data/monitoring";
 import type { ServerStatus } from "@/lib/types/server";
@@ -113,7 +114,7 @@ export function MonitoringDashboard({
   const [fleet, setFleet] = useKept<Record<string, FleetRow>>("fleet", (kept) =>
     newestRows([...Object.values(kept ?? {}), ...initialFleet]),
   );
-  const [now, setNow] = React.useState<number>(() => Date.now());
+  const [now, setNow] = React.useState(0);
   // Kept samples are old by nature: nothing is called stale before this visit's first answer.
   const [answeredFor, setAnsweredFor] = React.useState<string | null>(null);
   const [metric, setMetric] = useKept<Metric>(
@@ -136,7 +137,6 @@ export function MonitoringDashboard({
 
   usePoll(
     async (signal) => {
-      setNow(Date.now());
       const res = await gqlAction<
         { serverMetricsHistory: ServerMetrics[]; fleetMetrics: FleetRow[] },
         { history: ServerMetrics[]; fleet: FleetRow[] }
@@ -151,6 +151,7 @@ export function MonitoringDashboard({
       );
       if (signal.aborted) return;
       setAnsweredFor(selectedId);
+      setNow(serverNow());
       if (!res.ok || !res.data) return;
       if (res.data.fleet.length) setFleet(newestRows(res.data.fleet));
       const seeded = res.data.history;

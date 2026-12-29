@@ -3,28 +3,26 @@ import {
   getMcpSettings,
   setMcpSettings,
   type McpSettings,
-} from "@/lib/data/mcp-settings";
+} from "@/lib/data/mcp/settings";
 import {
   countMcpAgents,
   listMcpTeams,
   mcpTokenConnected,
   mintMcpConnection,
   type McpTeamDTO,
-} from "@/lib/data/mcp-clients";
+} from "@/lib/data/mcp/clients";
 
-export const McpSettingsRef = builder
-  .objectRef<McpSettings>("McpSettings")
-  .implement({
-    description:
-      "The active team's MCP policy: whether AI agents may drive it at all. " +
-      "What an agent may DO is decided by its API token's capabilities and by " +
-      "its owner's `manage_mcp` in the team, and by nothing here.",
-    fields: (t) => ({
-      enabled: t.exposeBoolean("enabled"),
-    }),
-  });
+const McpSettingsRef = builder.objectRef<McpSettings>("McpSettings").implement({
+  description:
+    "The active team's MCP policy: whether AI agents may drive it at all. " +
+    "What an agent may DO is decided by its API token's capabilities and by " +
+    "its owner's `manage_mcp` in the team, and by nothing here.",
+  fields: (t) => ({
+    enabled: t.exposeBoolean("enabled"),
+  }),
+});
 
-export const McpTeamRef = builder.objectRef<McpTeamDTO>("McpTeam").implement({
+const McpTeamRef = builder.objectRef<McpTeamDTO>("McpTeam").implement({
   description:
     "A team as the MCP server names it: whether the team allows agents at " +
     "all, and whether the caller may connect theirs.",

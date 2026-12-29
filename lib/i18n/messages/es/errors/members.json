@@ -52,6 +52,7 @@
     "ownTwoFactor": "No puedes restablecer aquí tu propia verificación en dos pasos. Desactívala en Configuración → Seguridad, donde se te pide un código.",
     "noTwoFactor": "Esa cuenta no tiene activada la verificación en dos pasos",
     "ownPasskeys": "No puedes quitar aquí tus propias llaves de acceso. Hazlo en Configuración → Seguridad, donde se te pide la contraseña.",
-    "noPasskeys": "Esa cuenta no tiene llaves de acceso"
+    "noPasskeys": "Esa cuenta no tiene llaves de acceso",
+    "staff": "Esta es una cuenta del personal: solo puede cambiarla la persona a la que pertenece"
   }
 }

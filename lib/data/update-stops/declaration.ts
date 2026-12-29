@@ -6,10 +6,10 @@ import {
   readDeploGithub,
   readReleasesFile,
   type DeploRead,
-} from "../deplo-github";
+} from "../updates/deplo-github";
 
 /** What a release declares in the `deplo` block of its package.json, beside its agent pin. */
-export interface ReleaseDeclaration {
+interface ReleaseDeclaration {
   /** package.json's own version: what a commit installs as. */
   version: string | null;
   agentMin: string | null;
@@ -19,6 +19,8 @@ export interface ReleaseDeclaration {
   securityFloor: string | null;
   /** Why this release never installs itself: a step the admin has to read first. */
   manualUpdate: string | null;
+  /** The extension API versions it speaks; null for a release that does not say. */
+  extensionApis: string[] | null;
 }
 
 /** Read off the release list deplo.build serves, or the release's tag. Null when it could not be read. */
@@ -84,6 +86,9 @@ function declarationOf(pkg: unknown): ReleaseDeclaration | null {
       requiresStop: stop || null,
       securityFloor: floor || null,
       manualUpdate: manual || null,
+      extensionApis: Array.isArray(block.extensionApis)
+        ? block.extensionApis.filter((v): v is string => typeof v === "string")
+        : null,
     };
   } catch {
     return null;

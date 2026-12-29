@@ -41,6 +41,7 @@ import { gridClass, type GridProps } from "./grid-contract";
 import { DroppableBreadcrumb, UNGROUP_DROP_ID } from "./folder-trail";
 import { SortableItem } from "./sortable-item";
 import { SelectionActionBar, type SelectionBulk } from "./selection-action-bar";
+import { useTeamGoes } from "@/components/apps/team-goes";
 import { BulkDeleteConfirm } from "./bulk-delete-confirm";
 import { useGridArrangement } from "./grid-arrangement";
 import { useGridMutations } from "./grid-mutations";
@@ -60,8 +61,8 @@ export function SortableGrid({
   canMoveApps,
   canCreateFolder,
   canCreateProject,
-  canManageAllFolders,
-  canManageProjects,
+  canOrganizeProjects,
+  canDeleteProjects,
   environments,
   liveStates,
   onDeleted,
@@ -141,7 +142,6 @@ export function SortableGrid({
   const [createProjectOpen, setCreateProjectOpen] = React.useState(false);
   const [bulkDeleteOpen, setBulkDeleteOpen] = React.useState(false);
   const [bulkDeleteApps, setBulkDeleteApps] = React.useState(false);
-  const [folderTakesSelection, setFolderTakesSelection] = React.useState(false);
 
   const selectedProjectIds = React.useMemo(
     () => effectiveSelected.filter((id) => projectIdSet.has(id)),
@@ -179,9 +179,17 @@ export function SortableGrid({
 
   const canDeleteSelection =
     selectionCount > 0 &&
-    (selectedProjectIds.length === 0 || canManageProjects) &&
-    (selectedAppIds.length + selectedFolderIds.length === 0 ||
-      canManageAllFolders);
+    (selectedProjectIds.length === 0 || canDeleteProjects) &&
+    selectedFolderIds.every((id) =>
+      folderById.get(id)?.capabilities?.includes("delete_folders"),
+    ) &&
+    selectedAppIds.every((id) =>
+      byId.get(id)?.capabilities?.includes("delete_apps"),
+    );
+
+  const mayMove = (ids: string[]) =>
+    canMoveApps &&
+    ids.every((id) => byId.get(id)?.capabilities?.includes("move_apps"));
 
   const selectionCan = (cap: "control_apps" | "deploy_apps") =>
     selectedAppIds.some((id) => byId.get(id)?.capabilities?.includes(cap));
@@ -224,10 +232,13 @@ export function SortableGrid({
     onRestored,
   });
 
-  function openNewFolder(withSelection: boolean) {
-    setFolderTakesSelection(withSelection);
-    setCreateFolderOpen(true);
-  }
+  const teamGoes = useTeamGoes(bulkDeleteOpen, {
+    appIds: selectedAppIds,
+    ...(bulkDeleteApps && {
+      folderIds: selectedFolderIds,
+      projectIds: selectedProjectIds,
+    }),
+  });
 
   React.useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -312,12 +323,12 @@ export function SortableGrid({
     const groupDrag = group.length >= 2;
 
     if (o === UNGROUP_DROP_ID) {
-      if (!canMoveApps) return;
       if (aIsProject) return;
       if (aIsFolder) {
-        if (openFolder) moveFoldersOut(group);
+        if (openFolder && canMoveApps) moveFoldersOut(group);
         return;
       }
+      if (!mayMove(group)) return;
       if (openFolder) {
         const dest = openFolder.parentId ?? null;
         if (groupDrag) bulkMoveTo(dest);
@@ -337,11 +348,11 @@ export function SortableGrid({
     } else if (aIsFolder) {
       if (oIsFolder && canReorder) reorderFolderList(a, o, group);
     } else if (oIsProject) {
-      if (!canMoveApps) return;
+      if (!mayMove(group)) return;
       if (groupDrag) moveAppsToProject(group, o);
       else moveAppToProject(a, o);
     } else if (oIsFolder) {
-      if (!canMoveApps) return;
+      if (!mayMove(group)) return;
       if (groupDrag) bulkMoveTo(o);
       else moveApp(a, o);
     } else {
@@ -359,7 +370,7 @@ export function SortableGrid({
     canDelete: canDeleteSelection,
     onClear: clearSelection,
     onDelete: () => setBulkDeleteOpen(true),
-    onNewFolderWithSelection: () => openNewFolder(true),
+    onNewFolderWithSelection: () => setCreateFolderOpen(true),
     onNewProjectWithSelection: () => setCreateProjectOpen(true),
     moveTargets: allFolders,
     onMoveTo: bulkMoveTo,
@@ -418,7 +429,8 @@ export function SortableGrid({
                         <ProjectContainerCard
                           project={p}
                           view={view}
-                          canManage={canManageProjects}
+                          canOrganize={canOrganizeProjects}
+                          canDelete={canDeleteProjects}
                           dragHandle={handle}
                           dragActive={dragActive}
                           dropActive={isOver && activeIsApp}
@@ -449,7 +461,6 @@ export function SortableGrid({
                         <FolderCard
                           folder={f}
                           view={view}
-                          isAdminOverride={canManageAllFolders}
                           folders={allFolders}
                           dragHandle={handle}
                           dragActive={dragActive}
@@ -490,6 +501,7 @@ export function SortableGrid({
                       dragHandle={handle}
                       dragActive={dragActive}
                       folders={allFolders}
+                      projects={allProjects}
                       canMoveApps={canMoveApps}
                       environments={canMoveApps ? environments : undefined}
                       onDeleted={() => onDeleted([p.id])}
@@ -506,7 +518,7 @@ export function SortableGrid({
           selection={bulkSelection}
           canCreateFolder={canCreateFolder}
           canCreateProject={canCreateProject}
-          canMoveApps={canMoveApps}
+          canMoveApps={mayMove(selectedAppIds)}
         />
       </>
 
@@ -516,7 +528,8 @@ export function SortableGrid({
             <ProjectContainerCard
               project={activeProject}
               view={view}
-              canManage={canManageProjects}
+              canOrganize={canOrganizeProjects}
+              canDelete={canDeleteProjects}
             />
           </DragStack>
         ) : activeFolder ? (
@@ -524,7 +537,6 @@ export function SortableGrid({
             <FolderCard
               folder={activeFolder}
               view={view}
-              isAdminOverride={canManageAllFolders}
               folders={allFolders}
             />
           </DragStack>
@@ -543,6 +555,7 @@ export function SortableGrid({
                 liveState={liveStates.get(activeApp.id)}
                 view={view}
                 folders={allFolders}
+                projects={allProjects}
                 canMoveApps={canMoveApps}
               />
             </DragStack>
@@ -552,17 +565,10 @@ export function SortableGrid({
 
       <CreateFolderDialog
         open={createFolderOpen}
-        onOpenChange={(o) => {
-          setCreateFolderOpen(o);
-          if (!o) setFolderTakesSelection(false);
-        }}
+        onOpenChange={setCreateFolderOpen}
         parentId={openFolder?.id ?? null}
-        onCreated={folderTakesSelection ? moveSelectionInto : undefined}
-        description={
-          folderTakesSelection
-            ? t("withSelection", { count: selectedAppIds.length })
-            : undefined
-        }
+        onCreated={moveSelectionInto}
+        description={t("withSelection", { count: selectedAppIds.length })}
       />
       <CreateProjectDialog
         open={createProjectOpen}
@@ -583,7 +589,8 @@ export function SortableGrid({
         deleteApps={bulkDeleteApps}
         onDeleteAppsChange={setBulkDeleteApps}
         hasNestedApps={selectionHasNestedApps}
-        onConfirm={bulkDelete}
+        teamGoes={teamGoes}
+        onConfirm={() => bulkDelete(teamGoes)}
       />
       {appActions.dialog}
     </DndContext>

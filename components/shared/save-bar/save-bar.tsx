@@ -9,7 +9,7 @@ import { AnimatePresence, type MotionProps } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
 import { useRouter } from "@/lib/nav";
-import { describeUserAgent } from "@/lib/user-agent";
+import { describeUserAgent } from "@/lib/auth/user-agent";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/lib/result";
 import {
@@ -229,6 +229,14 @@ export function useSavedDraft<T>(
 export function useConfirmGate() {
   const [open, setOpen] = React.useState(false);
   const resolver = React.useRef<((ok: boolean) => void) | null>(null);
+  // Browser Back leaves with the question open: unanswered, the bar would say Saving on every page after.
+  React.useEffect(
+    () => () => {
+      resolver.current?.(false);
+      resolver.current = null;
+    },
+    [],
+  );
   const answer = (ok: boolean) => {
     resolver.current?.(ok);
     resolver.current = null;

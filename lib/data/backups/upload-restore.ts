@@ -7,16 +7,26 @@ import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { setAppStatus } from "../apps/lifecycle";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
-import { openUploadRestore } from "../backup-transport";
+import { openUploadRestore } from "./transport";
 import { SNIFF_HEAD_BYTES, sniffArtifact } from "../../backups/artifact-sniff";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { hasPendingLock, holdKeyedLock } from "../keyed-mutex";
-import { assertNotAlreadyBackingUp } from "./execute-backup";
+import {
+  assertNoBackupStarting,
+  assertNotAlreadyBackingUp,
+} from "./execute-backup";
 import { requireBackupCapability } from "./target-access";
-import { resolveTarget, type ResolvedTarget } from "./target-descriptor";
+import { assertTeamWritable } from "../team-lifecycle/bounds";
+import { settleRestored, stopRestored } from "./restore";
+import {
+  resolveTarget,
+  type ResolvedTarget,
+  labeledTarget,
+} from "./target-descriptor";
 import type { RestoreEvent } from "../../agent/gen/index.deplo.agent.v1";
 import type { BackupTargetKind } from "../../types/backup";
 import { userError, type UserError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 const uploadRestoresInFlight = new Set<string>();
 
@@ -39,6 +49,7 @@ export async function prepareUploadRestore(input: {
     { targetKind: input.kind, appId },
     "restore_backups",
   );
+  await assertTeamWritable(teamId, appId);
 
   const lockKey = `${teamId} ${input.targetId}`;
   if (uploadRestoresInFlight.has(lockKey))
@@ -50,17 +61,19 @@ export async function prepareUploadRestore(input: {
     throw userError("backups.restore.busy", { kind: input.kind });
   await assertNotAlreadyBackingUp(teamId, input.targetId);
   uploadRestoresInFlight.add(lockKey);
-  const releaseLifecycle = await holdKeyedLock(lifecycleKey);
-  // Held so a backup of the same target refuses to start until it is done.
+  // Held so a backup of the same target refuses to start until it is done. Before the other, as in restoreBackup.
   const releaseRestore = await holdKeyedLock(`restore:${input.targetId}`);
+  const releaseLifecycle = await holdKeyedLock(lifecycleKey);
   const release = () => {
-    releaseRestore();
     releaseLifecycle();
+    releaseRestore();
   };
 
   let opened: Awaited<ReturnType<typeof openUploadRestore>> | null = null;
   let target: ResolvedTarget;
+  let received = false;
   try {
+    await assertNoBackupStarting(teamId, input.targetId);
     const reader = input.body.getReader();
     const head = await readUploadHead(reader);
     const { encrypted } = await sniffArtifact(head, {
@@ -73,7 +86,7 @@ export async function prepareUploadRestore(input: {
     const blocked = uploadRestoreRefusal(target);
     if (blocked) throw blocked;
 
-    const uploaded = uploadChunks(head, reader);
+    const uploaded = uploadChunks(head, reader, () => (received = true));
     const wrapped = encrypted
       ? { ageIdentity: input.recoveryKey.trim(), chunks: uploaded }
       : await wrapPlaintextUpload(uploaded);
@@ -99,39 +112,48 @@ export async function prepareUploadRestore(input: {
   async function finish(problem: string | null): Promise<void> {
     if (closed) return;
     closed = true;
-    if (resolved.appId)
-      await setAppStatus(resolved.appId, problem ? "error" : "active");
-    await recordActivity(
-      "backup",
-      problem
-        ? `Restore of ${resolved.label} from an uploaded file failed: ${problem}`
-        : `Restored ${resolved.label} from an uploaded file`,
-      actor,
-      resolved.appId,
-      teamId,
-      null,
-      resolved.databaseId,
-    );
-    dispatchAlert({
-      teamId,
-      key: problem ? "restore_failed" : "restore_succeeded",
-      ...localized((t) =>
+    try {
+      if (resolved.appId)
+        await setAppStatus(resolved.appId, problem ? "error" : "active");
+      const what = labeledTarget(input.kind, resolved.label);
+      await recordActivity(
+        "backup",
         problem
-          ? {
-              title: t("backups.restoreFailed", { label: resolved.label }),
-              body: problem,
-            }
-          : {
-              title: t("backups.restored.title", { label: resolved.label }),
-              body: t("backups.restored.body"),
-            },
-      ),
-      path: "/storage",
-      appId: resolved.appId,
-    });
-    agent.close();
-    uploadRestoresInFlight.delete(lockKey);
-    release();
+          ? activityText("backups.uploadRestoreFailed", {
+              ...what,
+              error: problem,
+            })
+          : activityText("backups.uploadRestored", what),
+        actor,
+        resolved.appId,
+        teamId,
+        null,
+        resolved.databaseId,
+      );
+      dispatchAlert({
+        teamId,
+        key: problem ? "restore_failed" : "restore_succeeded",
+        ...localized((t) =>
+          problem
+            ? {
+                title: t("backups.restoreFailed", { label: resolved.label }),
+                body: problem,
+              }
+            : {
+                title: t("backups.restored.title", { label: resolved.label }),
+                body: t("backups.restored.body"),
+              },
+        ),
+        path: "/storage",
+        appId: resolved.appId,
+      });
+    } finally {
+      agent.close();
+      uploadRestoresInFlight.delete(lockKey);
+      release();
+    }
+    if (resolved.appId) await settleRestored(resolved.appId, !problem);
+    await stopRestored(teamId, resolved);
   }
 
   async function* relay(): AsyncGenerator<RestoreEvent, void, unknown> {
@@ -152,14 +174,26 @@ export async function prepareUploadRestore(input: {
       } catch (e) {
         failure = (mapBackupUnsupported(e) as Error).message;
       }
-      if (failure && !settled)
-        yield { result: { ok: false, error: failure, path: "" } };
+      if (failure && !settled) yield { result: { ok: false, error: failure } };
     } finally {
       await finish(failure ?? (settled ? null : INTERRUPTED));
     }
   }
 
-  return { events: relay(), abandon: () => finish(INTERRUPTED) };
+  const events = relay();
+  return {
+    events,
+    /** Nobody reads the events any more: a restore that has the whole file goes on, as cutting it leaves half the data. */
+    abandon: async () => {
+      if (received) {
+        while (!(await events.next()).done);
+        return;
+      }
+      void events.return(undefined);
+      // A generator abandoned before its first next() runs no finally, so cleanup needs this too.
+      await finish(INTERRUPTED);
+    },
+  };
 }
 
 export function uploadRestoreRefusal(target: {
@@ -188,12 +222,13 @@ async function readUploadHead(
 async function* uploadChunks(
   head: Buffer,
   reader: ReadableStreamDefaultReader<Uint8Array>,
+  onReceived: () => void,
 ): AsyncGenerator<Buffer, void, unknown> {
   try {
     if (head.length > 0) yield head;
     for (;;) {
       const { done, value } = await reader.read();
-      if (done) return;
+      if (done) return onReceived();
       yield Buffer.from(value);
     }
   } finally {

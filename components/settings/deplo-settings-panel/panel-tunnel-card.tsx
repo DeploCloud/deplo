@@ -1,11 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, type createTranslator } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,14 +17,17 @@ import {
 import { FieldLabel } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { CloudflareIcon } from "@/components/shared/brand-icons";
+import { CloudflareIcon } from "@/components/shared/service-icons";
 import { PanelAddressDialog } from "@/components/settings/panel-address-dialog";
 import { CLOUDFLARE_TOKEN_URL } from "@/lib/cloudflare/token-url";
 import { gqlAction } from "@/lib/graphql-client";
+import { tookDespiteRestart } from "@/lib/http/proxy-restart";
+import type { Messages } from "@/lib/i18n/catalog";
 import type { ActionResult } from "@/lib/result";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { hostPart } from "./panel-address-card";
-import { SettingItem } from "./setting-item";
+import { TileRow } from "./general-parts";
+import { usePanelMoved } from "./use-panel-moved";
 
 export type PanelTunnel = {
   enabled: boolean;
@@ -44,14 +46,22 @@ const FIELDS =
 type Pending =
   { kind: "on"; host: string; token: string } | { kind: "off"; host: string };
 
+const readTunnel = () =>
+  gqlAction<{ panelTunnel: PanelTunnel }, PanelTunnel | null>(
+    `mutation PanelTunnel { panelTunnel { ${FIELDS} } }`,
+    undefined,
+    (d) => d.panelTunnel,
+  );
+
 export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
   const t = useTranslations("platform.tunnel");
   const ta = useTranslations("platform.access");
   const tc = useTranslations("common");
-  const ts = useTranslations("shared.status");
   const router = useRouter();
+  const moved = usePanelMoved();
   const [tunnel, setTunnel] = React.useState<PanelTunnel | null>(null);
   const [loading, setLoading] = React.useState(true);
+  const [failed, setFailed] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState(false);
   const [leaving, setLeaving] = React.useState(false);
   const [pending, setPending] = React.useState<Pending | null>(null);
@@ -62,11 +72,10 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
 
   React.useEffect(() => {
     void (async () => {
-      const res = await gqlAction<{ panelTunnel: PanelTunnel }>(
-        `mutation PanelTunnel { panelTunnel { ${FIELDS} } }`,
-      );
+      const res = await readTunnel();
       setLoading(false);
-      if (res.ok) setTunnel(res.data?.panelTunnel ?? null);
+      if (res.ok) setTunnel(res.data ?? null);
+      else setFailed(res.error);
     })();
   }, []);
 
@@ -76,16 +85,25 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
     text: ta("proxyRestarts"),
   };
   const hostname = tunnel?.hostname ?? settings.panelTunnelHostname;
-  const connected =
-    !!tunnel && (tunnel.status === "healthy" || tunnel.connections > 0);
 
-  function settle(res: ActionResult<PanelTunnel | null>) {
-    if (!res.ok) return res;
-    const next = res.data ?? null;
-    setTunnel(next);
+  async function settle(
+    res: ActionResult<PanelTunnel | null>,
+    host: string,
+    carried: string | null,
+  ): Promise<ActionResult<unknown>> {
+    let next = res.ok ? (res.data ?? null) : null;
+    const took = await tookDespiteRestart(res, async () => {
+      const now = await readTunnel();
+      next = (now.ok && now.data) || null;
+      return !!next && (next.enabled ? next.hostname : null) === carried;
+    });
+    // Lost for good is this tab's old address going away, not a refusal.
+    if (!res.ok && !took && (!res.lost || next)) return res;
+    if (next) setTunnel(next);
     if (next?.warning) toast.warning(next.warning);
+    moved(`https://${host}`);
     router.refresh();
-    return res;
+    return { ok: true };
   }
 
   async function turnOn(host: string, token: string) {
@@ -97,6 +115,8 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
         { hostname: host, apiToken: token || null },
         (d) => d.setPanelTunnel,
       ),
+      host,
+      host,
     );
   }
 
@@ -109,50 +129,42 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
         { url: `https://${host}` },
         (d) => d.disablePanelTunnel,
       ),
+      host,
+      null,
     );
   }
 
   return (
-    <SettingItem
+    <TileRow
       icon={CloudflareIcon}
       title={ta("tunnel")}
       htmlFor="panel-tunnel"
       info={t("info")}
       docs="panel.tunnel"
-      badge={
-        !loading &&
-        (!on ? (
-          <Badge variant="muted">{tc("off")}</Badge>
-        ) : connected ? (
-          <Badge variant="muted">{ts("connected")}</Badge>
-        ) : (
-          <Badge variant="warning">{t("notConnected")}</Badge>
-        ))
-      }
-      description={
-        <TunnelStatus tunnel={tunnel} loading={loading} hostname={hostname} />
-      }
+      note={tunnelProblem(t, tunnel, failed)}
       control={
-        <Switch
-          id="panel-tunnel"
-          checked={on}
-          disabled={loading || (!on && !!tunnel?.unavailable)}
-          onCheckedChange={(next) =>
-            next ? setEditing(true) : setLeaving(true)
-          }
-          aria-label={ta("tunnel")}
-        />
+        <>
+          {on && hostname && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setEditing(true)}
+            >
+              {tc("change")}
+            </Button>
+          )}
+          <Switch
+            id="panel-tunnel"
+            checked={on}
+            disabled={loading || (!on && !!tunnel?.unavailable)}
+            onCheckedChange={(next) =>
+              next ? setEditing(true) : setLeaving(true)
+            }
+            aria-label={ta("tunnel")}
+          />
+        </>
       }
     >
-      {on && hostname && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-sm">https://{hostname}</span>
-          <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
-            {ta("changeAddress")}
-          </Button>
-        </div>
-      )}
-
       <TunnelSetupDialog
         open={editing}
         onOpenChange={setEditing}
@@ -188,11 +200,6 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
               ? ta("changeAddress")
               : t("turnOn")
         }
-        successMessage={
-          view?.kind === "off"
-            ? t("moved", { url: `https://${view.host}` })
-            : t("served", { url: `https://${view?.host ?? ""}` })
-        }
         notes={
           view?.kind === "off"
             ? [
@@ -216,29 +223,21 @@ export function PanelTunnelCard({ settings }: { settings: InstanceSettings }) {
             : turnOn(view?.host ?? "", view?.kind === "on" ? view.token : "")
         }
       />
-    </SettingItem>
+    </TileRow>
   );
 }
 
-function TunnelStatus({
-  tunnel,
-  loading,
-  hostname,
-}: {
-  tunnel: PanelTunnel | null;
-  loading: boolean;
-  hostname: string | null;
-}) {
-  const t = useTranslations("platform.tunnel");
-  if (loading) return " ";
-  if (!tunnel?.enabled) {
-    if (tunnel?.unavailable) return tunnel.unavailable;
-    return t("idle");
-  }
+/** What is wrong with the tunnel, in a sentence; null while it is off or working. */
+export function tunnelProblem(
+  t: ReturnType<typeof createTranslator<Messages, "platform.tunnel">>,
+  tunnel: PanelTunnel | null,
+  failed: string | null,
+): string | null {
+  if (!tunnel) return failed;
+  if (!tunnel.enabled) return tunnel.unavailable;
+  if (tunnel.status === "healthy" || tunnel.connections > 0) return null;
   if (tunnel.status === "unknown") return tunnel.error ?? t("unknown");
-  if (tunnel.status === "healthy" || tunnel.connections > 0)
-    return t("healthy", { host: String(hostname) });
-  return <span className="text-[var(--warning)]">{t("down")}</span>;
+  return t("down");
 }
 
 function HostInput({
@@ -256,7 +255,7 @@ function HostInput({
 }) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-muted-foreground select-none">
+      <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center font-mono text-sm text-muted-foreground select-none">
         https://
       </span>
       <Input
@@ -267,7 +266,7 @@ function HostInput({
         autoComplete="off"
         spellCheck={false}
         autoFocus={autoFocus}
-        className="w-full pl-[calc(0.75rem_+_8ch)] font-mono text-sm"
+        className="w-full ps-[calc(0.75rem_+_8ch)] font-mono text-sm"
       />
     </div>
   );

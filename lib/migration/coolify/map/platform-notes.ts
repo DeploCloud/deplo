@@ -1,4 +1,4 @@
-import type { CoolifyApplication } from "../client";
+import type { CoolifyApplication } from "../api-types";
 
 const NOT_TEXT = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { applyEnvFilters, facetCounts } from "./filtering";
+import { applyEnvFilters, facetCounts, withoutGoneValues } from "./filtering";
 import { EMPTY_ENV_FILTERS } from "./types";
 import type { EnvFacet, EnvFilterState, FilterableVar } from "./types";
 
@@ -10,7 +10,11 @@ export function useEnvFilters<T extends FilterableVar>(
   facets: EnvFacet<T>[],
   extraHaystack?: (row: T) => string,
 ) {
-  const [state, setState] = React.useState<EnvFilterState>(EMPTY_ENV_FILTERS);
+  const [picked, setState] = React.useState<EnvFilterState>(EMPTY_ENV_FILTERS);
+  const state = React.useMemo(
+    () => withoutGoneValues(picked, facets),
+    [picked, facets],
+  );
 
   const shown = React.useMemo(
     () => applyEnvFilters(rows, state, facets, extraHaystack),

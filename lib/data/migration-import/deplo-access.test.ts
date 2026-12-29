@@ -18,14 +18,16 @@ import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapsTable,
 } from "../../db/schema/control-plane/access-control";
+import { migrationRunMembers as runMembersTable } from "../../db/schema/control-plane/migration";
 import { TEAM_A } from "../identity-test-helpers";
 import { capabilitiesForRole } from "../../membership-shared";
 import { listFolders } from "../folders";
 import { listProjects } from "../projects/read";
 import { listApps } from "../apps/listing";
-import { getMemberAccess } from "../user-access";
+import { getMemberAccess } from "../users/access-read";
 import { listRoles } from "../roles/role-list";
 import { importMigrationMembers } from "./member-invites";
+import { scanMigrationSource } from "./scan";
 import {
   asOwner,
   closeMigrationHarness,
@@ -35,6 +37,7 @@ import {
 } from "./migration-import-test-helpers";
 import {
   DEPLO_SOURCE,
+  fakeDeplo,
   importFromDeplo,
   reportLines,
 } from "./deplo-import-test-helpers";
@@ -107,6 +110,31 @@ test("a folder already here is reused rather than made twice", async () => {
   const folders = await asOwner(() => listFolders());
   assert.equal(folders.filter((f) => f.name === "Big").length, 1);
   assert.equal(folders.filter((f) => f.name === "Clients").length, 1);
+});
+
+test("a second scan knows the apps and databases it brought outside any project", async () => {
+  await importFromDeplo(outside(), ["folder:fld_b", "top:team_src"]);
+  const statuses = async (x: DeploExport) => {
+    fakeDeplo(x);
+    const plan = await asOwner(() => scanMigrationSource(DEPLO_SOURCE));
+    return plan.projects
+      .flatMap((p) => p.environments.flatMap((e) => e.services))
+      .map((s) => `${s.name}:${s.status}`)
+      .sort();
+  };
+  assert.deepEqual(await statuses(outside()), [
+    "big-web:exists",
+    "main:exists",
+    "top-web:exists",
+  ]);
+  assert.deepEqual(
+    await statuses({
+      ...outside(),
+      folders: [{ id: "fld_b", name: "Big", parentId: null, color: null }],
+    }),
+    ["big-web:new", "main:exists", "top-web:exists"],
+    "a folder of the same name somewhere else is another place",
+  );
 });
 
 const T0 = "2026-01-01T00:00:00.000Z";
@@ -300,6 +328,14 @@ test("a role scoped to a folder reaches the imported folder, and nothing that di
     folderIds: [big.id],
     appIds: [],
   });
+  // Cut before its people were written down, the run goes over them again.
+  await db.delete(runMembersTable);
+  await bringMembers(runId);
+  assert.equal(
+    (await asOwner(() => listRoles())).filter((r) => r.name.startsWith("Ops"))
+      .length,
+    1,
+  );
   const lines = (await reportLines(runId)).join("\n");
   assert.match(lines, /reaches only what did/);
   assert.match(lines, /Dana[^\n]*did not come across/);

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
+import { useServerChoice } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DocsTopic } from "@/lib/docs";
 import type { ActionResult } from "@/lib/result";
@@ -61,10 +62,12 @@ export function AppServerCard({
 export function DatabaseServerCard({
   db,
   servers,
+  apps = [],
   disabled,
 }: {
   db: DatabaseDTO;
   servers: MoveServer[];
+  apps?: string[];
   disabled: boolean;
 }) {
   const t = useTranslations("shared.serverMove");
@@ -74,6 +77,7 @@ export function DatabaseServerCard({
       name={db.name}
       serverId={db.serverId}
       servers={servers}
+      neighbours={apps}
       verb="Restarts"
       docs="databases.move"
       successMessage={t("databaseMoved")}
@@ -118,13 +122,14 @@ function ServerMoveCard({
   const t = useTranslations("shared.serverMove");
   const f = useFormats();
   const router = useRouter();
+  const serverChoice = useServerChoice();
   const selectId = React.useId();
   const targets = servers.filter((s) => s.id !== serverId);
   const [target, setTarget] = React.useState("");
   const current = servers.find((s) => s.id === serverId);
   const currentName = current?.name ?? t("currentFallback");
 
-  if (targets.length === 0) return null;
+  if (targets.length === 0 || !serverChoice) return null;
 
   return (
     <Card>
@@ -182,7 +187,7 @@ function ServerMoveCard({
               </Select>
               {neighbours.length > 0 && (
                 <p className="text-xs text-muted-foreground">
-                  {t("neighbours", {
+                  {t(verb === "Redeploys" ? "neighbours" : "usedBy", {
                     names: f.list(neighbours),
                     count: neighbours.length,
                     server: currentName,

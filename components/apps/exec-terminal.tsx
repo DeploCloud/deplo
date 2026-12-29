@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ActionResult } from "@/lib/result";
-import { LineEditor } from "@/lib/exec-line-editor";
+import { LineEditor } from "@/lib/attach/exec-line-editor";
 import { XtermView, type XtermApi } from "@/components/apps/xterm-lazy";
 import type { ConsoleControls } from "@/components/console/console-controls";
 

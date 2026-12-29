@@ -7,7 +7,7 @@ import { StatusDot } from "@/components/shared/status-badge";
 import { ScheduleLabel } from "@/components/shared/schedule-picker";
 import { cn } from "@/lib/utils";
 import type { DatabaseBackupSummary } from "@/lib/data/backups/run-listing";
-import type { ContainerMetrics } from "@/lib/data/container-metrics";
+import type { ContainerMetrics } from "@/lib/data/monitoring/containers";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import { useFormats } from "@/lib/i18n/format";
 
@@ -96,7 +96,9 @@ export function BackupsStat({
   const t = useTranslations("databases.stats");
   const tn = useTranslations("shell.nav.label");
   const f = useFormats();
-  const { schedules, lastRunAt, lastStatus } = summary;
+  const { lastRunAt, lastStatus } = summary;
+  // One that is off backs nothing up: showing its hour would say the opposite.
+  const schedules = summary.schedules.filter((s) => s.enabled);
   const one = schedules.length === 1 ? schedules[0] : null;
 
   return (
@@ -105,7 +107,7 @@ export function BackupsStat({
       label={tn("backups")}
       value={
         lastRunAt ? (
-          <span className="flex items-center gap-1.5">
+          <span className="flex items-center gap-1.5" suppressHydrationWarning>
             {lastStatus && <StatusDot status={lastStatus} />}
             {f.timeAgoShort(lastRunAt)}
           </span>

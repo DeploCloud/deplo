@@ -36,7 +36,7 @@ import {
   gridClass,
 } from "@/components/servers/servers-toolbar";
 import { gqlAction } from "@/lib/graphql-client";
-import { reorderBlock } from "@/lib/reorder-block";
+import { reorderBlock } from "@/lib/ui/reorder-block";
 import { byOrder } from "@/components/servers/display-order";
 import { useCardSelection } from "@/components/shared/use-card-selection";
 import {

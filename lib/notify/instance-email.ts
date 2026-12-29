@@ -3,7 +3,7 @@ import "server-only";
 import { showsPoweredBy, type BrandState } from "../branding/current";
 import type { EmailMessage } from "./email";
 
-export interface EmailBrand {
+interface EmailBrand {
   state: BrandState;
   signature: string | null;
   // Absolute: a mail client has no panel to resolve a path against.
@@ -20,12 +20,19 @@ const escape = (s: string) =>
       ]!,
   );
 
+// Not every mail client makes a bare address clickable. Runs on escaped text.
+const linked = (s: string) =>
+  s.replace(
+    /https?:\/\/(?:&amp;|[^\s<&])*(?:&amp;|[^\s<&.,;:!?)])/g,
+    (url) => `<a href="${url}">${url}</a>`,
+  );
+
 const paragraphs = (s: string) =>
   s
     .split(/\n{2,}/)
     .map(
       (p) =>
-        `<p style="margin:0 0 16px">${escape(p).replace(/\n/g, "<br>")}</p>`,
+        `<p style="margin:0 0 16px">${linked(escape(p)).replace(/\n/g, "<br>")}</p>`,
     )
     .join("");
 

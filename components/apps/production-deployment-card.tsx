@@ -60,20 +60,25 @@ const row = "flex min-w-0 items-center gap-1.5";
 export function ProductionDeploymentCard({
   project,
   prod,
+  environmentName,
   shot,
   canConfigure,
+  readOnly,
 }: {
   project: AppRow;
   prod: DeploymentRow | AppRow["latestDeployment"] | null | undefined;
+  /** The App's own Environment, when it lives in a Project. */
+  environmentName: string | null;
   shot: Shot;
   canConfigure: boolean;
+  readOnly: boolean;
 }) {
   const slug = project.slug;
   const t = useTranslations("app.production");
   const sourceWords = useTranslations("newApp.appSource");
   const f = useFormats();
   const src = describeAppSource(project, sourceWords);
-  const hint = productionHint(project);
+  const hint = productionHint(project, readOnly);
   const framework =
     supportsFrameworkDetection(project.build.buildMethod) &&
     effectiveFramework(project);
@@ -154,6 +159,7 @@ export function ProductionDeploymentCard({
 
   return (
     <ProdCard
+      environmentName={environmentName}
       actions={
         <>
           {prod && (
@@ -224,7 +230,7 @@ export function ProductionDeploymentCard({
               <StatusBadge status={prod.status} />
             </Field>
             <Field label={t("created")}>
-              <p className={row}>
+              <p className={row} suppressHydrationWarning>
                 {t("createdBy", { time: f.timeAgoShort(prod.createdAt) })}
                 <DeploymentCreator
                   creator={prod.creator}
@@ -265,10 +271,12 @@ export function ProductionDeploymentCard({
 }
 
 function ProdCard({
+  environmentName,
   actions,
   footer,
   children,
 }: {
+  environmentName?: string | null;
   actions: React.ReactNode;
   footer: React.ReactNode;
   children: React.ReactNode;
@@ -277,7 +285,11 @@ function ProdCard({
   return (
     <Card className="overflow-hidden">
       <CardHeader className="flex-row flex-nowrap items-center justify-between gap-3 space-y-0 border-b border-border px-6 py-3">
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle className="text-base">
+          {environmentName
+            ? t("titleIn", { environment: environmentName })
+            : t("title")}
+        </CardTitle>
         <div className="flex items-center gap-2">{actions}</div>
       </CardHeader>
       <CardContent className="pt-6">{children}</CardContent>

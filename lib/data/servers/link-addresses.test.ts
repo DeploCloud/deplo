@@ -104,9 +104,12 @@ function hello(
     traefikRunning: true,
     hostArch: "amd64",
     publicAddresses: [],
+    outgoingAddresses: [],
     linkAddresses,
     // Still on its own port, as every agent that moved from before the link is.
     listening: true,
+    diskQuota: "",
+    diskQuotaReason: "",
   };
 }
 
@@ -130,7 +133,6 @@ test("the fallback an agent is sent is the name the panel's proxy answers on", a
   const proxy = withPanelRoute(TRAEFIK_STACK, {
     domain: "panel.example.com",
     fallbackDomain: "deplo-cb00710a.nip.io",
-    https: true,
     certResolver: "letsencrypt",
     target: "http://deplo:3000",
   });
@@ -146,6 +148,8 @@ test("an agent that already keeps the panel's pair and listens nowhere is sent n
   await agentHelloSeen(REMOTE, {
     ...hello({ primary: PANEL, fallback: FALLBACK }),
     listening: false,
+    diskQuota: "",
+    diskQuotaReason: "",
   });
   assert.equal(sent.size, 0);
   assert.deepEqual(stopped, []);

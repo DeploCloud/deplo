@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -21,11 +21,11 @@ import { userError } from "../../i18n/user-error";
 export async function filterBackupsToScope<
   T extends { targetKind: BackupTargetKind; appId: string | null },
 >(rows: T[]): Promise<T[]> {
-  if (await reachesWholeTeam()) return rows;
+  const wholeTeam = await reachesWholeTeam();
   const appIds = [
     ...new Set(rows.map((r) => r.appId).filter((id): id is string => !!id)),
   ];
-  if (appIds.length === 0) return [];
+  if (appIds.length === 0) return wholeTeam ? rows : [];
   const reach = await appCapabilitiesForTeam(
     await requireActiveTeamId(),
     (
@@ -45,11 +45,10 @@ export async function filterBackupsToScope<
       environmentId: a.environmentId ?? null,
     })),
   );
-  return rows.filter(
-    (r) =>
-      r.targetKind === "app" &&
-      r.appId &&
-      (reach.get(r.appId)?.length ?? 0) > 0,
+  return rows.filter((r) =>
+    r.targetKind === "app" && r.appId
+      ? (reach.get(r.appId)?.length ?? 0) > 0
+      : wholeTeam,
   );
 }
 
@@ -57,9 +56,15 @@ export async function backupTargetInScope(
   kind: BackupTargetKind,
   targetId: string,
 ): Promise<boolean> {
-  if (await reachesWholeTeam()) return true;
-  if (kind !== "app" || !targetId) return false;
-  return (await appCapabilities(targetId)).length > 0;
+  if (kind !== "app" || !targetId) return reachesWholeTeam();
+  if ((await appCapabilities(targetId)).length > 0) return true;
+  // A deleted App's leftover backups answer to the whole team; an App out of sight keeps its own hidden.
+  const [app] = await getDb()
+    .select({ id: appsTable.id })
+    .from(appsTable)
+    .where(eq(appsTable.id, targetId))
+    .limit(1);
+  return !app && (await reachesWholeTeam());
 }
 
 export async function requireBackupCapability(

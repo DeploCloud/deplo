@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Hors de votre accès",
-    "description": "Votre rôle couvre une partie de cette équipe. {what} concerne l'équipe entière."
+    "description": "Votre rôle couvre une partie de cette équipe. Cette page est réservée aux rôles qui la couvrent entièrement."
   },
   "recopy": {
     "nothingLeft": "{panel} n'a plus rien pour {name}, il n'y a donc rien à copier.",
@@ -203,7 +203,8 @@
     "consequence": "{name} est hors ligne pendant la copie. Si la copie échoue, {name} reste sur {server}.",
     "moveTo": "Déplacer vers",
     "pick": "Choisir un serveur",
-    "neighbours": "N'atteint plus {names} par nom : {count, plural, one {il reste} other {ils restent}} sur {server}."
+    "neighbours": "N'atteint plus {names} par nom : {count, plural, one {il reste} other {ils restent}} sur {server}.",
+    "usedBy": "{names} {count, plural, one {ne l''atteint} other {ne l''atteignent}} plus par nom : {count, plural, one {elle reste} other {elles restent}} sur {server}."
   },
   "serverRole": {
     "host": "Hôte {brand}",
@@ -259,7 +260,8 @@
     "idle": "Arrêtée",
     "stopped": "Arrêtée",
     "canceled": "Annulé",
-    "notDeployed": "Aucun deploy"
+    "notDeployed": "Aucun deploy",
+    "suspended": "Suspendue"
   },
   "appStatus": {
     "unreachable": "Le serveur de cette App ne répond pas à {brand}, elle est donc considérée hors ligne. La page Serveurs indique pourquoi.",

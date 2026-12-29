@@ -6,14 +6,16 @@ import {
   memberHoldsAppCapability,
   requireAppCapability,
 } from "@/lib/data/node-access";
+import { inTeamOf } from "@/lib/data/teams/resource-team";
 import * as attach from "@/lib/attach/session";
 import { sessionEventStream } from "@/lib/attach/event-stream";
-import { SessionLimitError } from "@/lib/live-session-guard";
+import { SessionLimitError } from "@/lib/attach/live-session-guard";
 import { connectAgent } from "@/lib/infra/agent-client/connect";
 import { userFacingMessage } from "@/lib/graphql/mask-error";
 import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";
 import { readJsonCapped } from "@/lib/http/body-cap";
 import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
+import { clampDim, parseResize } from "./terminal-size";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,6 +30,14 @@ export const GET = withRequestLocale(async function GET(
   if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: appId } = await ctx.params;
+  return inTeamOf("app", appId, () => openConsole(request, appId, user.id));
+});
+
+async function openConsole(
+  request: NextRequest,
+  appId: string,
+  userId: string,
+): Promise<Response> {
   const params = request.nextUrl.searchParams;
   const target = params.get("container") ?? undefined;
   const cols = clampDim(params.get("cols"), 80, 500);
@@ -48,8 +58,8 @@ export const GET = withRequestLocale(async function GET(
 
   // Bind the session to the caller and active team; POST/DELETE re-check both, so the id alone never keeps a demoted caller writing to PID 1.
   const teamId = await requireActiveTeamId();
-  const authorize = await whileSignedIn(user.id, () =>
-    memberHoldsAppCapability(user.id, teamId, appId, "open_app_console"),
+  const authorize = await whileSignedIn(userId, () =>
+    memberHoldsAppCapability(userId, teamId, appId, "open_app_console"),
   );
 
   const tty = resolved.instance.tty;
@@ -58,7 +68,7 @@ export const GET = withRequestLocale(async function GET(
     const conn = await connectAgent(resolved.server!.id);
     const handle = conn.attach(appId, resolved.instance.name, tty, cols, rows);
     session = attach.open(
-      { kind: "app", appId, teamId, userId: user.id, authorize },
+      { kind: "app", appId, teamId, userId, authorize },
       resolved.instance.name,
       handle,
       () => conn.close(),
@@ -70,12 +80,13 @@ export const GET = withRequestLocale(async function GET(
     );
   }
   return sessionEventStream(request, session, attach.subscribe);
-});
+}
 
 export const POST = withRequestLocale(async function POST(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/attach">,
 ) {
+  if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
   if (!user) return errorResponse("auth.unauthorized", 401);
 
@@ -115,7 +126,9 @@ async function stillAuthorized(
 ): Promise<boolean> {
   if (session.userId !== userId) return false;
   try {
-    const { teamId } = await requireAppCapability(appId, "open_app_console");
+    const { teamId } = await inTeamOf("app", appId, () =>
+      requireAppCapability(appId, "open_app_console"),
+    );
     if (teamId !== session.teamId) return false;
     return true;
   } catch {
@@ -123,28 +136,11 @@ async function stillAuthorized(
   }
 }
 
-function clampDim(raw: string | null, fallback: number, max: number): number {
-  const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), max) : fallback;
-}
-
-function parseResize(raw: unknown): { cols: number; rows: number } | null {
-  if (!raw || typeof raw !== "object") return null;
-  const { cols, rows } = raw as { cols?: unknown; rows?: unknown };
-  const c = Number(cols);
-  const r = Number(rows);
-  if (!Number.isFinite(c) || !Number.isFinite(r) || c <= 0 || r <= 0)
-    return null;
-  return {
-    cols: Math.min(Math.floor(c), 500),
-    rows: Math.min(Math.floor(r), 300),
-  };
-}
-
 export const DELETE = withRequestLocale(async function DELETE(
   request: NextRequest,
   ctx: RouteContext<"/api/apps/[id]/attach">,
 ) {
+  if (isCrossSite(request)) return crossSiteRefused();
   const user = await getCurrentUser();
   if (!user) return errorResponse("auth.unauthorized", 401);
 

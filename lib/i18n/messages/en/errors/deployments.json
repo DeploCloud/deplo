@@ -1,6 +1,7 @@
 {
   "notFound": "Deployment not found",
   "previewRebuild": "A preview deployment is rebuilt from its preview",
+  "runsNow": "This is the version the App runs, so it stays in the history. Deploy another one to delete it.",
   "rollback": {
     "noImage": "This app doesn't build an image {brand} can re-run, so it has nothing to roll back to. Only an app deployed from a repository or an uploaded archive can.",
     "productionOnly": "Only a production deployment can be rolled back to - a pull request preview is torn down with its pull request.",
@@ -31,6 +32,7 @@
     "prNotOpen": "Pull request #{number} is not open on {repo}",
     "closed": "This pull request is closed, so its preview is not rebuilt",
     "approveFork": "Approve this fork pull request before building it",
+    "moved": "New commits arrived on this pull request since you opened it. Look at them, then approve it again.",
     "baseDomainInvalid": "\"{domain}\" is not a hostname. Use something like preview.example.com, and point a wildcard DNS record at this server.",
     "limitRange": "Keep the preview limit between 1 and 50",
     "idleRange": "Keep the idle limit between 1 and 365 days",

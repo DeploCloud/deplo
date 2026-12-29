@@ -15,6 +15,7 @@ import {
   LINK_WATCHDOG_MS,
 } from "./protocol";
 import { doorClosed, doorOpened } from "./registry";
+import { messageOf } from "../../utils";
 
 interface Running extends Door {
   server: http.Server;
@@ -55,7 +56,7 @@ export async function keepAgentLinkListenerUp(
         return;
       } catch (e) {
         console.error(
-          `[deplo] agent link listener still down: ${e instanceof Error ? e.message : String(e)}`,
+          `[deplo] agent link listener still down: ${messageOf(e)}`,
         );
       }
     }

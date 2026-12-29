@@ -37,10 +37,13 @@
       "instance": "Platform",
       "more": "More",
       "backToOverview": "Back to overview",
+      "backToSettings": "Back to settings",
       "backToApp": "Back to app",
       "backToStorage": "Back to storage",
       "backToDatabase": "Back to database",
-      "extensions": "Extensions"
+      "extensions": "Extensions",
+      "teams": "Teams",
+      "networkLogs": "Network logs"
     },
     "tab": {
       "overview": "Overview",
@@ -86,6 +89,7 @@
       "connection": "Exposure, server & password",
       "dbAdvanced": "Console, cron jobs, image & danger zone",
       "toOverview": "Return to the overview",
+      "toSettings": "Back to settings",
       "teamGeneral": "Team details & appearance",
       "members": "People in this team",
       "roles": "What a member can do in this team",
@@ -101,7 +105,10 @@
       "certificates": "Your own certificates, installed where their domains are served",
       "users": "Instance-wide user administration",
       "instance": "This instance: its address, updates, branding and migrations",
-      "extensions": "Pages of the extensions installed here"
+      "extensionSettings": "Extensions on this instance and their settings",
+      "teams": "Every team on this instance: suspend, close or limit one",
+      "teamResources": "What your team can use, and what it uses now",
+      "networkLogs": "Whose App connected where or served a visit, for abuse reports"
     },
     "section": {
       "team": "Team",
@@ -169,6 +176,7 @@
     "twoFactorOff": "2FA off",
     "thisApp": "This app",
     "thisDatabase": "This database",
+    "thisExtension": "This extension",
     "members": "{count, plural, one {# member} other {# members}}",
     "createTeam": "Create team",
     "workspace": "Workspace",
@@ -177,13 +185,13 @@
   "phone": {
     "install": "Install {brand}",
     "installHint": "Open it from your home screen, like an app",
-    "alertsOn": "Alerts for {team} will reach this phone",
+    "alertsOn": "Alerts for {team} will reach this device",
     "forTeam": "For {team}",
     "installFirst": "Install {brand} first to get alerts here",
     "unsupported": "This browser cannot show alerts",
     "askAdmin": "Ask an admin to turn on phone alerts",
     "turnedOff": "Turned off in Notifications settings",
-    "notifications": "Notifications on this phone",
+    "notifications": "Notifications on this device",
     "iosDescription": "It opens full screen, and <strong>alerts can reach this phone</strong>.",
     "iosShare": "Tap <icon></icon> Share in Safari's toolbar",
     "iosAdd": "Tap <icon></icon> Add to Home Screen",
@@ -202,11 +210,6 @@
       "title": "Turn on two-factor",
       "description": "A code from your phone on top of your password, so a stolen one is not enough.",
       "cta": "Set it up"
-    },
-    "automaticUpdates": {
-      "title": "{product} updates itself now",
-      "description": "New stable versions install at night, when nothing is running. You pick when, or turn it off.",
-      "cta": "See when"
     },
     "securityFix": {
       "title": "{product} security fix",
@@ -230,7 +233,6 @@
     "fixes": "{product} {version} fixes a security flaw",
     "available": "{product} {version} is available",
     "securityFix": "Security fix",
-    "youHave": "{label} - you have v{current}",
     "buildingCommit": "Building commit {commit}",
     "updatingTo": "Updating to v{version}",
     "restarting": "Deployed apps keep running. The dashboard is unreachable while {product} restarts."
@@ -250,12 +252,10 @@
   },
   "connection": {
     "paused": "Navigation and actions are paused while the server is unreachable.",
-    "pausedHint": "You can stay on this page - it reloads itself once the server is back.",
+    "pausedHint": "You can stay on this page - it picks up again on its own once the server is back.",
     "restored": "Back online",
     "lost": "Connection lost",
-    "reloadingNote": "· reloading",
     "pausedNote": "· actions paused",
-    "reloading": "Reloading",
     "checking": "Checking",
     "retry": "Retry now"
   },

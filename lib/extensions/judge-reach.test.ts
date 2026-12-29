@@ -37,13 +37,10 @@ import { nowIso } from "../ids";
 import { packDepx } from "./depx-test-helpers";
 import { install } from "./host/host-test-helpers";
 import type { Capability } from "../types/identity";
-import {
-  ExtensionForbidden,
-  functionPermissionProblem,
-  judge,
-  judgeClick,
-  openRun,
-} from "./judge";
+import { judge, judgeClick } from "./judge";
+import { functionPermissionProblem } from "./judge/function-permission";
+import { ExtensionForbidden } from "./judge/refusal";
+import { openRun } from "./judge/run";
 
 const DEV = "user_dev";
 const VIEWER = "user_viewer";
@@ -103,7 +100,9 @@ beforeEach(async () => {
   });
   await db.insert(instanceSettings).values({
     id: "default",
-    experimentalFeaturesEnabled: true,
+    extensionsEnabled: true,
+    canaryReleases: true,
+    devMode: true,
     updatedAt: nowIso(),
   });
   await seedServer(db);
@@ -234,6 +233,7 @@ test("a function guarded by view passes every member, a limited role included", 
     extensionPermissions: [],
     wholeTeam: false,
     instanceAdmin: false,
+    needsTwoFactor: false,
   };
   assert.equal(
     functionPermissionProblem({ permission: "view" }, limited, {}),

@@ -5,10 +5,15 @@ import { readFileSync } from "node:fs";
 import { buildSchema, parse, validate } from "graphql";
 import { createTranslator } from "next-intl";
 
-import { NAV } from "@/components/layout/nav-config/main-nav";
+import { NAV, SERVER_LOAD_NAV } from "@/components/layout/nav-config/main-nav";
 import { canSee } from "@/components/layout/nav-config/nav-item";
 import { SETTINGS_NAV } from "@/components/layout/nav-config/settings-nav";
 import { messagesFor } from "@/lib/i18n/catalog";
+import {
+  HOSTING_NAV,
+  RESOURCES_NAV,
+} from "@/components/layout/nav-config/settings-nav";
+import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
 import { SEARCH_QUERY } from "./search-query";
 import {
@@ -20,6 +25,7 @@ import {
   PALETTE_DB_FLAGS,
   appPageEntries,
   dbPageEntries,
+  isNamedBy,
   matchEntries,
   staticEntries,
   type Entry,
@@ -37,7 +43,7 @@ test("every nav destination is in the catalogue, and no way-out row is", () => {
   for (const section of [...NAV, ...SETTINGS_NAV]) {
     for (const item of section.items) {
       const label = t(`nav.label.${item.label}`);
-      if (item.back || item.disabledReason) {
+      if (section.backLink || item.disabledReason) {
         assert.ok(
           !entries.some(
             (e) => e.id === `nav:${item.href}` && e.label === label,
@@ -55,7 +61,7 @@ test("labels and hints come from nav-config, never rewritten", () => {
   const byId = new Map(staticEntries(t).map((e) => [e.id, e]));
   for (const section of [...NAV, ...SETTINGS_NAV]) {
     for (const item of section.items) {
-      if (item.back || item.disabledReason) continue;
+      if (section.backLink || item.disabledReason) continue;
       const entry = byId.get(`nav:${item.href}`);
       assert.ok(entry, item.href);
       assert.equal(entry.label, t(`nav.label.${item.label}`));
@@ -109,6 +115,15 @@ test("matching prefers a label prefix, then a word, then the hint", () => {
     matchEntries(staticEntries(t), "").length,
     staticEntries(t).length,
   );
+});
+
+test("a page found by a keyword alone is not one the query names", () => {
+  const found = matchEntries(staticEntries(t), "web");
+  assert.ok(found.length > 0);
+  assert.ok(found.some((e) => !isNamedBy(e, "web")));
+  const [first] = matchEntries(staticEntries(t), "deploy");
+  assert.ok(isNamedBy(first!, "deploy"));
+  assert.ok(isNamedBy(first!, ""));
 });
 
 test("an app's pages stay inside its own app", () => {
@@ -410,7 +425,13 @@ test("every gate names a capability that exists", () => {
     ...dbPageEntries("db_1", t),
     ...teamPageEntries([{ id: "t2", name: "Acme", slug: "acme" }], "t1", t),
   ];
-  const known = new Set<string>(ALL_CAPABILITIES);
+  const known = new Set<string>([
+    ...ALL_CAPABILITIES,
+    EXTENSION_SETTINGS_NAV,
+    HOSTING_NAV,
+    RESOURCES_NAV,
+    SERVER_LOAD_NAV,
+  ]);
   for (const row of rows) {
     for (const cap of [row.requires, ...(row.requiresAny ?? [])]) {
       if (!cap) continue;

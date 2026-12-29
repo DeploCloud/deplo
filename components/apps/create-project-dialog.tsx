@@ -37,6 +37,13 @@ export function CreateProjectDialog({
   const [name, setName] = React.useState("");
   const [color, setColor] = React.useState<string | null>(null);
 
+  function close(o: boolean) {
+    onOpenChange(o);
+    if (o) return;
+    setName("");
+    setColor(null);
+  }
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     create();
@@ -51,9 +58,7 @@ export function CreateProjectDialog({
       );
       if (res.ok) {
         toast.success(t("created"));
-        onOpenChange(false);
-        setName("");
-        setColor(null);
+        close(false);
         const created = res.data?.createProject.id;
         if (created && onCreated) await onCreated(created);
         if (created) router.push(`/?project=${created}`);
@@ -63,16 +68,7 @@ export function CreateProjectDialog({
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
-        onOpenChange(o);
-        if (!o) {
-          setName("");
-          setColor(null);
-        }
-      }}
-    >
+    <Dialog open={open} onOpenChange={close}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
@@ -105,7 +101,7 @@ export function CreateProjectDialog({
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => close(false)}
               disabled={pending}
             >
               {tc("cancel")}

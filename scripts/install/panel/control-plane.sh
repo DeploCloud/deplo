@@ -2,6 +2,7 @@
 # 4. Postgres + the Deplo control plane
 # ==============================================================================
 phase "Control plane"
+update_step backup
 
 # On an update, the way back. The image tag is what gets rolled back if the new
 # version never answers; the dump is what an operator restores by hand if a
@@ -16,17 +17,21 @@ if [ "$MODE" = update ]; then
     mkdir -p "$BACKUP_DIR"; chmod 700 "$BACKUP_DIR"
     DUMP_PATH="$BACKUP_DIR/pre-update-$(date -u '+%Y%m%d-%H%M%S').sql.gz"
     spin_start "Dumping the panel's database before updating"
-    if docker exec deplo-postgres-1 pg_dump -U deplo -d deplo 2>&9 | gzip > "$DUMP_PATH"; then
+    # Under its own name once whole: `deplo recover database` takes the newest one.
+    rm -f "$BACKUP_DIR"/pre-update-*.part
+    if docker exec deplo-postgres-1 pg_dump -U deplo -d deplo 2>&9 | gzip > "$DUMP_PATH.part" &&
+      mv "$DUMP_PATH.part" "$DUMP_PATH"; then
       chmod 600 "$DUMP_PATH"
       # The version the copy belongs to: `deplo recover database` puts both back.
       [ -z "$PREV_IMAGE" ] || printf '%s\n' "$PREV_IMAGE" > "${DUMP_PATH%.sql.gz}.image"
       spin_ok "Pre-update dump saved" "$(du -h "$DUMP_PATH" 2>/dev/null | awk '{print $1}' || true)"
       # Three is enough to cover "the last update broke it" without turning the
-      # panel's own disk into a backup destination.
-      ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
+      # panel's own disk into a backup destination. While a version keeps being refused nothing goes:
+      # the copy from before its first try is the one worth having.
+      [ -f "$REFUSED_NOTE" ] || ls -1t "$BACKUP_DIR"/pre-update-*.sql.gz 2>/dev/null | tail -n +4 |
         while IFS= read -r old; do rm -f "$old" "${old%.sql.gz}.image"; done || true
     else
-      rm -f "$DUMP_PATH"; DUMP_PATH=""
+      rm -f "$DUMP_PATH.part"; DUMP_PATH=""
       spin_warn "Could not dump the database - continuing without a pre-update copy"
     fi
   fi
@@ -70,6 +75,7 @@ services:
     restart: unless-stopped
     # Fixed, so a recreated container still owns the scheduler leases its predecessor held.
     hostname: deplo
+${PANEL_USERNS:-}
     logging:
       driver: local
       options:
@@ -106,6 +112,8 @@ services:
       - DEPLO_ACME_EMAIL=\${ACME_EMAIL}
       # off: whoever runs this install manages Deplo's updates, so the panel never installs one itself.
       - DEPLO_AUTO_UPDATE=\${DEPLO_AUTO_UPDATE:-}
+      # hosting: read once, at the first boot (EXT-4).
+      - DEPLO_PROFILE=\${DEPLO_PROFILE:-}
     # NO docker.sock. The panel is the one container on this host reachable from
     # the internet, and a socket mount is root on the box for whoever reaches it -
     # so ADR-0006's "the control plane never touches a Docker socket" has to hold
@@ -130,8 +138,6 @@ networks:
     internal: true
 EOF
 }
-
-write_panel_compose
 
 # The host CLI. Deplo's break-glass tool lives INSIDE the panel image (there is
 # no source tree on the host to `bun run`), and nobody should have to know the
@@ -170,6 +176,7 @@ restore_database() {
     return 1
   fi
   chmod 600 "\$keep"
+  sed -n "/^    image: postgres:/!s|^    image: ||p" "$DEPLO_DIR/docker-compose.yml" > "\${keep%.sql.gz}.image"
   dc stop deplo
   if ! dc exec -T postgres psql -q -v ON_ERROR_STOP=1 -U deplo -d postgres \\
       -c 'DROP DATABASE deplo WITH (FORCE)' -c 'CREATE DATABASE deplo OWNER deplo' ||
@@ -179,7 +186,7 @@ restore_database() {
   fi
   if [ -n "\$image" ]; then
     sed -i "/^    image: postgres:/!s|^    image: .*|    image: \$image|" "$DEPLO_DIR/docker-compose.yml"
-    sed -i "s|^image=.*|image=\$image|" "$STATE_FILE" 2>/dev/null || true
+    sed -i -e "s|^image=.*|image=\$image|" -e "s|^version=.*|version=\${image##*:}|" "$STATE_FILE" 2>/dev/null || true
   fi
   dc up -d deplo
   echo "  Restored. The database as it was is in \$keep."
@@ -251,6 +258,7 @@ fi
 # public, so let Docker's own message through rather than guessing the cause.
 # A pinned image is only ever skipped when it is REALLY here: an update must
 # still pull, or `latest` would never move again.
+[ "$IMAGE_PINNED" = true ] || update_step download
 if [ "$IMAGE_PINNED" = true ] && docker image inspect "$DEPLO_IMAGE" >/dev/null 2>&9; then
   skip "$DEPLO_IMAGE is already on this host"
 elif ! spin_run "Pulling $DEPLO_IMAGE" docker pull "$DEPLO_IMAGE"; then
@@ -260,8 +268,14 @@ elif ! spin_run "Pulling $DEPLO_IMAGE" docker pull "$DEPLO_IMAGE"; then
   exit 1
 fi
 
+# Only now: a version that cannot be pulled must not be the one the host CLI runs, nor the installed one.
+keep_before "$DEPLO_DIR/docker-compose.yml"
+write_panel_compose
+
+update_step restart
+STACK_UP=true
 spin_run "Starting Postgres and the Deplo control plane" \
-  docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d
+  docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d || STACK_UP=false
 
 # Over loopback, never the domain: DNS may not point here yet and the certificate
 # may not have issued, while 127.0.0.1 answers from the moment the panel is up.
@@ -285,37 +299,61 @@ panel_started() {
   state_set image "$DEPLO_IMAGE"
   state_set version "$DEPLO_VERSION"
   state_set installed_at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-  rm -f "$REFUSED_NOTE"
+  rm -f "$REFUSED_NOTE" "$STEP_NOTE" "$DEPLO_DIR/docker-compose.yml.before" "$TRAEFIK_COMPOSE.before"
+}
+
+# Both stacks as the update found them: an older image under a newer setup can lose the host's
+# files, and a proxy set up by a broken one stays broken.
+put_back_stacks() {
+  local configs
+  [ ! -f "$DEPLO_DIR/docker-compose.yml.before" ] \
+    || mv -f "$DEPLO_DIR/docker-compose.yml.before" "$DEPLO_DIR/docker-compose.yml"
+  sed -i "/^    image: postgres:/!s|^    image: .*|    image: $PREV_IMAGE|" "$DEPLO_DIR/docker-compose.yml"
+  [ -f "$TRAEFIK_COMPOSE.before" ] || return 0
+  if cmp -s "$TRAEFIK_COMPOSE.before" "$TRAEFIK_COMPOSE"; then rm -f "$TRAEFIK_COMPOSE.before"; return 0; fi
+  configs="$(traefik_configs)"
+  mv -f "$TRAEFIK_COMPOSE.before" "$TRAEFIK_COMPOSE"
+  traefik_up "$configs" || true
 }
 
 # Back to the image that answered before, the database as it is. Why the new one
 # did not start is read before `up -d` recreates its container, and left for the
-# Updates tab (ADR-0041); a release that refuses to start logs one line saying so.
+# Updates tab (ADR-0041); a release that refuses to start logs one line saying so, else $1 says it.
 roll_back_update() {
-  local reason
-  reason="$(docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" logs --no-color deplo \
-    </dev/null 2>&1 | tr -d '\r' | sed -n 's/^.*\[deplo\] Update refused: //p' | tail -n1 | cut -c1-300 || true)"
+  local logs reason
+  logs="$(docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" logs --no-color --tail 300 deplo \
+    </dev/null 2>&1 | tr -d '\r' || true)"
+  printf '%s\n' "$logs" >&9
+  reason="$(printf '%s\n' "$logs" | sed -n 's/^.*\[deplo\] Update refused: //p' | tail -n1 | cut -c1-300 || true)"
   warn "Rolling back to $PREV_IMAGE"
   [ -z "$reason" ] || note "$reason"
-  leave_refused_note "${reason:-The new version did not start, so Deplo went back to the one that was running.}"
-  sed -i "s|^    image: $DEPLO_IMAGE\$|    image: $PREV_IMAGE|" "$DEPLO_DIR/docker-compose.yml"
+  leave_refused_note "${reason:-${1:-The new version did not start, so Deplo went back to the one that was running.}}"
+  put_back_stacks
   docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d >&9 2>&9 || true
   wait_for_panel 30 || return 1
   ok "Rolled back - the panel is answering on $PREV_IMAGE again"
-  [ -n "$reason" ] || note "The failed version's logs: docker compose -f $DEPLO_DIR/docker-compose.yml logs deplo"
+  [ -n "$reason" ] || note "The failed version's own logs are in $UI_LOG"
   [ -z "$DUMP_PATH" ] || note "Pre-update database dump: $DUMP_PATH - put it back with: deplo recover database"
 }
 
-spin_start "Waiting for the control plane to answer"
-if wait_for_panel 60; then
+update_step start
+[ "$STACK_UP" = false ] || spin_start "Waiting for the control plane to answer"
+OFF_ADDRESS=""
+if [ "$STACK_UP" = true ] && wait_for_panel 60 \
+  && { [ "$PROXY_ANSWERED" != true ] || wait_for_proxy 30 || { OFF_ADDRESS=1; false; }; }; then
   spin_ok "Control plane running" "$DEPLO_IMAGE"
   panel_started
 else
-  spin_err "The control plane did not answer on $AGENT_BOOTSTRAP_URL after 2 minutes"
+  if [ -n "$OFF_ADDRESS" ]; then
+    spin_err "The control plane runs, but no longer answers on https://$PANEL_HOST"
+  elif [ "$STACK_UP" = true ]; then
+    spin_err "The control plane did not answer on $AGENT_BOOTSTRAP_URL after 2 minutes"
+  fi
   # An UPDATE has somewhere to go back to. A first install does not, and pretending
   # otherwise would just hide the logs the operator needs.
-  if [ "$MODE" = update ] && [ -n "$PREV_IMAGE" ] && [ "$PREV_IMAGE" != "$DEPLO_IMAGE" ]; then
-    roll_back_update && exit 1
+  if [ "$MODE" = update ] && [ -n "$PREV_IMAGE" ] \
+    && { [ -n "$OFF_ADDRESS" ] || [ "$PREV_IMAGE" != "$DEPLO_IMAGE" ]; }; then
+    roll_back_update "${OFF_ADDRESS:+The new version did not answer on its address, so Deplo went back to the one that was running.}" && exit 1
     err "The rollback did not come up either."
   fi
   note "Logs: docker compose -f $DEPLO_DIR/docker-compose.yml logs deplo"

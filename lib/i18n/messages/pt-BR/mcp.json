@@ -1,7 +1,6 @@
 {
   "page": {
-    "description": "Conecte seus agentes de IA ao {brand}, com uma conexão que só você controla. Ela alcança cada equipe que permite isso.",
-    "what": "A conexão MCP"
+    "description": "Conecte seus agentes de IA ao {brand}, com uma conexão que só você controla. Ela alcança cada equipe que permite isso."
   },
   "agents": {
     "claude-web": {
@@ -112,7 +111,7 @@
     "checkAgain": "Verificar de novo",
     "waiting": "Aguardando {agent} chamar o {brand}",
     "webNote": "Depois, o {brand} pede que você entre e escolha o que ele pode fazer. Nada é compartilhado até você aprovar.",
-    "httpsOnly": "{agent} só acessa endereços servidos por https. Defina um em Configurações → Geral.",
+    "httpsOnly": "{agent} só acessa endereços servidos por https. Defina um em Configurações → Plataforma.",
     "docs": "Documentação do {agent}",
     "notHeard": "O {brand} ainda não teve notícias de {agent}. Inicie-o, ou peça para ele listar as ferramentas dele."
   },

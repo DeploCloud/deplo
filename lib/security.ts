@@ -1,12 +1,13 @@
 import "server-only";
 
-import { sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, sql } from "drizzle-orm";
 
 import { getDb } from "./db/client";
+import { rateLimits } from "./db/schema/control-plane/instance";
 import { sha256Hex } from "./crypto";
 import { userError, type UserError } from "./i18n/user-error";
 
-export interface RateLimitResult {
+interface RateLimitResult {
   ok: boolean;
   remaining: number;
   retryAfterSec: number;
@@ -69,6 +70,30 @@ export async function rateLimit(
   }
 }
 
+/** Seconds until `rateLimit` lets this key through again, counting nothing; 0 while it still does. */
+export async function rateLimitSpent(
+  rawKey: string,
+  limit: number,
+): Promise<number> {
+  try {
+    const [row] = await getDb()
+      .select({
+        left: sql<number>`greatest(1, ceil(extract(epoch from (${rateLimits.resetAt} - now()))))::int`,
+      })
+      .from(rateLimits)
+      .where(
+        and(
+          eq(rateLimits.key, storedKey(rawKey)),
+          gte(rateLimits.count, limit),
+          gt(rateLimits.resetAt, sql`now()`),
+        ),
+      );
+    return row?.left ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
 // errorCode() reads RATE_LIMITED off the English: it starts "Too many attempts".
 export function tooManyAttempts(retryAfterSec: number): UserError {
   return userError("auth.tooManyAttempts.seconds", { seconds: retryAfterSec });
@@ -82,14 +107,24 @@ export const loginAccountLimits = (email: string) => [
 
 /** A successful sign-in clears the account's buckets, so the owner is never held back by a guesser's count. */
 export async function clearLoginLimits(email: string): Promise<void> {
-  const keys = loginAccountLimits(email).map((l) => storedKey(l.key));
+  await clearRateLimits(loginAccountLimits(email).map((l) => l.key));
+}
+
+export async function clearRateLimits(rawKeys: string[]): Promise<void> {
   try {
-    await getDb().execute(
-      sql`delete from rate_limits where "key" in (${sql.join(
-        keys.map((k) => sql`${k}`),
-        sql`, `,
-      )})`,
-    );
+    await getDb()
+      .delete(rateLimits)
+      .where(inArray(rateLimits.key, rawKeys.map(storedKey)));
+  } catch {}
+}
+
+/** Gives back one attempt: a right code is no guess, and an office shares one address. */
+export async function refundRateLimit(rawKey: string): Promise<void> {
+  try {
+    await getDb()
+      .update(rateLimits)
+      .set({ count: sql`greatest(0, ${rateLimits.count} - 1)` })
+      .where(eq(rateLimits.key, storedKey(rawKey)));
   } catch {}
 }
 

@@ -4,7 +4,15 @@
     "tooManyEntries": "El archivo compose se expande en demasiadas entradas - expande directamente sus anclas YAML.",
     "invalid": "Archivo docker-compose no válido: {error}",
     "noServices": "El archivo compose no tiene servicios de los que hacer deploy",
-    "cannotJoinProxy": "El servicio {service} no puede unirse a la red del proxy"
+    "cannotJoinProxy": "El servicio {service} no puede unirse a la red del proxy",
+    "linkTimeout": "{host} tardó demasiado en responder.",
+    "linkUnreachable": "{brand} no pudo conectar con {host}.",
+    "linkStatus": "{host} respondió {status} para {file}.",
+    "linkTooLarge": "{file} es demasiado grande ({max} KiB como máximo).",
+    "linkRedirects": "{file} tiene demasiadas redirecciones.",
+    "linkMissing": "{host} no tiene ningún archivo en esta dirección.",
+    "linkNoServices": "Este archivo no es un archivo Compose: no tiene servicios.",
+    "linkBuilds": "El servicio \"{service}\" se compila desde el código fuente y necesita el repositorio. Haz deploy del repositorio desde Git."
   },
   "nameClash": {
     "message": "A `{claim}` ya responde {owner} en esa red, y las conexiones se repartirían entre los dos. Cámbialo de nombre en {subject} (el servicio, o su `hostname:`) - `{free}` está libre - o elige otro Environment.",
@@ -15,7 +23,8 @@
     "containerMode": "`network_mode: {value}` en el servicio `{service}` comparte la red de otro servicio, y así llega a todas las redes en las que está ese servicio. Usa en su lugar la red de tu propio Environment.",
     "modeFromVariable": "`network_mode` en el servicio `{service}` viene de una variable. {brand} no puede saber qué red indica, así que se rechaza - escribe el valor en el archivo compose.",
     "deploManaged": "`network_mode: {value}` en el servicio `{service}` indica una red que gestiona {brand}. Únete en su lugar a la red de tu propio Environment - quita `network_mode` y el servicio ya está en ella.",
-    "nameFromVariable": "La red `{key}` toma su nombre de una variable, así que {brand} no puede saber qué red es antes de que arranque. Escribe el nombre en el archivo compose, o quita `name:` y deja que {brand} coloque el stack."
+    "nameFromVariable": "La red `{key}` toma su nombre de una variable, así que {brand} no puede saber qué red es antes de que arranque. Escribe el nombre en el archivo compose, o quita `name:` y deja que {brand} coloque el stack.",
+    "tenantName": "La red `{key}` recibiría un nombre que pertenece a otro equipo o a otra App. Cámbiale el nombre en el archivo compose."
   },
   "panel": {
     "domainMissing": "Se necesita un dominio para publicar el panel de {brand}",
@@ -40,7 +49,8 @@
     "duplicate": "Etiqueta de Traefik duplicada: {key}",
     "tooLarge": "Las etiquetas de Traefik deben caber en 64 KiB y no contener saltos de línea ni bytes nulos",
     "interpolated": "Escribe directamente los valores de las etiquetas de Traefik; usa $$ para un signo de dólar literal. Las variables de entorno no pueden cambiar los permisos del proxy.",
-    "valueMissing": "Escribe un valor para la etiqueta de Traefik {key}"
+    "valueMissing": "Escribe un valor para la etiqueta de Traefik {key}",
+    "anotherApps": "El nombre de Traefik `{name}` es de otra App o de un dominio que esta ya no tiene. Usa un nombre que no empiece por `deplo-`."
   },
   "volumes": {
     "serviceMissing": "El volumen \"{volume}\" está configurado para montarse en el servicio compose \"{service}\", que este archivo compose no define. Elige un servicio existente en Configuración → Almacenamiento."

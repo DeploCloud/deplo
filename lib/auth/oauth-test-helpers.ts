@@ -54,7 +54,7 @@ export async function signIn(email: string, password: string): Promise<string> {
   return cookies;
 }
 
-export interface AuthorizeResult {
+interface AuthorizeResult {
   status: number;
   location: string | null;
   oauthQuery: string | null;
@@ -115,7 +115,7 @@ export async function refresh(
   });
 }
 
-export interface FullFlowResult {
+interface FullFlowResult {
   clientId: string;
   accessToken: string;
   refreshToken: string | null;

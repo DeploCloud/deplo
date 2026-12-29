@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { CircleHelp } from "lucide-react";
 import { useTranslations, type createTranslator } from "next-intl";
 

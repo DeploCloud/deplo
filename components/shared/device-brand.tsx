@@ -3,7 +3,7 @@ import { Globe, Laptop, Terminal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export interface DeviceBrand {
+interface DeviceBrand {
   label: string;
   bg: string;
   fg: string;
@@ -185,19 +185,17 @@ export function DeviceMark({
   os,
   browser,
   size = "default",
-  className,
 }: {
   os?: string | null;
   browser?: string | null;
   size?: "default" | "lg";
-  className?: string;
 }) {
   const b = browser ? BROWSER_BRAND[browser] : undefined;
   const o = os ? OS_BRAND[os] : undefined;
   const lead = b ?? o ?? UNKNOWN;
   const lg = size === "lg";
   return (
-    <span className={cn("relative inline-flex w-fit shrink-0", className)}>
+    <span className="relative inline-flex w-fit shrink-0">
       <BrandTile
         brand={lead}
         className={cn("rounded-lg", lg ? "size-12" : "size-9")}

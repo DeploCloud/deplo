@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { gqlAction } from "@/lib/graphql-client";
+import { gql, gqlAction, GraphQLRequestError } from "@/lib/graphql-client";
 import { usePoll } from "@/components/shared/use-poll";
 import type { SourceKind } from "../sources";
 import type { PlanServer } from "../types";
@@ -262,11 +262,16 @@ export function useMachineInstall({
 
   const probe = React.useCallback(
     async (sourceId: string, p: PendingMachine) => {
-      const res = await gqlAction<
-        { checkServerHealth: { status: string; statusMessage: string | null } },
-        { status: string; statusMessage: string | null }
-      >(CHECK_HEALTH, { id: p.serverId }, (d) => d.checkServerHealth);
-      if (!res.ok) {
+      let health: { status: string; statusMessage: string | null };
+      try {
+        health = (
+          await gql<{ checkServerHealth: typeof health }>(CHECK_HEALTH, {
+            id: p.serverId,
+          })
+        ).checkServerHealth;
+      } catch (e) {
+        // Deplo did not answer: the command stays, and the next look asks again.
+        if (!(e instanceof GraphQLRequestError && e.errors.length > 0)) return;
         setPending((prev) => {
           const next = { ...prev };
           delete next[sourceId];
@@ -278,10 +283,10 @@ export function useMachineInstall({
           delete next[sourceId];
           return next;
         });
-        setFailed((prev) => ({ ...prev, [sourceId]: res.error }));
+        setFailed((prev) => ({ ...prev, [sourceId]: e.message }));
         return;
       }
-      const { status, statusMessage } = res.data!;
+      const { status, statusMessage } = health;
       if (status === "provisioning") {
         setUnreachable((prev) => {
           if (!(sourceId in prev)) return prev;

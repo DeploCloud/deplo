@@ -7,9 +7,17 @@ import {
   apps as appsTable,
   appBuild as appBuildTable,
 } from "../db/schema/control-plane/apps";
+import { recordActivity } from "../data/activity";
 import { parseWatchPaths } from "../data/app-graph-rows/app";
+import { activityText } from "../i18n/activity-text";
+import { UserError } from "../i18n/user-error";
+import { messageOf } from "../utils";
 import { startDeployment } from "./build/deploy-start";
-import { shouldAutoDeploy, type GitPushEvent } from "./git-webhook";
+import {
+  sameRepoName,
+  shouldAutoDeploy,
+  type GitPushEvent,
+} from "./git-webhook";
 
 export async function dispatchPushEvent(opts: {
   match: SQL;
@@ -19,14 +27,14 @@ export async function dispatchPushEvent(opts: {
   provider: string;
   commitMessage: string;
   logTag: string;
-}): Promise<number> {
+}): Promise<{ started: number; failed: number }> {
   const { match, repoFullName, event, logTag } = opts;
-  if (!event.refName) return 0;
+  if (!event.refName) return { started: 0, failed: 0 };
 
   const db = getDb();
   const wired = await db.select().from(appsTable).where(match);
   const candidates = wired.filter(
-    (p) => p.autoDeploy && p.repoRepo === repoFullName,
+    (p) => p.autoDeploy && sameRepoName(p.repoRepo, repoFullName),
   );
   const buildRows = candidates.length
     ? await db
@@ -68,7 +76,7 @@ export async function dispatchPushEvent(opts: {
           })),
         ),
     );
-    return 0;
+    return { started: 0, failed: 0 };
   }
 
   let started = 0;
@@ -84,9 +92,20 @@ export async function dispatchPushEvent(opts: {
       started++;
     } catch (e) {
       console.warn(
-        `[${opts.logTag}] ${p.slug}: not deployed - ${e instanceof Error ? e.message : String(e)}`,
+        `[${opts.logTag}] ${p.slug}: not deployed - ${messageOf(e)}`,
+      );
+      await recordActivity(
+        "deployment",
+        activityText("deploy.pushNotDeployed", {
+          ref: event.refName,
+          app: p.name,
+          error: e instanceof UserError ? e : messageOf(e),
+        }),
+        { name: opts.creator, provider: opts.provider },
+        p.id,
+        p.teamId,
       );
     }
   }
-  return started;
+  return { started, failed: targets.length - started };
 }

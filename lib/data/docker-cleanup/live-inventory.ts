@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -19,6 +19,7 @@ export const SPARE_ALL_IMAGES = 2_147_483_647;
 
 export async function rollbackKeepBySlug(
   serverId: string,
+  most = MAX_ROLLBACK_KEEP,
 ): Promise<Record<string, number>> {
   const rows = await getDb()
     .select({
@@ -34,10 +35,7 @@ export async function rollbackKeepBySlug(
   const out: Record<string, number> = {};
   for (const r of rows) {
     if (!appBuildsItsOwnImage({ ...r, repo: r.repoUrl })) continue;
-    out[r.slug] = Math.min(
-      MAX_ROLLBACK_KEEP + 1,
-      Math.max(1, Math.trunc(r.keep) + 1),
-    );
+    out[r.slug] = Math.min(most + 1, Math.max(1, Math.trunc(r.keep) + 1));
   }
   // A rollback still queued needs an image that a deploy finishing first may have pushed out of the count.
   for (const r of await getDb()
@@ -54,6 +52,51 @@ export async function rollbackKeepBySlug(
     ))
     if (r.slug in out) out[r.slug] = SPARE_ALL_IMAGES;
   return out;
+}
+
+/** Builds past `keep` rollbacks stop naming an image, so rollback offers a rebuild and not an image about to go. */
+export async function forgetOldRollbackImages(
+  serverId: string,
+  keep: number,
+): Promise<void> {
+  const db = getDb();
+  const d = deploymentsTable;
+  const ranked = db
+    .select({
+      id: d.id,
+      n: sql<number>`row_number() over (partition by ${d.appId} order by ${d.createdAt} desc, ${d.seq} desc)`.as(
+        "n",
+      ),
+    })
+    .from(d)
+    .innerJoin(appsTable, eq(appsTable.id, d.appId))
+    .where(
+      and(
+        eq(appsTable.serverId, serverId),
+        eq(d.serverId, serverId),
+        eq(d.environment, "production"),
+        eq(d.status, "ready"),
+        isNotNull(d.imageRef),
+        // isOwnImage in SQL: a rollback that re-ran an older image is not a build of its own.
+        or(
+          isNull(d.rollbackOf),
+          sql`split_part(${d.imageRef}, ':', 2) = left(${d.id}, 12)`,
+        ),
+      ),
+    )
+    .as("ranked");
+  await db
+    .update(d)
+    .set({ imageRef: null })
+    .where(
+      inArray(
+        d.id,
+        db
+          .select({ id: ranked.id })
+          .from(ranked)
+          .where(gt(ranked.n, keep + 1)),
+      ),
+    );
 }
 
 export async function liveStackSlugs(): Promise<string[]> {

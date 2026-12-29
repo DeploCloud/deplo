@@ -14,7 +14,12 @@ import { UserMenu } from "./user-menu";
 import { openPalette } from "@/components/command-palette/palette-open";
 import { TeamSwitcher } from "./team-switcher";
 import { Breadcrumbs } from "./breadcrumbs";
-import { isNonTeamSettings } from "./nav-config/active-route";
+import {
+  ExtensionIcon,
+  useExtensionName,
+  useInstanceArea,
+} from "./extension-pages";
+import { isNonTeamSettings, segmentLabelKey } from "./nav-config/active-route";
 import type { NavLabel } from "./nav-config/nav-item";
 import type { BreadcrumbGraph } from "@/lib/breadcrumb-model";
 import type { PublicUser } from "@/lib/types/identity";
@@ -39,6 +44,8 @@ export function Topbar({
   const nav = useTranslations("shell.nav");
   const pathname = useFlatPathname();
   const hideTeam = isNonTeamSettings(pathname);
+  const area = useInstanceArea(pathname);
+  const crumb = useExtensionName(pathname) ?? breadcrumb(pathname, nav);
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md">
@@ -53,7 +60,15 @@ export function Topbar({
         /
       </span>
 
-      {hideTeam ? (
+      {area.open && area.home ? (
+        <span className="flex items-center gap-2 text-sm font-medium">
+          <ExtensionIcon
+            url={area.home.iconUrl}
+            className="size-4 text-muted-foreground"
+          />
+          {area.home.name}
+        </span>
+      ) : hideTeam ? (
         <span className="flex items-center gap-2 text-sm font-medium">
           <Settings className="size-4 text-muted-foreground" />
           {nav("label.settings")}
@@ -66,9 +81,7 @@ export function Topbar({
         fallback={
           <span className="hidden items-center gap-2 sm:flex">
             <span className="text-muted-foreground/40">/</span>
-            <span className="text-sm text-muted-foreground">
-              {breadcrumb(pathname, nav)}
-            </span>
+            <span className="text-sm text-muted-foreground">{crumb}</span>
           </span>
         }
       >
@@ -76,7 +89,7 @@ export function Topbar({
           pathname={pathname}
           graph={graph}
           capabilities={capabilities}
-          fallback={breadcrumb(pathname, nav)}
+          fallback={crumb}
         />
       </React.Suspense>
 
@@ -100,13 +113,6 @@ export function Topbar({
   );
 }
 
-const SEGMENT_LABELS: Record<string, NavLabel> = {
-  agents: "aiAgents",
-  tokens: "apiTokens",
-  deplo: "instance",
-  platform: "instance",
-};
-
 function breadcrumb(
   pathname: string,
   t: ReturnType<typeof useTranslations<"shell.nav">>,
@@ -115,6 +121,8 @@ function breadcrumb(
   const segs = pathname.split("/").filter(Boolean);
   const seg =
     segs[0] === "settings" && segs.length > 1 ? segs[1] : (segs[0] ?? "");
-  const key = `label.${SEGMENT_LABELS[seg] ?? seg}` as `label.${NavLabel}`;
-  return t.has(key) ? t(key) : seg.charAt(0).toUpperCase() + seg.slice(1);
+  const key = `label.${segmentLabelKey(seg)}` as `label.${NavLabel}`;
+  if (t.has(key)) return t(key);
+  const words = seg.replaceAll("-", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }

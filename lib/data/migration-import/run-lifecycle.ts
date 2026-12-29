@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { migrationRuns as runsTable } from "../../db/schema/control-plane/migration";
@@ -10,6 +10,7 @@ import { MIGRATION_HEARTBEAT_STALE_MS } from "../../types/migration";
 import { normalizeSourceBaseUrl } from "../../migration/transport";
 import type { MigrationPlatform } from "../../migration/source";
 import { publishMigrationChanged } from "../../graphql/pubsub";
+import { markRunTargetsUncopied } from "../migration-data/recopy";
 import { assertImportGate } from "./gates";
 import { refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
@@ -60,8 +61,26 @@ export async function beginMigration(input: {
       finishedAt: now,
     })
     .where(and(eq(runsTable.teamId, teamId), eq(runsTable.status, "running")))
-    .returning({ id: runsTable.id });
-  for (const r of interrupted) await releaseMigrating(r.id);
+    .returning();
+  for (const r of interrupted) {
+    const why = "the migration that made it stopped answering.";
+    if (r.phase === "data") {
+      const { settleCutDataPhase } =
+        await import("../migration-runner/run-loop");
+      await settleCutDataPhase(r, why);
+    } else await markRunTargetsUncopied(r.id, why);
+    await releaseMigrating(r.id);
+  }
+  if (interrupted.length > 0)
+    await db
+      .update(runsTable)
+      .set({ apiKeyEnc: null, runnerOwner: null, phase: "done" })
+      .where(
+        inArray(
+          runsTable.id,
+          interrupted.map((r) => r.id),
+        ),
+      );
 
   const id = newId("dimp");
   await db.insert(runsTable).values({

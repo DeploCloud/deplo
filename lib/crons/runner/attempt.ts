@@ -1,5 +1,7 @@
 import "server-only";
 
+import { randomBytes } from "node:crypto";
+
 import { and, eq } from "drizzle-orm";
 
 import { decryptSecretOrThrow } from "../../crypto";
@@ -9,15 +11,14 @@ import {
   cronRuns as cronRunsTable,
 } from "../../db/schema/control-plane/crons";
 import type { AgentConnection } from "../../infra/agent-client/connection";
+import { AgentUnreachableError } from "../../infra/agent-client/errors";
 import { agentMessage, connectFn } from "./agent";
 import { deadlineOf, STALE_CLAIM_MS } from "./deadlines";
 import { settle, settleOrRetry } from "./outcome";
 import type { CronTarget, InFlightRun, JobRow } from "./targets";
-import { listInFlightRuns, serverOf } from "./targets";
+import { listInFlightRuns, retryStopped, serverOf } from "./targets";
 
-// ponytail: serial in the fire phase - a job still going when the ladder runs out
-// pushes the next launch back by this much. Launch them concurrently if an
-// instance ever fires dozens in one minute.
+// A job still going when the ladder runs out holds its launch slot this long, then the reaper has it.
 let quickFinishPolls = [150, 250, 350, 500];
 
 export function __setQuickFinishPolls(ms: number[]): void {
@@ -80,31 +81,51 @@ export async function startAttempt(
 
   try {
     const env = await jobEnv(r.job.id);
-    const agentJobId = await conn.startJob({
-      projectId: r.target.projectId,
-      container: container.name,
-      image: container.image,
-      shell: r.job.shell,
-      command: r.run.command,
-      timeoutSeconds: r.run.timeoutSeconds,
-      workdir: r.job.workdir ?? "",
-      user: r.job.user ?? "",
-      env,
-    });
-    await getDb()
+    const jobId = randomBytes(12).toString("hex");
+    // No answer is not a refusal: the command may be running, so the run is followed by its handle, never tried again.
+    const { agentJobId, lost } = await conn
+      .startJob({
+        projectId: r.target.projectId,
+        container: container.name,
+        image: container.image,
+        shell: r.job.shell,
+        command: r.run.command,
+        timeoutSeconds: r.run.timeoutSeconds,
+        workdir: r.job.workdir ?? "",
+        user: r.job.user ?? "",
+        env,
+        jobId,
+      })
+      .then(
+        (id) => ({ agentJobId: id, lost: null }),
+        (e) => {
+          if (!(e instanceof AgentUnreachableError)) throw e;
+          const error = `${agentMessage(e)} The command may have run.`;
+          return { agentJobId: jobId, lost: error };
+        },
+      );
+    const linked = await getDb()
       .update(cronRunsTable)
       .set({
         agentJobId,
         serverId: r.target.serverId,
         container: container.name,
         nextAttemptAt: null,
+        error: lost,
       })
       .where(
         and(
           eq(cronRunsTable.id, r.run.id),
           eq(cronRunsTable.status, "running"),
         ),
-      );
+      )
+      .returning({ id: cronRunsTable.id });
+    // Stopped or deleted during the launch, when it had no job to kill yet.
+    if (linked.length === 0) {
+      await conn.killJob(agentJobId).catch(() => {});
+      return;
+    }
+    if (lost) return;
 
     const started: InFlightRun = {
       ...r,
@@ -114,6 +135,7 @@ export async function startAttempt(
         serverId: r.target.serverId,
         container: container.name,
         nextAttemptAt: null,
+        error: null,
       },
     };
     let elapsed = 0;
@@ -191,6 +213,17 @@ async function reapOne(
   if (!r.run.agentJobId) {
     if (r.run.nextAttemptAt) {
       if (now < new Date(r.run.nextAttemptAt)) return true;
+      const why = await retryStopped(r);
+      if (why) {
+        const said = r.run.error ? `${r.run.error} ` : "";
+        await settle(
+          r,
+          "failed",
+          { error: `${said}It was not tried again: ${why}.`, quiet: true },
+          now,
+        );
+        return false;
+      }
     } else {
       // A fresh claim is its launcher's to start; launching it here too would run it twice.
       if (now.getTime() - Date.parse(r.run.startedAt) <= STALE_CLAIM_MS)
@@ -213,7 +246,11 @@ async function reapOne(
     await settle(
       r,
       "lost",
-      { error: "The server's agent restarted while this run was in flight." },
+      {
+        error:
+          r.run.error ??
+          "The server's agent restarted while this run was in flight.",
+      },
       now,
     );
     return false;

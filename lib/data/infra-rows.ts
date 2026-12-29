@@ -10,16 +10,14 @@ import type { Activity, ActivityType } from "../types/activity";
 import type { GithubApp, GithubInstallation } from "../types/git";
 import type { Server, ServerStatus } from "../types/server";
 
-export type ServerRow = InferSelectModel<typeof servers>;
-export type ServerInsert = InferInsertModel<typeof servers>;
-export type GithubAppRow = InferSelectModel<typeof githubApps>;
-export type GithubAppInsert = InferInsertModel<typeof githubApps>;
-export type GithubInstallationRow = InferSelectModel<typeof githubInstallation>;
-export type GithubInstallationInsert = InferInsertModel<
-  typeof githubInstallation
->;
-export type ActivityRow = InferSelectModel<typeof activities>;
-export type ActivityInsert = InferInsertModel<typeof activities>;
+type ServerRow = InferSelectModel<typeof servers>;
+type ServerInsert = InferInsertModel<typeof servers>;
+type GithubAppRow = InferSelectModel<typeof githubApps>;
+type GithubAppInsert = InferInsertModel<typeof githubApps>;
+type GithubInstallationRow = InferSelectModel<typeof githubInstallation>;
+type GithubInstallationInsert = InferInsertModel<typeof githubInstallation>;
+type ActivityRow = InferSelectModel<typeof activities>;
+type ActivityInsert = InferInsertModel<typeof activities>;
 
 const SERVER_FIELDS = {
   id: true,
@@ -37,6 +35,7 @@ const SERVER_FIELDS = {
   storageOnly: true,
   buildOnly: true,
   importOnly: true,
+  acceptSharedUserIds: true,
   uninstallPending: true,
   uninstallError: true,
   buildFallback: true,
@@ -78,6 +77,7 @@ export function serverToRow(s: Server): ServerInsert {
     generatedAddressFamily: s.generatedAddressFamily,
     preferredAddress: s.preferredAddress,
     importOnly: s.importOnly,
+    acceptSharedUserIds: s.acceptSharedUserIds ?? false,
     uninstallError: s.uninstallError,
     hostArch: s.hostArch,
     deployConcurrency: s.deployConcurrency,
@@ -149,6 +149,7 @@ export function assembleServer(row: ServerRow): Server {
   if (row.statusMessage !== null) server.statusMessage = row.statusMessage;
   if (row.firstLinkedAt !== null) server.firstLinkedAt = row.firstLinkedAt;
   if (row.leftBehindAt !== null) server.leftBehindAt = row.leftBehindAt;
+  if (row.acceptSharedUserIds) server.acceptSharedUserIds = true;
   if (row.deploHost) server.deploHost = true;
   if (row.connectedFrom) server.connectedFrom = row.connectedFrom;
   if (row.behindRouter) server.behindRouter = true;
@@ -232,10 +233,14 @@ export function activityToRow(a: Omit<Activity, "seq">): ActivityInsert {
     actorUser: undefined,
     actorProvider: a.actorProvider,
     actorExtension: a.actorExtension,
+    runId: a.runId,
     appId: a.appId,
     databaseId: a.databaseId,
     createdAt: a.createdAt,
-  } satisfies Record<keyof Omit<Activity, "seq">, unknown> as ActivityInsert;
+  } satisfies Record<
+    keyof Omit<Activity, "seq" | "run">,
+    unknown
+  > as ActivityInsert;
 }
 
 export function assembleActivity(row: ActivityRow): Activity {
@@ -253,6 +258,7 @@ export function assembleActivity(row: ActivityRow): Activity {
     actorUser: null,
     actorProvider: row.actorProvider ?? null,
     actorExtension: row.actorExtension ?? null,
+    runId: row.runId ?? null,
     appId: row.appId,
     databaseId: row.databaseId,
     createdAt: row.createdAt,

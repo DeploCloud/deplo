@@ -1,6 +1,6 @@
 import "server-only";
 
-import { parseImageRef, DOCKER_HUB_REGISTRY } from "./image-ref";
+import { parseImageRef, registryHost, DOCKER_HUB_REGISTRY } from "./image-ref";
 import { assertSafeOutboundHost, fetchPublic } from "../outbound-url";
 
 const MANIFEST_ACCEPT = [
@@ -61,7 +61,7 @@ async function fetchJson<T>(
   }
 }
 
-export interface ImageSuggestion {
+interface ImageSuggestion {
   name: string;
   description?: string;
   official?: boolean;
@@ -99,7 +99,7 @@ export async function searchImages(
   }));
 }
 
-export interface TagSuggestion {
+interface TagSuggestion {
   name: string;
   lastUpdated?: string;
 }
@@ -140,7 +140,7 @@ function parseBearerChallenge(
 }
 
 /** A registry login Deplo holds for a private image. */
-export interface RegistryLogin {
+interface RegistryLogin {
   username: string;
   password: string;
 }
@@ -192,17 +192,14 @@ function ociAuthHeaders(token: string | null | "none"): Record<string, string> {
   return token && token !== "none" ? { Authorization: `Bearer ${token}` } : {};
 }
 
-export type CredentialCheck = "ok" | "rejected" | "unknown";
+type CredentialCheck = "ok" | "rejected" | "unknown";
 
 export async function checkRegistryCredential(
   registry: string,
   username: string,
   password: string,
 ): Promise<CredentialCheck> {
-  const bare = registry
-    .trim()
-    .replace(/^https?:\/\//, "")
-    .replace(/\/+$/, "");
+  const bare = registryHost(registry);
   const host =
     bare === DOCKER_HUB_REGISTRY || bare === "index.docker.io"
       ? "registry-1.docker.io"
@@ -309,9 +306,9 @@ export async function listTags(
   return tags.slice(0, limit);
 }
 
-export type ImageExistence = "exists" | "absent" | "private" | "unknown";
+type ImageExistence = "exists" | "absent" | "private" | "unknown";
 
-export interface ExistenceResult {
+interface ExistenceResult {
   status: ImageExistence;
   digest?: string;
 }
@@ -380,50 +377,6 @@ interface ConfigBlob {
   };
 }
 
-const archList = (archs: unknown[]): string[] =>
-  [
-    ...new Set(
-      archs.filter(
-        (a): a is string =>
-          typeof a === "string" &&
-          /^[a-z0-9]{1,16}$/.test(a) &&
-          a !== "unknown",
-      ),
-    ),
-  ].sort();
-
-/** The architectures a public image is published for, as its registry names them; empty when it does not say. */
-export async function imageArchitectures(imageRef: string): Promise<string[]> {
-  const parsed = parseImageRef(imageRef);
-  if (!parsed) return [];
-  const registryHost =
-    parsed.registry === DOCKER_HUB_REGISTRY
-      ? "registry-1.docker.io"
-      : parsed.registry;
-  const repo = encodeRepoPath(parsed.repository);
-  const token = await ociToken(registryHost, parsed.repository);
-  const base = `https://${registryHost}/v2/${repo}`;
-  const doc = (
-    await fetchJson<ManifestDoc>(
-      `${base}/manifests/${encodeURIComponent(parsed.digest ?? parsed.tag)}`,
-      { headers: { Accept: MANIFEST_ACCEPT, ...ociAuthHeaders(token) } },
-    )
-  ).body;
-  if (doc?.manifests?.length)
-    return archList(
-      doc.manifests
-        .filter((m) => m.platform?.os === "linux")
-        .map((m) => m.platform?.architecture),
-    );
-  const digest = doc?.config?.digest;
-  if (!digest) return [];
-  const blob = await fetchConfigBlob(
-    `${base}/blobs/${encodeURIComponent(digest)}`,
-    ociAuthHeaders(token),
-  );
-  return blob?.os === "linux" ? archList([blob.architecture]) : [];
-}
-
 export async function imageExposedPort(
   imageRef: string,
 ): Promise<number | null> {
@@ -441,6 +394,11 @@ export async function imageVolumes(
   return Object.keys(config.Volumes ?? {}).filter((p) => p.startsWith("/"));
 }
 
+// A digest never changes what it names. The manifest is still read with the caller's own login each
+// time, so nobody gets here for an image they may not read.
+const CONFIGS_KEPT = 200;
+const configs = new Map<string, NonNullable<ConfigBlob["config"]>>();
+
 async function imageConfig(
   imageRef: string,
   login?: RegistryLogin,
@@ -457,6 +415,7 @@ async function imageConfig(
   const at = (ref: string) =>
     `https://${registryHost}/v2/${repo}/manifests/${encodeURIComponent(ref)}`;
 
+  let platform: string | null = null;
   let doc = (
     await fetchJson<ManifestDoc>(at(parsed.digest ?? parsed.tag), { headers })
   ).body;
@@ -467,16 +426,26 @@ async function imageConfig(
           m.platform?.os === "linux" && m.platform?.architecture === "amd64",
       ) ?? doc.manifests[0];
     if (!pick?.digest) return null;
+    const known = configs.get(`${registryHost}/${repo}@${pick.digest}`);
+    if (known) return known;
     doc = (await fetchJson<ManifestDoc>(at(pick.digest), { headers })).body;
+    platform = pick.digest;
   }
   const configDigest = doc?.config?.digest;
   if (!configDigest) return null;
+  const key = `${registryHost}/${repo}@${platform ?? configDigest}`;
+  const known = configs.get(key);
+  if (known) return known;
 
   const blob = await fetchConfigBlob(
     `https://${registryHost}/v2/${repo}/blobs/${encodeURIComponent(configDigest)}`,
     ociAuthHeaders(token),
   );
-  return blob ? (blob.config ?? {}) : null;
+  if (!blob) return null;
+  if (configs.size >= CONFIGS_KEPT)
+    configs.delete(configs.keys().next().value!);
+  configs.set(key, blob.config ?? {});
+  return blob.config ?? {};
 }
 
 const CONFIG_BLOB_MAX = 256 * 1024;

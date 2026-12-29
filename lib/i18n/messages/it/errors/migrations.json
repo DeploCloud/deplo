@@ -1,6 +1,6 @@
 {
   "notFound": "Migrazione non trovata",
-  "alreadyRunning": "{actor} ha già una migrazione in corso in questo team. Aspetta che finisca, o fermala da Impostazioni → {brand} → Migrazioni.",
+  "alreadyRunning": "{actor} ha già una migrazione in corso in questo team. Aspetta che finisca, o fermala da Impostazioni → Piattaforma → Migrazioni.",
   "alreadyReverted": "Questa importazione è già stata annullata.",
   "privateAddress": "Solo un amministratore dell'istanza può far puntare {brand} a un indirizzo privato",
   "apiKeyMissing": "Incolla la chiave API del pannello",
@@ -10,7 +10,7 @@
   "panelSilent": "{panel} non ha risposto per {service} questa volta. Non è stato copiato nulla e qui non è cambiato nulla: esegui di nuovo la copia.",
   "serviceGone": "Quel servizio non c'è più sull'istanza di {panel}.",
   "nothingLanded": "Questa importazione non ha creato nulla per {service}, quindi qui non c'è nulla in cui copiarne i dati. Importa prima la sua configurazione.",
-  "stillMigrating": "{name} è ancora in fase di migrazione. Aspetta che finisca, o fermala da Impostazioni → {brand} → Migrazioni: fino ad allora è la migrazione a gestire {what, select, app {questa App} database {questo database} project {questo Project} environment {questo Environment} other {questo {what}}}.",
+  "stillMigrating": "{name} è ancora in fase di migrazione. Aspetta che finisca, o fermala da Impostazioni → Piattaforma → Migrazioni: fino ad allora è la migrazione a gestire {what, select, app {questa App} database {questo database} project {questo Project} environment {questo Environment} other {questo {what}}}.",
   "dataNotCopied": "I dati di {name} non sono arrivati: {error}. Avviarlo ora lo farebbe partire con l'archiviazione vuota. Porta i dati tu stesso, o scegli \"Fai comunque il deploy\" nella sua pagina per accettare di avviarlo senza.",
   "start": {
     "nothingSelected": "Non è selezionato nulla, quindi non c'è nulla da migrare.",
@@ -48,6 +48,9 @@
     "tooOldToHandOver": "Quel {brand} è troppo vecchio per il trasferimento. Aggiornalo, poi collegati di nuovo.",
     "newer": "Quel {brand} è più recente di questo. Aggiorna questo {brand}, poi collegati di nuovo.",
     "older": "Quel {brand} è più vecchio di questo. Aggiornalo, poi collegati di nuovo."
+  },
+  "dokploy": {
+    "keyReadOnly": "Questa chiave API può solo leggere: ogni variabile e ogni password di database arriverebbe nascosta, e nulla si potrebbe fermare prima di copiarne i dati. Creane una con accesso completo in Dokploy, in Settings, Profile, API/CLI, e ricollegati."
   },
   "coolify": {
     "tokenRecipe": "Crea un nuovo token con root spuntato, da un admin o un owner, e collegati di nuovo.",

@@ -1,6 +1,14 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { generateKeyPairSync, type KeyObject } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -25,6 +33,7 @@ import {
   deploMoveServers,
   deploMoveWorkloads,
 } from "../../db/schema/control-plane/deplo-move";
+import { cronJobs, cronRuns } from "../../db/schema/control-plane/crons";
 import { migrationRuns } from "../../db/schema/control-plane/migration";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { instanceFingerprint } from "../../migration/deplo/instance";
@@ -35,6 +44,7 @@ import { dumpInstance } from "./dump";
 import { instanceFrozen, invalidateFrozen } from "./freeze";
 import {
   MIGRATION_STOPPED_NOTE,
+  __setAfterMoveForTest,
   __setRestorerForTest,
   __waitForMoveForTest,
   resumeDeploMoves,
@@ -55,7 +65,13 @@ import {
   undoRunnerFixture,
 } from "./runner-test-helpers";
 import { schedulesPaused } from "./schedules";
-import { packDepx } from "../../extensions/depx-test-helpers";
+import { restoreInstallationFiles } from "../../extensions/files";
+import {
+  UPTIME,
+  packDepx,
+  signedDepx,
+} from "../../extensions/depx-test-helpers";
+import { __setSigningForTest } from "../../extensions/signing-keys";
 import { moveBanner, moveStatus } from "./target-status";
 import {
   MOVE_CODE,
@@ -162,9 +178,20 @@ test("a move copies, deploys every workload here with its data, databases first,
   ] as const)
     assert.deepEqual(agents.received.get(key), bytes, key);
 
+  // Copied even where its team is suspended there (decision 2026-12-25): it lands stopped.
   assert.deepEqual(deploys, [
-    { appId: "prj_site", rollbackOf: null, image: null },
-    { appId: "prj_web", rollbackOf: "dpl_web1", image: WEB_IMAGE },
+    {
+      appId: "prj_site",
+      rollbackOf: null,
+      image: null,
+      pastSuspension: true,
+    },
+    {
+      appId: "prj_web",
+      rollbackOf: "dpl_web1",
+      image: WEB_IMAGE,
+      pastSuspension: true,
+    },
   ]);
   const [site] = await db
     .select()
@@ -378,6 +405,49 @@ test("a migration the old Deplo was running is stopped in the copy, and nothing 
   assert.deepEqual(held, []);
 });
 
+test("a cron run the old Deplo had going is closed in the copy, never tried again here", async () => {
+  setAfterRestore(async () => {
+    await db.insert(cronJobs).values({
+      id: "cron_1",
+      teamId: "team_src1",
+      targetKind: "app",
+      appId: "prj_web",
+      name: "nightly",
+      schedule: "0 3 * * *",
+      command: "./bill",
+      createdAt: T0,
+      updatedAt: T0,
+    });
+    const run = {
+      jobId: "cron_1",
+      teamId: "team_src1",
+      status: "running",
+      scheduledFor: T0,
+      startedAt: T0,
+      command: "./bill",
+      timeoutSeconds: 60,
+      maxAttempts: 3,
+    };
+    await db.insert(cronRuns).values([
+      { ...run, id: "crun_going", dedupeKey: "a", agentJobId: "job_old" },
+      { ...run, id: "crun_retry", dedupeKey: "b", nextAttemptAt: T0 },
+      { ...run, id: "crun_done", dedupeKey: "c", status: "succeeded" },
+    ]);
+  });
+  const id = await startedMove();
+  assert.equal((await moveStatus(id))?.state, "done");
+  const runs = await db.select().from(cronRuns).orderBy(cronRuns.id);
+  assert.deepEqual(
+    runs.map((r) => [r.id, r.status, r.agentJobId, r.nextAttemptAt]),
+    [
+      ["crun_done", "succeeded", null, null],
+      ["crun_going", "lost", null, null],
+      ["crun_retry", "lost", null, null],
+    ],
+  );
+  assert.match(runs[1].error ?? "", /old Deplo/);
+});
+
 test("a published database is reached at its new server's address", async () => {
   setAfterRestore(async () => {
     await db
@@ -452,3 +522,118 @@ test("an installed extension's files come across with its row", async () => {
     "a removed extension is not asked for",
   );
 });
+
+test("files an earlier move left of another version are copied again", async () => {
+  setAfterRestore(async () => {
+    await pg.exec(`insert into extension_installations
+      (id, slug, version, manifest, installed_at)
+      values ('ext_again', 'uptime', '1.0.0', '{}', now());`);
+  });
+  await restoreInstallationFiles("ext_again", packDepx({ version: "0.9.0" }));
+  old.data["extension:ext_again"] = packDepx();
+  const id = await startedMove();
+
+  assert.equal((await moveStatus(id))?.state, "done");
+  const dir = join(process.env.DEPLO_DATA_DIR!, "extensions", "ext_again");
+  assert.equal(
+    JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")).version,
+    "1.0.0",
+  );
+});
+
+const HOSTING = { slug: "hosting", name: "Hosting", profile: "hosting" };
+const hostingFiles = () =>
+  join(process.env.DEPLO_DATA_DIR!, "extensions", "ext_host");
+
+/** Two hosting Deplos: the old one's signed extension lands here as a row, with no files yet. */
+async function hostingMove<T>(fn: (key: KeyObject) => Promise<T>): Promise<T> {
+  const PROFILE = Symbol.for("deplo.instance-profile");
+  const slot = globalThis as Record<symbol, unknown>;
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  __setSigningForTest({
+    productionKey: publicKey.export({ type: "spki", format: "pem" }) as string,
+    devBuild: false,
+  });
+  slot[PROFILE] = "hosting";
+  old.hello.profile = "hosting";
+  // A hosting Deplo's staff need a second factor.
+  await pg.exec("update users set two_factor_enabled = true");
+  setAfterRestore(async () => {
+    await pg.query(
+      `insert into extension_installations
+        (id, slug, version, manifest, verified, origin, signed_by, installed_at, updated_at)
+        values ('ext_host', 'hosting', '1.0.0', $1, true, 'profile', 'production', now(), now())`,
+      [JSON.stringify({ ...UPTIME, ...HOSTING })],
+    );
+    await pg.exec(`insert into instance_settings
+      (id, experimental_features_enabled, profile, updated_at)
+      values ('default', true, 'hosting', now())
+      on conflict (id) do update set experimental_features_enabled = true, profile = 'hosting'`);
+  });
+  try {
+    return await fn(privateKey);
+  } finally {
+    __setSigningForTest();
+    delete slot[PROFILE];
+    rmSync(hostingFiles(), { recursive: true, force: true });
+  }
+}
+
+test("a Deplo that started paused sets up its hosting extension once the copy lands", async () => {
+  const cwd = process.cwd();
+  const image = mkdtempSync(join(tmpdir(), "deplo-image-"));
+  mkdirSync(join(image, "extensions"));
+  try {
+    await hostingMove(async (key) => {
+      writeFileSync(
+        join(image, "extensions/hosting.depx"),
+        signedDepx(key, { ...HOSTING, version: "1.1.0" }),
+      );
+      process.chdir(image);
+      __setAfterMoveForTest();
+      const id = await startedMove();
+      assert.equal((await moveStatus(id))?.state, "done");
+      const { rows } = await pg.query<{ version: string }>(
+        "select version from extension_installations where id = 'ext_host'",
+      );
+      assert.equal(rows[0].version, "1.1.0");
+      assert.ok(existsSync(join(hostingFiles(), "package.depx")));
+    });
+  } finally {
+    process.chdir(cwd);
+    rmSync(image, { recursive: true, force: true });
+  }
+});
+
+test("the profile's extension crosses a move only with its signature", async () => {
+  await hostingMove(async (key) => {
+    old.data["extension:ext_host"] = Buffer.from(signedDepx(key, HOSTING));
+    const id = await startedMove();
+    assert.equal((await moveStatus(id))?.state, "done");
+    assert.ok(existsSync(join(hostingFiles(), "package.depx")));
+  });
+});
+
+for (const [why, zip] of [
+  ["no signature", () => packDepx(HOSTING)],
+  [
+    "another key's signature",
+    () =>
+      Buffer.from(
+        signedDepx(generateKeyPairSync("ed25519").privateKey, HOSTING),
+      ),
+  ],
+] as const)
+  test(`the profile's extension does not cross a move with ${why}`, async () => {
+    await hostingMove(async () => {
+      old.data["extension:ext_host"] = zip();
+      const id = await startedMove();
+      const status = await moveStatus(id);
+      assert.equal(status?.state, "failed");
+      assert.match(
+        status?.error ?? "",
+        /extension package did not come across/,
+      );
+      assert.ok(!existsSync(hostingFiles()));
+    });
+  });

@@ -12,22 +12,38 @@ import { actorName } from "../auth/current-user";
 import { requireCapability } from "../membership";
 import { loadAppGraph } from "./app-graph-load";
 import { requireAppCapability } from "./node-access";
-import { appOwnVolumeNames } from "./project-backup-descriptor";
+import { appOwnVolumeNames } from "./backups/project-descriptor";
+import { inMigration } from "./migration-guard";
 import { teardownOrQueue } from "./teardown-queue";
 import { redeploy } from "./deployments/stack-actions";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
 import { messageOf } from "../utils";
-import { userError } from "../i18n/user-error";
+import { UserError, userError } from "../i18n/user-error";
+import { activityText } from "../i18n/activity-text";
 
 export function assertDataCopyIntact(
   name: string,
   dataCopyError: string,
 ): void {
-  if (!dataCopyError) return;
+  // The copy itself starts and redeploys what it fills.
+  if (!dataCopyError || inMigration()) return;
   throw userError("migrations.dataNotCopied", { name, error: dataCopyError });
 }
 
-export type DataCopyTarget = { kind: "app" | "database"; id: string };
+const UNFINISHED = "data did not finish copying";
+
+// Set before the first byte, so a copy cut short can never pass for a whole one.
+export async function markDataCopyStarted(
+  target: DataCopyTarget,
+  source: string,
+): Promise<void> {
+  await markDataCopyFailed(target, `${source}'s ${UNFINISHED}`);
+}
+
+export const isUnfinishedCopy = (dataCopyError: string) =>
+  dataCopyError.endsWith(UNFINISHED);
+
+type DataCopyTarget = { kind: "app" | "database"; id: string };
 
 export async function markDataCopyFailed(
   target: DataCopyTarget,
@@ -92,15 +108,8 @@ export async function clearDataCopyError(
   } catch {}
 }
 
-let deployAnyway = async (appId: string): Promise<string> =>
+const deployAnyway = async (appId: string): Promise<string> =>
   (await redeploy(appId)).id;
-
-/** Test seam: what "Deploy anyway" starts; the deploy's own id comes back. */
-export function __setDeployAnywayForTest(
-  fn?: (appId: string) => Promise<string>,
-): void {
-  deployAnyway = fn ?? (async (appId) => (await redeploy(appId)).id);
-}
 
 export async function acceptDataCopyLoss(
   target: DataCopyTarget,
@@ -135,24 +144,24 @@ export async function acceptDataCopyLoss(
         teamId: app.teamId,
         reclaimVolumes: appOwnVolumeNames(app),
       }).catch(() => {});
-    const without = heldMove
-      ? "without the data its previous server still holds"
-      : "without the data a migration could not copy";
+    const data = heldMove ? "server" : "migration";
     await recordActivity(
       "app",
-      `Accepted that ${row.name} starts ${without}`,
+      activityText("apps.dataLossAccepted", { app: row.name, data }),
       actor,
       target.id,
     );
     // The same click deploys it; Activity says "Deployed" only once that deploy is done.
     void deployAnyway(target.id)
-      .then((depId) =>
-        sayWhenDeployed(depId, row.name, without, actor, target.id),
-      )
+      .then((depId) => sayWhenDeployed(depId, row.name, data, actor, target.id))
       .catch((e) =>
         recordActivity(
           "app",
-          `Could not deploy ${row.name} ${without}: ${messageOf(e)}`,
+          activityText("apps.dataLossDeployFailed", {
+            app: row.name,
+            data,
+            error: e instanceof UserError ? e : messageOf(e),
+          }),
           actor,
           target.id,
         ),
@@ -171,7 +180,7 @@ export async function acceptDataCopyLoss(
   if (!row) throw userError("databases.notFound");
   await recordActivity(
     "database",
-    `Accepted that ${row.name} starts without the data a migration could not copy`,
+    activityText("databases.dataLossAccepted", { database: row.name }),
     actor,
     null,
     teamId,
@@ -185,10 +194,10 @@ const DEPLOYED_POLL_MS = 2_000;
 const DEPLOYED_WAIT_MS = 35 * 60_000;
 
 /** Says in Activity how the deploy "Deploy anyway" started ended, once it has. */
-export async function sayWhenDeployed(
+async function sayWhenDeployed(
   depId: string,
   name: string,
-  without: string,
+  data: "server" | "migration",
   actor: string,
   appId: string,
 ): Promise<void> {
@@ -200,11 +209,20 @@ export async function sayWhenDeployed(
       .limit(1);
     if (!d) return;
     if (d.status === "ready")
-      return recordActivity("app", `Deployed ${name} ${without}`, actor, appId);
+      return recordActivity(
+        "app",
+        activityText("apps.dataLossDeployed", { app: name, data }),
+        actor,
+        appId,
+      );
     if (d.status === "error" || d.status === "canceled")
       return recordActivity(
         "app",
-        `The deploy of ${name} ${without} ${d.status === "error" ? "failed: its log says why" : "was canceled"}`,
+        activityText("apps.dataLossDeployEnded", {
+          app: name,
+          data,
+          status: d.status,
+        }),
         actor,
         appId,
       );

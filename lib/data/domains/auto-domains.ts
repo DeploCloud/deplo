@@ -203,18 +203,26 @@ export async function ensureExtraDomain(
         route.service ? `${route.slug}-${route.service}` : route.slug,
         route.ip!,
       );
-  const certProvider = await certProviderWithinQuota(
+  const status =
+    wildcardEmbeddedIp(name) != null
+      ? ("valid" as const)
+      : await checkDomainDns(name, await appServerAddresses(appId));
+  const certProvider = await certProviderForDnsWithinQuota(
     teamId,
-    await bornCertProvider(name, route.certProvider),
+    status,
+    await certProviderWithinQuota(
+      teamId,
+      await bornCertProvider(name, route.certProvider),
+    ),
   );
   const domain: Domain = {
     id: newId("dom"),
     appId,
     name,
-    status: "valid",
+    status,
     primary: false,
     redirectTo: null,
-    ssl: certProvider !== "none",
+    ssl: certProvider !== "none" && isRoutableDomain({ status }),
     source: "auto",
     port: route.port,
     ...(route.service ? { service: route.service } : {}),

@@ -5,11 +5,13 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { getCurrentUser } from "../../auth/current-user";
-import { requireCapability, canExposePorts } from "../../membership";
+import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { markLinkedAppsPending } from "../database-links";
+import { activityText, type ActivityText } from "../../i18n/activity-text";
+import { markLinkedAppsPending } from "./links";
 import { encryptSecret } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
+import { waitForReturningLinks } from "../../infra/agent-link/registry";
 import { buildConnectionString } from "../../deploy/database-compose";
 import {
   migrateWorkloadData,
@@ -26,20 +28,36 @@ import {
   MAX_PORT,
   isValidExposePort,
 } from "../../databases/ports";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "../backups/rows";
 import { assertNotMigrating } from "../migration-guard";
+import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import type { Database } from "../../types/database";
 import type { Server } from "../../types/server";
 import { assertNotProvisioning, mountsFor, requireDatabase } from "./rows";
 import {
   databasePassword,
+  databaseEndpoint,
   dbVolumeHostName,
-  renderDatabaseStackYaml,
+  renderDatabaseStack,
   rerouteRequest,
 } from "./stack";
-import { assertHostPortAvailable, resolveTeamServer } from "./server-ports";
+import {
+  assertHostPortAvailable,
+  assertMayPublishDatabase,
+  resolveTeamServer,
+} from "./server-ports";
+import { listAllServers } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
-import { errorParam, translateError, userError } from "../../i18n/user-error";
+import { mapLimit, messageOf } from "../../utils";
+import {
+  UserError,
+  errorParam,
+  translateError,
+  userError,
+} from "../../i18n/user-error";
+import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
+import { isSuspended } from "../team-lifecycle/bounds";
+import { stopIfSuspended } from "../team-lifecycle/suspension";
 
 interface UpdateDatabaseInput {
   exposedPublicly: boolean;
@@ -71,12 +89,15 @@ async function writeDatabasePlacement(
 ): Promise<void> {
   const { teamId } = (await requireCapability("configure_databases"))
     .membership;
-  if (input.exposedPublicly && !(await canExposePorts()))
-    throw userError("access.publishPorts");
+  if (input.exposedPublicly) await assertMayPublishDatabase(null);
   const load = () => requireDatabase(id, teamId);
   const db = await load();
+  if (input.serverId && input.serverId !== db.serverId)
+    await assertServerChoiceAllowed(teamId);
   const targetId = input.serverId ?? db.serverId;
   const targetServer = await resolveTeamServer(teamId, targetId);
+  if (input.exposedPublicly)
+    await assertMayPublishDatabase(targetServer.id, id);
   await applyDatabasePlacement(id, input, {
     teamId,
     actor: (await getCurrentUser())!.name,
@@ -133,24 +154,36 @@ async function applyDatabasePlacement(
   )
     return;
 
-  let moveWarning: string | null = null;
+  let moveWarning = null as ActivityText | null;
   await withKeyedLock(id, async () => {
     const cur = await load();
+    // Everything above was decided on the server it was on: acting on that now would overwrite the moved copy.
+    if (cur.serverId !== db.serverId)
+      throw userError("databases.move.justMoved", { db: cur.name });
     assertNotProvisioning(cur, "edit");
+    await assertNotPausedForMove("database", id);
     const password = databasePassword(cur);
     const connEnc = encryptSecret(
       buildConnectionString({
         type: cur.type,
         username: cur.username,
         password,
-        host: newExposedPort != null ? targetServer.host : cur.host,
-        port: newExposedPort != null ? newExposedPort : cur.port,
+        ...(await databaseEndpoint(
+          {
+            ...cur,
+            serverId: targetServer.id,
+            exposedPublicly: exposed,
+            exposedPort: newExposedPort,
+          },
+          targetServer,
+        )),
         dbName: cur.dbName,
       }),
     );
-    const yaml = renderDatabaseStackYaml(
+    const yaml = await renderDatabaseStack(
       {
         ...cur,
+        serverId: targetServer.id,
         exposedPublicly: exposed,
         exposedPort: newExposedPort,
       },
@@ -173,19 +206,24 @@ async function applyDatabasePlacement(
             and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)),
           );
       });
-    const agent = await connectAgent(targetServer.id);
-    try {
-      const res = await agent.reroute(rerouteRequest(cur, yaml));
-      if (!res.ok)
-        throw new Error(res.error || "agent failed to update the database");
-    } finally {
-      agent.close();
+    const stopped = cur.status === "stopped";
+    // Start renders a stopped one again; only a move needs its stack there now.
+    if (movingFrom || !stopped) {
+      const agent = await connectAgent(targetServer.id);
+      try {
+        const res = await agent.reroute(rerouteRequest(cur, yaml));
+        if (!res.ok)
+          throw new Error(res.error || "agent failed to update the database");
+      } finally {
+        agent.close();
+      }
     }
+    const staysDown = async () => stopped || (await isSuspended(teamId));
 
     if (movingFrom) {
-      await stopStackOn(targetServer.id, cur.host);
-      await stopStackOn(movingFrom, cur.host);
       try {
+        await stopStackOn(targetServer.id, cur.host);
+        await stopStackOn(movingFrom, cur.host);
         const moved = await migrateWorkloadData(movingFrom, targetServer.id, {
           volumeNames: [dbVolumeHostName(cur.host)],
         });
@@ -196,12 +234,14 @@ async function applyDatabasePlacement(
           });
       } catch (copyErr) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
-        const oldUp = await startStackOn(movingFrom, cur.host).then(
-          () => true,
-          () => false,
-        );
+        const restored =
+          (await staysDown()) ||
+          (await startStackOn(movingFrom, cur.host).then(
+            () => true,
+            () => false,
+          ));
         throw userError(
-          oldUp
+          restored
             ? "databases.move.copyFailed"
             : "databases.move.copyFailedStopped",
           {
@@ -215,16 +255,19 @@ async function applyDatabasePlacement(
         await writeRow();
       } catch (e) {
         await destroyStackOn(targetServer.id, cur.host).catch(() => {});
-        await startStackOn(movingFrom, cur.host).catch(() => {});
+        if (!(await staysDown()))
+          await startStackOn(movingFrom, cur.host).catch(() => {});
         throw e;
       }
       try {
-        await startStackOn(targetServer.id, cur.host);
+        // A stopped database, or a suspended team's, moves stopped and stays stopped, like an App.
+        if (!(await staysDown())) await startStackOn(targetServer.id, cur.host);
       } catch (e) {
-        moveWarning =
-          `Moved ${cur.name}'s data to ${targetServer.name}, but its stack did not ` +
-          `start there (${e instanceof Error ? e.message : String(e)}). ` +
-          `Redeploy the database to bring it up.`;
+        moveWarning = activityText("databases.movedNotStarted", {
+          database: cur.name,
+          server: targetServer.name,
+          error: e instanceof UserError ? e : messageOf(e),
+        });
       }
 
       // Only reached once the copy landed: this removes the OLD data volume too, now or once it answers.
@@ -237,25 +280,32 @@ async function applyDatabasePlacement(
         reclaimVolumes: [dbVolumeHostName(cur.host)],
       }).catch(() => false);
       if (!gone && !moveWarning)
-        moveWarning =
-          `Moved ${cur.name} to ${targetServer.name}, but its old server did not ` +
-          `remove the old copy yet; Deplo keeps retrying there.`;
+        moveWarning = activityText("databases.movedOldKept", {
+          database: cur.name,
+          server: targetServer.name,
+        });
     } else {
       await writeRow();
     }
     publishDatabaseChanged(id);
-  });
-  if (moveWarning) console.warn(`[databases] ${moveWarning}`);
+    // A move that failed may just have started the old copy again.
+  }).finally(() => stopIfSuspended(teamId, { kind: "database", id }));
+  if (moveWarning) console.warn(`[databases] ${moveWarning.english}`);
   await recordActivity(
     "database",
     movingFrom
-      ? moveWarning
-        ? `Moved database ${db.name} to ${targetServer.name} (warning: ${moveWarning})`
-        : `Moved database ${db.name} to ${targetServer.name}` +
-          (who.why ? `: ${who.why}` : "")
+      ? (moveWarning ??
+          activityText("databases.moved", {
+            database: db.name,
+            server: targetServer.name,
+            why: who.why || "none",
+          }))
       : exposed
-        ? `Exposed database ${db.name} on port ${newExposedPort}`
-        : `Unexposed database ${db.name}`,
+        ? activityText("databases.exposed", {
+            database: db.name,
+            port: String(newExposedPort),
+          })
+        : activityText("databases.unexposed", { database: db.name }),
     actor,
     null,
     teamId,
@@ -302,4 +352,75 @@ async function loadForDeplo(id: string): Promise<Database> {
   if (!row) throw userError("notFound");
   assertNotMigrating("database", row.name, row.migrationRunId);
   return assembleDatabase(row, await mountsFor(row.id));
+}
+
+/**
+ * At startup: a move a restart cut short left its database stopped on both servers, still said to be running. It starts
+ * again on the server its row names. A stopped one with no second stack is somebody's own doing, and stays as it is.
+ */
+export async function startAfterCutMoves(): Promise<string[]> {
+  const rows = await getDb()
+    .select({
+      id: databasesTable.id,
+      name: databasesTable.name,
+      host: databasesTable.host,
+      teamId: databasesTable.teamId,
+      serverId: databasesTable.serverId,
+    })
+    .from(databasesTable)
+    .where(eq(databasesTable.status, "running"));
+  const reachable = (await listAllServers())
+    .filter((s) => s.agent?.certFingerprint)
+    .map((s) => s.id);
+  const started: string[] = [];
+  await mapLimit(rows, 4, async (db) => {
+    try {
+      await waitForReturningLinks([db.serverId]);
+      if ((await stackStateOn(db.serverId, db)) !== "stopped") return;
+      await waitForReturningLinks(reachable);
+      const elsewhere = await Promise.all(
+        reachable
+          .filter((id) => id !== db.serverId)
+          .map((id) => stackStateOn(id, db).catch(() => "none" as const)),
+      );
+      if (!elsewhere.includes("stopped")) return;
+      await withKeyedLock(db.id, async () => {
+        const now = await loadForDeplo(db.id);
+        if (now.status !== "running" || now.serverId !== db.serverId) return;
+        await assertNotPausedForMove("database", db.id);
+        if (await isSuspended(db.teamId)) return;
+        await startStackOn(db.serverId, db.host);
+        started.push(db.id);
+      });
+      if (started.includes(db.id))
+        await recordActivity(
+          "database",
+          activityText("databases.moveCut", { database: db.name }),
+          "system",
+          null,
+          db.teamId,
+          null,
+          db.id,
+        );
+    } catch (e) {
+      console.warn(`[deplo] ${db.name}, after a move cut short:`, e);
+    }
+  });
+  return started;
+}
+
+async function stackStateOn(
+  serverId: string,
+  db: { id: string; host: string },
+): Promise<"none" | "stopped" | "up"> {
+  const agent = await connectAgent(serverId);
+  try {
+    const found = await agent.listInstances(db.id, db.host, "");
+    if (found.length === 0) return "none";
+    return found.some((c) => c.running || c.state === "restarting")
+      ? "up"
+      : "stopped";
+  } finally {
+    agent.close();
+  }
 }

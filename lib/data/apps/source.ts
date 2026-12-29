@@ -1,4 +1,7 @@
 import { authorizeComposeTraefik } from "./traefik-labels";
+import { isHostingProfile } from "../hosting/profile";
+import { loadComposeDoc } from "../../deploy/compose-lint/document";
+import { composeTakesTenantNetwork } from "../../deploy/compose-lint/networks";
 import "server-only";
 
 import { and, eq, sql } from "drizzle-orm";
@@ -9,12 +12,12 @@ import {
   appTraefikLabels,
   appPorts as appPortsTable,
 } from "../../db/schema/control-plane/apps";
-import { domains as domainsTable } from "../../db/schema/control-plane/domains";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName, getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
-import { hostPortClaimed } from "../host-ports";
+import { hostPortClaimed } from "../servers/host-ports";
+import { appAddresses } from "../ip-pool/binding";
 import {
   CLASH_SUBJECT,
   assertNoNameClash,
@@ -22,20 +25,25 @@ import {
 } from "../name-clash";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
 import { stackName } from "../../deploy/deploy-key";
+import { sameRepoName } from "../../deploy/git-webhook";
 import { wildcardEmbeddedIp, rehostWildcard } from "../../deploy/domains";
 import { serverWildcardIp } from "../servers/addresses";
 import { stopPreviewsForServerChange } from "../../deploy/preview-lifecycle/close";
 import { startDeployment } from "../../deploy/build/deploy-start";
-import { appOwnVolumeNames } from "../project-backup-descriptor";
+import { appOwnVolumeNames } from "../backups/project-descriptor";
 import { teardownOrQueue } from "../teardown-queue";
-import { dropAppWebhook, syncAppWebhook } from "../git-connections";
+import { dropAppWebhook, syncAppWebhook } from "../git/connections";
 import { loadAppGraph, loadDomainsForApp } from "../app-graph-load";
+import { renameRehosted } from "../domains/rehost";
+import { repointRedirects } from "../domains/www-pairing";
 import { assertNotMigrating } from "../migration-guard";
 import { hasPendingLock } from "../keyed-mutex";
+import { assertQuotaServer } from "../quotas/placement";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import {
+  assertComposeGiven,
   assertComposeSavable,
   assertGitRepo,
   assertImageRef,
@@ -46,8 +54,9 @@ import type { Server } from "../../types/server";
 import type { GitRepo } from "../../types/build";
 import { messageOf } from "../../utils";
 import { translateError, userError } from "../../i18n/user-error";
+import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 
-export interface UpdateSourceInput {
+interface UpdateSourceInput {
   source: DeploySource;
   repo: GitRepo | null;
   dockerImage: string | null;
@@ -90,12 +99,14 @@ interface SourceMove {
   deploy: boolean;
   /** Why Deplo moved it, for Activity. */
   why?: string;
+  /** Deplo's own move: its deploy copies the App even while the team is suspended. */
+  pastSuspension?: boolean;
 }
 
 /** Who writes, with every gate already answered: built by the gated door, or by Deplo for its own moves. */
 interface SourceWriter {
   teamId: string;
-  user: { id: string; name: string };
+  user: { id: string | null; name: string };
   servers: Server[];
   repo: GitRepo | null;
   editReach: string[];
@@ -119,13 +130,28 @@ async function sourceWriter(
 ): Promise<SourceWriter> {
   const { membership } = await requireAppCapability(id, "configure_apps");
   const teamId = membership.teamId;
+  const [row] = await getDb()
+    .select({ serverId: appsTable.serverId, slug: appsTable.slug })
+    .from(appsTable)
+    .where(eq(appsTable.id, id))
+    .limit(1);
+  if (row && input.serverId && row.serverId !== input.serverId)
+    await assertServerChoiceAllowed(teamId);
+  const serverId = input.serverId ?? row?.serverId;
   assertImageRef(input.source, input.dockerImage);
-  const editReach = await assertComposeSavable(input.compose);
-  const traefikLabelsBy = await authorizeComposeTraefik(input.compose);
+  const editReach = await assertComposeSavable(
+    input.compose,
+    serverId ? { id, teamId, serverId } : undefined,
+  );
+  const traefikLabelsBy = await authorizeComposeTraefik(
+    input.compose,
+    row?.slug,
+  );
   const servers = await listServersForTeam(teamId);
   return {
     teamId,
-    user: (await getCurrentUser())!,
+    // An extension acting alone has nobody on the request.
+    user: (await getCurrentUser()) ?? { id: null, name: await actorName() },
     servers,
     // A move re-writes the stored repo, already scoped when it was saved.
     repo: move ? input.repo : await scopeRepoCredentials(input.repo, teamId),
@@ -168,13 +194,33 @@ async function applyAppSource(
     // A build, a copy or a restore holds it: moving now would tear down what that work still reads.
     if (hasPendingLock(`app-lifecycle:${id}`))
       throw userError("apps.source.moveWhileBusy", { app: current.name });
+    const target = serversById.get(input.serverId!);
+    // A server being removed must let its Apps go, room or not.
+    if (target && !move?.pastSuspension)
+      await assertQuotaServer(membership.teamId, target);
     if (input.source !== "compose") {
       const claimed = await getDb()
-        .select({ published: appPortsTable.published })
+        .select({
+          published: appPortsTable.published,
+          protocol: appPortsTable.protocol,
+        })
         .from(appPortsTable)
         .where(eq(appPortsTable.appId, id));
-      for (const { published } of claimed)
-        if (await hostPortClaimed(input.serverId!, published, { appId: id }))
+      const [address = null] = await appAddresses({
+        id,
+        teamId: membership.teamId,
+        serverId: input.serverId!,
+      });
+      for (const { published, protocol } of claimed)
+        if (
+          await hostPortClaimed(
+            input.serverId!,
+            published,
+            { appId: id },
+            undefined,
+            { address, protocol: protocol === "udp" ? "udp" : "tcp" },
+          )
+        )
           throw userError("apps.source.portTaken", {
             port: published,
             server:
@@ -192,7 +238,8 @@ async function applyAppSource(
     moved: boolean;
     stray: App | null;
     strayServerId: string | null;
-  } = { moved: false, stray: null, strayServerId: null };
+    renamed: [from: string, to: string][];
+  } = { moved: false, stray: null, strayServerId: null, renamed: [] };
   const before: { repo: GitRepo | null } = { repo: null };
 
   // Read before the transaction: the lookup may ask DNS or the agent, and must not hold a connection open.
@@ -209,6 +256,14 @@ async function applyAppSource(
     async () => {
       if (current && (input.compose != null || input.serverId != null)) {
         const compose = input.compose ?? current.compose ?? "";
+        // A standard Deplo refuses the name only as it is written: an App that has it already can still move.
+        const taken =
+          (compose !== current.compose || (await isHostingProfile())) &&
+          composeTakesTenantNetwork(
+            loadComposeDoc(compose),
+            stackName(current.slug),
+          );
+        if (taken) throw userError("deploy.network.tenantName", { key: taken });
         await assertNoNameClash({
           to: {
             teamId: membership.teamId,
@@ -226,6 +281,7 @@ async function applyAppSource(
         const p = await loadAppGraph(id, tx);
         if (!p || p.teamId !== membership.teamId)
           throw userError("apps.notFound");
+        if (!move) assertComposeGiven(input.source, input.compose ?? p.compose);
         before.repo = p.repo;
         const oldIp = ipOf.get(p.serverId) ?? null;
         const oldServerId = p.serverId;
@@ -263,19 +319,14 @@ async function applyAppSource(
 
         const newIp = ipOf.get(serverId) ?? null;
 
-        // Auto generated hosts encode the old IP, so a move re-hosts them or Traefik keeps pointing at the old machine.
+        // A name carrying the old IP, generated or typed, answers only from the old machine: the move takes it along.
         if (newIp && newIp !== oldIp) {
           const appDomains = await loadDomainsForApp(p.id, tx);
           for (const dom of appDomains) {
-            if (
-              dom.source === "auto" &&
-              wildcardEmbeddedIp(dom.name) === oldIp
-            ) {
-              await tx
-                .update(domainsTable)
-                .set({ name: rehostWildcard(dom.name, newIp) })
-                .where(eq(domainsTable.id, dom.id));
-            }
+            if (wildcardEmbeddedIp(dom.name) !== oldIp) continue;
+            const name = rehostWildcard(dom.name, newIp);
+            if (await renameRehosted(dom.id, name, tx))
+              after.renamed.push([dom.name, name]);
           }
         }
 
@@ -284,6 +335,11 @@ async function applyAppSource(
             ? serverId
             : (p.buildServerId ?? null);
 
+        // Without the stack's labels the mark stays only for the App's own.
+        const ownLabelsBy = sql`case when exists (
+          select 1 from ${appTraefikLabels}
+          where ${appTraefikLabels.appId} = ${appsTable.id}
+        ) then ${appsTable.traefikLabelsBy} else null end`;
         await tx
           .update(appsTable)
           .set({
@@ -295,6 +351,10 @@ async function applyAppSource(
             repoProvider: repo?.provider ?? null,
             repoUrl: repo?.url ?? null,
             repoRepo: repo?.repo ?? null,
+            ...(repo?.provider === "github" &&
+            sameRepoName(p.repo?.repo ?? null, repo.repo)
+              ? {}
+              : { repoGithubId: null }),
             repoBranch: repo?.branch ?? null,
             repoInstallationId: repo?.installationId ?? null,
             repoConnectionId: repo?.connectionId ?? null,
@@ -308,18 +368,17 @@ async function applyAppSource(
             ...(input.compose == null &&
             input.source !== "compose" &&
             p.source === "compose"
-              ? { compose: null }
+              ? {
+                  compose: null,
+                  hostReachBy: null,
+                  traefikLabelsBy: ownLabelsBy,
+                }
               : {}),
             ...(input.compose != null
               ? {
                   compose: input.compose,
                   hostReachBy: editReach.length > 0 ? user.id : null,
-                  traefikLabelsBy:
-                    traefikLabelsBy ??
-                    sql`case when exists (
-                    select 1 from ${appTraefikLabels}
-                    where ${appTraefikLabels.appId} = ${appsTable.id}
-                  ) then ${appsTable.traefikLabelsBy} else null end`,
+                  traefikLabelsBy: traefikLabelsBy ?? ownLabelsBy,
                 }
               : {}),
             pendingChangesAt: nowIso(),
@@ -364,11 +423,15 @@ async function applyAppSource(
       reclaimVolumes: appOwnVolumeNames(after.stray),
     }).catch(() => {});
 
+  for (const [from, to] of after.renamed)
+    await repointRedirects(id, from, to, membership.teamId, user.id);
+
   if (after.moved && (move ? move.deploy : input.source !== "upload")) {
     try {
       await startDeployment(id, {
         creator: user.name,
         commitMessage: "Move to a different server",
+        pastSuspension: move?.pastSuspension,
       });
     } catch (e) {
       throw userError("apps.source.moveDeployFailed", { error: messageOf(e) });
@@ -402,6 +465,10 @@ export async function relocateAppOffServer(
       editReach: [],
       traefikLabelsBy: null,
     },
-    { deploy: app.source !== "upload" || app.upload != null, why },
+    {
+      deploy: app.source !== "upload" || app.upload != null,
+      why,
+      pastSuspension: true,
+    },
   );
 }

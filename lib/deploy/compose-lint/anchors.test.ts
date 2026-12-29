@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 
 import {
   composeBuildReachesHost,
-  composeNeedsHostPrivileges,
+  composeHostPrivilegeKeys,
 } from "./host-privileges";
 import { composeHasHostBindMount } from "./volumes";
+
+const needsHostPrivileges = (yaml: string) =>
+  composeHostPrivilegeKeys(yaml).length > 0;
 
 // Every gate fails open on YAML it cannot read, so a shape only the renderer parses is past all of them.
 test("no host-escape gate is blind to a value that arrives through an anchor", () => {
@@ -15,23 +18,23 @@ test("no host-escape gate is blind to a value that arrives through an anchor", (
   ) => `x-anchor: &anchor\n${block}services:\n  a:\n${service}`;
 
   assert.equal(
-    composeNeedsHostPrivileges(via("  privileged: true\n")),
+    needsHostPrivileges(via("  privileged: true\n")),
     true,
     "privileged",
   );
   assert.equal(
-    composeNeedsHostPrivileges(
+    needsHostPrivileges(
       `x-anchor: &anchor\n  !!merge <<: {}\n  privileged: true\nservices:\n  a:\n    <<: *anchor\n    image: alpine\n`,
     ),
     true,
     "privileged behind a TAGGED merge key",
   );
   assert.equal(
-    composeNeedsHostPrivileges(via("  cap_add: [SYS_ADMIN]\n")),
+    needsHostPrivileges(via("  cap_add: [SYS_ADMIN]\n")),
     true,
     "cap_add",
   );
-  assert.equal(composeNeedsHostPrivileges(via("  pid: host\n")), true, "pid");
+  assert.equal(needsHostPrivileges(via("  pid: host\n")), true, "pid");
   assert.equal(
     composeHasHostBindMount(via('  volumes: ["/:/host"]\n')),
     true,
@@ -45,7 +48,7 @@ test("no host-escape gate is blind to a value that arrives through an anchor", (
     "build context",
   );
   assert.equal(
-    composeNeedsHostPrivileges(via("  restart: always\n")),
+    needsHostPrivileges(via("  restart: always\n")),
     false,
     "a clean anchor",
   );

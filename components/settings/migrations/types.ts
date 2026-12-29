@@ -1,7 +1,5 @@
 import type { SourceKind } from "./sources";
 
-export type { SourceKind };
-
 export interface PlanService {
   sourceId: string;
   kind: string;
@@ -41,7 +39,7 @@ export interface PlanServer {
   deploServerOnline: boolean;
 }
 
-export interface PlanMember {
+interface PlanMember {
   email: string;
   name: string;
   sourceRole: string;

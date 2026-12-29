@@ -23,7 +23,6 @@
   },
   "panelAddress": {
     "notAddress": "\"{raw}\" ist keine Adresse. Nutze eine Domain wie deplo.example.com",
-    "scheme": "Die Panel-Adresse muss mit https:// oder http:// beginnen",
     "credentials": "Die Panel-Adresse darf keinen Benutzernamen und kein Passwort enthalten",
     "path": "Die Panel-Adresse ist ein Host, ohne Pfad dahinter",
     "ip": "Die Panel-Adresse ist ein Domainname, keine IP-Adresse. {brand} erzeugt dir einen, wenn du keinen hast.",
@@ -51,7 +50,8 @@
   },
   "autoUpdates": {
     "hour": "Wähle eine Stunde von 00:00 bis 23:00.",
-    "nothingToPostpone": "Es gibt kein Update zum Verschieben."
+    "nothingToPostpone": "Es gibt kein Update zum Verschieben.",
+    "prereleaseLocked": "Wähle zuerst den Canary-Kanal: Nur dort werden Canary-Versionen und Commits automatisch installiert."
   },
   "branding": {
     "nameTooLong": "Der Name darf höchstens {max} Zeichen haben",
@@ -81,7 +81,23 @@
     "dataNotFound": "Diese Daten wurden schon gelöscht oder gehören zu einer installierten Erweiterung.",
     "notNewer": "{name} {installed} ist installiert, und {version} ist nicht neuer. Um zu einer früheren Version zurückzukehren, deinstalliere sie zuerst: Ihre Daten bleiben erhalten.",
     "updateStorageChanged": "{name} {version} würde Daten löschen oder ändern, die die installierte Version speichert: {changes}. Ein Update kann nur Daten hinzufügen.",
-    "updatedMeanwhile": "Jemand hat {name} bereits auf {version} aktualisiert. Lade die Seite neu und lade die Datei dann erneut hoch."
+    "updatedMeanwhile": "Jemand hat {name} bereits auf {version} aktualisiert. Lade die Seite neu und lade die Datei dann erneut hoch.",
+    "developerOnly": "Erweiterungen lassen sich nur im Entwicklermodus hochladen. Ein Instanz-Admin schaltet ihn unter Einstellungen → Plattform ein.",
+    "profileOnly": "{name} ist für Hosting-Anbieter gemacht und in {brand} enthalten: Sie kann nicht hochgeladen werden.",
+    "profileOwned": "{name} gehört zu diesem {brand} für Hosting: Sie wird zusammen damit aktualisiert und kann nicht ersetzt oder deinstalliert werden.",
+    "slugReserved": "Der Slug {slug} gehört zu der Erweiterung, die in diesem {brand} für Hosting enthalten ist. Gib deiner im Manifest einen anderen Slug.",
+    "settingRequired": "Fülle {label} aus: Die Erweiterung braucht es.",
+    "settingUnknown": "Diese Erweiterung hat keine solche Einstellung.",
+    "settingTooLong": "{label} darf höchstens {max} Zeichen lang sein.",
+    "destinationsFull": "Eine Erweiterung kann höchstens {max} freigegebene Adressen haben. Entferne zuerst eine.",
+    "noPermission": "Du hast keine Berechtigung dafür.",
+    "paused": "Die Erweiterung ist nach wiederholten Fehlern pausiert. Versuche es später noch einmal.",
+    "busy": "Die Erweiterung hat gerade zu viel zu tun. Versuche es gleich noch einmal.",
+    "off": "Die Erweiterung ist ausgeschaltet oder nicht mehr installiert.",
+    "betaInUse": "Deinstalliere zuerst alle Erweiterungen: Sie brauchen diese Funktion.",
+    "betaProfile": "Die Hosting-Erweiterung gehört zu dieser Instanz und braucht diese Funktion."
   },
-  "experimentalOff": "{label} ist eine experimentelle Funktion, und experimentelle Funktionen sind aus. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein."
+  "betaOff": "{label} ist eine Beta-Funktion und ausgeschaltet. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein.",
+  "networkLogDays": "Behalte Netzwerk-Logs eine ganze Zahl von Tagen, mindestens 1.",
+  "betaUnknown": "Diese Beta-Funktion gibt es nicht."
 }

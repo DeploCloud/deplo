@@ -21,11 +21,9 @@ function FieldError({ children }: { children?: string | null }) {
 
 export function Field({
   error,
-  className,
   children,
 }: {
   error?: string | null;
-  className?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -33,7 +31,6 @@ export function Field({
       className={cn(
         "rounded-lg ring-offset-background focus-within:ring-2 focus-within:ring-offset-1",
         error ? "focus-within:ring-destructive/50" : "focus-within:ring-ring",
-        className,
       )}
     >
       {children}

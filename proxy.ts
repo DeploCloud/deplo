@@ -1,16 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { templatesApiBase } from "@/lib/templates/api-base";
-import { isWildcardDnsHost } from "@/lib/www-redirect";
+import { isWildcardDnsHost } from "@/lib/domains/www-redirect";
 import {
   ACTIVE_TEAM_COOKIE,
   ACTIVE_TEAM_TTL_SECONDS,
+  PATH_HEADER,
   TEAM_HEADER,
-  isNewAppPath,
+  isPublicPath,
+  loginPath,
   teamSlugFromPath,
 } from "@/lib/team-path";
 
 const SESSION_COOKIES = ["deplo.session_token", "__Secure-deplo.session_token"];
-const PUBLIC_PATHS = ["/login", "/setup", "/register", "/moving"];
 
 function requestIsHttps(request: NextRequest): boolean {
   const forwarded = request.headers
@@ -43,6 +44,7 @@ function generateNonce(): string {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const here = pathname + request.nextUrl.search;
   const isDev = process.env.NODE_ENV === "development";
   const isHttps = requestIsHttps(request);
   let templatesOrigin = "";
@@ -82,17 +84,11 @@ export function proxy(request: NextRequest) {
   const hasSession = SESSION_COOKIES.some(
     (name) => !!request.cookies.get(name)?.value,
   );
-  const isPublic = PUBLIC_PATHS.some(
-    (p) => pathname === p || pathname.startsWith(p + "/"),
-  );
 
-  if (!hasSession && !isPublic) {
+  if (!hasSession && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone();
-    const here = pathname + request.nextUrl.search;
-    const back =
-      pathname.startsWith("/oauth/") || isNewAppPath(here) ? here : null;
     url.pathname = "/login";
-    url.search = back ? `?next=${encodeURIComponent(back)}` : "";
+    url.search = loginPath(here).slice("/login".length);
     return NextResponse.redirect(url);
   }
 
@@ -101,6 +97,7 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", csp);
   const teamSlug = teamSlugFromPath(pathname);
   requestHeaders.set(TEAM_HEADER, teamSlug ?? "");
+  requestHeaders.set(PATH_HEADER, here);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   if (teamSlug && request.cookies.get(ACTIVE_TEAM_COOKIE)?.value !== teamSlug) {
@@ -132,7 +129,7 @@ export const config = {
   matcher: [
     {
       source:
-        "/((?!api|\\.well-known|_next/static|_next/image|favicon.ico|robots.txt|install|uninstall|manifest\\.webmanifest$|sw\\.js$|offline\\.html$|icon-(?:192|512)\\.png$|apple-icon\\.png$|logomark\\.svg$).*)",
+        "/((?!api(?:/|$)|\\.well-known|_next/static|_next/image|favicon.ico|robots.txt|(?:un)?install(?:-agent)?(?:\\.sh)?(?:/|$)|manifest\\.webmanifest$|sw\\.js$|offline\\.html$|icon-(?:192|512)\\.png$|apple-icon\\.png$|logomark\\.svg$|extension-ui/[a-z0-9-]+\\.(?:css|woff2)$).*)",
     },
   ],
 };

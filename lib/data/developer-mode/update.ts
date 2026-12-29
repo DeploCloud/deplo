@@ -6,13 +6,14 @@ import { passedStops } from "../update-stops/passed";
 import {
   devUpdateFor,
   installedAt,
+  isPast,
   listDevBuilds,
   newerBuilds,
   type DevBranch,
 } from "./builds";
-import { releaseBehindDatabase } from "./release-fit";
+import { behindDatabase } from "./release-fit";
 import { developerMode } from "./settings";
-import type { DeploRead } from "../deplo-github";
+import type { DeploRead } from "../updates/deplo-github";
 
 let devBuild = DEPLO_DEV_BUILD;
 
@@ -85,7 +86,7 @@ export async function withDevMode(
     };
   // Going back from a dev build, the release has to know every migration the commit ran.
   if (devBuild && out.next) {
-    const behind = await releaseBehindDatabase(out.next, read);
+    const behind = await behindDatabase(out.next, read);
     if (behind)
       out = {
         ...out,
@@ -100,7 +101,13 @@ export async function withDevMode(
   const newest = view.enabled
     ? newerBuilds(view.listed, DEPLO_COMMIT)[0]
     : undefined;
-  if (!newest) return out;
+  if (!newest) {
+    const { held } = view.listed;
+    // An old list with nothing new in it does not say Deplo is up to date.
+    return held && !out.next && !out.error
+      ? { ...out, error: held.error, retryAt: held.until }
+      : out;
+  }
   if (
     out.next &&
     Date.parse(out.nextPublishedAt ?? "") >= Date.parse(newest.at)
@@ -110,6 +117,7 @@ export async function withDevMode(
   return {
     ...out,
     dev,
+    devIsPast: isPast(newest, view.listed, DEPLO_COMMIT, view.at),
     updateAvailable: out.updateAvailable || dev.blocked === null,
   };
 }

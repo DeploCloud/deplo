@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
-import { getAppMetricsHistory } from "@/lib/data/container-metrics";
+import { getAppMetricsHistory } from "@/lib/data/monitoring/containers";
 import { hasAppCapability } from "@/lib/data/node-access";
-import { listServers } from "@/lib/data/servers/roster";
+import { getServer } from "@/lib/data/servers/roster";
 import { isInstanceAdmin } from "@/lib/membership";
 import { serverLabel } from "@/lib/utils";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
+import { SlotCharts } from "@/components/extensions/slot-panel";
 import { AppMonitoringHeader } from "@/components/apps/app-tab-headers";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { ContainerMonitoringDashboard } from "@/components/monitoring/container-monitoring-dashboard";
@@ -41,12 +43,11 @@ export default async function AppMonitoringPage(
     );
   }
 
-  const [initialHistory, servers, canManageServers] = await Promise.all([
+  const [initialHistory, host, canManageServers] = await Promise.all([
     getAppMetricsHistory(project.id),
-    listServers(),
+    getServer(project.serverId),
     isInstanceAdmin(),
   ]);
-  const host = servers.find((s) => s.id === project.serverId);
 
   return (
     <div className="space-y-5">
@@ -83,6 +84,9 @@ export default async function AppMonitoringPage(
           )
         }
       />
+      <ExtensionSlots of={{ "app.monitoring": [project.id] }}>
+        <SlotCharts id={project.id} on={{ appId: project.id }} />
+      </ExtensionSlots>
     </div>
   );
 }

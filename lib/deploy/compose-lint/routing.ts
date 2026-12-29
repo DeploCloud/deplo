@@ -1,15 +1,10 @@
 import { isDatastoreImage } from "../../databases/images";
-import { loadComposeDoc, servicesOf } from "./document";
-import { isReservedSharedName, serviceReservedClaim } from "./networks";
+import { servicesOf } from "./document";
+import { serviceReservedClaim } from "./networks";
+import { isReservedSharedName } from "./reserved-names";
 
-export function composeServiceNames(composeYaml: string): string[] {
-  const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(
-    composeYaml,
-  );
-  const services = doc?.services;
-  if (!services || typeof services !== "object" || Array.isArray(services))
-    return [];
-  return Object.keys(services as Record<string, unknown>);
+export function composeServiceNames(compose?: string | null): string[] {
+  return Object.keys(servicesOf(compose) ?? {});
 }
 
 function portFromList(raw: unknown): number | null {

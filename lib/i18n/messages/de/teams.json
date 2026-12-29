@@ -14,5 +14,230 @@
   "welcome": {
     "title": "Willkommen, {name}",
     "description": "Du bist gerade in keinem Team. Erstelle eines, um weiterzumachen."
+  },
+  "lifecycle": {
+    "banner": {
+      "suspended": "Dieses Team ist gesperrt: Es ist gestoppt und schreibgeschützt. Backups kannst du weiterhin herunterladen.",
+      "appSuspended": "Diese App ist gesperrt: Sie ist gestoppt und schreibgeschützt. Ihre Backups kannst du weiterhin herunterladen.",
+      "pay": "Jetzt bezahlen"
+    },
+    "admin": {
+      "title": "Teams",
+      "description": "Alle Teams dieser Instanz. Sperre oder schließe eines, oder schränke ein, was seine Mitglieder dürfen.",
+      "columns": {
+        "team": "Team",
+        "members": "Mitglieder",
+        "apps": "Apps",
+        "status": "Status",
+        "permissions": "Berechtigungen",
+        "actions": "Aktionen",
+        "resources": "Ressourcen",
+        "limits": "Limits"
+      },
+      "status": {
+        "active": "Aktiv",
+        "suspended": "Gesperrt",
+        "closing": "Schließt am {date}",
+        "held": "Angehalten: dieses {brand} wurde kopiert",
+        "heldTip": "Diese Schließung wurde vor der Kopie festgelegt und wird hier daher nicht ausgeführt. Um hier zu löschen, brich die Schließung ab und schließe erneut."
+      },
+      "reasonTip": "Grund: {reason}",
+      "plan": {
+        "all": "Alle",
+        "limited": "{count} von {total}"
+      },
+      "menu": "Aktionen für {team}",
+      "editPlan": "Berechtigungen begrenzen",
+      "suspend": "Sperren",
+      "reactivate": "Reaktivieren",
+      "close": "Team schließen",
+      "cancelClose": "Schließung abbrechen",
+      "reason": "Grund",
+      "reasonPlaceholder": "Nur das Team der Instanz sieht das",
+      "payUrl": "Zahlungslink",
+      "payUrlHint": "Optional. Mitglieder sehen ihn im Hinweis zur Sperrung.",
+      "payUrlPlaceholder": "https://",
+      "changePayUrl": "Zahlungslink ändern",
+      "changePayUrlTitle": "Zahlungslink für {team}",
+      "changePayUrlDescription": "Mitglieder sehen den neuen Link sofort. Lass das Feld leer, um ihn zu entfernen.",
+      "savePayUrl": "Link speichern",
+      "payUrlSaved": "Zahlungslink gespeichert",
+      "suspendTitle": "{team} sperren?",
+      "suspendDescription": "Alle Apps und Datenbanken stoppen, Mitglieder können nichts ändern. Daten und Backups bleiben.",
+      "suspended": "Team gesperrt",
+      "reactivateTitle": "{team} reaktivieren?",
+      "reactivateDescription": "Was bei der Sperre lief, startet wieder, und Mitglieder können wieder Änderungen vornehmen.",
+      "reactivated": "Team reaktiviert",
+      "notStarted": "{count, plural, one {# App oder Datenbank wurde nicht gestartet} other {# Apps oder Datenbanken wurden nicht gestartet}}: {names}",
+      "closeTitle": "{team} schließen?",
+      "closeDescription": "Es stoppt sofort und wird am {date} mit allen Daten gelöscht. Bis dahin kannst du abbrechen.",
+      "closeNowDescription": "Es stoppt sofort und wird mit allen Daten endgültig gelöscht. Du kannst das nicht abbrechen.",
+      "closing": "Das Team schließt am {date}",
+      "cancelCloseTitle": "{team} behalten?",
+      "cancelCloseDescription": "Nichts wird gelöscht. Das Team bleibt gesperrt, bis du es reaktivierst.",
+      "closeCancelled": "Schließung abgebrochen",
+      "apps": "Apps",
+      "pendingStops": "Noch nicht gestoppt: {names}. {brand} versucht es weiter.",
+      "appsDialog": {
+        "title": "Apps in {team}",
+        "description": "Sperre oder schließe eine einzelne App, während der Rest des Teams weiterläuft.",
+        "empty": "Dieses Team hat noch keine Apps."
+      },
+      "app": {
+        "menu": "Aktionen für {app}",
+        "close": "App schließen",
+        "suspendTitle": "{app} sperren?",
+        "suspendDescription": "Die App und ihre Vorschauen stoppen, und das Team kann sie nicht ändern. Daten und Backups bleiben.",
+        "payUrlHint": "Optional. Das Team sieht ihn auf den Seiten der App.",
+        "changePayUrlTitle": "Zahlungslink für {app}",
+        "changePayUrlDescription": "Das Team sieht den neuen Link sofort. Lass das Feld leer, um ihn zu entfernen.",
+        "suspended": "App gesperrt",
+        "reactivateTitle": "{app} reaktivieren?",
+        "reactivateDescription": "Was bei der Sperre lief, startet wieder, und das Team kann sie wieder ändern.",
+        "reactivated": "App reaktiviert",
+        "closeTitle": "{app} schließen?",
+        "closeDescription": "Sie stoppt sofort und wird am {date} mit Daten und Backups gelöscht. Bis dahin kannst du abbrechen.",
+        "closeNowDescription": "Sie stoppt sofort und wird mit Daten und Backups endgültig gelöscht. Du kannst das nicht abbrechen.",
+        "closesTeam": "Das ist die letzte App von {team}, daher wird das Team mit ihr geschlossen.",
+        "closesTeamHosting": "Das ist die letzte App von {team}, daher wird das Team mit ihr geschlossen, und Mitglieder ohne anderes Team verlieren ihr Konto.",
+        "closing": "Die App schließt am {date}",
+        "cancelCloseTitle": "{app} behalten?",
+        "cancelCloseDescription": "Nichts wird gelöscht. Die App bleibt gesperrt, bis du sie reaktivierst.",
+        "closeCancelled": "Schließung abgebrochen"
+      },
+      "ceiling": {
+        "title": "Berechtigungen für {team}",
+        "description": "Das Höchste, was ein Mitglied dieses Teams darf, Inhaber eingeschlossen.",
+        "presets": "Vorlagen",
+        "preset": {
+          "none": "Kein Limit",
+          "singleApp": "Eine App",
+          "managed": "Verwaltet",
+          "custom": "Eigene"
+        },
+        "noLimit": "Mitglieder dürfen alles, was ihre Rolle erlaubt.",
+        "pickerHint": "Hake an, was dieses Team nutzen darf. Eine Rolle kann mehr enthalten, hier wirkt das aber nicht.",
+        "saved": "Berechtigungen gespeichert"
+      },
+      "grace": {
+        "card": "Teams und Apps schließen",
+        "title": "Schonfrist",
+        "description": "Wie lange ein geschlossenes Team oder eine geschlossene App wartet, bevor alles darin gelöscht wird.",
+        "unit": "{count, plural, one {Tag} other {Tage}}"
+      },
+      "quota": {
+        "title": "Ressourcen von {team}",
+        "description": "Was der Plan dieses Teams umfasst. Das Team sieht diese Werte, sie begrenzen nichts.",
+        "field": {
+          "memoryMb": "Arbeitsspeicher",
+          "diskGb": "Festplatte",
+          "pids": "Prozesse",
+          "bandwidthMbit": "Bandbreite",
+          "cpuMillis": "CPU",
+          "maxApps": "Apps",
+          "maxDatabases": "Datenbanken",
+          "backupGb": "Backup-Speicher",
+          "upgradeUrl": "Link zum größeren Plan"
+        },
+        "unit": {
+          "cores": "Kerne",
+          "gib": "GiB",
+          "count": "max.",
+          "mbit": "Mbit/s"
+        },
+        "blankHint": "Lass leer, was der Plan nicht enthält.",
+        "remove": "Plan entfernen",
+        "saved": "Ressourcen gespeichert",
+        "removed": "Plan entfernt",
+        "none": "Kein Plan",
+        "limited": "Plan festgelegt",
+        "cores": "{count, plural, one {# Kern} other {# Kerne}}",
+        "disk": "{size} Festplatte"
+      },
+      "limits": {
+        "title": "Limits von {team}",
+        "description": "Das Höchste, was dieses Team nutzen sollte. Das Team sieht diese Werte, sie blockieren nichts.",
+        "blankHint": "Lass ein Feld leer, um kein Limit zu setzen.",
+        "remove": "Limits entfernen",
+        "saved": "Limits gespeichert",
+        "removed": "Limits entfernt",
+        "none": "Kein Limit",
+        "limited": "Limits festgelegt"
+      },
+      "editQuota": "Ressourcen festlegen",
+      "editLimits": "Limits festlegen",
+      "smtp": {
+        "open": "Port 25 öffnen",
+        "close": "Port 25 schließen",
+        "opened": "Die Apps von {team} können Mails über Port 25 senden.",
+        "closed": "Die Apps von {team} können keine Mails mehr über Port 25 senden.",
+        "notApplied": "Auf {servers} noch nicht geändert: Jeder übernimmt es, sobald er sich wieder verbindet, oder beim nächsten Deployment dort."
+      }
+    }
+  },
+  "noServices": {
+    "title": "Keine aktiven Dienste",
+    "description": "Dieses Konto hat gerade keine aktiven Dienste. Wenn du das für einen Fehler hältst, wende dich an die Person, die dir Zugang gegeben hat."
+  },
+  "resources": {
+    "title": "Ressourcen",
+    "description": "Was dein Team nutzen kann und was seine Apps und Datenbanken gerade nutzen.",
+    "cpu": "CPU",
+    "memory": "Arbeitsspeicher",
+    "disk": "Festplatte",
+    "processes": "Prozesse",
+    "traffic": "Traffic in diesem Monat",
+    "cpuOf": "{used} von {total, plural, one {# Kern} other {# Kernen}}",
+    "usedOf": "{used} von {total}",
+    "trafficValue": "{out} gesendet, {in} empfangen",
+    "speedLimit": "{speed} Mbit/s in deinem Plan",
+    "checked": "Geprüft",
+    "columns": {
+      "name": "Name",
+      "memory": "Arbeitsspeicher jetzt"
+    },
+    "cap": "Bis zu {size}",
+    "reserve": "{size} reserviert",
+    "cores": "{count, plural, one {# Kern} other {# Kerne}}",
+    "noData": "Noch keine Daten",
+    "noDataOf": "Noch keine Daten, bis zu {total}",
+    "bandwidth": "Bandbreite",
+    "apps": "Apps",
+    "databases": "Datenbanken",
+    "backups": "Backup-Speicher",
+    "upgrade": "Plan vergrößern",
+    "network": {
+      "title": "Netzwerk",
+      "addresses": "Deine Adressen",
+      "addressesHint": "Ports, die deine Apps veröffentlichen, öffnen sich auf diesen Adressen, und deine Apps gehen darüber ins Internet.",
+      "noAddresses": "Deine Apps nutzen die geteilte Adresse des Servers. Um Ports zu veröffentlichen, bitte deinen Anbieter um eine eigene Adresse.",
+      "onServer": "auf {server}",
+      "onServerForApp": "auf {server}, für {app}",
+      "subnets": "Deine Subnetze",
+      "subnetsHint": "Wähle, welche App welche Adresse bekommt. Nur eine App mit eigener Adresse kann Ports veröffentlichen.",
+      "subnetUse": "{held} von {size} in Benutzung, auf {server}",
+      "subnetUseMany": "{held} in Benutzung, auf {server}",
+      "useAddress": "Adresse nutzen",
+      "useTitle": "Eine Adresse aus {cidr} nutzen",
+      "useDescription": "Ihre Ports öffnen hier, spätestens beim nächsten Deployment. Apps einer Umgebung gehen über ihre erste Adresse hinaus.",
+      "address": "Adresse",
+      "forWhom": "Wer sie bekommt",
+      "wholeTeam": "Das ganze Team",
+      "used": "{address} wird genutzt",
+      "leave": "Nicht mehr nutzen",
+      "leaveTitle": "{address} nicht mehr nutzen?",
+      "leaveDescription": "Domains, die dorthin zeigen, funktionieren nicht mehr, und die Ports darauf schließen oder wechseln zu einer anderen deiner Adressen.",
+      "smtp": "Direkter Mailversand (Port 25)",
+      "smtpOpenHint": "Deine Apps können Mails direkt an andere Mailserver senden.",
+      "smtpClosedHint": "Sende Mails über einen Maildienst auf Port 587 oder 465. Um direkt zu senden, bitte deinen Anbieter, Port 25 zu öffnen.",
+      "open": "Offen",
+      "closed": "Geschlossen"
+    }
+  },
+  "lastApp": {
+    "one": "Das ist die letzte App dieses Teams, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups.",
+    "oneHosting": "Das ist die letzte App dieses Teams, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups, und Mitglieder ohne anderes Team verlieren ihr Konto.",
+    "many": "Danach ist keine App mehr in diesem Team, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups.",
+    "manyHosting": "Danach ist keine App mehr in diesem Team, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups, und Mitglieder ohne anderes Team verlieren ihr Konto."
   }
 }

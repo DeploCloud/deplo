@@ -5,11 +5,12 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DeleteAppsOption } from "@/components/apps/delete-apps-option";
+import { useTeamGoes, useTeamGoesText } from "@/components/apps/team-goes";
 import { gqlAction } from "@/lib/graphql-client";
 
 const DELETE_GROUP = {
-  folder: `mutation($id: ID!, $deleteApps: Boolean) { deleteFolder(id: $id, deleteApps: $deleteApps) }`,
-  project: `mutation($id: ID!, $deleteApps: Boolean) { deleteProject(id: $id, deleteApps: $deleteApps) }`,
+  folder: `mutation($id: ID!, $deleteApps: Boolean, $deleteEmptyTeam: Boolean) { deleteFolder(id: $id, deleteApps: $deleteApps, deleteEmptyTeam: $deleteEmptyTeam) }`,
+  project: `mutation($id: ID!, $deleteApps: Boolean, $deleteEmptyTeam: Boolean) { deleteProject(id: $id, deleteApps: $deleteApps, deleteEmptyTeam: $deleteEmptyTeam) }`,
 };
 
 export function DeleteGroupDialog({
@@ -39,6 +40,11 @@ export function DeleteGroupDialog({
   const tk = useTranslations("overview.card");
   const router = useRouter();
   const [deleteApps, setDeleteApps] = React.useState(false);
+  const teamGoes = useTeamGoes(
+    open && deleteApps,
+    kind === "folder" ? { folderIds: [id] } : { projectIds: [id] },
+  );
+  const teamGoesText = useTeamGoesText();
 
   return (
     <ConfirmAction
@@ -52,7 +58,13 @@ export function DeleteGroupDialog({
         name,
         strong: (c) => <strong>{c}</strong>,
       })}
-      consequence={deleteApps ? tk("deleteConsequence") : undefined}
+      consequence={
+        deleteApps
+          ? teamGoes
+            ? `${tk("deleteConsequence")} ${teamGoesText(true)}`
+            : tk("deleteConsequence")
+          : undefined
+      }
       confirmLabel={t("deleteConfirm")}
       successMessage={t("deleted")}
       optimistic
@@ -67,7 +79,11 @@ export function DeleteGroupDialog({
       }
       onConfirm={async () => {
         onDeleted?.();
-        const res = await gqlAction(DELETE_GROUP[kind], { id, deleteApps });
+        const res = await gqlAction(DELETE_GROUP[kind], {
+          id,
+          deleteApps,
+          deleteEmptyTeam: teamGoes,
+        });
         if (!res.ok) onRestored?.();
         router.refresh();
         return res;

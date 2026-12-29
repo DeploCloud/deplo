@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { useTranslations } from "next-intl";
 import { Cloud, KeyRound, Lock, Logs, Server, ShieldOff } from "lucide-react";
@@ -181,7 +180,10 @@ function DestinationRow({
       <TableCell className="text-xs">
         <DestinationSpaceCell dest={dest} />
       </TableCell>
-      <TableCell className="text-xs text-muted-foreground">
+      <TableCell
+        className="text-xs text-muted-foreground"
+        suppressHydrationWarning
+      >
         {dest.lastTestAt ? f.timeAgo(dest.lastTestAt) : t("destination.never")}
       </TableCell>
       <TableCell className="text-right">

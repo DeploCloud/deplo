@@ -37,7 +37,8 @@ and tells you in the dashboard, so staying current is the supported path.
 
 | Version | Supported |
 | ------- | :-------: |
-| 0.x     |    yes    |
+| 1.x     |    yes    |
+| 0.x     |    no     |
 
 ## Scope
 

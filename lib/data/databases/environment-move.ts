@@ -4,20 +4,21 @@ import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { assembleDatabase } from "../backup-rows";
 import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { connectedAppsLabel, markLinkedAppsPending } from "../database-links";
+import { connectedAppsLabel, markLinkedAppsPending } from "./links";
 import {
   CLASH_SUBJECT,
   assertNoNameClash,
   withNetworkLock,
 } from "../name-clash";
 import { environmentInTeam } from "../environments";
-import { mountsFor, requireDatabase } from "./rows";
+import { withKeyedLock } from "../keyed-mutex";
+import { requireDatabase } from "./rows";
 import { rerouteDatabase } from "./stack";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function moveDatabaseToEnvironment(
   id: string,
@@ -60,8 +61,8 @@ export async function moveDatabaseToEnvironment(
   await recordActivity(
     "database",
     env
-      ? `Moved ${cur.name} to another environment`
-      : `Moved ${cur.name} out of its environment`,
+      ? activityText("databases.environmentMoved", { database: cur.name })
+      : activityText("databases.environmentLeft", { database: cur.name }),
     actor,
     null,
     teamId,
@@ -69,24 +70,28 @@ export async function moveDatabaseToEnvironment(
   await markLinkedAppsPending(id);
 }
 
+async function isRunning(id: string): Promise<boolean | null> {
+  const [row] = await getDb()
+    .select({ status: databasesTable.status })
+    .from(databasesTable)
+    .where(eq(databasesTable.id, id))
+    .limit(1);
+  return row ? row.status === "running" : null;
+}
+
 export async function reapplyDatabaseNetwork(ids: string[]): Promise<number> {
   let failed = 0;
   for (const id of ids) {
     try {
-      const rows = await getDb()
-        .select()
-        .from(databasesTable)
-        .where(eq(databasesTable.id, id))
-        .limit(1);
-      const row = rows[0];
-      if (!row) continue;
-      const cur = assembleDatabase(row, await mountsFor(row.id));
-      if (!cur) continue;
-      if (cur.status !== "running") {
-        failed++;
-        continue;
-      }
-      await rerouteDatabase(id);
+      // Asked before the lock too: one being created holds it for the whole pull.
+      let running = await isRunning(id);
+      if (running)
+        // A server move or a restore holds it: applying now would start the copy being read.
+        await withKeyedLock(id, async () => {
+          running = await isRunning(id);
+          if (running) await rerouteDatabase(id);
+        });
+      if (running === false) failed++;
     } catch (e) {
       failed++;
       console.warn(

@@ -9,26 +9,32 @@ import {
 import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { newId, nowIso } from "../../ids";
 import { avatarUrlFor } from "../../avatar";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import {
   NODE_GRANTABLE_CAPABILITIES,
   cleanCapabilities,
 } from "../../membership-shared";
 import { ensureTeamRoles } from "../roles/builtin-roles";
 import { matchTeamRole, roleAssignment } from "../roles/role-assignment";
-import { CRITICAL_CAPABILITIES } from "../roles/member-capabilities";
 import {
-  memberCapabilityRow,
+  CRITICAL_CAPABILITIES,
+  adminHolders,
+  replaceMemberCapabilities,
+} from "../roles/member-capabilities";
+import {
   roleExtensionBeyond,
+  roleExtensionGrants,
   syncExtensionGrants,
+  writeMemberExtensionPermissions,
 } from "../roles/extension-grants";
-import { boundedBy, withView } from "../folder-access";
+import { boundedBy, withView } from "../folders/access";
 import { recordActivity } from "../activity";
 import { actorName } from "./activity-actor";
 import { teamFounderUserId, type MemberDTO } from "./roster";
 import { assertNotInstanceOwnerOf } from "../instance-owner";
-import type { Capability, Role } from "../../types/identity";
+import type { Capability, Membership, Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 interface ResolvedAssignment {
   rank: Role;
@@ -41,17 +47,17 @@ async function resolveAssignment(
   db: ReturnType<typeof getDb> | DbTx,
   teamId: string,
   input: { roleId?: string; role?: Role; capabilities?: Capability[] },
-  actor: { userId: string; role: Role; capabilities: Capability[] },
+  actor: Membership,
+  // The rank of a hand-picked set that names none.
+  unnamedRank: Role,
 ): Promise<ResolvedAssignment> {
+  const givable = [...actor.capabilities, ...(actor.outsidePlan ?? [])];
   if (input.roleId) {
     const a = await roleAssignment(db, teamId, input.roleId);
-    const beyond = a.capabilities.filter(
-      (c) => !actor.capabilities.includes(c),
-    );
+    const beyond = a.capabilities.filter((c) => !givable.includes(c));
     if (
       beyond.length > 0 ||
-      (await roleExtensionBeyond(db, a, { userId: actor.userId, teamId }))
-        .length > 0
+      (await roleExtensionBeyond(db, a, actor)).length > 0
     )
       throw userError("members.roleBeyondYours", { role: a.name });
     return {
@@ -61,10 +67,12 @@ async function resolveAssignment(
       capabilities: a.capabilities,
     };
   }
-  if (!input.role) throw userError("members.roleRequired");
-  const raw = cleanCapabilities(input.capabilities, input.role);
-  const caps = withView(boundedBy(raw, actor.capabilities));
-  const matched = await matchTeamRole(db, teamId, input.role, caps);
+  const rank =
+    input.role ?? (input.capabilities?.length ? unnamedRank : undefined);
+  if (!rank) throw userError("members.roleRequired");
+  const raw = cleanCapabilities(input.capabilities, rank);
+  const caps = withView(boundedBy(raw, givable));
+  const matched = await matchTeamRole(db, teamId, rank, caps);
   // The member takes the matched role's function permissions too: bounded like an assigned role.
   if (
     matched &&
@@ -72,13 +80,13 @@ async function resolveAssignment(
       await roleExtensionBeyond(
         db,
         { roleId: matched.id, scoped: false },
-        { userId: actor.userId, teamId },
+        actor,
       )
     ).length > 0
   )
     throw userError("members.roleBeyondYours", { role: matched.name });
   return {
-    rank: input.role,
+    rank,
     roleId: matched?.id ?? null,
     roleName: matched?.name ?? null,
     capabilities: caps,
@@ -91,11 +99,17 @@ export async function addExistingMember(input: {
   role?: Role;
   capabilities?: Capability[];
 }): Promise<MemberDTO> {
-  const { membership } = await requireCapability("manage_members");
+  const { membership } = await requirePersonCapability("manage_members");
   const teamId = membership.teamId;
   const db = getDb();
   await ensureTeamRoles(db, teamId);
-  const assignment = await resolveAssignment(db, teamId, input, membership);
+  const assignment = await resolveAssignment(
+    db,
+    teamId,
+    input,
+    membership,
+    "member",
+  );
   if (assignment.rank === "owner" && membership.role !== "owner")
     throw userError("members.ownerAddsOwner");
   const caps = assignment.capabilities;
@@ -139,7 +153,7 @@ export async function addExistingMember(input: {
   });
   await recordActivity(
     "member",
-    `Added ${target.username} to the team`,
+    activityText("members.joined", { username: target.username }),
     await actorName(),
     null,
     teamId,
@@ -172,26 +186,17 @@ export async function assertAdminCoverage(
   targetUserId: string,
   nextCaps: Capability[] | null,
 ): Promise<void> {
+  const all = await adminHolders(tx, teamId);
   for (const cap of CRITICAL_CAPABILITIES) {
-    const holders = await tx
-      .select({ userId: membershipsTable.userId })
-      .from(membershipsTable)
-      .innerJoin(
-        membershipCapabilitiesTable,
-        eq(membershipCapabilitiesTable.membershipId, membershipsTable.id),
-      )
-      .where(
-        and(
-          eq(membershipsTable.teamId, teamId),
-          eq(membershipCapabilitiesTable.capability, cap),
-        ),
-      )
-      .for("update");
-    const targetStillHolds = nextCaps !== null && nextCaps.includes(cap);
-    const others = holders.filter((h) => h.userId !== targetUserId);
-    if (others.length === 0 && !targetStillHolds) {
+    if (nextCaps?.includes(cap)) continue;
+    const holders = all.filter((h) => h.capability === cap);
+    const active = holders.filter((h) => !h.suspended);
+    // Someone suspended administers nothing, so the last person who can sign in stays an administrator.
+    const counted = active.some((h) => h.userId === targetUserId)
+      ? active
+      : holders;
+    if (!counted.some((h) => h.userId !== targetUserId))
       throw userError("members.keepAdmin", { cap });
-    }
   }
 }
 
@@ -205,13 +210,30 @@ export async function updateMember(input: {
     teamId,
     userId: actingUserId,
     membership,
-  } = await requireCapability("manage_members");
+  } = await requirePersonCapability("manage_members");
   const actorIsOwner = membership.role === "owner";
   if (input.userId === actingUserId && !actorIsOwner)
     throw userError("members.changeYourself");
   const db = getDb();
-  await ensureTeamRoles(db, teamId);
-  const assignment = await resolveAssignment(db, teamId, input, membership);
+  const builtin = await ensureTeamRoles(db, teamId);
+  const [target] = await db
+    .select({ role: membershipsTable.role })
+    .from(membershipsTable)
+    .where(
+      and(
+        eq(membershipsTable.userId, input.userId),
+        eq(membershipsTable.teamId, teamId),
+      ),
+    )
+    .limit(1);
+  if (!target) throw userError("members.notFound");
+  const assignment = await resolveAssignment(
+    db,
+    teamId,
+    input,
+    membership,
+    target.role as Role,
+  );
   await db.transaction(async (tx) => {
     const founderId = await teamFounderUserId(tx, teamId);
     const rows = await tx
@@ -253,26 +275,35 @@ export async function updateMember(input: {
         customCapabilities: false,
       })
       .where(eq(membershipsTable.id, m.id));
-    await tx
-      .delete(membershipCapabilitiesTable)
-      .where(
-        and(
-          eq(membershipCapabilitiesTable.membershipId, m.id),
-          memberCapabilityRow,
-        ),
+    await replaceMemberCapabilities(tx, [m.id], caps);
+    // A hand-picked set of another rank: what that rank's role gives, cut to the actor's like its capabilities.
+    if (assignment.roleId === null && m.role !== assignment.rank) {
+      const rank = await roleAssignment(
+        tx,
+        teamId,
+        builtin.get(assignment.rank)!,
       );
-    await tx
-      .insert(membershipCapabilitiesTable)
-      .values(caps.map((c) => ({ membershipId: m.id, capability: c })));
+      const beyond = await roleExtensionBeyond(tx, rank, membership);
+      await writeMemberExtensionPermissions(
+        tx,
+        m.id,
+        (await roleExtensionGrants(tx, rank)).filter(
+          (n) => !beyond.includes(n),
+        ),
+        null,
+      );
+    }
     await syncExtensionGrants(tx, { membershipIds: [m.id] });
   });
+  const username = await usernameOf(input.userId);
   await recordActivity(
     "member",
-    `Set @${await usernameOf(input.userId)}'s access to ${
-      assignment.roleName
-        ? `the ${assignment.roleName} role`
-        : "their own set of permissions"
-    }`,
+    assignment.roleName
+      ? activityText("members.accessRole", {
+          username,
+          role: assignment.roleName,
+        })
+      : activityText("members.accessCustom", { username }),
     await actorName(),
     null,
     teamId,

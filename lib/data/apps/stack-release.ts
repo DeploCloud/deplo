@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, ne } from "drizzle-orm";
+import { and, desc, eq, isNotNull, ne } from "drizzle-orm";
 import {
   DeployRequest,
   BuildKind,
@@ -18,7 +18,7 @@ import {
 import { serverSupports } from "../../infra/agent-client/preflight";
 import type { App } from "../../types/app";
 import { messageOf, usesComposeStack, usesPastedCompose } from "../../utils";
-import { copyImageBetween } from "../volume-migration";
+import { copyImageBetween, filesDirHasContent } from "../volume-migration";
 
 // A stack built from its source runs Deplo's images and reads its checkout at every start. A server takes the
 // checkout from GitHub itself with Deplo's token; only an uploaded archive, or no token, is copied agent to agent.
@@ -49,7 +49,7 @@ export function stackReleaseTag(
   return tags.size === 1 ? [...tags][0]! : null;
 }
 
-export function isSourceStack(app: App): boolean {
+function isSourceStack(app: App): boolean {
   return usesComposeStack(app) && !usesPastedCompose(app);
 }
 
@@ -63,7 +63,7 @@ export function checkoutVersion(
 }
 
 /** Copies the app's checkout from one server's agent to another's, through Deplo; false when either cannot. */
-export async function copyCheckout(
+async function copyCheckout(
   slug: string,
   from: string,
   to: string,
@@ -247,4 +247,55 @@ export async function carryStackRelease(opts: {
   }
   opts.log("Copied the running release to the new server.");
   return tag;
+}
+
+/**
+ * What a source-built stack wrote in its checkout goes with it to a new server: the old checkout whole, then the
+ * files of the release that runs there now over it. False when it has to stay where it is.
+ */
+export async function carryCheckoutData(
+  app: App,
+  from: string,
+  to: string,
+): Promise<boolean> {
+  const source = await connectAgent(from);
+  try {
+    const checkout = {
+      exportFiles: (s: string) => source.exportFiles(s, true),
+    };
+    if (!(await filesDirHasContent(checkout, app.slug))) return true;
+  } finally {
+    source.close();
+  }
+  const newestOn = (serverId: string) =>
+    getDb()
+      .select({
+        status: deployments.status,
+        commitSha: deployments.commitSha,
+        createdAt: deployments.createdAt,
+      })
+      .from(deployments)
+      .where(
+        and(
+          eq(deployments.appId, app.id),
+          eq(deployments.environment, "production"),
+          eq(deployments.serverId, serverId),
+          isNotNull(deployments.startedAt),
+        ),
+      )
+      .orderBy(desc(deployments.createdAt), desc(deployments.seq))
+      .limit(1);
+  const [[before], [now]] = await Promise.all([newestOn(from), newestOn(to)]);
+  const sha = now?.commitSha ?? "";
+  const same =
+    before?.status === "ready" &&
+    (app.repo
+      ? sha !== "" && before.commitSha === sha
+      : Boolean(app.upload) && app.upload!.uploadedAt < before.createdAt);
+  // An archive cannot be laid over the old one: Deplo has no request that only unpacks it there.
+  if (!same && (!app.repo || !sha)) return false;
+  if (!(await copyCheckout(app.slug, from, to))) return false;
+  if (!same && !(await checkoutFromGit(app, app.slug, sha, to)))
+    throw new Error("its repository could not be checked out there");
+  return true;
 }

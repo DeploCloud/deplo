@@ -23,7 +23,8 @@ export type ActivityType =
   | "cron"
   | "cleanup"
   | "monitoring"
-  | "mcp";
+  | "mcp"
+  | "extension";
 
 export type ActivityParamValue =
   | string
@@ -49,7 +50,47 @@ export interface Activity {
   actorUser: VarAuthor | null;
   actorProvider: string | null;
   actorExtension: string | null;
+  // The extension run that did it, whose own entry lists it too.
+  runId: ID | null;
   appId: ID | null;
   databaseId: ID | null;
+  createdAt: string;
+  // Set on an "extension" entry: one run, whose steps are read on their own.
+  run?: ActivityRun;
+}
+
+export interface ActivityRun {
+  trigger: string;
+  action: string;
+  // Null on leftover data no installation is on record for.
+  extensionName: string | null;
+  iconUrl: string | null;
+  // Whoever clicked may not use the function: nothing ran.
+  denied: boolean;
+  failure: string | null;
+  error: string | null;
+  // The label its extension gives the function, in the reader's language.
+  label: string | null;
+  // What it changed, as the log's own entries say it.
+  changes: ActivityChange[];
+}
+
+export type ActivityChange = Pick<
+  Activity,
+  | "id"
+  | "message"
+  | "messageKey"
+  | "params"
+  | "mentionAt"
+  | "appId"
+  | "databaseId"
+>;
+
+export interface ActivityRunStep {
+  id: ID;
+  action: string;
+  target: string | null;
+  allowed: boolean;
+  reason: string | null;
   createdAt: string;
 }

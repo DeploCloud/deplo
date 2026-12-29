@@ -1,19 +1,16 @@
 import { builder } from "../builder";
 import type { Capability, Role } from "@/lib/types/identity";
 import { CapabilityEnum, MemberRankEnum } from "./enums";
-import {
-  setMemberAccess,
-  setUserTeamAccess,
-  type AccessNodeGrant,
-  type UserTeamAccessDTO,
-} from "@/lib/data/user-access";
+import { setMemberAccess, setUserTeamAccess } from "@/lib/data/users/access";
+import { type AccessNodeGrant } from "@/lib/data/users/node-grants";
+import { type UserTeamAccessDTO } from "@/lib/data/users/access-read";
 
 const AccessTargetKindEnum = builder.enumType("AccessTargetKind", {
   values: ["project", "folder", "app"] as const,
   description: "What a per-target capability set is attached to.",
 });
 
-export const AccessTargetRef = builder
+const AccessTargetRef = builder
   .objectRef<AccessNodeGrant>("AccessTarget")
   .implement({
     description:
@@ -29,7 +26,7 @@ export const AccessTargetRef = builder
     }),
   });
 
-export const UserTeamAccessRef = builder
+const UserTeamAccessRef = builder
   .objectRef<UserTeamAccessDTO>("UserTeamAccess")
   .implement({
     description:
@@ -56,7 +53,7 @@ export const UserTeamAccessRef = builder
       }),
       extensionPermissions: t.exposeStringList("extensionPermissions", {
         description:
-          "Experimental: the function permissions (`ext.<slug>.<function>`) of installed extensions they hold, from their role or their own set.",
+          "Beta: the function permissions (`ext.<slug>.<function>`) of installed extensions they hold, from their role or their own set.",
       }),
       customCapabilities: t.exposeBoolean("customCapabilities", {
         description:
@@ -96,7 +93,7 @@ const SetMemberAccessInputType = builder.inputType("SetMemberAccessInput", {
     extensionPermissions: t.stringList({
       required: false,
       description:
-        "Experimental: the installed extensions' function permissions of their own set. Omit to keep them as they are.",
+        "Beta: the installed extensions' function permissions of their own set. Left out, a new role brings its own and the same role leaves them as they are.",
     }),
   }),
 });

@@ -1,10 +1,15 @@
 import "server-only";
 
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray, ne, type SQL } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
-import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
-import { assembleBackupRun } from "../backup-rows";
+import {
+  backupDestination as backupDestinationTable,
+  backupRuns as backupRunsTable,
+} from "../../db/schema/control-plane/backups";
+import { targetPrefix } from "./objectkey";
+import type { BackupLeftover } from "../teams/backup-sweeps";
+import { assembleBackupRun } from "./rows";
 import { actorName } from "../../auth/current-user";
 import {
   requireActiveTeamId,
@@ -18,42 +23,35 @@ import {
   destinationServerId,
   getDestinationWithSecretsForTeam,
 } from "../destinations/credentials";
-import {
-  deleteFromDestination,
-  deleteManyFromDestination,
-} from "../backup-transport";
+import { deleteFromDestination, deleteManyFromDestination } from "./transport";
 import {
   anyBackupCapableServer,
   databaseServerId,
   downloadTargetFor,
   runTargetWhere,
+  teamBackupRun,
 } from "./target-lookup";
 import { backupTargetInScope, requireBackupCapability } from "./target-access";
-import { ownsArtifact } from "./copied-runs";
+import { notCopied, ownsArtifact } from "./copied-runs";
 import { formatBytes } from "./format-bytes";
 import { cancelBackupsOfDeleted } from "./execute-backup";
 import type { BackupTargetKind } from "../../types/backup";
 import { userError } from "../../i18n/user-error";
+import { activityText, namedTarget } from "../../i18n/activity-text";
 
 export async function deleteBackupRun(runId: string): Promise<void> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
   const actor = await actorName();
 
-  const runRows = await getDb()
-    .select()
-    .from(backupRunsTable)
-    .where(
-      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
-    )
-    .limit(1);
-  if (!runRows[0]) throw userError("backups.notFound");
-  const run = assembleBackupRun(runRows[0]);
+  const row = await teamBackupRun(runId, teamId);
+  if (!row) throw userError("backups.notFound");
+  const run = assembleBackupRun(row);
   await requireBackupCapability(run, "delete_backups");
   if (run.status === "running") throw userError("backups.stillRunning");
 
   const target = await downloadTargetFor(run, teamId);
-  if (ownsArtifact({ ...run, copiedFrom: runRows[0].copiedFrom })) {
+  if (ownsArtifact({ ...run, copiedFrom: row.copiedFrom })) {
     const creds = await getDestinationWithSecretsForTeam(
       teamId,
       run.destinationId,
@@ -79,9 +77,10 @@ export async function deleteBackupRun(runId: string): Promise<void> {
 
   await recordActivity(
     "backup",
-    run.sizeBytes
-      ? `Deleted a ${formatBytes(run.sizeBytes)} backup of ${target.label}`
-      : `Deleted a backup of ${target.label}`,
+    activityText("backups.runDeleted", {
+      ...namedTarget(run.targetKind, target.label),
+      size: run.sizeBytes ? formatBytes(run.sizeBytes) : "none",
+    }),
     actor,
     run.appId,
     teamId,
@@ -128,18 +127,23 @@ async function deleteDestinationArtifacts(
     withArtifacts.map((r) => ({ key: r.objectKey })),
   );
   const failed = results.filter((r) => !r.ok);
-  if (failed.length > 0)
-    throw failed[0]!.error
-      ? new Error(failed[0]!.error)
-      : userError("backups.artifactsNotDeleted", { count: failed.length });
+  const kept = new Set(
+    withArtifacts.filter((_, i) => !results[i]?.ok).map((r) => r.id),
+  );
   const deleted = results.reduce((n, r) => n + r.deleted, 0);
 
   // A running run owns no artifact yet, so dropping its row would orphan the dump it is about to land.
-  const removable = runs.filter((r) => r.status !== "running").map((r) => r.id);
+  const removable = runs
+    .filter((r) => r.status !== "running" && !kept.has(r.id))
+    .map((r) => r.id);
   if (removable.length > 0)
     await getDb()
       .delete(backupRunsTable)
       .where(inArray(backupRunsTable.id, removable));
+  if (failed.length > 0)
+    throw failed[0]!.error
+      ? new Error(failed[0]!.error)
+      : userError("backups.artifactsNotDeleted", { count: failed.length });
   return deleted;
 }
 
@@ -162,18 +166,17 @@ export async function countBackupArtifacts(input: {
   return Number(row?.n ?? 0);
 }
 
-export async function backupDestinationsForTarget(input: {
-  kind: BackupTargetKind;
-  targetId: string;
-}): Promise<string[]> {
-  const teamId = await requireActiveTeamId();
-  if (!(await backupTargetInScope(input.kind, input.targetId))) return [];
-  return destinationsOf(teamId, input);
-}
+// The files `ownsArtifact` names, as a query.
+const ownArtifact = and(
+  eq(backupRunsTable.status, "success"),
+  ne(backupRunsTable.objectKey, ""),
+  notCopied,
+);
 
 async function destinationsOf(
   teamId: string,
   input: { kind: BackupTargetKind; targetId: string },
+  runs?: SQL,
 ): Promise<string[]> {
   const rows = await getDb()
     .selectDistinct({ destinationId: backupRunsTable.destinationId })
@@ -182,6 +185,7 @@ async function destinationsOf(
       and(
         eq(backupRunsTable.teamId, teamId),
         runTargetWhere(input.kind, input.targetId),
+        runs,
       ),
     );
   return rows.map((r) => r.destinationId);
@@ -191,7 +195,7 @@ async function destinationsOf(
 export async function deleteAllBackupArtifacts(input: {
   kind: BackupTargetKind;
   targetId: string;
-}): Promise<{ deleted: number; failedDestinations: string[] }> {
+}): Promise<{ deleted: number; failedDestinations: BackupLeftover[] }> {
   await requireBackupCapability(
     {
       targetKind: input.kind,
@@ -214,31 +218,76 @@ export async function deleteBackupsWithTarget(input: {
     input.kind === "app"
       ? await requireAppCapability(input.targetId, "delete_apps")
       : await requireCapability("delete_databases");
+  await removeTargetBackups(teamId, input);
+}
+
+/**
+ * Ungated: the caller holds the target's delete gate, or is a closure the staff scheduled.
+ * `leaveLeftovers`: past the point of no return, what cannot be deleted is handed back instead of refused.
+ */
+export async function removeTargetBackups(
+  teamId: string,
+  input: { kind: BackupTargetKind; targetId: string },
+  opts: { leaveLeftovers?: boolean } = {},
+): Promise<BackupLeftover[]> {
+  const refuse = (count: number) =>
+    userError("backups.targetNotDeleted", { count, kind: input.kind });
+  if (!opts.leaveLeftovers) {
+    const refusing = await destinationsRefusing(teamId, input);
+    if (refusing > 0) throw refuse(refusing);
+  }
   await cancelBackupsOfDeleted(input.targetId);
   const failed = (await sweepTargetBackups(teamId, input)).failedDestinations;
-  if (failed.length > 0)
-    throw userError("backups.targetNotDeleted", {
-      count: failed.length,
-      kind: input.kind,
-    });
+  if (failed.length > 0 && !opts.leaveLeftovers) throw refuse(failed.length);
+  return failed;
+}
+
+/** How many of several destinations would refuse, asked before any loses a file: each deletes one it never had. */
+async function destinationsRefusing(
+  teamId: string,
+  input: { kind: BackupTargetKind; targetId: string },
+): Promise<number> {
+  const holding = await destinationsOf(teamId, input, ownArtifact);
+  if (holding.length < 2) return 0;
+  const serverId = await serverReaching(teamId, input);
+  const key = `${targetPrefix(teamId, input.kind, input.targetId)}.delete-check`;
+  const refused = await Promise.all(
+    holding.map(async (id) => {
+      try {
+        const creds = await getDestinationWithSecretsForTeam(teamId, id);
+        return !(await deleteFromDestination(creds, serverId, key)).ok;
+      } catch {
+        return true;
+      }
+    }),
+  );
+  return refused.filter(Boolean).length;
+}
+
+// A target with no server still has files: a server destination is reached by its own server, a bucket by any.
+async function serverReaching(
+  teamId: string,
+  input: { kind: BackupTargetKind; targetId: string },
+): Promise<string> {
+  return (
+    (input.kind === "database"
+      ? await databaseServerId(input.targetId, teamId)
+      : (await loadTeamApp(input.targetId, teamId))?.serverId) ??
+    (await anyBackupCapableServer(teamId)) ??
+    ""
+  );
 }
 
 async function sweepTargetBackups(
   teamId: string,
   input: { kind: BackupTargetKind; targetId: string },
-): Promise<{ deleted: number; failedDestinations: string[] }> {
+): Promise<{ deleted: number; failedDestinations: BackupLeftover[] }> {
   const destinations = await destinationsOf(teamId, input);
   if (destinations.length === 0) return { deleted: 0, failedDestinations: [] };
-  // A target with no server still has files: a server destination is reached by its own server, a bucket by any.
-  const serverId =
-    (input.kind === "database"
-      ? await databaseServerId(input.targetId, teamId)
-      : (await loadTeamApp(input.targetId, teamId))?.serverId) ??
-    (await anyBackupCapableServer(teamId)) ??
-    "";
+  const serverId = await serverReaching(teamId, input);
 
   let deleted = 0;
-  const failedDestinations: string[] = [];
+  const failedDestinations: BackupLeftover[] = [];
   for (const destinationId of destinations) {
     try {
       deleted += await deleteDestinationArtifacts(teamId, {
@@ -248,11 +297,21 @@ async function sweepTargetBackups(
         serverId,
       });
     } catch (e) {
+      const error = e instanceof Error ? e.message : String(e);
       console.warn(
         `[backups] failed to delete artifacts for ${input.kind} ${input.targetId} ` +
-          `in destination ${destinationId}: ${e instanceof Error ? e.message : String(e)}`,
+          `in destination ${destinationId}: ${error}`,
       );
-      failedDestinations.push(destinationId);
+      const [d] = await getDb()
+        .select({ name: backupDestinationTable.name })
+        .from(backupDestinationTable)
+        .where(eq(backupDestinationTable.id, destinationId));
+      failedDestinations.push({
+        destination: d?.name ?? destinationId,
+        prefix: targetPrefix(teamId, input.kind, input.targetId),
+        viaServerId: serverId,
+        error,
+      });
     }
   }
   return { deleted, failedDestinations };

@@ -42,6 +42,8 @@ export const databases = pgTable(
     connectionStringEnc: text("connection_string_enc").notNull(),
     exposedPublicly: boolean("exposed_publicly").notNull(),
     exposedPort: integer("exposed_port"),
+    // low, normal or high: shown, nothing acts on it.
+    resourcePriority: text("resource_priority").notNull().default("normal"),
     resourceMemLimitMb: integer("resource_mem_limit_mb"),
     resourceMemReservationMb: integer("resource_mem_reservation_mb"),
     resourceMemSwapMb: integer("resource_mem_swap_mb"),

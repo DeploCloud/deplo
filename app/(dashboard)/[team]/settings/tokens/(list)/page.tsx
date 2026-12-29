@@ -31,7 +31,6 @@ export default async function TokensPage() {
         graphic={<TokensLockedArt />}
         title={nav("apiTokens")}
         description={t("description")}
-        what={nav("apiTokens")}
       />
     );
 

@@ -11,8 +11,9 @@ import type { AgentConnection } from "../infra/agent-client/connection";
 import { dispatchServerAlert } from "../notify/dispatch";
 import { notifyText } from "../notify/text";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
-import { mapLimit } from "../utils";
+import { mapLimit, messageOf } from "../utils";
 import { recordActivity } from "./activity";
+import { hasPendingLock, withKeyedLock } from "./keyed-mutex";
 import {
   activityText,
   translateActivity,
@@ -53,13 +54,9 @@ const REOPEN_AFTER_MS = 60 * 60_000;
 
 const SEEN_RECENTLY_MS = 5 * 60_000;
 
-function errMsg(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
-
 type TeardownAgent = Pick<
   AgentConnection,
-  "destroyStack" | "listInstances" | "stopStack" | "close"
+  "destroyStack" | "listInstances" | "stopStack" | "volumeUsage" | "close"
 >;
 
 let dial: (serverId: string) => Promise<TeardownAgent> = connectAgent;
@@ -146,7 +143,7 @@ async function attemptTeardown(
   try {
     conn = await dial(entry.serverId);
   } catch (e) {
-    return { gone: false, error: errMsg(e) };
+    return { gone: false, error: messageOf(e) };
   }
   try {
     // A stack with no container left may still hold the volumes and copies a delete removes.
@@ -166,7 +163,17 @@ async function attemptTeardown(
         gone: res.ok,
         error: res.ok ? "" : res.error || "the teardown failed",
       };
-    if (left.length === 0) return { gone: true, error: "" };
+    if (left.length === 0) {
+      // An older Docker answers "failed" for a container that is simply gone, so the volumes decide.
+      const volumes = entry.reclaimVolumes ?? [];
+      const kept =
+        res.error && volumes.length
+          ? [...(await conn.volumeUsage(volumes)).keys()]
+          : [];
+      return kept.length === 0
+        ? { gone: true, error: "" }
+        : { gone: false, error: res.error };
+    }
     await conn.stopStack(entry.deployKey).catch(() => {});
     return {
       gone: false,
@@ -175,7 +182,7 @@ async function attemptTeardown(
       }`,
     };
   } catch (e) {
-    return { gone: false, error: errMsg(e) };
+    return { gone: false, error: messageOf(e) };
   } finally {
     conn.close();
   }
@@ -300,9 +307,25 @@ export async function dropTeardown(
     );
 }
 
+const appLock = (projectLabel: string) => `app-lifecycle:${projectLabel}`;
+
+async function stillOwed(entry: TeardownEntry): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: pendingTeardowns.id })
+    .from(pendingTeardowns)
+    .where(
+      and(
+        eq(pendingTeardowns.serverId, entry.serverId),
+        eq(pendingTeardowns.deployKey, entry.deployKey),
+      ),
+    )
+    .limit(1);
+  return rows.length > 0;
+}
+
 export async function drainTeardowns(now: Date = new Date()): Promise<void> {
   await reopenReachableTeardowns(now).catch((e) =>
-    console.error("[deplo] could not reopen teardowns:", errMsg(e)),
+    console.error("[deplo] could not reopen teardowns:", messageOf(e)),
   );
   const due = await getDb()
     .select({
@@ -325,7 +348,9 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
     .orderBy(asc(pendingTeardowns.nextAttemptAt))
     .limit(DRAIN_BATCH);
 
-  await mapLimit(due, DRAIN_CONCURRENCY, async (row) => {
+  // One being deployed is left for the next drain: its deploy drops the row of the stack it brings up.
+  const free = due.filter((r) => !hasPendingLock(appLock(r.projectLabel)));
+  await mapLimit(free, DRAIN_CONCURRENCY, async (row) => {
     const entry: TeardownEntry = {
       serverId: row.serverId,
       deployKey: row.deployKey,
@@ -335,9 +360,15 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
       reclaimVolumes: parseNames(row.reclaimVolumes),
     };
     try {
-      const { gone, error } = await attemptTeardown(entry, {
-        verifyFirst: true,
-      });
+      const outcome = await withKeyedLock(
+        appLock(entry.projectLabel),
+        async () =>
+          (await stillOwed(entry))
+            ? attemptTeardown(entry, { verifyFirst: true })
+            : null,
+      );
+      if (!outcome) return;
+      const { gone, error } = outcome;
       if (!gone) {
         await recordFailure(entry, error, row.serverName, now);
         return;
@@ -354,7 +385,7 @@ export async function drainTeardowns(now: Date = new Date()): Promise<void> {
     } catch (e) {
       console.error(
         `[deplo] teardown of ${row.deployKey} on ${row.serverName} did not finish:`,
-        errMsg(e),
+        messageOf(e),
       );
     }
   });

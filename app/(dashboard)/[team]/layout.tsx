@@ -1,24 +1,44 @@
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
-import { getTeamIdentity, listMyTeams } from "@/lib/data/teams";
+import { getTeamIdentity, listMyTeams, mayCreateTeams } from "@/lib/data/teams";
 import { reachableCapabilities, isInstanceAdmin } from "@/lib/membership";
 import { getBreadcrumbGraph } from "@/lib/data/breadcrumb";
-import { listExtensionPages } from "@/lib/data/extension-pages";
+import {
+  listExtensionPages,
+  listInstancePages,
+} from "@/lib/data/extensions/pages";
+import { listSlots } from "@/lib/data/extensions/slots";
+import { configuresExtensions } from "@/lib/data/extensions/packages";
+import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 import { takeoverBlocksDashboard } from "@/lib/data/takeover";
 import { userHasPasskey } from "@/lib/passkey-policy";
 import { AppShell } from "@/components/layout/app-shell";
+import { LoginLinkToast } from "@/components/shared/login-link-toast";
+import { SERVER_LOAD_NAV } from "@/components/layout/nav-config/main-nav";
+import {
+  HOSTING_NAV,
+  RESOURCES_NAV,
+} from "@/components/layout/nav-config/settings-nav";
 import {
   lockedTeamScreen,
+  staffLockScreen,
   wrongTeamScreen,
 } from "@/components/teams/team-gate";
 import { UnusableAgentsBanner } from "@/components/servers/unusable-agents-banner";
 import { MoveBanner } from "@/components/deplo-move/frozen-banner";
+import { activeTeamLifecycle } from "@/lib/data/team-lifecycle/ceiling";
+import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { hasTeamResources } from "@/lib/data/quotas/resources";
+import { TeamPlanProvider } from "@/components/teams/team-plan";
+import { TeamStateBanner } from "@/components/teams/team-state-banner";
 
 export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
   const { team: addressed } = await props.params;
   const children = props.children;
   const user = await requireUser();
+  const staffLock = await staffLockScreen(user.id);
+  if (staffLock) return staffLock;
   const [takeover, teams] = await Promise.all([
     takeoverBlocksDashboard(),
     listMyTeams(),
@@ -28,39 +48,95 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
   const wrongTeam = wrongTeamScreen(teams, addressed);
   if (wrongTeam) return wrongTeam;
 
-  let team, capabilities, isAdmin, breadcrumb, hasPasskey, extensionPages;
+  let team,
+    capabilities,
+    isAdmin,
+    breadcrumb,
+    hasPasskey,
+    extensionPages,
+    instancePages,
+    search,
+    configures,
+    life,
+    canCreateTeam,
+    hosting,
+    resources;
   try {
-    [team, capabilities, isAdmin, breadcrumb, hasPasskey, extensionPages] =
-      await Promise.all([
-        getTeamIdentity(),
-        reachableCapabilities(),
-        isInstanceAdmin(),
-        getBreadcrumbGraph(),
-        userHasPasskey(user.id),
-        listExtensionPages(await getLocale()),
-      ]);
+    [
+      team,
+      capabilities,
+      isAdmin,
+      breadcrumb,
+      hasPasskey,
+      extensionPages,
+      instancePages,
+      search,
+      configures,
+      life,
+      canCreateTeam,
+      hosting,
+      resources,
+    ] = await Promise.all([
+      getTeamIdentity(),
+      reachableCapabilities(),
+      isInstanceAdmin(),
+      getBreadcrumbGraph(),
+      userHasPasskey(user.id),
+      listExtensionPages(await getLocale()),
+      listInstancePages(await getLocale()),
+      listSlots("search", [], await getLocale()),
+      configuresExtensions(),
+      activeTeamLifecycle(),
+      mayCreateTeams(),
+      isHostingProfile(),
+      hasTeamResources(),
+    ]);
   } catch (e) {
-    return lockedTeamScreen(e, user, teams);
+    return (
+      <>
+        <LoginLinkToast user={user} />
+        {await lockedTeamScreen(e, user, teams)}
+      </>
+    );
   }
 
   return (
-    <AppShell
-      user={user}
-      team={team}
-      teams={teams}
-      breadcrumb={breadcrumb}
-      capabilities={capabilities}
-      isAdmin={isAdmin}
-      hasPasskey={hasPasskey}
-      extensionPages={extensionPages}
-      banner={
-        <>
-          <MoveBanner />
-          {isAdmin && <UnusableAgentsBanner />}
-        </>
-      }
+    <TeamPlanProvider
+      outsidePlan={life.outsidePlan}
+      canCreateTeam={canCreateTeam}
+      serverChoice={life.serverChoice}
+      hosting={hosting}
     >
-      {children}
-    </AppShell>
+      <AppShell
+        user={user}
+        team={team}
+        teams={teams}
+        breadcrumb={breadcrumb}
+        capabilities={[
+          ...capabilities,
+          ...(configures ? [EXTENSION_SETTINGS_NAV] : []),
+          ...(!hosting || isAdmin ? [SERVER_LOAD_NAV] : []),
+          ...(resources ? [RESOURCES_NAV] : []),
+          // The profile's extension has a log search of its own.
+          ...(hosting && !instancePages.some((e) => e.profile)
+            ? [HOSTING_NAV]
+            : []),
+        ]}
+        isAdmin={isAdmin}
+        hasPasskey={hasPasskey}
+        extensionPages={extensionPages}
+        instancePages={instancePages}
+        extensionSlots={{ search }}
+        banner={
+          <>
+            <TeamStateBanner suspended={life.suspended} payUrl={life.payUrl} />
+            <MoveBanner />
+            {isAdmin && <UnusableAgentsBanner />}
+          </>
+        }
+      >
+        {children}
+      </AppShell>
+    </TeamPlanProvider>
   );
 }

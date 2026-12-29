@@ -7,11 +7,9 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 export function AccessDeltaBadge({
   delta,
   roleName,
-  className,
 }: {
   delta: "less" | "more" | null;
   roleName: string | null;
-  className?: string;
 }) {
   const t = useTranslations("members.delta");
   if (!delta) return null;
@@ -22,7 +20,7 @@ export function AccessDeltaBadge({
     <SimpleTooltip
       content={less ? t("lessTip", { role }) : t("moreTip", { role })}
     >
-      <Badge variant={less ? "warning" : "info"} className={className}>
+      <Badge variant={less ? "warning" : "info"}>
         <Icon className="size-3" aria-hidden />
         {less ? t("less") : t("more")}
       </Badge>

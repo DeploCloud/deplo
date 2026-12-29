@@ -14,12 +14,17 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { DocsLink } from "@/components/ui/docs-link";
+import { useBrand } from "@/components/brand/brand-provider";
 import { ComposeEditor } from "@/components/apps/compose-editor";
 import { ComposeLintSummary } from "@/components/apps/compose-lint-summary";
 import {
   hasBlockingErrors,
   type LintDiagnostic,
-} from "@/lib/deploy/compose-lint/lint";
+} from "@/lib/deploy/compose-lint/diagnostics";
+import {
+  composeFacts,
+  type ComposeFacts,
+} from "@/lib/deploy/compose-lint/facts";
 
 export function ComposeDialog({
   open,
@@ -31,9 +36,10 @@ export function ComposeDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   value: string;
-  onSave: (compose: string, diagnostics: LintDiagnostic[]) => void;
+  onSave: (compose: string, facts: ComposeFacts) => void;
   title?: string;
 }) {
+  const brand = useBrand().name;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-4xl">
@@ -41,8 +47,8 @@ export function ComposeDialog({
           value={value}
           title={title}
           onCancel={() => onOpenChange(false)}
-          onSave={(compose, diagnostics) => {
-            onSave(compose, diagnostics);
+          onSave={(compose) => {
+            onSave(compose, composeFacts(compose, brand));
             onOpenChange(false);
           }}
         />
@@ -60,7 +66,7 @@ function ComposeBody({
   value: string;
   title: string;
   onCancel: () => void;
-  onSave: (compose: string, diagnostics: LintDiagnostic[]) => void;
+  onSave: (compose: string) => void;
 }) {
   const t = useTranslations("newApp.composeDialog");
   const tc = useTranslations("common");
@@ -94,7 +100,7 @@ function ComposeBody({
         <Button
           type="button"
           disabled={hasBlockingErrors(diagnostics)}
-          onClick={() => onSave(draft, diagnostics)}
+          onClick={() => onSave(draft)}
         >
           {tc("save")}
         </Button>

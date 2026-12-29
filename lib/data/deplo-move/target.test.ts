@@ -181,6 +181,15 @@ test("a Deplo with a second account cannot receive a move, but servers of its ow
   assert.match(ready.reason ?? "", /Bring only some teams instead/);
 });
 
+test("a move between two profiles is refused", async () => {
+  old.hello.profile = "hosting";
+  await assert.rejects(
+    () => connect(),
+    /has a different profile from this one/,
+  );
+  assert.deepEqual(stepsCalled(old), ["hello"]);
+});
+
 test("a schema mismatch names the Deplo to update", async () => {
   old.hello.schema = journal.entries[0].tag;
   await assert.rejects(
@@ -317,6 +326,22 @@ test("an old server its Deplo cannot reach is a warning, not a block", async () 
   assert.ok(
     preview.warnings.includes(
       "The old Deplo cannot reach web right now, so its data cannot be copied until it is back.",
+    ),
+  );
+});
+
+test("the preview names the teams that lose a dedicated IP", async () => {
+  old.hello = {
+    ...helloOf({
+      servers: [summary({ id: "srv_web", name: "web", apps: 1 })],
+    }),
+    dedicatedIpTeams: ["Acme", "Globex"],
+  };
+  const preview = await connect();
+  assert.equal(preview.canStart, true);
+  assert.ok(
+    preview.warnings.some((w) =>
+      w.startsWith("These teams lose their dedicated IPs: Acme, Globex. "),
     ),
   );
 });

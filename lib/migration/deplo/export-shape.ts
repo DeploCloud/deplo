@@ -154,7 +154,7 @@ export interface DeploExportPreview {
   requiredLabels: string | null;
 }
 
-export interface DeploExportUpload {
+interface DeploExportUpload {
   filename: string;
   size: number;
   uploadedAt: string;
@@ -234,7 +234,7 @@ export interface DeploExportProject {
   environments: DeploExportEnvironment[];
 }
 
-export interface DeploExportEnvironment {
+interface DeploExportEnvironment {
   id: string;
   name: string;
   isDefault: boolean;
@@ -243,7 +243,7 @@ export interface DeploExportEnvironment {
 }
 
 // Colour and owner are absent from an older Deplo.
-export interface DeploExportFolder {
+interface DeploExportFolder {
   id: string;
   name: string;
   parentId: string | null;
@@ -251,7 +251,7 @@ export interface DeploExportFolder {
   ownerEmail?: string | null;
 }
 
-export interface DeploExportNodeScope {
+interface DeploExportNodeScope {
   projectIds: string[];
   environmentIds: string[];
   folderIds: string[];
@@ -276,7 +276,7 @@ export interface DeploExportGrant {
 }
 
 // `capabilities` is the member's effective set; grants name only nodes this export carries.
-export interface DeploExportMemberAccess {
+interface DeploExportMemberAccess {
   email: string;
   rank: string;
   roleId: string | null;

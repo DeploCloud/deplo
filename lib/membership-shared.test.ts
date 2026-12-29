@@ -4,7 +4,6 @@ import {
   CAPABILITY_PRESETS,
   capabilitiesForRole,
   cleanCapabilities,
-  roleLabelForCapabilities,
 } from "./membership-shared";
 import {
   CAPABILITY_CATEGORIES,
@@ -12,7 +11,7 @@ import {
   LEGACY_CAPABILITY_EXPANSION,
   RETIRED_CAPABILITY_NAMES,
   expandLegacyCapabilities,
-  searchCapabilities,
+  capabilitySearchText,
 } from "./capabilities";
 import { ALL_CAPABILITIES } from "./types/identity";
 import permissions from "./i18n/messages/en/permissions.json";
@@ -67,19 +66,6 @@ test("capabilitiesForRole returns a fresh copy (not the preset reference)", () =
   const caps = capabilitiesForRole("member");
   caps.push("manage_team");
   assert.ok(!CAPABILITY_PRESETS.member.includes("manage_team"));
-});
-
-test("roleLabelForCapabilities recognizes exact presets, else 'custom'", () => {
-  assert.equal(roleLabelForCapabilities(capabilitiesForRole("owner")), "owner");
-  assert.equal(
-    roleLabelForCapabilities(capabilitiesForRole("viewer")),
-    "viewer",
-  );
-  assert.equal(
-    roleLabelForCapabilities(capabilitiesForRole("member")),
-    "member",
-  );
-  assert.equal(roleLabelForCapabilities(["view", "deploy_apps"]), "custom");
 });
 
 test("every capability is described exactly once, in exactly one category", () => {
@@ -150,14 +136,11 @@ test("cleanCapabilities accepts an old-world list from an API client", () => {
 });
 
 test("search finds a permission by what it does, not only by its name", () => {
-  assert.ok(searchCapabilities("ssh").includes("open_app_console"));
-  assert.ok(searchCapabilities("api").includes("manage_tokens"));
-  assert.ok(searchCapabilities("delete database").includes("delete_databases"));
+  assert.ok(capabilitySearchText("open_app_console").includes("ssh"));
+  assert.ok(capabilitySearchText("manage_tokens").includes("api"));
   assert.ok(
-    searchCapabilities("bucket").includes("manage_backup_destinations"),
+    capabilitySearchText("manage_backup_destinations").includes("bucket"),
   );
-  assert.deepEqual(searchCapabilities(""), ALL_CAPABILITIES);
-  assert.deepEqual(searchCapabilities("zzzznope"), []);
 });
 
 test("every permission has its English label and description in the permissions messages", () => {

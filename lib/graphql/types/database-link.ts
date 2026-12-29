@@ -10,12 +10,14 @@ import {
   connectDatabase,
   disconnectDatabase,
   disconnectDatabaseFromAllApps,
+} from "@/lib/data/databases/links";
+import {
   listDatabaseAppLinks,
   listDatabaseLinkOptionsForApp,
   type AppLinkOption,
   type DatabaseAppLink,
   type DatabaseLinkOption,
-} from "@/lib/data/database-links";
+} from "@/lib/data/databases/link-options";
 
 const DatabaseReachEnum = builder.enumType("DatabaseReach", {
   description:
@@ -112,6 +114,19 @@ const DatabaseAppLinksRef = builder
     }),
   });
 
+const DedicatedIpHintRef = builder
+  .objectRef<{ upgradeUrl: string | null }>("DedicatedIpHint")
+  .implement({
+    description:
+      "Hosting: publishing needs an address of the team's own on that server, and it holds none there.",
+    fields: (t) => ({
+      upgradeUrl: t.exposeString("upgradeUrl", {
+        nullable: true,
+        description: "The team's bigger plan, when its provider set one.",
+      }),
+    }),
+  });
+
 const AppNewDatabaseRef = builder
   .objectRef<AppNewDatabase>("AppNewDatabase")
   .implement({
@@ -130,6 +145,11 @@ const AppNewDatabaseRef = builder
         description: '"Project / Environment", null outside any.',
       }),
       canExposePorts: t.exposeBoolean("canExposePorts"),
+      needsDedicatedIp: t.field({
+        type: DedicatedIpHintRef,
+        nullable: true,
+        resolve: (r) => r.needsDedicatedIp,
+      }),
     }),
   });
 

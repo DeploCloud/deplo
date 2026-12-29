@@ -23,6 +23,7 @@ import {
 } from "../../deploy/panel-tunnel-stack";
 import { newId, nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
+import { messageOf } from "../../utils";
 
 export interface ProviderSecret {
   id: string;
@@ -236,6 +237,38 @@ export async function ensureServerTunnel(
   });
 }
 
+/** The Cloudflare tunnels of a server, read before the server goes and its rows with it. */
+export async function serverTunnels(
+  serverId: string,
+): Promise<{ providerId: string; tunnelId: string }[]> {
+  return getDb()
+    .select({
+      providerId: dnsProviderTunnels.providerId,
+      tunnelId: dnsProviderTunnels.tunnelId,
+    })
+    .from(dnsProviderTunnels)
+    .where(eq(dnsProviderTunnels.serverId, serverId));
+}
+
+/** Deletes, in Cloudflare, the tunnels of a server that is gone. Best effort: one left there serves nothing. */
+export async function deleteServerTunnels(
+  tunnels: { providerId: string; tunnelId: string }[],
+): Promise<void> {
+  for (const t of tunnels) {
+    try {
+      const provider = await loadProviderSecret(t.providerId);
+      if (provider)
+        await cloudflare.deleteTunnel(
+          provider.token,
+          provider.accountId,
+          t.tunnelId,
+        );
+    } catch (e) {
+      console.warn(`[tunnel] ${t.tunnelId}: ${messageOf(e)}`);
+    }
+  }
+}
+
 /** Stops the connectors of a provider being disconnected. Its tunnels and records stay in Cloudflare for a reconnect. */
 export async function stopProviderConnectors(
   providerId: string,
@@ -332,8 +365,4 @@ function tunnelName(server: string): string {
     .replace(/^-|-$/g, "")
     .slice(0, 30);
   return `deplo-${slug || "server"}-${randomBytes(3).toString("hex")}`;
-}
-
-function messageOf(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
 }

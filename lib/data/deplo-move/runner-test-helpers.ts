@@ -50,8 +50,11 @@ export let deploys: {
   appId: string;
   rollbackOf: string | null;
   image: string | null;
+  pastSuspension: boolean;
 }[] = [];
 let deployStatus = "ready";
+// Apps whose first deploy here fails, as one that needs its data to start does.
+export const failsAtFirst = new Set<string>();
 // Runs after the stub copy lands, to give one test rows of its own.
 let afterRestore: (opts: RestoreOptions) => Promise<void> = async () => {};
 
@@ -199,17 +202,19 @@ export async function resetRunnerFixture(
   __setRestorerForTest(sourceRestore);
   deploys = [];
   deployStatus = "ready";
+  failsAtFirst.clear();
   __setDeployStarterForTest(async (appId, opts) => {
     deploys.push({
       appId,
       rollbackOf: opts.rollback?.deploymentId ?? null,
       image: opts.rollback?.imageRef ?? null,
+      pastSuspension: opts.pastSuspension ?? false,
     });
     const id = `dpl_move${deploys.length}`;
     await seedDeployment(db, {
       id,
       appId,
-      status: deployStatus as "ready",
+      status: (failsAtFirst.delete(appId) ? "error" : deployStatus) as "ready",
       createdAt: new Date().toISOString(),
     });
     return id;

@@ -2,24 +2,24 @@
 
 import * as React from "react";
 import Link from "@/components/ui/link";
-import { CircleFadingArrowUp, ShieldAlert, ShieldCheck, X } from "lucide-react";
+import { ShieldAlert, ShieldCheck, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useAutoUpdatesActive, useUpstreamUpdate } from "./update-state";
+import { useUpstreamUpdate } from "./update-state";
 
-export interface SidebarTip {
+interface SidebarTip {
   id: string;
   // Its title, description and cta in shell.tips.
-  key: "twoFactor" | "automaticUpdates";
+  key: "twoFactor";
   icon: React.ComponentType<{ className?: string }>;
   tone?: SidebarTipTone;
   href?: string;
   when: (ctx: SidebarTipContext) => boolean;
 }
 
-export type SidebarTipTone =
+type SidebarTipTone =
   "default" | "info" | "success" | "warning" | "destructive";
 
 const TONE: Record<SidebarTipTone, { card: string; icon: string }> = {
@@ -36,27 +36,19 @@ const TONE: Record<SidebarTipTone, { card: string; icon: string }> = {
   },
 };
 
-export interface SidebarTipContext {
+interface SidebarTipContext {
   hasSecondFactor: boolean;
   capabilities: string[];
   isAdmin: boolean;
-  autoUpdates?: boolean;
 }
 
-export const SIDEBAR_TIPS: SidebarTip[] = [
+const SIDEBAR_TIPS: SidebarTip[] = [
   {
     id: "two-factor",
     key: "twoFactor",
     icon: ShieldCheck,
     href: "/settings/security",
     when: (ctx) => !ctx.hasSecondFactor,
-  },
-  {
-    id: "automatic-updates",
-    key: "automaticUpdates",
-    icon: CircleFadingArrowUp,
-    href: "/settings/platform?tab=general#update-prefs",
-    when: (ctx) => ctx.autoUpdates === true,
   },
 ];
 
@@ -85,7 +77,6 @@ function readDismissed(): string[] {
 export function SidebarTips(ctx: SidebarTipContext) {
   const t = useTranslations("shell.tips");
   const update = useUpstreamUpdate();
-  const autoUpdates = useAutoUpdatesActive();
   const [dismissed, setDismissed] = React.useState<string[] | null>(null);
 
   React.useEffect(() => {
@@ -113,7 +104,7 @@ export function SidebarTips(ctx: SidebarTipContext) {
     );
 
   if (dismissed === null) return null;
-  const tip = nextTip(dismissed, { ...ctx, autoUpdates });
+  const tip = nextTip(dismissed, ctx);
   if (!tip) return null;
 
   function dismiss(id: string) {

@@ -1,6 +1,6 @@
 {
   "notFound": "Migration nicht gefunden",
-  "alreadyRunning": "{actor} hat in diesem Team schon eine laufende Migration. Warte, bis sie fertig ist, oder stoppe sie unter Einstellungen → {brand} → Migrationen.",
+  "alreadyRunning": "{actor} hat in diesem Team schon eine laufende Migration. Warte, bis sie fertig ist, oder stoppe sie unter Einstellungen → Plattform → Migrationen.",
   "alreadyReverted": "Dieser Import wurde schon wieder zurückgenommen.",
   "privateAddress": "Nur ein Instanz-Admin kann {brand} auf eine private Adresse richten",
   "apiKeyMissing": "Füge den API-Schlüssel des Panels ein",
@@ -10,7 +10,7 @@
   "panelSilent": "{panel} hat diesmal für {service} nicht geantwortet. Nichts wurde kopiert und hier hat sich nichts geändert - führe die Kopie erneut aus.",
   "serviceGone": "Dieser Dienst ist nicht mehr auf der {panel}-Instanz.",
   "nothingLanded": "Dieser Import hat für {service} nichts angelegt, also gibt es hier nichts, wohin seine Daten kopiert werden können. Importiere zuerst seine Konfiguration.",
-  "stillMigrating": "{name} wird noch von einer Migration übernommen. Warte, bis sie fertig ist, oder stoppe sie unter Einstellungen → {brand} → Migrationen - bis dahin schreibt die Migration {what, select, app {diese App} database {diese Datenbank} project {dieses Project} environment {dieses Environment} other {dieses {what}}}.",
+  "stillMigrating": "{name} wird noch von einer Migration übernommen. Warte, bis sie fertig ist, oder stoppe sie unter Einstellungen → Plattform → Migrationen - bis dahin schreibt die Migration {what, select, app {diese App} database {diese Datenbank} project {dieses Project} environment {dieses Environment} other {dieses {what}}}.",
   "dataNotCopied": "Die Daten von {name} sind nicht angekommen: {error}. Wenn du es jetzt startest, läuft es mit leerem Speicher. Hol die Daten selbst rüber, oder wähle auf seiner Seite \"Trotzdem deployen\", um es ohne sie zu starten.",
   "start": {
     "nothingSelected": "Nichts ist ausgewählt, also gibt es nichts zu migrieren.",
@@ -48,6 +48,9 @@
     "tooOldToHandOver": "Diese {brand} ist zu alt um sie zu übergeben. Aktualisiere sie und verbinde dich dann erneut.",
     "newer": "Dieses {brand} ist neuer als dieses hier. Aktualisiere dieses {brand} und verbinde dich dann erneut.",
     "older": "Dieses {brand} ist älter als dieses hier. Aktualisiere es und verbinde dich dann erneut."
+  },
+  "dokploy": {
+    "keyReadOnly": "Dieser API-Schlüssel kann nur lesen: Jede Variable und jedes Datenbankpasswort käme verborgen an, und nichts ließe sich vor dem Kopieren der Daten stoppen. Erstelle in Dokploy unter Settings, Profile, API/CLI einen mit vollem Zugriff und verbinde dich erneut."
   },
   "coolify": {
     "tokenRecipe": "Erstelle ein neues Token mit root angehakt, von einem Admin oder Owner, und verbinde dich erneut.",

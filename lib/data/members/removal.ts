@@ -4,26 +4,27 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
 import { users as usersTable } from "../../db/schema/control-plane/identity";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import {
   clearNodeGrants,
   handOverFolders,
   recordFoldersHanded,
-} from "../node-grants";
+} from "../node-access/grants";
 import { deleteMemberPushSubscriptions } from "../../notify/web-push";
 import { actorName } from "./activity-actor";
 import { assertAdminCoverage } from "./assignment";
 import { teamFounderUserId } from "./roster";
 import { assertNotInstanceOwnerOf } from "../instance-owner";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function removeMember(userId: string): Promise<void> {
   const {
     teamId,
     userId: actingUserId,
     membership,
-  } = await requireCapability("manage_members");
+  } = await requirePersonCapability("manage_members");
   const actorIsOwner = membership.role === "owner";
   if (userId === actingUserId) throw userError("members.removeYourself");
   let username = "";
@@ -69,7 +70,7 @@ export async function removeMember(userId: string): Promise<void> {
   });
   await recordActivity(
     "member",
-    `Removed ${username || "a member"} from the team`,
+    activityText("members.left", { username: username || "a member" }),
     await actorName(),
     null,
     teamId,

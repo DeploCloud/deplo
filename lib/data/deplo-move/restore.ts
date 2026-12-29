@@ -31,14 +31,15 @@ import {
   isStorageSchema,
   storageSchemas,
   tableRef,
-} from "../extension-storage/schema";
+} from "../extensions/storage/schema";
+import { nowIso } from "../../ids";
 import { serverWildcardIp } from "../servers/addresses";
 import { listAllServers } from "../servers/roster";
 import { isSealed, resultRows, sealValue } from "./rekey";
 
 export { schemaTag };
 
-export interface RestoreResult {
+interface RestoreResult {
   rows: number;
   unreadable: number;
 }
@@ -55,7 +56,7 @@ export interface RestoreOptions {
 }
 
 // One of this Deplo's servers: every one survives the wipe.
-export interface KeptServer {
+interface KeptServer {
   id: string;
   name: string;
   fingerprint: string | null;
@@ -79,6 +80,9 @@ interface Copy {
   oldServers: Map<string, OldServer>;
   oldGrants: { serverId: string; teamId: string }[];
   appServers: Map<string, { from: string; to: string; url: string | null }>;
+  // Every address each old server gave to a team: a generated name may carry one.
+  given: Map<string, Set<string>>;
+  now: string;
   later: Map<string, Row[]>;
 }
 
@@ -154,6 +158,8 @@ export async function restoreInstance(
         oldServers: new Map(),
         oldGrants: [],
         appServers: new Map(),
+        given: new Map(),
+        now: nowIso(),
         later: new Map(),
       };
       let at = 0;
@@ -273,6 +279,7 @@ async function insertFrame(
     }
   }
   if (policy.mapped) return readMapped(table, frame.rows, copy);
+  if (table === "ip_assignments") closeAssignments(frame.rows, copy);
   const rows = frame.rows.filter((row) => placeRow(table, row, copy));
   const deferred = policy.deferred ?? [];
   for (const row of rows) {
@@ -330,6 +337,19 @@ async function insertStorage(
   await tx.execute(
     sql`insert into ${t} select * from json_populate_recordset(null::${t}, ${JSON.stringify(frame.rows)}::json)`,
   );
+}
+
+// The machines here do not have the old ones' addresses: a dedicated IP does not move with its team.
+function closeAssignments(rows: Row[], copy: Copy): void {
+  for (const row of rows) {
+    const from = String(row.server_id);
+    if (!copy.given.has(from)) copy.given.set(from, new Set());
+    copy.given.get(from)!.add(String(row.address));
+    row.release_open = false;
+    if (row.released_at != null) continue;
+    row.released_at = copy.now;
+    row.released_by = "Deplo";
+  }
 }
 
 function readMapped(table: string, rows: Row[], copy: Copy): void {
@@ -449,20 +469,25 @@ async function applyServerAccess(tx: DbTx, copy: Copy): Promise<void> {
   }
 }
 
-// A generated name embeds its server's address, so one minted for the old server would answer from there.
+// A generated name embeds an address of its server, so one minted for the old server would answer from there.
 async function rehostGeneratedNames(tx: DbTx, copy: Copy): Promise<void> {
-  const moved = new Map<string, { from: string; to: string }>();
+  type Move = { from: Set<string>; to: string };
+  const moved = new Map<string, Move>();
   for (const [appId, s] of copy.appServers) {
-    const from = copy.oldServers.get(s.from)?.ipv4;
+    const from = new Set(copy.given.get(s.from));
+    const own = copy.oldServers.get(s.from)?.ipv4;
+    if (own) from.add(own);
     const to = copy.targetIps.get(s.to);
-    if (from && to && from !== to) moved.set(appId, { from, to });
+    if (from.size > 0 && to) moved.set(appId, { from, to });
   }
   if (moved.size === 0) return;
-  const rehost = (host: string, ip: { from: string; to: string }) =>
-    wildcardEmbeddedIp(host) === ip.from ? rehostWildcard(host, ip.to) : host;
+  const rehost = (host: string, ip: Move) =>
+    ip.from.has(wildcardEmbeddedIp(host) ?? "")
+      ? rehostWildcard(host, ip.to)
+      : host;
   const domains = resultRows<{ id: string; app_id: string; name: string }>(
     await tx.execute(
-      sql`select id, app_id, name from domains where source = 'auto' and app_id in ${[...moved.keys()]}`,
+      sql`select id, app_id, name from domains where app_id in ${[...moved.keys()]}`,
     ),
   );
   for (const d of domains) {
@@ -473,6 +498,9 @@ async function rehostGeneratedNames(tx: DbTx, copy: Copy): Promise<void> {
       update domains as t set name = ${name} where t.id = ${d.id} and not exists (
         select 1 from domains o where o.name = ${name}
           and coalesce(o.path_prefix, '') = coalesce(t.path_prefix, ''))`);
+    await tx.execute(sql`
+      update domains set redirect_to = ${name} where app_id = ${d.app_id} and redirect_to = ${d.name}
+        and exists (select 1 from domains where id = ${d.id} and name = ${name})`);
   }
   for (const [appId, ip] of moved) {
     const url = copy.appServers.get(appId)!.url;

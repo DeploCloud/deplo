@@ -16,7 +16,6 @@ export function LimitInput({
   min,
   step,
   type = "number",
-  className,
 }: {
   id: string;
   value: string;
@@ -26,10 +25,9 @@ export function LimitInput({
   min?: number;
   step?: number;
   type?: "number" | "text";
-  className?: string;
 }) {
   return (
-    <div className={cn("relative w-32 shrink-0", className)}>
+    <div className="relative w-32 shrink-0">
       <Input
         id={id}
         type={type}

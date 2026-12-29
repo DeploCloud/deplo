@@ -21,7 +21,7 @@ import {
 import {
   UpdateDeploConfirm,
   type UpdateOffer,
-} from "@/components/settings/update-deplo-confirm";
+} from "@/components/settings/updates/update-deplo-confirm";
 import { gqlAction } from "@/lib/graphql-client";
 import {
   useRunningUpdate,
@@ -45,6 +45,12 @@ const OFFER_QUERY = /* GraphQL */ `
       strandedServers {
         id
         name
+        version
+      }
+      strandedExtensions {
+        id
+        name
+        needs
         version
       }
     }

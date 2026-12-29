@@ -15,7 +15,7 @@ for (const [file, start] of MENUS) {
     const src = readFileSync(file, "utf8");
     const menu = src.slice(src.indexOf(start));
     const first = menu.match(
-      /<(?:K\.Item|DropdownMenuItem)[\s\S]*?<\/(?:K\.Item|DropdownMenuItem)>/,
+      /<(?:K\.Item|DropdownMenuItem|GatedItem)[\s\S]*?<\/(?:K\.Item|DropdownMenuItem|GatedItem)>/,
     );
     assert.ok(first, "no menu item found");
     assert.match(first[0], /\bRename\b|\("rename"\)/);

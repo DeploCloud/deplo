@@ -1,18 +1,18 @@
 import "server-only";
 
-import { and, eq, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { serverAgentUpdates } from "../../db/schema/control-plane/servers";
-import { AGENT_VERSION } from "../../version";
+import { SELF_UPDATE_TIMEOUT_MS } from "../../infra/agent-client/deadlines";
 
 export type AgentUpdateRow = typeof serverAgentUpdates.$inferSelect;
 export type AgentUpdateFailure = "busy" | "unreachable" | "error" | "no_return";
 
 export const GIVE_UP_MS = 24 * 60 * 60_000;
 const MAX_BACKOFF_MIN = 60;
-// ponytail: a fixed bound on a claim whose process died; longer than any SelfUpdate plus its confirm loop.
-export const STALE_RUNNING_MS = 10 * 60_000;
+// shortcut: a fixed bound on a claim whose process died; it must outlast a SelfUpdate, its confirm loop and its held minute.
+export const STALE_RUNNING_MS = SELF_UPDATE_TIMEOUT_MS + 10 * 60_000;
 
 /** The view the dashboard reads: a server with no row is idle. */
 export interface AgentUpdateDTO {
@@ -52,6 +52,7 @@ export function toAgentUpdateDTO(row: AgentUpdateRow): AgentUpdateDTO {
 export async function claimAgentUpdate(
   serverId: string,
   manual: boolean,
+  target: string,
   now: Date = new Date(),
 ): Promise<AgentUpdateRow | null> {
   const at = now.toISOString();
@@ -67,12 +68,12 @@ export async function claimAgentUpdate(
     .values({
       serverId,
       status: "running",
-      targetVersion: AGENT_VERSION,
+      targetVersion: target,
       updatedAt: at,
     })
     .onConflictDoUpdate({
       target: t.serverId,
-      set: { status: "running", updatedAt: at },
+      set: { status: "running", targetVersion: target, updatedAt: at },
       setWhere: manual ? free : due,
     })
     .returning();
@@ -129,16 +130,16 @@ export async function getAgentUpdate(
   return rows[0] ?? null;
 }
 
-/** A new pin opens a fresh window for every server. */
-export async function dropStaleAgentUpdates(): Promise<void> {
+/** A new version to install opens a fresh window for every server. */
+export async function dropStaleAgentUpdates(target: string): Promise<void> {
   await getDb()
     .delete(serverAgentUpdates)
-    .where(ne(serverAgentUpdates.targetVersion, AGENT_VERSION));
+    .where(ne(serverAgentUpdates.targetVersion, target));
 }
 
 /**
- * What a live Hello says about a pending update: an agent on the pin closes it, and
- * one that was unreachable when Deplo gave up earns exactly one more attempt.
+ * What a live Hello says about a pending update: an agent on the pin closes it, one that was
+ * unreachable is tried at once, and after Deplo gave up it earns exactly one more attempt.
  */
 export async function agentSeen(
   serverId: string,
@@ -153,14 +154,19 @@ export async function agentSeen(
   }
   await getDb()
     .update(t)
-    .set({ nextRetryAt: sql`now()`, revived: true })
+    .set({
+      nextRetryAt: sql`now()`,
+      revived: sql`${t.revived} or ${t.nextRetryAt} is null`,
+    })
     .where(
       and(
         eq(t.serverId, serverId),
         eq(t.status, "failed"),
-        isNull(t.nextRetryAt),
         eq(t.failure, "unreachable"),
-        eq(t.revived, false),
+        or(
+          gt(t.nextRetryAt, sql`now()`),
+          and(isNull(t.nextRetryAt), eq(t.revived, false)),
+        ),
       ),
     );
 }

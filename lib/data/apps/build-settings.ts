@@ -19,8 +19,12 @@ import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import { markPendingChanges } from "../pending-changes";
+import { assertContainerPort } from "./ports";
+import { assertRootDirectory } from "./source-guards";
 import type { BuildConfig } from "../../types/build";
 import { userError } from "../../i18n/user-error";
+import { assertNotRefused } from "../hosting/userns";
+import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 
 // build.port is only which container port Traefik routes to, so it is not behind the expose-ports grant.
 export async function updateAppBuild(
@@ -28,6 +32,8 @@ export async function updateAppBuild(
   build: Partial<BuildConfig>,
 ): Promise<void> {
   const { membership } = await requireAppCapability(id, "configure_apps");
+  assertContainerPort(build.port);
+  assertRootDirectory(build.rootDirectory);
   const actor = await actorName();
   let portBefore: number | null = null;
   await getDb().transaction(async (tx) => {
@@ -115,12 +121,20 @@ export async function setAppBuildServer(
 
   let buildServerId: string | null =
     input.buildServerId === undefined ? (project.buildServerId ?? null) : null;
+  // Automatic is a choice too: it would undo the server staff picked.
+  if (
+    input.buildServerId !== undefined &&
+    (input.buildServerId || null) !== (project.buildServerId ?? null)
+  )
+    await assertServerChoiceAllowed(membership.teamId);
   if (input.buildServerId) {
+    const changed = input.buildServerId !== project.buildServerId;
     const servers = await listServersForTeam(membership.teamId);
     const picked = servers.find((s) => s.id === input.buildServerId);
     if (!picked) throw userError("apps.server.notInTeam");
     if (picked.storageOnly) throw userError("apps.server.backupsOnlyBuild");
     if (picked.importOnly) throw userError("apps.server.migrationSource");
+    if (changed) await assertNotRefused(picked);
     buildServerId = picked.id;
   }
   await getDb().transaction(async (tx) => {

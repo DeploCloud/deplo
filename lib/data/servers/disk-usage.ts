@@ -9,7 +9,7 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { runAgentCleanup } from "../../infra/agent-client/docker-cleanup";
 import { VOLUME_USAGE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { loadAppsByIds } from "../app-graph-load";
-import { appOwnVolumeNames } from "../project-backup-descriptor";
+import { appOwnVolumeNames } from "../backups/project-descriptor";
 import { dbVolumeHostName } from "../databases/stack";
 import { fullCleanupRequest } from "../docker-cleanup/sweep";
 import { listServerWorkloads, type ServerWorkload } from "./workloads";
@@ -70,11 +70,11 @@ export function bytesByWorkload(
   return out;
 }
 
-async function volumeNamesOf(
-  workloads: ServerWorkload[],
+/** The volumes each App and database keeps on its server. */
+export async function volumeNamesFor(
+  appIds: string[],
+  dbIds: string[],
 ): Promise<Map<string, string[]>> {
-  const appIds = workloads.filter((w) => w.kind === "app").map((w) => w.id);
-  const dbIds = workloads.filter((w) => w.kind === "database").map((w) => w.id);
   const [apps, dbs] = await Promise.all([
     loadAppsByIds(appIds),
     dbIds.length
@@ -104,15 +104,21 @@ async function cleanableBytes(serverId: string): Promise<number | null> {
 
 async function measure(serverId: string): Promise<Measured | null> {
   const workloads = await listServerWorkloads(serverId);
-  const volumes = await volumeNamesOf(workloads);
-  const conn = await connectAgent(serverId);
-  let usage: Map<string, number>;
-  try {
-    const hello = await conn.hello();
-    if (!hello.capabilities?.includes(VOLUME_USAGE_CAPABILITY)) return null;
-    usage = await conn.volumeUsage([...new Set([...volumes.values()].flat())]);
-  } finally {
-    conn.close();
+  const idsOf = (kind: DiskWorkload["kind"]) =>
+    workloads.filter((w) => w.kind === kind).map((w) => w.id);
+  const volumes = await volumeNamesFor(idsOf("app"), idsOf("database"));
+  const names = [...new Set([...volumes.values()].flat())];
+  // No volume is an answer (nothing on disk), not a failure to measure.
+  let usage = new Map<string, number>();
+  if (names.length) {
+    const conn = await connectAgent(serverId);
+    try {
+      const hello = await conn.hello();
+      if (!hello.capabilities?.includes(VOLUME_USAGE_CAPABILITY)) return null;
+      usage = await conn.volumeUsage(names);
+    } finally {
+      conn.close();
+    }
   }
   return {
     bytes: bytesByWorkload(volumes, usage),

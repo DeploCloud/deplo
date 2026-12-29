@@ -1,4 +1,5 @@
 import type { GitTriggerType } from "@/lib/types/build";
+import { normalizeRootRel } from "./source";
 
 export interface GitPushEvent {
   isTag: boolean;
@@ -15,13 +16,12 @@ export interface RepoTriggerConfig {
   skipUnchanged?: boolean;
 }
 
-function normalizeRoot(rootDirectory: string | null | undefined): string {
-  return (rootDirectory || ".").replace(/\\/g, "/").replace(/^\.?\/?/, "");
-}
-
-export interface RawPushPayload {
+interface RawPushPayload {
   ref?: string;
   deleted?: boolean;
+  forced?: boolean;
+  // How many the push holds, when the host lists only some of them.
+  total_commits?: number;
   head_commit?: {
     message?: string;
     added?: string[];
@@ -51,14 +51,25 @@ export function parsePushEvent(payload: RawPushPayload): GitPushEvent {
     for (const f of c?.modified ?? []) files.add(f);
     for (const f of c?.removed ?? []) files.add(f);
   };
-  for (const c of payload.commits ?? []) collect(c);
+  const commits = payload.commits;
+  for (const c of commits ?? []) collect(c);
   collect(payload.head_commit);
+  // A tag, a new branch or a force push does not say what changed: no list, so the watch paths let it through.
+  const partial =
+    payload.forced === true ||
+    commits?.length === 0 ||
+    (payload.total_commits ?? 0) > (commits?.length ?? 0);
   return {
     isTag,
     refName,
     deleted: payload.deleted === true,
-    changedPaths: [...files],
+    changedPaths: partial ? [] : [...files],
   };
+}
+
+/** Git hosts take a repository's name in any case, and report it in the one it was created with. */
+export function sameRepoName(a: string | null, b: string): boolean {
+  return a?.toLowerCase() === b.toLowerCase();
 }
 
 export function shouldAutoDeploy(
@@ -79,7 +90,7 @@ export function shouldAutoDeploy(
   }
 
   if (cfg.skipUnchanged && ev.changedPaths.length > 0) {
-    const root = normalizeRoot(cfg.rootDirectory);
+    const root = normalizeRootRel(cfg.rootDirectory);
     if (root && root !== ".") {
       return ev.changedPaths.some((f) =>
         pathMatchesGlob(normalizePath(f), root),

@@ -128,3 +128,22 @@ test("a proxy on the pin that orders RSA keys is moved to ECDSA once, and says s
     "Traefik on eu-3 now asks for ECDSA certificates, which cost its server far less per new connection",
   ]);
 });
+
+// An app on plain HTTP that was down for a moment stayed on https in the browser that met the 301.
+test("a proxy that redirects for good is moved to a temporary redirect once, and says so", async () => {
+  await seedServerRow(db, { id: "srv_301", name: "eu-4" });
+  const host = fakeHost(
+    `${stack(TRAEFIK_IMAGE)}    command:
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+`,
+  );
+
+  await bringTraefikToPin("srv_301");
+  await bringTraefikToPin("srv_301");
+
+  assert.equal(host.applied, 1);
+  assert.match(host.yaml, /entrypoint\.permanent=false/);
+  assert.deepEqual(await trail(), [
+    "Traefik on eu-4 now redirects to HTTPS temporarily, so a browser never remembers it for an App served over HTTP",
+  ]);
+});

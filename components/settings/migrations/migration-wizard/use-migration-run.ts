@@ -14,6 +14,7 @@ import {
 import { type ConsoleRun } from "../migration-console";
 import { type PeopleGroup } from "../people-step";
 import { hasMigrationPeople } from "../people";
+import { afterSession } from "../queue";
 import { type StepId } from "../steps";
 import { type ImportRun, type Plan, type SessionRun } from "../types";
 import {
@@ -70,7 +71,8 @@ export function useMigrationRun({
   const [sessionRuns, setSessionRuns] = React.useState<SessionRun[]>([]);
   const [teamLinks, setTeamLinks] = React.useState<Record<string, string>>({});
   const [mintingFor, setMintingFor] = React.useState<string | null>(null);
-  const madeTeams = React.useRef<Record<number, string>>({});
+  // By source key: a team made for a start that then failed is used by its retry, never by another team.
+  const madeTeams = React.useRef<Record<string, string>>({});
   const [snapshot, setSnapshot] = React.useState<ActiveMigration | null>(() =>
     resumable && resumable.status === "running" ? asActive(resumable) : null,
   );
@@ -124,6 +126,7 @@ export function useMigrationRun({
       setFailure(t("startFailed"));
       return;
     }
+    madeTeams.current = {};
     setRunId(res.data);
     setAdoptedId(res.data);
     setApiKey("");
@@ -161,7 +164,8 @@ export function useMigrationRun({
     const team = queueRef.current[i]!;
     let home: string;
     if (team.target.kind === "existing") home = team.target.teamId;
-    else if (madeTeams.current[i]) home = madeTeams.current[i]!;
+    else if (madeTeams.current[team.apiKey])
+      home = madeTeams.current[team.apiKey]!;
     else {
       const made = await gqlAction<{ createTeam: { id: string } }, string>(
         CREATE_TEAM,
@@ -174,7 +178,7 @@ export function useMigrationRun({
       if (!made.ok || !made.data)
         return toast.error(made.ok ? t("teamFailed") : made.error);
       home = made.data;
-      madeTeams.current[i] = home;
+      madeTeams.current[team.apiKey] = home;
       router.refresh();
     }
     const failed = await landIn(i, home, team.apiKey);
@@ -302,6 +306,25 @@ export function useMigrationRun({
         teamId: r.teamId,
       });
   }
+  function bringMoreTeams() {
+    updateQueue(
+      afterSession(
+        queueRef.current,
+        sessionRuns.map((r) => r.status),
+      ),
+    );
+    resetPlan();
+    setStep("connect");
+  }
+  // The report stays reachable until the next team is given.
+  function leaveReport() {
+    if (!report) return;
+    void closeReport();
+    setSessionRuns([]);
+    setReport(null);
+    setRunId(null);
+    setAdoptedId(null);
+  }
   async function mintLinkFor(run: SessionRun) {
     setMintingFor(run.id);
     const res = await gqlAction<{ mintRegistrationLink: string }, string>(
@@ -309,7 +332,7 @@ export function useMigrationRun({
       {
         input: {
           mode: "existing_teams",
-          teamAssignments: [{ teamId: run.teamId, role: "member" }],
+          teamAssignments: [{ teamId: run.teamId, rank: "member" }],
         },
       },
       (d) => d.mintRegistrationLink,
@@ -428,6 +451,8 @@ export function useMigrationRun({
     startChain,
     stopRun,
     closeReport,
+    bringMoreTeams,
+    leaveReport,
     resetToStart,
     forgetQueue,
   };

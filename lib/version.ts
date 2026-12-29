@@ -11,10 +11,18 @@ export const DEPLO_DEV_BUILD: boolean = process.env.DEPLO_DEV_BUILD === "1";
 export const AGENT_VERSION: string = agentPin.agent;
 export const AGENT_MIN_VERSION: string = agentPin.agentMin;
 
+/** The extension API versions this Deplo speaks: one a manifest names and this list lacks stops that extension. */
+export const EXTENSION_APIS: readonly string[] = agentPin.extensionApis;
+
 // ADR-0041: whether this release is an update stop, and the stop an instance must pass to install it.
 export const UPDATE_STOP: boolean = agentPin.updateStop;
 export const REQUIRED_STOP: string | null =
   bareVersion(agentPin.requiresStop) || null;
+
+/** The manual step this release asked for: who runs it has already taken it. */
+export const MANUAL_STEP_TAKEN: string | undefined = (
+  agentPin as { manualUpdate?: string }
+).manualUpdate;
 
 export const AGENT_TOO_OLD_MESSAGE =
   "This server is being updated. Deplo retries on its own; an instance admin can retry it now.";
@@ -46,8 +54,8 @@ type Semver = { core: [number, number, number]; pre: string[] };
 function parseSemver(v: string): Semver | null {
   const m = bareVersion(v).match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?/);
   if (!m) return null;
-  // `git describe` (0.2.0-8-gb39f8a7) is a build AFTER the tag, not a canary of it.
-  const pre = m[4] && !/^\d+-g[0-9a-f]{4,}(-dirty)?$/.test(m[4]) ? m[4] : "";
+  // `git describe` (0.2.0-8-gb39f8a7) is a build AFTER the tag, not a canary of it: it ranks as its tag.
+  const pre = m[4]?.replace(/(^|-)\d+-g[0-9a-f]{4,}(-dirty)?$/, "");
   return {
     core: [Number(m[1]), Number(m[2]), Number(m[3])],
     pre: pre ? pre.split(".") : [],
@@ -148,7 +156,7 @@ export function versionAtLeast(version: string, min: string): boolean {
 }
 
 // The first agent release that links (ADR-0040): a fixed fact, never moved with `agentMin`.
-export const AGENT_LINK_VERSION = "0.5.1-canary.10";
+const AGENT_LINK_VERSION = "0.5.1-canary.10";
 
 /** What a Deplo with floor `min` can do with a server's agent: use it, update it, wait for it to connect, or for a reinstall. */
 export type AgentReach = "usable" | "updatable" | "unlinked" | "reinstall";

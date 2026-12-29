@@ -13,7 +13,6 @@ import { requireActiveTeamId } from "../../membership";
 import { userError } from "../../i18n/user-error";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import { loadTeamApp } from "../app-graph-load";
-import { isDockerLevelStderr } from "../../infra/docker";
 import { connectAgent } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { AgentUnreachableError } from "../../infra/agent-client/errors";
@@ -22,6 +21,7 @@ import { serverSupports } from "../../infra/agent-client/preflight";
 import { logMaxDays } from "../instance-settings/settings-store";
 import type { App } from "../../types/app";
 import type { Server } from "../../types/server";
+import { answerCommand, type CommandAnswer } from "./command";
 import {
   ALL_REPLICAS_PREFIX,
   replicaGroupOf,
@@ -32,6 +32,7 @@ import {
   listInstances,
   type ConsoleInstance,
 } from "./instances";
+import { activityText } from "../../i18n/activity-text";
 
 export type { OverviewAppState, OverviewRuntime } from "./overview-app-states";
 export {
@@ -39,12 +40,8 @@ export {
   listInstances,
   type ConsoleInstance,
 } from "./instances";
-export {
-  getAppRuntime,
-  getOverviewAppStates,
-  type AppRuntime,
-  type RuntimeContainer,
-} from "./runtime";
+export { getAppRuntime, getOverviewAppStates } from "./runtime";
+export type { AppRuntime, RuntimeContainer } from "./runtime-summary";
 
 export const CONSOLE_OFF_MESSAGE = "! the console is turned off for this app";
 
@@ -107,16 +104,12 @@ interface InstanceTarget {
   serverId: string;
 }
 
-async function listInstanceTargets(
-  p: App,
-): Promise<{ targets: InstanceTarget[] }> {
-  return {
-    targets: (await listInstances(p)).map((instance) => ({
-      instance,
-      target: instance.name,
-      serverId: p.serverId,
-    })),
-  };
+async function listInstanceTargets(p: App): Promise<InstanceTarget[]> {
+  return (await listInstances(p)).map((instance) => ({
+    instance,
+    target: instance.name,
+    serverId: p.serverId,
+  }));
 }
 
 function pickTarget(
@@ -135,7 +128,7 @@ async function consoleInstancesForDisplay(p: App): Promise<{
   instances: ConsoleInstance[];
 }> {
   try {
-    const { targets } = await listInstanceTargets(p);
+    const targets = await listInstanceTargets(p);
     return {
       instances: targets.length
         ? targets.map((c) => ({ ...c.instance, name: c.target }))
@@ -204,11 +197,7 @@ export async function getShellLabel(
     throw userError("apps.notFound");
   let pick: InstanceTarget | undefined;
   try {
-    pick = pickTarget(
-      (await listInstanceTargets(p)).targets,
-      target,
-      "running",
-    );
+    pick = pickTarget(await listInstanceTargets(p), target, "running");
   } catch (e) {
     if (!(e instanceof AgentUnreachableError)) throw e;
   }
@@ -252,7 +241,7 @@ export async function resolveAttachTarget(
 
   let targets: InstanceTarget[];
   try {
-    ({ targets } = await listInstanceTargets(p));
+    targets = await listInstanceTargets(p);
   } catch (e) {
     if (e instanceof AgentUnreachableError)
       return { ok: false, reason: "unreachable" };
@@ -328,51 +317,18 @@ export async function execInContainer(
   appId: string,
   rawCommand: string,
   target?: string,
-): Promise<{ output: string; detach?: boolean }> {
+): Promise<CommandAnswer> {
   const { teamId } = await requireAppCapability(appId, "open_app_console");
   const p = await loadTeamApp(appId, teamId);
   if (!p) return { output: "Error: project not found" };
   if (!p.consoleEnabled) return { output: CONSOLE_OFF_MESSAGE, detach: true };
 
-  const command = rawCommand.trim();
-  if (!command) return { output: "" };
-  if (command === "exit" || command === "logout")
-    return { output: "session closed", detach: true };
-  if (command === "clear") return { output: "\f" };
-
-  try {
-    const pick = pickTarget(
-      (await listInstanceTargets(p)).targets,
-      target,
-      "first",
-    );
-    if (!pick) return { output: `! no such instance: ${target}` };
-
-    const res = await execOnAgent(p, pick, command);
-
-    if (isDockerLevelStderr(res.stderr)) {
-      const reason =
-        res.stderr.trim() || `docker exec failed (exit ${res.code})`;
-      return { output: `! ${reason}` };
-    }
-
-    const body = [res.stdout, res.stderr]
-      .filter(Boolean)
-      .join("\n")
-      .replace(/\n+$/, "");
-    if (res.code !== 0) {
-      const hint = `[exit ${res.code}]`;
-      return { output: body ? `${body}\n${hint}` : hint };
-    }
-    return { output: body };
-  } catch (e) {
-    if (e instanceof AgentUnreachableError) {
-      return { output: `! Server unreachable: ${e.message}` };
-    }
-    return {
-      output: `! ${e instanceof Error ? e.message : "command failed"}`,
-    };
-  }
+  return answerCommand(rawCommand, async (command) => {
+    const pick = pickTarget(await listInstanceTargets(p), target, "first");
+    return pick
+      ? execOnAgent(p, pick, command)
+      : `! no such instance: ${target}`;
+  });
 }
 
 async function execOnAgent(
@@ -403,7 +359,9 @@ export async function setConsoleEnabled(
   const user = await getCurrentUser();
   await recordActivity(
     "app",
-    `${enabled ? "Enabled" : "Disabled"} the console for ${rows[0].name}`,
+    activityText(enabled ? "apps.consoleOn" : "apps.consoleOff", {
+      app: rows[0].name,
+    }),
     user?.name ?? "Deplo",
     appId,
   );

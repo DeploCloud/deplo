@@ -27,7 +27,10 @@ import {
 } from "@/components/storage/database-link-form";
 import { gqlAction } from "@/lib/graphql-client";
 import { DEFAULT_LINK_KEY, reachable } from "@/lib/databases/link";
-import type { AppLinkOption, DatabaseAppLink } from "@/lib/data/database-links";
+import type {
+  AppLinkOption,
+  DatabaseAppLink,
+} from "@/lib/data/databases/link-options";
 import type { DatabaseType } from "@/lib/types/database";
 import { DbNoAppsArt } from "@/components/art/data";
 

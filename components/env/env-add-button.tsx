@@ -2,6 +2,7 @@
 
 import { ChevronDown, Database, Plus, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { SlotMenuItems } from "@/components/extensions/slot-panel";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,11 +20,13 @@ const MORE = [
 
 // The left half adds a row in the list; the chevron opens what is picked, not typed.
 export function EnvAddButton({
+  appId,
   onAdd,
   onMore,
   disabled,
   size = "default",
 }: {
+  appId: string;
   onAdd: () => void;
   onMore: (kind: AddKind) => void;
   disabled?: boolean;
@@ -68,6 +71,7 @@ export function EnvAddButton({
               </div>
             </DropdownMenuItem>
           ))}
+          <SlotMenuItems slot="app.variables" id={appId} on={{ appId }} />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

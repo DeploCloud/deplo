@@ -34,10 +34,19 @@ agent_is_ours() {
 # This machine's own server: its agent is replaced, never refused as a second install.
 run_agent_installer() {
   if grep -q token-stdin "$1"; then
-    printf '%s\n' "$HOST_TOKEN" | DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" bash "$1" - "$AGENT_BOOTSTRAP_URL" --quiet
+    printf '%s\n' "$HOST_TOKEN" | DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" DEPLO_NO_USERNS_REMAP="${NO_USERNS_REMAP:-0}" bash "$1" - "$AGENT_BOOTSTRAP_URL" --quiet
   else
-    DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" bash "$1" "$HOST_TOKEN" "$AGENT_BOOTSTRAP_URL" --quiet
+    DEPLO_REINSTALL=1 DEPLO_IP_FAMILY="${IP_FAMILY:-}" DEPLO_NO_USERNS_REMAP="${NO_USERNS_REMAP:-0}" bash "$1" "$HOST_TOKEN" "$AGENT_BOOTSTRAP_URL" --quiet
   fi
+}
+
+# Installed is not enrolled: the certificate is what the panel answers with.
+agent_enrolled() {
+  local i=0
+  until [ -s /var/lib/deplo-agent/agent.crt ]; do
+    i=$((i + 1)); [ "$i" -lt 30 ] || return 1
+    sleep 1
+  done
 }
 
 enroll_this_host() {
@@ -45,7 +54,8 @@ enroll_this_host() {
     # Only an UPDATE keeps an agent that is here: a fresh install minted a new
     # secret, so a new CA, and an agent enrolled with the previous one answers
     # nothing - it read as "already installed" and every deploy then failed.
-    if [ "$MODE" = update ] && agent_is_ours; then
+    # Its certificate says it enrolled: without one, a re-run is the way to finish.
+    if [ "$MODE" = update ] && [ -s /var/lib/deplo-agent/agent.crt ] && agent_is_ours; then
       ok "Server agent already installed on this host"
       return 0
     fi
@@ -64,7 +74,7 @@ enroll_this_host() {
   trace_off                      # $HOST_TOKEN is on this command line
   code="$(curl -sSL -o "$script" -w '%{http_code}' \
             "$AGENT_BOOTSTRAP_URL/install-agent.sh" </dev/null 2>&9 || true)"
-  if [ "$code" = 200 ] && run_agent_installer "$script" >&9 2>&9; then
+  if [ "$code" = 200 ] && run_agent_installer "$script" >&9 2>&9 && agent_enrolled; then
     trace_on
     rm -f "$script"
     spin_ok "Server agent installed" "this host is now a Deplo server"

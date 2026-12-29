@@ -408,6 +408,7 @@ const SKIP = new Set([
   "logout",
   "completeSetup",
   "registerThroughLink",
+  "activateAccount",
   "verifyTwoFactorLogin",
   "changePassword",
   "updateProfile",

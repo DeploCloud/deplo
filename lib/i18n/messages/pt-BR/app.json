@@ -32,12 +32,13 @@
     "line": "L{line}"
   },
   "logs": {
-    "art": "Um painel de logs vazio se enchendo de linhas de saída, uma após a outra",
+    "art": "Uma janela de logs com uma linha em vermelho",
     "failure": {
       "unreachable": "Este servidor está offline. Verifique se a máquina está ligada e conectada à internet.",
       "notFound": "Essa parte da App não existe mais no servidor dela.",
       "denied": "Esse log não pertence a esta App.",
       "forbidden": "Você não tem mais acesso a esses logs.",
+      "replaced": "Há logs ao vivo demais abertos, então um mais novo tomou o lugar deste. Feche outro e reconecte.",
       "failed": "O stream de logs falhou."
     },
     "stream": {
@@ -101,7 +102,8 @@
     "connectingTitle": "Conectando ao console",
     "connectingDescription": "A App acabou de iniciar, conectando agora.",
     "notRunningTitle": "A App não está em execução",
-    "notRunningDescription": "Faça deploy desta App e volte para abrir um console nela."
+    "notRunningDescription": "Faça deploy desta App e volte para abrir um console nela.",
+    "failedDescription": "A App ainda não está respondendo. Tente de novo em instantes."
   },
   "image": {
     "searchingTags": "Buscando tags",
@@ -148,6 +150,7 @@
   },
   "production": {
     "title": "Deploy de produção",
+    "titleIn": "Deploy de {environment}",
     "buildLogs": "Logs do build",
     "visit": "Visitar",
     "source": "Origem",
@@ -418,5 +421,13 @@
       "emptyTitle": "Nenhuma prévia de pull request ainda",
       "emptyDescription": "Abra uma pull request para o branch de deploy desta App e {brand} cria uma prévia com URL própria, depois publica o link na pull request."
     }
+  },
+  "extensions": {
+    "failed": "{name} não conseguiu fazer isso.",
+    "confirm": "A extensão {name} executa isso em <strong>{app}</strong>.",
+    "confirmAlone": "A extensão {name} executa isso.",
+    "more": "{count, plural, one {Mostrar mais #} other {Mostrar mais #}}",
+    "less": "Mostrar menos",
+    "menu": "Extensões"
   }
 }

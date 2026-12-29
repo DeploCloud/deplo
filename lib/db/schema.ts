@@ -14,6 +14,7 @@ export {
 } from "./schema/auth";
 export { schedulerLease } from "./schema/scheduler";
 export * from "./schema/control-plane/access-control";
+export * from "./schema/control-plane/account-links";
 export * from "./schema/control-plane/activity";
 export * from "./schema/control-plane/api-tokens";
 export * from "./schema/control-plane/apps";
@@ -31,8 +32,10 @@ export * from "./schema/control-plane/env-vars";
 export * from "./schema/control-plane/extensions";
 export * from "./schema/control-plane/identity";
 export * from "./schema/control-plane/instance";
+export * from "./schema/control-plane/quotas";
 export * from "./schema/control-plane/integrations";
 export * from "./schema/control-plane/migration";
+export * from "./schema/control-plane/network";
 export * from "./schema/control-plane/notifications";
 export * from "./schema/control-plane/projects";
 export * from "./schema/control-plane/security-updates";
@@ -54,6 +57,7 @@ import {
 } from "./schema/auth";
 import { schedulerLease } from "./schema/scheduler";
 import * as cpAccessControl from "./schema/control-plane/access-control";
+import * as cpAccountLinks from "./schema/control-plane/account-links";
 import * as cpActivity from "./schema/control-plane/activity";
 import * as cpApiTokens from "./schema/control-plane/api-tokens";
 import * as cpApps from "./schema/control-plane/apps";
@@ -71,8 +75,10 @@ import * as cpEnvVars from "./schema/control-plane/env-vars";
 import * as cpExtensions from "./schema/control-plane/extensions";
 import * as cpIdentity from "./schema/control-plane/identity";
 import * as cpInstance from "./schema/control-plane/instance";
+import * as cpQuotas from "./schema/control-plane/quotas";
 import * as cpIntegrations from "./schema/control-plane/integrations";
 import * as cpMigration from "./schema/control-plane/migration";
+import * as cpNetwork from "./schema/control-plane/network";
 import * as cpNotifications from "./schema/control-plane/notifications";
 import * as cpProjects from "./schema/control-plane/projects";
 import * as cpSecurityUpdates from "./schema/control-plane/security-updates";
@@ -94,6 +100,7 @@ export const schema = {
   oauthClientAssertion,
   schedulerLease,
   ...cpAccessControl,
+  ...cpAccountLinks,
   ...cpActivity,
   ...cpApiTokens,
   ...cpApps,
@@ -111,8 +118,10 @@ export const schema = {
   ...cpExtensions,
   ...cpIdentity,
   ...cpInstance,
+  ...cpQuotas,
   ...cpIntegrations,
   ...cpMigration,
+  ...cpNetwork,
   ...cpNotifications,
   ...cpProjects,
   ...cpSecurityUpdates,

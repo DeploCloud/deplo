@@ -37,11 +37,12 @@ import {
   IMAGE_DIRECT_CAPABILITY,
   IMAGE_INVENTORY_CAPABILITY,
 } from "../infra/agent-client/hello-capabilities";
-import { builtByDeplo } from "./fix-kind";
-import { registryState, repoDigestFor, repositoryOf } from "./registry-check";
+import { repoDigestFor } from "./registry-check";
+import { messageOf } from "../utils";
+import { candidateTarget } from "./newer-build";
 
 // ponytail: a few images per server per tick; a large backfill takes a few ticks, raise if fleets grow.
-export const INVENTORIES_PER_TICK = 3;
+const INVENTORIES_PER_TICK = 3;
 const RETRY_FAILED_MS = 24 * 60 * 60_000;
 
 type WorkloadRow = typeof workloadImages.$inferInsert;
@@ -255,6 +256,21 @@ async function storeInventory(
   marks: DepMarks,
 ): Promise<void> {
   const status = STATUS_TEXT[resp.status] ?? "failed";
+  const error = resp.error.slice(0, 500);
+  if (status !== "ok") {
+    // An image id is its content, so a list read before is still right.
+    const kept = await getDb()
+      .update(imageInventories)
+      .set({ error: error || status, scannedAt: now })
+      .where(
+        and(
+          eq(imageInventories.imageId, imageId),
+          eq(imageInventories.status, "ok"),
+        ),
+      )
+      .returning({ imageId: imageInventories.imageId });
+    if (kept.length > 0) return;
+  }
   const pkgs = new Map<string, typeof imageInventoryPackages.$inferInsert>();
   for (const p of status === "ok" ? resp.packages : []) {
     pkgs.set(`${p.purl}\0${p.location}`, {
@@ -276,7 +292,7 @@ async function storeInventory(
     await tx.insert(imageInventories).values({
       imageId,
       status,
-      error: resp.error.slice(0, 500),
+      error,
       distroId: resp.distroId,
       distroVersion: resp.distroVersion,
       workingDir: resp.workingDir,
@@ -296,7 +312,7 @@ async function storeInventory(
   });
 }
 
-export interface ServerRefresh {
+interface ServerRefresh {
   // False when the server could not be asked: its rows are left as they were.
   reached: boolean;
   inventoried: number;
@@ -345,62 +361,11 @@ export async function refreshServer(
       await readOneCandidate(serverId, conn, now, marks);
     return { reached: true, inventoried };
   } catch (e) {
-    console.warn(
-      `[security-updates] ${serverId}: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.warn(`[security-updates] ${serverId}: ${messageOf(e)}`);
     return { reached: false, inventoried: 0 };
   } finally {
     conn.close();
   }
-}
-
-// The newer build Update would bring: the same tag's newer digest, else the newer tag's.
-export function candidateTarget(
-  w: Pick<
-    typeof workloadImages.$inferSelect,
-    | "imageRef"
-    | "repoDigest"
-    | "registryStatus"
-    | "registryDigest"
-    | "newerTagDigest"
-  >,
-): string | null {
-  if (builtByDeplo(w.imageRef) || w.registryStatus !== "ok") return null;
-  const repo = repositoryOf(w.imageRef);
-  if (w.registryDigest && w.repoDigest && w.registryDigest !== w.repoDigest)
-    return `${repo}@${w.registryDigest}`;
-  return w.newerTagDigest ? `${repo}@${w.newerTagDigest}` : null;
-}
-
-type NewerState = Pick<
-  typeof workloadImages.$inferSelect,
-  | "imageRef"
-  | "repoDigest"
-  | "registryStatus"
-  | "registryDigest"
-  | "newerTag"
-  | "newerTagDigest"
-  | "candidateRef"
-  | "candidateStatus"
->;
-
-// The version this workload's own image would move to; null when the same tag got a newer build.
-export function newerVersion(w: NewerState): string | null {
-  const moved =
-    w.registryDigest && w.repoDigest && w.registryDigest !== w.repoDigest;
-  return moved ? null : w.newerTag;
-}
-
-// The newer build was pulled and could not be read: no answer until the next try a day later.
-export function newerUnreadable(w: NewerState): boolean {
-  const target = candidateTarget(w);
-  return (
-    !!target &&
-    w.candidateRef === target &&
-    !!w.candidateStatus &&
-    w.candidateStatus !== "ok" &&
-    w.candidateStatus !== "busy"
-  );
 }
 
 // ponytail: one pull per server per tick, the first that needs one; a queue if images pile up.
@@ -496,50 +461,4 @@ export async function dropUnusedInventories(now: Date): Promise<void> {
         ),
       ),
     );
-}
-
-const REGISTRY_EVERY_MS = 6 * 60 * 60_000;
-
-// Ask each vendor image's registry for its current digest and a newer tag, at most every 6 hours.
-export async function refreshRegistryStates(now: Date): Promise<void> {
-  const before = new Date(now.getTime() - REGISTRY_EVERY_MS).toISOString();
-  const db = getDb();
-  const refs = await db
-    .selectDistinct({ imageRef: workloadImages.imageRef })
-    .from(workloadImages)
-    .where(
-      and(
-        sql`${workloadImages.imageRef} not like 'deplo/%'`,
-        or(
-          isNull(workloadImages.registryCheckedAt),
-          lt(workloadImages.registryCheckedAt, before),
-        ),
-      ),
-    );
-  const stamp = now.toISOString();
-  for (const { imageRef } of refs) {
-    const state = await registryState(imageRef).catch(() => ({
-      status: "unknown" as const,
-    }));
-    const set =
-      state.status === "ok"
-        ? {
-            registryStatus: "ok",
-            registryDigest: state.digest,
-            newerTag: state.newerTag,
-            newerTagDigest: state.newerTagDigest,
-          }
-        : state.status === "private"
-          ? {
-              registryStatus: "private",
-              registryDigest: null,
-              newerTag: null,
-              newerTagDigest: null,
-            }
-          : {};
-    await db
-      .update(workloadImages)
-      .set({ ...set, registryCheckedAt: stamp })
-      .where(eq(workloadImages.imageRef, imageRef));
-  }
 }

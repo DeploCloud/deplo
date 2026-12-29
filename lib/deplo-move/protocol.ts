@@ -1,7 +1,8 @@
 // The wire between two Deplos during a Deplo move (ADR-0035). Both sides run this file; a change bumps MOVE_PROTOCOL.
 import type { DbSchema } from "@deplocloud/sdk/manifest";
+import type { InstanceProfile } from "../data/hosting/profile";
 
-export const MOVE_PROTOCOL = 5;
+export const MOVE_PROTOCOL = 6;
 
 // A move code names itself, so it is never mistaken for an API token (`deplo_`).
 export const MOVE_CODE_PREFIX = "dmove_";
@@ -18,7 +19,7 @@ export const MOVE_PEER_URL_HEADER = "x-deplo-move-peer-url";
 // The filename of an uploaded archive, on the `upload` step's response.
 export const MOVE_FILENAME_HEADER = "x-deplo-move-filename";
 
-export const MOVE_STEPS = [
+const MOVE_STEPS = [
   "hello",
   "dump",
   "workload",
@@ -92,6 +93,8 @@ export interface MoveHello {
   version: string;
   // The last migration tag of the source's schema: a row copy needs both sides on the same one.
   schema: string;
+  // A move needs the same profile on both sides.
+  profile: InstanceProfile;
   instance: string;
   panelUrl: string | null;
   state: SourceMoveState;
@@ -103,6 +106,8 @@ export interface MoveHello {
     servers: number;
   };
   servers: MoveServerSummary[];
+  // Teams with a dedicated IP, by name: the new machines do not have it.
+  dedicatedIpTeams?: string[];
 }
 
 export type WorkloadKind = "app" | "database";

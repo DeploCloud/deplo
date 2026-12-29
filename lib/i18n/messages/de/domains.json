@@ -3,7 +3,7 @@
   "optional": "(optional)",
   "page": {
     "metaTitle": "App-Domains",
-    "noGeneratedAddress": "Keine generierte Adresse: {brand} kennt die Adresse dieses Servers nicht.",
+    "noGeneratedAddress": "Keine generierte Adresse: {brand} kennt die Adresse dieses Servers nicht. Ein Admin kann sie in den Servereinstellungen angeben.",
     "emptyTitle": "Keine Domains",
     "emptyDescription": "Füge dieser App eine eigene Domain hinzu."
   },
@@ -174,7 +174,7 @@
     "cachesForget": "Caches vergessen den alten Eintrag von {name}",
     "hitVerify": "Klicke auf Prüfen, sobald der Eintrag steht.",
     "onItsOwn": "Das Routing startet von selbst, sobald der Eintrag steht.",
-    "everyThirty": "Alle 30 Sekunden geprüft, bei den Nameservern der Domain selbst."
+    "automatic": "Automatisch geprüft, bei den Nameservern der Domain selbst."
   },
   "notices": {
     "viewDomains": "Domains ansehen"

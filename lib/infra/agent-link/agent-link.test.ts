@@ -29,7 +29,17 @@ import {
 } from "../../agent/cert-renewal";
 import { certFingerprint, issueAgentServerCert } from "../../agent/pki";
 import { AGENT_VERSION } from "../../version";
-import { connectAgent, openAgent } from "../agent-client/connect";
+import {
+  __setAgentConnectorForTest,
+  connectAgent,
+  openAgent,
+} from "../agent-client/connect";
+import type { AgentConnection } from "../agent-client/connection";
+import {
+  HOST_GUARD_CAPABILITY,
+  SMTP_BLOCK_CAPABILITY,
+  USERNS_REMAP_CAPABILITY,
+} from "../agent-client/hello-capabilities";
 import { dropAgentChannel } from "../agent-client/channel-pool";
 import {
   AgentTooOldError,
@@ -235,6 +245,58 @@ test("a call to a server whose agent links in rides the link", async () => {
 
   assert.equal(await helloOver(), AGENT_VERSION);
   assert.equal(agent.connections().opened, 0, "nothing dialed the agent");
+});
+
+test("a link sets the server up in a hosting Deplo, and only there", async (t) => {
+  const profile = Symbol.for("deplo.instance-profile");
+  const slot = globalThis as unknown as Record<symbol, unknown>;
+  const firewalls: unknown[] = [];
+  let reached = 0;
+  __setAgentConnectorForTest(async () => {
+    reached++;
+    return {
+      applyHostFirewall: async (req: unknown) => void firewalls.push(req),
+      close() {},
+    } as unknown as AgentConnection;
+  });
+  const guarded = await startFakeAgent({
+    capabilities: [
+      HOST_GUARD_CAPABILITY,
+      SMTP_BLOCK_CAPABILITY,
+      USERNS_REMAP_CAPABILITY,
+    ],
+  });
+  t.after(async () => {
+    __setAgentConnectorForTest();
+    delete slot[profile];
+    dropAgentChannel("srv_guarded");
+    await guarded.stop();
+  });
+  await seedServerRow(db, {
+    id: "srv_guarded",
+    ip: "127.0.0.1",
+    host: "127.0.0.1",
+    agent: {
+      certFingerprint: guarded.fingerprint,
+      certPem: guarded.certPem,
+      version: AGENT_VERSION,
+    },
+  });
+  slot[profile] = "standard";
+  let up = linkUp("srv_guarded");
+  const first = await guarded.link(door);
+  await up;
+  const down = linkDown("srv_guarded");
+  first.drop();
+  await down;
+  assert.equal(reached, 0);
+
+  slot[profile] = "hosting";
+  up = linkUp("srv_guarded");
+  await guarded.link(door);
+  await up;
+  await eventually(() => firewalls.length === 1);
+  assert.deepEqual(firewalls, [{ blockSmtp: true, guardHost: true }]);
 });
 
 test("two links with one identity arriving together: one is admitted, the other refused as a copy", async () => {

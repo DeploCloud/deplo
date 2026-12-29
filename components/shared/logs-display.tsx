@@ -21,8 +21,7 @@ import {
   clampLogSize,
   parseLogsDisplay,
   type LogsDisplay,
-} from "@/lib/logs-display";
-import { cn } from "@/lib/utils";
+} from "@/lib/logs/logs-display";
 
 function read(): LogsDisplay {
   try {
@@ -45,7 +44,7 @@ export function LogsDisplayVars() {
   return null;
 }
 
-export function LogsDisplayMenu({ className }: { className?: string }) {
+export function LogsDisplayMenu() {
   const t = useTranslations("shared.logsDisplay");
   const tc = useTranslations("common");
   const [display, setDisplay] = React.useState<LogsDisplay>(DEFAULTS);
@@ -65,11 +64,7 @@ export function LogsDisplayMenu({ className }: { className?: string }) {
     <Popover onOpenChange={(open) => open && setDisplay(read())}>
       <SimpleTooltip content={t("display")}>
         <PopoverTrigger asChild>
-          <Button
-            variant="ghost"
-            aria-label={t("display")}
-            className={cn("size-9", className)}
-          >
+          <Button variant="ghost" aria-label={t("display")} className="size-9">
             <Type className="size-3.5" />
           </Button>
         </PopoverTrigger>

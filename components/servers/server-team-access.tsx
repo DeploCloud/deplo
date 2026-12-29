@@ -106,7 +106,7 @@ export function ServerTeamAccess({
   );
 }
 
-export function TeamChecklist({
+function TeamChecklist({
   teams,
   value,
   onChange,
@@ -285,7 +285,6 @@ export function AccessOption({
   selected,
   disabled,
   onSelect,
-  badge,
   accent,
 }: {
   icon: React.ElementType;
@@ -294,7 +293,6 @@ export function AccessOption({
   selected: boolean;
   disabled?: boolean;
   onSelect: () => void;
-  badge?: React.ReactNode;
   accent?: { hue: number; iconClassName: string };
 }) {
   const veil = accent
@@ -322,7 +320,6 @@ export function AccessOption({
       <span className="flex items-center gap-1.5 text-sm font-medium">
         <Icon className={cn("size-4", accent?.iconClassName)} />
         {title}
-        {badge}
         {selected && <Check className="ml-auto size-4 text-primary" />}
       </span>
       <span className="text-xs text-muted-foreground">{description}</span>

@@ -8,7 +8,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { countBy } from "@/components/shared/facet-filtering";
 import { useUrlFacets } from "@/components/shared/filter-facet";
 import { ListToolbar } from "@/components/shared/list-toolbar";
-import { GitHubIcon, NpmIcon } from "@/components/shared/brand-icons";
+import { GitHubIcon } from "@/components/shared/brand-icons";
+import { NpmIcon } from "@/components/shared/service-icons";
 import { Badge } from "@/components/ui/badge";
 import { Bone } from "@/components/ui/skeleton";
 import {
@@ -119,9 +120,6 @@ function LicensesHead({
         {head("name", t("package"))}
         {head("version", t("version"), "hidden sm:table-cell")}
         {head("license", t("license"))}
-        <TableHead className="hidden text-right sm:table-cell">
-          {t("source")}
-        </TableHead>
       </TableRow>
     </TableHeader>
   );
@@ -132,10 +130,20 @@ const NAME_CELL = "w-full max-w-0 min-w-40";
 
 // One option, so the facet draws as it will once loaded, not as an empty one.
 const PLACEHOLDER_OPTIONS = [{ value: "", label: "" }];
+// Enough rows to fill the About dialog, so the list never looks half loaded.
 const SKELETON_PACKAGES = [
   "@scope/package",
   "package-name",
   "a-longer-package",
+  "short",
+  "@scope/another-one",
+  "util-lib",
+  "a-package-with-name",
+  "tiny-pkg",
+  "@org/plugin-thing",
+  "parser",
+  "some-helper-lib",
+  "@scope/core",
 ];
 
 export function LicensesPanelSkeleton() {
@@ -168,7 +176,6 @@ export function LicensesPanelSkeleton() {
                     <Badge variant="secondary">MIT</Badge>
                   </Bone>
                 </TableCell>
-                <TableCell className="hidden sm:table-cell" />
               </TableRow>
             ))}
           </TableBody>
@@ -261,14 +268,9 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
                     {n.version}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="max-w-48">
+                    <Badge variant="secondary" className="max-w-32 sm:max-w-40">
                       <span className="min-w-0 truncate">{n.license}</span>
                     </Badge>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <div className="flex justify-end gap-1">
-                      <SourceLinks notice={n} />
-                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -292,7 +294,7 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
                   {selected.license}
                 </SheetDescription>
                 <div className="flex gap-1 pt-2">
-                  <SourceLinks notice={selected} labelled />
+                  <SourceLinks notice={selected} />
                 </div>
               </div>
               <pre className="m-4 flex-1 overflow-auto rounded-xl border border-border bg-surface p-3 font-mono text-xs break-words whitespace-pre-wrap">
@@ -306,13 +308,7 @@ export function LicensesPanel({ notices }: { notices: Notice[] }) {
   );
 }
 
-function SourceLinks({
-  notice,
-  labelled,
-}: {
-  notice: Notice;
-  labelled?: boolean;
-}) {
+function SourceLinks({ notice }: { notice: Notice }) {
   const t = useTranslations("platform.licenses");
   const links = [
     notice.github
@@ -332,13 +328,10 @@ function SourceLinks({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={labelled ? undefined : label}
-      title={labelled ? undefined : label}
-      onClick={(e) => e.stopPropagation()}
       className="inline-flex items-center gap-1.5 rounded-md p-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
     >
       <Icon className="size-4" />
-      {labelled && label}
+      {label}
     </a>
   ));
 }

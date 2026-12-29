@@ -32,7 +32,7 @@ const LEVEL_RANK: Record<Level, number> = {
   critical: 1,
   high: 2,
 };
-const FIX_RANK: Record<FixKind, number> = {
+export const FIX_RANK: Record<FixKind, number> = {
   code: 0,
   rebuild: 1,
   update: 2,

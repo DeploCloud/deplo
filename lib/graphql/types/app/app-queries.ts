@@ -12,7 +12,8 @@ import { DeploymentRef } from "./deployment-object";
 import {
   composeNameClashes,
   type ComposeNameClash,
-} from "@/lib/data/apps/create";
+} from "@/lib/data/apps/name-clashes";
+import { deletingEmptiesTeam } from "@/lib/data/apps/bulk";
 import { listApps, getAppBySlug } from "@/lib/data/apps/listing";
 import { previewRepoFramework } from "@/lib/data/apps/settings";
 import {
@@ -20,7 +21,7 @@ import {
   type AppTransferDatabase,
   type AppTransferInfo,
   type AppTransferTarget,
-} from "@/lib/data/app-transfer";
+} from "@/lib/data/apps/team-transfer";
 import {
   frameworkById,
   type FrameworkDefinition,
@@ -202,6 +203,11 @@ const AppTransferInfoRef = builder
           "always dropped on transfer - a token is owned by the active team " +
           "and cannot be assumed to reach the repository from another one.",
       }),
+      deletesTeam: t.exposeBoolean("deletesTeam", {
+        description:
+          "Whether the active team is deleted with this transfer, databases and " +
+          "backups included: it was made for its Apps alone, and this is the last.",
+      }),
       cronCount: t.exposeInt("cronCount", {
         description: "Cron jobs of this app - removed on transfer.",
       }),
@@ -216,6 +222,16 @@ const AppTransferInfoRef = builder
           "The same databases, with what it takes to transfer each one along " +
           "through transferAppToTeam's databaseIds.",
         resolve: (x) => x.databases,
+      }),
+      dedicatedIps: t.exposeStringList("dedicatedIps", {
+        description:
+          "Dedicated IP addresses given to this app alone. They are freed on " +
+          "transfer: the app does not take them along.",
+      }),
+      portsClose: t.exposeBoolean("portsClose", {
+        description:
+          "True when freeing them closes the app's published ports until the " +
+          "new team has a dedicated IP address on that server.",
       }),
       peopleLosingAccess: t.exposeInt("peopleLosingAccess", {
         description:
@@ -267,6 +283,25 @@ builder.queryFields((t) => ({
       "the viewer's other teams could take it.",
     args: { appId: t.arg.id({ required: true }) },
     resolve: (_r, { appId }) => appTransferInfo(appId),
+  }),
+  deletingEmptiesTeam: t.field({
+    type: "Boolean",
+    authScopes: { capability: "delete_apps" },
+    description:
+      "Whether deleting all of these, with every App inside the folders and " +
+      "projects, takes the active team down with its last App. If so, the " +
+      "delete needs deleteEmptyTeam.",
+    args: {
+      appIds: t.arg.idList({ required: false }),
+      folderIds: t.arg.idList({ required: false }),
+      projectIds: t.arg.idList({ required: false }),
+    },
+    resolve: (_r, { appIds, folderIds, projectIds }) =>
+      deletingEmptiesTeam({
+        appIds: appIds?.map(String),
+        folderIds: folderIds?.map(String),
+        projectIds: projectIds?.map(String),
+      }),
   }),
   apps: t.field({
     type: [AppRef],

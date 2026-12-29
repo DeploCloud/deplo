@@ -2,13 +2,19 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
 import {
+  consentScope,
   getOAuthClientForConsent,
   listConnectableTeamIds,
-} from "@/lib/data/mcp-clients";
-import { listScopeTree } from "@/lib/data/tokens/scope-tree";
-import { requireActiveTeamId } from "@/lib/membership";
+} from "@/lib/data/mcp/clients";
+import {
+  PasswordChangeRequiredError,
+  TwoFactorRequiredError,
+} from "@/lib/membership";
 import { rebuildOauthQuery } from "@/lib/auth/oauth-query";
 import { publicBaseUrl } from "@/lib/public-url";
+import { listMyTeams } from "@/lib/data/teams";
+import { UserError } from "@/lib/i18n/user-error";
+import { lockedTeamScreen } from "@/components/teams/team-gate";
 import { ConsentForm } from "@/components/oauth/consent-form";
 import { ConsentRefusal } from "@/components/oauth/consent-refusal";
 
@@ -46,20 +52,30 @@ export default async function OAuthConsentPage(props: {
       <ConsentRefusal title={t("unknownTitle")} detail={t("unknownDetail")} />
     );
 
-  const [tree, activeTeamId, connectableTeamIds] = await Promise.all([
-    listScopeTree(),
-    requireActiveTeamId(),
-    listConnectableTeamIds(),
-  ]);
-
-  if (connectableTeamIds.length === 0)
-    return (
-      <ConsentRefusal
-        clientName={client.name}
-        title={t("noTeamsTitle")}
-        detail={t("noTeamsDetail")}
-      />
-    );
+  const noTeams = (
+    <ConsentRefusal
+      clientName={client.name}
+      title={t("noTeamsTitle")}
+      detail={t("noTeamsDetail")}
+    />
+  );
+  const connectableTeamIds = await listConnectableTeamIds();
+  let shown: Awaited<ReturnType<typeof consentScope>>;
+  try {
+    shown = await consentScope(connectableTeamIds);
+  } catch (e) {
+    // Both extend UserError, so they are asked for first.
+    if (
+      e instanceof TwoFactorRequiredError ||
+      e instanceof PasswordChangeRequiredError
+    )
+      return lockedTeamScreen(e, user, await listMyTeams());
+    // No team, or only part of the ones they have.
+    if (e instanceof UserError) return noTeams;
+    throw e;
+  }
+  if (connectableTeamIds.length === 0) return noTeams;
+  const { tree, activeTeamId } = shown;
 
   return (
     <ConsentForm

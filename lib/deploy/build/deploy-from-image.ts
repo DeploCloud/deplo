@@ -18,7 +18,7 @@ export async function deployRollbackImage(
 ): Promise<DeployLegResult> {
   log(ctx.depId, "info", `Rolling back to the image from deployment ${of}`);
   const { composeYaml, env, network, overlap } = await renderStack(ctx, image);
-  const { outcome } = await tryAgent({
+  const { outcome, observedPort } = await tryAgent({
     depId: ctx.depId,
     serverId: ctx.serverId,
     project: ctx.agentProject,
@@ -34,7 +34,7 @@ export async function deployRollbackImage(
   // The image runs again, so a stack read from the source since then no longer does.
   if (outcome === "agent" && ctx.hasCompose && !ctx.useCompose)
     await recordSourceCompose(ctx.project.id, null);
-  return { outcome: outcome === "agent" ? "agent" : "failed" };
+  return { outcome: outcome === "agent" ? "agent" : "failed", observedPort };
 }
 
 export async function deployDockerImage(
@@ -50,7 +50,7 @@ export async function deployDockerImage(
       { image },
     );
   const { composeYaml, env, network, overlap } = await renderStack(ctx, image);
-  const { outcome } = await tryAgent({
+  const { outcome, observedPort } = await tryAgent({
     depId: ctx.depId,
     serverId: ctx.serverId,
     project: ctx.agentProject,
@@ -63,5 +63,5 @@ export async function deployDockerImage(
     forceRecreate: ctx.forceRecreate,
     ready: ctx.ready,
   });
-  return { outcome: outcome === "agent" ? "agent" : "failed" };
+  return { outcome: outcome === "agent" ? "agent" : "failed", observedPort };
 }

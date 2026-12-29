@@ -42,7 +42,7 @@ export function cloneTargetReady(
   return Boolean(dest && !dest.needs && !repoNameProblem(target.repoName));
 }
 
-export function CloneSourceCard({ clone }: { clone: WizardClone }) {
+function CloneSourceCard({ clone }: { clone: WizardClone }) {
   const t = useTranslations("newApp.clone");
   return (
     <div className="rounded-xl bg-surface p-4">

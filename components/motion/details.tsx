@@ -24,6 +24,9 @@ export function Details({
   );
 }
 
+/** Whether the nearest Details is open, for content read only then. */
+export const useDetailsOpen = () => React.useContext(DetailsOpen);
+
 export function DetailsChevron({
   down,
   className,
@@ -32,10 +35,6 @@ export function DetailsChevron({
   className?: string;
 }) {
   return (
-    <ExpandChevron
-      open={React.useContext(DetailsOpen)}
-      down={down}
-      className={className}
-    />
+    <ExpandChevron open={useDetailsOpen()} down={down} className={className} />
   );
 }

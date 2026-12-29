@@ -11,7 +11,8 @@ import { instanceSettings } from "../../db/schema/control-plane/instance";
 import {
   installExtension,
   stageExtensionPackage,
-} from "../../data/extension-packages";
+} from "../../data/extensions/packages";
+import type { SettingChange } from "../../data/extensions/settings";
 import { seedApp, seedServer } from "../../data/app-graph-test-helpers";
 import {
   seedBackup,
@@ -30,10 +31,9 @@ import type { AgentConnection } from "../../infra/agent-client/connection";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { encryptSecret } from "../../crypto";
 import { nowIso } from "../../ids";
-import { EXTENSION_ACTIONS } from "../catalog";
 import { packDepx } from "../depx-test-helpers";
 
-export const WORKER = readFileSync(
+const WORKER = readFileSync(
   join(import.meta.dirname, "fixture-worker.mjs"),
   "utf8",
 );
@@ -73,10 +73,10 @@ export const probeDepx = (over: Record<string, unknown> = {}) =>
       name: "Probe",
       permissions: [
         ...READS,
-        "secrets.reveal",
         "cron",
         "storage.write",
         "net.fetch: hooks.example.com",
+        "events.subscribe: deployment.succeeded",
       ],
       actions: FUNCTIONS,
       schedules: [{ id: "tick", cron: "* * * * *" }],
@@ -96,15 +96,18 @@ export const asAdmin = <T>(fn: () => Promise<T>) =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
 
 /** Installs a package through the same staging and install the Settings page uses. */
-export async function install(zip: Uint8Array): Promise<string> {
+export async function install(
+  zip: Uint8Array,
+  settings?: SettingChange[],
+): Promise<string> {
   return asAdmin(async () => {
     const staged = await stageExtensionPackage(zip);
     if (!staged.ok) throw new Error(staged.message);
-    return (await installExtension(staged.staged.stagedId)).id;
+    return (await installExtension(staged.staged.stagedId, settings)).id;
   });
 }
 
-/** Two teams, with one of everything the reads look at in team A, and experimental features on. */
+/** Two teams, with one of everything the reads look at in team A, and beta features on. */
 export async function seedInstance(
   db: TestDb,
   more: SeedUser[] = [],
@@ -119,7 +122,9 @@ export async function seedInstance(
   });
   await db.insert(instanceSettings).values({
     id: "default",
-    experimentalFeaturesEnabled: true,
+    extensionsEnabled: true,
+    canaryReleases: true,
+    devMode: true,
     updatedAt: nowIso(),
   });
   await seedServer(db);
@@ -211,6 +216,3 @@ export function fakeLogsAgent(): void {
       }) as unknown as AgentConnection,
   );
 }
-
-export const capabilityOf = (action: (typeof READS)[number]) =>
-  EXTENSION_ACTIONS[action].capability;

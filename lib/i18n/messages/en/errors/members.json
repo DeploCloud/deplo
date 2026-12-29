@@ -52,6 +52,7 @@
     "ownTwoFactor": "You can't reset your own two-factor here. Turn it off from Settings → Security, which asks for a code.",
     "noTwoFactor": "That account does not have two-factor authentication on",
     "ownPasskeys": "You can't remove your own passkeys here. Do it from Settings → Security, which asks for your password.",
-    "noPasskeys": "That account has no passkeys"
+    "noPasskeys": "That account has no passkeys",
+    "staff": "This is a staff account: only the person it belongs to can change it"
   }
 }

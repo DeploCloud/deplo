@@ -3,7 +3,7 @@ import "server-only";
 import type { Folder } from "../../types/team";
 import type { folders } from "../../db/schema/control-plane/projects";
 
-export type FolderRow = typeof folders.$inferSelect;
+type FolderRow = typeof folders.$inferSelect;
 
 export function assembleFolder(row: FolderRow): Folder {
   return {

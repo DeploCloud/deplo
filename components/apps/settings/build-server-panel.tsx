@@ -1,7 +1,6 @@
 "use client";
 
 import { LoadingText } from "@/components/apps/settings/settings-loading";
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Server } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
@@ -15,10 +14,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
+import { useServerChoice } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
-export interface BuildServerChoice {
+interface BuildServerChoice {
   id: string;
   name: string;
   hostArch: string;
@@ -49,6 +49,7 @@ export function BuildServerPanel({
 }) {
   const t = useTranslations("appSettings.buildServer");
   const tn = useTranslations("newApp");
+  const serverChoice = useServerChoice();
   const draft = useSavedDraft(
     {
       value:
@@ -115,34 +116,36 @@ export function BuildServerPanel({
         </LoadingText>
       }
       control={
-        <Select
-          value={value}
-          onValueChange={(v) => draft.set((d) => ({ ...d, value: v }))}
-        >
-          <SelectTrigger className="w-full shrink-0 sm:w-56">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={AUTOMATIC}>{tn("automatic")}</SelectItem>
-            <SelectItem value={SELF}>
-              {t("self", { server: serverName })}
-            </SelectItem>
-            {others.map((c) => (
-              <SelectItem key={c.id} value={c.id} disabled={!compatible(c)}>
-                <span className="flex items-center gap-2">
-                  {c.name}
-                  {!compatible(c) &&
-                    ` - ${
-                      c.hostArch === "" || serverArch === ""
-                        ? t("archUnknown")
-                        : t("archMismatch", { arch: c.hostArch, serverArch })
-                    }`}
-                  <ServerRoleHint isDeploHost={c.isDeploHost} />
-                </span>
+        serverChoice && (
+          <Select
+            value={value}
+            onValueChange={(v) => draft.set((d) => ({ ...d, value: v }))}
+          >
+            <SelectTrigger className="w-full shrink-0 sm:w-56">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={AUTOMATIC}>{tn("automatic")}</SelectItem>
+              <SelectItem value={SELF}>
+                {t("self", { server: serverName })}
               </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+              {others.map((c) => (
+                <SelectItem key={c.id} value={c.id} disabled={!compatible(c)}>
+                  <span className="flex items-center gap-2">
+                    {c.name}
+                    {!compatible(c) &&
+                      ` - ${
+                        c.hostArch === "" || serverArch === ""
+                          ? t("archUnknown")
+                          : t("archMismatch", { arch: c.hostArch, serverArch })
+                      }`}
+                    <ServerRoleHint isDeploHost={c.isDeploHost} />
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )
       }
     >
       {buildsElsewhere && (

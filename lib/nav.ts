@@ -8,13 +8,7 @@ import {
 
 import { flatPath, teamSlugFromPath, withTeam } from "./team-path";
 
-export {
-  useParams,
-  usePathname,
-  useSearchParams,
-  useSelectedLayoutSegment,
-  useSelectedLayoutSegments,
-} from "next/navigation";
+export { useParams, usePathname, useSearchParams } from "next/navigation";
 
 export function useTeamSlug(): string | null {
   return teamSlugFromPath(useNextPathname());

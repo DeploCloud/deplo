@@ -12,7 +12,7 @@ import {
   TRUNCATE_IDENTITY,
   TEAM_A,
 } from "../identity-test-helpers";
-import { setCanaryReleases } from "../release-channel";
+import { setCanaryReleases } from "../updates/release-channel";
 import { activities } from "../../db/schema/control-plane/activity";
 import { DEPLO_VERSION } from "../../version";
 import {
@@ -22,8 +22,8 @@ import {
   updateTarget,
   type UpdateInfo,
 } from "../updates";
-import { PAGE_READ } from "../deplo-github";
-import { devBuildsOf, devUpdateFor, newerBuilds } from "./builds";
+import { PAGE_READ } from "../updates/deplo-github";
+import { devBuildsOf, devUpdateFor, isPast, newerBuilds } from "./builds";
 import { __setDevBuildForTest, besideReleases } from "./update";
 import {
   developerMode,
@@ -163,6 +163,14 @@ describe("developer mode", () => {
       [B, A],
     );
     assert.deepEqual(newerBuilds(branch, ""), []);
+    // Offered by hand, but past the running commit only by date once that one is not on the branch.
+    const [b, a] = branch.builds;
+    assert.equal(isPast(b, branch, A, null), true);
+    assert.equal(isPast(a, branch, B, null), false);
+    const off = "d".repeat(40);
+    assert.equal(isPast(a, branch, off, "2026-12-01T09:30:00Z"), true);
+    assert.equal(isPast(b, branch, off, "2026-12-01T09:30:00Z"), false);
+    assert.equal(isPast(a, branch, off, null), false);
   });
 
   test("a commit names the version it installs as, and waits on an update stop it has not passed", async () => {
@@ -173,13 +181,19 @@ describe("developer mode", () => {
       at: "2026-12-01T10:00:00Z",
     };
     let pkg: unknown = {
-      version: "0.9.0-canary.2",
+      version: DEPLO_VERSION,
       deplo: { requiresStop: "0.9.0" },
     };
-    const capture = captureFetch(() => json(pkg));
+    const capture = captureFetch((url) =>
+      json(
+        url.endsWith("/_journal.json")
+          ? { entries: [{ when: Number.MAX_SAFE_INTEGER }] }
+          : pkg,
+      ),
+    );
     try {
       const waiting = await devUpdateFor(build, ["0.8.0"], PAGE_READ);
-      assert.equal(waiting.version, "0.9.0-canary.2");
+      assert.equal(waiting.version, DEPLO_VERSION);
       assert.match(waiting.blocked ?? "", /has to come after v0\.9\.0/);
       assert.ok(capture.calls[0].url.endsWith(`/${A}/package.json`));
 
@@ -224,12 +238,18 @@ describe("developer mode", () => {
     await asUser(ADMIN, () => setCanaryReleases(true));
     assert.deepEqual(await asUser(ADMIN, () => setDeveloperMode(true)), {
       enabled: true,
+      unlocked: true,
       branch: "main",
     });
+    // Picking Canary leaves it unlocked; only stable takes it away.
+    await asUser(ADMIN, () => setDeveloperMode(false));
+    const canary = await developerMode();
+    assert.deepEqual([canary.enabled, canary.unlocked], [false, true]);
 
     await asUser(ADMIN, () => setCanaryReleases(false));
     await asUser(ADMIN, () => setCanaryReleases(true));
-    assert.equal((await developerMode()).enabled, false);
+    const back = await developerMode();
+    assert.deepEqual([back.enabled, back.unlocked], [false, false]);
   });
 
   test("the branch has to be a name GitHub knows", async () => {
@@ -256,7 +276,11 @@ describe("developer mode", () => {
       const saved = await asUser(ADMIN, () =>
         setDeveloperModeBranch(" feat/dev-mode "),
       );
-      assert.deepEqual(saved, { enabled: true, branch: "feat/dev-mode" });
+      assert.deepEqual(saved, {
+        enabled: true,
+        unlocked: true,
+        branch: "feat/dev-mode",
+      });
       assert.ok(capture.calls.at(-1)!.url.endsWith("/branches/feat/dev-mode"));
     } finally {
       capture.restore();
@@ -359,6 +383,38 @@ describe("developer mode", () => {
     }
   });
 
+  test("an old list GitHub would not renew says so instead of up to date", async () => {
+    await asUser(ADMIN, () => setCanaryReleases(true));
+    await asUser(ADMIN, () => setDeveloperMode(true));
+    const now = { maxAgeMs: 0, priority: "person" } as const;
+    const reset = Math.floor(Date.now() / 1000) + 600;
+    let limited = false;
+    const capture = captureFetch((url) => {
+      if (!url.startsWith("https://api.github.com/")) return json([]);
+      if (limited)
+        return new Response("{}", {
+          status: 403,
+          headers: {
+            "x-ratelimit-limit": "60",
+            "x-ratelimit-remaining": "0",
+            "x-ratelimit-reset": String(reset),
+          },
+        });
+      return json(
+        url.includes("/runs?") ? { workflow_runs: [] } : [{ sha: A }],
+      );
+    });
+    try {
+      assert.equal((await getUpdateInfo(now)).error, undefined);
+      limited = true;
+      const info = await getUpdateInfo(now);
+      assert.match(info.error ?? "", /hourly limit for this instance/);
+      assert.equal(info.retryAt, new Date(reset * 1000).toISOString());
+    } finally {
+      capture.restore();
+    }
+  });
+
   test("commits join the changelog by date, and releases keep their version order", () => {
     const r = (tag: string, at: string, dev = false) => ({
       tag,
@@ -391,6 +447,38 @@ describe("developer mode", () => {
         "v1.0.0-canary.3",
       ],
     );
+  });
+
+  test("a commit that would take Deplo back is never installed", async () => {
+    const build = { sha: A, title: "a", message: "a", at: "" };
+    let version = "0.0.1";
+    let when = Number.MAX_SAFE_INTEGER;
+    const capture = captureFetch((url) =>
+      json(
+        url.endsWith("/_journal.json")
+          ? { entries: [{ when }] }
+          : { version, deplo: {} },
+      ),
+    );
+    const blocked = async () => {
+      await pg.exec("TRUNCATE github_cache");
+      return (await devUpdateFor(build, [], PAGE_READ)).blocked;
+    };
+    try {
+      // main was still on 0.9.2 while a release candidate ran: its installer knew nothing of the new setup.
+      assert.match((await blocked()) ?? "", /is Deplo v0\.0\.1, older than/);
+
+      version = DEPLO_VERSION;
+      assert.equal(await blocked(), null);
+
+      when = 1;
+      assert.match(
+        (await blocked()) ?? "",
+        /changed by a commit newer than commit aaaaaaa/,
+      );
+    } finally {
+      capture.restore();
+    }
   });
 
   test("a dev build with developer mode off is offered the newest release, whatever its version", async () => {

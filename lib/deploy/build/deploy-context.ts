@@ -22,7 +22,7 @@ import { rerouteApp } from "./reroute";
 import { composeBuildsFromSource } from "./source-compose";
 import { messageOf } from "../../utils";
 
-export type DeployLegOutcome = "agent" | "failed" | "stack";
+type DeployLegOutcome = "agent" | "failed" | "stack";
 
 export interface DeployLegResult {
   // "stack": the source's compose file was deployed, and that path committed the outcome itself.
@@ -134,12 +134,12 @@ export async function adoptPort(
   );
   try {
     await adoptObservedPort(ctx.project.id, { from, to, service });
-    await rerouteApp(ctx.project.id);
+    await rerouteApp(ctx.project.id, { listensOn: to });
   } catch (e) {
     log(
       ctx.depId,
       "warn",
-      `Could not move the domain to port ${to} yet: ${e instanceof Error ? e.message : String(e)}`,
+      `Could not move the domain to port ${to} yet: ${messageOf(e)}`,
     );
   }
 }
@@ -238,6 +238,6 @@ export function noCodeButCompose(
       depId,
       "error",
       `${file.path} is the app here: it runs ready-made images and leaves Railpack no code to build. ` +
-        "Pick Docker Compose in Settings -> Build & output to deploy it.",
+        "Pick Docker Compose in Settings -> Deployments to deploy it.",
     );
 }

@@ -16,27 +16,12 @@ import {
   loadOverviewAppStates,
   type OverviewAppState,
 } from "./overview-app-states";
-
-export interface RuntimeContainer {
-  name: string;
-  service: string;
-  state: string;
-  health: string;
-  restartCount: number;
-  startedAtUnix: number;
-  running: boolean;
-  exposed: boolean;
-}
-
-export interface AppRuntime {
-  total: number;
-  running: number;
-  restarting: number;
-  unhealthy: number;
-  missing: string[];
-  containers: RuntimeContainer[];
-  unreachable: boolean;
-}
+import {
+  summarizeRuntime,
+  unknownRuntime,
+  type AppRuntime,
+  type RuntimeContainer,
+} from "./runtime-summary";
 
 const RUNTIME_TTL_MS = 3_000;
 const runtimeCache = new Map<string, { at: number; value: AppRuntime }>();
@@ -106,34 +91,13 @@ async function probeRuntime(p: App): Promise<AppRuntime> {
     if (!p.compose && present.has(containerName(p))) present.add(p.slug);
     const missing = declared.filter((s) => !present.has(s));
 
-    return {
-      total: containers.length,
-      running: containers.filter((c) => c.running).length,
-      restarting: containers.filter((c) => c.state === "restarting").length,
-      unhealthy: containers.filter((c) => c.running && c.health === "unhealthy")
-        .length,
-      missing,
-      containers,
-      unreachable: false,
-    };
+    return summarizeRuntime(containers, missing);
   } catch (e) {
     if (e instanceof AgentUnreachableError) return unknownRuntime();
     throw e;
   } finally {
     conn.close();
   }
-}
-
-function unknownRuntime(): AppRuntime {
-  return {
-    total: 0,
-    running: 0,
-    restarting: 0,
-    unhealthy: 0,
-    missing: [],
-    containers: [],
-    unreachable: true,
-  };
 }
 
 export async function getOverviewAppStates(

@@ -1,42 +1,51 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
-
-import { getDb } from "../../db/client";
-import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
-import { assembleBackupRun } from "../backup-rows";
+import { assembleBackupRun } from "./rows";
 import { actorName } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
+import { loadAppGraph } from "../app-graph-load";
+import {
+  notItsOwn,
+  publishedAmong,
+  stopIfStillOn,
+  waitFor,
+} from "../ip-pool/foreign";
 import { withKeyedLock } from "../keyed-mutex";
-import { assertNotAlreadyBackingUp } from "./execute-backup";
+import {
+  assertNoBackupStarting,
+  assertNotAlreadyBackingUp,
+} from "./execute-backup";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { setAppStatus } from "../apps/lifecycle";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
-import { restoreFromDestination } from "../backup-transport";
+import { restoreFromDestination } from "./transport";
 import { requireBackupCapability } from "./target-access";
-import { resolveTarget } from "./target-descriptor";
+import { resolveTarget, labeledTarget } from "./target-descriptor";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
+import { assertTeamWritable } from "../team-lifecycle/bounds";
+import { stopIfSuspended } from "../team-lifecycle/suspension";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
+import { teamBackupRun } from "./target-lookup";
 
-export async function restoreBackup(runId: string): Promise<void> {
+export async function restoreBackup(
+  runId: string,
+  /** Told once every check has passed, for a caller that does not wait for the end. */
+  onStarted?: () => void,
+): Promise<void> {
   const { membership } = await requireMembership();
   const teamId = membership.teamId;
   const actor = await actorName();
 
-  const runRows = await getDb()
-    .select()
-    .from(backupRunsTable)
-    .where(
-      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
-    )
-    .limit(1);
-  if (!runRows[0]) throw userError("backups.runNotFound");
-  const run = assembleBackupRun(runRows[0]);
+  const row = await teamBackupRun(runId, teamId);
+  if (!row) throw userError("backups.runNotFound");
+  const run = assembleBackupRun(row);
   if (run.status !== "success") throw userError("backups.notRestorable");
   await requireBackupCapability(run, "restore_backups");
+  await assertTeamWritable(teamId, run.appId);
   if (run.targetKind === "app" && run.appId)
     await assertNotPausedForMove("app", run.appId);
   if (run.targetKind === "database" && run.databaseId)
@@ -58,8 +67,10 @@ export async function restoreBackup(runId: string): Promise<void> {
   // Held so a backup of the same target refuses to start until it is done.
   const withLifecycleLock = <T>(fn: () => Promise<T>): Promise<T> =>
     withKeyedLock(`restore:${run.targetId}`, () => lifecycle(fn));
+  onStarted?.();
   let target!: Awaited<ReturnType<typeof resolveTarget>>;
   await withLifecycleLock(async () => {
+    if (run.targetId) await assertNoBackupStarting(teamId, run.targetId);
     target = await resolveTarget(
       teamId,
       run.targetKind,
@@ -90,22 +101,16 @@ export async function restoreBackup(runId: string): Promise<void> {
     }
   });
 
-  if (!failure && run.targetKind === "app" && target.appId) {
-    const { rerouteApp } = await import("../../deploy/build/reroute");
-    await rerouteApp(target.appId).catch((e) => {
-      console.warn(
-        `[deplo] ${target.appId} was restored but could not be put back on its network: ${
-          e instanceof Error ? e.message : String(e)
-        }`,
-      );
-    });
-  }
+  if (run.targetKind === "app" && target.appId)
+    await settleRestored(target.appId, failure === null);
+  await stopRestored(teamId, target);
 
+  const what = labeledTarget(run.targetKind, target.label);
   await recordActivity(
     "backup",
     failure
-      ? `Restore of ${target.label} failed: ${failure}`
-      : `Restored ${target.label} from a backup`,
+      ? activityText("backups.restoreFailed", { ...what, error: failure })
+      : activityText("backups.restored", what),
     actor,
     target.appId,
     teamId,
@@ -130,4 +135,39 @@ export async function restoreBackup(runId: string): Promise<void> {
     appId: target.appId,
   });
   if (failure) throw new Error(failure);
+}
+
+/** Its team or App was suspended while the restore ran, and the restore brought it up. */
+export async function stopRestored(
+  teamId: string,
+  t: { appId: string | null; databaseId: string | null },
+): Promise<void> {
+  const id = t.appId ?? t.databaseId;
+  if (!id) return;
+  await stopIfSuspended(teamId, {
+    kind: t.appId ? "app" : "database",
+    id,
+  });
+}
+
+/** The agent brought the backed-up stack up, on the ports it had then: this puts it on what the App has now. */
+export async function settleRestored(
+  appId: string,
+  restored: boolean,
+): Promise<void> {
+  const app = await loadAppGraph(appId);
+  if (!app) return;
+  const foreign = await publishedAmong(app.slug, await notItsOwn(app));
+  await waitFor("app", appId, foreign);
+  if (restored) {
+    const { rerouteApp } = await import("../../deploy/build/reroute");
+    await rerouteApp(appId).catch((e) => {
+      console.warn(
+        `[deplo] ${appId} was restored but could not be put back on its network: ${
+          e instanceof Error ? e.message : String(e)
+        }`,
+      );
+    });
+  }
+  await stopIfStillOn("app", appId, foreign);
 }

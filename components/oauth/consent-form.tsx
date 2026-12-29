@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
+import { stopPushHere } from "@/components/layout/pwa";
 import { ConsentShell } from "@/components/oauth/consent-shell";
 import { PermissionPicker } from "@/components/settings/permission-picker";
 import { ScopePicker } from "@/components/settings/tokens/scope-picker/picker";
@@ -33,7 +34,7 @@ import { scopeLabel } from "@/components/settings/tokens/scope-label";
 import { TOKEN_PRESETS, presetIdFor } from "@/lib/token-presets";
 import type { Capability } from "@/lib/types/identity";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
-import type { ConsentClientDTO } from "@/lib/data/mcp-clients";
+import type { ConsentClientDTO } from "@/lib/data/mcp/clients";
 import { Spinner } from "@/components/ui/spinner";
 
 const AUTHORIZE = /* GraphQL */ `
@@ -180,15 +181,20 @@ export function ConsentForm({
       toast.error(done.error || t("finishFailed"));
       return;
     }
-    const minted = await gqlAction(AUTHORIZE, {
-      clientId: client.clientId,
-      capabilities,
-      teamIds: selection.teamIds,
-      projectIds: selection.projectIds,
-      folderIds: selection.folderIds,
-      appIds: selection.appIds,
-      expectedTeamId: activeTeamId,
-    });
+    const minted = await gqlAction(
+      AUTHORIZE,
+      {
+        clientId: client.clientId,
+        capabilities,
+        teamIds: selection.teamIds,
+        projectIds: selection.projectIds,
+        folderIds: selection.folderIds,
+        appIds: selection.appIds,
+        expectedTeamId: activeTeamId,
+      },
+      undefined,
+      { teamId: activeTeamId },
+    );
     if (!minted.ok) {
       setPending(false);
       toast.error(minted.error || t("refused"));
@@ -199,6 +205,7 @@ export function ConsentForm({
 
   async function onSwitchAccount() {
     setPending(true);
+    stopPushHere();
     await gqlAction(`mutation { logout }`, {});
     const here = window.location.pathname + window.location.search;
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load drops the signed-out session's cached pages

@@ -6,7 +6,7 @@ import { getDb, type DbTx } from "../../db/client";
 import { MOVE_PROTOCOL, type DumpFrame } from "../../deplo-move/protocol";
 import { schemaTag } from "../../deplo-move/schema-tag";
 import { copyOrder, copyPolicy, quoteIdent } from "../../deplo-move/tables";
-import { liveDbSchema, storageSchemas } from "../extension-storage/schema";
+import { liveDbSchema, storageSchemas } from "../extensions/storage/schema";
 import { isSealed, openValue, resultRows } from "./rekey";
 
 const BATCH = 500;
@@ -58,18 +58,31 @@ async function writeDump(
   for (const schema of await storageSchemas(tx)) {
     const live = (await liveDbSchema(tx, schema))!;
     await frame({ kind: "storage", schema, tables: live });
-    for (const table of ["kv", ...Object.keys(live.tables)])
-      await eachBatch(
+    const send = (table: string, columns: string) =>
+      eachBatch(
         tx,
-        `${quoteIdent(schema)}.${quoteIdent(table)}`,
+        `(select ${columns} from ${quoteIdent(schema)}.${quoteIdent(table)})`,
         async (batch) => {
           rows += batch.length;
           await frame({ kind: "storageRows", schema, table, rows: batch });
         },
       );
+    await send("kv", "*");
+    for (const [table, { columns }] of Object.entries(live.tables))
+      await send(table, columnList(columns));
   }
   await frame({ kind: "end", rows, unreadable });
 }
+
+// A bigint as text: a JSON number would round it.
+const columnList = (columns: Record<string, { type: string }>) =>
+  Object.entries(columns)
+    .map(([name, { type }]) =>
+      type === "bigint"
+        ? `${quoteIdent(name)}::text as ${quoteIdent(name)}`
+        : quoteIdent(name),
+    )
+    .join(", ");
 
 async function eachBatch(
   tx: DbTx,
@@ -78,7 +91,7 @@ async function eachBatch(
 ): Promise<void> {
   await tx.execute(
     sql.raw(
-      `declare ${CURSOR} no scroll cursor for select row_to_json(t)::text as j from ${from} t`,
+      `declare ${CURSOR} no scroll cursor for select row_to_json(t.*)::text as j from ${from} t`,
     ),
   );
   for (;;) {

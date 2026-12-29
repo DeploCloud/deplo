@@ -14,7 +14,7 @@ import type { NameClash } from "@/components/apps/wizard/name-clash-dialog";
 import {
   hasBlockingErrors,
   type LintDiagnostic,
-} from "@/lib/deploy/compose-lint/lint";
+} from "@/lib/deploy/compose-lint/diagnostics";
 import type { ComposeRouteCandidate } from "@/lib/deploy/compose-lint/routing";
 import { methodChoice } from "@/lib/apps/build-method";
 import { uploadArchive } from "@/lib/deploy/upload-client";
@@ -39,6 +39,7 @@ type Say = ReturnType<typeof useTranslations<"newApp">>;
 export function buildCreateAppInput({
   name,
   serverId,
+  serverChoice = true,
   buildServerId,
   source,
   isTemplate,
@@ -68,6 +69,7 @@ export function buildCreateAppInput({
 }: {
   name: string;
   serverId: string;
+  serverChoice?: boolean;
   buildServerId: string | null;
   source: DeploySource | null;
   isTemplate: boolean;
@@ -99,7 +101,7 @@ export function buildCreateAppInput({
     toast.error(t("create.enterName"));
     return null;
   }
-  if (!serverId) {
+  if (serverChoice && !serverId) {
     toast.error(t("create.selectServer"));
     return null;
   }
@@ -149,9 +151,7 @@ export function buildCreateAppInput({
     }
     repo = {
       provider: gitValue.connectionId ? gitValue.provider : parsed.provider,
-      url: gitValue.url.startsWith("http")
-        ? gitValue.url
-        : `https://github.com/${parsed.repo}`,
+      url: parsed.url,
       repo: gitValue.connectionId ? gitValue.repo : parsed.repo,
       branch: gitValue.branch || "main",
       connectionId: gitValue.connectionId,
@@ -175,13 +175,16 @@ export function buildCreateAppInput({
 
   const payloadBuild = buildsImage
     ? build
-    : buildConfigFor({ buildMethod: "dockerfile" });
+    : buildConfigFor({
+        buildMethod: "dockerfile",
+        ...(image && { port: build.port }),
+      });
   const filledEnv = envRows.filter((e) => e.key.trim());
 
   return {
     name: name.trim(),
     source: deploySourceEnumName(useCompose ? "compose" : source!),
-    serverId,
+    serverId: serverId || undefined,
     buildServerId,
     composeUpArgs: useCompose ? composeUpArgs.trim() || null : null,
     dockerImage: image,
@@ -275,6 +278,20 @@ export function checkComposeNameClashes({
   );
 }
 
+/** The port an image declares, asked at create: a name without a tag is never looked up while typing. */
+export async function withImagePort(
+  input: CreateAppVariables,
+): Promise<CreateAppVariables> {
+  const image = encodeURIComponent(String(input.dockerImage));
+  const port = await fetch(`/api/registry/images?action=exists&image=${image}`)
+    .then((res) => res.json())
+    .then((d: { port?: number | null }) => d.port)
+    .catch(() => null);
+  return port
+    ? { ...input, build: { ...(input.build as object), port } }
+    : input;
+}
+
 export async function submitCreatedApp(
   input: CreateAppVariables,
   {
@@ -312,6 +329,7 @@ export async function submitCreatedApp(
   );
   if (!res.ok) {
     toast.error(res.error);
+    if (res.appSlug) router.push(`/apps/${res.appSlug}`);
     return;
   }
   const app = res.data;
@@ -407,4 +425,64 @@ export function cloneProject(
     },
     (d: { cloneRepository: ClonedRepo }) => d.cloneRepository,
   );
+}
+
+/** A cloned project deploys from its new repository, like any other. */
+export function buildClonedAppInput({
+  repo,
+  build,
+  ...rest
+}: { repo: ClonedRepo } & Pick<
+  Parameters<typeof buildCreateAppInput>[0],
+  | "name"
+  | "serverId"
+  | "serverChoice"
+  | "buildServerId"
+  | "gitOptions"
+  | "build"
+  | "envRows"
+  | "sharedIds"
+  | "autoDeploy"
+  | "shouldDeploy"
+  | "placement"
+  | "t"
+>) {
+  const isGithub = repo.provider === "github";
+  return buildCreateAppInput({
+    ...rest,
+    source: isGithub ? "github" : "git",
+    isTemplate: false,
+    useCompose: false,
+    templateCompose: false,
+    compose: "",
+    composeDiags: [],
+    composeUpArgs: "",
+    composeArgsProblem: null,
+    ghSelection: isGithub
+      ? {
+          installationId: repo.installationId!,
+          fullName: repo.fullName,
+          branch: repo.branch,
+        }
+      : null,
+    gitValue: {
+      provider: repo.provider as GitSourceValue["provider"],
+      url: repo.url,
+      repo: repo.fullName,
+      branch: repo.branch,
+      connectionId: repo.connectionId,
+    },
+    dockerImage: "",
+    buildsImage: true,
+    build: {
+      ...build,
+      startCommand: build.startCommand || repo.startCommand,
+      // 3000 is the untouched default; a port someone typed stays.
+      port: repo.port && build.port === 3000 ? repo.port : build.port,
+    },
+    usesGit: true,
+    primaryService: null,
+    routeCandidates: [],
+    extraRouted: [],
+  });
 }

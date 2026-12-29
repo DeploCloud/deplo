@@ -11,7 +11,7 @@ import {
   requireTeamWide,
 } from "../../membership";
 import { appCapabilitiesForTeam, hasAppCapability } from "../node-access";
-import { authorOf, loadUserIdentities } from "../user-identity";
+import { authorOf, loadUserIdentities } from "../users/identity";
 import { sanitizeTargets } from "../../types/env";
 import type { EnvTarget } from "../../types/env";
 import type { VarAuthor } from "../../types/identity";
@@ -22,7 +22,7 @@ import {
 } from "./visibility";
 import { authorIds, shownValue } from "./display";
 
-export type SharedVarScope = "teamWide" | "environment" | "project";
+type SharedVarScope = "teamWide" | "environment" | "project";
 
 function scopeFor(m: {
   byOwnEnv: boolean;

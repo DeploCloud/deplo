@@ -62,7 +62,7 @@ export function unfilledStackBinds(
     .filter(
       (m) =>
         m.stackRelative &&
-        !binds.some((b) => b.mountPath === m.mountPath) &&
+        !binds.some((b) => b.targetPath === m.hostPath) &&
         !landed.fileMounts.has(normalizePath(m.mountPath)),
     )
     .map(

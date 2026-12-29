@@ -2,14 +2,14 @@ import { memo } from "react";
 import { FileSearch } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { parseAnsi } from "@/lib/ansi";
+import { parseAnsi } from "@/lib/logs/ansi";
 import {
   LEVEL_BADGE_CLASS,
   LEVEL_BAR_CLASS,
   LEVEL_LABEL,
   LEVEL_ROW_CLASS,
   LEVEL_TEXT_CLASS,
-} from "@/lib/log-levels";
+} from "@/lib/logs/log-levels";
 import type { LogLevel } from "@/lib/types/deployment";
 import { Pulse } from "@/components/motion/pulse";
 
@@ -70,13 +70,7 @@ function LinkifiedText({
   );
 }
 
-export function LevelChip({
-  level,
-  className,
-}: {
-  level: LogLevel;
-  className?: string;
-}) {
+function LevelChip({ level }: { level: LogLevel }) {
   return (
     <span
       className={cn(
@@ -84,7 +78,6 @@ export function LevelChip({
         "inline-flex shrink-0 items-center justify-center self-start rounded select-none",
         "text-[length:calc(var(--log-fs)*0.77)] leading-none font-semibold tracking-wide uppercase",
         LEVEL_BADGE_CLASS[level] ?? "bg-zinc-700/30 text-zinc-300",
-        className,
       )}
     >
       {LEVEL_LABEL[level] ?? level}

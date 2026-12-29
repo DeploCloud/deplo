@@ -2,7 +2,7 @@
 # 6. Summary
 # ==============================================================================
 TOTAL=$(( SECONDS - UI_T0 ))
-if [ "$MODE" = update ]; then
+if [ "$FIRST_INSTALL" != true ]; then
   card_open "Deplo updated in ${TOTAL}s"
 else
   card_open "Deplo installed in ${TOTAL}s"
@@ -21,7 +21,7 @@ if [ -n "$TAKEOVER_DOOR" ]; then
 else
   card_kv "Dashboard" "$PUBLIC_URL"
 fi
-[ "$USE_DOMAIN" = true ] && [ "$FALLBACK_OFF" != true ] && card_kv "Backup address" "https://$FALLBACK_HOST"
+[ "$USE_DOMAIN" = true ] && [ "$FALLBACK_OFF" != true ] && card_kv "Also at" "https://$FALLBACK_HOST"
 card_kv "Version" "$VERSION_LABEL"
 card_kv "Data dir" "$DEPLO_DIR"
 card_kv "Database" "Postgres, private network only"
@@ -38,14 +38,19 @@ card_close
 # The DNS, certificate and callback notes. A takeover gets them too: on a machine
 # whose ports have just changed hands they matter more, not less.
 closing_notes() {
-  if [ "$USE_DOMAIN" = true ]; then
+  if is_ipv4 "$PANEL_HOST"; then
+    note "The browser warns about the certificate: Deplo signs its own for an IP address."
+    [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, where this network reaches it."
+  elif [ "$USE_DOMAIN" = true ]; then
     note "Point $DEPLO_DOMAIN at $TARGET_IP; the certificate issues on the first request."
     [ "$FALLBACK_OFF" = true ] || note "$FALLBACK_HOST answers too, so the panel stays reachable while its DNS moves."
   else
     note "$FALLBACK_HOST already resolves to this server, so there is no DNS to set up."
+    if private_generated_host "$FALLBACK_HOST"; then
+      note "The browser warns about the certificate: none can issue for a private address."
     # Only true while the panel is still on its interim ports: the challenge needs
     # 80, so nothing can issue until the cutover moves them.
-    if [ "$HTTP_PORT" = 80 ]; then
+    elif [ "$HTTP_PORT" = 80 ]; then
       note "Its certificate issues on the first request."
     else
       note "The browser warns about the certificate: none can issue while Deplo waits"
@@ -85,7 +90,7 @@ if [ -n "$TAKEOVER" ]; then
 fi
 
 printf ' %bNext%b\n' "$C_B" "$C_OFF"
-if [ "$MODE" != update ]; then
+if [ "$FIRST_INSTALL" = true ]; then
   printf '   1  Open %b%s%b and %s.\n' "$C_ACC" "$(first_url)" "$C_OFF" "$(first_action)"
   printf '   2  Connect a repository from Settings > Git.\n'
   printf '   3  Deploy your first app.\n\n'

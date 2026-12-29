@@ -1,5 +1,4 @@
 import { builder } from "../../builder";
-import { WorkloadKindEnum } from "../enums";
 import { MigrationOutcomeEnum, MigrationPlatformEnum } from "./enums";
 import { type MigrationInvite } from "@/lib/data/migration-import/member-invites";
 import { type ImportProjectResult } from "@/lib/data/migration-import/project-import";
@@ -22,7 +21,7 @@ const MigrationRunStatusEnum = builder.enumType("MigrationRunStatus", {
   } as const,
 });
 
-export const ImportItemRef = builder
+const ImportItemRef = builder
   .objectRef<ImportItemDTO>("MigrationRunItem")
   .implement({
     fields: (t) => ({
@@ -36,10 +35,10 @@ export const ImportItemRef = builder
         type: MigrationOutcomeEnum,
         resolve: (i) => i.outcome as never,
       }),
-      targetKind: t.field({
-        type: WorkloadKindEnum,
+      targetKind: t.exposeString("targetKind", {
         nullable: true,
-        resolve: (i) => i.targetKind as never,
+        description:
+          "What it became here: app, database, project, environment, folder, shared-var, role, member and so on. Null when it became nothing.",
       }),
       targetId: t.exposeID("targetId", { nullable: true }),
       message: t.exposeString("message", { nullable: true }),

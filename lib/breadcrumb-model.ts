@@ -1,10 +1,12 @@
-export interface BreadcrumbFolder {
+import { shownFolder } from "./overview-links";
+
+interface BreadcrumbFolder {
   id: string;
   name: string;
   parentId: string | null;
 }
 
-export interface BreadcrumbApp {
+interface BreadcrumbApp {
   id: string;
   slug: string;
   name: string;
@@ -19,12 +21,12 @@ export interface BreadcrumbApp {
   };
 }
 
-export interface BreadcrumbProject {
+interface BreadcrumbProject {
   id: string;
   name: string;
 }
 
-export interface BreadcrumbDatabase {
+interface BreadcrumbDatabase {
   id: string;
   name: string;
   type: string;
@@ -135,8 +137,9 @@ const byNameThenId = (
   return a.id < b.id ? -1 : 1;
 };
 
-function capitalize(s: string): string {
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+// A section off these lists still has a shell.nav key: "cron-jobs" is cronJobs.
+function navKey(seg: string): string {
+  return seg.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
 }
 
 function overviewUrl(view: "grid" | "list"): string {
@@ -225,9 +228,10 @@ export function buildBreadcrumb(
   const rootAppId =
     chain.length === 0 && !project && service ? service.id : null;
 
+  const shown = shownFolder(folders);
   const rootItems: DropItem[] = [
     ...folders
-      .filter((f) => (f.parentId ?? null) === null)
+      .filter((f) => shown(f.parentId) === null)
       .map((f) => ({
         id: f.id,
         label: f.name,
@@ -248,7 +252,7 @@ export function buildBreadcrumb(
       }))
       .sort(byNameThenId),
     ...apps
-      .filter((s) => !s.folderId && !s.projectId)
+      .filter((s) => shown(s.folderId) === null && !s.projectId)
       .map((s) => ({
         id: s.id,
         label: s.name,
@@ -376,8 +380,7 @@ export function buildBreadcrumb(
       }),
     );
     const mainLabel =
-      MAIN_SECTIONS.find((s) => s.seg === mainSeg)?.label ??
-      capitalize(mainSeg);
+      MAIN_SECTIONS.find((s) => s.seg === mainSeg)?.label ?? navKey(mainSeg);
     segments.push({
       key: "section-main",
       name: mainLabel,
@@ -399,7 +402,7 @@ export function buildBreadcrumb(
         current: s.seg === sub,
       }));
       const subLabel =
-        SETTINGS_SUBS.find((s) => s.seg === sub)?.label ?? capitalize(sub);
+        SETTINGS_SUBS.find((s) => s.seg === sub)?.label ?? navKey(sub);
       segments.push({
         key: "section-sub",
         name: subLabel,
@@ -462,7 +465,7 @@ function buildDatabaseTrail(
       key: "database-section",
       name:
         DATABASE_SECTIONS.find((sec) => sec.seg === mainSeg)?.label ??
-        capitalize(mainSeg),
+        navKey(mainSeg),
       href: `${base(db.id)}/${mainSeg}`,
       kind: "section",
       items: DATABASE_SECTIONS.map((sec) => ({

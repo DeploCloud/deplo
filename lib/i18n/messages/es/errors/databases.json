@@ -9,6 +9,10 @@
   "provisioning": "La base de datos todavía se está creando - espera a que termine antes de {action, select, start {iniciarla o detenerla} restart {reiniciarla} redeploy {volver a hacer deploy} rebuild {reconstruirla} other {editarla}}.",
   "clickhouseTemplate": "Las nuevas bases de datos ClickHouse se crean con la App ClickHouse de la App Store.",
   "versionInvalid": "La versión debe ser una etiqueta de imagen válida.",
+  "version": {
+    "unreadable": "Los datos de esta base de datos son de la versión {from}, y la versión {to} no puede abrirlos. Crea una base de datos nueva con la versión {to} y carga en ella una copia de esta con Restaurar desde archivo, en su pestaña Copias de seguridad.",
+    "step": "Los datos de esta base de datos son de la versión {from}, y la versión {to} no puede actualizarlos en un solo paso. Cambia primero a la versión {via} y vuelve a hacer deploy."
+  },
   "customCommandMultiline": "El comando personalizado debe ocupar una sola línea.",
   "customImageInvalid": "La imagen personalizada debe ser una referencia de imagen simple (repo[:tag] o repo@digest), sin espacios ni comillas.",
   "nameTaken": "Ya existe una base de datos llamada \"{name}\" en este equipo.",
@@ -31,7 +35,8 @@
     "required": "Se necesita un puerto del servidor para exponer la base de datos públicamente",
     "invalid": "El puerto {port} no es válido - elige un puerto sin privilegios ({min}-{max})",
     "taken": "El puerto {port} ya está en uso en {server}. Elige otro puerto.",
-    "noneFree": "No se pudo encontrar automáticamente un puerto libre en este servidor. Escribe uno a mano."
+    "noneFree": "No se pudo encontrar automáticamente un puerto libre en este servidor. Escribe uno a mano.",
+    "needsDedicatedIp": "Una base de datos pública necesita una dirección propia. Pide a tu proveedor una IP dedicada en el servidor de esta base de datos."
   },
   "server": {
     "noneAvailable": "No hay ningún servidor disponible",
@@ -59,6 +64,7 @@
   },
   "password": {
     "unsafe": "La contraseña no puede contener $ ni espacios",
+    "mysqlUnsafe": "Una base de datos MySQL nueva no acepta comillas simples ni barras invertidas en la contraseña. Elige una sin ellas.",
     "notRunning": "Inicia la base de datos antes de cambiar su contraseña.",
     "runFailed": "No se pudo cambiar la contraseña dentro de la base de datos: {error}",
     "rejected": "El motor rechazó el cambio de contraseña: {error}",
@@ -69,7 +75,8 @@
     "clash": "{db} no se puede mover a {server}: {clash}.",
     "nothingToMove": "{volumes} no está en ese servidor, así que no había nada que mover",
     "copyFailed": "No se pudieron copiar los datos de {db} a {server}: {error}. El traslado se revirtió - la base de datos sigue en su servidor original.",
-    "copyFailedStopped": "No se pudieron copiar los datos de {db} a {server}: {error}. El traslado se revirtió - la base de datos sigue en su servidor original, pero no se inició allí: pulsa Iniciar."
+    "copyFailedStopped": "No se pudieron copiar los datos de {db} a {server}: {error}. El traslado se revirtió - la base de datos sigue en su servidor original, pero no se inició allí: pulsa Iniciar.",
+    "justMoved": "{db} se acaba de trasladar a otro servidor. Recarga la página y vuelve a intentarlo."
   },
   "transfer": {
     "provisioning": "{db} todavía se está creando - vuelve a intentarlo en un momento.",

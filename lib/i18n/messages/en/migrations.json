@@ -139,6 +139,8 @@
     "bringOver": "Bring it over",
     "title": "Your projects are on {brand}",
     "lead": "Nothing is deployed yet. Open an app, check it over, and press Deploy when you want the traffic.",
+    "failedTitle": "{count, plural, one {# thing did not come over} other {# things did not come over}}",
+    "failedLead": "The log says which, and why. Put that right and migrate again: what already arrived is kept.",
     "showLog": "Show log"
   },
   "removeSources": {
@@ -214,6 +216,8 @@
     "liveCopy": "Keep everything running on {panel}",
     "liveCopyHint": "Makes a copy for testing or staging. Databases come over as a snapshot, files are copied while the apps keep writing, and crons, backups and deploy on push arrive switched off. You choose when to switch.",
     "stopped": "<n>{count}</n> {count, plural, one {service is} other {services are}} stopped on {panel} when this starts, and not started again.",
+    "replaced": "Already here: {names}. Data an earlier migration brought is copied again and replaces what is here now.",
+    "replaceTitle": "Replace the data here?",
     "migrateTeams": "Migrate {count, plural, one {# team} other {# teams}}",
     "start": "Start migration"
   },
@@ -327,7 +331,7 @@
     "team": "team {at} of {of}",
     "removing": "Removing what came over",
     "notStarted": "Not started yet",
-    "project": "Project {at} of {of}",
+    "step": "{at} of {of}",
     "stop": "Stop",
     "stopTitle": "Stop the migration and undo it?",
     "stopConfirm": "Stop and undo",

@@ -57,12 +57,6 @@ export type AgentBuildPlan =
       composeFile: string;
     };
 
-export function agentCanHandle(build: BuildConfig | null): boolean {
-  if (!build) return true;
-  void normalizeBuildConfig(build).buildMethod;
-  return true;
-}
-
 // Detect automatically falls back to Railpack, so an agent without auto detection still builds it.
 export function agentCapabilityForMethod(
   build: BuildConfig | null,
@@ -95,7 +89,7 @@ export function buildSpecFor(build: BuildConfig): BuildSpec {
   };
 }
 
-export interface DockerfileDescriptor {
+interface DockerfileDescriptor {
   dockerfilePath: string;
   contextPath: string;
   targetStage: string;
@@ -260,7 +254,7 @@ function buildFieldsFor(build: BuildConfig): Partial<DeployRequest> {
   };
 }
 
-export const COMPOSE_FILE_NAMES = [
+const COMPOSE_FILE_NAMES = [
   "compose.yaml",
   "compose.yml",
   "docker-compose.yaml",
@@ -281,7 +275,13 @@ export async function resolveUploadMethod(
     compose != null &&
     autoComposeSkip(
       compose,
-      await readFile(join(buildDir, compose), "utf8").catch(() => ""),
+      await readFile(
+        /* turbopackIgnore: true */ join(
+          /* turbopackIgnore: true */ buildDir,
+          compose,
+        ),
+        "utf8",
+      ).catch(() => ""),
     ) == null;
   return {
     ...b,

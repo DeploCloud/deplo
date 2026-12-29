@@ -118,7 +118,7 @@ export function DestinationCard({
             <Row label={t("backups")}>{storedLabel(dest, tsp, f)}</Row>
             <Row label={isServer ? t("measured") : t("tested")}>
               <span className="flex min-w-0 items-center gap-1">
-                <span className="truncate">
+                <span className="truncate" suppressHydrationWarning>
                   {dest.lastTestAt ? f.timeAgo(dest.lastTestAt) : t("never")}
                 </span>
                 {canManage && (
@@ -141,7 +141,9 @@ export function DestinationCard({
                 )}
               </span>
             </Row>
-            <Row label={t("added")}>{f.timeAgo(dest.createdAt)}</Row>
+            <Row label={t("added")}>
+              <span suppressHydrationWarning>{f.timeAgo(dest.createdAt)}</span>
+            </Row>
           </dl>
 
           {!encrypted && (
@@ -176,7 +178,10 @@ export function DestinationCard({
                 <span className="block truncate text-xs text-destructive">
                   {firstLine(dest.lastTestError)}
                 </span>
-                <span className="block text-xs text-muted-foreground">
+                <span
+                  className="block text-xs text-muted-foreground"
+                  suppressHydrationWarning
+                >
                   {dest.lastTestAt
                     ? t("lastTested", { when: f.timeAgo(dest.lastTestAt) })
                     : t("openConnectionLog")}

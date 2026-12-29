@@ -28,7 +28,10 @@
   "delete": {
     "notActive": "Das zu löschende Team ist nicht mehr das aktive Team - lade neu und versuche es erneut",
     "forbidden": "Du darfst dieses Team nicht löschen - das können nur sein Hauptinhaber mit der Berechtigung zum Löschen des Teams oder ein Instanz-Admin",
-    "onlyTeam": "Du kannst dein einziges Team nicht löschen - erstelle zuerst ein weiteres Team"
+    "onlyTeam": "Du kannst dein einziges Team nicht löschen - erstelle zuerst ein weiteres Team",
+    "onlyTeamHosting": "Du kannst dein einziges Team nicht löschen. Bitte deinen Anbieter, es zu schließen.",
+    "lastApp": "In diesem Team wäre keine App mehr, daher würde das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups. Behalte eine App im Team oder bestätige, dass das Team gelöscht werden kann.",
+    "lastAppHosting": "In diesem Team wäre keine App mehr, daher würde das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups, und Mitglieder ohne anderes Team würden ihr Konto verlieren. Behalte eine App im Team oder bestätige, dass das Team gelöscht werden kann."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Diese App ist bereits in diesem Team} other {Diese Datenbank ist bereits in diesem Team}}",
@@ -36,5 +39,50 @@
     "noPermission": "{noun, select, app {Du darfst in diesem Team keine Apps verwalten} other {Du darfst in diesem Team keine Datenbanken verwalten}}",
     "serverClosed": "{noun, select, app {{team} kann den Server, auf dem diese App läuft ({server}), nicht nutzen. Ein Instanz-Admin kann diesem Team unter Einstellungen → Server Zugriff geben.} other {{team} kann den Server, auf dem diese Datenbank läuft ({server}), nicht nutzen. Ein Instanz-Admin kann diesem Team unter Einstellungen → Server Zugriff geben.}}"
   },
-  "scopedToken": "Dieses API-Token ist eingeschränkt und kann daher kein Team erstellen."
+  "scopedToken": "Dieses API-Token ist eingeschränkt und kann daher kein Team erstellen.",
+  "fromProvider": "Teams legt hier dein Anbieter an. Frag ihn, wenn du ein weiteres brauchst.",
+  "smtpNotBlocked": "Dieses {brand} blockiert Port 25 nicht, es gibt also nichts zu öffnen oder zu schließen.",
+  "hostingOnly": "Nur ein {brand} für Hosting kann das festlegen.",
+  "notSuspended": "Dieses Team ist nicht gesperrt.",
+  "suspended": {
+    "readOnly": "Dieses Team ist gesperrt, daher lässt sich darin nichts ändern. Seine Backups kannst du weiterhin herunterladen.",
+    "payUrlInvalid": "Der Zahlungslink muss eine vollständige https://-Adresse sein.",
+    "payUrlTooLong": "Der Zahlungslink darf höchstens {max} Zeichen lang sein."
+  },
+  "closing": {
+    "cancelFirst": "Dieses Team wird geschlossen. Brich die Schließung ab, bevor du es reaktivierst.",
+    "onlyTeam": "Damit hättest du kein Team mehr. Erstelle zuerst ein anderes Team und versuche es dann erneut.",
+    "adminOnlyTeam": "Damit hätte ein Instanz-Admin kein Team mehr. Erstelle zuerst ein anderes Team für diese Person und versuche es dann erneut."
+  },
+  "ceiling": {
+    "unknown": "„{capability}“ ist keine Berechtigung",
+    "serverChoice": "Im Plan dieses Teams werden die Server für dich gewählt, daher können sie hier nicht ausgewählt oder geändert werden.",
+    "serverDestination": "Im Plan dieses Teams können Backups nicht auf der Festplatte eines Servers liegen. Verwende ein S3-Ziel."
+  },
+  "quota": {
+    "outOfRange": "{field} muss zwischen {min} und {max} liegen",
+    "priority": "Die Priorität muss niedrig, normal oder hoch sein.",
+    "upgradeUrlInvalid": "Der Link zum größeren Plan muss eine vollständige https://-Adresse mit höchstens 2048 Zeichen sein.",
+    "overcommitRange": "Wähle eine Zahl von 1 bis {max}.",
+    "field": {
+      "cpuMillis": "CPU (Kerne)",
+      "memoryMb": "Arbeitsspeicher (GiB)",
+      "pids": "Prozesse",
+      "diskGb": "Festplatte (GiB)",
+      "bandwidthMbit": "Bandbreite (Mbit/s)",
+      "maxApps": "Apps",
+      "maxDatabases": "Datenbanken",
+      "backupGb": "Backup-Speicher (GiB)"
+    },
+    "noRoom": "Der Tarif dieses Teams passt nicht: {servers}.",
+    "room": {
+      "noSpecs": "{server} hat seine Größe noch nicht gemeldet",
+      "memory": "{server} hat nicht genug freien Arbeitsspeicher",
+      "disk": "{server} hat nicht genug freien Speicherplatz",
+      "cpu": "{server} hat nicht genug freie CPU",
+      "sharedUserIds": "{server} kann die Container-Benutzer der Kunden nicht voneinander trennen",
+      "agentTooOld": "der Server-Agent auf {server} ist zu alt",
+      "unavailable": "{server} kann gerade nicht genutzt werden"
+    }
+  }
 }

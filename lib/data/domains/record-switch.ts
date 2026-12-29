@@ -21,7 +21,7 @@ import { appServerAddresses } from "./dns-check";
 
 const RECORD_COMMENT = "Deplo app";
 
-export type RecordSwitch = {
+type RecordSwitch = {
   domainId: string;
   tunnel: boolean;
   proxied: boolean;
@@ -106,21 +106,29 @@ export async function switchDomainRecord(
       dom.id,
       pointed.id,
       tunnel.id,
+      null,
       pointed.created || held.created,
     );
     return out;
   }
-  const address = await appServerAddresses(dom.appId);
+  const now = await appServerAddresses(dom.appId);
+  const to = { v4: now.v4[0] ?? null, v6: now.v6[0] ?? null };
   const pointed = await cloudflare.pointAtAddress(
     provider.token,
     provider.zoneId,
     dom.name,
-    { v4: address.v4[0] ?? null, v6: address.v6[0] ?? null },
+    to,
     RECORD_COMMENT,
     { proxied, ours },
   );
   if (pointed)
-    await rehold(dom.id, pointed.id, null, pointed.created || held.created);
+    await rehold(
+      dom.id,
+      pointed.id,
+      null,
+      to.v4 ?? to.v6,
+      pointed.created || held.created,
+    );
   else
     await getDb()
       .delete(domainDnsRecords)
@@ -132,17 +140,17 @@ async function rehold(
   domainId: string,
   recordId: string,
   tunnelId: string | null,
+  address: string | null,
   created: boolean,
 ): Promise<void> {
   await getDb()
     .update(domainDnsRecords)
-    .set({ recordId, tunnelId, created })
+    .set({ recordId, tunnelId, address, created })
     .where(eq(domainDnsRecords.domainId, domainId));
 }
 
-/** Once the domain is saved the new way: its hostname's other paths follow, and the tunnels it left drop it. */
+/** Once the domain is saved the new way: its hostname's other paths follow, proxy included, and the tunnels it left drop it. */
 export async function settleRecordSwitch(sw: RecordSwitch): Promise<void> {
-  if (!sw.tunnelChanged) return;
   const shared = await alignSharedRecords(sw.domainId);
   for (const id of new Set([sw.oldTunnelId, ...shared.oldTunnels]))
     if (id) await resyncServerTunnel(id);

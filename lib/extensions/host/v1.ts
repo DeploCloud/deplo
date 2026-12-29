@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { AppStatus } from "../../types/app";
+import type { App, AppStatus } from "../../types/app";
 import type { Backup } from "../../types/backup";
 import type { DatabaseStatus } from "../../types/database";
 import type { DeploymentStatus } from "../../types/deployment";
@@ -105,7 +105,7 @@ export const isV1Read = (action: string): action is V1Read =>
   Object.hasOwn(V1_READS, action);
 
 /** Five statuses, whatever Deplo grows inside: a new internal one never breaks an extension. */
-export type V1Status = "running" | "stopped" | "deploying" | "busy" | "error";
+type V1Status = "running" | "stopped" | "deploying" | "busy" | "error";
 
 const APP_STATUS: Record<AppStatus, V1Status> = {
   active: "running",
@@ -125,7 +125,7 @@ const DATABASE_STATUS: Record<DatabaseStatus, V1Status> = {
   error: "error",
 };
 
-export type V1DeploymentStatus =
+type V1DeploymentStatus =
   "queued" | "building" | "success" | "failed" | "cancelled";
 
 const DEPLOYMENT_STATUS: Record<DeploymentStatus, V1DeploymentStatus> = {
@@ -136,7 +136,7 @@ const DEPLOYMENT_STATUS: Record<DeploymentStatus, V1DeploymentStatus> = {
   canceled: "cancelled",
 };
 
-export type V1DomainStatus = "ready" | "pending" | "misconfigured" | "error";
+type V1DomainStatus = "ready" | "pending" | "misconfigured" | "error";
 
 const DOMAIN_STATUS: Record<DomainStatus, V1DomainStatus> = {
   valid: "ready",
@@ -151,10 +151,10 @@ export const v1DatabaseStatus = (s: DatabaseStatus): V1Status =>
   DATABASE_STATUS[s] ?? "error";
 export const v1DeploymentStatus = (s: DeploymentStatus): V1DeploymentStatus =>
   DEPLOYMENT_STATUS[s] ?? "failed";
-export const v1DomainStatus = (s: DomainStatus): V1DomainStatus =>
+const v1DomainStatus = (s: DomainStatus): V1DomainStatus =>
   DOMAIN_STATUS[s] ?? "error";
 
-export interface V1App {
+interface V1App {
   id: string;
   teamId: string;
   slug: string;
@@ -166,6 +166,19 @@ export interface V1App {
   folderId: string | null;
   updatedAt: string;
 }
+
+export const v1App = (a: App): V1App => ({
+  id: a.id,
+  teamId: a.teamId,
+  slug: a.slug,
+  name: a.name,
+  status: v1AppStatus(a.status),
+  url: a.productionUrl,
+  projectId: a.projectId ?? null,
+  environmentId: a.environmentId ?? null,
+  folderId: a.folderId ?? null,
+  updatedAt: a.updatedAt,
+});
 
 export interface V1AppDetail extends V1App {
   latestDeployment: {

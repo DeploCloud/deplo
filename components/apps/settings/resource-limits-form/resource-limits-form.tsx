@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { RotateCcw, Cpu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {

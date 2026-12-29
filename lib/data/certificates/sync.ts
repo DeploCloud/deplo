@@ -38,7 +38,7 @@ import {
 // https://deplo.build/docs/operations/panel-address-and-certificates#add-a-certificate
 
 /** What a server's proxy needs: certificates covering a domain it serves. */
-export async function desiredCertificates(
+async function desiredCertificates(
   serverId: string,
   alsoAppIds: string[] = [],
 ): Promise<StoredCertificate[]> {
@@ -60,7 +60,7 @@ export async function desiredCertificates(
   );
 }
 
-export type SyncOutcome = "applied" | "unchanged" | "skipped";
+type SyncOutcome = "applied" | "unchanged" | "skipped";
 
 /** Puts exactly the needed certificates on the server's proxy; the first time, keeps what it found there. */
 export async function syncServerCertificates(
@@ -197,14 +197,14 @@ async function syncReporting(serverId: string, name: string): Promise<void> {
     await syncServerCertificates(serverId);
     state().reported.delete(serverId);
   } catch (e) {
-    const message = activityText("certificates.syncFailed", {
+    const text = activityText("certificates.syncFailed", {
       server: name,
       error: e instanceof UserError ? e : messageOf(e),
     });
     // Once per process and server: the sweep retries, and the trail needs it once.
     if (state().reported.has(serverId)) return;
     state().reported.add(serverId);
-    await recordActivity("server", message, "Deplo");
+    await recordActivity("server", text, "Deplo");
   }
 }
 

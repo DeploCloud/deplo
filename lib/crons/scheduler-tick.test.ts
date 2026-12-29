@@ -13,7 +13,7 @@ import {
   runsOf,
   seedCronJob,
   TRUNCATE_CRONS,
-} from "../data/cron-test-helpers";
+} from "../data/crons/cron-test-helpers";
 import { __resetCronConnector, __setCronConnector } from "./runner/agent";
 import {
   runCronSchedulerTick,
@@ -110,6 +110,59 @@ test("a minute stepped over during a long drain is still replayed", async () => 
   const runs = await runsOf(db, "cron_1");
   assert.equal(runs.length, 1);
   assert.equal(runs[0].scheduledFor, at(2 * 60_000).toISOString());
+});
+
+test("a minute whose tick failed is replayed by the next one, once", async () => {
+  await seedCronJob(db, {
+    id: "cron_1",
+    schedule: "1 1 * * *",
+    timezone: "UTC",
+  });
+  await runCronSchedulerTick(T0);
+  await pg.exec("alter table cron_jobs rename to cron_jobs_away");
+  await runCronSchedulerTick(at(60_000));
+  await pg.exec("alter table cron_jobs_away rename to cron_jobs");
+  for (let i = 1; i < 14; i++)
+    await runCronSchedulerTick(at(60_000 + i * 5_000));
+  assert.equal((await runsOf(db, "cron_1")).length, 1);
+});
+
+test("a minute whose lease could not be read is replayed", async () => {
+  await seedCronJob(db, {
+    id: "cron_1",
+    schedule: "1 1 * * *",
+    timezone: "UTC",
+  });
+  await runCronSchedulerTick(T0);
+  lease.__resetLocalLeases();
+  await lease.acquireLease(lease.CRON_SCHEDULER_LEASE, "other", at(60_000));
+  await runCronSchedulerTick(at(60_000));
+  lease.__resetLocalLeases();
+  await runCronSchedulerTick(at(65_000));
+  assert.equal((await runsOf(db, "cron_1")).length, 1);
+});
+
+test("a minute whose lease dropped mid-tick is replayed", async () => {
+  await seedCronJob(db, { id: "cron_0" });
+  await runCronSchedulerTick(T0);
+  await seedCronJob(db, {
+    id: "cron_1",
+    schedule: "1 1 * * *",
+    timezone: "UTC",
+  });
+  // The reap of cron_0 connects first, so the lease goes between it and the fire phase.
+  __setCronConnector(async () => {
+    lease.__resetLocalLeases();
+    await lease.acquireLease(lease.CRON_SCHEDULER_LEASE, "other");
+    return agent.connection();
+  });
+  await runCronSchedulerTick(at(60_000));
+  assert.equal((await runsOf(db, "cron_1")).length, 0);
+
+  lease.__resetLocalLeases();
+  __setCronConnector(agent.connector);
+  await runCronSchedulerTick(at(65_000));
+  assert.equal((await runsOf(db, "cron_1")).length, 1);
 });
 
 test("a run in flight does not starve the next minute under overlap=skip", async () => {

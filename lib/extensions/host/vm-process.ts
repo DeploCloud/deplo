@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { setFlagsFromString } from "node:v8";
 
 import {
   EvalFlags,
@@ -11,19 +12,22 @@ import {
   type QuickJSOptions,
 } from "quickjs-wasi";
 
-import type {
-  CallReply,
-  ErrorCode,
-  Failure,
-  FromChild,
-  Outcome,
-  RunMessage,
-  ToChild,
+import {
+  CALLS_PER_RUN,
+  type CallReply,
+  type ErrorCode,
+  type Failure,
+  type FromChild,
+  type Outcome,
+  OVER_CALLS,
+  type RunMessage,
+  type ToChild,
 } from "./protocol";
 
 const MAX_LOG_LINES = 200;
 const MAX_LOG_CHARS = 2_000;
-const MAX_INPUT_CHARS = 64 * 1024;
+// A 256 KB request body, escaped as JSON at its worst.
+const MAX_INPUT_CHARS = 2 * 1024 * 1024;
 const MAX_RESULT_CHARS = 1024 * 1024;
 
 // Captured before the worker runs, so it can't swap JSON or console underneath them.
@@ -41,26 +45,28 @@ const PRELUDE = `(() => {
   globalThis.__deplo = Object.freeze({
     call: (action, input) => call(toText(action), stringify(input === undefined ? {} : input) ?? "null"),
   });
-  return (fn, input) => Promise.resolve().then(() => fn(input)).then((v) => stringify(v === undefined ? null : v) ?? "null");
+  return (fn, ...args) => Promise.resolve().then(() => fn(...args)).then((v) => stringify(v === undefined ? null : v) ?? "null");
 })()`;
 
 const send = (m: FromChild) => process.send!(m);
 
-function wasmPath(): string {
-  // The image ships the bundle with quickjs.wasm beside it; a checkout reads the package's own.
-  const beside = join(import.meta.dirname, "quickjs.wasm");
-  return existsSync(beside)
+function compile(file: string): Promise<WebAssembly.Module> {
+  // The image ships the bundle with these files beside it; a checkout reads the package's own.
+  const beside = join(import.meta.dirname, file);
+  const path = existsSync(beside)
     ? beside
-    : createRequire(import.meta.url).resolve("quickjs-wasi/quickjs.wasm");
+    : createRequire(import.meta.url).resolve(`quickjs-wasi/${file}`);
+  return WebAssembly.compile(readFileSync(path));
 }
 
 type Pending = (reply: CallReply) => void;
 const replies = new Map<string, Map<number, Pending>>();
 
 function classify(e: unknown, deadline: number): Failure {
-  const message = e instanceof Error ? e.message : String(e);
-  if (/out of memory/i.test(message)) return "memory";
-  if (Date.now() >= deadline || /interrupted/i.test(message)) return "timeout";
+  // QuickJS's own errors only: a worker's may use the same words.
+  const own = e instanceof Error && e.name === "InternalError" ? e.message : "";
+  if (own === "out of memory") return "memory";
+  if (Date.now() >= deadline || own === "interrupted") return "timeout";
   return "exception";
 }
 
@@ -88,15 +94,19 @@ function failed(e: unknown, job: RunMessage, deadline: number): Outcome {
 
 async function execute(
   job: RunMessage,
-  wasm: WebAssembly.Module,
+  engine: Pick<QuickJSOptions, "wasm" | "extensions">,
 ): Promise<Outcome> {
   const deadline = Date.now() + job.timeoutMs;
   const options: QuickJSOptions = {
-    wasm,
+    ...engine,
     memoryLimit: job.memoryLimitMb * 1024 * 1024,
     interruptHandler: () => Date.now() > deadline,
     timezoneOffset: 0,
   };
+  // Keys and cipher state are not in QuickJS's count, so the whole VM gets a ceiling (64 KB pages).
+  setFlagsFromString(
+    `--wasm-max-mem-pages=${(job.memoryLimitMb * 2 + 8) * 16}`,
+  );
   let vm: QuickJS;
   try {
     vm = await QuickJS.create(options);
@@ -141,26 +151,42 @@ async function execute(
       const mkError = vm.evalCode(
         `(code, message) => { const e = new Error(message); e.name = "DeploError"; e.code = code; return e; }`,
       );
+      const newError = (code: ErrorCode, message: string) =>
+        vm.callFunction(
+          mkError,
+          vm.undefined,
+          vm.newString(code),
+          vm.newString(message),
+        );
+      const refusalError = (code: ErrorCode, message: string) => {
+        const err = newError(code, message);
+        refusals.set(err.identity, err.dup());
+        refusalCodes.set(err.identity, code);
+        return err;
+      };
+      // One promise for every call past the limit, so an endless loop sends and keeps nothing.
+      let overCalls: JSValueHandle | null = null;
+      const refuseOver = () => {
+        const deferred = vm.newPromise();
+        deferred.reject(refusalError("RATE_LIMITED", OVER_CALLS));
+        return deferred.handle;
+      };
       const hostCall = vm.newFunction("__host_call", (action, input) => {
+        // The panel judges the first one past it, for the log.
+        if (nextCall > CALLS_PER_RUN) return (overCalls ??= refuseOver());
         const id = nextCall++;
         const deferred = vm.newPromise();
         pending.set(id, (reply) =>
           guard(() => {
             pending.delete(id);
             if (reply.ok) deferred.resolve(vm.hostToHandle(reply.value));
-            else {
-              const err = vm.callFunction(
-                mkError,
-                vm.undefined,
-                vm.newString(reply.code),
-                vm.newString(reply.message),
+            else
+              deferred.reject(
+                (reply.refusal ? refusalError : newError)(
+                  reply.code,
+                  reply.message,
+                ),
               );
-              if (reply.refusal) {
-                refusals.set(err.identity, err.dup());
-                refusalCodes.set(err.identity, reply.code);
-              }
-              deferred.reject(err);
-            }
             vm.executePendingJobs();
           }),
         );
@@ -219,6 +245,7 @@ async function execute(
               vm.undefined,
               fn,
               vm.hostToHandle(job.input),
+              ...(job.caller ? [vm.hostToHandle(job.caller)] : []),
             );
             vm.executePendingJobs();
             void vm
@@ -264,12 +291,18 @@ async function execute(
 }
 
 async function main() {
-  const wasm = await WebAssembly.compile(readFileSync(wasmPath()));
+  const engine = {
+    wasm: await compile("quickjs.wasm"),
+    extensions: [
+      { name: "crypto", wasm: await compile("crypto.so") },
+      { name: "encoding", wasm: await compile("encoding.so") },
+    ],
+  };
   // One at a time: the panel queues, so a busy worker never eats another's time limit.
   process.on("message", (m: ToChild) => {
     if (m.t === "reply") replies.get(m.exec)?.get(m.callId)?.(m.reply);
     else if (m.t === "run")
-      void execute(m, wasm).then((outcome) =>
+      void execute(m, engine).then((outcome) =>
         send({ t: "done", exec: m.exec, outcome }),
       );
   });

@@ -15,13 +15,14 @@ let db: TestDb;
 let pg: PGlite;
 const realFetch = globalThis.fetch;
 const dialed: string[] = [];
+let answer = 503;
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
   globalThis.fetch = (async (input: string | URL | Request) => {
     dialed.push(String(input instanceof Request ? input.url : input));
-    return new Response("{}", { status: 503 });
+    return new Response("{}", { status: answer });
   }) as typeof fetch;
 });
 
@@ -60,4 +61,42 @@ test("a git token that no longer opens marks the connection failing, without dia
   assert.equal(row.health, "failing");
   assert.match(row.healthError, /token could not be decrypted/);
   assert.ok(!dialed.some((u) => u.includes("gitlab.acme.test")));
+});
+
+test("a git host an admin allowed on a private address is asked there, not refused", async () => {
+  await db.delete(gitConnectionsTable);
+  await db.insert(gitConnectionsTable).values({
+    id: "gitc_2",
+    teamId: TEAM_A,
+    provider: "gitlab",
+    label: "Office GitLab",
+    baseUrl: "http://10.0.0.9",
+    allowPrivateEndpoint: true,
+    username: "oauth2",
+    tokenEnc: encryptSecret("glpat-x"),
+    webhookSecretEnc: encryptSecret("w"),
+    webhookToken: "wht_2",
+    accountLogin: "acme",
+    avatarUrl: "",
+    health: "ok",
+    healthError: "",
+    tokenExpiresAt: null,
+    createdAt: nowIso(),
+    createdBy: USER_1,
+  });
+  await runMaintenanceSweep();
+  assert.ok(dialed.some((u) => u.startsWith("http://10.0.0.9")));
+});
+
+test("a git host that is down does not fail the connection, a refused token does", async () => {
+  const health = async () => {
+    await runMaintenanceSweep();
+    const [row] = await db.select().from(gitConnectionsTable);
+    return row.health;
+  };
+  assert.equal(await health(), "ok");
+  answer = 401;
+  assert.equal(await health(), "failing");
+  answer = 503;
+  assert.equal(await health(), "failing", "still the last thing it said");
 });

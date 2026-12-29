@@ -31,19 +31,30 @@ import { EASE_OUT, EXPAND, FADE, railFade } from "@/components/motion/presets";
 type Menu = ReturnType<typeof useNavSections>["menu"];
 const DEPTH: Record<Menu, number> = {
   main: 0,
+  home: 0,
   settings: 1,
   service: 1,
   "service-settings": 2,
-  extensions: 1,
+  extension: 1,
+  instance: 2,
 };
 
+// Outside the component: the instance area has a layout of its own, so its sidebar mounts anew.
+let shownMenu: Menu | null = null;
+
+/** How far to the side `menu` comes in from, after the one shown before; 0 when it was there already. */
+export function slideInto(menu: Menu): number {
+  const from = shownMenu;
+  shownMenu = menu;
+  if (!from || from === menu) return 0;
+  return DEPTH[menu] >= DEPTH[from] ? 20 : -20;
+}
+
 export function SidebarNav({
-  onNavigate,
   collapsed = false,
   capabilities = [],
   isAdmin = false,
 }: {
-  onNavigate?: () => void;
   collapsed?: boolean;
   capabilities?: string[];
   isAdmin?: boolean;
@@ -78,23 +89,17 @@ export function SidebarNav({
         ? `/apps/${slug}`
         : dbId
           ? `/storage/databases/${dbId}`
-          : pathname.startsWith("/settings")
-            ? "/settings"
-            : null;
+          : null;
       if (prefix && backOutOf(prefix) !== "none") e.preventDefault();
     }
-    onNavigate?.();
   }
 
   const navRef = React.useRef<HTMLElement | null>(null);
-  const shownMenu = React.useRef(menu);
   const still = useReducedMotionConfig();
   // A sub-menu slides in from the right, going back slides in from the left.
   React.useLayoutEffect(() => {
-    const from = shownMenu.current;
-    shownMenu.current = menu;
-    if (from === menu || still || !navRef.current) return;
-    const dx = DEPTH[menu] >= DEPTH[from] ? 20 : -20;
+    const dx = slideInto(menu);
+    if (!dx || still || !navRef.current) return;
     void animate(
       navRef.current,
       { opacity: [0, 1], x: [dx, 0] },
@@ -133,16 +138,12 @@ export function SidebarNav({
             <hr className="my-2 border-t border-sidebar-border" />
           )}
           {section.title && (
-            <p
-              className={cn(
-                "px-3 pb-1 text-xs whitespace-nowrap text-muted-foreground",
-                i > 0 && !rendered[i - 1]?.backLink ? "pt-5" : "pt-1",
-              )}
+            <SectionTitle
+              hidden={collapsed}
+              first={i === 0 || !!rendered[i - 1]?.backLink}
             >
-              <NavLabel hidden={collapsed}>
-                {t(`section.${section.title}`)}
-              </NavLabel>
-            </p>
+              {t(`section.${section.title}`)}
+            </SectionTitle>
           )}
           {section.items.map((item) => {
             const active = isActive(item.href, item.exact);
@@ -188,6 +189,7 @@ export function SidebarNav({
                 <TooltipTrigger asChild>
                   <Link
                     href={item.href}
+                    outsideTeam={item.outsideTeam}
                     onClick={(e) => handleNavClick(item, e)}
                     aria-label={
                       deployingTip ? `${label}, ${deployingTip}` : label
@@ -241,6 +243,41 @@ export function SidebarNav({
         </div>
       ))}
     </nav>
+  );
+}
+
+/** In the rail a title is only blank space, so it folds into the divider untitled sections use. */
+export function SectionTitle({
+  hidden,
+  first,
+  children,
+}: {
+  hidden: boolean;
+  first: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <motion.div
+      className="relative overflow-hidden"
+      initial={false}
+      animate={{ height: !hidden ? "auto" : first ? 0 : 17 }}
+      transition={EXPAND}
+    >
+      {!first && (
+        <motion.hr
+          className="absolute inset-x-0 top-2 border-t border-sidebar-border"
+          {...railFade(!hidden)}
+        />
+      )}
+      <p
+        className={cn(
+          "px-3 pb-1 text-xs whitespace-nowrap text-muted-foreground",
+          first ? "pt-1" : "pt-5",
+        )}
+      >
+        <NavLabel hidden={hidden}>{children}</NavLabel>
+      </p>
+    </motion.div>
   );
 }
 

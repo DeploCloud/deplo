@@ -14,14 +14,12 @@ import {
   withPanelRoute,
   type PanelRoute,
 } from "../../deploy/traefik-stack";
+import { isIpv4 } from "../../deploy/domains";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import { whilePanelAddressesChange } from "../servers/link-addresses";
 import { normalizePanelUrl, panelTargets } from "./panel-address";
-import {
-  passkeyLossSuffix,
-  passkeysBoundToThisAddress,
-} from "./panel-address-impact";
+import { passkeysBoundToThisAddress } from "./panel-address-impact";
 import {
   forgetRoutedFallback,
   panelFallbackUrl,
@@ -48,6 +46,7 @@ import {
   reachableHostIp,
   rememberPanelUrl,
 } from "./settings-store";
+import { activityText } from "../../i18n/activity-text";
 
 // https://deplo.build/docs/operations/cloudflare-tunnel
 
@@ -147,6 +146,7 @@ export async function setPanelTunnel(input: {
   const actor = await actorName();
 
   const hostname = new URL(normalizePanelUrl(input.hostname)).hostname;
+  if (isIpv4(hostname)) throw userError("instance.panelAddress.ip");
   const url = `https://${hostname}`;
   const stored = await loadPanelTunnel();
   const token =
@@ -236,7 +236,6 @@ export async function setPanelTunnel(input: {
         ...current,
         domain: hostname,
         fallbackDomain: await panelBackupDomain(current),
-        https: true,
         certResolver: null,
       };
       const tunnel: StoredPanelTunnel = {
@@ -279,11 +278,11 @@ export async function setPanelTunnel(input: {
   const warning = stored ? await retirePanelTunnel(stored, saved) : null;
   await recordActivity(
     "instance",
-    (stored
-      ? `Moved the panel's Cloudflare Tunnel to ${url}`
-      : `Served the panel through a Cloudflare Tunnel at ${url}`) +
-      passkeyLossSuffix(lostPasskeys) +
-      (warning ? ` (${warning})` : ""),
+    activityText(stored ? "instance.tunnelMoved" : "instance.tunnelOn", {
+      url,
+      passkeys: lostPasskeys,
+      warning: warning || "none",
+    }),
     actor,
     null,
     teamId,
@@ -312,7 +311,7 @@ export async function replacePanelTunnelToken(
   await savePanelTunnel({ ...stored, apiTokenEnc: encryptSecret(token) });
   await recordActivity(
     "instance",
-    "Gave the panel's Cloudflare Tunnel a new API token",
+    activityText("instance.tunnelToken"),
     actor,
     null,
     teamId,
@@ -349,13 +348,11 @@ export async function disablePanelTunnel(
     const yaml = (await fetchHostInfo(host.id)).traefikComposeYaml;
     if (!yaml) throw userError("instance.tunnel.noProxy");
     const current = await currentPanelRoute(yaml);
-    const https = parsed.protocol === "https:";
     const next: PanelRoute = {
       ...current,
       domain: parsed.hostname,
       fallbackDomain: await panelBackupDomain(current),
-      https,
-      certResolver: https ? stackCertResolver(yaml) : null,
+      certResolver: stackCertResolver(yaml),
     };
     await whilePanelAddressesChange({ url: target }, async () => {
       await applyStack(
@@ -380,9 +377,11 @@ export async function disablePanelTunnel(
   const warning = await retirePanelTunnel(stored, null);
   await recordActivity(
     "instance",
-    `Turned off the panel's Cloudflare Tunnel and moved the panel to ${target}` +
-      passkeyLossSuffix(lostPasskeys) +
-      (warning ? ` (${warning})` : ""),
+    activityText("instance.tunnelOff", {
+      url: target,
+      passkeys: lostPasskeys,
+      warning: warning || "none",
+    }),
     actor,
     null,
     teamId,

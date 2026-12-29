@@ -3,10 +3,9 @@ import "server-only";
 import { opendir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 
-import { listRepoTree, fetchRepoBlob } from "../github/app";
-import { listGithubInstallations } from "../data/github";
+import { listGithubInstallations } from "../data/git/github";
 import { githubFullName } from "../github/repo-id";
-import { readGitCredential } from "../data/git-connections";
+import { readGitCredential } from "../data/git/connections";
 import { readProviderText } from "../git/providers/api-client";
 import { providerFor } from "../git/providers/registry";
 import { normalizeRootRel, resolveBuildDir } from "../deploy/source";
@@ -25,6 +24,7 @@ import {
   type PackageManifest,
 } from "./framework-detect";
 import type { GitRepo } from "../types/build";
+import { fetchRepoBlob, listRepoTree } from "../github/repos";
 
 const MAX_MANIFEST_BYTES = 1_000_000;
 
@@ -66,7 +66,7 @@ function hintsFor(
 }
 
 // The files at the app's root in its repo, and a way to read one: GitHub or a connected provider.
-export interface RepoRoot {
+interface RepoRoot {
   files: string[];
   read(name: string): Promise<string | null>;
 }

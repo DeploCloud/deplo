@@ -3,10 +3,8 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TooltipProvider } from "../ui/tooltip";
-import {
-  DomainConfigFields,
-  initialDomainConfig,
-} from "./domain-config-fields";
+import { DomainConfigFields } from "./domain-config-fields";
+import { initialDomainConfig } from "./domain-config";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
 
 const behindCloudflare = {

@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import {
   __setAuthoritativeAskForTest,
   authoritativeAddresses,
-  authoritativeCname,
   type DnsAsk,
 } from "./authoritative-dns";
 
@@ -60,22 +59,51 @@ test("name servers that cannot be asked give no verdict", async () => {
   assert.equal(await authoritativeAddresses("fise.example.com"), null);
 });
 
-// memos on 22 Nov 2026: Deplo wrote the _acme-challenge CNAME in Cloudflare a second after the resolver had cached
-// "no such record", and the certificate waited the 30 minutes that answer was kept.
-test("a check record Deplo just wrote is read from the zone's own name servers, not a resolver's cache", async () => {
-  const acme = "_acme-challenge.memos.example.com";
-  __setAuthoritativeAskForTest(async (servers, name, type) =>
-    servers.length === 0
-      ? world(servers, name, type)
-      : servers.every((s) => CF.includes(s)) &&
-          name === acme &&
-          type === "CNAME"
-        ? ["_acme-challenge.memos-example-com.cluster.example.com"]
-        : [],
-  );
-  assert.deepEqual(await authoritativeCname(acme), [
-    "_acme-challenge.memos-example-com.cluster.example.com",
-  ]);
-  __setAuthoritativeAskForTest(async () => null);
-  assert.equal(await authoritativeCname(acme), null);
+test("an alias to another zone's top is asked at its own zone, not at the target's", async () => {
+  // A resolver answers NS for shop.client.test by following its CNAME to agency.test.
+  __setAuthoritativeAskForTest(async (servers, name, type) => {
+    if (servers.length === 0) {
+      if (type === "CNAME")
+        return name === "shop.client.test" ? ["agency.test"] : [];
+      if (type === "NS")
+        return name === "client.test"
+          ? ["ns.client.test"]
+          : name.endsWith("test")
+            ? ["ns.agency.test"]
+            : [];
+      if (type === "A" && name === "ns.client.test") return ["192.0.2.1"];
+      if (type === "A" && name === "ns.agency.test") return ["192.0.2.2"];
+      return [];
+    }
+    if (servers[0] === "192.0.2.1")
+      return name === "shop.client.test" && type === "CNAME"
+        ? ["agency.test"]
+        : name === "shop.client.test"
+          ? []
+          : null;
+    if (name !== "agency.test") return null;
+    return type === "A" ? ["203.0.113.5"] : [];
+  });
+  assert.deepEqual(await authoritativeAddresses("shop.client.test"), {
+    a: ["203.0.113.5"],
+    aaaa: [],
+    via: ["agency.test"],
+  });
+});
+
+test("a name only a private network's DNS knows is answered by the system's resolver", async () => {
+  __setAuthoritativeAskForTest(async (servers, name, type) => {
+    assert.deepEqual(servers, []);
+    return name === "app.home.lan" && type === "A" ? ["192.168.1.20"] : [];
+  });
+  assert.deepEqual(await authoritativeAddresses("app.home.lan"), {
+    a: ["192.168.1.20"],
+    aaaa: [],
+    via: [],
+  });
+  assert.deepEqual(await authoritativeAddresses("gone.home.lan"), {
+    a: [],
+    aaaa: [],
+    via: [],
+  });
 });

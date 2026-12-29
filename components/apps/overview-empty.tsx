@@ -27,7 +27,6 @@ export function OverviewEmpty({
   view,
   placement,
   canDeploy,
-  isAdmin,
   newRepos,
 }: {
   query: string;
@@ -37,7 +36,6 @@ export function OverviewEmpty({
   view: "grid" | "list";
   placement: OverviewPlacement | null;
   canDeploy: boolean;
-  isAdmin: boolean;
   newRepos: React.ReactNode;
 }) {
   const t = useTranslations("overview.page");
@@ -115,32 +113,20 @@ export function OverviewEmpty({
         docs="deploy.sources"
         description={canDeploy ? t("noAppsHint") : noCreateAppsNote}
         action={
-          canDeploy || isAdmin ? (
-            <div className="flex flex-col items-center gap-4">
-              {canDeploy && (
-                <div className="flex gap-2">
-                  <Button asChild>
-                    <Link href={newAppHref(placement)}>
-                      <Plus className="size-4" />
-                      {t("newApp")}
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline">
-                    <Link href={templatesHref(placement)}>
-                      {t("browseTemplates")}
-                      <ArrowUpRight className="size-4" />
-                    </Link>
-                  </Button>
-                </div>
-              )}
-              {isAdmin && (
-                <Link
-                  href="/settings/platform?tab=migrations"
-                  className="text-sm text-balance text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                >
-                  {t("migrate")}
+          canDeploy ? (
+            <div className="flex gap-2">
+              <Button asChild>
+                <Link href={newAppHref(placement)}>
+                  <Plus className="size-4" />
+                  {t("newApp")}
                 </Link>
-              )}
+              </Button>
+              <Button asChild variant="outline">
+                <Link href={templatesHref(placement)}>
+                  {t("browseTemplates")}
+                  <ArrowUpRight className="size-4" />
+                </Link>
+              </Button>
             </div>
           ) : undefined
         }

@@ -1,7 +1,45 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { lintCompose, needsHostAccess } from "./lint";
+import { DEFAULT_BRAND, setCurrentBrand } from "../../branding/current";
+import { needsHostAccess } from "./diagnostics";
+import { lintCompose } from "./lint";
+
+test("every message names the brand it is given, and the instance's own on the server", () => {
+  const sources = [
+    "version: '3'",
+    `services:
+  postgres:
+    image: deplo/x:1
+    container_name: x
+    network_mode: bridge
+    networks:
+      deplo:
+        aliases: [db]
+    volumes: ["$DATA:/a", "./conf:/b", "/srv:/c"]
+  job:
+    image: $IMAGE
+  web:
+    extends:
+      file: other.yml
+      service: web
+`,
+  ];
+  const text = (brand?: string) =>
+    sources
+      .flatMap((s) => lintCompose(s, brand))
+      .map((d) => d.message)
+      .join("\n");
+  assert.equal(text().match(/\bDeplo\b/g)?.length, 13);
+  assert.equal(text("Acme Cloud").match(/Acme Cloud/g)?.length, 13);
+  assert.doesNotMatch(text("Acme Cloud"), /\bDeplo\b/);
+  setCurrentBrand({ ...DEFAULT_BRAND, name: "Acme Cloud" });
+  try {
+    assert.equal(text(), text("Acme Cloud"));
+  } finally {
+    setCurrentBrand(DEFAULT_BRAND);
+  }
+});
 
 test("a reserved service name and a network alias are warned about, not silently handled", () => {
   const diags = lintCompose(
@@ -12,7 +50,7 @@ test("a reserved service name and a network alias are warned about, not silently
       "  api:",
       "    image: nginx:1.27",
       "    networks:",
-      "      default:",
+      "      deplo:",
       "        aliases:",
       "          - postgres",
     ].join("\n"),
@@ -43,6 +81,13 @@ test("an ordinary stack collects neither warning", () => {
     "services:\n  web:\n    image: nginx:1.27\n    networks:\n      - default\n",
   ).map((d) => d.rule);
   assert.equal(rules.includes("reserved-service-name"), false);
+  assert.equal(rules.includes("network-aliases-dropped"), false);
+});
+
+test("an alias on a network of the stack's own stays, so nothing is said", () => {
+  const rules = lintCompose(
+    "services:\n  web:\n    image: nginx:1.27\n    networks:\n      backend:\n        aliases: [cache]\nnetworks:\n  backend: {}\n",
+  ).map((d) => d.rule);
   assert.equal(rules.includes("network-aliases-dropped"), false);
 });
 
@@ -166,4 +211,12 @@ test("IPv6, empty-host-port and sctp mappings are valid, not flagged", () => {
     '"[::]:80"',
   ])
     assert.ok(rulesFor(entry).includes("port-mapping"), entry);
+});
+
+test("a service that extends one with an image needs none of its own", () => {
+  const missing = (yaml: string) =>
+    lintCompose(yaml).filter((d) => d.rule === "no-image-or-build").length;
+  const base = "services:\n  base:\n    image: nginx\n  worker:\n";
+  assert.equal(missing(`${base}    extends:\n      service: base\n`), 0);
+  assert.equal(missing(`${base}    command: run\n`), 1);
 });

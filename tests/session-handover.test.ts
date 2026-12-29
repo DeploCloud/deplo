@@ -5,11 +5,12 @@ import { readFileSync } from "node:fs";
 const HANDOVERS = [
   "app/(auth)/login/page.tsx",
   "app/register/[token]/register-wizard.tsx",
+  "app/activate/[token]/activate-form.tsx",
   "components/auth/onboarding-wizard.tsx",
   "components/teams/welcome-create-team.tsx",
   "components/layout/user-menu.tsx",
   "components/oauth/consent-form.tsx",
-  "components/settings/security/two-factor-lock-screen.tsx",
+  "components/auth/sign-out-button.tsx",
 ];
 
 test("every session hand-over is a full navigation", () => {

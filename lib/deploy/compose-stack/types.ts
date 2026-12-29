@@ -2,6 +2,7 @@ import type { TraefikLabel } from "../traefik-overrides";
 import "server-only";
 
 import type { ResourceLimits, VolumeMount } from "../../types/container";
+import type { PortBinding } from "./port-binding";
 
 export interface ComposeDomainRoute {
   name: string;
@@ -21,6 +22,8 @@ export interface ComposeDomainRoute {
 export interface ComposeStackInput {
   allowTraefikLabels?: boolean;
   traefikLabels?: TraefikLabel[];
+  /** Hosting: a name that belongs to another App or team stops the render. */
+  ownNamesOnly?: boolean;
   compose: string;
   name: string;
   deployKey: string;
@@ -42,6 +45,8 @@ export interface ComposeStackInput {
   takenNames?: readonly string[];
   /** The App's switch: a routed service with replicas keeps each visitor on one of them. */
   stickySessions?: boolean;
+  // Absent, ports are rendered as written.
+  portBinding?: PortBinding;
 }
 
 export type App = Record<string, unknown>;

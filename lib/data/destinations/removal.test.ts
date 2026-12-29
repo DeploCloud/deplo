@@ -243,3 +243,39 @@ test("deleting the backup files needs delete_backups too", async () => {
     1,
   );
 });
+
+test("a removal refused halfway drops the backups whose file is already gone", async () => {
+  await seedServer(db, "srv_ok", { provisioned: true });
+  await seedDestination(db, { id: "dst_half", kind: "s3" });
+  await seedDatabase(db, { id: "db_4", name: "four" });
+  for (const id of ["r_gone", "r_kept"])
+    await seedRun(db, {
+      id,
+      destinationId: "dst_half",
+      databaseId: "db_4",
+      objectKey: id,
+    });
+  __setAgentConnectorForTest(async () => {
+    const conn = Object.create(fakeAgent(true, [])) as AgentConnection;
+    conn.s3Delete = async (target) =>
+      target.objectKey === "r_gone"
+        ? { ok: true, error: "", deleted: 1 }
+        : { ok: false, error: "denied", deleted: 0 };
+    return conn;
+  });
+  try {
+    await asUser1(() =>
+      assert.rejects(
+        () => deleteDestination("dst_half", { deleteArtifacts: true }),
+        /denied/,
+      ),
+    );
+  } finally {
+    __setAgentConnectorForTest();
+  }
+  const left = await db.select().from(backupRunsTable);
+  assert.deepEqual(
+    left.map((r) => r.id),
+    ["r_kept"],
+  );
+});

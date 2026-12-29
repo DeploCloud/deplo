@@ -20,22 +20,7 @@
       "passkey": "Password e una passkey.",
       "weak": "Chiunque la scopra può accedere al posto tuo."
     },
-    "title": "Protezione dell'account",
-    "info": "Cosa può dimostrare questo account su di te: una password che conosci, un codice dal telefono e una passkey che solo il tuo dispositivo può produrre.",
-    "next": {
-      "twoFactor": {
-        "label": "Attiva l'autenticazione a due fattori",
-        "hint": "Un codice dal telefono, in aggiunta alla password."
-      },
-      "passkey": {
-        "label": "Aggiungi una passkey",
-        "hint": "Accedi con l'impronta, il volto o il PIN del dispositivo."
-      },
-      "devices": {
-        "label": "Controlla i dispositivi connessi",
-        "hint": "Disconnetti tutto ciò che non riconosci."
-      }
-    }
+    "info": "Cosa può dimostrare questo account su di te: una password che conosci, un codice dal telefono e una passkey che solo il tuo dispositivo può produrre."
   },
   "password": {
     "mismatch": "Le nuove password non coincidono",
@@ -49,7 +34,8 @@
     "new": "Nuova password",
     "confirm": "Conferma la nuova password",
     "confirmPlaceholder": "Scrivila di nuovo",
-    "change": "Cambia password"
+    "change": "Cambia password",
+    "hint": "Quella con cui accedi."
   },
   "twoFactor": {
     "currentPassword": "Password attuale",
@@ -57,8 +43,6 @@
     "title": "Autenticazione a due fattori",
     "info": "Un codice dal telefono, in aggiunta alla password. Chi scopre la tua password non riesce comunque ad accedere.",
     "on": "Attivata",
-    "off": "Disattivata",
-    "app": "App di autenticazione",
     "enabledHint": "L'accesso chiede un codice dalla tua app di autenticazione.",
     "passkeyCarrying": "La tua passkey è già il tuo secondo fattore. Un'app di autenticazione è una riserva.",
     "passkeyIdle": "La tua passkey vale come secondo fattore, ma questa sessione è entrata con la password.",
@@ -124,14 +108,13 @@
       "securityKey": "Chiave di sicurezza"
     },
     "blocked": {
-      "noAddress": "Imposta l'indirizzo di questa istanza in Impostazioni -> {brand} prima di aggiungere una passkey.",
+      "noAddress": "Imposta l'indirizzo di questa istanza in Impostazioni → Piattaforma prima di aggiungere una passkey.",
       "noHttps": "Le passkey richiedono https. Questo pannello risponde su {url}.",
       "passkeySession": "Accedi con la tua passkey per aggiungerne un'altra."
     },
     "add": "Aggiungi passkey",
     "title": "Passkey",
     "info": "Accedi con l'impronta, il volto o il PIN del dispositivo invece della password, e vale come secondo fattore.",
-    "emptyTitle": "Ancora nessuna passkey",
     "emptyDescription": "Aggiungine una e questo dispositivo ti fa accedere senza password.",
     "elsewhereHint": "Registrata per un altro indirizzo di questo pannello, quindi questo browser non la proporrà. Rimuovila.",
     "elsewhere": "Non utilizzabile qui",
@@ -150,7 +133,8 @@
     "renamed": "Passkey rinominata",
     "removeTitle": "Rimuovere la passkey?",
     "removeDescription": "{name} non ti farà più accedere. La passkey resta su quel dispositivo finché non la elimini anche lì.",
-    "removed": "Passkey rimossa"
+    "removed": "Passkey rimossa",
+    "registered": "{count, plural, one {# registrata} other {# registrate}}"
   },
   "passkeyError": {
     "wrongPlaceUrl": "Le passkey funzionano solo su {url}. Apri lì il pannello e riprova.",
@@ -163,7 +147,7 @@
     "failed": "Non ha funzionato. Riprova."
   },
   "art": {
-    "shield": "Uno scudo di tre piastre, {count} delle quali chiuse",
+    "steps": "Password, telefono e passkey davanti a uno scudo, {count} su tre attive",
     "phone": "Un telefono che mostra un codice a sei cifre e il suo conto alla rovescia"
   },
   "devices": {
@@ -194,6 +178,7 @@
   "lock": {
     "title": "Autenticazione a due fattori obbligatoria",
     "description": "{team} richiede che ogni membro abbia un secondo fattore. Aggiungine uno per continuare.",
+    "staffDescription": "Questa istanza ospita clienti, quindi i suoi amministratori devono avere l'autenticazione a due fattori. Attivala per continuare.",
     "turnOn": "Attiva l'autenticazione a due fattori",
     "usePasskey": "Esci e accedi di nuovo con la tua passkey.",
     "addPasskey": "Oppure <link>aggiungi una passkey</link> - vale anche quella.",

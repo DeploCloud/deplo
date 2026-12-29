@@ -22,7 +22,7 @@ export interface AgentLink {
   close(code: number, reason: string): void;
 }
 
-export type AgentLinkEvent =
+type AgentLinkEvent =
   | { type: "up"; serverId: string; hello: HelloResponse }
   | { type: "down"; serverId: string; reason: string };
 
@@ -82,13 +82,6 @@ export function lastHeardAt(serverId: string): number | null {
     : (lastHeard.get(serverId) ?? null);
 }
 
-/** Whether nothing was heard from the server for `ms`: a call to it would only wait out its Hello. */
-export function silentFor(serverId: string, ms: number): boolean {
-  if (serverAnswers(serverId) === false) return true;
-  const heard = lastHeardAt(serverId);
-  return heard !== null && Date.now() - heard > ms;
-}
-
 export function hasLinked(serverId: string): boolean {
   return registry.seen.has(serverId);
 }
@@ -131,6 +124,16 @@ export function waitForLink(
     signal?.addEventListener("abort", abort, { once: true });
     waiting.add(done);
   });
+}
+
+/** After a restart: waits for these servers' agents to link again, as long as one may still be on its way. */
+export async function waitForReturningLinks(
+  serverIds: Iterable<string>,
+): Promise<void> {
+  const opened = registry.doorOpenedAt;
+  if (opened === null) return;
+  const left = opened + LINK_SETTLE_MS - Date.now();
+  await Promise.all([...new Set(serverIds)].map((id) => waitForLink(id, left)));
 }
 
 /** Link up and down, for server status. Returns the unsubscribe. */

@@ -620,18 +620,15 @@ export function databasesStatusStream(
     if (!teamId || !userId) throw userError("databases.notFound");
     const reaches = () => memberHoldsTeamWide(userId, teamId, "view");
     if (!(await reaches())) throw userError("databases.notFound");
-    const found: string[] = [];
+    const changes: AsyncIterable<string>[] = [];
     for (const id of liveKeys(ids)) {
       const db = await getDatabaseForTeam(id, teamId);
       if (!db) continue;
-      found.push(db.id);
+      changes.push(track(pubSub.subscribe("databaseChanged", db.id)));
       yield db;
     }
-    if (found.length === 0) return;
+    if (changes.length === 0) return;
 
-    const changes = found.map((id) =>
-      track(pubSub.subscribe("databaseChanged", id)),
-    );
     for await (const changedId of Repeater.merge(changes)) {
       if (!(await reaches())) return;
       const next = await getDatabaseForTeam(changedId, teamId);
@@ -649,14 +646,13 @@ export function databaseStatusStream(
     if (!teamId || !userId) throw userError("databases.notFound");
     const reaches = () => memberHoldsTeamWide(userId, teamId, "view");
     if (!(await reaches())) throw userError("databases.notFound");
+    const changes = track(pubSub.subscribe("databaseChanged", id));
     const first = await getDatabaseForTeam(id, teamId);
     if (!first) throw userError("databases.notFound");
 
     yield first;
 
-    for await (const changedId of track(
-      pubSub.subscribe("databaseChanged", id),
-    )) {
+    for await (const changedId of changes) {
       if (!(await reaches())) return;
       const next = await getDatabaseForTeam(changedId, teamId);
       if (!next) return;

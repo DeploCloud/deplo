@@ -20,9 +20,9 @@ import type {
 } from "../../db/schema/control-plane/apps";
 
 export type AppRow = typeof apps.$inferSelect;
-export type AppVolumeRow = typeof appVolumes.$inferSelect;
-export type AppPortRow = typeof appPorts.$inferSelect;
-export type AppMountRow = typeof appMounts.$inferSelect;
+type AppVolumeRow = typeof appVolumes.$inferSelect;
+type AppPortRow = typeof appPorts.$inferSelect;
+type AppMountRow = typeof appMounts.$inferSelect;
 
 type AppInsert = typeof apps.$inferInsert;
 type AppVolumeInsert = typeof appVolumes.$inferInsert;

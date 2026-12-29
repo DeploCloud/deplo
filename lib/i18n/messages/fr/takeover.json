@@ -45,6 +45,9 @@
     "confirm": "Retirer {brand}",
     "partial": "{restarted} redémarrés. Ceux-ci n'ont pas pu démarrer : {left}",
     "leavingTitle": "Retrait de {brand} de cette machine",
-    "leavingBody": "{platform} conserve tout. {brand} se désinstalle maintenant."
+    "leavingBody": "{platform} conserve tout. {brand} se désinstalle maintenant.",
+    "goneTitle": "{brand} n'est plus sur cette machine",
+    "goneBody": "{platform} la gère à nouveau, avec tout ce qu'il avait. Vous pouvez fermer cette page.",
+    "goneOpen": "Ouvrir {platform}"
   }
 }

@@ -9,6 +9,17 @@ import { mergeLabels } from "./service-stamp";
 import type { WireApp } from "./stack-network";
 import type { App, ComposeStackInput } from "./types";
 
+/** The router of one domain of a stack's service; `address` is its host and path prefix. */
+export function domainRouterKey(
+  stack: string,
+  service: string,
+  address: string,
+): string {
+  const seed = `${stack}-${service}-${address}`;
+  // `safe()` alone collapses `.` to `-`, so two hosts differing only there shared one router key.
+  return `${seed.replace(/[^a-zA-Z0-9_-]/g, "-")}-${hash6(seed)}`;
+}
+
 function traefikLabels(opts: {
   router: string;
   network: string;
@@ -99,13 +110,15 @@ export function wireDomainRoutes(opts: {
     }
     const port = route.port ?? portOf(service);
     if (!routed.has(service)) routed.set(service, port);
-    const keySeed = `${name}-${service}-${route.name}${route.pathPrefix}`;
     mergeLabels(
       services[service] as App,
       traefikLabels({
         network: input.network,
-        // `safe()` alone collapses `.` to `-`, so two hosts differing only there shared one router key.
-        router: `${keySeed.replace(/[^a-zA-Z0-9_-]/g, "-")}-${hash6(keySeed)}`,
+        router: domainRouterKey(
+          name,
+          service,
+          `${route.name}${route.pathPrefix}`,
+        ),
         domains: [route.name],
         port,
         entrypoint: route.entrypoint,

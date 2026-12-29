@@ -8,9 +8,22 @@ import { deploImageClaim, serviceDeploImage } from "../../deploy/deplo-image";
 import { swappableEnvFile } from "../../deploy/build/source-compose";
 import { composeReplicasConflicts } from "../../deploy/replicas";
 import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
+import { bindServicePorts } from "../../deploy/compose-stack/port-binding";
+import { isHostingProfile } from "../hosting/profile";
+import {
+  addressesOfApp,
+  heldOn,
+  portsNeedAddress,
+  usableBy,
+  type BindingApp,
+} from "../ip-pool/binding";
 import {
   composeHostReach,
   composeUsesExternalMerge,
+  FOREIGN_NETWORK,
+  FOREIGN_VOLUME,
+  HOST_BIND,
+  HOST_BUILD,
 } from "../../deploy/compose-lint/host-privileges";
 import {
   composeClaimsReservedName,
@@ -22,11 +35,15 @@ import {
   requireMountHostVolumes,
 } from "../../membership";
 import { assertCloneTargetSafe } from "../../git/clone-url";
-import { listGithubInstallations } from "../github";
-import { gitConnectionHostInTeam, urlHost } from "../git-connections";
+import { listGithubInstallations } from "../git/github";
+import { gitConnectionHostInTeam, urlHost } from "../git/connections";
 import type { DeploySource } from "../../types/app";
 import type { GitRepo } from "../../types/build";
-import { userError } from "../../i18n/user-error";
+import {
+  translateError,
+  userError,
+  type ErrorKey,
+} from "../../i18n/user-error";
 
 // The ref rides into the compose image: scalar unquoted, so a YAML metacharacter could inject compose keys.
 const IMAGE_REF_RE = /^[A-Za-z0-9][A-Za-z0-9._\-/:@]*$/;
@@ -54,19 +71,35 @@ export function assertImageRef(
     );
 }
 
+// The rest of composeHostReach is compose keys, the same word in every language.
+const REACH_NAMES: Record<string, ErrorKey> = {
+  [HOST_BIND]: "access.hostFolders.folder",
+  [FOREIGN_VOLUME]: "access.hostFolders.volume",
+  [HOST_BUILD]: "access.hostFolders.build",
+  [FOREIGN_NETWORK]: "access.hostFolders.network",
+};
+
 export async function assertComposeSavable(
   compose: string | null | undefined,
+  /** The App and the server it runs on, or will: whose addresses its ports may name. */
+  on?: BindingApp,
 ): Promise<string[]> {
   if (compose != null && composeReplicasConflicts(compose).length > 0)
     throw userError("apps.replicas.keepsData");
-  if (compose != null && composePublishesPorts(compose)) {
-    await requireExposePorts();
-  }
+  if (compose != null && composePublishesPorts(compose))
+    await assertComposePortsSavable(compose, on);
   const limit = compose != null ? composeLimitIssue(compose) : null;
   if (limit) throw userError(`deploy.compose.${limit}`);
   // composeHostReach is EVERY way out of the container, not only a bind mount, and all of it is one grant.
   const reach = compose != null ? composeHostReach(compose) : [];
-  if (reach.length > 0) await requireMountHostVolumes(reach.join(", "));
+  if (reach.length > 0)
+    await requireMountHostVolumes((locale) =>
+      reach
+        .map((r) =>
+          REACH_NAMES[r] ? translateError(locale, REACH_NAMES[r]) : r,
+        )
+        .join(", "),
+    );
   if (compose != null) {
     const merge = composeUsesExternalMerge(compose);
     if (merge) throw userError("apps.compose.externalMerge", { key: merge });
@@ -90,7 +123,29 @@ export async function assertComposeSavable(
   return reach;
 }
 
+async function assertComposePortsSavable(
+  compose: string,
+  on: BindingApp | undefined,
+): Promise<void> {
+  const hosting = await isHostingProfile();
+  // Elsewhere the ports are read below: one on the server itself needs no address.
+  await requireExposePorts(hosting ? on : undefined);
+  const held = on ? await heldOn(on.serverId) : [];
+  const owned = on ? usableBy(held, on).map((h) => h.address) : [];
+  const required = on ? await portsNeedAddress(on) : hosting;
+  if (!required && owned.length === 0) return;
+  const address = (on && addressesOfApp(held, on)[0]) ?? null;
+  const binding = { address, owned, required, keepLoopback: !hosting };
+  for (const [name, svc] of Object.entries(servicesOf(compose) ?? {}))
+    bindServicePorts(name, (svc as { ports?: unknown } | null)?.ports, binding);
+}
+
 // Saved without one, the App only fails at its first deploy.
+export function assertRootDirectory(dir: string | null | undefined): void {
+  if (dir && dir.split("/").includes(".."))
+    throw userError("apps.source.rootOutsideRepo");
+}
+
 export function assertGitRepo(
   source: DeploySource,
   repo: GitRepo | null | undefined,

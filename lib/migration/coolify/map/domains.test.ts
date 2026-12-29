@@ -15,7 +15,7 @@ test("parseCoolifyFqdns reads the list, its ports and its paths", () => {
       ["old.acme.com", null, "/v1", false, "none"],
     ],
   );
-  assert.equal(d[2].stripPath, false);
+  assert.equal(d[2].stripPath, true);
   assert.deepEqual(notes, []);
 });
 

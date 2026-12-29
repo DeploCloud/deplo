@@ -50,6 +50,17 @@ export function getPool(): Pool {
     max: Number(process.env.DEPLO_DATABASE_POOL_MAX || 10),
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 10_000,
+    // Compiling one of these queries costs more than running it: 24 of the 26 ms an Activity count took.
+    // Not a startup option: a pooler refuses those.
+    onConnect: async (client) => {
+      // Taken out of the pool, only the client says its connection dropped; the next query on it fails anyway.
+      client.on("error", () => {});
+      await client.query("set jit = off").catch(() => {});
+    },
   });
+  // Unheard, an idle connection Postgres closes (a restart, a server shutting down) is an uncaught exception.
+  pool.on("error", (e) =>
+    console.warn(`[deplo] database connection lost: ${e.message}`),
+  );
   return pool;
 }

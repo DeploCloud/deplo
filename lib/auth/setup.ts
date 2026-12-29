@@ -9,7 +9,7 @@ import {
 import { constantTimeEquals, deriveKey } from "../crypto";
 import { assertPasswordNotPwned } from "../pwned-password";
 import { userError } from "../i18n/user-error";
-import { monogramColor } from "../avatar-colors";
+import { monogramColor } from "./avatar-colors";
 import { publicBaseUrl, PUBLIC_URL_PLACEHOLDER } from "../public-url";
 import type { User } from "../types/identity";
 import type { Team } from "../types/team";
@@ -29,7 +29,7 @@ export async function isSetupNeeded(): Promise<boolean> {
   return n === 0;
 }
 
-export type SetupKeyState = "ok" | "missing" | "wrong";
+type SetupKeyState = "ok" | "missing" | "wrong";
 
 // Never empty: without DEPLO_SETUP_KEY the key derives from DEPLO_SECRET and the boot log prints the link.
 export function setupKey(): string {
@@ -54,7 +54,7 @@ export async function logSetupLink(): Promise<void> {
   );
 }
 
-export type SetupResult = { ok: boolean; error?: Error; field?: "password" };
+type SetupResult = { ok: boolean; error?: Error; field?: "password" };
 
 function setupRefusal(e: unknown): SetupResult {
   return {

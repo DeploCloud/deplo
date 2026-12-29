@@ -10,7 +10,6 @@ import { getDb } from "../../db/client";
 import { users } from "../../db/schema/control-plane/identity";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { actorName } from "../../auth/current-user";
-import { nowIso } from "../../ids";
 import {
   DEFAULT_LOG_RANGE_DAYS,
   MAX_LOG_RANGE_DAYS,
@@ -49,11 +48,13 @@ import {
   asLocale,
   type Locale,
 } from "../../i18n/locales";
+import { saveInstanceSettings } from "./save";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export const SETTINGS_ID = "default";
 
-export type PanelAddressSource = "stored" | "environment" | "request";
+type PanelAddressSource = "stored" | "environment" | "request";
 
 export type InstanceSettings = {
   panelUrl: string;
@@ -116,7 +117,7 @@ export const loadSettings = cache(
   },
 );
 
-export type HistoryRetention = {
+type HistoryRetention = {
   deploymentsKept: number;
   activityKeepDays: number;
 };
@@ -155,17 +156,13 @@ export async function setHistoryRetention(change: {
     ...(await historyRetention()),
     ...Object.fromEntries(Object.entries(change).filter(([, v]) => v != null)),
   });
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...next, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { ...next, updatedAt: now },
-    });
+  await saveInstanceSettings({ ...next });
   await recordActivity(
     "instance",
-    `Set history kept to ${next.deploymentsKept} deployments per App and ${next.activityKeepDays} days of activity`,
+    activityText("instance.historyKept", {
+      deployments: String(next.deploymentsKept),
+      days: String(next.activityKeepDays),
+    }),
     actor,
     null,
     teamId,
@@ -185,17 +182,12 @@ export async function setDefaultLocale(
   const teamId = await requireActiveTeamId();
   const actor = await actorName();
   if (!asLocale(locale)) throw userError("locale.unknown");
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, defaultLocale: locale, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { defaultLocale: locale, updatedAt: now },
-    });
+  await saveInstanceSettings({ defaultLocale: locale });
   await recordActivity(
     "instance",
-    `Set the default language to ${LOCALE_NAMES[locale]}`,
+    activityText("instance.defaultLanguage", {
+      language: LOCALE_NAMES[locale],
+    }),
     actor,
     null,
     teamId,
@@ -223,18 +215,11 @@ export async function setLogMaxDays(days: number): Promise<InstanceSettings> {
   const actor = await actorName();
 
   const value = clampLogMaxDays(days);
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, logMaxDays: value, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { logMaxDays: value, updatedAt: now },
-    });
+  await saveInstanceSettings({ logMaxDays: value });
 
   await recordActivity(
     "instance",
-    `Set the maximum log range to ${value} ${value === 1 ? "day" : "days"}`,
+    activityText("instance.logRange", { days: value }),
     actor,
     null,
     teamId,
@@ -242,7 +227,7 @@ export async function setLogMaxDays(days: number): Promise<InstanceSettings> {
   return getInstanceSettings();
 }
 
-export type UsageReportState = {
+type UsageReportState = {
   enabled: boolean;
   instanceId: string | null;
   mintedAt: string | null;
@@ -308,7 +293,6 @@ export async function setUsageReportsEnabled(
   const teamId = await requireActiveTeamId();
   const actor = await actorName();
 
-  const now = nowIso();
   // Off severs the history: the next on mints a fresh id at the first send.
   const patch = enabled
     ? { usageReportsEnabled: true }
@@ -317,19 +301,11 @@ export async function setUsageReportsEnabled(
         usageInstanceId: null,
         usageInstanceIdMintedAt: null,
       };
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...patch, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { ...patch, updatedAt: now },
-    });
+  await saveInstanceSettings(patch);
 
   await recordActivity(
     "instance",
-    enabled
-      ? "Turned on anonymous usage statistics"
-      : "Turned off anonymous usage statistics",
+    activityText(enabled ? "instance.usageOn" : "instance.usageOff"),
     actor,
     null,
     teamId,
@@ -430,14 +406,7 @@ export async function getInstanceSettings(): Promise<InstanceSettings> {
 }
 
 export async function rememberPanelUrl(url: string | null): Promise<void> {
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, panelUrl: url, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { panelUrl: url, updatedAt: now },
-    });
+  await saveInstanceSettings({ panelUrl: url });
   setStoredPublicBaseUrl(url);
   const { resetAuth } = await import("../../auth/better-auth");
   resetAuth();

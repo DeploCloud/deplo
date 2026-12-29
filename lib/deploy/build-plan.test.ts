@@ -6,8 +6,12 @@ import { eq } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
+import { HOST_AUDIT_CAPABILITY } from "../infra/agent-client/hello-capabilities";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
-import { serverTeams as serverTeamsTable } from "../db/schema/control-plane/servers";
+import {
+  serverAgentCapabilities,
+  serverTeams as serverTeamsTable,
+} from "../db/schema/control-plane/servers";
 import { seedServerRow } from "../data/infra-test-helpers";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import {
@@ -69,12 +73,12 @@ beforeEach(async () => {
   await seedApp(db, { id: APP, serverId: TARGET, buildServerId: BUILDER });
 });
 
-const planFor = () =>
+const planFor = (buildServerId: string | null = BUILDER) =>
   resolveBuildPlan(
     {
       teamId: TEAM_A,
       serverId: TARGET,
-      buildServerId: BUILDER,
+      buildServerId,
       buildFallback: true,
     },
     target,
@@ -132,4 +136,43 @@ test("a busy fallback goes last, counted from the deployments actually building"
     [OTHER, SPARE],
     "the host already building goes last, older row or not",
   );
+});
+
+test("hosting: a refused server never builds, picked, automatic or as a fallback", async (t) => {
+  const profile = Symbol.for("deplo.instance-profile");
+  const slot = globalThis as unknown as Record<symbol, unknown>;
+  t.after(() => delete slot[profile]);
+  await pg.exec(
+    `truncate table server_agent_capabilities;
+     update servers set status = 'online' where id = '${BUILDER}'`,
+  );
+  await seedServerRow(db, {
+    id: OTHER,
+    ip: "203.0.113.13",
+    host: "203.0.113.13",
+    buildOnly: true,
+    createdAt: "2030-01-01T00:00:00.000Z",
+  });
+  await seedServerRow(db, {
+    id: SPARE,
+    ip: "203.0.113.12",
+    host: "203.0.113.12",
+    buildFallback: true,
+  });
+  for (const serverId of [BUILDER, SPARE])
+    await db.insert(serverAgentCapabilities).values({
+      serverId,
+      capability: HOST_AUDIT_CAPABILITY,
+      agentVersion: "0.6.3",
+      reportedAt: "2026-12-25T00:00:00.000Z",
+    });
+
+  slot[profile] = "standard";
+  assert.deepEqual((await planFor(null)).chain, [BUILDER, PANEL, SPARE]);
+
+  slot[profile] = "hosting";
+  assert.deepEqual((await planFor(null)).chain, [OTHER, PANEL]);
+  const pinned = await planFor();
+  assert.deepEqual(pinned.chain, [PANEL]);
+  assert.deepEqual(pinned.missed, { reason: "none-available", pinned: true });
 });

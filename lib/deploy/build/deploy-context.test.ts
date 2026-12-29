@@ -15,7 +15,7 @@ import {
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "../../data/app-graph-test-helpers";
-import { appBuild, appVolumes } from "../../db/schema/control-plane/apps";
+import { appBuild, apps, appVolumes } from "../../db/schema/control-plane/apps";
 import { deployments } from "../../db/schema/control-plane/deployments";
 import { domains } from "../../db/schema/control-plane/domains";
 import {
@@ -154,4 +154,27 @@ test("a preview's image never adds a Volume to the app nor moves its port", asyn
   assert.equal((await build()).port, portBefore);
   const [dom] = await db.select().from(domains).where(eq(domains.id, "dom_1"));
   assert.equal(dom.port, 3000);
+});
+
+test("an app that runs an image takes the port the image listens on", async () => {
+  await db
+    .update(apps)
+    .set({ source: "docker-image", dockerImage: "nginx:alpine" })
+    .where(eq(apps.id, "prj_1"));
+  await seedDeployment(db, {
+    id: "dpl_2",
+    appId: "prj_1",
+    status: "queued",
+    environment: "production",
+  });
+
+  await runDeploymentGuarded("dpl_2");
+
+  const [build] = await db
+    .select()
+    .from(appBuild)
+    .where(eq(appBuild.appId, "prj_1"));
+  assert.equal(build.port, 8080);
+  const [dom] = await db.select().from(domains).where(eq(domains.id, "dom_1"));
+  assert.equal(dom.port, 8080);
 });

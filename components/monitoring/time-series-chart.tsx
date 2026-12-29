@@ -3,16 +3,18 @@
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { GAP_MS, isInGap, visibleGapSpans } from "@/lib/monitoring/chart-gaps";
-import {
-  areaPath,
-  clamp,
-  linePath,
-  type XY,
-} from "@/lib/monitoring/chart-geometry";
-import { useFormats, type Formats, type Formatter } from "@/lib/i18n/format";
+import { areaPath, clamp, linePath } from "@/lib/monitoring/chart-geometry";
+import { useFormats, type Formats } from "@/lib/i18n/format";
 import { motion } from "motion/react";
 import { FADE } from "@/components/motion/presets";
 import { CollectingChart } from "./collecting-chart";
+import {
+  yTicksFor,
+  fmtAxis,
+  fmtTime,
+  timeTicks,
+  segmentsFor,
+} from "./chart-scale";
 
 export interface ChartSeriesDef {
   key: string;
@@ -38,97 +40,17 @@ const M_TOP = 10;
 const M_RIGHT = 12;
 const M_BOTTOM = 24;
 
-function niceStep(rough: number): number {
-  const pow = 10 ** Math.floor(Math.log10(rough));
-  const frac = rough / pow;
-  if (frac <= 1) return pow;
-  if (frac <= 2) return 2 * pow;
-  if (frac <= 5) return 5 * pow;
-  return 10 * pow;
-}
-
-function linearTicks(max: number, target: number): number[] {
-  const step = niceStep(max / target);
-  const n = Math.max(1, Math.ceil(max / step - 1e-9));
-  return Array.from({ length: n + 1 }, (_, i) =>
-    Number((i * step).toFixed(10)),
-  );
-}
-
-function yTicksFor(unit: ChartUnit, dataMax: number): number[] {
-  if (unit === "percent")
-    return dataMax <= 100 ? [0, 25, 50, 75, 100] : linearTicks(dataMax, 4);
-  if (unit === "bytesPerSec") return linearTicks(Math.max(dataMax, 1000), 4);
-  return linearTicks(Math.max(dataMax, 1), 4);
-}
-
-function fmtAxis(
-  f: Formats,
-  format: Formatter,
-  v: number,
-  unit: ChartUnit,
-): string {
-  if (unit === "percent") return `${Math.round(v)}%`;
-  if (unit === "bytesPerSec") return v === 0 ? "0" : `${f.size(v)}/s`;
-  return format.number(v, { maximumFractionDigits: 2 });
-}
-
 function fmtValue(f: Formats, v: number, unit: ChartUnit): string {
   if (unit === "percent") return `${f.fixed(v, 1)}%`;
   if (unit === "bytesPerSec") return `${f.size(v)}/s`;
   return f.fixed(v, 2);
 }
 
-const TIME_STEPS_S = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
-
-function timeTicks(
-  t0: number,
-  t1: number,
-  maxCount: number,
-): { ticks: number[]; stepMs: number } {
-  const span = t1 - t0;
-  const stepMs =
-    (TIME_STEPS_S.find((s) => span / (s * 1000) <= maxCount) ?? 3600) * 1000;
-  const ticks: number[] = [];
-  for (let t = Math.ceil(t0 / stepMs) * stepMs; t <= t1; t += stepMs)
-    ticks.push(t);
-  return { ticks, stepMs };
-}
-
-function fmtTime(ts: number, withSeconds: boolean): string {
-  const d = new Date(ts);
-  const p = (n: number) => String(n).padStart(2, "0");
-  const base = `${p(d.getHours())}:${p(d.getMinutes())}`;
-  return withSeconds ? `${base}:${p(d.getSeconds())}` : base;
-}
-
-function segmentsFor(
-  pts: ChartPoint[],
-  key: string,
-  xOf: (ts: number) => number,
-  yOf: (v: number) => number,
-): XY[][] {
-  const segs: XY[][] = [];
-  let cur: XY[] = [];
-  let prevTs: number | null = null;
-  for (const p of pts) {
-    const v = p.values[key];
-    if (v == null || !Number.isFinite(v)) {
-      if (cur.length) segs.push(cur);
-      cur = [];
-      prevTs = null;
-      continue;
-    }
-    if (prevTs !== null && p.ts - prevTs > GAP_MS && cur.length) {
-      segs.push(cur);
-      cur = [];
-    }
-    cur.push({ x: xOf(p.ts), y: yOf(v) });
-    prevTs = p.ts;
-  }
-  if (cur.length) segs.push(cur);
-  return segs;
-}
+const DAY_S = 86_400;
+export const TIME_STEPS_S = [
+  ...[1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600],
+  ...[3 * 3600, 6 * 3600, 12 * 3600, DAY_S, 2 * DAY_S, 7 * DAY_S, 30 * DAY_S],
+];
 
 export function TimeSeriesChart({
   series,
@@ -139,6 +61,7 @@ export function TimeSeriesChart({
   ariaLabel,
   markers = [],
   legend = true,
+  gapMs = GAP_MS,
 }: {
   series: ChartSeriesDef[];
   points: ChartPoint[];
@@ -149,6 +72,8 @@ export function TimeSeriesChart({
   markers?: ChartMarker[];
   // Off where the numbers beside the chart already say which line is which.
   legend?: boolean;
+  // Two readings further apart than this are not joined.
+  gapMs?: number;
 }) {
   const t = useTranslations("monitoring");
   const f = useFormats();
@@ -186,7 +111,7 @@ export function TimeSeriesChart({
 
   const gaps = visibleGapSpans(
     drawPoints.map((p) => p.ts),
-    GAP_MS,
+    gapMs,
     t0,
     t1,
   );
@@ -215,6 +140,10 @@ export function TimeSeriesChart({
   const xOf = (ts: number) => mLeft + ((ts - t0) / windowMs) * plotW;
   const yOf = (v: number) => M_TOP + plotH * (1 - clamp(v / yMax, 0, 1));
 
+  const fmtHover = (ts: number) =>
+    windowMs < DAY_S * 1000
+      ? fmtTime(ts, true)
+      : format.dateTime(ts, { dateStyle: "medium", timeStyle: "short" });
   const xt = timeTicks(t0, t1, Math.max(3, Math.floor(plotW / 90)));
 
   let hoverPoint: ChartPoint | null = null;
@@ -376,7 +305,9 @@ export function TimeSeriesChart({
                   textAnchor="middle"
                   className="fill-muted-foreground text-[10px] tabular-nums"
                 >
-                  {fmtTime(t, xt.stepMs < 60_000)}
+                  {xt.stepMs < DAY_S * 1000
+                    ? fmtTime(t, xt.stepMs < 60_000)
+                    : format.dateTime(t, { day: "numeric", month: "short" })}
                 </text>
               </g>
             );
@@ -415,7 +346,7 @@ export function TimeSeriesChart({
 
           <g clipPath={`url(#${clipId})`}>
             {visibleSeries.map((s) => {
-              const segs = segmentsFor(drawPoints, s.key, xOf, yOf);
+              const segs = segmentsFor(drawPoints, s.key, gapMs, xOf, yOf);
               return (
                 <g key={s.key}>
                   {s.fill &&
@@ -553,7 +484,7 @@ export function TimeSeriesChart({
           }}
         >
           <p className="mb-0.5 text-muted-foreground tabular-nums">
-            {fmtTime(hoverTs, true)}
+            {fmtHover(hoverTs)}
           </p>
           <p className="font-medium text-popover-foreground">{t("noData")}</p>
           <p className="mt-1 whitespace-nowrap text-muted-foreground">
@@ -574,7 +505,7 @@ export function TimeSeriesChart({
           }}
         >
           <p className="mb-1 text-muted-foreground tabular-nums">
-            {fmtTime(hoverPoint.ts, true)}
+            {fmtHover(hoverPoint.ts)}
           </p>
           <div className="space-y-0.5">
             {visibleSeries.map((s) => {

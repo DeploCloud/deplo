@@ -77,7 +77,7 @@ async function creditOf(depId: string) {
 }
 
 test("a push credits the pushing account on its host, never a user here", async () => {
-  const started = await dispatchPushEvent({
+  const { started } = await dispatchPushEvent({
     match: eq(appsTable.id, APP),
     repoFullName: "o/r",
     event: { isTag: false, refName: "main", deleted: false, changedPaths: [] },
@@ -96,6 +96,19 @@ test("a push credits the pushing account on its host, never a user here", async 
   assert.equal(credit.creator, "IdraDev");
   assert.equal(credit.provider, "github");
   assert.equal(credit.userId, null);
+});
+
+test("a push deploys an app that spells the repository's name in another case", async () => {
+  const { started } = await dispatchPushEvent({
+    match: eq(appsTable.id, APP),
+    repoFullName: "O/R",
+    event: { isTag: false, refName: "main", deleted: false, changedPaths: [] },
+    creator: "ada",
+    provider: "github",
+    commitMessage: "fix",
+    logTag: "test",
+  });
+  assert.equal(started, 1);
 });
 
 test("a non-GitHub push carries ITS host, not a hardcoded one", async () => {

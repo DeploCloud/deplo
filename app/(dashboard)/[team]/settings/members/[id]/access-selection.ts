@@ -10,7 +10,7 @@ import {
 import type { Capability } from "@/lib/types/identity";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
-import type { UserTeamAccessDTO } from "@/lib/data/user-access";
+import type { UserTeamAccessDTO } from "@/lib/data/users/access-read";
 
 export function reachOf(
   role: TeamRoleDTO | null,
@@ -96,7 +96,7 @@ export function toSelection(nodes: UserTeamAccessDTO["nodes"]): ScopeSelection {
   };
 }
 
-export interface NodeGroup {
+interface NodeGroup {
   capabilities: Capability[];
   nodeIds: string[];
 }
@@ -165,14 +165,4 @@ export function savedGroups(
     capabilities: g.capabilities,
     nodeIds: [...g.projectIds, ...g.folderIds, ...g.appIds],
   }));
-}
-
-export function sameSelection(a: ScopeSelection, b: ScopeSelection): boolean {
-  const same = (x: string[], y: string[]) =>
-    x.length === y.length && [...x].sort().join() === [...y].sort().join();
-  return (
-    same(a.projectIds, b.projectIds) &&
-    same(a.folderIds, b.folderIds) &&
-    same(a.appIds, b.appIds)
-  );
 }

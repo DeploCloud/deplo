@@ -1,4 +1,4 @@
-import { GitPanel } from "@/components/settings/git-panel";
+import { GitPanel } from "@/components/settings/git/git-panel";
 
 export default function Loading() {
   return (

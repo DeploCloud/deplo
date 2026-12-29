@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 
@@ -52,7 +51,7 @@ export function TeamSecurityCard({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex min-h-0 flex-1 items-center justify-center py-2">
-          <TwoFactorGraphic className="max-h-20" />
+          <TwoFactorGraphic className="h-auto w-68.5 max-w-full -translate-y-1.5 sm:w-56 sm:translate-y-0 md:w-43.5 md:-translate-y-1.25 lg:w-71.5 lg:-translate-y-3.75 xl:w-56 xl:-translate-y-1.75 2xl:w-83 2xl:-translate-y-3 3xl:w-99.25 3xl:-translate-y-1.5" />
         </div>
         <div
           id="team-two-factor"

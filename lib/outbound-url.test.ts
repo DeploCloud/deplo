@@ -1,7 +1,8 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
+import { isIPv4, type AddressInfo } from "node:net";
+import { networkInterfaces } from "node:os";
 
 import {
   __resetDnsLookupForTest,
@@ -9,6 +10,7 @@ import {
   assertSafeOutboundHost,
   assertSafeOutboundUrl,
   fetchPublic,
+  isOwnNetwork,
 } from "./outbound-url";
 
 // Every IPv6 spelling of an internal IPv4 - v4-mapped, NAT64, 6to4, Teredo - is judged as that IPv4.
@@ -137,6 +139,37 @@ test("the dial judges the address it opens, so a name cannot rebind after the ch
     ])
       assert.match(await causeOf(fetchPublic(url)), /private or internal/, url);
     assert.equal(hits, 0);
+  } finally {
+    server.close();
+  }
+});
+
+test("a private address an admin allowed still never reaches this machine, its link or its networks", async () => {
+  const mine = Object.values(networkInterfaces())
+    .flat()
+    .map((i) => i!.address)
+    .filter(isIPv4);
+  for (const a of [
+    ...mine,
+    ...["0.0.0.0", "127.0.0.1", "169.254.169.254", "224.0.0.1"],
+    ...["::1", "::", "fe80::1%eth0", "ff02::1", "::ffff:127.0.0.1"],
+    ...["::ffff:7f00:1", "64:ff9b::a9fe:a9fe", "nonsense::x"],
+  ])
+    assert.equal(isOwnNetwork(a), true, a);
+  for (const a of ["203.0.113.7", "fd12:3456::1", "2606:4700::1111"])
+    assert.equal(isOwnNetwork(a), false, a);
+
+  const server = createServer((_, res) => res.end("internal"));
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+  const { port } = server.address() as AddressInfo;
+  try {
+    for (const host of ["127.0.0.1", "rebound.localhost"])
+      assert.match(
+        await causeOf(
+          fetchPublic(`http://${host}:${port}/`, {}, { privateToo: true }),
+        ),
+        /private or internal/,
+      );
   } finally {
     server.close();
   }

@@ -1,17 +1,11 @@
 "use client";
 
-import { Bone } from "@/components/ui/skeleton";
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
-import type { LucideIcon } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { InfoTip } from "@/components/ui/info-tip";
 import { GAP_MS } from "@/lib/monitoring/chart-gaps";
 import { cn } from "@/lib/utils";
 import { Ping } from "@/components/motion/loops";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { Fill } from "@/components/motion/fill";
 
 export const POLL_MS = 1000;
 
@@ -55,105 +49,6 @@ export const WINDOWS = [
   { label: "5m", ms: 300_000 },
   { label: "15m", ms: 900_000 },
 ] as const;
-
-export function StatTile({
-  icon: Icon,
-  label,
-  value,
-  sub,
-  info,
-  pct,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  sub: React.ReactNode;
-  info?: React.ReactNode;
-  pct?: number;
-}) {
-  const over = (pct ?? 0) > 80;
-  return (
-    <Card>
-      <CardContent className="space-y-2 p-4">
-        <div className="flex items-center gap-1.5 text-muted-foreground">
-          <Icon className="size-4" />
-          <span className="text-xs">{label}</span>
-          {info && <InfoTip content={info} side="top" />}
-        </div>
-        <p className="text-2xl font-semibold tracking-tight">{value}</p>
-        {pct !== undefined && (
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-            <Fill
-              className={cn(
-                "h-full rounded-full",
-                over ? "bg-[var(--warning)]" : "bg-muted-foreground",
-              )}
-              width={`${Math.min(100, Math.max(2, pct))}%`}
-            />
-          </div>
-        )}
-        <p className="text-xs text-muted-foreground">{sub}</p>
-      </CardContent>
-    </Card>
-  );
-}
-
-export function ChartCard({
-  title,
-  caption,
-  action,
-  className,
-  children,
-  loading = false,
-}: {
-  title: string;
-  caption?: string;
-  action?: React.ReactNode;
-  className?: string;
-  children: React.ReactNode;
-  loading?: boolean;
-}) {
-  return (
-    <Card className={className}>
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between gap-3">
-          <CardTitle className="text-sm lg:text-sm">{title}</CardTitle>
-          {action}
-        </div>
-        {caption && (
-          <p className="text-xs text-muted-foreground tabular-nums">
-            <Bone loading={loading}>{caption}</Bone>
-          </p>
-        )}
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
-
-export function InfoItem({
-  icon: Icon,
-  label,
-  value,
-  loading = false,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  loading?: boolean;
-}) {
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon className="size-3.5" />
-        {label}
-      </div>
-      <p className="truncate font-mono text-sm tabular-nums">
-        <Bone loading={loading}>{value}</Bone>
-      </p>
-    </div>
-  );
-}
 
 export function WindowSelector({
   windowMs,

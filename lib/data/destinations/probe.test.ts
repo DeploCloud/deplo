@@ -2,17 +2,30 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { backupDestination as destTable } from "../../db/schema/control-plane/backups";
-import { servers as serversTable } from "../../db/schema/control-plane/servers";
+import {
+  serverTeams as serverTeamsTable,
+  servers as serversTable,
+} from "../../db/schema/control-plane/servers";
+import {
+  BACKUP_CAPABILITY,
+  BACKUP_ENCRYPT_S3_CAPABILITY,
+} from "../../infra/agent-client/hello-capabilities";
+import type { AgentConnection } from "../../infra/agent-client/connection";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { TEAM_A, TEAM_B } from "../identity-test-helpers";
-import { SERVER_1 } from "../app-graph-test-helpers";
+import { SERVER_1, seedServer } from "../app-graph-test-helpers";
 import { seedDestination } from "../backup-test-helpers";
 import { listDestinations } from "./listing";
-import { destinationTestReport, testDestinations } from "./probe";
+import {
+  destinationTestReport,
+  testDestination,
+  testDestinations,
+} from "./probe";
 import {
   TRUNCATE,
   asUser1,
@@ -81,6 +94,45 @@ test("testDestinations probes every destination and records each verdict", async
     "connected",
     "another team's destination is untouched",
   );
+});
+
+test("a bucket is probed only from servers its team may use", async (t) => {
+  t.after(async () => {
+    __setAgentConnectorForTest();
+    await db
+      .delete(serversTable)
+      .where(inArray(serversTable.id, ["srv_0_private", "srv_ours"]));
+  });
+  await seedServer(db, "srv_0_private", { provisioned: true });
+  await seedServer(db, "srv_ours", { provisioned: true });
+  await db
+    .update(serversTable)
+    .set({ allTeams: false })
+    .where(inArray(serversTable.id, ["srv_0_private", "srv_ours"]));
+  await db.insert(serverTeamsTable).values([
+    { serverId: "srv_0_private", teamId: TEAM_B },
+    { serverId: "srv_ours", teamId: TEAM_A },
+  ]);
+  const dialed: string[] = [];
+  __setAgentConnectorForTest(async (serverId) => {
+    dialed.push(serverId);
+    if (serverId !== "srv_ours") throw new Error("out of reach");
+    return {
+      hello: async () => ({
+        capabilities: [BACKUP_CAPABILITY, BACKUP_ENCRYPT_S3_CAPABILITY],
+      }),
+      s3Check: async () => ({ ok: true, error: "" }),
+      close: () => {},
+    } as unknown as AgentConnection;
+  });
+  await seedDestination(db, { id: "s3_1" });
+
+  const { destination, report } = await asUser1(() => testDestination("s3_1"));
+
+  assert.deepEqual(dialed, ["srv_ours"]);
+  assert.equal(destination.status, "connected");
+  assert.equal(report.serverName, "srv_ours");
+  assert.doesNotMatch(JSON.stringify(report), /srv_0_private/);
 });
 
 test("destinationTestReport: never tested ⇒ a `never` report, not a failure", async () => {

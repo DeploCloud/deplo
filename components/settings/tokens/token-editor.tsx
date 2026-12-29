@@ -3,17 +3,9 @@
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import {
-  Check,
-  Trash2,
-  ShieldAlert,
-  FolderTree,
-  RefreshCw,
-  ServerCog,
-} from "lucide-react";
+import { Check, ServerCog } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Bone, InputBone } from "@/components/ui/skeleton";
@@ -25,26 +17,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
-import { ConfirmAction } from "@/components/shared/confirm-action";
+import { FieldLabel } from "@/components/ui/info-tip";
 import { PermissionPicker } from "@/components/settings/permission-picker";
 import { ScopePicker } from "@/components/settings/tokens/scope-picker/picker";
-import type { ScopeSelection } from "@/components/settings/tokens/scope-picker/selection";
+import {
+  sameSelection,
+  type ScopeSelection,
+} from "@/components/settings/tokens/scope-picker/selection";
 import { TokenCreated } from "@/components/settings/tokens/token-created";
-import { revokeDescription } from "@/components/settings/tokens/revoke-copy";
-import { RerollTokenDialog } from "@/components/settings/tokens/reroll-token-dialog";
 import {
   TOKEN_EXPIRY_CHOICES,
   expiresAtFor,
 } from "@/components/settings/tokens/token-expiry";
-import {
-  scopeCounts,
-  type ScopeWords,
-} from "@/components/settings/tokens/scope-label";
+import { scopeLabel } from "@/components/settings/tokens/scope-label";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
+import { rebaseFields } from "@/components/shared/save-bar/draft-model";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
-import { CAPABILITY_CATEGORIES, CAPABILITY_META } from "@/lib/capabilities";
 import { sameCapabilities } from "@/lib/membership-shared";
 import {
   TOKEN_PRESETS,
@@ -52,12 +41,12 @@ import {
   type TokenPreset,
 } from "@/lib/token-presets";
 import type { ApiTokenDTO } from "@/lib/data/tokens/listing";
-import type {
-  ScopeTreeFolder,
-  ScopeTreeTeam,
-} from "@/lib/data/tokens/scope-tree";
+import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import { useFormats } from "@/lib/i18n/format";
 import { Spinner } from "@/components/ui/spinner";
+import { TokenActions } from "./token-actions";
+import { describeScope } from "./token-scope";
+import { TokenSummary } from "./token-summary";
 
 const CUSTOM = "custom";
 
@@ -82,14 +71,11 @@ export function TokenEditor({
 }) {
   const t = useTranslations("tokens.editor");
   const ts = useTranslations("tokens.scope");
+  const tl = useTranslations("tokens.list");
   const tp = useTranslations("tokens.presets");
-  const tr = useTranslations("tokens.revoke");
-  const tcat = useTranslations("permissions.categories");
   const f = useFormats();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
-  const [revokeOpen, setRevokeOpen] = React.useState(false);
-  const [rerollOpen, setRerollOpen] = React.useState(false);
   const [created, setCreated] = React.useState<string | null>(null);
   const [rerolled, setRerolled] = React.useState(false);
 
@@ -116,10 +102,6 @@ export function TokenEditor({
 
   const [baseline, setBaseline] = React.useState(initial);
   const [seenInitial, setSeenInitial] = React.useState(initial);
-  if (seenInitial !== initial) {
-    setSeenInitial(initial);
-    setBaseline(initial);
-  }
   const [name, setName] = React.useState(initial.name);
   const [caps, setCaps] = React.useState<Capability[]>(initial.capabilities);
   const [scope, setScope] = React.useState<ScopeSelection>(initial.scope);
@@ -127,29 +109,39 @@ export function TokenEditor({
     initial.instanceAdmin,
   );
   const [expiry, setExpiry] = React.useState<string>(initial.expiry);
+  if (seenInitial !== initial) {
+    const next = rebaseFields(
+      { name, capabilities: caps, scope, instanceAdmin, expiry },
+      baseline,
+      initial,
+    );
+    setSeenInitial(initial);
+    setBaseline(initial);
+    setName(next.name);
+    setCaps(next.capabilities);
+    setScope(next.scope);
+    setInstanceAdmin(next.instanceAdmin);
+    setExpiry(next.expiry);
+  }
 
-  const revokeCopy = {
-    teams: token?.teamsReached ?? [],
-    activeTeamId,
-    scoped: token?.scoped ?? false,
-  };
   const picked =
     scope.teamIds.length +
     scope.projectIds.length +
     scope.folderIds.length +
     scope.appIds.length;
   const scoped = picked > 0;
+  // Everything it was limited to is gone: saved with no pick it would reach everything instead.
+  const emptied = !!token && !scoped && scopeLabel(ts, token).empty;
   const presetName = (c: Capability[]) => {
     const id = presetIdFor(c);
     return id ? tp(`${id}.name`) : null;
   };
   const granted = caps.filter((c) => c !== "view").length;
-  const sensitive = caps.filter((c) => CAPABILITY_META[c].sensitive).length;
   const dirty =
     name !== baseline.name ||
     expiry !== baseline.expiry ||
     instanceAdmin !== baseline.instanceAdmin ||
-    !sameScope(scope, baseline.scope) ||
+    !sameSelection(scope, baseline.scope) ||
     !sameCapabilities(caps, baseline.capabilities);
 
   function changeScope(next: ScopeSelection) {
@@ -164,7 +156,9 @@ export function TokenEditor({
     setScope(next);
   }
 
-  const scopeLabel = describeScope(ts, scope, tree);
+  const scopeText = emptied
+    ? ts("nothingLeft")
+    : describeScope(ts, scope, tree);
 
   const input = {
     name,
@@ -179,8 +173,12 @@ export function TokenEditor({
 
   useSaveBarSection({
     dirty: mode === "edit" && dirty,
-    problem: name.trim() ? null : t("nameRequired"),
-    anchor: "token-name",
+    problem: !name.trim()
+      ? t("nameRequired")
+      : emptied
+        ? tl("emptyScopeHint")
+        : null,
+    anchor: name.trim() ? "token-access" : "token-name",
     discard: () => {
       setName(baseline.name);
       setCaps(baseline.capabilities);
@@ -237,7 +235,7 @@ export function TokenEditor({
         raw={created}
         name={name.trim()}
         granted={granted}
-        scope={scopeLabel}
+        scope={scopeText}
         publicUrl={publicUrl}
       />
     );
@@ -337,12 +335,13 @@ export function TokenEditor({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card id="token-access">
           <CardContent className="pt-6">
             <ScopePicker
               tree={tree}
               selection={scope}
               onChange={changeScope}
+              notice={emptied && tl("emptyScopeHint")}
               loading={loading}
             />
           </CardContent>
@@ -392,277 +391,47 @@ export function TokenEditor({
         </Card>
       </div>
 
-      <aside className="h-fit space-y-4 lg:sticky lg:top-20">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex w-fit items-center gap-2 text-base">
-              {t("summary")}
-              <InfoTip content={t("summaryInfo")} docs="tokens.capabilities" />
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <dl className="space-y-2.5 text-sm">
-              <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">{t("name")}</dt>
-                <dd className="min-w-0 flex-1 truncate text-right font-medium">
-                  {loading && mode === "edit" ? (
-                    <Bone>{t("tokenName")}</Bone>
-                  ) : (
-                    name.trim() || "-"
-                  )}
-                </dd>
-              </div>
-              <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">
-                  {t("template")}
-                </dt>
-                <dd className="min-w-0 flex-1 truncate text-right font-medium">
-                  <Bone loading={loading}>
-                    {presetName(caps) ?? t("custom")}
-                  </Bone>
-                </dd>
-              </div>
-              <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">
-                  {t("permissions")}
-                </dt>
-                <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
-                  <Bone loading={loading}>
-                    {t("granted", {
-                      granted,
-                      total: ALL_CAPABILITIES.length - 1,
-                    })}
-                  </Bone>
-                </dd>
-              </div>
-              {sensitive > 0 && (
-                <div className="flex items-center gap-3">
-                  <dt className="flex shrink-0 items-center gap-1 text-muted-foreground">
-                    <ShieldAlert className="size-3.5 text-amber-500" />
-                    {t("sensitive")}
-                  </dt>
-                  <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
-                    <Bone loading={loading}>{sensitive}</Bone>
-                  </dd>
-                </div>
-              )}
-              <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">
-                  {t("access")}
-                </dt>
-                <dd className="min-w-0 flex-1 truncate text-right font-medium">
-                  <Bone loading={loading}>{scopeLabel}</Bone>
-                </dd>
-              </div>
-            </dl>
-
-            <div className="space-y-1.5">
-              {CAPABILITY_CATEGORIES.map((cat) => {
-                const n = cat.caps.filter((c) => caps.includes(c)).length;
-                return (
-                  <div
-                    key={cat.key}
-                    className="flex items-center justify-between gap-2 text-xs"
-                  >
-                    <span
-                      className={
-                        n === 0
-                          ? "text-muted-foreground/60"
-                          : "text-muted-foreground"
-                      }
-                    >
-                      {tcat(`${cat.key}.label`)}
-                    </span>
-                    <Bone box loading={loading}>
-                      <Badge
-                        variant={n === 0 ? "muted" : "secondary"}
-                        className="tabular-nums"
-                      >
-                        {n}/{cat.caps.length}
-                      </Badge>
-                    </Bone>
-                  </div>
-                );
-              })}
-            </div>
-
-            {scoped && (
-              <Badge
-                variant="outline"
-                className="w-full justify-center gap-1.5"
-              >
-                <FolderTree className="size-3" />
-                {t("limited")}
-              </Badge>
+      <TokenSummary
+        mode={mode}
+        name={name}
+        preset={presetName(caps)}
+        caps={caps}
+        access={scopeText}
+        scoped={scoped}
+        instanceAdmin={instanceAdmin}
+        loading={loading}
+      >
+        {mode === "create" && (
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={pending || !name.trim()}
+          >
+            {pending ? (
+              <Spinner className="size-4" />
+            ) : (
+              <Check className="size-4" />
             )}
-            {instanceAdmin && (
-              <Badge
-                variant="outline"
-                className="w-full justify-center gap-1.5"
-              >
-                <ServerCog className="size-3" />
-                {t("instanceAdmin")}
-              </Badge>
-            )}
+            {t("create")}
+          </Button>
+        )}
 
-            {mode === "create" && (
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full"
-                disabled={pending || !name.trim()}
-              >
-                {pending ? (
-                  <Spinner className="size-4" />
-                ) : (
-                  <Check className="size-4" />
-                )}
-                {t("create")}
-              </Button>
-            )}
-
-            {mode === "edit" && (
-              <p className="text-xs text-muted-foreground">{t("nextCall")}</p>
-            )}
-
-            {mode === "edit" && token && !token.oauthClientName && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={() => setRerollOpen(true)}
-              >
-                <RefreshCw className="size-4" />
-                {t("reroll")}
-              </Button>
-            )}
-
-            {mode === "edit" && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full text-destructive hover:text-destructive"
-                onClick={() => setRevokeOpen(true)}
-              >
-                <Trash2 className="size-4" />
-                {tr("action")}
-              </Button>
-            )}
-          </CardContent>
-        </Card>
-      </aside>
-
-      {mode === "edit" && token && !token.oauthClientName && (
-        <RerollTokenDialog
-          tokenId={token.id}
-          tokenName={token.name}
-          open={rerollOpen}
-          onOpenChange={setRerollOpen}
-          onRerolled={(raw) => {
-            setRerolled(true);
-            setCreated(raw);
-            router.refresh();
-          }}
-        />
-      )}
-
-      {mode === "edit" && token && (
-        <ConfirmAction
-          open={revokeOpen}
-          onOpenChange={setRevokeOpen}
-          title={tr("title")}
-          description={tr.rich("body", {
-            name: token.name,
-            strong: (c) => <strong>{c}</strong>,
-          })}
-          consequence={revokeDescription(tr, f, revokeCopy)}
-          confirmLabel={tr("action")}
-          successMessage={tr("done")}
-          onConfirm={async () => {
-            const res = await gqlAction(
-              `mutation($id: ID!) { revokeToken(id: $id) }`,
-              { id: token.id },
-            );
-            if (res.ok) {
-              router.push("/settings/tokens");
+        {mode === "edit" && (
+          <p className="text-xs text-muted-foreground">{t("nextCall")}</p>
+        )}
+        {mode === "edit" && (
+          <TokenActions
+            token={token}
+            activeTeamId={activeTeamId}
+            onRerolled={(raw) => {
+              setRerolled(true);
+              setCreated(raw);
               router.refresh();
-            }
-            return res;
-          }}
-        />
-      )}
+            }}
+          />
+        )}
+      </TokenSummary>
     </form>
-  );
-}
-
-function sameScope(a: ScopeSelection, b: ScopeSelection): boolean {
-  const eq = (x: string[], y: string[]) =>
-    x.length === y.length && x.every((v) => y.includes(v));
-  return (
-    eq(a.teamIds, b.teamIds) &&
-    eq(a.projectIds, b.projectIds) &&
-    eq(a.folderIds, b.folderIds) &&
-    eq(a.appIds, b.appIds)
-  );
-}
-
-function describeScope(
-  t: ScopeWords,
-  scope: ScopeSelection,
-  tree: ScopeTreeTeam[],
-): string {
-  const total =
-    scope.teamIds.length +
-    scope.projectIds.length +
-    scope.folderIds.length +
-    scope.appIds.length;
-  if (total === 0) return t("everything");
-  if (total === 1) {
-    const only =
-      scope.teamIds[0] ??
-      scope.projectIds[0] ??
-      scope.folderIds[0] ??
-      scope.appIds[0];
-    return nameOf(tree, only) ?? t("oneItem");
-  }
-  return scopeCounts(t, scope);
-}
-
-function nameOf(tree: ScopeTreeTeam[], id: string): string | null {
-  const inFolder = (f: ScopeTreeFolder): string | null => {
-    if (f.id === id) return f.name;
-    return (
-      f.apps.find((a) => a.id === id)?.name ??
-      f.folders.reduce<string | null>((hit, c) => hit ?? inFolder(c), null)
-    );
-  };
-  for (const t of tree) {
-    if (t.id === id) return t.name;
-    for (const p of t.projects) {
-      if (p.id === id) return p.name;
-      const inProject =
-        p.apps.find((a) => a.id === id)?.name ??
-        p.folders.reduce<string | null>((hit, f) => hit ?? inFolder(f), null);
-      if (inProject) return inProject;
-    }
-    const inTeam =
-      t.looseApps.find((a) => a.id === id)?.name ??
-      t.folders.reduce<string | null>((hit, f) => hit ?? inFolder(f), null);
-    if (inTeam) return inTeam;
-  }
-  return null;
-}
-
-/** The editor while its token and scope tree load; `mode` comes from the address. */
-export function TokenEditorSkeleton({ mode }: { mode: "create" | "edit" }) {
-  return (
-    <TokenEditor
-      mode={mode}
-      tree={[]}
-      activeTeamId=""
-      canGrantInstanceAdmin
-      publicUrl=""
-      loading
-    />
   );
 }

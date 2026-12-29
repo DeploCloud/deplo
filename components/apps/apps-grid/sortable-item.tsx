@@ -7,7 +7,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { motion, useReducedMotionConfig } from "motion/react";
 import { EXPAND } from "@/components/motion/presets";
-import { scopeListenersToSubtree } from "@/lib/portal-event-scope";
+import { scopeListenersToSubtree } from "@/lib/ui/portal-event-scope";
 import {
   SELECTABLE_CARD,
   SELECTED_RING,
@@ -21,7 +21,6 @@ export function SortableItem({
   selected = false,
   groupDragging = false,
   locked = false,
-  dropOnly = false,
   dataKind,
   onSelect,
   children,
@@ -32,8 +31,6 @@ export function SortableItem({
   selected?: boolean;
   groupDragging?: boolean;
   locked?: boolean;
-  // Takes a drop and never moves itself: a card that only holds other cards.
-  dropOnly?: boolean;
   dataKind?: string;
   onSelect?: (e: React.MouseEvent) => void;
   children: (opts: {
@@ -55,7 +52,7 @@ export function SortableItem({
     index,
   } = useSortable({
     id,
-    disabled: dropOnly ? { draggable: true, droppable: false } : locked,
+    disabled: locked,
   });
 
   const style: React.CSSProperties = {

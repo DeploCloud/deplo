@@ -19,14 +19,23 @@ const Avatar = React.forwardRef<
 ));
 Avatar.displayName = AvatarPrimitive.Root.displayName;
 
+/** The page's CSP loads no other remote picture (`proxy.ts`): the fallback stands in, without a console error. */
+export function loadsHere(src: string): boolean {
+  return (
+    !/^https?:/i.test(src) ||
+    src.startsWith("https://avatars.githubusercontent.com/")
+  );
+}
+
 const AvatarImage = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Image>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
->(({ className, ...props }, ref) => (
+>(({ className, src, ...props }, ref) => (
   <AvatarPrimitive.Image
     ref={ref}
     className={cn("aspect-square size-full", className)}
     draggable={false}
+    src={typeof src === "string" && !loadsHere(src) ? undefined : src}
     {...props}
   />
 ));

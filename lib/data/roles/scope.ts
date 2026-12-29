@@ -15,7 +15,7 @@ import {
   projects as projectsTable,
 } from "../../db/schema/control-plane/projects";
 import { appCapabilitiesForTeam, nodeCapabilitiesFor } from "../node-access";
-import { memberScopeFor } from "../node-scope";
+import { memberScopeFor } from "../node-access/scope";
 import { type Db } from "./role-guards";
 import { userError } from "../../i18n/user-error";
 
@@ -89,6 +89,15 @@ export async function loadRoleScopes(
   for (const r of apps) at(r.roleId).appIds.push(r.id);
   return out;
 }
+
+/** Whether `next` names anything `before` did not. */
+export const reachesFurther = (
+  next: ResolvedScope,
+  before: ResolvedScope = EMPTY_SCOPE,
+): boolean =>
+  (Object.keys(EMPTY_SCOPE) as (keyof ResolvedScope)[]).some((k) =>
+    next[k].some((id) => !before[k].includes(id)),
+  );
 
 // A node the actor cannot reach answers as one not in the team: a refusal must never confirm which private folders exist.
 export async function resolveRoleScope(

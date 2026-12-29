@@ -7,21 +7,19 @@ import {
   type RegistryDTO,
 } from "@/lib/data/registries";
 
-export const RegistryRef = builder
-  .objectRef<RegistryDTO>("Registry")
-  .implement({
-    description:
-      "A container-image registry credential owned by a team. The password / " +
-      "access token is never exposed - only the connection metadata.",
-    fields: (t) => ({
-      id: t.exposeID("id", { nullable: false }),
-      name: t.exposeString("name"),
-      type: t.field({ type: RegistryTypeEnum, resolve: (r) => r.type }),
-      registryUrl: t.exposeString("registryUrl"),
-      username: t.exposeString("username"),
-      createdAt: t.exposeString("createdAt"),
-    }),
-  });
+const RegistryRef = builder.objectRef<RegistryDTO>("Registry").implement({
+  description:
+    "A container-image registry credential owned by a team. The password / " +
+    "access token is never exposed - only the connection metadata.",
+  fields: (t) => ({
+    id: t.exposeID("id", { nullable: false }),
+    name: t.exposeString("name"),
+    type: t.field({ type: RegistryTypeEnum, resolve: (r) => r.type }),
+    registryUrl: t.exposeString("registryUrl"),
+    username: t.exposeString("username"),
+    createdAt: t.exposeString("createdAt"),
+  }),
+});
 
 const AddRegistryInputType = builder.inputType("AddRegistryInput", {
   fields: (t) => ({

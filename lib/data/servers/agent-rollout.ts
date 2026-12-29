@@ -3,7 +3,7 @@ import "server-only";
 import { status as GrpcStatus } from "@grpc/grpc-js";
 import { count, eq, inArray, sql } from "drizzle-orm";
 
-import { plural, withDeadline } from "../../utils";
+import { plural, withDeadline, messageOf } from "../../utils";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
@@ -11,13 +11,13 @@ import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { isDeploHostServer } from "../../deploy/domains";
 import { selfUpdateServerAgent } from "../../infra/agent-client/agent-lifecycle";
 import { openAgent } from "../../infra/agent-client/connect";
-import { nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
 import { dispatchServerAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import {
   AGENT_MIN_VERSION,
   AGENT_VERSION,
+  DEPLO_DEV_BUILD,
   DEPLO_VERSION,
   agentBehind,
   agentReach,
@@ -32,8 +32,9 @@ import {
   fleetAgentVersion,
 } from "../developer-mode/agent-build";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
-import { settleUpdateLogAtBoot } from "../update-log";
+import { settleUpdateLogAtBoot } from "../updates/log";
 import { markServerSeen } from "./agent-handshake";
+import { agentDownloadBase } from "./panel-address";
 import {
   type AgentUpdateDTO,
   type AgentUpdateFailure,
@@ -49,6 +50,9 @@ import {
 } from "./agent-update-state";
 import { listAllServers } from "./roster";
 import { instanceFrozen } from "../deplo-move/freeze";
+import { brandName } from "../../branding/current";
+import { activityText } from "../../i18n/activity-text";
+import { saveInstanceSettings } from "../instance-settings/save";
 
 const TICK_MS = 60_000;
 const FIRST_RUN_MS = 20_000;
@@ -65,7 +69,7 @@ export const rolloutTiming = {
   wait: (ms: number) => sleep(ms),
 };
 
-export interface FleetAgent {
+interface FleetAgent {
   id: string;
   name: string;
   version: string | null;
@@ -88,10 +92,6 @@ function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : String(e);
-}
-
 async function rolloutActor(): Promise<string | null> {
   const rows = await getDb()
     .select({ actor: instanceSettings.agentRolloutBy })
@@ -100,23 +100,9 @@ async function rolloutActor(): Promise<string | null> {
   return rows[0]?.actor ?? null;
 }
 
-async function writeRolloutState(patch: {
-  bootedVersion?: string;
-  agentRolloutBy?: string | null;
-}): Promise<void> {
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...patch, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { ...patch, updatedAt: now },
-    });
-}
-
 /** Sign the rollout that follows a panel update with whoever asked for it. */
 export async function markAgentRolloutPending(actor: string): Promise<void> {
-  await writeRolloutState({ agentRolloutBy: actor });
+  await saveInstanceSettings({ agentRolloutBy: actor });
 }
 
 function behindServers(servers: Server[], expected: string): Server[] {
@@ -300,19 +286,25 @@ async function failAttempt(
   if (stopped && row.failure !== "no_return")
     await recordActivity(
       "server",
-      `Could not update the server agent on ${server.name}: ${error}`,
+      activityText("servers.agentUpdateFailed", { server: server.name, error }),
       actor,
     );
   if (firstFailure && !stopped) {
     await recordActivity(
       "server",
-      `Could not update the server agent on ${server.name}: ${error} Deplo retries on its own.`,
+      activityText("servers.agentUpdateRetrying", {
+        server: server.name,
+        error,
+      }),
       actor,
     );
     if (agentReach(server) === "updatable") {
       await recordActivity(
         "server",
-        `${server.name} is unusable until its server agent updates to v${AGENT_VERSION}`,
+        activityText("servers.unusable", {
+          server: server.name,
+          version: AGENT_VERSION,
+        }),
         "Deplo",
       );
       dispatchServerAlert(server.id, {
@@ -329,7 +321,7 @@ async function failAttempt(
   if (gaveUp && row.nextRetryAt !== null && !stopped)
     await recordActivity(
       "server",
-      `Stopped retrying the server agent update on ${server.name} after 24 hours. An instance admin can retry it.`,
+      activityText("servers.agentUpdateStopped", { server: server.name }),
       "Deplo",
     );
 }
@@ -346,13 +338,13 @@ export async function attemptAgentUpdate(
     if (await serverBusy(server.id))
       return fail(
         "busy",
-        "A deploy is running on it; Deplo updates it once the deploy ends.",
+        `A deploy is running on it; ${brandName()} updates it once the deploy ends.`,
       );
     let before: string;
     try {
       before = await helloVersion(server.id);
     } catch (e) {
-      return fail("unreachable", errorText(e));
+      return fail("unreachable", messageOf(e));
     }
     const release = await fleetAgentRelease();
     if (!release)
@@ -363,23 +355,27 @@ export async function attemptAgentUpdate(
       return clearAgentUpdate(server.id);
     }
     try {
-      await selfUpdateServerAgent(server.id, release);
+      await selfUpdateServerAgent(
+        server.id,
+        release,
+        agentDownloadBase(server),
+      );
     } catch (e) {
       // The server agent answers ABORTED while a backup, a restore or a copy runs on it.
       if ((e as { code?: unknown } | null)?.code === GrpcStatus.ABORTED)
         return fail(
           "busy",
-          "A backup, a restore or a copy is running on it; Deplo updates it once that ends.",
+          `A backup, a restore or a copy is running on it; ${brandName()} updates it once that ends.`,
         );
-      return fail("error", errorText(e));
+      return fail("error", messageOf(e));
     }
     const { version, back, seconds } = await confirmUpdated(server.id, before);
     if (!version)
       return fail(
         "no_return",
         back
-          ? `It still ran v${before} ${seconds} after taking v${target}, so the new server agent did not start or went back. Deplo stopped updating the other servers.`
-          : `It took the new server agent but did not answer on it within ${seconds}. Deplo stopped updating the other servers.`,
+          ? `It still ran v${before} ${seconds} after taking v${target}, so the new server agent did not start or went back. ${brandName()} stopped updating the other servers.`
+          : `It took the new server agent but did not answer on it within ${seconds}. ${brandName()} stopped updating the other servers.`,
       );
     if (agentBehind(version, target))
       return fail("error", `It came back on v${version}, not v${target}.`);
@@ -387,16 +383,16 @@ export async function attemptAgentUpdate(
     if (why)
       return fail(
         "no_return",
-        `It came back on v${version}, but ${why} within its first minute. Deplo stopped updating the other servers.`,
+        `It came back on v${version}, but ${why} within its first minute. ${brandName()} stopped updating the other servers.`,
       );
     await clearAgentUpdate(server.id);
     await recordActivity(
       "server",
-      `Updated the server agent on ${server.name} to v${version}`,
+      activityText("servers.agentUpdated", { server: server.name, version }),
       actor,
     );
   } catch (e) {
-    await fail("error", errorText(e)).catch(() => {});
+    await fail("error", messageOf(e)).catch(() => {});
   }
 }
 
@@ -415,12 +411,13 @@ async function rolloutPass(): Promise<void> {
   // GitHub down, or the agent still building: nothing is claimed, so no server's 24 hours run on it.
   const release = await fleetAgentRelease();
   if (!release) return;
+  await dropStaleAgentUpdates(release.version);
   const behind = behindServers(await listAllServers(), release.version).filter(
     updatable,
   );
   const actor = await rolloutActor();
   if (behind.length === 0) {
-    if (actor) await writeRolloutState({ agentRolloutBy: null });
+    if (actor) await saveInstanceSettings({ agentRolloutBy: null });
     return;
   }
 
@@ -435,13 +432,13 @@ async function rolloutPass(): Promise<void> {
     return;
   const suspect = pausedBy(behind, updates);
   if (suspect) {
-    const row = await claimAgentUpdate(suspect.id, false);
+    const row = await claimAgentUpdate(suspect.id, false, release.version);
     if (!row) return;
     await attemptAgentUpdate(suspect, row, actor ?? "Deplo");
     if (await getAgentUpdate(suspect.id)) return;
   }
   for (const server of rolloutOrder(behind, await appsPerServer())) {
-    const row = await claimAgentUpdate(server.id, false);
+    const row = await claimAgentUpdate(server.id, false, release.version);
     if (!row) continue;
     await attemptAgentUpdate(server, row, actor ?? "Deplo");
     // A release that breaks one agent must not break four.
@@ -452,7 +449,8 @@ async function rolloutPass(): Promise<void> {
 
 /** At boot: a new pin opens a fresh window, and a version that moved signs the rollout. */
 export async function claimBootRollout(): Promise<void> {
-  await dropStaleAgentUpdates();
+  // A build of developer mode has no version to compare until its server agent is built.
+  if (!DEPLO_DEV_BUILD) await dropStaleAgentUpdates(AGENT_VERSION);
   const rows = await getDb()
     .select({
       bootedVersion: instanceSettings.bootedVersion,
@@ -466,7 +464,7 @@ export async function claimBootRollout(): Promise<void> {
   );
   const updated =
     Boolean(state.bootedVersion) && state.bootedVersion !== DEPLO_VERSION;
-  await writeRolloutState({
+  await saveInstanceSettings({
     bootedVersion: DEPLO_VERSION,
     ...(updated && !state.actor ? { agentRolloutBy: "Deplo" } : {}),
   });

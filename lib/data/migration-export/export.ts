@@ -28,7 +28,7 @@ import { tryDecryptSecret } from "../../crypto";
 import { isDeploHostServer } from "../../deploy/domains";
 import {
   hasCapability,
-  requireCapability,
+  requirePersonCapability,
   requireTeamWide,
   teamsForUser,
 } from "../../membership";
@@ -44,19 +44,20 @@ import {
 import { instanceFingerprint } from "../../migration/deplo/instance";
 import { sweepStale } from "../../stale-sweep";
 import { recordActivity } from "../activity";
-import { assembleDestination } from "../backup-rows";
-import { visibleFolderIds } from "../folder-access";
+import { assembleDestination } from "../backups/rows";
+import { visibleFolderIds } from "../folders/access";
 import { listServersForTeam } from "../servers/roster";
 import { loadVisibleToTeam } from "../shared-vars/visibility";
 import { exportAccess } from "./access";
 import { exportApps, exportDatabases } from "./workloads";
+import { activityText } from "../../i18n/activity-text";
 
 export async function assertExportGate(): Promise<{
   teamId: string;
   userId: string;
 }> {
   await requireTeamWide("a team export");
-  return requireCapability("reveal_secrets");
+  return requirePersonCapability("reveal_secrets");
 }
 
 // A migration reads the export several times; one Activity line per sitting is the useful record.
@@ -74,7 +75,7 @@ export async function trailExport(
   sweepStale(trailedAt, (t) => t, TRAIL_EVERY_MS, now);
   await recordActivity(
     "security",
-    "Read this team, secrets included, to move it to another Deplo",
+    activityText("move.teamRead"),
     (await getCurrentUser())?.name ?? "someone",
     null,
     teamId,

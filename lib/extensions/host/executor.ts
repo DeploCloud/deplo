@@ -26,12 +26,13 @@ import { listBackups } from "../../data/backups/schedules";
 import {
   getAppMetrics,
   getDatabaseMetrics,
-} from "../../data/container-metrics";
+} from "../../data/monitoring/containers";
 import { getDatabase, listDatabases } from "../../data/databases/rows";
 import {
   runStorageCall,
   storageRefusal,
-} from "../../data/extension-storage/calls";
+  type StorageRead,
+} from "../../data/extensions/storage/calls";
 import {
   cancelAllDeployments,
   cancelDeployment,
@@ -67,6 +68,7 @@ import {
   renameProject,
   setProjectColor,
 } from "../../data/projects/lifecycle";
+import { withKeyedLock } from "../../data/keyed-mutex";
 import { appLogsSnapshot } from "../../data/logs-snapshot";
 import { listMembers } from "../../data/members/roster";
 import { getServer, listServers } from "../../data/servers/roster";
@@ -81,21 +83,21 @@ import type {
   WriteInput,
 } from "@deplocloud/sdk/manifest";
 
-import type { App, DeploySource } from "../../types/app";
+import type { DeploySource } from "../../types/app";
 import type { BuildConfig } from "../../types/build";
 import type { Server } from "../../types/server";
 import type { Environment, Folder, Project } from "../../types/team";
 import { APP_FEATURE_WRITES, type WriteRunners } from "./executor-app";
 import { DATABASE_WRITES, v1Database } from "./executor-database";
+import { TEAM_WRITES } from "./executor-team";
 import {
   notFound,
-  v1AppStatus,
+  v1App,
   v1Backup,
   v1DeploymentStatus,
   v1Domain,
   V1Error,
   type V1Activity,
-  type V1App,
   type V1AppDetail,
   type V1Backup,
   type V1Domain,
@@ -107,19 +109,6 @@ import {
   type V1Server,
   type V1Team,
 } from "./v1";
-
-const app = (a: App): V1App => ({
-  id: a.id,
-  teamId: a.teamId,
-  slug: a.slug,
-  name: a.name,
-  status: v1AppStatus(a.status),
-  url: a.productionUrl,
-  projectId: a.projectId ?? null,
-  environmentId: a.environmentId ?? null,
-  folderId: a.folderId ?? null,
-  updatedAt: a.updatedAt,
-});
 
 const server = (s: Server): V1Server => ({
   id: s.id,
@@ -189,14 +178,14 @@ interface Input {
 
 // A list returns every row of its team; the SDK Host merges the teams and pages.
 const READS: Record<V1Read, (i: Input, teamId: string) => Promise<unknown>> = {
-  "apps.list": async () => (await listApps()).map(app),
+  "apps.list": async () => (await listApps()).map(v1App),
   "apps.read": async ({ appId }): Promise<V1AppDetail> => {
     const found = await getAppById(appId!);
     if (!found) throw notFound("app");
     const s = await summarizeOne(found);
     const d = s.latestDeployment;
     return {
-      ...app(s),
+      ...v1App(s),
       latestDeployment: d && {
         id: d.id,
         status: v1DeploymentStatus(d.status),
@@ -342,6 +331,7 @@ const accepted = (deploymentId: string) => ({
 const WRITES: WriteRunners<WriteAction> = {
   ...APP_FEATURE_WRITES,
   ...DATABASE_WRITES,
+  ...TEAM_WRITES,
   "folders.create": async ({ name, color, parentId }) =>
     folder(await createFolder(name, color ?? null, parentId ?? null)),
   "folders.organize": async ({ id, name, color, parentId }) => {
@@ -383,7 +373,7 @@ const WRITES: WriteRunners<WriteAction> = {
       (i.source === "GITHUB" && i.repo?.trim()
         ? `https://github.com/${i.repo.trim()}`
         : undefined);
-    return app(
+    return v1App(
       await createApp({
         name: i.name,
         source: SOURCE[i.source],
@@ -484,7 +474,7 @@ export function runWrite(
   return (WRITES[action] as (i: unknown) => Promise<unknown>)(input);
 }
 
-export { storageRefusal, V1Error };
+export { storageRefusal, type StorageRead, V1Error };
 
 // Postgres said no to a value: a key taken is CONFLICT, a value off its column's type is BAD_INPUT.
 function storageFailure(e: unknown): unknown {
@@ -497,12 +487,38 @@ function storageFailure(e: unknown): unknown {
       "CONFLICT",
       "A row with that primary key already exists.",
     );
-  if (pg.code?.startsWith("22") || pg.code === "23502")
+  // 54: a value past what a row or an index can hold.
+  if (/^(22|54)/.test(pg.code ?? "") || pg.code === "23502")
     return new V1Error(
       "BAD_INPUT",
       pg.message ?? "A value does not fit its column.",
     );
+  // query_canceled: the time limit of a storage query.
+  if (pg.code === "57014")
+    return new V1Error("TIMEOUT", "The storage took more than 10 seconds.");
   return e;
+}
+
+// An extension's storage calls at once, whatever run made them: the other connections are the panel's.
+export const STORAGE_AT_ONCE = 3;
+// No run lasts longer, so nobody waits for a call past it.
+const LONGEST_RUN_MS = 10_000;
+
+/** Runs a storage call, its judgement included, once one of its extension's turns is free. */
+export function storageTurn<T>(
+  installationId: string | null,
+  nth: number,
+  fn: () => Promise<T>,
+): Promise<T> {
+  const asked = Date.now();
+  return withKeyedLock(
+    `extension-storage:${installationId}:${nth % STORAGE_AT_ONCE}`,
+    async () => {
+      if (Date.now() - asked > LONGEST_RUN_MS)
+        throw new V1Error("UNAVAILABLE", "The storage is busy: try again.");
+      return fn();
+    },
+  );
 }
 
 /** Runs one storage call in the extension's own schema, under a spent Decision that named the slug. */
@@ -510,9 +526,10 @@ export async function runStorage(
   call: StorageCall,
   input: Record<string, unknown>,
   slug: string,
+  read: StorageRead,
 ): Promise<unknown> {
   try {
-    return await runStorageCall(slug, call, input);
+    return await runStorageCall(slug, call, input, read);
   } catch (e) {
     throw storageFailure(e);
   }

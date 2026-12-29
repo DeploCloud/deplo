@@ -13,6 +13,7 @@ import {
 import type { ServerStatus } from "../types/server";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
 import { translateError, UserError, type ErrorKey } from "../i18n/user-error";
+import { messageOf } from "../utils";
 
 export interface ServerHealth {
   status: ServerStatus;
@@ -78,7 +79,7 @@ export function serverErrorText(
     return translateError(locale, "servers.health.offline");
   if (code === GrpcStatus.DEADLINE_EXCEEDED)
     return translateError(locale, "servers.health.timedOut");
-  const text = e instanceof Error ? e.message : String(e);
+  const text = messageOf(e);
   return text.replace(/^\d+ [A-Z_]+: /, "");
 }
 

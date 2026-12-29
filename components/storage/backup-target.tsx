@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { AppLogo } from "@/components/shared/project-logo";
@@ -20,12 +19,10 @@ export function BackupTarget({
   backup,
   size = 20,
   linked = true,
-  className,
 }: {
   backup: BackupDTO;
   size?: number;
   linked?: boolean;
-  className?: string;
 }) {
   const t = useTranslations("backups.card");
   const isApp = backup.targetKind === "app";
@@ -49,7 +46,7 @@ export function BackupTarget({
     </>
   );
 
-  const shell = cn("flex min-w-0 items-center gap-2", className);
+  const shell = "flex min-w-0 items-center gap-2";
   if (!href || !linked) return <span className={shell}>{body}</span>;
   return (
     <Link

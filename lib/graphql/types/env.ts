@@ -12,9 +12,9 @@ import {
   makeEnvSecret,
   type AppEnvGroup,
 } from "@/lib/data/env";
-import { unlinkEnv } from "@/lib/data/database-links";
-import { dismissEnvExampleKey } from "@/lib/data/env-example";
-import type { AutoLink } from "@/lib/data/database-autolink";
+import { unlinkEnv } from "@/lib/data/databases/links";
+import { dismissEnvExampleKey } from "@/lib/data/env/example";
+import type { AutoLink } from "@/lib/data/databases/autolink";
 import { dismissPendingChanges } from "@/lib/data/pending-changes";
 import type { EnvDatabaseRef, EnvVarDTO } from "@/lib/types/env";
 import type { VarAuthor } from "@/lib/types/identity";
@@ -38,6 +38,11 @@ export const VarAuthorRef = builder
         nullable: true,
         description:
           "Resolved profile picture: a chosen face or an uploaded image, else null for the monogram.",
+      }),
+      extension: t.exposeString("extension", {
+        nullable: true,
+        description:
+          "The extension that wrote it, by slug: for this person, or with nobody behind it. Alone it is the author, so `name` and `username` are its slug and `id` starts with `ext:`.",
       }),
     }),
   });

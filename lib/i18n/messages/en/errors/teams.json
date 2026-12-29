@@ -28,7 +28,10 @@
   "delete": {
     "notActive": "The team to delete is no longer the active team - reload and try again",
     "forbidden": "You don't have permission to delete this team - only its primary owner, with permission to delete the team, or an instance admin can",
-    "onlyTeam": "You can't delete your only team - create another team first"
+    "onlyTeam": "You can't delete your only team - create another team first",
+    "onlyTeamHosting": "You can't delete your only team. Ask your provider to close it.",
+    "lastApp": "No App would be left in this team, so the team would be deleted with everything left in it, databases and backups included. Keep an App in the team, or confirm that the team can go.",
+    "lastAppHosting": "No App would be left in this team, so the team would be deleted with everything left in it, databases and backups included, and members with no other team would lose their account. Keep an App in the team, or confirm that the team can go."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {That app is already in this team} other {That database is already in this team}}",
@@ -36,5 +39,50 @@
     "noPermission": "{noun, select, app {You don't have permission to manage apps in that team} other {You don't have permission to manage databases in that team}}",
     "serverClosed": "{noun, select, app {{team} can't use the server this app runs on ({server}). An instance admin can give that team access in Settings → Servers.} other {{team} can't use the server this database runs on ({server}). An instance admin can give that team access in Settings → Servers.}}"
   },
-  "scopedToken": "This API token is scoped, so it can't create a team."
+  "scopedToken": "This API token is scoped, so it can't create a team.",
+  "fromProvider": "Your provider creates the teams here. Ask them if you need another one.",
+  "smtpNotBlocked": "This {brand} does not block port 25, so there is nothing to open or close.",
+  "hostingOnly": "Only a hosting {brand} can set this.",
+  "notSuspended": "This team is not suspended.",
+  "suspended": {
+    "readOnly": "This team is suspended, so nothing in it can be changed. Its backups can still be downloaded.",
+    "payUrlInvalid": "The payment link must be a full https:// address.",
+    "payUrlTooLong": "The payment link can be at most {max} characters."
+  },
+  "closing": {
+    "cancelFirst": "This team is closing. Cancel the closure before reactivating it.",
+    "onlyTeam": "Closing this would leave you without a team. Create another team first, then try again.",
+    "adminOnlyTeam": "Closing this would leave an instance admin without a team. Create another team for them first, then try again."
+  },
+  "ceiling": {
+    "unknown": "“{capability}” is not a permission",
+    "serverChoice": "In this team's plan, servers are chosen for you, so they can't be picked or changed here.",
+    "serverDestination": "In this team's plan, backups can't be kept on a server's disk. Use an S3 destination."
+  },
+  "quota": {
+    "outOfRange": "{field} must be between {min} and {max}",
+    "priority": "Priority must be low, normal or high.",
+    "upgradeUrlInvalid": "The upgrade link must be a full https:// address of at most 2048 characters.",
+    "overcommitRange": "Pick a number from 1 to {max}.",
+    "field": {
+      "cpuMillis": "CPU (cores)",
+      "memoryMb": "Memory (GiB)",
+      "pids": "Processes",
+      "diskGb": "Disk (GiB)",
+      "bandwidthMbit": "Bandwidth (Mbit/s)",
+      "maxApps": "Apps",
+      "maxDatabases": "Databases",
+      "backupGb": "Backup space (GiB)"
+    },
+    "noRoom": "This team's plan doesn't fit: {servers}.",
+    "room": {
+      "noSpecs": "{server} hasn't reported its size yet",
+      "memory": "{server} doesn't have enough memory left",
+      "disk": "{server} doesn't have enough disk space left",
+      "cpu": "{server} doesn't have enough CPU left",
+      "sharedUserIds": "{server} cannot keep customers' container users apart",
+      "agentTooOld": "the server agent on {server} is too old",
+      "unavailable": "{server} cannot be used right now"
+    }
+  }
 }

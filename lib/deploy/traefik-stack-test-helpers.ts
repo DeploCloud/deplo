@@ -120,10 +120,15 @@ networks:
 export const PANEL_ROUTE = {
   domain: "deplo.example.com",
   fallbackDomain: "deplo-cb007109.deplo.site",
-  https: true,
   certResolver: "letsencrypt",
   target: "http://deplo:3000",
 };
+
+/** The same stack as a version before 1.0 left it with the panel's HTTPS off. */
+export const onPlainHttp = (stack: string) =>
+  stack
+    .replace(/\n +tls:\n +certResolver: letsencrypt/g, "")
+    .replaceAll("- websecure\n", "- web\n");
 
 export const panelFileOf = (s: string) =>
   yaml.load(

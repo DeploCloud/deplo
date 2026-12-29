@@ -7,12 +7,13 @@ import { NEVER_GRANTED } from "@deplocloud/sdk/manifest";
 import { ALL_CAPABILITIES } from "../types/identity";
 import { PROJECT_SCOPED_CAPABILITIES } from "../membership-shared";
 import {
-  ALONE_CAPABILITIES,
   EXTENSION_ACTIONS,
   EXTENSION_ONLY_PERMISSIONS,
   INSTANCE,
+  INSTANCE_ACTIONS,
   PARAMETRIZED_PERMISSIONS,
   isExtensionAction,
+  isInstanceAction,
 } from "./catalog";
 
 const entries = Object.entries(EXTENSION_ACTIONS);
@@ -32,6 +33,16 @@ test("no action carries a capability never granted to an extension", () => {
       !NEVER_GRANTED.includes(a.capability as never),
       `${name} carries ${a.capability}`,
     );
+});
+
+test("every capability has an action for extensions or is never granted to one", () => {
+  const given = new Set<string>(entries.map(([, a]) => a.capability));
+  assert.deepEqual(
+    ALL_CAPABILITIES.filter(
+      (c) => !given.has(c) && !NEVER_GRANTED.includes(c as never),
+    ),
+    [],
+  );
 });
 
 test("only the instance power reaches the instance", () => {
@@ -59,28 +70,6 @@ test("an action reaches one resource exactly when a limited role keeps its capab
       !teamViews.includes(name);
     assert.equal(a.reach === "resource", scoped, `${name}: ${a.reach}`);
   }
-});
-
-test("alone, a badge carries exactly the capabilities of the read actions", () => {
-  const reads = entries
-    .filter(([, a]) => ALONE_CAPABILITIES.includes(a.capability as never))
-    .map(([name]) => name);
-  assert.deepEqual(reads.sort(), [
-    "activity.read",
-    "apps.list",
-    "apps.read",
-    "backups.read",
-    "databases.list",
-    "databases.read",
-    "domains.read",
-    "logs.read",
-    "members.read",
-    "metrics.read",
-    "servers.read",
-    "team.read",
-  ]);
-  const used = new Set(entries.map(([, a]) => a.capability));
-  for (const c of ALONE_CAPABILITIES) assert.ok(used.has(c), c);
 });
 
 test("a name outside the catalog is not an action", () => {
@@ -113,4 +102,30 @@ test("every storage call needs one of the extension-only storage permissions", (
     );
     assert.ok(!isExtensionAction(call), call);
   }
+});
+
+test("the instance catalog names the same actions as the SDK", () => {
+  assert.deepEqual(Object.keys(INSTANCE_ACTIONS), [...sdk.INSTANCE_ACTIONS]);
+  for (const name of sdk.INSTANCE_ACTIONS) {
+    assert.ok(isInstanceAction(name) && !isExtensionAction(name), name);
+    // A badge's instance permission is never a team Capability by another name.
+    assert.ok(
+      !(ALL_CAPABILITIES as string[]).includes(
+        INSTANCE_ACTIONS[name].permission,
+      ),
+      name,
+    );
+  }
+  assert.ok(!isInstanceAction("servers.manage"));
+  assert.ok(!isInstanceAction("toString"));
+});
+
+test("only the two App actions carry a Capability", () => {
+  const carried = Object.entries(INSTANCE_ACTIONS).flatMap(([name, a]) =>
+    "capability" in a ? [[name, a.capability]] : [],
+  );
+  assert.deepEqual(carried, [
+    ["apps.provision_template", "create_apps"],
+    ["apps.move_server", "configure_apps"],
+  ]);
 });

@@ -3,6 +3,7 @@ import "server-only";
 import { GraphQLError } from "graphql";
 
 import { InstanceFrozenError } from "../data/deplo-move/freeze";
+import { AppCreatedError } from "../data/apps/created-error";
 import { GithubLimitedError } from "../github/limit";
 import {
   AgentOutdatedError,
@@ -16,6 +17,11 @@ import {
 import { TeamUnavailableError } from "../team-path";
 import { currentLocale } from "../i18n/request-locale";
 import { translateError, UserError } from "../i18n/user-error";
+
+const NOT_APPLIED = new Set<string>([
+  "api.routing.domainNotApplied",
+  "api.routing.notApplied",
+]);
 
 // The closed set a client may branch on; the message is not contract.
 // https://deplo.build/docs/api-reference/conventions#errors
@@ -134,6 +140,14 @@ export function maskError(error: unknown): GraphQLError {
     });
   return new GraphQLError(safeMessage(error), {
     ...at,
-    extensions: { code: errorCode(cause) },
+    extensions: {
+      code: errorCode(cause),
+      // The write is in and only the live routing failed: asking again would answer "already there".
+      ...(cause instanceof UserError && NOT_APPLIED.has(cause.key)
+        ? { saved: true }
+        : {}),
+      // The page opens the App that was made, instead of leaving a form that would make another.
+      ...(cause instanceof AppCreatedError ? { appSlug: cause.app.slug } : {}),
+    },
   });
 }

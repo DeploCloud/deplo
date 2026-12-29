@@ -8,9 +8,9 @@ import {
   looksLikeFile,
   looksLikeFileMount,
 } from "./file-binds";
-import { ensureFileBinds } from "./agent-deploy";
 import { buildComposeStack } from "./compose-stack/render";
 import { renderCompose } from "./build/compose-render";
+import { ensureFileBinds } from "./ensure-file-binds";
 
 test("looksLikeFile: a known extension or a known name is a file", () => {
   for (const p of [

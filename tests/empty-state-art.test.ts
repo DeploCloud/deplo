@@ -20,7 +20,9 @@ const files = (dir: string): string[] =>
   );
 
 describe("empty state art", async () => {
-  const mods = readdirSync(ART).filter((f) => f !== "kit.tsx");
+  const mods = readdirSync(ART).filter(
+    (f) => !["kit.tsx", "flat.tsx"].includes(f),
+  );
   const arts = new Map<string, FC>();
   for (const f of mods)
     for (const [name, c] of Object.entries(await import(join(ART, f))))

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -26,6 +26,7 @@ const ROLLBACK_SCAN_LIMIT = 200;
 export type RollbackMode = "instant" | "rebuild";
 
 type RollbackApp = {
+  status: string;
   serverId: string | null;
   rollbackKeep: number;
   source: string;
@@ -46,6 +47,7 @@ type RollbackHistoryRow = Pick<
 >;
 
 const APP_COLUMNS = {
+  status: appsTable.status,
   serverId: appsTable.serverId,
   rollbackKeep: appsTable.rollbackKeep,
   source: appsTable.source,
@@ -71,7 +73,7 @@ function productionHistory(appId: string) {
       and(
         eq(deploymentsTable.appId, appId),
         eq(deploymentsTable.environment, "production"),
-        eq(deploymentsTable.status, "ready"),
+        inArray(deploymentsTable.status, ["ready", "error"]),
       ),
     )
     .orderBy(desc(deploymentsTable.createdAt), desc(deploymentsTable.seq))
@@ -95,6 +97,20 @@ export async function rollbackModeFor(
   );
 }
 
+// None after a failed deploy left the App in error: the last good version is then one to go back to.
+function liveRelease<T extends RollbackHistoryRow>(
+  app: RollbackApp,
+  deps: T[],
+): T | undefined {
+  const newest = deps.find(
+    (d) =>
+      d.environment === "production" &&
+      (d.status === "ready" ||
+        (d.status === "error" && app.status === "error")),
+  );
+  return newest?.status === "ready" ? newest : undefined;
+}
+
 // ponytail: ranks SUCCESSFUL builds while the host ranks IMAGES, so a target at
 // the very edge of the window can still be gone. The failure is legible, and the
 // exact answer needs an image-listing RPC the agent does not have.
@@ -107,8 +123,7 @@ export function rollbackTargets(
   const production = deps.filter(
     (d) => d.environment === "production" && d.status === "ready",
   );
-  const live = production[0];
-  if (!live) return out;
+  const live = liveRelease(app, deps);
   // A rollback that rebuilt its commit made an image of its own; one that re-ran another's did not.
   const builds = production.filter(
     (d) => !d.rollbackOf || (d.imageRef && isOwnImage(d.imageRef, d.id)),
@@ -116,7 +131,7 @@ export function rollbackTargets(
   for (const d of builds
     .filter((d) => d.imageRef)
     .slice(0, Math.max(0, app.rollbackKeep) + 1)) {
-    if (d.imageRef !== live.imageRef && d.serverId === app.serverId)
+    if (d.imageRef !== live?.imageRef && d.serverId === app.serverId)
       out.set(d.id, "instant");
   }
   if (!app.repoUrl || (app.source !== "github" && app.source !== "git"))
@@ -124,9 +139,9 @@ export function rollbackTargets(
   for (const d of builds) {
     if (
       !out.has(d.id) &&
-      d.id !== live.id &&
+      d.id !== live?.id &&
       d.commitSha &&
-      d.commitSha !== live.commitSha
+      d.commitSha !== live?.commitSha
     )
       out.set(d.id, "rebuild");
   }
@@ -196,9 +211,7 @@ export async function rollbackDeployment(
   const history = await loadDeploymentsForApp(dep.appId);
   const mode = rollbackTargets(app, history).get(dep.id);
   if (!mode) {
-    const live = history.find(
-      (d) => d.environment === "production" && d.status === "ready",
-    );
+    const live = liveRelease(app, history);
     if (
       live &&
       (live.id === dep.id || (dep.imageRef && live.imageRef === dep.imageRef))

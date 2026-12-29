@@ -330,6 +330,22 @@ test("behind a router is decided with the agent's own addresses, so a dual-stack
   assert.equal(!!(await getServerById("srv_lan"))!.behindRouter, false);
 });
 
+test("a server follows the address its agent reports, never the one its link comes from", async () => {
+  await seedServerRow(db, {
+    id: "srv_moved",
+    ip: "203.0.113.9",
+    host: "203.0.113.9",
+  });
+  const ip = async () => (await getServerById("srv_moved"))?.ip;
+  await recordLinkOrigin("srv_moved", "198.51.100.20", []);
+  assert.equal(await ip(), "203.0.113.9");
+
+  await recordLinkOrigin("srv_moved", "198.51.100.20", ["198.51.100.9"]);
+  for (let i = 0; i < 300 && (await ip()) !== "198.51.100.9"; i++)
+    await new Promise((r) => setTimeout(r, 10));
+  assert.equal(await ip(), "198.51.100.9");
+});
+
 // A certificate whose key is a rotation old or more: linking with it rotates the key at once.
 function aged(daysOld: number, daysLeft: number) {
   const day = 24 * 3_600_000;

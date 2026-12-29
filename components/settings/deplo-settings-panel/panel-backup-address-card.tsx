@@ -1,26 +1,25 @@
 "use client";
 
-import * as React from "react";
 import { LifeBuoy } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { SettingItem } from "./setting-item";
+import { TileRow } from "./general-parts";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import {
   useConfirmGate,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
 import { DocsLink } from "@/components/ui/docs-link";
-import { RevealChip } from "@/components/shared/reveal-chip";
+import { CopyButton } from "@/components/shared/copy-button";
 import { gqlAction } from "@/lib/graphql-client";
+import { tookDespiteRestart } from "@/lib/http/proxy-restart";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { hostPart } from "./panel-address-card";
-import type { PanelHttps } from "./panel-http-card";
+import type { PanelHttps } from "./use-panel-https";
 
 // What Traefik routes today, not what Deplo would mint now: an older install is on its own zone.
-export const backupAddress = (s: InstanceSettings, cert: PanelHttps | null) =>
+const backupAddress = (s: InstanceSettings, cert: PanelHttps | null) =>
   cert?.fallbackDomain ? `https://${cert.fallbackDomain}` : s.panelFallbackUrl;
 
 export function PanelBackupAddressCard({
@@ -32,8 +31,6 @@ export function PanelBackupAddressCard({
 }) {
   const t = useTranslations("platform.backupAddress");
   const ta = useTranslations("platform.access");
-  const tc = useTranslations("common");
-  const [revealed, setRevealed] = React.useState(false);
   const confirmOff = useConfirmGate();
 
   const url = backupAddress(settings, cert);
@@ -44,17 +41,27 @@ export function PanelBackupAddressCard({
     anchor: "panel-fallback-row",
     save: async (enabled) => {
       if (!enabled && !(await confirmOff.ask())) return null;
-      return gqlAction(
+      const res = await gqlAction(
         `mutation SetPanelFallback($enabled: Boolean!) {
         setPanelFallback(enabled: $enabled) { panelFallbackDisabled }
       }`,
         { enabled },
       );
+      const took = await tookDespiteRestart(res, async () => {
+        const now = await gqlAction<{
+          instanceSettings: { panelFallbackDisabled: boolean };
+        }>(`{ instanceSettings { panelFallbackDisabled } }`);
+        return (
+          now.ok &&
+          now.data?.instanceSettings.panelFallbackDisabled === !enabled
+        );
+      });
+      return took ? { ok: true } : res;
     },
   });
 
   return (
-    <SettingItem
+    <TileRow
       id="panel-fallback-row"
       changed={draft.dirty}
       icon={LifeBuoy}
@@ -62,42 +69,20 @@ export function PanelBackupAddressCard({
       htmlFor="panel-fallback"
       info={t("info")}
       docs="panel.backupAddress"
-      badge={url && <Badge variant="muted">{off ? tc("off") : tc("on")}</Badge>}
-      description={
-        !url
-          ? t("noServer")
-          : isOwnAddress
-            ? t("ownAddress")
-            : off
-              ? t("routesNowhere")
-              : t("resolvesHere")
-      }
+      note={!url ? t("noServer") : isOwnAddress ? t("ownAddress") : null}
       control={
-        <Switch
-          id="panel-fallback"
-          checked={!!url && draft.value}
-          disabled={!url || isOwnAddress}
-          onCheckedChange={draft.set}
-          aria-label={ta("backupAddress")}
-        />
+        <>
+          {url && !off && <CopyButton value={url} />}
+          <Switch
+            id="panel-fallback"
+            checked={!!url && draft.value}
+            disabled={!url || isOwnAddress}
+            onCheckedChange={draft.set}
+            aria-label={ta("backupAddress")}
+          />
+        </>
       }
     >
-      {url && (
-        // As wide as the address in full, never wider than the row: the font sets what 1ch is.
-        <RevealChip
-          className="max-w-full font-mono text-xs"
-          style={{ width: `calc(${url.length}ch + 4.5rem)` }}
-          value={url}
-          revealed={revealed}
-          onToggle={() => setRevealed((v) => !v)}
-          onCopy={() => url}
-          copyLabel={t("copy")}
-          labels={{
-            reveal: t("reveal"),
-            hide: t("hide"),
-          }}
-        />
-      )}
       <ConfirmAction
         {...confirmOff.confirmProps}
         title={t("confirmTitle")}
@@ -112,6 +97,6 @@ export function PanelBackupAddressCard({
         }
         confirmLabel={t("confirm")}
       />
-    </SettingItem>
+    </TileRow>
   );
 }

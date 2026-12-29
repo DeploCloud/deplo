@@ -1,19 +1,6 @@
 import { mapLimit } from "../../utils";
 import { blocker, type Note } from "../note";
-import { composeServices } from "../map/compose-read";
-import { deploFilesPath } from "../map/source-platform";
-import {
-  composeVolumeHostNames,
-  composeVolumeMounts,
-  isDataHostPath,
-} from "../map/volume-discovery";
-import {
-  StopAcceptedError,
-  type MigrationSourceClient,
-  type RuntimeQuery,
-  type ServiceRuntime,
-  type SourceCredential,
-} from "../source";
+import type { MigrationSourceClient, SourceCredential } from "../source";
 import type {
   SourceApplication,
   SourceCompose,
@@ -27,8 +14,6 @@ import type {
   SourceSharedEnv,
 } from "../model";
 import {
-  COOLIFY_PANEL,
-  CoolifyHttpError,
   currentTeam,
   getApplication,
   getDatabase,
@@ -42,18 +27,11 @@ import {
   listProjects,
   listS3Storages,
   listScheduledTasks,
-  listServerResources,
   listServers,
   listServices,
   listSharedEnvs,
   listStorages,
   listTeamMembers,
-  resourceState,
-  resourceStatus,
-  startResource,
-  stopResource,
-  type CoolifyEnv,
-  type CoolifyEnvironment,
   type CoolifyResourceGroup,
 } from "./client";
 import { coolifyApplication } from "./map/applications";
@@ -77,82 +55,15 @@ import {
   userError,
   type ErrorKey,
 } from "../../i18n/user-error";
-
-const CONCURRENCY = 5;
-
-const STOP_BASE_MS = 90_000;
-const STOP_PER_CONTAINER_MS = 20_000;
-const STOP_DEADLINE_CAP_MS = 240_000;
-const STOP_POLL_MS = 1_500;
-
-// GET /servers/{uuid}/resources is the only reliable join: an application's destination_id is a network, not a machine.
-async function serverOfResource(
-  c: SourceCredential,
-): Promise<Map<string, string>> {
-  const servers = await listServers(c);
-  const out = new Map<string, string>();
-  await mapLimit(servers, CONCURRENCY, async (s) => {
-    const key = coolifyIsPanelHost(s) ? "" : s.uuid;
-    for (const r of await listServerResources(c, s.uuid)) out.set(r.uuid, key);
-  });
-  return out;
-}
-
-interface ResourceIndex {
-  serverOf: Map<string, string>;
-  serviceIds: Set<string>;
-}
-
-const INDEX_TTL_MS = 60_000;
-const indexes = new Map<
-  string,
-  { at: number; value: Promise<ResourceIndex> }
->();
-
-function resourceIndex(c: SourceCredential): Promise<ResourceIndex> {
-  const key = JSON.stringify([c.baseUrl, c.apiKey]);
-  const hit = indexes.get(key);
-  if (hit && Date.now() - hit.at < INDEX_TTL_MS) return hit.value;
-  const value = (async (): Promise<ResourceIndex> => {
-    const [serverOf, services] = await Promise.all([
-      serverOfResource(c),
-      listServices(c),
-    ]);
-    return { serverOf, serviceIds: new Set(services.map((s) => s.uuid)) };
-  })();
-  indexes.set(key, { at: Date.now(), value });
-  value.catch(() => indexes.delete(key));
-  return value;
-}
-
-export function __resetCoolifyIndexForTest(): void {
-  indexes.clear();
-}
-
-function groupOfKind(kind: string): CoolifyResourceGroup | null {
-  if (kind === "application") return "applications";
-  if (kind === "compose") return null;
-  return "databases";
-}
-
-async function resolveGroup(
-  c: SourceCredential,
-  kind: string,
-  id: string,
-): Promise<CoolifyResourceGroup> {
-  const known = groupOfKind(kind);
-  if (known) return known;
-  const { serviceIds } = await resourceIndex(c);
-  if (serviceIds.has(id)) return "services";
-  try {
-    await getServiceRow(c, id);
-    return "services";
-  } catch (e) {
-    if (e instanceof CoolifyHttpError && e.status === 404)
-      return "applications";
-    throw e;
-  }
-}
+import type { CoolifyEnv, CoolifyEnvironment } from "./api-types";
+import { COOLIFY_PANEL } from "./request";
+import { serviceRuntime, startService, stopService } from "./service-runtime";
+import {
+  resolveGroup,
+  resourceIndex,
+  serverOfResource,
+  CONCURRENCY,
+} from "./resource-index";
 
 async function tree(c: SourceCredential): Promise<SourceProject[]> {
   const [projects, applications, services, databases, serverOf] =
@@ -425,100 +336,6 @@ async function assertValuesReadable(c: SourceCredential): Promise<void> {
   if (!probe) return;
   if (coolifyEnvBlob(await listEnvs(c, probe.group, probe.uuid)).masked)
     throw refused("migrations.coolify.cannotReadValues");
-}
-
-async function serviceRuntime(
-  c: SourceCredential,
-  svc: RuntimeQuery,
-): Promise<ServiceRuntime> {
-  const group = await resolveGroup(c, svc.kind, svc.id);
-  const storages = await listStorages(c, group, svc.id);
-  const { mounts } = coolifyMounts(storages, svc.id);
-  const volumes = mounts
-    .filter((m) => m.type === "volume" && m.volumeName)
-    .map((m) => ({ name: m.volumeName!, mountPath: m.mountPath }));
-  const hostMounts = mounts
-    .filter(
-      (m) =>
-        m.hostPath &&
-        (m.type === "bind" ||
-          (m.type === "file" &&
-            svc.kind === "compose" &&
-            m.hostPath.startsWith("/") &&
-            isDataHostPath(m.hostPath) &&
-            deploFilesPath(m.hostPath) == null)),
-    )
-    .map((m) => ({ hostPath: m.hostPath!, mountPath: m.mountPath }));
-  for (const m of svc.declaredBindMounts)
-    if (m.stackRelative && !hostMounts.some((h) => h.mountPath === m.mountPath))
-      hostMounts.push(m);
-
-  const status = await resourceStatus(c, group, svc.id);
-  const running = status.startsWith("running");
-  const notes: string[] = [];
-  // Coolify renames every volume a stack declares to <uuid>_<key>, honouring neither external: true nor a pinned name:.
-  const pinnedPaths = new Map(
-    composeVolumeMounts(svc.composeFile ?? "").map((m) => [
-      m.name,
-      m.mountPath,
-    ]),
-  );
-  for (const [alias, name] of composeVolumeHostNames(svc.composeFile ?? "")) {
-    const mountPath = pinnedPaths.get(alias);
-    if (!mountPath || volumes.some((v) => v.name === name)) continue;
-    notes.push(
-      `The compose file mounts "${name}" at ${mountPath}, but {panel} ignored that and gave ${svc.appName} a volume of its own there - so whatever is in "${name}" was never this stack's data, and Deplo does not copy it.`,
-    );
-  }
-  if (volumes.length + hostMounts.length === 0)
-    notes.push(
-      `{panel} says ${svc.appName} mounts nothing, so there is nothing to copy.`,
-    );
-  else if (!running)
-    notes.push(
-      `${svc.appName} is already stopped on {panel}, which is exactly the state its data has to be read in.`,
-    );
-
-  return { volumes, hostMounts, running, notes };
-}
-
-async function stopService(
-  c: SourceCredential,
-  kind: string,
-  id: string,
-): Promise<void> {
-  const group = await resolveGroup(c, kind, id);
-  await stopResource(c, group, id);
-
-  const started = Date.now();
-  let allowed = 0;
-  for (;;) {
-    const state = await resourceState(c, group, id);
-    if (!state.status.startsWith("running")) return;
-    if (!allowed)
-      allowed = stopDeadlineMs(composeServices(state.compose).length);
-    if (Date.now() - started >= allowed)
-      throw new StopAcceptedError(
-        `Coolify accepted the stop for that service but still reported it running ${Math.round(allowed / 1000)} seconds later.`,
-      );
-    await new Promise((r) => setTimeout(r, STOP_POLL_MS));
-  }
-}
-
-// No polling on the way back: Coolify's status reads exited for minutes after the container is up again.
-async function startService(
-  c: SourceCredential,
-  kind: string,
-  id: string,
-): Promise<void> {
-  await startResource(c, await resolveGroup(c, kind, id), id);
-}
-
-export function stopDeadlineMs(containers: number): number {
-  return Math.min(
-    STOP_DEADLINE_CAP_MS,
-    STOP_BASE_MS + Math.max(1, containers) * STOP_PER_CONTAINER_MS,
-  );
 }
 
 export function coolifyClient(c: SourceCredential): MigrationSourceClient {

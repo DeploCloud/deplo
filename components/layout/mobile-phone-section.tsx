@@ -15,7 +15,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { useRegisterPush } from "@/components/settings/register-push";
+import {
+  pushStoreKey,
+  useRegisterPush,
+} from "@/components/settings/register-push";
 import { DEFAULT_ALERTS } from "@/lib/alerts";
 import { gqlAction } from "@/lib/graphql-client";
 import {
@@ -41,6 +44,8 @@ export function PhoneRows({
     icon: React.ComponentType<{ className?: string }>;
     title: string;
     sub?: string;
+    /** `sub` says why this is not on, not just whose it is. */
+    note?: boolean;
     trail?: React.ReactNode;
     onClick?: () => void;
   }) => React.ReactNode;
@@ -66,7 +71,10 @@ export function PhoneRows({
   );
 }
 
-function PushRow({
+const noSubscription = () => () => {};
+
+/** Alerts on this one device: the More panel on a phone, beside the push channel in Settings. */
+export function PushRow({
   team,
   canManageAlerts,
   Row,
@@ -77,18 +85,26 @@ function PushRow({
 }) {
   const t = useTranslations("shell.phone");
   const registerPush = useRegisterPush();
-  const storeKey = `deplo.push.${team.id}`;
+  const storeKey = pushStoreKey(team.id);
   const [info, setInfo] = React.useState<{ channel: Channel; key: string }>();
+  const [failed, setFailed] = React.useState<string | null>(null);
   const [on, setOn] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
-  const supported = typeof window !== "undefined" && pushSupported();
+  // Null until the browser has answered: the server cannot tell.
+  const supported = React.useSyncExternalStore<boolean | null>(
+    noSubscription,
+    pushSupported,
+    () => null,
+  );
 
   React.useEffect(() => {
     let alive = true;
     void gqlAction<{ teamPushChannel: Channel; webPushPublicKey: string }>(
       `{ teamPushChannel webPushPublicKey }`,
     ).then((res) => {
-      if (alive && res.ok && res.data)
+      if (!alive) return;
+      if (!res.ok) setFailed(res.error);
+      else if (res.data)
         setInfo({
           channel: res.data.teamPushChannel,
           key: res.data.webPushPublicKey,
@@ -153,13 +169,13 @@ function PushRow({
     }
   }
 
-  let sub = t("forTeam", { team: team.name });
-  let usable = Boolean(info) && supported;
-  if (!supported) {
-    sub =
-      typeof window !== "undefined" && isIos() && !isInstalled()
-        ? t("installFirst")
-        : t("unsupported");
+  const whose = t("forTeam", { team: team.name });
+  let sub = whose;
+  let usable = Boolean(info) && supported === true;
+  if (supported === false) {
+    sub = isIos() && !isInstalled() ? t("installFirst") : t("unsupported");
+  } else if (failed) {
+    sub = failed;
   } else if (info && info.channel !== "ON" && !on) {
     if (!canManageAlerts) {
       sub = t("askAdmin");
@@ -175,6 +191,7 @@ function PushRow({
       icon={Bell}
       title={t("notifications")}
       sub={sub}
+      note={sub !== whose}
       trail={
         <Switch
           checked={on}

@@ -16,6 +16,8 @@ else
   ensure_docker
 fi
 
+# @include scripts/install/shared/buildx.sh
+
 # 1a. git --------------------------------------------------------------------
 # @include scripts/install/shared/git.sh
 
@@ -32,6 +34,7 @@ git_too_old() {
 # A migration source only reads volumes, and a storage-only host only holds
 # backups: neither ever builds anything, so neither is worth changing for git.
 if [ "$STORAGE_ONLY" != "1" ] && [ "$IMPORT_ONLY" != "1" ]; then
+  ensure_buildx
   ensure_git
   if git_too_old; then
     warn "git $(git --version | awk '{print $3}') is too old for private repositories"
@@ -54,4 +57,10 @@ else
   configure_docker_address_pools
   configure_docker_ipv6
   ensure_clat
+fi
+
+# @include scripts/install/shared/hosting.sh
+
+if [ "${HOSTING:-0}" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; then
+  apply_hosting_docker warn
 fi

@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { LogOut } from "lucide-react";
@@ -29,7 +28,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { DeviceMark } from "@/components/shared/device-brand";
 import { titleClass } from "@/components/shared/page-header";
 import { gqlAction } from "@/lib/graphql-client";
-import type { UserSessionDTO } from "@/lib/data/sessions";
+import type { UserSessionDTO } from "@/lib/data/account/sessions";
 import { NoDevicesArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";
 
@@ -193,10 +192,16 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                     <TableCell className="font-mono text-xs text-muted-foreground">
                       {s.ipAddress ?? t("unknown")}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell
+                      className="text-muted-foreground"
+                      suppressHydrationWarning
+                    >
                       {f.timeAgo(s.lastSeenAt)}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell
+                      className="text-muted-foreground"
+                      suppressHydrationWarning
+                    >
                       {f.timeAgo(s.createdAt)}
                     </TableCell>
                     <TableCell className="text-right">
@@ -236,7 +241,7 @@ function ThisDevice({ session }: { session: UserSessionDTO }) {
           <span className="truncate text-sm font-medium">{session.label}</span>
           <Badge variant="secondary">{t("thisDevice")}</Badge>
         </p>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
           {session.ipAddress ? `${session.ipAddress} · ` : ""}
           {t("signedInAgo", { when: f.timeAgo(session.createdAt) })}
         </p>

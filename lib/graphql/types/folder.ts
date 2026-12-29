@@ -1,4 +1,5 @@
 import { builder } from "../builder";
+import { DELETE_EMPTY_TEAM } from "./delete-empty-team";
 import {
   listFolders,
   createFolder,
@@ -20,11 +21,11 @@ import {
   setFolderGrant,
   removeFolderGrant,
   type FolderGrant,
-} from "@/lib/data/folder-access";
+} from "@/lib/data/folders/access";
 import type { Capability } from "@/lib/types/identity";
 import { CapabilityEnum } from "./enums";
 
-export const FolderRef = builder.objectRef<FolderSummary>("Folder").implement({
+const FolderRef = builder.objectRef<FolderSummary>("Folder").implement({
   description:
     "A team-wide grouping of apps on the Overview. Apps reference their " +
     "folder via `App.folderId`; folders nest via `parentId` (a tree).",
@@ -196,9 +197,16 @@ builder.mutationFields((t) => ({
     args: {
       id: t.arg.id({ required: true }),
       deleteApps: t.arg.boolean({ required: false }),
+      deleteEmptyTeam: t.arg.boolean({
+        required: false,
+        description: DELETE_EMPTY_TEAM,
+      }),
     },
-    resolve: async (_r, { id, deleteApps }) => {
-      await deleteFolder(String(id), { deleteApps: deleteApps ?? false });
+    resolve: async (_r, { id, deleteApps, deleteEmptyTeam }) => {
+      await deleteFolder(String(id), {
+        deleteApps: deleteApps ?? false,
+        deleteEmptyTeam: deleteEmptyTeam ?? false,
+      });
       return true;
     },
   }),
@@ -268,7 +276,7 @@ builder.mutationFields((t) => ({
     type: [FolderAccessRef],
     authScopes: folderOwner,
     description:
-      "Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. Returns the fresh access list.",
+      "Share a folder with a member, or replace their capabilities on it. Bounded by both your own and their caps; owner/admin only. An empty list leaves viewing alone; `removeFolderAccess` ends the share. Returns the fresh access list.",
     args: {
       folderId: t.arg.id({ required: true }),
       userId: t.arg.id({ required: true }),

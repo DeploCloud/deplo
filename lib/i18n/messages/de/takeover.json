@@ -45,6 +45,9 @@
     "confirm": "{brand} entfernen",
     "partial": "{restarted} wieder gestartet. Diese ließen sich nicht starten: {left}",
     "leavingTitle": "{brand} wird von dieser Maschine entfernt",
-    "leavingBody": "{platform} behält alles. {brand} deinstalliert sich jetzt."
+    "leavingBody": "{platform} behält alles. {brand} deinstalliert sich jetzt.",
+    "goneTitle": "{brand} ist von dieser Maschine entfernt",
+    "goneBody": "{platform} läuft hier wieder, mit allem, was da war. Du kannst diese Seite schließen.",
+    "goneOpen": "{platform} öffnen"
   }
 }

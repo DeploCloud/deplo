@@ -31,7 +31,7 @@ services:
     # NO docker.sock, the same rule install.sh states: the panel is the one
     # container here reachable from the internet, and that mount is root on the
     # box for whoever reaches it. Nothing needs it any more - the last live line
-    # that touched a socket went with `ensureNetwork` (see lib/deploy/build.ts).
+    # that touched a socket went with `ensureNetwork` (see lib/deploy/build/).
     # Everything host-coupled goes over mTLS gRPC to the server agent, ADR-0006.
     volumes:
       - deplo-data:/data

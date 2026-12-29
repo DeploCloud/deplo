@@ -31,6 +31,9 @@ export async function deployPreviewRow(
     .limit(1);
   const p = row[0];
   if (!p) return null;
+  // A push can land between the approval and this read.
+  if (p.isFork && p.approvedSha !== p.headSha)
+    throw refusalError({ kind: "awaiting-approval" });
   const settings = await previewSettings(p.appId);
   const max = settings?.maxActive ?? PREVIEW_MAX_ACTIVE_DEFAULT;
   // Claim and queue under the lock eviction takes: a sibling's eviction wrote `queued` over `evicted`.

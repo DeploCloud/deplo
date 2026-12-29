@@ -5,11 +5,12 @@ import { toast } from "sonner";
 import { Copy, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { copyText } from "@/lib/clipboard";
 import { Button } from "@/components/ui/button";
 import { SelectionBar } from "@/components/shared/card-selection";
 
 /** What a bulk action needs to know about a server. */
-export interface BulkServer {
+interface BulkServer {
   id: string;
   name: string;
   ip: string;
@@ -30,10 +31,9 @@ export function ServerSelectionBar({
   children?: React.ReactNode;
 }) {
   const t = useTranslations("servers.bulk");
-  function copy() {
-    void navigator.clipboard
-      .writeText(picked.map((s) => s.ip).join("\n"))
-      .then(() => toast.success(t("copied", { count: picked.length })));
+  async function copy() {
+    if (await copyText(picked.map((s) => s.ip).join("\n")))
+      toast.success(t("copied", { count: picked.length }));
   }
   return (
     <SelectionBar

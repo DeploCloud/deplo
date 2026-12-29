@@ -43,9 +43,7 @@ export type EntryOwner =
   | { kind: "database"; name: string; logo: string | null; type: DatabaseType };
 
 // shell, from useTranslations or getTranslations: nav labels and the palette's own rows.
-export type PaletteWords = ReturnType<
-  typeof createTranslator<Messages, "shell">
->;
+type PaletteWords = ReturnType<typeof createTranslator<Messages, "shell">>;
 
 export interface Entry {
   id: string;
@@ -99,7 +97,9 @@ const EXTRA_KEYWORDS: Record<string, string> = {
   "/settings/registries": "registry ghcr dockerhub image pull",
   "/settings/servers": "cleanup prune disk fleet agent",
   "/settings/certificates": "tls ssl https wildcard pem custom certificate",
+  "/settings/network-logs": "abuse access log connection ip lookup",
   "/settings/roles": "permission permissions capability access",
+  "/settings/resources": "cpu memory ram disk limit quota plan",
   "/settings/tokens": "apikey bearer cli automation",
   "/settings/platform": "version update upgrade",
   "/deployments": "rollback release build history",
@@ -262,6 +262,7 @@ export function teamPageEntries(
 }
 
 export const PALETTE_APP_FLAGS: AppNavFlags = {
+  extensions: [],
   pathname: "",
   canManageEnv: true,
   canBackup: true,
@@ -327,7 +328,7 @@ export function dbPageEntries(
   ]);
 }
 
-export interface KnownApp {
+interface KnownApp {
   id: string;
   slug: string;
   name: string;
@@ -335,7 +336,7 @@ export interface KnownApp {
   features?: { pullRequests: boolean; cronJobs: boolean; console: boolean };
 }
 
-export interface KnownDatabase {
+interface KnownDatabase {
   id: string;
   name: string;
   type: string;
@@ -440,7 +441,7 @@ export function countOwnedPages(entries: Entry[], query: string): number {
   return matchOwnedPages(entries, query, Number.POSITIVE_INFINITY).length;
 }
 
-export function queryTerms(query: string): string[] {
+function queryTerms(query: string): string[] {
   return query.trim().split(/\s+/).map(foldQuery).filter(Boolean);
 }
 
@@ -488,6 +489,12 @@ function rankTerm(entry: Entry, term: string): number {
     return 2;
   if (label.includes(term)) return 1;
   return 0;
+}
+
+/** Whether the query names the entry itself, not just one of its keywords. */
+export function isNamedBy(entry: Entry, query: string): boolean {
+  const [term] = queryTerms(query);
+  return !term || rankTerm(entry, term) > 0;
 }
 
 export function matchEntries(entries: Entry[], query: string): Entry[] {

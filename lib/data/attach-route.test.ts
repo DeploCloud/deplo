@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { makeTestDb, type TestDb } from "../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { runWithIdentity } from "../auth/request-context";
-import { seedIdentity, TEAM_A } from "./identity-test-helpers";
+import { seedIdentity, TEAM_A, TEAM_B } from "./identity-test-helpers";
 import {
   seedApp,
   seedServer,
@@ -16,6 +16,10 @@ import {
 import * as attach from "../attach/session";
 import type { AttachHandle } from "../attach/types";
 import { memberHoldsTeamWide } from "../membership";
+import {
+  membershipCapabilities,
+  memberships,
+} from "../db/schema/control-plane/access-control";
 import { users } from "../db/schema/control-plane/identity";
 import { MAX_BODY_BYTES } from "../http/body-cap";
 
@@ -26,6 +30,7 @@ let db: TestDb;
 let pg: PGlite;
 const APP = "prj_console";
 const DBA = "u_dba";
+const OPS = "u_ops";
 const opened: string[] = [];
 
 before(async () => {
@@ -54,13 +59,25 @@ beforeEach(async () => {
         capabilities: ["view", "open_database_console"],
         isInstanceAdmin: false,
       },
+      {
+        id: OPS,
+        teamId: TEAM_A,
+        role: "member",
+        capabilities: ["view", "open_app_console"],
+        isInstanceAdmin: false,
+      },
     ],
   });
   await seedServer(db);
   await seedApp(db, { id: APP, slug: "console", teamId: TEAM_A });
 });
 
-function openAs(kind: "app" | "database", id: string, writes: string[]) {
+function openAs(
+  kind: "app" | "database",
+  id: string,
+  writes: string[],
+  userId = DBA,
+) {
   const handle: AttachHandle = {
     onData: () => () => {},
     onExit: () => {},
@@ -72,8 +89,8 @@ function openAs(kind: "app" | "database", id: string, writes: string[]) {
       kind,
       appId: id,
       teamId: TEAM_A,
-      userId: DBA,
-      authorize: () => memberHoldsTeamWide(DBA, TEAM_A, "view"),
+      userId,
+      authorize: () => memberHoldsTeamWide(userId, TEAM_A, "view"),
     },
     "c",
     handle,
@@ -88,8 +105,9 @@ const post = (
   id: string,
   sessionId: string,
   data = "id\n",
+  identity = { userId: DBA, teamId: TEAM_A },
 ) =>
-  runWithIdentity({ userId: DBA, teamId: TEAM_A }, () =>
+  runWithIdentity(identity, () =>
     route(
       new NextRequest(`https://deplo.test/api/${path}/${id}/attach`, {
         method: "POST",
@@ -115,6 +133,32 @@ test("a database console session can't be driven through the app route", async (
 
   assert.equal((await post(appPost, "apps", "db_main", s.id)).status, 404);
   assert.equal((await post(dbPost, "databases", "db_main", s.id)).status, 200);
+  assert.deepEqual(writes, ["id\n"]);
+});
+
+test("a console keeps taking keys once a second tab opens another team", async () => {
+  await db.insert(memberships).values({
+    id: "mem_ops_b",
+    userId: OPS,
+    teamId: TEAM_B,
+    role: "member",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  await db
+    .insert(membershipCapabilities)
+    .values({ membershipId: "mem_ops_b", capability: "view" });
+  const writes: string[] = [];
+  const s = openAs("app", APP, writes, OPS);
+  const typed = () =>
+    post(appPost, "apps", APP, s.id, "id\n", { userId: OPS, teamId: TEAM_B });
+
+  assert.equal((await typed()).status, 200);
+  assert.deepEqual(writes, ["id\n"]);
+
+  await db
+    .delete(membershipCapabilities)
+    .where(eq(membershipCapabilities.capability, "open_app_console"));
+  assert.equal((await typed()).status, 403, "the App's team still decides");
   assert.deepEqual(writes, ["id\n"]);
 });
 

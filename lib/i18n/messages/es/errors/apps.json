@@ -1,6 +1,8 @@
 {
   "notFound": "App no encontrada",
   "beingDeleted": "Esta App se está eliminando",
+  "createdUnfinished": "{app} se ha creado, pero no todo quedó configurado: {error}",
+  "notSuspended": "Esta App no está suspendida.",
   "name": {
     "required": "El nombre de la App es obligatorio.",
     "tooLong": "El nombre de la App debe tener {max} caracteres como máximo."
@@ -29,7 +31,9 @@
   },
   "lifecycle": {
     "notStopped": "El stack en el servidor de {app} no se detuvo: {error}",
-    "notStarted": "El stack en el servidor de {app} no se inició: {error}"
+    "notStarted": "El stack en el servidor de {app} no se inició: {error}",
+    "deploying": "Hay un deploy de {app} en curso. Reiníciala cuando termine.",
+    "moving": "{app} se está moviendo a otro servidor y se inicia allí cuando sus datos estén copiados. Detenla después."
   },
   "logo": {
     "unsupported": "Imagen de logo no admitida",
@@ -43,7 +47,8 @@
     "duplicate": "Esta App publica {port} dos veces.",
     "tooMany": "Una App puede publicar como máximo {max} puertos.",
     "composeOwns": "Un stack compose publica sus puertos en su propio archivo compose.",
-    "taken": "El puerto {port} ya está publicado en este servidor. Elige otro."
+    "taken": "El puerto {port} ya está publicado en este servidor. Elige otro.",
+    "needsDedicatedIp": "Los puertos necesitan una dirección propia. Pide a tu proveedor una IP dedicada y luego esta App podrá publicarlos en ella."
   },
   "resources": {
     "wholeNumber": "“{label}” debe ser un número entero.",
@@ -71,6 +76,7 @@
     "imageRef": "Introduce una referencia de imagen válida (por ejemplo nginx:1.27 o ghcr.io/org/app).",
     "repoMissing": "Elige el repositorio desde el que esta App hace deploy.",
     "composeMissing": "Pega el archivo compose que ejecuta esta App.",
+    "rootOutsideRepo": "El directorio raíz debe ser una carpeta dentro del repositorio, sin \"..\".",
     "composeFilePath": "El archivo compose debe ser una ruta dentro del repositorio, como docker-compose.yml o deploy/compose.yaml",
     "dataNotCopied": "Los datos de {app} no llegaron desde su migración - cópialos de nuevo, o elige “Hacer deploy igualmente” en su página, antes de moverla.",
     "moveWhileBusy": "{app} está ocupada con un deploy, una copia de datos o una restauración. Espera a que termine y luego muévela al otro servidor.",
@@ -89,7 +95,10 @@
     "externalMerge": "`{key}` combina la configuración de otro archivo, que {brand} no puede revisar antes del deploy - podría colar acceso al servidor o el nombre de host de otro equipo saltándose estas comprobaciones. Copia lo que necesites en este archivo compose.",
     "reservedName": "`{name}` es un nombre al que responde la propia infraestructura de {brand}, y el proxy lo busca dentro de tu red - dos servicios con el mismo nombre se reparten el tráfico. Cambia el nombre del servicio, o su `hostname:` si es eso lo que lo nombra.",
     "hostnameFromVariable": "`hostname` del servicio `{service}` viene de una variable, así que {brand} no puede saber a qué nombre responde en su red. Escribe el valor en el archivo compose.",
-    "swappableEnvFile": "El servicio `{service}` lee su archivo de variables `{file}` desde `./{folder}`, donde el servicio `{writer}` puede escribir, así que un contenedor podría cambiar ese archivo por un enlace a un secreto del servidor. Monta esa carpeta en solo lectura (`:ro`) o deja el archivo de variables fuera de ella."
+    "swappableEnvFile": "El servicio `{service}` lee su archivo de variables `{file}` desde `./{folder}`, donde el servicio `{writer}` puede escribir, así que un contenedor podría cambiar ese archivo por un enlace a un secreto del servidor. Monta esa carpeta en solo lectura (`:ro`) o deja el archivo de variables fuera de ella.",
+    "portNeedsDedicatedIp": "El servicio `{service}` publica un puerto, y los puertos necesitan una dirección propia. Pide a tu proveedor una IP dedicada.",
+    "portAddressNotYours": "El servicio `{service}` publica un puerto en {address}, que no es una dirección de tu equipo. Quita la dirección y {brand} usará la tuya.",
+    "portAddressFromVariable": "El servicio `{service}` toma la dirección de un puerto de una variable, así que {brand} no puede saber si es tuya. Escribe la dirección o quítala."
   },
   "composeArgs": {
     "tooMany": "Son {count} argumentos - {max} es el máximo que admite un arranque.",
@@ -128,7 +137,7 @@
     "nameClash": "El nombre de volumen \"{name}\" choca con el almacenamiento de otra App. Elige otro nombre."
   },
   "files": {
-    "envFile": "El archivo .env lo escribe {brand} a partir de las variables de la App - edítalas en Configuración → Variables.",
+    "envFile": "El archivo .env lo escribe {brand} a partir de las variables de la App - edítalas en Variables.",
     "traversal": "La ruta no puede salir de los archivos de la App",
     "tooLarge": "El archivo es demasiado grande para guardarlo (1 MiB como máximo)",
     "serverSilent": "El servidor que ejecuta esta App no respondió, así que {brand} no pudo leer este archivo. Puede que esté sin conexión.",
@@ -166,5 +175,11 @@
       "characters": "Usa solo letras, dígitos, puntos, guiones y guiones bajos",
       "dotGit": "El nombre de un repositorio no puede terminar en .git"
     }
+  },
+  "suspended": {
+    "readOnly": "Esta App está suspendida, así que no se puede cambiar. Sus backups aún se pueden descargar."
+  },
+  "closing": {
+    "cancelFirst": "Esta App se está cerrando. Cancela el cierre antes de reactivarla."
   }
 }

@@ -11,11 +11,14 @@ import {
   previewIntent,
   type RawPullRequestPayload,
 } from "../deploy/pr-webhook";
+import { noteGithubRepos, ofRepo } from "./repo-identity";
+import { sameRepoName } from "../deploy/git-webhook";
 import { closePreview } from "../deploy/preview-lifecycle/close";
 import { refusalMessage } from "../deploy/preview-lifecycle/fork-guard";
 import { openOrSyncPreview } from "../deploy/preview-lifecycle/open-sync";
 import { syncPreviewComment } from "../deploy/preview-comment";
 import { parseRequiredLabels } from "../deploy/preview-lifecycle/settings";
+import { messageOf } from "../utils";
 
 export async function handlePullRequestDelivery(
   raw: string,
@@ -56,6 +59,7 @@ export async function handlePullRequestDelivery(
     return new Response("ok", { status: 200 });
   }
 
+  await noteGithubRepos(install.id, [payload.repository!]);
   const candidates = (
     await getDb()
       .select()
@@ -64,9 +68,10 @@ export async function handlePullRequestDelivery(
         and(
           eq(appsTable.source, "github"),
           eq(appsTable.repoInstallationId, install.id),
+          ofRepo(payload.repository!.id),
         ),
       )
-  ).filter((a) => a.repoRepo === ev.baseRepo);
+  ).filter((a) => sameRepoName(a.repoRepo, ev.baseRepo));
 
   if (candidates.length === 0) {
     console.warn(
@@ -151,7 +156,7 @@ export async function handlePullRequestDelivery(
     } catch (e) {
       console.warn(
         `[github-webhook] pull_request #${ev.number} failed for ${app.slug}: ` +
-          (e instanceof Error ? e.message : String(e)),
+          messageOf(e),
       );
     }
   }

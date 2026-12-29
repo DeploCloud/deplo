@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, ne } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -12,7 +12,7 @@ import {
   environments as environmentsTable,
 } from "../../db/schema/control-plane/projects";
 import { defaultEnvironmentRows } from "../environments";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import {
   requireCapability,
@@ -25,7 +25,8 @@ import { activityText } from "../../i18n/activity-text";
 import { reapplyNetworkAfterMove } from "../../deploy/build/reroute";
 import { reapplyDatabaseNetwork } from "../databases/environment-move";
 import { nameClashesOnMove } from "../name-clash";
-import { cleanHexColor, mergeOrder } from "../folders";
+import { mergeOrder } from "../custom-order";
+import { cleanHexColor } from "../folders";
 import { assertContainerNotMigrating } from "../migration-guard";
 import {
   cleanName,
@@ -44,7 +45,7 @@ export async function createProject(
   color?: string | null,
 ): Promise<ProjectSummary> {
   const { teamId, userId } = await requireCapability("create_projects");
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const clean = cleanName(name);
   const cleanColor = color ? cleanHexColor(color) : null;
   const slug = await uniqueProjectSlug(teamId, clean);
@@ -96,7 +97,7 @@ export async function renameProject(id: string, name: string): Promise<void> {
   const { teamId } = await requireCapability("organize_projects");
   await requireReachableProject(id, teamId);
   await assertContainerNotMigrating("project", id);
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const clean = cleanName(name);
   const updated = await getDb()
     .update(projectsTable)
@@ -130,7 +131,7 @@ export async function setProjectColor(
   const { teamId } = await requireCapability("organize_projects");
   await requireReachableProject(id, teamId);
   await assertContainerNotMigrating("project", id);
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const next = color ? cleanHexColor(color) : null;
   const rows = await getDb()
     .select()
@@ -157,20 +158,26 @@ export async function setProjectColor(
 
 export async function deleteProject(
   id: string,
-  opts: { deleteApps?: boolean } = {},
+  opts: { deleteApps?: boolean; deleteEmptyTeam?: boolean } = {},
 ): Promise<void> {
   const { teamId } = await requireCapability("delete_projects");
   await requireReachableProject(id, teamId);
   await assertContainerNotMigrating("project", id);
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   if (opts.deleteApps) {
     const { deleteAppsIn } = await import("../apps/bulk");
-    await deleteAppsIn({ projectId: id });
+    await deleteAppsIn({ projectId: id }, opts);
   }
   const moved = await getDb()
     .select({ id: appsTable.id })
     .from(appsTable)
-    .where(and(eq(appsTable.teamId, teamId), eq(appsTable.projectId, id)));
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        eq(appsTable.projectId, id),
+        isNull(appsTable.deletingAt),
+      ),
+    );
   const movedDbs = await getDb()
     .select({ id: databasesTable.id })
     .from(databasesTable)
@@ -231,7 +238,12 @@ export async function reorderProjects(orderedIds: string[]): Promise<void> {
       await tx
         .select({ id: projectsTable.id })
         .from(projectsTable)
+        .leftJoin(
+          teamProjectOrder,
+          eq(teamProjectOrder.projectId, projectsTable.id),
+        )
         .where(eq(projectsTable.teamId, teamId))
+        .orderBy(asc(teamProjectOrder.position), desc(projectsTable.createdAt))
     ).map((r) => r.id);
     const next = mergeOrder(orderedIds, teamProjectIds);
     await tx

@@ -9,26 +9,21 @@ import { ExpandChevron } from "@/components/motion/expand-chevron";
 export function SettingsDrawer({
   title,
   summary,
-  defaultOpen = false,
   flush = false,
-  className,
   children,
 }: {
   title: string;
   summary?: React.ReactNode;
-  defaultOpen?: boolean;
   // A row of a card instead of a box of its own.
   flush?: boolean;
-  className?: string;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = React.useState(defaultOpen);
+  const [open, setOpen] = React.useState(false);
 
   return (
     <div
       className={cn(
         !flush && "overflow-hidden rounded-lg border border-border",
-        className,
       )}
     >
       <button

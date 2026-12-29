@@ -14,21 +14,14 @@ import { Collapse } from "@/components/shared/collapse";
 export function DetailRows({
   value,
   onValueChange,
-  className,
   children,
 }: {
   value?: string[];
   onValueChange?: (value: string[]) => void;
-  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <Accordion
-      type="multiple"
-      value={value}
-      onValueChange={onValueChange}
-      className={className}
-    >
+    <Accordion type="multiple" value={value} onValueChange={onValueChange}>
       {children}
     </Accordion>
   );

@@ -3,7 +3,7 @@
   "optional": "(opcional)",
   "page": {
     "metaTitle": "Domínios da App",
-    "noGeneratedAddress": "Sem endereço gerado aqui: {brand} não conhece o endereço deste servidor.",
+    "noGeneratedAddress": "Sem endereço gerado aqui: {brand} não conhece o endereço deste servidor. Um administrador pode informá-lo nas configurações do servidor.",
     "emptyTitle": "Nenhum domínio",
     "emptyDescription": "Adicione um domínio personalizado a esta App."
   },
@@ -174,7 +174,7 @@
     "cachesForget": "Os caches esquecem o registro antigo de {name}",
     "hitVerify": "Clique em Verificar quando o registro estiver pronto.",
     "onItsOwn": "O roteamento começa sozinho quando o registro estiver pronto.",
-    "everyThirty": "Verificado a cada 30 segundos, nos servidores de nomes do próprio domínio."
+    "automatic": "Verificado automaticamente, nos servidores de nomes do próprio domínio."
   },
   "notices": {
     "viewDomains": "Ver domínios"

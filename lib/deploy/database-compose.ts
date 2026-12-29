@@ -10,7 +10,7 @@ import { formatHostPort } from "../host-address";
 import { deploImageClaim } from "./deplo-image";
 import { userError } from "../i18n/user-error";
 
-export const DB_IMAGES: Record<DatabaseType, (v: string) => string> = {
+const DB_IMAGES: Record<DatabaseType, (v: string) => string> = {
   postgres: (v) => `postgres:${v}-alpine`,
   mysql: (v) => `mysql:${v}`,
   mariadb: (v) => `mariadb:${v}`,
@@ -114,6 +114,7 @@ export function generateDatabaseCompose(input: {
   password: string;
   dbName: string;
   hostPort?: number;
+  hostAddress?: string | null;
   resources?: ResourceLimits | null;
   customImage?: string | null;
   customCommand?: string | null;
@@ -189,7 +190,10 @@ export function generateDatabaseCompose(input: {
       envLines.map((l) => `      - ${escapeComposeDollars(l)}`).join("\n") +
       "\n"
     : "";
-  const ports = hostPort ? `    ports:\n      - "${hostPort}:${port}"\n` : "";
+  const published = input.hostAddress
+    ? formatHostPort(input.hostAddress, hostPort ?? "")
+    : String(hostPort);
+  const ports = hostPort ? `    ports:\n      - "${published}:${port}"\n` : "";
   const labels = deploLabels(databaseId, name)
     .map((l) => `      - ${l}`)
     .join("\n");
@@ -260,6 +264,14 @@ export function buildConnectionString(a: {
     case "mysql":
     case "clickhouse":
       return `${type}://${auth}/${dbName}`;
+  }
+}
+
+export function parseConnectionHost(conn: string): string {
+  try {
+    return new URL(conn).hostname.replace(/^\[(.*)\]$/, "$1");
+  } catch {
+    return "";
   }
 }
 

@@ -26,7 +26,6 @@ export default async function MembersPage() {
         graphic={<MembersLockedArt />}
         title={t("title")}
         description={t("description")}
-        what={t("outsideWhat")}
       />
     );
   }

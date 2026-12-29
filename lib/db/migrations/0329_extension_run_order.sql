@@ -1,0 +1,2 @@
+ALTER TABLE "extension_runs" ADD COLUMN "seq" bigint NOT NULL GENERATED ALWAYS AS IDENTITY (sequence name "extension_runs_seq_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1);--> statement-breakpoint
+CREATE INDEX "extension_runs_started_idx" ON "extension_runs" USING btree ("started_at");

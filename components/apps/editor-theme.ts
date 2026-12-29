@@ -171,7 +171,7 @@ export const deploTheme = EditorView.theme({
   },
 });
 
-export const deploHighlight = HighlightStyle.define([
+const deploHighlight = HighlightStyle.define([
   {
     tag: [t.definition(t.propertyName), t.propertyName],
     color: "var(--code-key)",

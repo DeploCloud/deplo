@@ -10,7 +10,7 @@ import { listProjects } from "@/lib/data/projects/read";
 import { listAllEnvironmentsForTeam } from "@/lib/data/environments";
 import { listFolders } from "@/lib/data/folders";
 import { getLogsInfo } from "@/lib/data/console";
-import { getDatabaseLogsInfo } from "@/lib/data/database-console";
+import { getDatabaseLogsInfo } from "@/lib/data/databases/console";
 import { hasCapability, reachesWholeTeam } from "@/lib/membership";
 import { LiveLogs } from "@/components/apps/live-logs";
 import { DatabaseLogs } from "@/components/storage/database-logs";

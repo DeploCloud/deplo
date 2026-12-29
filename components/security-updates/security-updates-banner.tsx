@@ -7,8 +7,12 @@ import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import { RedeployButton } from "@/components/apps/redeploy-button";
+import { onDemand } from "@/components/shared/on-demand";
 import { UpdateDatabaseButton } from "./update-database-button";
-import { SecurityUpdatesDialog } from "./security-updates-dialog";
+
+const SecurityUpdatesDialog = onDemand(() =>
+  import("./security-updates-dialog").then((m) => m.SecurityUpdatesDialog),
+);
 
 export interface BannerProps {
   name: string;

@@ -27,6 +27,7 @@ import {
   agents,
   asCopiedAdmin,
   deploys,
+  failsAtFirst,
   old,
   oldDeploGone,
   resetRunnerFixture,
@@ -183,6 +184,31 @@ test("a deploy that fails here fails only its own workload", async () => {
       ],
     ],
   );
+  assert.deepEqual([...old.paused], [], "the old one runs on");
+});
+
+test("an app that cannot start before its data is here is deployed again once it is", async () => {
+  failsAtFirst.add("prj_web");
+  const status = await moveStatus(await startedMove());
+  assert.equal(status?.state, "done", status?.error ?? "");
+  assert.deepEqual(
+    deploys.map((d) => d.appId),
+    ["prj_site", "prj_web", "prj_web"],
+  );
+  assert.ok(stepsCalled(old).includes("files:prj_web"));
+  assert.equal(
+    agents.calls.includes("start:srv_self:web"),
+    false,
+    "the second deploy starts it",
+  );
+});
+
+test("an app whose build fails here never stops the old one", async () => {
+  setDeployStatus("error");
+  agents.failing.set("stop:srv_self:web", "no such stack");
+  const status = await moveStatus(await startedMove());
+  const web = status?.workloads.find((w) => w.id === "prj_web");
+  assert.match(web?.error ?? "", /did not deploy here/);
   assert.equal(stepsCalled(old).includes("pause:prj_web"), false);
 });
 

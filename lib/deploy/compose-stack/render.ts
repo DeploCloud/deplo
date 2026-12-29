@@ -6,7 +6,10 @@ import {
   type TraefikLabel,
 } from "../traefik-overrides";
 import { labelEntries } from "../compose-lint/traefik-labels";
-import { inheritExtendedHostnames } from "../compose-lint/networks";
+import {
+  composeTakesTenantNetwork,
+  inheritExtendedHostnames,
+} from "../compose-lint/networks";
 import "server-only";
 
 import yaml from "../../yaml";
@@ -19,6 +22,7 @@ import {
   serviceDeploImage,
 } from "../deplo-image";
 import { mergeLogLimit, mergeResourceLimits } from "../resources";
+import { bindServicePorts } from "./port-binding";
 import {
   probeEverySecondWhileStarting,
   supportsHealthStartInterval,
@@ -54,6 +58,7 @@ import {
   stackReplicas,
 } from "./stand-in";
 import type { App, ComposeDoc, ComposeStackInput } from "./types";
+import { messageOf } from "../../utils";
 
 function readComposeKeepingEnvText(compose: string): string {
   try {
@@ -78,7 +83,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
     doc = (yaml.load(readComposeKeepingEnvText(compose)) as ComposeDoc) ?? {};
   } catch (e) {
     throw userError("deploy.compose.invalid", {
-      error: e instanceof Error ? e.message : String(e),
+      error: messageOf(e),
     });
   }
   if (!doc.services || typeof doc.services !== "object") {
@@ -130,7 +135,15 @@ export function buildComposeStack(input: ComposeStackInput): string {
       assertNetworkModeIsNotANetwork(serviceName, (svc as App).network_mode);
       assertHostnameIsWritten(serviceName, (svc as App).hostname);
       delete (svc as App).container_name;
+      // `up --watch` would copy the folders it names off the server, wherever they are.
+      delete (svc as App).develop;
       if (input.stripPublishedPorts) delete (svc as App).ports;
+      else if (input.portBinding && (svc as App).ports != null)
+        (svc as App).ports = bindServicePorts(
+          serviceName,
+          (svc as App).ports,
+          input.portBinding,
+        );
       keepWinningAccessMode(svc as App);
       if (input.filesDir) rewriteAppVolumes(svc as App, input.filesDir);
       if (input.allowTraefikLabels) {
@@ -183,6 +196,7 @@ export function buildComposeStack(input: ComposeStackInput): string {
     svc.labels = overlayTraefikLabels(
       [...(svc.labels as string[]), `traefik.docker.network=${input.network}`],
       labels,
+      input.ownNamesOnly,
     );
     if (
       !(svc.labels as string[]).some((label) =>
@@ -196,6 +210,8 @@ export function buildComposeStack(input: ComposeStackInput): string {
     const own = customLabelPort(labels);
     if (own !== null) routedPorts.set(service, own);
   }
+  const taken = input.ownNamesOnly && composeTakesTenantNetwork(doc, name);
+  if (taken) throw userError("deploy.network.tenantName", { key: taken });
   joinEveryService({ doc, services, input, wireApp });
   collapseOntoStackNetwork(doc, services, input.network);
 

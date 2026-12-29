@@ -10,6 +10,7 @@ import {
 import { SettingsLoading } from "@/components/apps/settings/settings-loading";
 import { CronSettingsForm } from "@/components/crons/cron-settings-form";
 import { RestartLoopForm } from "@/components/apps/settings/restart-loop-form";
+import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 import { DatabaseImageSettings } from "@/components/storage/database-image-settings";
 import { DatabaseConfigFiles } from "@/components/storage/database-config-files";
 import { DatabaseDanger } from "@/components/storage/database-danger";
@@ -21,7 +22,7 @@ export default function Loading() {
   const tn = useTranslations("shell.nav.label");
   const ta = useTranslations("appSettings");
   return (
-    <SettingsLoading className="space-y-6">
+    <SettingsLoading className="flex flex-col gap-6">
       <SettingsSection
         icon={SlidersHorizontal}
         title={tn("advanced")}
@@ -52,14 +53,18 @@ export default function Loading() {
           enabled={false}
           jobCount={0}
         />
-        <RestartLoopForm targetKind="database" targetId="" enabled />
+        <CapabilityFieldset cap="configure_databases">
+          <RestartLoopForm targetKind="database" targetId="" enabled />
+        </CapabilityFieldset>
       </RowsCard>
-      <DatabaseImageSettings db={PLACEHOLDER_DB} />
-      <DatabaseConfigFiles
-        db={PLACEHOLDER_DB}
-        dataDir={DB_DATA_DIRS[PLACEHOLDER_DB.type]}
-      />
-      <DatabaseDanger db={PLACEHOLDER_DB} canMove />
+      <CapabilityFieldset cap="configure_databases">
+        <DatabaseImageSettings db={PLACEHOLDER_DB} />
+        <DatabaseConfigFiles
+          db={PLACEHOLDER_DB}
+          dataDir={DB_DATA_DIRS[PLACEHOLDER_DB.type]}
+        />
+      </CapabilityFieldset>
+      <DatabaseDanger db={PLACEHOLDER_DB} />
     </SettingsLoading>
   );
 }

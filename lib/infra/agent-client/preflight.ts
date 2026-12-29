@@ -32,9 +32,7 @@ import {
 } from "./hello-capabilities";
 
 /** What a server's agent says it can do, or null when it does not answer: unknown, never "cannot". */
-export async function serverCapabilities(
-  serverId: string,
-): Promise<string[] | null> {
+async function serverCapabilities(serverId: string): Promise<string[] | null> {
   try {
     const conn = await connectAgent(serverId);
     try {

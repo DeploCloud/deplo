@@ -1,7 +1,11 @@
 import "server-only";
 
-import { and, eq, notInArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, notInArray, or } from "drizzle-orm";
 
+import {
+  IN_PROGRESS,
+  stopDeploymentRun,
+} from "../../data/deployments/cancel-and-delete";
 import { teardownApp } from "../../data/deployments/stack-actions";
 import { getDb } from "../../db/client";
 import {
@@ -16,18 +20,8 @@ export async function teardownPreviewStack(p: {
   tornDownAt: string | null;
 }): Promise<boolean> {
   if (p.tornDownAt) return true;
-  const built = await getDb()
-    .select({ id: deploymentsTable.id })
-    .from(deploymentsTable)
-    .where(
-      and(
-        eq(deploymentsTable.previewId, p.id),
-        notInArray(deploymentsTable.status, ["queued", "canceled"]),
-      ),
-    )
-    .limit(1);
   const ok =
-    built.length === 0 ||
+    !(await everBuilt(p.id)) ||
     (await teardownApp(p.deployKey, { removeVolumes: true }));
   if (ok) {
     await getDb()
@@ -38,18 +32,41 @@ export async function teardownPreviewStack(p: {
   return ok;
 }
 
-export async function cancelQueuedPreviewDeploys(
-  previewId: string,
-): Promise<void> {
-  await getDb()
-    .update(deploymentsTable)
-    .set({ status: "canceled" })
+// A stopped build may have come up, and a deleted deployment leaves only the status it ended with.
+async function everBuilt(previewId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ before: appPreviewsTable.statusBeforeDeploy })
+    .from(appPreviewsTable)
+    .where(eq(appPreviewsTable.id, previewId))
+    .limit(1);
+  if (row?.before === "active" || row?.before === "error") return true;
+  const started = await getDb()
+    .select({ id: deploymentsTable.id })
+    .from(deploymentsTable)
     .where(
       and(
         eq(deploymentsTable.previewId, previewId),
-        eq(deploymentsTable.status, "queued"),
+        or(
+          notInArray(deploymentsTable.status, ["queued", "canceled"]),
+          isNotNull(deploymentsTable.startedAt),
+        ),
+      ),
+    )
+    .limit(1);
+  return started.length > 0;
+}
+
+export async function cancelPreviewDeploys(previewId: string): Promise<void> {
+  const running = await getDb()
+    .select({ id: deploymentsTable.id, appId: deploymentsTable.appId })
+    .from(deploymentsTable)
+    .where(
+      and(
+        eq(deploymentsTable.previewId, previewId),
+        inArray(deploymentsTable.status, IN_PROGRESS),
       ),
     );
+  for (const d of running) await stopDeploymentRun(d.id, d.appId);
 }
 
 export async function stopPreview(
@@ -60,6 +77,6 @@ export async function stopPreview(
     .update(appPreviewsTable)
     .set({ status, updatedAt: nowIso() })
     .where(eq(appPreviewsTable.id, p.id));
-  await cancelQueuedPreviewDeploys(p.id);
+  await cancelPreviewDeploys(p.id);
   return teardownPreviewStack(p);
 }

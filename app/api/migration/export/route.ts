@@ -10,6 +10,7 @@ import {
   type WorkloadRef,
 } from "@/lib/data/migration-export/data-stream";
 import { authenticateToken } from "@/lib/data/tokens/authenticate";
+import { safeMessage, userFacingMessage } from "@/lib/graphql/mask-error";
 import { readJsonCapped } from "@/lib/http/body-cap";
 import { streamFrom } from "@/lib/http/iterator-stream";
 
@@ -44,7 +45,8 @@ export async function POST(request: Request) {
       : null;
   } catch (e) {
     if (e instanceof TeamUnavailableError) return refused(e.message, 403);
-    principal = null;
+    // A database that does not answer is not a bad token: the other Deplo tries again.
+    return refused(safeMessage(e), userFacingMessage(e) == null ? 500 : 401);
   }
   if (!principal)
     return refused(

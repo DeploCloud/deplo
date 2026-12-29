@@ -6,11 +6,11 @@ import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { getCurrentUser, actorName } from "../../auth/current-user";
 import { decryptSecretOrThrow, encryptSecret } from "../../crypto";
-import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { assertSafeOutboundHost } from "../../outbound-url";
 import { publicBaseUrl } from "../../public-url";
 import { activityText } from "../../i18n/activity-text";
+import { saveInstanceSettings } from "./save";
 import { userError } from "../../i18n/user-error";
 import { sendEmail, type EmailConfig } from "../../notify/email";
 import { renderInstanceEmail } from "../../notify/instance-email";
@@ -20,7 +20,7 @@ import { brandForEmail } from "../branding/store";
 import { recordActivity } from "../activity";
 import { SETTINGS_ID } from "./settings-store";
 
-export type InstanceEmailProvider = "smtp" | "resend";
+type InstanceEmailProvider = "smtp" | "resend";
 
 /** How the instance's own mail leaves; the password or API key is write-only. */
 export interface InstanceEmail {
@@ -31,7 +31,7 @@ export interface InstanceEmail {
   secretSet: boolean;
 }
 
-export interface InstanceEmailInput {
+interface InstanceEmailInput {
   provider: InstanceEmailProvider | null;
   smtpHost?: string | null;
   smtpPort?: number | null;
@@ -100,18 +100,13 @@ export async function updateInstanceEmail(
         : (prev?.secretEnc ?? null);
   if (provider === "resend" && !secretEnc)
     throw userError("instance.email.keyMissing");
-  const set = {
+  await saveInstanceSettings({
     emailProvider: provider,
     emailSmtpHost: host,
     emailSmtpPort: port,
     emailSmtpUser: smtp ? input.smtpUser?.trim() || null : null,
     emailSecretEnc: secretEnc,
-    updatedAt: nowIso(),
-  };
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...set })
-    .onConflictDoUpdate({ target: instanceSettings.id, set });
+  });
   await recordActivity(
     "instance",
     provider
@@ -147,6 +142,12 @@ async function instanceEmailConfig(): Promise<EmailConfig> {
         password: secret,
         from,
       };
+}
+
+/** Ungated: whether the instance can send email at all, never how. */
+export async function instanceEmailReady(): Promise<boolean> {
+  const [row, brand] = await Promise.all([readRow(), brandForEmail()]);
+  return asProvider(row?.provider) !== null && Boolean(brand.senderAddress);
 }
 
 /** Sends one message from the instance, in its brand; extensions and future mail go through here. */

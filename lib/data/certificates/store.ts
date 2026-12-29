@@ -37,7 +37,7 @@ import {
   type StoredCertificate,
 } from "./uses";
 
-export type CertificateAccess = { allTeams: boolean; teamIds: string[] };
+type CertificateAccess = { allTeams: boolean; teamIds: string[] };
 
 export type CertificateUse = {
   domain: string;

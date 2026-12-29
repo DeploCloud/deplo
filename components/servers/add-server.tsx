@@ -15,6 +15,14 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { DocsLink } from "@/components/ui/docs-link";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Label } from "@/components/ui/label";
@@ -35,28 +43,20 @@ import { Spinner } from "@/components/ui/spinner";
 export function AddServer({
   autoOpen = false,
   teams = [],
-  open: controlledOpen,
-  onOpenChange,
-  trigger = true,
   unencrypted = false,
+  hosting = false,
 }: {
+  /** Hosting profile: staff may accept a server that cannot keep container users apart. */
+  hosting?: boolean;
   /** This Deplo is on an http address, so the install travels in clear. */
   unencrypted?: boolean;
   autoOpen?: boolean;
   teams?: TeamOption[];
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  trigger?: boolean;
 } = {}) {
   const t = useTranslations("servers.add");
   const tc = useTranslations("common");
   const router = useRouter();
-  const [ownOpen, setOwnOpen] = React.useState(autoOpen);
-  const open = controlledOpen ?? ownOpen;
-  const setOpen = (next: boolean) => {
-    if (controlledOpen === undefined) setOwnOpen(next);
-    onOpenChange?.(next);
-  };
+  const [open, setOpen] = React.useState(autoOpen);
   const [pending, startTransition] = React.useTransition();
   const [name, setName] = React.useState("");
   const [access, setAccess] = React.useState<ServerAccess>({
@@ -65,6 +65,7 @@ export function AddServer({
   });
   const [command, setCommand] = React.useState<string | null>(null);
   const [accepted, setAccepted] = React.useState(false);
+  const [sharedIds, setSharedIds] = React.useState(false);
   const [role, setRole] = React.useState<"everything" | "build" | "storage">(
     "everything",
   );
@@ -80,6 +81,7 @@ export function AddServer({
     setRole("everything");
     setCommand(null);
     setAccepted(false);
+    setSharedIds(false);
   }
 
   function onSubmit(e: React.FormEvent) {
@@ -107,6 +109,7 @@ export function AddServer({
             storageOnly: role === "storage",
             buildOnly: role === "build",
             ...(unencrypted ? { acceptUnencrypted: accepted } : {}),
+            ...(hosting && sharedIds ? { acceptSharedUserIds: true } : {}),
           },
         },
       );
@@ -129,14 +132,12 @@ export function AddServer({
         if (!o) reset();
       }}
     >
-      {trigger && (
-        <DialogTrigger asChild>
-          <Button size="sm">
-            <Plus className="size-4" />
-            {t("trigger")}
-          </Button>
-        </DialogTrigger>
-      )}
+      <DialogTrigger asChild>
+        <Button size="sm">
+          <Plus className="size-4" />
+          {t("trigger")}
+        </Button>
+      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -188,6 +189,34 @@ export function AddServer({
                     disabled={() => pending}
                   />
                 </div>
+                {hosting && (
+                  <Accordion type="single" collapsible>
+                    <AccordionItem value="advanced" className="border-none">
+                      <AccordionTrigger className="py-2 text-sm">
+                        {tc("advanced")}
+                      </AccordionTrigger>
+                      <AccordionContent className="pt-2 pb-0">
+                        <label className="flex cursor-pointer items-start gap-2.5 text-sm text-foreground">
+                          <Checkbox
+                            checked={sharedIds}
+                            onCheckedChange={(v) => setSharedIds(v === true)}
+                            disabled={pending}
+                            className="mt-0.5"
+                          />
+                          <span>
+                            <span className="block font-medium text-balance">
+                              {t("sharedUserIdsLabel")}
+                            </span>
+                            <span className="mt-1 block text-xs text-balance text-muted-foreground">
+                              {t("sharedUserIdsHint")}{" "}
+                              <DocsLink topic="hosting.serverSecurity" />
+                            </span>
+                          </span>
+                        </label>
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                )}
                 {unencrypted && (
                   <UnencryptedConsent
                     checked={accepted}

@@ -40,11 +40,18 @@ export function __setAuthoritativeAskForTest(fn: DnsAsk | null): void {
   ask = fn ?? defaultAsk;
 }
 
-/** The addresses of the name servers of the zone a name is in: the nearest of its suffixes that has NS records. */
+/**
+ * The addresses of the name servers of the zone a name is in: the nearest of its suffixes that has NS records.
+ * Empty when no suffix has any (a name only a private network's DNS knows): the system's resolver is its source.
+ */
 async function zoneServers(name: string): Promise<string[] | null> {
   const labels = name.replace(/\.$/, "").split(".");
   for (let i = 0; i < labels.length - 1; i++) {
     const suffix = labels.slice(i).join(".");
+    // An alias is never the top of a zone, and a resolver would answer with its target's name servers.
+    const alias = await ask([], suffix, "CNAME");
+    if (alias === null) return null;
+    if (alias.length > 0) continue;
     const ns = await ask([], suffix, "NS");
     if (ns === null) return null;
     if (ns.length === 0) continue;
@@ -55,7 +62,7 @@ async function zoneServers(name: string): Promise<string[] | null> {
     ).flatMap((a) => a ?? []);
     return addrs.length ? addrs : null;
   }
-  return null;
+  return [];
 }
 
 /**
@@ -85,12 +92,4 @@ export async function authoritativeAddresses(
     return { a, aaaa, via };
   }
   return null;
-}
-
-/** A name's CNAME as its zone's own name servers answer it: [] for none, null when they could not be asked. */
-export async function authoritativeCname(
-  name: string,
-): Promise<string[] | null> {
-  const servers = await zoneServers(name);
-  return servers ? ask(servers, name.replace(/\.$/, ""), "CNAME") : null;
 }

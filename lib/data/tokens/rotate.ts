@@ -16,6 +16,7 @@ import {
 } from "./acting-token";
 import { trail } from "./activity-trail";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 /**
  * Gives a token a new secret and a new expiry. Name, permissions, scope and
@@ -68,7 +69,11 @@ export async function rotateToken(
     .returning({ id: apiTokens.id });
   if (changed.length === 0) throw userError("tokens.notFound");
 
-  await trail(reach, `Rerolled the ${row.name} API token`, "token_rotated");
+  await trail(
+    reach,
+    activityText("tokens.rerolled", { name: row.name }),
+    "token_rotated",
+  );
 
   const token = await getToken(id);
   if (!token) throw userError("tokens.notFound");

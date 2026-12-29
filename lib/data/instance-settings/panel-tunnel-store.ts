@@ -6,7 +6,7 @@ import * as cloudflare from "../../cloudflare/tunnel-api";
 import { decryptSecretOrThrow } from "../../crypto";
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
-import { nowIso } from "../../ids";
+import { saveInstanceSettings } from "./save";
 
 const SETTINGS_ID = "default";
 
@@ -56,19 +56,14 @@ export async function panelTunnelHostname(): Promise<string | null> {
 export async function savePanelTunnel(
   tunnel: StoredPanelTunnel | null,
 ): Promise<void> {
-  const set = {
+  await saveInstanceSettings({
     panelTunnelHostname: tunnel?.hostname ?? null,
     panelTunnelAccountId: tunnel?.accountId ?? null,
     panelTunnelZoneId: tunnel?.zoneId ?? null,
     panelTunnelId: tunnel?.tunnelId ?? null,
     panelTunnelDnsRecordId: tunnel?.dnsRecordId ?? null,
     panelTunnelApiTokenEnc: tunnel?.apiTokenEnc ?? null,
-    updatedAt: nowIso(),
-  };
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, ...set })
-    .onConflictDoUpdate({ target: instanceSettings.id, set });
+  });
 }
 
 // What the old tunnel left behind in Cloudflare once the panel no longer needs it; best effort.

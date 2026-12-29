@@ -5,15 +5,15 @@ import {
   githubAppsAccess,
   listGithubApps,
   teamUsesPreviews,
-} from "@/lib/data/github";
-import { listGitConnections } from "@/lib/data/git-connections";
-import { suggestNewReposEnabled } from "@/lib/data/new-repos";
+} from "@/lib/data/git/github";
+import { listGitConnections } from "@/lib/data/git/connections";
+import { suggestNewReposEnabled } from "@/lib/data/git/new-repos";
 import { PROVIDERS, tokenHelpUrl } from "@/lib/git/providers/registry";
 import { tokenScopesLine } from "@/lib/git/provider-access";
 import type { GitProviderId } from "@/lib/types/git";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { safeReturnPath } from "@/lib/utils";
-import { GitPanel } from "@/components/settings/git-panel";
+import { GitPanel } from "@/components/settings/git/git-panel";
 import { GitLockedArt } from "@/components/art/access";
 
 export async function generateMetadata() {
@@ -33,7 +33,6 @@ export default async function SettingsGitPage(props: {
         graphic={<GitLockedArt />}
         title={t("title")}
         description={t("description")}
-        what={t("outsideWhat")}
       />
     );
   const githubApps = await listGithubApps();

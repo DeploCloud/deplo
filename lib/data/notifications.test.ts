@@ -397,12 +397,32 @@ test("parseChannelInput survives junk, and refuses an unknown kind", () => {
   assert.deepEqual(parsed.alerts, [], "unknown or absent keys drop out");
   assert.equal(parsed.url, "");
   assert.equal(parsed.smtpPort, 587);
-  assert.equal(parsed.enabled, false);
   assert.throws(
     () => parseChannelInput({ kind: "myspace" }),
     /Unknown channel/,
   );
   assert.throws(() => parseChannelInput({ kind: "ntfy" }), /Unknown channel/);
+});
+
+test("a channel saved without its switch or alerts is on with the usual ones, and an edit keeps its own", async () => {
+  await asUser1(async () => {
+    const slack = { kind: "slack", url: "https://slack/hook" };
+    const made = await saveNotificationChannel(null, slack);
+    assert.equal(made.enabled, true);
+    assert.deepEqual(made.alerts, DEFAULT_ALERTS);
+
+    const quiet = { enabled: false, alerts: ["backup_failed"] };
+    await saveNotificationChannel(made.id, { ...slack, ...quiet });
+    const moved = await saveNotificationChannel(made.id, {
+      ...slack,
+      url: "https://slack/other",
+    });
+    assert.equal(moved.enabled, false);
+    assert.deepEqual(moved.alerts, ["backup_failed"]);
+
+    const none = await saveNotificationChannel(null, { ...slack, alerts: [] });
+    assert.deepEqual(none.alerts, []);
+  });
 });
 
 test("the upgrade deletes channels of a retired kind, alerts included", async () => {

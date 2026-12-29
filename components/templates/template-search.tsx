@@ -17,20 +17,18 @@ import {
 } from "@/lib/overview-links";
 import { cn } from "@/lib/utils";
 
-export function TemplateSearchField({
+function TemplateSearchField({
   value,
   onChange,
-  className,
   inputProps,
 }: {
   value: string;
   onChange: (next: string) => void;
-  className?: string;
   inputProps?: SuggestInputProps;
 }) {
   const t = useTranslations("templates.search");
   return (
-    <div className={cn("relative", className)}>
+    <div className="relative">
       <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         {...inputProps}

@@ -1,6 +1,8 @@
 {
   "notFound": "App nicht gefunden",
   "beingDeleted": "Diese App wird gerade gelöscht",
+  "createdUnfinished": "{app} wurde erstellt, aber nicht alles wurde eingerichtet: {error}",
+  "notSuspended": "Diese App ist nicht gesperrt.",
   "name": {
     "required": "Der App-Name ist erforderlich.",
     "tooLong": "Der App-Name darf höchstens {max} Zeichen lang sein."
@@ -29,7 +31,9 @@
   },
   "lifecycle": {
     "notStopped": "Der Stack auf dem Server von {app} wurde nicht gestoppt: {error}",
-    "notStarted": "Der Stack auf dem Server von {app} wurde nicht gestartet: {error}"
+    "notStarted": "Der Stack auf dem Server von {app} wurde nicht gestartet: {error}",
+    "deploying": "{app} wird gerade deployt. Starte die App neu, wenn das Deployment fertig ist.",
+    "moving": "{app} zieht auf einen anderen Server um und startet dort, sobald die Daten kopiert sind. Stoppe sie danach."
   },
   "logo": {
     "unsupported": "Logo-Bild wird nicht unterstützt",
@@ -43,7 +47,8 @@
     "duplicate": "Diese App veröffentlicht {port} zweimal.",
     "tooMany": "Eine App kann höchstens {max} Ports veröffentlichen.",
     "composeOwns": "Ein Compose-Stack veröffentlicht seine Ports in seiner eigenen Compose-Datei.",
-    "taken": "Port {port} ist auf diesem Server bereits veröffentlicht. Wähle einen anderen."
+    "taken": "Port {port} ist auf diesem Server bereits veröffentlicht. Wähle einen anderen.",
+    "needsDedicatedIp": "Ports brauchen eine eigene Adresse. Bitte deinen Anbieter um eine dedizierte IP, dann kann diese App sie dort veröffentlichen."
   },
   "resources": {
     "wholeNumber": "„{label}“ muss eine ganze Zahl sein.",
@@ -71,6 +76,7 @@
     "imageRef": "Gib eine gültige Image-Referenz ein (z. B. nginx:1.27 oder ghcr.io/org/app).",
     "repoMissing": "Wähle das Repository, aus dem diese App deployt wird.",
     "composeMissing": "Füge die Compose-Datei ein, die diese App ausführt.",
+    "rootOutsideRepo": "Das Stammverzeichnis muss ein Ordner im Repository sein, ohne \"..\".",
     "composeFilePath": "Die Compose-Datei muss ein Pfad innerhalb des Repositorys sein, etwa docker-compose.yml oder deploy/compose.yaml",
     "dataNotCopied": "Die Daten von {app} sind bei der Migration nicht angekommen - kopiere sie erneut oder wähle auf ihrer Seite „Trotzdem deployen“, bevor du sie verschiebst.",
     "moveWhileBusy": "{app} ist gerade mit einem Deployment, einer Datenkopie oder einer Wiederherstellung beschäftigt. Warte, bis das fertig ist, und verschiebe sie dann auf den anderen Server.",
@@ -89,7 +95,10 @@
     "externalMerge": "`{key}` übernimmt Konfiguration aus einer anderen Datei, die {brand} vor dem Deployment nicht prüfen kann - so könnten Serverzugriff oder der Hostname eines anderen Teams an den Prüfungen vorbeigelangen. Übernimm stattdessen, was du brauchst, direkt in diese Compose-Datei.",
     "reservedName": "`{name}` ist ein Name, auf den {brand}s eigene Infrastruktur antwortet, und der Proxy löst ihn innerhalb deines Netzwerks auf - zwei Dienste mit demselben Namen teilen sich den Datenverkehr. Benenne den Dienst um oder seinen `hostname:`, falls dieser den Namen vergibt.",
     "hostnameFromVariable": "`hostname` des Dienstes `{service}` kommt aus einer Variable, daher kann {brand} nicht erkennen, auf welchen Namen er in seinem Netzwerk antwortet. Schreib den Wert in die Compose-Datei.",
-    "swappableEnvFile": "Der Dienst `{service}` liest seine Env-Datei `{file}` aus `./{folder}`, in das der Dienst `{writer}` schreiben kann. Ein Container könnte die Datei also durch einen Link auf ein Geheimnis des Servers ersetzen. Binde den Ordner schreibgeschützt ein (`:ro`) oder leg die Env-Datei außerhalb ab."
+    "swappableEnvFile": "Der Dienst `{service}` liest seine Env-Datei `{file}` aus `./{folder}`, in das der Dienst `{writer}` schreiben kann. Ein Container könnte die Datei also durch einen Link auf ein Geheimnis des Servers ersetzen. Binde den Ordner schreibgeschützt ein (`:ro`) oder leg die Env-Datei außerhalb ab.",
+    "portNeedsDedicatedIp": "Der Dienst `{service}` veröffentlicht einen Port, und Ports brauchen eine eigene Adresse. Bitte deinen Anbieter um eine dedizierte IP.",
+    "portAddressNotYours": "Der Dienst `{service}` veröffentlicht einen Port auf {address}, und das ist keine Adresse deines Teams. Lass die Adresse weg, dann nimmt {brand} deine.",
+    "portAddressFromVariable": "Der Dienst `{service}` nimmt die Adresse eines Ports aus einer Variable, also kann {brand} nicht prüfen, ob sie dir gehört. Schreib die Adresse aus oder lass sie weg."
   },
   "composeArgs": {
     "tooMany": "Das sind {count} Argumente - {max} ist das Maximum für einen Start.",
@@ -128,7 +137,7 @@
     "nameClash": "Der Volume-Name \"{name}\" kollidiert mit dem Speicher einer anderen App. Wähle einen anderen Namen."
   },
   "files": {
-    "envFile": "Die .env-Datei schreibt {brand} aus den Variablen der App - bearbeite diese unter Einstellungen → Variablen.",
+    "envFile": "Die .env-Datei schreibt {brand} aus den Variablen der App - bearbeite diese unter Variablen.",
     "traversal": "Der Pfad darf die Dateien der App nicht verlassen",
     "tooLarge": "Die Datei ist zu groß zum Speichern (höchstens 1 MiB)",
     "serverSilent": "Der Server, auf dem diese App läuft, hat nicht geantwortet, daher konnte {brand} diese Datei nicht lesen. Er ist vielleicht offline.",
@@ -166,5 +175,11 @@
       "characters": "Verwende nur Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche",
       "dotGit": "Ein Repository-Name darf nicht auf .git enden"
     }
+  },
+  "suspended": {
+    "readOnly": "Diese App ist gesperrt, daher lässt sie sich nicht ändern. Ihre Backups kannst du weiterhin herunterladen."
+  },
+  "closing": {
+    "cancelFirst": "Diese App wird geschlossen. Brich die Schließung ab, bevor du sie reaktivierst."
   }
 }

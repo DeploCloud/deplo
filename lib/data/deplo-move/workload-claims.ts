@@ -16,7 +16,7 @@ import type {
 } from "../../deplo-move/protocol";
 
 // Where a workload lands here, and the database address it answers at (a database only).
-export interface ClaimTarget {
+interface ClaimTarget {
   serverId: string;
   dbHost?: string;
 }

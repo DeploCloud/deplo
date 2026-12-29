@@ -1,8 +1,9 @@
 export interface RawPullRequestPayload {
   action?: string;
   number?: number;
-  repository?: { full_name?: string };
+  repository?: { id?: number; full_name?: string };
   installation?: { id?: number };
+  changes?: { base?: unknown };
   pull_request?: {
     number?: number;
     title?: string;
@@ -20,7 +21,7 @@ export interface RawPullRequestPayload {
   };
 }
 
-export interface PullRequestEvent {
+interface PullRequestEvent {
   action: string;
   number: number;
   title: string;
@@ -36,6 +37,7 @@ export interface PullRequestEvent {
   draft: boolean;
   merged: boolean;
   labels: string[];
+  retargeted: boolean;
 }
 
 export interface PreviewTriggerConfig {
@@ -46,7 +48,7 @@ export interface PreviewTriggerConfig {
   requiredLabels: string[];
 }
 
-export type PreviewSkipReason =
+type PreviewSkipReason =
   | "previews-off"
   | "base-branch"
   | "draft"
@@ -54,7 +56,7 @@ export type PreviewSkipReason =
   | "action"
   | "label";
 
-export type PreviewIntent =
+type PreviewIntent =
   | { kind: "deploy" }
   | { kind: "destroy" }
   | { kind: "sync" }
@@ -87,6 +89,7 @@ export function parsePullRequestEvent(
     labels: (pr.labels ?? [])
       .map((l) => (l?.name ?? "").trim().toLowerCase())
       .filter(Boolean),
+    retargeted: payload.action === "edited" && Boolean(payload.changes?.base),
   };
 }
 
@@ -111,10 +114,12 @@ export function previewIntent(
       : { kind: "ignore", reason: "label" };
   }
 
-  if (ev.action === "edited") return { kind: "sync" };
+  // Pointed at the tracked branch only now: to this App it is a pull request that just opened.
+  if (ev.action === "edited" && !ev.retargeted) return { kind: "sync" };
 
   if (
     ev.action === "opened" ||
+    ev.retargeted ||
     ev.action === "reopened" ||
     ev.action === "synchronize" ||
     ev.action === "ready_for_review" ||

@@ -20,12 +20,14 @@ import {
   destinationRemovalImpact,
   deleteDestination,
 } from "@/lib/data/destinations/removal";
+import { updateDestination } from "@/lib/data/destinations/update";
 import type {
   S3TestReport,
   S3TestStep,
   S3TestLogLine,
-} from "@/lib/data/s3-test-report";
+} from "@/lib/data/destinations/s3-test-report";
 import type { DestinationKind, S3Provider } from "@/lib/types/backup";
+import { destinationWhere } from "../../data/destinations/dto";
 
 const DestinationStatusEnum = builder.enumType("DestinationStatus", {
   values: ["connected", "error", "unverified"] as const,
@@ -36,12 +38,12 @@ const DestinationKindEnum = builder.enumType("DestinationKind", {
     s3: { description: "A bucket on any S3-compatible store." },
     server: {
       description:
-        "Experimental: a folder on one of your servers, not covered by the API's stability promise.",
+        "Beta: a folder on one of your servers, not covered by the API's stability promise.",
     },
   } as const,
 });
 
-export const BackupDestinationRef = builder
+const BackupDestinationRef = builder
   .objectRef<DestinationDTO>("BackupDestination")
   .implement({
     description:
@@ -53,7 +55,7 @@ export const BackupDestinationRef = builder
       teamId: t.exposeID("teamId"),
       name: t.exposeString("name"),
       kind: t.field({ type: DestinationKindEnum, resolve: (d) => d.kind }),
-      where: t.string({ resolve: (d) => destinationWhereField(d) }),
+      where: t.string({ resolve: (d) => destinationWhere(d) }),
       status: t.field({
         type: DestinationStatusEnum,
         resolve: (d) => d.status,
@@ -79,7 +81,7 @@ export const BackupDestinationRef = builder
       s3ExtraArgs: t.exposeString("s3ExtraArgs", {
         nullable: true,
         description:
-          "Experimental: advanced per-store quirk flags, as typed. Null when none. A server " +
+          "Beta: advanced per-store quirk flags, as typed. Null when none. A server " +
           "whose agent is too old ignores them and Deplo says so.",
       }),
       encrypted: t.boolean({
@@ -140,13 +142,6 @@ const DestinationRemovalImpactRef = builder
       artifacts: t.exposeInt("artifacts"),
     }),
   });
-
-function destinationWhereField(d: DestinationDTO): string {
-  if (d.kind === "s3") return d.endpoint ?? "";
-  const server = d.serverName ?? "a removed server";
-  const path = d.resolvedPath ?? d.path;
-  return path ? `${server} · ${path}` : server;
-}
 
 const RecoveryKeyRef = builder
   .objectRef<{
@@ -251,10 +246,23 @@ const CreateDestinationInputType = builder.inputType("CreateDestinationInput", {
     allowPrivateEndpoint: t.boolean({ required: false }),
     s3ExtraArgs: t.string({
       required: false,
-      description: "Experimental: advanced per-store quirk flags, as typed.",
+      description: "Beta: advanced per-store quirk flags, as typed.",
     }),
     serverId: t.id({ required: false }),
     path: t.string({ required: false }),
+  }),
+});
+
+const UpdateDestinationInputType = builder.inputType("UpdateDestinationInput", {
+  description: "What is left out stays as it is.",
+  fields: (t) => ({
+    name: t.string({ required: false }),
+    accessKey: t.string({
+      required: false,
+      description:
+        "Goes together with `secretKey`. A server destination has no keys and ignores both.",
+    }),
+    secretKey: t.string({ required: false }),
   }),
 });
 
@@ -318,6 +326,20 @@ builder.mutationFields((t) => ({
         serverId: input.serverId ?? null,
         path: input.path ?? null,
       }),
+  }),
+  updateDestination: t.field({
+    type: BackupDestinationRef,
+    authScopes: { capability: "manage_backup_destinations" },
+    description:
+      "Rename a destination, or replace a bucket's access keys. Its encryption key " +
+      "stays, so the backups already there still open. New keys are saved and " +
+      "tested before this returns: read `status` and `lastTestError`, since a " +
+      "failed test is a normal result.",
+    args: {
+      id: t.arg.id({ required: true }),
+      input: t.arg({ type: UpdateDestinationInputType, required: true }),
+    },
+    resolve: (_r, { id, input }) => updateDestination(id, input),
   }),
   testDestination: t.field({
     type: DestinationTestResultRef,

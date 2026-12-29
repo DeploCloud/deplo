@@ -4,6 +4,7 @@ import { getAppById } from "@/lib/data/apps/listing";
 import { setAppUpload } from "@/lib/data/apps/settings";
 import { appDeployInFlight } from "@/lib/data/deployments/deployment-queries";
 import { requireAppCapability } from "@/lib/data/node-access";
+import { inTeamOf } from "@/lib/data/teams/resource-team";
 import {
   storeUpload,
   pruneUploads,
@@ -11,6 +12,7 @@ import {
   MAX_UPLOAD_BYTES,
   ARCHIVE_TOO_LARGE,
 } from "@/lib/deploy/upload";
+import { uploadNameFromHeader } from "@/lib/deploy/upload-shared";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import { userFacingMessage } from "@/lib/graphql/mask-error";
 import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";
@@ -35,6 +37,13 @@ export const POST = withRequestLocale(async function POST(
   if (!user) return errorResponse("auth.unauthorized", 401);
 
   const { id: appId } = await ctx.params;
+  return inTeamOf("app", appId, () => receiveUpload(request, appId));
+});
+
+async function receiveUpload(
+  request: NextRequest,
+  appId: string,
+): Promise<Response> {
   const project = await getAppById(appId);
   if (!project) return errorResponse("apps.notFound", 404);
 
@@ -57,8 +66,9 @@ export const POST = withRequestLocale(async function POST(
   }
   uploadsInFlight.add(appId);
   try {
-    const filename =
-      request.headers.get("x-upload-filename")?.trim() || "archive.tar.gz";
+    const filename = uploadNameFromHeader(
+      request.headers.get("x-upload-filename"),
+    );
     const ext = archiveExt(filename);
     if (!ext) {
       return errorResponse("routes.unsupportedArchive", 415);
@@ -103,4 +113,4 @@ export const POST = withRequestLocale(async function POST(
   } finally {
     uploadsInFlight.delete(appId);
   }
-});
+}

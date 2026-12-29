@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
+
+import { PageErrorGraphic, PageUpdatingGraphic } from "@/components/art/scenes";
+import { FillScreen } from "@/components/shared/fill-screen";
+import { ScreenMessage } from "@/components/shared/screen-message";
 import { Button } from "@/components/ui/button";
-import { recoverableError, reloadWhenBack } from "@/lib/stale-build";
-import { Spinner } from "@/components/ui/spinner";
+import { recoverableError, reloadWhenBack } from "@/lib/ui/stale-build";
 
 export default function DashboardError({
   error,
@@ -23,34 +25,28 @@ export default function DashboardError({
     console.error(error);
   }, [error, recoverable]);
 
-  if (recoverable)
-    return (
-      <div className="flex flex-col items-center justify-center gap-5 rounded-xl border border-dashed border-border py-20 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full border border-border bg-secondary">
-          <Spinner className="size-5 text-muted-foreground" />
-        </div>
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold">
-            {recoverable === "stale" ? t("staleTitle") : t("interruptedTitle")}
-          </h2>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            {recoverable === "stale" ? t("staleBody") : t("interruptedBody")}
-          </p>
-        </div>
-        <Button onClick={() => window.location.reload()}>{tc("reload")}</Button>
-      </div>
-    );
+  const [Art, title, body] =
+    recoverable === "stale"
+      ? [PageUpdatingGraphic, t("staleTitle"), t("staleBody")]
+      : recoverable
+        ? [PageUpdatingGraphic, t("interruptedTitle"), t("interruptedBody")]
+        : [PageErrorGraphic, t("title"), t("body")];
 
   return (
-    <div className="flex flex-col items-center justify-center gap-5 rounded-xl border border-dashed border-border py-20 text-center">
-      <div className="flex size-12 items-center justify-center rounded-full border border-border bg-secondary">
-        <TriangleAlert className="size-5 text-[var(--warning)]" />
-      </div>
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">{t("title")}</h2>
-        <p className="max-w-sm text-sm text-muted-foreground">{t("body")}</p>
-      </div>
-      <Button onClick={() => retry()}>{tc("tryAgain")}</Button>
-    </div>
+    <FillScreen className="flex flex-col items-center justify-center py-6">
+      <ScreenMessage
+        graphic={<Art className="h-auto w-56" />}
+        title={title}
+        description={body}
+      >
+        {recoverable ? (
+          <Button onClick={() => window.location.reload()}>
+            {tc("reload")}
+          </Button>
+        ) : (
+          <Button onClick={() => retry()}>{tc("tryAgain")}</Button>
+        )}
+      </ScreenMessage>
+    </FillScreen>
   );
 }

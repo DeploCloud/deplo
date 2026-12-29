@@ -11,12 +11,12 @@ import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
-import { assembleBackupRun, backupRunToRow } from "../backup-rows";
+import { assembleBackupRun, backupRunToRow } from "./rows";
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
-import { heldLabel } from "../../backup-hold";
+import { heldLabel, heldParts } from "../../backups/backup-hold";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { BACKUP_RUN_MAX_MS } from "../../infra/agent-client/deadlines";
@@ -31,11 +31,20 @@ import {
   backupToDestination,
   deleteFromDestination,
   type BackupOutcome,
-} from "../backup-transport";
-import { artifactExt, buildObjectKey } from "../backup-objectkey";
-import { anyBackupCapableServer, downloadTargetFor } from "./target-lookup";
+} from "./transport";
+import { artifactExt, buildObjectKey } from "./objectkey";
+import {
+  anyBackupCapableServer,
+  downloadTargetFor,
+  teamBackupRun,
+} from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
-import { resolveTarget, targetLabel } from "./target-descriptor";
+import {
+  labeledTarget,
+  resolveTarget,
+  targetLabel,
+  type ResolvedTarget,
+} from "./target-descriptor";
 import { MAX_RUNS_PER_TARGET, pruneRetention } from "./retention";
 import { formatBytes } from "./format-bytes";
 import { roomForBackup } from "./room";
@@ -48,6 +57,11 @@ import {
 import type { BackupRun, BackupTargetKind } from "../../types/backup";
 import { publishTeamChanged } from "../../graphql/pubsub";
 import { userError } from "../../i18n/user-error";
+import {
+  activityText,
+  namedTarget,
+  type ActivityText,
+} from "../../i18n/activity-text";
 
 // The agent's errNoVolumeFiles, word for word (deplo-agent internal/server/backup_project.go).
 const AGENT_NO_VOLUME_FILE =
@@ -57,6 +71,19 @@ const AGENT_NO_VOLUME_FILE =
 // 2026: a canceled scheduled backup went on copying, the cancel never reached it).
 /** A scheduled backup that missed its 1 s pause: the scheduler tries it again once, later in the hour (c49). */
 export class PauseMissedError extends Error {}
+
+/** Its App or database runs nowhere, so there is nothing to back up. */
+export class TargetDownError extends Error {
+  constructor(readonly text: ActivityText) {
+    super(text.english);
+  }
+}
+// "under" and "briefly" are branches of the message; a time reads the same in every language.
+const heldText = (heldMs: number | null | undefined): string => {
+  if (heldParts(heldMs)?.unit === "under") return "under";
+  return heldLabel(heldMs)?.replace(/^App paused /, "") ?? "briefly";
+};
+
 const missedPause = (failure: string | null) =>
   !!failure?.includes("of pausing it");
 
@@ -93,6 +120,25 @@ export async function assertNotAlreadyBackingUp(
   if (busy) throw userError("backups.alreadyRunning");
 }
 
+/** Again once a restore holds its lock: a backup that starts now sees the lock, one that started first shows its row. */
+export async function assertNoBackupStarting(
+  teamId: string,
+  targetId: string,
+): Promise<void> {
+  await getDb().transaction((tx) => claimTarget(tx, teamId, targetId));
+}
+
+async function claimTarget(
+  tx: DbTx,
+  teamId: string,
+  targetId: string,
+): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${`backup:${targetId}`}))`,
+  );
+  await assertNotAlreadyBackingUp(teamId, targetId, tx);
+}
+
 export async function executeBackup(
   teamId: string,
   actor: string,
@@ -107,6 +153,10 @@ export async function executeBackup(
     retryMissedPause?: boolean;
     /** The second try of a run that missed its pause. */
     secondTry?: boolean;
+    /** The scheduler says a skip itself: a target that should be running is an alert too. */
+    scheduled?: boolean;
+    /** Told the run's id once its row is saved, for a caller that does not wait for the end. */
+    onStarted?: (runId: string) => void;
   },
 ): Promise<BackupRun> {
   const startedAt = nowIso();
@@ -115,8 +165,11 @@ export async function executeBackup(
     (opts.kind === "database" ? opts.databaseId : opts.appId) ?? "";
   if (targetKey) await assertNotAlreadyBackingUp(teamId, targetKey);
   // A backup taken mid-restore would keep half of each.
-  if (targetKey && hasPendingLock(`restore:${targetKey}`))
-    throw userError("backups.restore.running", { kind: opts.kind });
+  const assertNotRestoring = () => {
+    if (targetKey && hasPendingLock(`restore:${targetKey}`))
+      throw userError("backups.restore.running", { kind: opts.kind });
+  };
+  assertNotRestoring();
   // Only the copy that runs is backed up: a stopped or stale one is skipped, never kept (c43: 398 B of memos).
   const said = {
     appId: opts.kind === "app" ? opts.appId : null,
@@ -124,8 +177,8 @@ export async function executeBackup(
   };
   const live = targetKey ? await liveCopy(teamId, opts.kind, targetKey) : null;
   if (live?.skip) {
-    await saySkippedOnce(teamId, said, actor, live.skip);
-    throw new Error(live.skip);
+    if (!opts.scheduled) await saySkippedOnce(teamId, said, actor, live.skip);
+    throw new TargetDownError(live.skip);
   }
   const run: BackupRun = {
     id: runId,
@@ -150,11 +203,9 @@ export async function executeBackup(
   };
   const before = await getDb().transaction(async (tx) => {
     if (targetKey) {
-      // Two runs that both passed the check above meet here, and the second finds the first's row.
-      await tx.execute(
-        sql`select pg_advisory_xact_lock(hashtext(${`backup:${targetKey}`}))`,
-      );
-      await assertNotAlreadyBackingUp(teamId, targetKey, tx);
+      // Two runs that both passed the checks above meet here, and the second finds the first's row.
+      await claimTarget(tx, teamId, targetKey);
+      assertNotRestoring();
     }
     await tx.insert(backupRunsTable).values(backupRunToRow(run));
     if (opts.backupId) {
@@ -173,6 +224,7 @@ export async function executeBackup(
     }
   });
   publishTeamChanged(teamId, "backup");
+  opts.onStarted?.(runId);
 
   let label = await targetLabel(teamId, opts.kind, opts.databaseId, opts.appId);
   let activityAppId: string | null = opts.kind === "app" ? opts.appId : null;
@@ -192,9 +244,10 @@ export async function executeBackup(
   let creds: Awaited<
     ReturnType<typeof getDestinationWithSecretsForTeam>
   > | null = null;
+  let target: ResolvedTarget | null = null;
   try {
     creds = await getDestinationWithSecretsForTeam(teamId, opts.destinationId);
-    const target = await resolveTarget(
+    target = await resolveTarget(
       teamId,
       opts.kind,
       opts.databaseId,
@@ -261,22 +314,6 @@ export async function executeBackup(
       await removeLanded(creds, target.serverId, result.objectKey, runId);
       result = null;
     }
-
-    if (!failure) {
-      try {
-        await pruneRetention(
-          teamId,
-          target,
-          creds.destination.id,
-          opts.backupId,
-          opts.backupId ? opts.retentionCount : MAX_RUNS_PER_TARGET,
-        );
-      } catch (e) {
-        console.warn(
-          `[backups] retention prune failed for ${target.label}: ${e instanceof Error ? e.message : String(e)}`,
-        );
-      }
-    }
   } catch (e) {
     // A server that dropped away mid-run is offline: say which, never the transport's words.
     const offline = unreachableMessage(e);
@@ -292,7 +329,10 @@ export async function executeBackup(
       (await cutByMove(activityAppId, targetServerId, label)) ?? failure;
 
   if (nothingYet && live) {
-    const message = await nothingYetMessage(label, live.server);
+    const message = await nothingYetMessage(
+      labeledTarget(opts.kind, label),
+      live.server,
+    );
     const dropped = await getDb()
       .delete(backupRunsTable)
       .where(
@@ -309,7 +349,7 @@ export async function executeBackup(
         .set(before)
         .where(eq(backupsTable.id, opts.backupId));
     await saySkippedOnce(teamId, said, actor, message);
-    throw new Error(message);
+    throw new Error(message.english);
   }
 
   const finishedAt = nowIso();
@@ -378,21 +418,24 @@ export async function executeBackup(
   if (gone) throw userError("backups.targetDeleted", { label });
 
   const retry = !!opts.retryMissedPause && missedPause(failure);
+  const what = labeledTarget(opts.kind, label);
   await recordActivity(
     "backup",
     retry
-      ? `Backup of ${label} will be tried again later this hour, when it is quieter: ${failure}`
+      ? activityText("backups.retried", { ...what, error: failure! })
       : failure
-        ? `Backup of ${label} failed${opts.secondTry && missedPause(failure) ? " a second time" : ""}: ${failure}`
-        : `Backed up ${label} (${formatBytes(finished.sizeBytes)})${
-            unchecked
-              ? ". Deplo could not read it back to check it holds files"
-              : ""
-          }${
-            result?.heldWhy
-              ? `. It was paused for the whole copy (${heldLabel(result.heldMs)?.replace(/^App paused /, "") ?? "briefly"}): ${result.heldWhy}`
-              : ""
-          }`,
+        ? activityText("backups.failed", {
+            ...what,
+            again: opts.secondTry && missedPause(failure) ? "yes" : "no",
+            error: failure,
+          })
+        : activityText("backups.done", {
+            ...what,
+            size: formatBytes(finished.sizeBytes),
+            unchecked: unchecked ? "yes" : "no",
+            held: heldText(result?.heldMs),
+            why: result?.heldWhy || "none",
+          }),
     actor,
     activityAppId,
     teamId,
@@ -418,6 +461,18 @@ export async function executeBackup(
   });
 
   if (failure) throw new Error(failure);
+  // Once this run counts: pruned while it still ran, one backup too many was always kept.
+  await pruneRetention(
+    teamId,
+    target!,
+    opts.destinationId,
+    opts.backupId,
+    opts.backupId ? opts.retentionCount : MAX_RUNS_PER_TARGET,
+  ).catch((e) =>
+    console.warn(
+      `[backups] retention prune failed for ${label}: ${e instanceof Error ? e.message : String(e)}`,
+    ),
+  );
   return finished;
 }
 
@@ -506,15 +561,9 @@ export async function cancelBackupRun(runId: string): Promise<boolean> {
   const teamId = membership.teamId;
   const actor = await actorName();
 
-  const runRows = await getDb()
-    .select()
-    .from(backupRunsTable)
-    .where(
-      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
-    )
-    .limit(1);
-  if (!runRows[0]) throw userError("backups.notFound");
-  const run = assembleBackupRun(runRows[0]);
+  const row = await teamBackupRun(runId, teamId);
+  if (!row) throw userError("backups.notFound");
+  const run = assembleBackupRun(row);
   await requireBackupCapability(run, "manage_backups");
 
   const stopped = await getDb()
@@ -544,7 +593,9 @@ export async function cancelBackupRun(runId: string): Promise<boolean> {
   const target = await downloadTargetFor(run, teamId);
   await recordActivity(
     "backup",
-    `Canceled a running backup of ${target.label}`,
+    activityText("backups.canceled", {
+      ...namedTarget(run.targetKind, target.label),
+    }),
     actor,
     run.appId,
     teamId,

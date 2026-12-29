@@ -14,17 +14,20 @@ import { useNavSections } from "./use-nav-sections";
 import { Spinner } from "@/components/ui/spinner";
 
 // Below md an App or a database is a drill-down: its root lists the sections under its content, each section leads back.
-export interface MobileDetail {
+interface MobileDetail {
   root: string;
   name: string;
   parent: { href: string; label: string };
   nav?: AppNavState;
+  // What a database's sections are filtered by; an App carries its own in `nav`.
+  capabilities?: string[];
 }
 
 export function DetailFrame({
   header,
   sidecars,
   locked = false,
+  notice,
   mobile,
   busy = false,
   children,
@@ -32,6 +35,8 @@ export function DetailFrame({
   header: React.ReactNode;
   sidecars?: React.ReactNode;
   locked?: boolean;
+  /** Said above the content on every page, like a suspended App's state. */
+  notice?: React.ReactNode;
   mobile: MobileDetail;
   busy?: boolean;
   children: React.ReactNode;
@@ -49,6 +54,7 @@ export function DetailFrame({
       >
         {sidecars}
         <div className="px-4 md:hidden">{back}</div>
+        {notice && <div className="px-4 pb-3 md:px-6">{notice}</div>}
         {locked ? (
           <div inert className="flex min-h-0 flex-1 flex-col opacity-70">
             {children}
@@ -68,15 +74,14 @@ export function DetailFrame({
       {sidecars}
       <div className="-mt-3 mb-1 md:hidden">{back}</div>
       {locked && <MigrationNotice />}
+      {notice}
       <div
         inert={locked || undefined}
         className={cn("space-y-6", locked && "opacity-70")}
       >
         <div className={cn(!atRoot && "max-md:hidden")}>{header}</div>
         {children}
-        {atRoot && (
-          <MobileSections root={mobile.root} nav={mobile.nav} busy={busy} />
-        )}
+        {atRoot && <MobileSections mobile={mobile} busy={busy} />}
       </div>
     </div>
   );
@@ -105,16 +110,18 @@ function MobileBack({
 }
 
 function MobileSections({
-  root,
-  nav,
+  mobile: { root, nav, capabilities = [] },
   busy,
 }: {
-  root: string;
-  nav?: AppNavState;
+  mobile: MobileDetail;
   busy: boolean;
 }) {
   // Still loading, nothing names the member's Capabilities yet: draw the full menu.
-  const { sections } = useNavSections(busy ? ALL_CAPABILITIES : [], false, nav);
+  const { sections } = useNavSections(
+    busy ? ALL_CAPABILITIES : capabilities,
+    false,
+    nav,
+  );
   const items = sections
     .filter((s) => !s.backLink)
     .flatMap((s) => s.items)

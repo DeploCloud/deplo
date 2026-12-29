@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Ereignis",
     "alerts": "Warnungen",
+    "open": "In {brand} öffnen",
     "test": {
       "title": "Testwarnung von {brand}",
       "body": "Dieser Kanal ist richtig eingerichtet."
@@ -94,6 +95,10 @@
   },
   "backups": {
     "failed": "Backup von {label} fehlgeschlagen",
+    "missed": {
+      "title": "Geplantes Backup von {label} verpasst",
+      "body": "Zu seiner Zeit {why, select, down {lief nichts, was gesichert werden konnte. Starte es wieder, dann läuft das nächste wie geplant.} restore {lief eine Wiederherstellung davon. Das nächste läuft wie geplant.} other {lief noch ein anderes Backup davon. Das nächste läuft wie geplant.}}"
+    },
     "done": {
       "title": "{label} gesichert",
       "body": "{size} hochgeladen."
@@ -103,13 +108,15 @@
       "body": "{brand} wurde neu gestartet, während sie liefen. Sie sind als fehlgeschlagen markiert."
     },
     "restoreFailed": "Wiederherstellung von {label} fehlgeschlagen",
+    "restoreInterrupted": "Das Panel wurde neu gestartet, bevor die Wiederherstellung fertig war. Starte sie erneut.",
     "restored": {
       "title": "{label} wiederhergestellt",
       "body": "Die Daten wurden wiederhergestellt."
     },
     "leftover": {
       "title": "Übrig gebliebene Backups",
-      "body": "Die Backups eines gelöschten Teams konnten nicht aus {destination} entfernt werden: {error}. Lösche dort von Hand, was unter {prefix} übrig ist."
+      "body": "Die Backups eines gelöschten Teams konnten nicht aus {destination} entfernt werden: {error}. Lösche dort von Hand, was unter {prefix} übrig ist.",
+      "appBody": "Die Backups einer gelöschten App konnten nicht aus {destination} entfernt werden: {error}. Lösche dort von Hand, was unter {prefix} übrig ist."
     }
   },
   "servers": {
@@ -147,7 +154,15 @@
       "body": "Jetzt bei {value} %."
     },
     "cleanupFailed": "Aufräumen auf {name} fehlgeschlagen",
-    "leftovers": "Reste nach einem Löschen"
+    "leftovers": "Reste nach einem Löschen",
+    "startGivenUp": {
+      "title": "{name} wurde nicht wieder gestartet",
+      "body": "{brand} hat nach dem Ende der Sperre 24 Stunden lang versucht, {name} von {team} auf {server} zu starten, und versucht es nicht mehr. Es bleibt aus, bis jemand es startet. Letzter Fehler: {reason}"
+    },
+    "portsNotMoved": {
+      "title": "Ports noch auf {address}",
+      "body": "{brand} hat {address} auf {server} zurückgenommen, konnte aber nicht alle Ports verschieben. Die Adresse geht an niemanden, bis diese Apps und Datenbanken ein neues Deployment haben, neu gestartet oder gelöscht werden."
+    }
   },
   "domains": {
     "drift": {
@@ -221,13 +236,41 @@
       "title": "Hier wird nichts bereitgestellt",
       "body": "Keine App auf diesem {brand} ist unter dieser Adresse erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu.",
       "neutral": "Keine App hier ist unter dieser Adresse erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu."
-    }
+    },
+    "unavailable": "Dieser Dienst ist vorübergehend nicht verfügbar."
   },
   "instanceEmail": {
     "poweredBy": "Powered by {product}",
     "test": {
       "subject": "Test-E-Mail von {brand}",
       "body": "Das ist ein Test von {brand}. Wenn du ihn liest, funktionieren die E-Mail-Einstellungen."
+    },
+    "activation": {
+      "subject": "Wähle dein Passwort für {brand}",
+      "body": "Hallo {name},\n\ndein Konto bei {brand} ist bereit. Öffne diesen Link, um ein Passwort zu wählen und dich anzumelden:\n\n{url}\n\nDer Link gilt 7 Tage und nur einmal. Wenn er nicht mehr funktioniert, bitte um einen neuen."
+    }
+  },
+  "extensions": {
+    "paused": {
+      "title": "Die Erweiterung {name} ist pausiert",
+      "body": "Sie ist immer wieder fehlgeschlagen, darum führt {brand} sie nicht mehr aus. Später versucht sie es von selbst erneut, oder du schaltest sie jetzt wieder ein."
+    },
+    "logFull": {
+      "title": "Das Erweiterungsprotokoll ist größer als 1 GB",
+      "body": "Es enthält nur noch wichtige Entscheidungen, und {brand} löscht diese nie, also wächst es weiter. Die Erweiterungen laufen weiter."
+    }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "Deinem Team geht der Festplattenspeicher aus",
+      "body": "Es hat mindestens 80% des Festplattenspeichers aus seinem Tarif belegt. Lösche, was du nicht mehr brauchst, oder frage nach einem größeren Tarif."
+    },
+    "backup": {
+      "title": "Deinem Team geht der Backup-Speicher aus",
+      "body": "Es hat mindestens 80% des Backup-Speichers aus seinem Tarif belegt. Lösche Backups, die du nicht mehr brauchst, oder frage nach einem größeren Tarif."
+    },
+    "limit": {
+      "body": "Es hat mindestens 80% seines Festplatten-Limits belegt. Lösche, was du nicht mehr brauchst, oder bitte einen Admin um mehr."
     }
   }
 }

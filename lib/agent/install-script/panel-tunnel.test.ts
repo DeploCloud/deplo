@@ -13,6 +13,7 @@ import { panelRoute, withPanelRoute } from "../../deploy/traefik-stack";
 import {
   LIVE_STACK,
   bash,
+  panelRouterFns,
   shellFn,
   updatedHost,
 } from "./install-script-test-helpers";
@@ -37,7 +38,7 @@ async function keptTunnel(dir: string, domain = ""): Promise<string> {
   const keep = script.match(/^TRAEFIK_TUNNEL_SERVICE=""\n[\s\S]*?^fi$/m);
   assert.ok(keep, "install.sh no longer decides whether the tunnel stays");
   return bash(`set -euo pipefail
-MODE=update; DEPLO_DOMAIN="${domain}"; PANEL_HTTPS=true; FALLBACK_HOST=deplo-cb00710b.deplo.site
+MODE=update; DEPLO_DOMAIN="${domain}"; FALLBACK_HOST=deplo-cb00710b.deplo.site
 ENV_FILE=${dir}/.env; TRAEFIK_COMPOSE=${dir}/docker-compose.yml
 is_generated_host() { case "$1" in *.deplo.site) return 0 ;; *) return 1 ;; esac; }
 ${await shellFn("install.sh", "live_panel_route")}
@@ -107,8 +108,8 @@ test("a stack with no tunnel carries nothing", async () => {
 
 test("the tunnel's name orders no certificate, and the backup address still does", async () => {
   const out = await bash(`set -euo pipefail
-HTTPS_PORT=443; PANEL_HTTPS=true; TRAEFIK_TUNNEL_SERVICE="  deplo-tunnel:"
-${await shellFn("install.sh", "panel_router")}
+HTTPS_PORT=443; TRAEFIK_TUNNEL_SERVICE="  deplo-tunnel:"
+${await panelRouterFns()}
 panel_router deplo-panel panel.acme.com
 panel_router deplo-panel-fallback deplo-cb00710b.deplo.site
 `);
@@ -120,8 +121,8 @@ panel_router deplo-panel-fallback deplo-cb00710b.deplo.site
 
 test("without a tunnel the panel's name still orders its certificate", async () => {
   const out = await bash(`set -euo pipefail
-HTTPS_PORT=443; PANEL_HTTPS=true; TRAEFIK_TUNNEL_SERVICE=""
-${await shellFn("install.sh", "panel_router")}
+HTTPS_PORT=443; TRAEFIK_TUNNEL_SERVICE=""
+${await panelRouterFns()}
 panel_router deplo-panel panel.acme.com
 `);
   assert.match(out, /certResolver: letsencrypt/);

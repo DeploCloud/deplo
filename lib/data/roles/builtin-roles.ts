@@ -11,14 +11,14 @@ import {
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { newId, nowIso } from "../../ids";
 import { recordActivity } from "../activity";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import {
   BUILTIN_ROLE_KEYS,
   ROLE_DEFAULTS,
   capabilitiesForRole,
   sameCapabilities,
 } from "../../membership-shared";
-import { memberScopeFor } from "../node-scope";
+import { memberScopeFor } from "../node-access/scope";
 import { type Capability, type Role } from "../../types/identity";
 import { actorName, assertNameFree, roleInTeam, type Db } from "./role-guards";
 import {
@@ -31,12 +31,14 @@ import {
 } from "./member-capabilities";
 import { writeRoleScope } from "./scope";
 import {
+  assertLiftWithinActor,
   builtinExtensionDefaults,
   capabilityRow,
   syncExtensionGrants,
   writeRoleExtensionPermissions,
 } from "./extension-grants";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function ensureTeamRoles(
   db: Db,
@@ -123,7 +125,7 @@ async function adoptMatchingMemberships(
     list.push(r.capability as Capability);
     capsByRole.set(r.roleId, list);
   }
-  // Adoption compares effective sets, so a hand-picked superset must never be adopted into a scoped role.
+  // A scoped role would narrow the member to its scope, however equal the sets.
   const scopedRoles = new Set(
     roleIds.length
       ? (
@@ -143,12 +145,10 @@ async function adoptMatchingMemberships(
   const adoptions = rows.flatMap((m) => {
     const targetId = byKey.get(m.role as Role);
     return targetId &&
+      !scopedRoles.has(targetId) &&
       sameCapabilities(
         caps.get(m.id) ?? [],
-        effectiveRoleCapabilities(
-          capsByRole.get(targetId) ?? [],
-          scopedRoles.has(targetId),
-        ),
+        effectiveRoleCapabilities(capsByRole.get(targetId) ?? [], false),
       )
       ? [{ id: m.id, roleId: targetId }]
       : [];
@@ -169,9 +169,11 @@ async function adoptMatchingMemberships(
 
 export async function resetRole(id: string): Promise<void> {
   const { teamId, userId, membership } =
-    await requireCapability("manage_roles");
+    await requirePersonCapability("manage_roles");
   if (await memberScopeFor(userId, teamId))
     throw userError("members.roles.scopeReset");
+  // The Owner role is locked, so what a manifest keeps from owners nobody above the role could ever give back.
+  const actor = membership.role === "owner" ? null : { userId, teamId };
   let name = "";
   await getDb().transaction(async (tx) => {
     const role = await roleInTeam(tx, teamId, id);
@@ -181,7 +183,7 @@ export async function resetRole(id: string): Promise<void> {
     name = defaults.name;
     const capabilities = withinActor(capabilitiesForRole(key), membership);
     await assertNameFree(tx, teamId, defaults.name, role.id);
-    await lockTeamMemberships(tx, teamId);
+    const administered = await lockTeamMemberships(tx, teamId);
     await tx
       .update(teamRolesTable)
       .set({
@@ -204,14 +206,15 @@ export async function resetRole(id: string): Promise<void> {
       tx,
       role.id,
       await builtinExtensionDefaults(tx, key),
-      { userId, teamId },
+      actor,
     );
+    if (role.scoped) await assertLiftWithinActor(tx, role.id, membership);
     await syncMembersOfRole(tx, teamId, role.id, capabilities, false);
-    await assertTeamAdminCoverage(tx, teamId);
+    await assertTeamAdminCoverage(tx, teamId, administered);
   });
   await recordActivity(
     "member",
-    `Reset the ${name} role to its default`,
+    activityText("roles.reset", { name }),
     await actorName(),
     null,
     teamId,

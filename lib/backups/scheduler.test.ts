@@ -10,11 +10,14 @@ import {
   backupRuns as backupRunsTable,
   backups as backupsTable,
 } from "../db/schema/control-plane/backups";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
-import { seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
+import { seedApp, seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import {
   seedBackup,
   seedDatabase,
+  seedRun,
   seedS3,
   TRUNCATE_BACKUPS,
 } from "../data/backup-test-helpers";
@@ -144,6 +147,47 @@ test("a tick that fails is caught up by the next one, so a nightly backup is not
   assert.equal((await runsFor("bkp_nightly")).length, 1);
 });
 
+test("a nightly backup whose minute fell in a restart runs once Deplo is back, and only once", async () => {
+  await seedDue("bkp_nightly", { schedule: "0 3 * * *" });
+  await tick(new Date("2026-06-23T02:59:00Z"));
+  await scheduler.__stopBackupScheduler();
+  await tick(new Date("2026-06-23T03:02:00Z"));
+  assert.equal((await runsFor("bkp_nightly")).length, 1);
+
+  await db
+    .update(backupsTable)
+    .set({ lastRunAt: "2026-06-23T03:02:00.000Z" })
+    .where(eq(backupsTable.id, "bkp_nightly"));
+  await scheduler.__stopBackupScheduler();
+  await tick(new Date("2026-06-23T03:10:00Z"));
+  assert.equal((await runsFor("bkp_nightly")).length, 1);
+});
+
+test("a schedule made after its minute does not run at the next restart", async () => {
+  await seedDue("bkp_new", {
+    schedule: "0 3 * * *",
+    createdAt: "2026-06-23T03:05:00.000Z",
+  });
+  await tick(new Date("2026-06-23T03:10:00Z"));
+  assert.equal((await runsFor("bkp_new")).length, 0);
+});
+
+test("a minute whose lease could not be read is caught up", async () => {
+  await seedDue("bkp_nightly", { schedule: "0 3 * * *" });
+  await tick(new Date("2026-06-23T02:59:00Z"));
+  lease.__resetLocalLeases();
+  await lease.acquireLease(
+    lease.BACKUP_SCHEDULER_LEASE,
+    "other",
+    new Date("2026-06-23T03:00:00Z"),
+  );
+  await tick(new Date("2026-06-23T03:00:00Z"));
+  assert.equal((await runsFor("bkp_nightly")).length, 0);
+  lease.__resetLocalLeases();
+  await tick(new Date("2026-06-23T03:01:00Z"));
+  assert.equal((await runsFor("bkp_nightly")).length, 1);
+});
+
 test("a disabled schedule and a non-due schedule do not fire", async () => {
   await seedDue("disabled", { enabled: false });
   await seedDue("notDue", { schedule: "0 3 * * *" });
@@ -152,6 +196,31 @@ test("a disabled schedule and a non-due schedule do not fire", async () => {
 
   assert.equal((await runsFor("disabled")).length, 0);
   assert.equal((await runsFor("notDue")).length, 0);
+});
+
+test("a suspended team's schedule waits for its reactivation", async () => {
+  await seedDue("bkp_suspended");
+  await db
+    .update(teamsTable)
+    .set({ suspendedAt: NOW.toISOString() })
+    .where(eq(teamsTable.id, TEAM_A));
+  await tick(NOW);
+  assert.equal((await runsFor("bkp_suspended")).length, 0);
+});
+
+test("a suspended App's schedule waits; the team's others run", async () => {
+  await seedApp(db, { id: "prj_web", slug: "web" });
+  await seedDue("bkp_app", { targetKind: "app", appId: "prj_web" });
+  await seedDue("bkp_db");
+  await tick(NOW);
+  assert.equal((await runsFor("bkp_app")).length, 1, "it runs while active");
+  await db
+    .update(appsTable)
+    .set({ suspendedAt: NOW.toISOString() })
+    .where(eq(appsTable.id, "prj_web"));
+  await tick(new Date(NOW.getTime() + 60_000));
+  assert.equal((await runsFor("bkp_app")).length, 1);
+  assert.equal((await runsFor("bkp_db")).length, 2);
 });
 
 test("dedup: two ticks in the same minute fire a schedule only once", async () => {
@@ -208,7 +277,11 @@ test("a malformed cron in a schedule never fires and never throws", async () => 
 });
 
 test("a schedule fires on its own timezone's clock", async () => {
-  await seedDue("rome", { schedule: "0 3 * * *", timezone: "Europe/Rome" });
+  await seedDue("rome", {
+    schedule: "0 3 * * *",
+    timezone: "Europe/Rome",
+    createdAt: "2026-06-23T02:00:00.000Z",
+  });
 
   await tick(new Date("2026-06-23T03:00:00Z"));
   assert.equal(
@@ -277,6 +350,7 @@ test("after a Deplo move, no backup schedule fires until an admin turns them on"
 // c49: lab-kit-c's backup missed its 1 s pause on a busy one-core member and simply failed.
 test("a scheduled backup that missed its pause is tried once more later in the hour; only a second miss fails", async (t) => {
   let missed = 0;
+  let during = async (): Promise<unknown> => undefined;
   __setAgentConnectorForTest(async () => {
     const conn = {
       hello: async () => ({
@@ -284,6 +358,7 @@ test("a scheduled backup that missed its pause is tried once more later in the h
       }),
       async *backup() {
         missed++;
+        await during();
         yield {
           result: {
             ok: false,
@@ -319,6 +394,12 @@ test("a scheduled backup that missed its pause is tried once more later in the h
   assert.match((await said()).at(-1)!, /^Backup of .* failed a second time: /);
   await tick(at(30));
   assert.equal(missed, 2, "no third try");
+
+  during = () => db.update(backupsTable).set({ enabled: false });
+  await tick(at(60));
+  assert.equal(missed, 3);
+  const [off] = await db.select().from(backupsTable);
+  assert.equal(off!.queuedAt, null, "turned off meanwhile, nothing waits");
 });
 
 test("backups run side by side across servers, one at a time on each", async (t) => {
@@ -359,4 +440,22 @@ test("a due backup still waiting when Deplo restarts runs after it", async () =>
     .from(backupsTable)
     .where(eq(backupsTable.id, "bkp_1"));
   assert.equal(row!.queuedAt, null);
+});
+
+// Read only at startup, a run cut there was too young to settle: it stayed "running" until the next restart.
+test("a backup cut by a restart is settled by a later tick, not only at startup", async () => {
+  await seedRun(db, {
+    id: "r_cut",
+    destinationId: "s3_1",
+    databaseId: "db_x",
+    status: "running",
+    startedAt: new Date(Date.now() - 5 * 60 * 60_000).toISOString(),
+    finishedAt: null,
+  });
+  await tick(new Date());
+  const [run] = await db
+    .select()
+    .from(backupRunsTable)
+    .where(eq(backupRunsTable.id, "r_cut"));
+  assert.equal(run!.status, "failed");
 });

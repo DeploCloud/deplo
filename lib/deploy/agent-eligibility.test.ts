@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
-  agentCanHandle,
   agentCapabilityForMethod,
   buildSpecFor,
   explicitDockerfileDescriptor,
@@ -36,14 +35,8 @@ function build(
   };
 }
 
-test("image source (no build config) is agent-eligible and needs no builder capability", () => {
-  assert.equal(agentCanHandle(null), true);
+test("image source (no build config) needs no builder capability", () => {
   assert.equal(agentCapabilityForMethod(null), null);
-});
-
-test("every build method is agent-eligible", () => {
-  for (const m of ["dockerfile", "railpack", "compose"] as const)
-    assert.equal(agentCanHandle(build(m)), true, `${m} is agent-eligible`);
 });
 
 test("each method names the agent capability it needs; Detect automatically needs Railpack", () => {

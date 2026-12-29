@@ -7,7 +7,7 @@ import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
-import { assembleBackup, backupToRow } from "../backup-rows";
+import { assembleBackup, backupToRow } from "./rows";
 import { newId, nowIso } from "../../ids";
 import {
   reachesWholeTeam,
@@ -30,6 +30,7 @@ import { canonicalTimeZone } from "../../crons/cron-tz";
 import {
   databaseFor,
   databaseServerId,
+  deleteSchedules,
   destinationExists,
   destinationNameFor,
   loadBackup,
@@ -199,7 +200,7 @@ export async function createBackup(input: {
   await getDb().insert(backupsTable).values(backupToRow(b));
   await recordActivity(
     "backup",
-    `Created backup schedule ${b.name}`,
+    activityText("backups.scheduleCreated", { name: b.name }),
     actor,
     b.appId,
     teamId,
@@ -219,7 +220,7 @@ export async function toggleBackup(
   await requireBackupCapability(b, "manage_backups");
   await getDb()
     .update(backupsTable)
-    .set({ enabled })
+    .set({ enabled, ...(enabled ? {} : { queuedAt: null, secondTry: false }) })
     .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)));
   await recordActivity(
     "backup",
@@ -240,8 +241,9 @@ export async function updateBackup(
     name: string;
     destinationId: string;
     schedule: string;
+    /** Left out, the schedule keeps the ones it has. */
     timezone?: string | null;
-    retentionCount: number;
+    retentionCount?: number;
   },
 ): Promise<BackupDTO> {
   const { membership } = await requireMembership();
@@ -250,7 +252,6 @@ export async function updateBackup(
   if (!input.name.trim()) throw userError("backups.nameRequired");
   if (!input.destinationId) throw userError("backups.destinationRequired");
   const schedule = normalizeSchedule(input.schedule, id);
-  const timezone = normalizeTimezone(input.timezone);
 
   if (!(await destinationExists(input.destinationId, teamId)))
     throw userError("backups.destinationRequired");
@@ -265,8 +266,11 @@ export async function updateBackup(
       name: input.name.trim(),
       destinationId: input.destinationId,
       schedule,
-      timezone,
-      retentionCount: clampRetention(input.retentionCount),
+      timezone: normalizeTimezone(input.timezone ?? cur.timezone),
+      retentionCount:
+        input.retentionCount === undefined
+          ? cur.retentionCount
+          : clampRetention(input.retentionCount),
     })
     .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)))
     .returning();
@@ -274,7 +278,7 @@ export async function updateBackup(
   const b = assembleBackup(updated[0]!);
   await recordActivity(
     "backup",
-    `Updated backup schedule ${b.name}`,
+    activityText("backups.scheduleUpdated", { name: b.name }),
     actor,
     b.appId,
     teamId,
@@ -289,9 +293,12 @@ export async function deleteBackup(id: string): Promise<void> {
   const b = await loadBackup(id, teamId);
   if (!b) throw userError("notFound");
   await requireBackupCapability(b, "manage_backups");
-  await getDb()
-    .delete(backupsTable)
-    .where(and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId)));
+  await getDb().transaction((tx) =>
+    deleteSchedules(
+      tx,
+      and(eq(backupsTable.id, id), eq(backupsTable.teamId, teamId))!,
+    ),
+  );
   await recordActivity(
     "backup",
     activityText("backups.deleted", { name: b.name }),

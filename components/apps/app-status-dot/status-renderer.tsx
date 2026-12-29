@@ -17,7 +17,7 @@ import type { Messages } from "@/lib/i18n/catalog";
 type StatusRuntime = AppRuntimeView | OverviewRuntimeView;
 
 // shared.appStatus, from useTranslations or getTranslations.
-export type AppStatusWords = ReturnType<
+type AppStatusWords = ReturnType<
   typeof createTranslator<Messages, "shared.appStatus">
 >;
 
@@ -61,19 +61,13 @@ export function StatusIndicator({
   status,
   detail,
   badge,
-  label,
 }: {
   status: DisplayStatus;
   detail: string | null;
   badge: boolean;
-  /** Replaces the status's own word: "Moving to eu-2 · 34 s", "Offline: no up-to-date copy". */
-  label?: string | null;
 }) {
   const t = useTranslations("shared.status");
-  const labels = {
-    active: t("online"),
-    ...(label ? { [status]: label } : {}),
-  };
+  const labels = { active: t("online") };
   if (badge) {
     const chip = <StatusBadge status={status} labels={labels} />;
     return detail ? (

@@ -72,6 +72,9 @@ BUILD_ONLY="${DEPLO_BUILD_ONLY:-0}"
 # when the migration ends.
 # Set by the import wizard, which prefixes the command with DEPLO_IMPORT_ONLY=1.
 IMPORT_ONLY="${DEPLO_IMPORT_ONLY:-0}"
+# A server of a hosting Deplo (DEP-287): the dashboard prefixes the command with DEPLO_HOSTING=1.
+HOSTING="${DEPLO_HOSTING:-0}"
+NO_USERNS_REMAP="${DEPLO_NO_USERNS_REMAP:-0}"
 
 UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-agent-install.log}"
 UI_ACTION="install"
@@ -567,9 +570,10 @@ keep_ra_route() {
 
 # Docker gives a network IPv6 only when asked. Every network gets a /64 from a
 # private /48, sent out through the host the same way IPv4 is.
+# The route is kept on an IPv4 install too: any IPv6 network turns forwarding on.
 configure_docker_ipv6() {
-  [ "$IP_FAMILY" = ipv6 ] || return 0
   keep_ra_route
+  [ "$IP_FAMILY" = ipv6 ] || return 0
   local cfg=/etc/docker/daemon.json tmp major ula running
   if [ -f "$cfg" ] && grep -q '"com.docker.network.enable_ipv6"' "$cfg" 2>/dev/null; then
     ok "Docker networks already get IPv6"
@@ -845,6 +849,56 @@ if [ "${DISK_GB:-0}" -ge 30 ]; then ok "Disk: ${DISK_GB} GB free on /"
 elif [ "${DISK_GB:-0}" -ge 5 ]; then pf_warn "${DISK_GB} GB free on /." "Images and build caches grow fast; 30 GB is the recommended minimum."
 else pf_fail "Only ${DISK_GB:-0} GB free on /." "Free some space and re-run."; fi
 
+# An agent here that answers to ANOTHER panel would be taken over by this install, and
+# removed again when the migration finishes. Prints that panel's host, or nothing.
+foreign_agent_panel() {
+  local had="" mine
+  if [ -f "$AGENT_DATA/bootstrap.env" ]; then
+    had="$(sed -n 's/^DEPLO_BOOTSTRAP_URL=//p' "$AGENT_DATA/bootstrap.env" | tail -n1)"
+  fi
+  if [ -z "$had" ]; then
+    [ -e "$AGENT_DATA/ca.crt" ] && printf 'an earlier install'
+    return 0
+  fi
+  # An IPv6 host keeps its brackets: cut at the first colon, every one would start "[2a".
+  had="${had#*://}"; had="${had%%/*}"
+  case "$had" in \[*) had="${had%%]*}]" ;; *) had="${had%%:*}" ;; esac
+  mine="${URL#*://}"; mine="${mine%%/*}"
+  case "$mine" in \[*) mine="${mine%%]*}]" ;; *) mine="${mine%%:*}" ;; esac
+  [ "$had" = "$mine" ] || printf '%s' "$had"
+}
+
+# Hosting only (DEP-287): the hosting settings give Docker a fresh store, so a new server starts without
+# containers. A reinstall, and a re-run for the same Deplo, keep what they have; --force does not skip this.
+refuse_used_docker() {
+  { [ "$HOSTING" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; } || return 0
+  [ "${DEPLO_REINSTALL:-}" != 1 ] || return 0
+  command -v docker >/dev/null 2>&1 || return 0
+  if grep -q '^DEPLO_BOOTSTRAP_URL=' "$AGENT_DATA/bootstrap.env" 2>/dev/null && [ -z "$(foreign_agent_panel)" ]; then
+    return 0
+  fi
+  local all found said
+  if ! all="$(docker ps -a --format '{{.ID}} {{.Label "com.docker.compose.project.working_dir"}}' 2>/dev/null)"; then
+    # The Docker check below reports it.
+    [ "$CHECK_ONLY" != true ] || return 0
+    err "Docker is installed but its daemon is not answering, so its containers cannot be counted."
+    note "Nothing was changed. Start it and re-run: systemctl start docker"
+    exit 1
+  fi
+  # What an interrupted first run left: Deplo's own proxy, and the DNS cache older installs had.
+  found="$(printf '%s\n' "$all" | awk -v a="$AGENT_DATA/traefik" -v b="$AGENT_DATA/dns-cache" 'NF && $2 != a && $2 != b { n++ } END { print n + 0 }')"
+  [ "$found" != 0 ] || return 0
+  said="Docker on this server already has $found container(s): a hosting Deplo needs a clean server."
+  if [ "$CHECK_ONLY" = true ]; then
+    pf_fail "$said" "Add a server without containers."
+    return 0
+  fi
+  err "$said"
+  note "Nothing was changed. Add a server without containers."
+  exit 1
+}
+refuse_used_docker
+
 # Address kind -----------------------------------------------------------------
 # Picks how Docker is set up here, never this server's generated addresses: the
 # dashboard decides those (Settings > Servers > Advanced).
@@ -927,24 +981,6 @@ else
   step "Docker is not installed - the installer will add it"
 fi
 
-# An agent here that answers to ANOTHER panel would be taken over by this install, and
-# removed again when the migration finishes. Prints that panel's host, or nothing.
-foreign_agent_panel() {
-  local had="" mine
-  if [ -f "$AGENT_DATA/bootstrap.env" ]; then
-    had="$(sed -n 's/^DEPLO_BOOTSTRAP_URL=//p' "$AGENT_DATA/bootstrap.env" | tail -n1)"
-  fi
-  if [ -z "$had" ]; then
-    [ -e "$AGENT_DATA/ca.crt" ] && printf 'an earlier install'
-    return 0
-  fi
-  # An IPv6 host keeps its brackets: cut at the first colon, every one would start "[2a".
-  had="${had#*://}"; had="${had%%/*}"
-  case "$had" in \[*) had="${had%%]*}]" ;; *) had="${had%%:*}" ;; esac
-  mine="${URL#*://}"; mine="${mine%%/*}"
-  case "$mine" in \[*) mine="${mine%%]*}]" ;; *) mine="${mine%%:*}" ;; esac
-  [ "$had" = "$mine" ] || printf '%s' "$had"
-}
 if [ "$IMPORT_ONLY" = "1" ]; then
   FOREIGN_PANEL="$(foreign_agent_panel)"
   [ -z "$FOREIGN_PANEL" ] || pf_fail "This machine already runs Deplo's agent for another Deplo ($FOREIGN_PANEL)." "Move it from that Deplo's own address with one of its API tokens instead - nothing needs installing here."
@@ -1026,6 +1062,28 @@ else
   ensure_docker
 fi
 
+# Every build runs through buildx, and a distribution's own Docker packages leave it out.
+ensure_buildx() {
+  docker buildx version >/dev/null 2>&1 && { ok "Docker Buildx $(docker buildx version 2>/dev/null | awk '{print $2}')"; return; }
+  spin_start "Installing Docker Buildx"
+  # Docker's own repository and the distribution's name the package differently.
+  local pkg
+  if command -v apt-get >/dev/null 2>&1; then apt-get update -qq >&9 2>&9 </dev/null || true; fi
+  for pkg in docker-buildx-plugin docker-buildx docker-cli-buildx; do
+    if command -v apt-get >/dev/null 2>&1; then
+      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$pkg" || true
+    elif command -v dnf >/dev/null 2>&1; then dnf install -y -q "$pkg" || true
+    elif command -v yum >/dev/null 2>&1; then yum install -y -q "$pkg" || true
+    elif command -v zypper >/dev/null 2>&1; then zypper --non-interactive install -y "$pkg" || true
+    elif command -v pacman >/dev/null 2>&1; then pacman -Sy --noconfirm "$pkg" || true
+    elif command -v apk >/dev/null 2>&1; then apk add --no-cache "$pkg" || true
+    fi >&9 2>&9 </dev/null
+    if docker buildx version >/dev/null 2>&1; then spin_ok "Docker Buildx installed"; return; fi
+  done
+  spin_warn "Could not install Docker Buildx"
+  note "Apps built from a repository or a Dockerfile will not build until it is there."
+}
+
 # 1a. git --------------------------------------------------------------------
 # The agent clones repositories with the HOST's git. Without it every app that
 # deploys from a repo fails with `exec: "git": executable file not found`, and the
@@ -1067,6 +1125,7 @@ git_too_old() {
 # A migration source only reads volumes, and a storage-only host only holds
 # backups: neither ever builds anything, so neither is worth changing for git.
 if [ "$STORAGE_ONLY" != "1" ] && [ "$IMPORT_ONLY" != "1" ]; then
+  ensure_buildx
   ensure_git
   if git_too_old; then
     warn "git $(git --version | awk '{print $3}') is too old for private repositories"
@@ -1218,6 +1277,171 @@ else
   ensure_clat
 fi
 
+# Hosting profile (DEP-287): customers' container users stay apart from the host's, and no
+# process in a container gains privileges. Set by --hosting or DEPLO_HOSTING=1.
+# https://deplo.build/docs/hosting-providers/server-security
+
+# How many user ids this machine has. An unprivileged LXC container maps 65536: too few for a
+# second range of 65536 that also holds the nobody user (65534) images run as.
+userns_ids_available() {
+  awk '{ n += $3 } END { print n + 0 }' /proc/self/uid_map 2>/dev/null || echo 0
+}
+
+userns_range_too_small() {
+  local have
+  have="$(userns_ids_available)"
+  [ "${have:-0}" -lt 165536 ]
+}
+
+# A remap the daemon already runs (an operator's range that fits an LXC, say) keeps users apart.
+userns_remap_active() {
+  docker info --format '{{.SecurityOptions}}' 2>/dev/null | grep -q 'name=userns'
+}
+
+# Whether every resolver a container would be handed is this machine itself (WSL, a local dnsmasq):
+# the host guard refuses containers there, so a build would find no DNS. Docker drops loopback ones itself.
+resolvers_only_on_host() {
+  local own ns found=1
+  own=" $(ip -o addr show 2>/dev/null | awk '{ sub(/\/.*/, "", $4); printf "%s ", $4 }' || true)"
+  for ns in $(awk '/^nameserver/ { print $2 }' /etc/resolv.conf 2>/dev/null || true); do
+    case "$ns" in 127.* | ::1) continue ;; esac
+    case "$own" in *" $ns "*) found=0 ;; *) return 1 ;; esac
+  done
+  return "$found"
+}
+
+# Writes no-new-privileges into daemon.json, keeping the rest, and userns-remap when $1 = yes
+# ($1 = keep: a remap already runs; no: none). Public resolvers too, when the only ones are the host's.
+configure_docker_hosting() {
+  local remap="$1" CFG=/etc/docker/daemon.json TMP RUNNING dns=no
+  local said="Docker keeps customers' containers apart" how="own user ids, no new privileges"
+  [ "$remap" != no ] || { said="No process in a container gains privileges"; how=""; }
+  ! resolvers_only_on_host || dns=yes
+  TMP="$(mktemp)"
+  if [ ! -f "$CFG" ]; then
+    echo '{}' > "$TMP.in"
+  else
+    cp "$CFG" "$TMP.in"
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import json,sys
+src, remap = sys.argv[1], sys.argv[2] == "yes"
+with open(src) as f: d = json.load(f)
+d["no-new-privileges"] = True
+if remap: d["userns-remap"] = d.get("userns-remap") or "default"
+if sys.argv[3] == "yes": d["dns"] = d.get("dns") or ["1.1.1.1", "8.8.8.8"]
+sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$TMP" 2>/dev/null || {
+      err "Could not parse $CFG as JSON, leaving it untouched."; rm -f "$TMP" "$TMP.in"; return 1; }
+  elif command -v jq >/dev/null 2>&1; then
+    jq --arg r "$remap" --arg n "$dns" '.["no-new-privileges"] = true
+      | if $r == "yes" then .["userns-remap"] = (.["userns-remap"] // "default") else . end
+      | if $n == "yes" then .dns = (.dns // ["1.1.1.1", "8.8.8.8"]) else . end' \
+      "$TMP.in" > "$TMP" 2>/dev/null || {
+      err "Could not parse $CFG as JSON, leaving it untouched."; rm -f "$TMP" "$TMP.in"; return 1; }
+  else
+    err "Neither python3 nor jq is available to write $CFG safely."; rm -f "$TMP" "$TMP.in"; return 1
+  fi
+  rm -f "$TMP.in"
+  if cmp -s "$TMP" "$CFG" 2>/dev/null; then
+    rm -f "$TMP"; ok "$said" "$how"; return 0
+  fi
+  if command -v dockerd >/dev/null 2>&1 \
+     && ! dockerd --validate --config-file="$TMP" >&9 2>&9; then
+    err "The hosting Docker settings failed validation, leaving $CFG untouched."
+    rm -f "$TMP"; return 1
+  fi
+  RUNNING="$(docker ps -q 2>/dev/null | wc -l | tr -d ' ' || true)"
+  [ -f "$CFG" ] && cp "$CFG" "$CFG.deplo-bak"
+  mkdir -p /etc/docker
+  install -m 0644 "$TMP" "$CFG"
+  rm -f "$TMP"
+  [ "$dns" = no ] || note "This server is its own DNS resolver, so containers use public ones: \"dns\" in $CFG changes them."
+  # A remap gives Docker a fresh store: what runs now would vanish from view, so never under a workload.
+  if [ "${RUNNING:-0}" -gt 0 ]; then
+    err "Docker is running $RUNNING container(s), so it was NOT restarted."
+    err "Apply the hosting settings in a maintenance window: systemctl restart docker"
+    return 0
+  fi
+  systemctl restart docker >&9 2>&9 || true
+  local i=0
+  until docker info >/dev/null 2>&1; do
+    i=$((i + 1)); [ "$i" -ge 20 ] && break
+    sleep 1
+  done
+  if docker info >/dev/null 2>&1; then
+    ok "$said" "$how"
+  else
+    err "Docker did not come back with the hosting settings - rolling back."
+    if [ -f "$CFG.deplo-bak" ]; then mv "$CFG.deplo-bak" "$CFG"; else rm -f "$CFG"; fi
+    systemctl restart docker >&9 2>&9 || true
+    return 1
+  fi
+}
+
+# $1 = stop: refuse a host that cannot hold a remap (the panel installer); otherwise warn (a server
+# agent: the panel decides whether to accept it).
+apply_hosting_docker() {
+  local on_small="$1" remap=yes containers
+  if userns_remap_active; then
+    remap=keep
+  elif [ "${NO_USERNS_REMAP:-0}" = 1 ]; then
+    remap=no
+    warn "Installing without separate user ids (--no-userns-remap)."
+    note "Customers' containers share user ids with each other on this server."
+  elif userns_range_too_small; then
+    if [ "$on_small" = stop ]; then
+      err "This server cannot keep customers' container users apart."
+      note "It has only $(userns_ids_available) user ids (an unprivileged LXC container has 65536)."
+      note "Use a virtual machine or a privileged container, or re-run with --no-userns-remap to accept it."
+      exit 1
+    fi
+    remap=no
+    warn "This server cannot keep customers' container users apart ($(userns_ids_available) user ids)."
+    note "Deplo refuses it until staff accept that when they add the server."
+  elif ! containers="$(docker ps -aq 2>/dev/null)"; then
+    # It may hold containers nobody can count now, and a remap would hide them.
+    remap=no
+    warn "Docker is not answering, so it does not get separate user ids."
+  elif [ "$on_small" = warn ] && [ -n "$containers" ]; then
+    # A remap gives Docker a fresh store: these containers and their volumes would vanish from it.
+    remap=no
+    warn "Docker already has containers, so it does not get separate user ids."
+  fi
+  configure_docker_hosting "$remap" || {
+    err "The hosting Docker settings were not applied."
+    exit 1
+  }
+}
+
+# The proxy's blocks in a hosting install; $1 is the folder next to its compose file.
+hosting_traefik_blocks() {
+  local dir="$1"
+  mkdir -p "$dir/access-log"
+  TRAEFIK_ACCESS_LOG="$(printf '%s\n' \
+    '      - --accesslog=true' \
+    '      - --accesslog.format=json' \
+    '      - --accesslog.filepath=/var/log/deplo-access/access.log' \
+    '      - --accesslog.fields.defaultmode=drop' \
+    '      - --accesslog.fields.headers.defaultmode=drop' \
+    '      - --accesslog.fields.names.StartUTC=keep' \
+    '      - --accesslog.fields.names.RequestHost=keep' \
+    '      - --accesslog.fields.names.RequestMethod=keep' \
+    '      - --accesslog.fields.names.RequestPath=keep' \
+    '      - --accesslog.fields.names.DownstreamStatus=keep' \
+    '      - --accesslog.fields.names.ClientHost=keep' \
+    '      - --accesslog.fields.names.DownstreamContentSize=keep' \
+    '      - --accesslog.fields.names.Duration=keep' \
+    '      - --accesslog.fields.names.RouterName=keep' \
+    '      - --accesslog.fields.names.ServiceName=keep')"
+  TRAEFIK_ACCESS_LOG_MOUNT="      - $dir/access-log:/var/log/deplo-access"
+  # Both read root-only files of the host: the socket, and the certificates.
+  TRAEFIK_USERNS='    userns_mode: "host"'
+}
+
+if [ "${HOSTING:-0}" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; then
+  apply_hosting_docker warn
+fi
+
 # ==============================================================================
 # 2. Agent binary (checksum-verified before it ever runs, P2)
 # ==============================================================================
@@ -1306,12 +1530,13 @@ phase "Reverse proxy"
 # The panel's own blocks come in TRAEFIK_*, empty on a server; no ACME_EMAIL, no contact.
 # container_name is how the agent knows OUR proxy: without it the panel's settings go read-only.
 traefik_compose() {
-# traefik:v3.7, not v3.3: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
+# Pinned, and never v3.3 or older: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
 cat <<YAML
 services:
   traefik:
-    image: traefik:v3.7.20
+    image: traefik:v3.8.3
     container_name: deplo-traefik
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -1326,9 +1551,13 @@ services:
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=deplo
 ${TRAEFIK_FILE_PROVIDER:-}
+${TRAEFIK_ACCESS_LOG:-}
       - --entrypoints.web.address=:80
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      # Temporary: a browser remembers a 301, and one it met while an app served
+      # over plain HTTP was down would keep it on an https nothing answers.
+      - --entrypoints.web.http.redirections.entrypoint.permanent=false
       # Pinned BELOW the routes on :80. A Traefik entrypoint redirection is a
       # router of its own at a priority nothing can outrank (measured: a route at
       # MaxInt32 still gets the 301), so without this every plain-HTTP route on
@@ -1355,6 +1584,7 @@ ${ACME_EMAIL:+      - --certificatesresolvers.letsencrypt.acme.email=$ACME_EMAIL
       - "${PROXY_BIND:-}${HTTPS_PORT:-443}:443"
     volumes:
       - $1:/acme
+${TRAEFIK_ACCESS_LOG_MOUNT:-}
 ${TRAEFIK_CERT_MOUNT:-}
     networks:
       - deplo
@@ -1367,7 +1597,8 @@ ${TRAEFIK_CONFIG_MOUNT:-}
   # This filter is the actual boundary - GET-only (POST=0), and only the four
   # endpoints the docker provider reads.
   deplo-socket-proxy:
-    image: tecnativa/docker-socket-proxy:v0.5.0
+    image: tecnativa/docker-socket-proxy:3.4@sha256:4b1720d61e834edd1045a6ea10ed1695d86a61b9e84ea4a4fd07069298cc8fd2
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -1429,6 +1660,7 @@ else
     mkdir -p "$TRAEFIK_DIR/acme"
     touch "$TRAEFIK_DIR/acme/acme.json"
     chmod 600 "$TRAEFIK_DIR/acme/acme.json"
+    [ "${HOSTING:-0}" = 1 ] && hosting_traefik_blocks "$TRAEFIK_DIR"
     # ACME is HTTP-01, same as the panel's host: it issues certificates for apps deployed
     # here whose domains resolve to this host. The acme dir persists them.
     traefik_compose "$TRAEFIK_DIR/acme" | sed '/^$/d' > "$TRAEFIK_DIR/docker-compose.yml"
@@ -1460,142 +1692,6 @@ fi
 # SAME argv, so it would outlive every upgrade. `Environment=` in the unit is no
 # better: `systemctl show` prints it to unprivileged callers. A 0600 file read by
 # systemd leaks through neither, and `/proc/<pid>/environ` is owner-only.
-# ------------------------------------------------------------------------------
-# A local DNS cache (CoreDNS) so container lookups are answered from cache instead
-# of hammering the upstream resolvers on every name. see
-# https://deplo.build/docs/reference/server-requirements#dns-cache
-# Only where we can own /etc/resolv.conf as a plain file: on a systemd-resolved or
-# resolvconf host the file Docker reads is a loopback stub it discards for
-# containers (they fall back to 8.8.8.8 and bypass the cache), so there we skip.
-# ------------------------------------------------------------------------------
-dns_cache_ownable() {
-  [ ! -L /etc/resolv.conf ] \
-    && ! systemctl is-active --quiet systemd-resolved 2>/dev/null \
-    && [ ! -d /etc/resolvconf/resolv.conf.d ]
-}
-
-configure_dns_cache() {
-  local image="coredns/coredns:1.15.0"
-  local iface="deplo-dns0" ip="10.201.0.1"
-  local ifup="/usr/local/sbin/deplo-dns-iface"
-  local unit="/etc/systemd/system/deplo-dns-iface.service"
-  local dir="$AGENT_DATA/dns-cache"
-
-  [ "$IMPORT_ONLY" = "1" ] && { skip "Migration source: leaving its DNS untouched"; return 0; }
-  command -v docker >/dev/null 2>&1 || { skip "No Docker: skipping the DNS cache"; return 0; }
-  if [ "$IPV6_ONLY" = true ]; then
-    note "DNS cache skipped on this IPv6-only host (its resolvers run through NAT64)."
-    return 0
-  fi
-  if ! dns_cache_ownable; then
-    note "DNS cache skipped: /etc/resolv.conf here is managed (systemd-resolved/resolvconf)."
-    return 0
-  fi
-
-  # Forward to the resolvers the host uses now - read from the pre-cache backup on
-  # a re-run so we never forward the cache to itself.
-  local src=/etc/resolv.conf up
-  [ -e /etc/resolv.conf.deplo-bak ] && src=/etc/resolv.conf.deplo-bak
-  up="$(awk '/^nameserver/{print $2}' "$src" 2>/dev/null \
-        | grep -vE '^(10\.201\.0\.1|127\.|::1)' | tr '\n' ' ')"
-  [ -n "$up" ] || up="1.1.1.1 8.8.8.8"
-
-  spin_start "Starting a local DNS cache"
-
-  # A dedicated non-loopback address, up before Docker so the cache can bind it.
-  cat > "$ifup" <<SH
-#!/bin/sh
-ip link show $iface >/dev/null 2>&1 || ip link add $iface type dummy
-ip addr show $iface 2>/dev/null | grep -q '$ip/24' || ip addr add $ip/24 dev $iface
-ip link set $iface up
-SH
-  chmod 0755 "$ifup"
-  cat > "$unit" <<UNIT
-[Unit]
-Description=Deplo DNS cache address ($ip)
-Before=docker.service
-Wants=network-pre.target
-After=network-pre.target
-
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-ExecStart=$ifup
-ExecStop=/sbin/ip link del $iface
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-  systemctl daemon-reload >&9 2>&9 || true
-  systemctl enable --now deplo-dns-iface >&9 2>&9 || sh "$ifup" >&9 2>&9 || true
-
-  mkdir -p "$dir"
-  cat > "$dir/Corefile" <<CORE
-.:53 {
-    cache {
-        success 10000
-        denial 2000
-    }
-    forward . $up
-    loop
-    errors
-}
-CORE
-  # CoreDNS runs as a non-root user: readable whatever the host's umask.
-  chmod 644 "$dir/Corefile"
-  cat > "$dir/docker-compose.yml" <<YAML
-services:
-  coredns:
-    image: $image
-    container_name: deplo-dns-cache
-    restart: unless-stopped
-    command: ["-conf", "/etc/coredns/Corefile"]
-    logging:
-      driver: local
-      options:
-        max-size: 10m
-        max-file: "3"
-    volumes:
-      - $dir/Corefile:/etc/coredns/Corefile:ro
-    ports:
-      - "$ip:53:53/udp"
-      - "$ip:53:53/tcp"
-YAML
-  if ! { docker compose -f "$dir/docker-compose.yml" up -d >&9 2>&9 </dev/null \
-      || docker-compose -f "$dir/docker-compose.yml" up -d >&9 2>&9 </dev/null; }; then
-    spin_err "DNS cache did not start - DNS left as it was"
-    return 0
-  fi
-
-  # Point the host at the cache, keeping the pre-cache file as .deplo-bak (uninstall
-  # restores it). Verify, and on failure put the resolvers straight back.
-  [ -e /etc/resolv.conf.deplo-bak ] || cp -P /etc/resolv.conf /etc/resolv.conf.deplo-bak
-  printf 'nameserver %s\n' "$ip" > /etc/resolv.conf
-  local i=0 served=false
-  while [ "$i" -lt 5 ]; do
-    if getent hosts ghcr.io >/dev/null 2>&1 || getent hosts github.com >/dev/null 2>&1; then
-      served=true; break
-    fi
-    i=$((i + 1)); sleep 1
-  done
-  if [ "$served" = true ]; then
-    # Added once the cache answered alone: the host still resolves while it restarts.
-    printf 'nameserver %s\n' "${up%% *}" >> /etc/resolv.conf
-    spin_ok "Local DNS cache serving" "deplo-dns-cache on $ip"
-  else
-    rm -f /etc/resolv.conf
-    mv /etc/resolv.conf.deplo-bak /etc/resolv.conf 2>/dev/null \
-      || printf 'nameserver %s\n' "${up%% *}" > /etc/resolv.conf
-    docker rm -f deplo-dns-cache >&9 2>&9 || true
-    systemctl disable --now deplo-dns-iface >&9 2>&9 || true
-    ip link del "$iface" >&9 2>&9 || true
-    spin_err "DNS cache did not resolve - rolled back to the previous resolvers"
-  fi
-}
-
-phase "DNS cache"
-
-configure_dns_cache
 
 phase "Service"
 

@@ -8,7 +8,10 @@ import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { DetailRow, DetailRows } from "@/components/apps/detail-rows";
 import { BuildLogStream } from "@/components/apps/build-log-stream";
 import { BuildDuration } from "@/components/apps/build-duration";
-import { isDeploymentLive, type DeployWait } from "@/lib/deployment-status";
+import {
+  isDeploymentLive,
+  type DeployWait,
+} from "@/lib/apps/deployment-status";
 import { cn } from "@/lib/utils";
 import type {
   DeploymentStatus,
@@ -19,7 +22,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 const ISSUE_LEVELS: LogLevel[] = ["warn", "error"];
 
-export function StepIcon({ status }: { status: DeploymentStatus }) {
+function StepIcon({ status }: { status: DeploymentStatus }) {
   if (status === "ready")
     return (
       <CircleCheck className="size-5 shrink-0 fill-[var(--info)] text-background" />

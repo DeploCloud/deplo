@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { HeartPulse } from "lucide-react";
 
@@ -69,6 +68,7 @@ export function HealthCheckForm({
       control={
         <Switch
           id="health-check-enabled"
+          aria-label={t("title")}
           checked={form.enabled}
           onCheckedChange={(v) => set("enabled", v)}
         />

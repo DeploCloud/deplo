@@ -5,17 +5,7 @@ import {
   expandLegacyCapabilities,
 } from "./capabilities";
 
-export {
-  CAPABILITY_META,
-  CAPABILITY_CATEGORIES,
-  LEGACY_CAPABILITY_EXPANSION,
-  LEGACY_CAPABILITY_NAMES,
-  RETIRED_CAPABILITY_NAMES,
-  expandLegacyCapabilities,
-  searchCapabilities,
-  capabilitySearchText,
-  type CapabilityMeta,
-} from "./capabilities";
+export { CAPABILITY_META, expandLegacyCapabilities } from "./capabilities";
 
 export const CAPABILITY_PRESETS: Record<Role, Capability[]> = {
   owner: [...ALL_CAPABILITIES],
@@ -136,15 +126,4 @@ export function cleanCapabilities(
   const set = new Set(expandLegacyCapabilities(base as string[]));
   set.add("view");
   return ALL_CAPABILITIES.filter((c) => set.has(c));
-}
-
-export function roleLabelForCapabilities(caps: Capability[]): Role | "custom" {
-  const set = new Set(caps);
-  for (const role of ["owner", "member", "viewer"] as Role[]) {
-    const preset = CAPABILITY_PRESETS[role];
-    if (preset.length === set.size && preset.every((c) => set.has(c))) {
-      return role;
-    }
-  }
-  return "custom";
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations, type createTranslator } from "next-intl";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -25,7 +24,7 @@ interface Shares {
   otherBytes: number;
 }
 
-export function spaceShares(
+function spaceShares(
   storedBytes: number,
   freeBytes: number,
   totalBytes: number,
@@ -43,7 +42,7 @@ export function spaceShares(
   };
 }
 
-export function measured(dest: DestinationCardView): boolean {
+function measured(dest: DestinationCardView): boolean {
   return dest.freeBytes !== null && Boolean(dest.totalBytes);
 }
 

@@ -8,17 +8,17 @@ import {
   projects as projectsTable,
   environments as environmentsTable,
 } from "../../db/schema/control-plane/projects";
-import { getCurrentUser } from "../../auth/current-user";
+import { actorName } from "../../auth/current-user";
 import { currentMemberScope, requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
-import { relocateApps } from "../relocate-apps";
+import { relocateApps } from "../apps/relocate";
 import { CLASH_SUBJECT, assertNoNameClash } from "../name-clash";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
 import { stackName } from "../../deploy/deploy-key";
 import { requireAppCapability, requireNodeCapability } from "../node-access";
 import { inProjectScope } from "../../auth/request-context";
-import { appInScope } from "../node-scope";
+import { appInScope } from "../node-access/scope";
 import { assertContainerNotMigrating } from "../migration-guard";
 import { userError } from "../../i18n/user-error";
 
@@ -46,7 +46,7 @@ export async function moveAppToProject(
   projectId: string | null,
 ): Promise<void> {
   const { teamId } = await requireAppCapability(appId, "move_apps");
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const s = (
     await getDb()
       .select({
@@ -69,7 +69,7 @@ export async function moveAppToProject(
     })
   )
     throw userError(projectId ? "projects.notFound" : "projects.appOutOfScope");
-  let msg: ActivityText;
+  let text: ActivityText;
   let environmentId: string | null = null;
   if (projectId) {
     const p = (
@@ -94,7 +94,7 @@ export async function moveAppToProject(
         : { kind: "project", id: projectId },
       "move_apps",
     );
-    msg = env
+    text = env
       ? activityText("projects.movedInto", {
           app: s.name,
           project: p.name,
@@ -106,7 +106,7 @@ export async function moveAppToProject(
         });
   } else {
     await requireCapability("move_apps");
-    msg = activityText("projects.movedOut", { app: s.name });
+    text = activityText("projects.movedOut", { app: s.name });
   }
   await relocateApps({
     appIds: [appId],
@@ -118,7 +118,7 @@ export async function moveAppToProject(
     },
     assertNamesFree: () => assertAppNamesFreeAt(appId, teamId, environmentId),
   });
-  await recordActivity("project", msg, userName, appId, teamId);
+  await recordActivity("project", text, userName, appId, teamId);
 }
 
 export async function moveAppToEnvironment(
@@ -126,7 +126,7 @@ export async function moveAppToEnvironment(
   environmentId: string,
 ): Promise<void> {
   const { teamId } = await requireAppCapability(appId, "move_apps");
-  const userName = (await getCurrentUser())?.name ?? "Someone";
+  const userName = await actorName();
   const s = (
     await getDb()
       .select({

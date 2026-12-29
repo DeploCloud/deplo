@@ -8,6 +8,7 @@
   "userNotFound": "Usuário não encontrado",
   "currentPasswordWrong": "A senha atual está incorreta",
   "passwordWrong": "Essa senha não está correta",
+  "passwordMissing": "Escolha uma senha primeiro. Use o link de ativação que você recebeu ou peça um novo.",
   "username": {
     "tooShort": "O nome de usuário deve ter pelo menos {min} caracteres",
     "tooLong": "O nome de usuário pode ter no máximo {max} caracteres",

@@ -23,7 +23,6 @@
   },
   "panelAddress": {
     "notAddress": "\"{raw}\" não é um endereço. Use um domínio como deplo.example.com",
-    "scheme": "O endereço do painel deve começar com https:// ou http://",
     "credentials": "O endereço do painel não pode ter um nome de usuário ou uma senha",
     "path": "O endereço do painel é um host, sem um caminho depois dele",
     "ip": "O endereço do painel é um nome de domínio, não um endereço IP. O {brand} gera um para você se você não tiver nenhum.",
@@ -51,7 +50,8 @@
   },
   "autoUpdates": {
     "hour": "Escolha uma hora entre 00:00 e 23:00.",
-    "nothingToPostpone": "Não há nenhuma atualização para adiar."
+    "nothingToPostpone": "Não há nenhuma atualização para adiar.",
+    "prereleaseLocked": "Escolha primeiro o canal Canary: só nele as versões canary e os commits são instalados automaticamente."
   },
   "branding": {
     "nameTooLong": "O nome pode ter no máximo {max} caracteres",
@@ -81,7 +81,23 @@
     "dataNotFound": "Esses dados já foram excluídos ou pertencem a uma extensão instalada.",
     "notNewer": "{name} {installed} está instalada, e a {version} não é mais nova. Para voltar a uma versão anterior, desinstale-a primeiro: os dados dela são mantidos.",
     "updateStorageChanged": "{name} {version} apagaria ou alteraria dados que a versão instalada guarda: {changes}. Uma atualização só pode adicionar dados.",
-    "updatedMeanwhile": "Alguém já atualizou {name} para a {version}. Recarregue a página e envie o arquivo de novo."
+    "updatedMeanwhile": "Alguém já atualizou {name} para a {version}. Recarregue a página e envie o arquivo de novo.",
+    "developerOnly": "Extensões só podem ser enviadas no modo desenvolvedor. Um administrador da instância o ativa em Configurações → Plataforma.",
+    "profileOnly": "{name} é feita para provedores de hospedagem e já vem com o {brand}: não pode ser enviada.",
+    "profileOwned": "{name} faz parte deste {brand} de hospedagem: ela se atualiza junto com ele e não pode ser substituída nem desinstalada.",
+    "slugReserved": "O slug {slug} é da extensão que vem com este {brand} de hospedagem. Dê outro slug à sua no manifesto dela.",
+    "settingRequired": "Preencha {label}: a extensão precisa disso.",
+    "settingUnknown": "Esta extensão não tem essa configuração.",
+    "settingTooLong": "{label} pode ter no máximo {max} caracteres.",
+    "destinationsFull": "Uma extensão pode ter no máximo {max} endereços aprovados. Remova um primeiro.",
+    "noPermission": "Você não tem permissão para fazer isso.",
+    "paused": "A extensão está pausada após erros repetidos. Tente de novo mais tarde.",
+    "busy": "A extensão tem trabalho demais agora. Tente de novo em instantes.",
+    "off": "A extensão está desativada ou não está mais instalada.",
+    "betaInUse": "Primeiro desinstale todas as extensões: elas precisam disto ligado.",
+    "betaProfile": "A extensão de hospedagem faz parte desta instância e precisa disto ligado."
   },
-  "experimentalOff": "{label} é um recurso experimental, e os recursos experimentais estão desligados. Um administrador da instância os liga em Configurações → Plataforma."
+  "betaOff": "{label} é um recurso beta e está desligado. Um administrador da instância o liga em Configurações → Plataforma.",
+  "networkLogDays": "Guarde os logs de rede por um número inteiro de dias, no mínimo 1.",
+  "betaUnknown": "Esse recurso beta não existe."
 }

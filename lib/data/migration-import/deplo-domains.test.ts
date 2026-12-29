@@ -24,7 +24,7 @@ import {
   ACME_CERT,
   ACME_KEY,
   TRAEFIK_STACK,
-} from "../certificate-test-fixtures";
+} from "../certificates/certificate-test-fixtures";
 import {
   closeMigrationHarness,
   openMigrationHarness,

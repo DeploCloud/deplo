@@ -37,10 +37,13 @@
       "instance": "Plataforma",
       "more": "Mais",
       "backToOverview": "Voltar para a visão geral",
+      "backToSettings": "Voltar para as configurações",
       "backToApp": "Voltar para a App",
       "backToStorage": "Voltar para o armazenamento",
       "backToDatabase": "Voltar para o banco de dados",
-      "extensions": "Extensões"
+      "extensions": "Extensões",
+      "teams": "Equipes",
+      "networkLogs": "Logs de rede"
     },
     "tab": {
       "overview": "Visão geral",
@@ -86,6 +89,7 @@
       "connection": "Exposição, servidor e senha",
       "dbAdvanced": "Console, cron jobs, imagem e zona de perigo",
       "toOverview": "Voltar para a visão geral",
+      "toSettings": "Voltar para as configurações",
       "teamGeneral": "Detalhes e aparência da equipe",
       "members": "Pessoas desta equipe",
       "roles": "O que um membro pode fazer nesta equipe",
@@ -101,7 +105,10 @@
       "certificates": "Seus próprios certificados, instalados onde os domínios deles são servidos",
       "users": "Administração de usuários de toda a instância",
       "instance": "Esta instância: endereço, atualizações, marca e migrações",
-      "extensions": "Páginas das extensões instaladas aqui"
+      "extensionSettings": "As extensões desta instância e suas configurações",
+      "teams": "Todas as equipes desta instância: suspenda, encerre ou limite uma",
+      "teamResources": "O que sua equipe pode usar e o que ela usa agora",
+      "networkLogs": "De quem é a App que se conectou ou atendeu uma visita, para denúncias de abuso"
     },
     "section": {
       "team": "Equipe",
@@ -169,6 +176,7 @@
     "twoFactorOff": "2FA desativado",
     "thisApp": "Esta App",
     "thisDatabase": "Este banco de dados",
+    "thisExtension": "Esta extensão",
     "members": "{count, plural, one {# membro} other {# membros}}",
     "createTeam": "Criar equipe",
     "workspace": "Espaço de trabalho",
@@ -177,13 +185,13 @@
   "phone": {
     "install": "Instalar o {brand}",
     "installHint": "Abra pela tela de início, como um aplicativo",
-    "alertsOn": "Os alertas de {team} vão chegar a este celular",
+    "alertsOn": "Os alertas de {team} vão chegar a este dispositivo",
     "forTeam": "Para {team}",
     "installFirst": "Instale o {brand} primeiro para receber alertas aqui",
     "unsupported": "Este navegador não consegue mostrar alertas",
     "askAdmin": "Peça a um admin para ativar os alertas no celular",
     "turnedOff": "Desativado nas configurações de Notificações",
-    "notifications": "Notificações neste celular",
+    "notifications": "Notificações neste dispositivo",
     "iosDescription": "Ele abre em tela cheia, e <strong>os alertas podem chegar a este celular</strong>.",
     "iosShare": "Toque em <icon></icon> Compartilhar na barra do Safari",
     "iosAdd": "Toque em <icon></icon> Adicionar à Tela de Início",
@@ -202,11 +210,6 @@
       "title": "Ative a autenticação de dois fatores",
       "description": "Um código do seu celular além da senha, para que uma senha roubada não baste.",
       "cta": "Configurar"
-    },
-    "automaticUpdates": {
-      "title": "O {product} agora se atualiza sozinho",
-      "description": "Novas versões estáveis são instaladas à noite, quando nada está rodando. Você escolhe quando, ou desativa.",
-      "cta": "Ver quando"
     },
     "securityFix": {
       "title": "Correção de segurança do {product}",
@@ -230,7 +233,6 @@
     "fixes": "{product} {version} corrige uma falha de segurança",
     "available": "{product} {version} está disponível",
     "securityFix": "Correção de segurança",
-    "youHave": "{label} - você tem a v{current}",
     "buildingCommit": "Fazendo build do commit {commit}",
     "updatingTo": "Atualizando para a v{version}",
     "restarting": "As Apps com deploy continuam rodando. O painel fica fora do ar enquanto o {product} reinicia."
@@ -250,12 +252,10 @@
   },
   "connection": {
     "paused": "A navegação e as ações ficam pausadas enquanto o servidor não responde.",
-    "pausedHint": "Você pode ficar nesta página - ela recarrega sozinha quando o servidor voltar.",
+    "pausedHint": "Você pode ficar nesta página - ela continua sozinha quando o servidor voltar.",
     "restored": "Online de novo",
     "lost": "Conexão perdida",
-    "reloadingNote": "· recarregando",
     "pausedNote": "· ações pausadas",
-    "reloading": "Recarregando",
     "checking": "Verificando",
     "retry": "Tentar agora"
   },

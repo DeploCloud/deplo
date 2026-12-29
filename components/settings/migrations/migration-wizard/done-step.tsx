@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
-import { MigrationGraphic } from "../migration-graphic";
+import { GRAPHIC_SIZE, MigrationGraphic } from "../migration-graphic";
 import { RemoveMigrationSources } from "../remove-sources";
 import { StepShell } from "../step-shell";
 import type { SourceKind } from "../sources";
@@ -38,6 +38,8 @@ export function DoneStep({
   onFinish: () => void;
 }) {
   const t = useTranslations("migrations.done");
+  const tr = useTranslations("migrations.report");
+  const failed = panelUrl ? 0 : (report?.failed ?? 0);
   React.useEffect(() => {
     if (!panelUrl) return;
     const timer = setTimeout(onFinish, REDIRECT_MS);
@@ -47,20 +49,27 @@ export function DoneStep({
 
   return (
     <div className="mx-auto flex w-full flex-col items-center gap-8">
-      <ConfettiBurst rain className="z-50" count={60} />
+      {!failed && <ConfettiBurst rain className="z-50" count={60} />}
 
-      <MigrationGraphic
-        state="done"
-        kind={kind}
-        grid
-        className="h-auto w-full max-w-md"
-      />
+      <MigrationGraphic state="done" kind={kind} className={GRAPHIC_SIZE} />
 
       <div className="relative z-10 w-full max-w-xl min-w-0">
         <StepShell
           hero
-          title={panelUrl ? t("takenOverTitle") : t("title")}
-          lead={panelUrl ? t("opening", { url: panelUrl }) : t("lead")}
+          title={
+            failed
+              ? tr("failedTitle", { count: failed })
+              : panelUrl
+                ? t("takenOverTitle")
+                : t("title")
+          }
+          lead={
+            failed
+              ? tr("failedLead")
+              : panelUrl
+                ? t("opening", { url: panelUrl })
+                : t("lead")
+          }
         >
           {report && (
             <ReportBody

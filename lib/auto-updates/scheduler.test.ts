@@ -15,7 +15,10 @@ import {
   type FetchCapture,
 } from "../notify/fetch-capture-test-helpers";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
-import { CONTROL_PLANE_UPDATE_CAPABILITY } from "../infra/agent-client/hello-capabilities";
+import {
+  CONTROL_PLANE_UPDATE_CANARY_CAPABILITY,
+  CONTROL_PLANE_UPDATE_CAPABILITY,
+} from "../infra/agent-client/hello-capabilities";
 import { __resetLocalLeases } from "../scheduler/lease";
 import {
   seedIdentity,
@@ -28,9 +31,10 @@ import {
   __resetThisReleaseForTest,
   __setThisReleaseForTest,
 } from "../data/update-stops/decision";
-import { __resetHostTimezoneForTest } from "../data/auto-updates";
+import { __resetHostTimezoneForTest } from "../data/updates/auto";
+import { holdKeyedLock } from "../data/keyed-mutex";
 import { SETTINGS_ID } from "../data/instance-settings/settings-store";
-import { runAutoUpdateTick, workInProgress } from "./scheduler";
+import { runAutoUpdateTick, tickDue, workInProgress } from "./scheduler";
 
 let db: TestDb;
 let pg: PGlite;
@@ -85,7 +89,10 @@ beforeEach(async () => {
     async () =>
       ({
         hello: async () => ({
-          capabilities: [CONTROL_PLANE_UPDATE_CAPABILITY],
+          capabilities: [
+            CONTROL_PLANE_UPDATE_CAPABILITY,
+            CONTROL_PLANE_UPDATE_CANARY_CAPABILITY,
+          ],
         }),
         updateControlPlane: async (req: { version: string }) => {
           installed.push(req.version);
@@ -188,6 +195,60 @@ test("switched off, on a canary, or locked by the install, nothing is installed"
   assert.deepEqual(installed, []);
 });
 
+test("on canary with the risk taken, a release just out installs in the middle of the day", async () => {
+  const noon = new Date("2026-11-05T12:00:00Z");
+  capture.restore();
+  capture = captureFetch((url) =>
+    url.includes("raw.githubusercontent.com")
+      ? Response.json({ deplo: { agentMin: "0.4.0" } })
+      : url.includes("/releases?")
+        ? Response.json([
+            {
+              tag_name: "v99.0.0-canary.1",
+              html_url: "canary",
+              published_at: "2026-11-05T11:58:00Z",
+              prerelease: true,
+            },
+          ])
+        : new Response("", { status: 404 }),
+  );
+  await db.insert(instanceSettings).values({
+    id: SETTINGS_ID,
+    updatedAt: noon.toISOString(),
+    canaryReleases: true,
+    autoUpdatesPrerelease: true,
+  });
+  assert.deepEqual(await runAutoUpdateTick(noon), {
+    kind: "install",
+    version: "v99.0.0-canary.1",
+  });
+  assert.deepEqual(installed, ["99.0.0-canary.1"]);
+  assert.equal((await log())[0].trigger, "automatic");
+});
+
+test("only commits that install themselves are looked for every minute", async () => {
+  const due = async (
+    patch: Partial<typeof instanceSettings.$inferInsert>,
+    minute = 1,
+  ) => {
+    await pg.exec("truncate table instance_settings;");
+    await db.insert(instanceSettings).values({
+      id: SETTINGS_ID,
+      updatedAt: NIGHT.toISOString(),
+      canaryReleases: true,
+      devMode: true,
+      autoUpdatesPrerelease: true,
+      ...patch,
+    });
+    return tickDue(minute);
+  };
+  assert.equal(await due({}), true);
+  assert.equal(await due({ devMode: false }), false);
+  assert.equal(await due({ autoUpdatesEnabled: false }), false);
+  assert.equal(await due({ autoUpdatesPrerelease: false }), false);
+  assert.equal(await due({ devMode: false }, 5), true);
+});
+
 test("a release under a day old waits; the same release fixing a flaw does not", async () => {
   capture.restore();
   capture = await github({ publishedAt: "2026-11-05T00:00:00Z" });
@@ -229,4 +290,18 @@ test("the update that came back is announced once, after the restart", async () 
   await runAutoUpdateTick(new Date("2026-11-05T12:00:00Z"));
   const [row] = (await log()).filter((r) => r.id === "dupd_done");
   assert.ok(row.notifiedAt);
+});
+
+test("a restore and a database being moved or changed count as work in progress", async () => {
+  for (const [key, reason] of [
+    ["restore:prj_web", "A restore was running"],
+    ["db_main", "A database was being changed"],
+    ["app-lifecycle:prj_web", "An app was being changed"],
+  ] as const) {
+    const release = await holdKeyedLock(key);
+    assert.equal(await workInProgress(), reason);
+    release();
+    await new Promise((r) => setImmediate(r));
+    assert.equal(await workInProgress(), null);
+  }
 });

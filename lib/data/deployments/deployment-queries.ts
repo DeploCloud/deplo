@@ -25,7 +25,8 @@ import {
 } from "../../utils";
 import { loadDeployment, appInTeam, appScopeWhere } from "../app-graph-load";
 import { assembleDeployment } from "../app-graph-rows/deployment";
-import { authorOf, loadUserIdentities } from "../user-identity";
+import { authorOf, loadUserIdentities } from "../users/identity";
+import { appReadOnly, teamBounds } from "../team-lifecycle/bounds";
 import {
   appCapabilities,
   appCapabilitiesForTeam,
@@ -39,6 +40,9 @@ import {
 import { IN_PROGRESS } from "./cancel-and-delete";
 import type { Deployment, DeploymentEnvironment } from "../../types/deployment";
 import { logoSrc } from "../../apps/logo-src";
+
+/** How many rows a list carries when nobody asks for another number. */
+export const DEPLOYMENTS_LISTED = 200;
 
 export async function listDeployments(filter?: {
   appId?: string;
@@ -63,9 +67,12 @@ export async function listDeployments(filter?: {
     canRollback: boolean;
     rollbackRebuilds: boolean;
     appMigrating: boolean;
+    appReadOnly: boolean;
   })[]
 > {
   const teamId = await requireActiveTeamId();
+  const wanted = filter?.appIds ?? (filter?.appId ? [filter.appId] : null);
+  if (wanted?.length === 0) return [];
   const scopedApps = await getDb()
     .select({
       id: appsTable.id,
@@ -74,9 +81,11 @@ export async function listDeployments(filter?: {
       logo: appsTable.logo,
       migrationRunId: appsTable.migrationRunId,
       serverId: appsTable.serverId,
+      status: appsTable.status,
       rollbackKeep: appsTable.rollbackKeep,
       source: appsTable.source,
-      compose: appsTable.compose,
+      // Only whether there is one is read: the whole YAML of every App is not.
+      compose: sql<string | null>`substring(${appsTable.compose} from '\\S')`,
       dockerImage: appsTable.dockerImage,
       folderId: appsTable.folderId,
       projectId: appsTable.projectId,
@@ -86,7 +95,13 @@ export async function listDeployments(filter?: {
       repoUrl: appsTable.repoUrl,
     })
     .from(appsTable)
-    .where(and(eq(appsTable.teamId, teamId), appScopeWhere()));
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        appScopeWhere(),
+        wanted ? inArray(appsTable.id, wanted) : undefined,
+      ),
+    );
   const reach = await appCapabilitiesForTeam(
     teamId,
     scopedApps.map((p) => ({
@@ -103,14 +118,13 @@ export async function listDeployments(filter?: {
   const logoOf = new Map(
     teamApps.map((p) => [p.id, logoSrc("app", p.id, p.logo)] as const),
   );
-  const wanted = filter?.appIds ?? (filter?.appId ? [filter.appId] : null);
-  const appIds = wanted
-    ? wanted.filter((id) => byId.has(id))
-    : teamApps.map((p) => p.id);
+  const appIds = teamApps.map((p) => p.id);
   if (appIds.length === 0) return [];
 
   // Pages run over the newest 1000, so the rollback marks still see the live build.
   const offset = Math.max(filter?.offset ?? 0, 0);
+  const limit = Math.max(filter?.limit ?? DEPLOYMENTS_LISTED, 1);
+  const filtered = Boolean(filter?.environment || filter?.status);
   const rows = filter?.perApp
     ? await newestPerApp(appIds, filter.perApp)
     : await getDb()
@@ -118,7 +132,7 @@ export async function listDeployments(filter?: {
         .from(deploymentsTable)
         .where(inArray(deploymentsTable.appId, appIds))
         .orderBy(desc(deploymentsTable.createdAt), desc(deploymentsTable.seq))
-        .limit(Math.min(offset + Math.max(filter?.limit ?? 200, 1), 1000));
+        .limit(filtered ? 1000 : Math.min(offset + limit, 1000));
 
   const serverIds = [
     ...new Set(
@@ -129,16 +143,7 @@ export async function listDeployments(filter?: {
       ].filter((id): id is string => !!id),
     ),
   ];
-  const serverNameById = new Map(
-    serverIds.length === 0
-      ? []
-      : (
-          await getDb()
-            .select({ id: serversTable.id, name: serversTable.name })
-            .from(serversTable)
-            .where(inArray(serversTable.id, serverIds))
-        ).map((s) => [s.id, s.name] as const),
-  );
+  const serverNameById = await serverNamesById(serverIds);
 
   const byApp = new Map<string, Deployment[]>();
   for (const row of rows) {
@@ -154,7 +159,10 @@ export async function listDeployments(filter?: {
     }
   }
 
-  const creators = await loadUserIdentities(rows.map((r) => r.creatorUserId));
+  const [creators, bounds] = await Promise.all([
+    loadUserIdentities(rows.map((r) => r.creatorUserId)),
+    teamBounds(teamId),
+  ]);
 
   return rows
     .map((row) => ({ dep: assembleDeployment(row), rowServerId: row.serverId }))
@@ -163,16 +171,21 @@ export async function listDeployments(filter?: {
         !filter?.environment || dep.environment === filter.environment,
     )
     .filter(({ dep }) => !filter?.status || dep.status === filter.status)
-    .slice(offset)
+    .slice(offset, filter?.perApp ? undefined : offset + limit)
     .map(({ dep, rowServerId }) => {
       const p = byId.get(dep.appId);
       const serverId = rowServerId ?? p?.serverId ?? null;
       return {
         ...dep,
-        creatorUser: authorOf(dep.creatorUserId, creators),
+        creatorUser: authorOf(
+          dep.creatorUserId,
+          creators,
+          dep.creatorExtension,
+        ),
         canRollback: rollbackable.has(dep.id),
         rollbackRebuilds: rollbackable.get(dep.id) === "rebuild",
         appMigrating: Boolean(p?.migrationRunId),
+        appReadOnly: appReadOnly(bounds, dep.appId),
         serviceName: p?.name ?? "",
         appSlug: p?.slug ?? "",
         appLogo: logoOf.get(dep.appId) ?? null,
@@ -214,6 +227,15 @@ function newestPerApp(appIds: string[], n: number) {
     .orderBy(desc(deploymentsTable.createdAt), desc(deploymentsTable.seq));
 }
 
+async function serverNamesById(ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const rows = await getDb()
+    .select({ id: serversTable.id, name: serversTable.name })
+    .from(serversTable)
+    .where(inArray(serversTable.id, ids));
+  return new Map(rows.map((s) => [s.id, s.name]));
+}
+
 export async function getDeployment(id: string): Promise<
   | (Deployment & {
       canRollback: boolean;
@@ -235,19 +257,10 @@ export async function getDeployment(id: string): Promise<
   const serverIds = [dep.serverId, dep.buildServerId].filter(
     (s): s is string => !!s,
   );
-  const names = new Map(
-    serverIds.length === 0
-      ? []
-      : (
-          await getDb()
-            .select({ id: serversTable.id, name: serversTable.name })
-            .from(serversTable)
-            .where(inArray(serversTable.id, serverIds))
-        ).map((s) => [s.id, s.name] as const),
-  );
+  const names = await serverNamesById(serverIds);
   return {
     ...dep,
-    creatorUser: authorOf(dep.creatorUserId, creators),
+    creatorUser: authorOf(dep.creatorUserId, creators, dep.creatorExtension),
     canRollback: mode !== null,
     rollbackRebuilds: mode === "rebuild",
     live: await isLiveDeployment(dep),

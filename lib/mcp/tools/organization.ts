@@ -248,7 +248,7 @@ export const STRUCTURE: McpToolDef[] = [
     name: "delete_project",
     title: "Delete a project",
     description:
-      "Delete a project and its environments. Its apps are moved to the top level unless deleteApps is true, which destroys them too.",
+      "Delete a project and its environments. Its apps are moved to the top level unless deleteApps is true, which destroys them too. A team deleted with its last app also needs deleteEmptyTeam.",
     group: "Organization",
     requires: "delete_projects",
     destructive: true,
@@ -258,10 +258,24 @@ export const STRUCTURE: McpToolDef[] = [
         .boolean()
         .optional()
         .describe("Also delete every app inside it. Default false."),
+      deleteEmptyTeam: z
+        .boolean()
+        .optional()
+        .describe(
+          "Also delete the team, databases and backups included, when this takes out its last app. Ask the person first.",
+        ),
     }),
     query: /* GraphQL */ `
-      mutation McpDeleteProject($id: ID!, $deleteApps: Boolean) {
-        deleteProject(id: $id, deleteApps: $deleteApps)
+      mutation McpDeleteProject(
+        $id: ID!
+        $deleteApps: Boolean
+        $deleteEmptyTeam: Boolean
+      ) {
+        deleteProject(
+          id: $id
+          deleteApps: $deleteApps
+          deleteEmptyTeam: $deleteEmptyTeam
+        )
       }
     `,
   }),
@@ -401,17 +415,31 @@ export const STRUCTURE: McpToolDef[] = [
     name: "delete_folder",
     title: "Delete a folder",
     description:
-      "Delete a folder. Its apps move to the top level unless deleteApps is true, which destroys them too.",
+      "Delete a folder. Its apps move to the top level unless deleteApps is true, which destroys them too. A team deleted with its last app also needs deleteEmptyTeam.",
     group: "Organization",
     requires: "delete_folders",
     destructive: true,
     input: z.object({
       id: z.string().describe("From list_folders."),
       deleteApps: z.boolean().optional(),
+      deleteEmptyTeam: z
+        .boolean()
+        .optional()
+        .describe(
+          "Also delete the team, databases and backups included, when this takes out its last app. Ask the person first.",
+        ),
     }),
     query: /* GraphQL */ `
-      mutation McpDeleteFolder($id: ID!, $deleteApps: Boolean) {
-        deleteFolder(id: $id, deleteApps: $deleteApps)
+      mutation McpDeleteFolder(
+        $id: ID!
+        $deleteApps: Boolean
+        $deleteEmptyTeam: Boolean
+      ) {
+        deleteFolder(
+          id: $id
+          deleteApps: $deleteApps
+          deleteEmptyTeam: $deleteEmptyTeam
+        )
       }
     `,
   }),

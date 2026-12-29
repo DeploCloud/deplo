@@ -55,7 +55,7 @@ export function refusalMessage(r: PreviewRefusal): string {
   }
 }
 
-export async function appReachesHost(appId: string): Promise<boolean> {
+async function appReachesHost(appId: string): Promise<boolean> {
   const [app] = await getDb()
     .select({ hostReachBy: appsTable.hostReachBy })
     .from(appsTable)

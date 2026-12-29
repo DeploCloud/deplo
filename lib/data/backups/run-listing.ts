@@ -7,7 +7,7 @@ import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
-import { assembleBackup, assembleBackupRun } from "../backup-rows";
+import { assembleBackup, assembleBackupRun } from "./rows";
 import { requireActiveTeamId } from "../../membership";
 import { backupTargetInScope } from "./target-access";
 import type { Backup, BackupRun, BackupRunStatus } from "../../types/backup";
@@ -42,6 +42,18 @@ export async function listBackupRuns(filter: {
     q = q.limit(Math.min(Math.max(filter.limit, 1), 1000));
   if (filter.offset) q = q.offset(Math.max(filter.offset, 0));
   return (await q).map(assembleBackupRun);
+}
+
+/** Whether one backup of the active team is an app's; false also when there is no such backup. */
+export async function isAppBackupRun(runId: string): Promise<boolean> {
+  const teamId = await requireActiveTeamId();
+  const [run] = await getDb()
+    .select({ kind: backupRunsTable.targetKind })
+    .from(backupRunsTable)
+    .where(
+      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
+    );
+  return run?.kind === "app";
 }
 
 export interface DatabaseBackupSummary {

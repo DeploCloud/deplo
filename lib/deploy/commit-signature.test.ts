@@ -33,6 +33,7 @@ const CLONED = "c".repeat(40);
 let db: TestDb;
 let pg: PGlite;
 let verification: { verified: boolean; reason: string };
+let github: Promise<void> = Promise.resolve();
 const realFetch = globalThis.fetch;
 
 const fakeAgent = () =>
@@ -68,8 +69,10 @@ before(async () => {
     const url = String(input);
     if (url.endsWith("/access_tokens"))
       return Response.json({ token: "ghs_x", expires_at: "2999-01-01" });
-    if (url.endsWith(`/repos/acme/repo/commits/${CLONED}`))
+    if (url.endsWith(`/repos/acme/repo/commits/${CLONED}`)) {
+      await github;
       return Response.json({ sha: CLONED, commit: { verification } });
+    }
     return new Response("not found", { status: 404 });
   }) as typeof fetch;
   __setAgentConnectorForTest(async () => fakeAgent());
@@ -143,6 +146,16 @@ const storedSignature = async () =>
       .where(eq(deployments.id, "dpl_1"))
   )[0]?.s;
 
+// The badge is written after the deploy ended.
+async function signatureSoon() {
+  for (let i = 0; i < 200; i++) {
+    const s = await storedSignature();
+    if (s) return s;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  return null;
+}
+
 test("GitHub's verification reads as verified, unverified or nothing", () => {
   assert.equal(signatureOf({ verified: true, reason: "valid" }), "verified");
   assert.equal(
@@ -159,11 +172,26 @@ test("GitHub's verification reads as verified, unverified or nothing", () => {
 
 test("a preview learns its commit's signature once the build cloned it", async () => {
   await runDeploymentGuarded("dpl_1");
-  assert.equal(await storedSignature(), "verified");
+  assert.equal(await signatureSoon(), "verified");
+});
+
+test("a slow GitHub holds back the badge, never the deploy", async () => {
+  let answer = () => {};
+  github = new Promise((resolve) => (answer = resolve));
+  await runDeploymentGuarded("dpl_1");
+  const [dep] = await db
+    .select()
+    .from(deployments)
+    .where(eq(deployments.id, "dpl_1"));
+  assert.equal(dep!.status, "ready");
+  assert.equal(dep!.commitSha, CLONED);
+  assert.equal(dep!.commitSignature, null);
+  answer();
+  assert.equal(await signatureSoon(), "verified");
 });
 
 test("a preview of a commit GitHub rejected is stored as unverified", async () => {
   verification = { verified: false, reason: "bad_email" };
   await runDeploymentGuarded("dpl_1");
-  assert.equal(await storedSignature(), "unverified");
+  assert.equal(await signatureSoon(), "unverified");
 });

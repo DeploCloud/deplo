@@ -9,7 +9,7 @@ const DATA_URI = /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+=*)$/;
 
 type Sharp = (typeof import("sharp"))["default"];
 let sharpModule: Promise<Sharp | null> | undefined;
-function loadSharp(): Promise<Sharp | null> {
+export function loadSharp(): Promise<Sharp | null> {
   sharpModule ??= import("sharp").then((m) => m.default).catch(() => null);
   return sharpModule;
 }

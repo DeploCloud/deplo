@@ -7,8 +7,8 @@ import type { DatabaseType } from "@/lib/types/database";
 // Keys into shell.nav: the sidebar, the phone menus and the palette translate them.
 type Words = Messages["shell"]["nav"];
 export type NavLabel = keyof Words["label"];
-export type NavTip = keyof Words["tip"];
-export type NavSectionTitle = keyof Words["section"];
+type NavTip = keyof Words["tip"];
+type NavSectionTitle = keyof Words["section"];
 
 export interface NavItem {
   label: NavLabel;
@@ -22,6 +22,8 @@ export interface NavItem {
     | { kind: "app"; logo: string | null }
     | { kind: "database"; logo: string | null; type: DatabaseType };
   back?: boolean;
+  // A page of the instance area: its address never takes the team.
+  outsideTeam?: boolean;
   // Opens a sidebar of its own, so it carries a chevron.
   submenu?: boolean;
   requires?: string;

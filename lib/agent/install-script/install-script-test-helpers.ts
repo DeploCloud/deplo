@@ -71,6 +71,20 @@ export async function shellFn(file: string, name: string): Promise<string> {
     : head.slice(0, head.indexOf("\n}\n") + 2);
 }
 
+/** panel_router and what it calls. */
+export async function panelRouterFns(): Promise<string> {
+  const names = [
+    "is_ipv4",
+    "is_private_ip",
+    "private_generated_host",
+    "own_certificate_host",
+    "panel_router",
+  ];
+  return (await Promise.all(names.map((n) => shellFn("install.sh", n)))).join(
+    "\n",
+  );
+}
+
 export async function bash(body: string, extraPath?: string) {
   const { stdout } = await promisify(execFile)("/bin/bash", ["-c", body], {
     env: {
@@ -133,11 +147,11 @@ export async function updatedHost(stack = LIVE_STACK) {
 
 export async function adopt(dir: string) {
   return bash(`set -euo pipefail
-MODE=update; DEPLO_DOMAIN=""; PANEL_HTTPS=true; FALLBACK_HOST=deplo-cb00710b.deplo.site
+MODE=update; DEPLO_DOMAIN=""; FALLBACK_HOST=deplo-cb00710b.deplo.site
 ENV_FILE=${dir}/.env; TRAEFIK_COMPOSE=${dir}/docker-compose.yml
 ${await shellFn("install.sh", "live_panel_route")}
 ${await shellFn("install.sh", "adopt_live_panel_route")}
 adopt_live_panel_route
-echo "$DEPLO_DOMAIN $PANEL_HTTPS"
+echo "$DEPLO_DOMAIN"
 `);
 }

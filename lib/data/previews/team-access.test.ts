@@ -13,12 +13,8 @@ import { runWithIdentity } from "../../auth/request-context";
 import { openOrSyncPreview } from "../../deploy/preview-lifecycle/open-sync";
 import { seedPreview } from "../app-graph-test-helpers";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
-import {
-  destroyPreview,
-  listAppPreviews,
-  listPreviewEnvVars,
-  redeployPreview,
-} from "../previews";
+import { destroyPreview, listAppPreviews, redeployPreview } from "./index";
+import { listPreviewEnvVars } from "./env-vars";
 import {
   PR,
   USER_B,

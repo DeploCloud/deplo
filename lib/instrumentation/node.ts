@@ -1,4 +1,6 @@
 import { UpdateRefusedError } from "@/lib/db/update-stops";
+import { startMaintenanceSweeps, startTunnelChecks } from "./recurring-checks";
+import { releaseLeasesOnExit } from "./shutdown";
 
 export async function register(): Promise<void> {
   try {
@@ -20,6 +22,13 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] could not read the instance's brand:", e);
   }
+  // Before any link: a hosting server is set up as its first link comes in.
+  try {
+    const { writeProfileAtBoot } = await import("@/lib/data/hosting/profile");
+    await writeProfileAtBoot();
+  } catch (e) {
+    console.error("[deplo] could not write the instance profile:", e);
+  }
   // Read once at start, so the first visit to Templates opens as fast as the next.
   void import("@/lib/templates/catalog")
     .then((m) => Promise.all([m.listCatalog(), m.getStorefront()]))
@@ -28,7 +37,7 @@ export async function register(): Promise<void> {
     );
   // Before the door opens, so server status hears every link come and go.
   try {
-    const { startServerLinkStatus } = await import("@/lib/data/server-health");
+    const { startServerLinkStatus } = await import("@/lib/data/servers/health");
     startServerLinkStatus();
   } catch (e) {
     console.error("[deplo] server status could not follow agent links:", e);
@@ -49,6 +58,13 @@ export async function register(): Promise<void> {
     startCertificateSync();
   } catch (e) {
     console.error("[deplo] certificates could not follow their servers:", e);
+  }
+  try {
+    const { startSuspendedPageSync } =
+      await import("@/lib/data/team-lifecycle/suspended-page");
+    startSuspendedPageSync();
+  } catch (e) {
+    console.error("[deplo] suspended teams' page could not follow servers:", e);
   }
   try {
     const { startPanelClaims } = await import("@/lib/data/servers/panel-claim");
@@ -99,14 +115,22 @@ export async function register(): Promise<void> {
   }
   // After this host is a server: a move `deplo recover panel-address` left rides its own link.
   try {
-    const { applyRecoveredPanelAddress } =
+    const { applyRecoveredPanelAddress, movePanelOffHttp } =
       await import("@/lib/data/instance-settings/panel-route");
-    void applyRecoveredPanelAddress().catch((e) =>
-      console.error(
-        "[deplo] could not move the panel as deplo recover asked; Deplo tries again at its next start:",
-        e,
-      ),
-    );
+    void applyRecoveredPanelAddress()
+      .catch((e) =>
+        console.error(
+          "[deplo] could not move the panel as deplo recover asked; Deplo tries again at its next start:",
+          e,
+        ),
+      )
+      .then(movePanelOffHttp)
+      .catch((e) =>
+        console.error(
+          "[deplo] could not move the panel to https; Deplo tries again at its next start:",
+          e,
+        ),
+      );
   } catch (e) {
     console.error("[deplo] could not read a move deplo recover asked for:", e);
   }
@@ -116,17 +140,21 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] could not read the takeover this install is:", e);
   }
-  // Skipped while a move has this Deplo paused; the move picks them up when it ends (ADR-0035).
+  // Skipped while a move has this Deplo paused (ADR-0035): once its copy lands the move runs
+  // the ones in its `runSkippedBootJobs`, and the rest wait for the next start.
   const frozenAtBoot = await import("@/lib/data/deplo-move/freeze")
     .then((m) => m.instanceFrozen())
     .catch(() => null);
   try {
-    const { reconcileInFlightDeployments } =
-      await import("@/lib/deploy/build/deployment-state");
+    const { reconcileInFlightDeployments, resumeCutMoves } =
+      await import("@/lib/deploy/build/restart-recovery");
     const { startDeployQueue } = await import("@/lib/deploy/deploy-queue");
     if (!frozenAtBoot)
       void reconcileInFlightDeployments()
-        .then(() => startDeployQueue())
+        .then(() => {
+          startDeployQueue();
+          return resumeCutMoves();
+        })
         .catch((e) =>
           console.error("[deplo] deployment reconcile/redrain failed:", e),
         );
@@ -134,9 +162,26 @@ export async function register(): Promise<void> {
     console.error("[deplo] deployment reconcile/redrain failed to start:", e);
   }
   try {
-    const { reconcileInFlightBackupRuns } =
+    const { reconcileInterruptedDatabases } =
+      await import("@/lib/data/databases/provision");
+    if (!frozenAtBoot) await reconcileInterruptedDatabases();
+    const { startAfterCutMoves } =
+      await import("@/lib/data/databases/server-move");
+    // Asks the servers, so the boot does not wait for it.
+    if (!frozenAtBoot)
+      void startAfterCutMoves().catch((e) =>
+        console.error("[deplo] cut database moves could not be undone:", e),
+      );
+  } catch (e) {
+    console.error("[deplo] interrupted databases could not be settled:", e);
+  }
+  try {
+    const { reconcileInFlightBackupRuns, reconcileInterruptedRestores } =
       await import("@/lib/data/backups/orphan-sweep");
-    if (!frozenAtBoot) await reconcileInFlightBackupRuns();
+    if (!frozenAtBoot) {
+      await reconcileInFlightBackupRuns(true);
+      await reconcileInterruptedRestores();
+    }
     const { startBackupScheduler } = await import("@/lib/backups/scheduler");
     startBackupScheduler();
   } catch (e) {
@@ -156,7 +201,7 @@ export async function register(): Promise<void> {
     );
   }
   if (!frozenAtBoot)
-    void import("@/lib/data/activity-backfill")
+    void import("@/lib/data/activity/backfill")
       .then((m) => m.backfillActivityKeys())
       .catch((e) =>
         console.error("[deplo] old activity entries could not be keyed:", e),
@@ -192,16 +237,6 @@ export async function register(): Promise<void> {
     console.error("[deplo] logo shrink sweep failed to start:", e);
   }
   try {
-    const { runNetworkIsolationSweep } =
-      await import("@/lib/deploy/network-migration");
-    if (!frozenAtBoot)
-      void runNetworkIsolationSweep().catch((e) =>
-        console.error("[deplo] network isolation sweep failed:", e),
-      );
-  } catch (e) {
-    console.error("[deplo] network isolation sweep failed to start:", e);
-  }
-  try {
     const { startAgentRollout } =
       await import("@/lib/data/servers/agent-rollout");
     await startAgentRollout();
@@ -213,6 +248,19 @@ export async function register(): Promise<void> {
     startPreviewReaper();
   } catch (e) {
     console.error("[deplo] preview reaper startup failed:", e);
+  }
+  try {
+    const { startLifecycleSweep } =
+      await import("@/lib/data/team-lifecycle/sweep");
+    startLifecycleSweep();
+  } catch (e) {
+    console.error("[deplo] team lifecycle sweep startup failed:", e);
+  }
+  try {
+    const { startTeamUsageSampler } = await import("@/lib/data/quotas/usage");
+    startTeamUsageSampler();
+  } catch (e) {
+    console.error("[deplo] team usage sampler startup failed:", e);
   }
   try {
     const { startPubSubBridge } = await import("@/lib/graphql/pubsub");
@@ -233,6 +281,21 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] cron scheduler startup failed:", e);
   }
+  try {
+    // Before anything of theirs runs: an update may have left some behind.
+    const { reconcileCompat } = await import("@/lib/extensions/compat");
+    if (!frozenAtBoot) await reconcileCompat();
+  } catch (e) {
+    console.error("[deplo] extensions could not be checked at boot:", e);
+  }
+  if (!frozenAtBoot)
+    try {
+      const { reconcileProfileExtension } =
+        await import("@/lib/extensions/preinstall");
+      await reconcileProfileExtension();
+    } catch (e) {
+      console.error("[deplo] the hosting extension could not be set up:", e);
+    }
   try {
     const { startExtensionScheduler } =
       await import("@/lib/extensions/schedules");
@@ -268,101 +331,7 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] Deplo move pause sweep startup failed:", e);
   }
-  // A Deplo update rewrites this host's proxy stack; apps' Cloudflare Tunnel connectors come back here.
-  {
-    const g = globalThis as { __deploTunnelRestore?: boolean };
-    if (!g.__deploTunnelRestore) {
-      g.__deploTunnelRestore = true;
-      const run = async () => {
-        const { instanceFrozen } = await import("@/lib/data/deplo-move/freeze");
-        if (await instanceFrozen()) return;
-        const { restoreTunnelConnectors } =
-          await import("@/lib/data/dns-providers/tunnels");
-        const n = await restoreTunnelConnectors();
-        if (n > 0)
-          console.log(`[deplo] restored ${n} Cloudflare Tunnel connector(s)`);
-        // A hostname follows its App to the server it runs on, and every tunnel routes as Deplo derives it.
-        const { reconcileTunnelDomains } =
-          await import("@/lib/data/dns-providers/follow");
-        await reconcileTunnelDomains();
-      };
-      const tick = () =>
-        void run().catch((e) =>
-          console.error("[deplo] tunnel connector check failed:", e),
-        );
-      setInterval(tick, 10 * 60 * 1000).unref?.();
-      setTimeout(tick, 60_000).unref?.();
-    }
-  }
-  {
-    const g = globalThis as { __deploCertSweep?: boolean };
-    if (!g.__deploCertSweep) {
-      g.__deploCertSweep = true;
-      try {
-        const { sweepExpiringAgentCerts } =
-          await import("@/lib/agent/cert-renewal");
-        const { runMaintenanceSweep } =
-          await import("@/lib/notify/maintenance");
-        const run = () => {
-          void sweepExpiringAgentCerts().catch((e) =>
-            console.error("[cert-renewal] sweep failed:", e),
-          );
-          void runMaintenanceSweep().catch((e) =>
-            console.error("[deplo] maintenance sweep failed:", e),
-          );
-        };
-        setInterval(run, 12 * 60 * 60 * 1000).unref?.();
-        setTimeout(run, 60_000).unref?.();
-      } catch (e) {
-        console.error("[deplo] cert-renewal sweep startup failed:", e);
-      }
-    }
-  }
-  const { holdExitUntil } = await import("@/lib/hold-exit");
-  const { stopAcquiringLeases } = await import("@/lib/scheduler/lease");
-  for (const sig of ["SIGTERM", "SIGINT"] as const) {
-    process.once(sig, () => {
-      // A recreated container has a new hostname, so a lease left behind blocks its successor for 2h.
-      stopAcquiringLeases();
-      const done = Promise.allSettled([
-        import("@/lib/monitoring/supervisor").then(({ stopMetricsStreams }) =>
-          stopMetricsStreams(),
-        ),
-        import("@/lib/backups/scheduler").then(
-          ({ releaseBackupSchedulerLease }) => releaseBackupSchedulerLease(),
-        ),
-        import("@/lib/docker-cleanup/scheduler").then(
-          ({ releaseDockerCleanupLease }) => releaseDockerCleanupLease(),
-        ),
-        import("@/lib/previews/reaper").then(({ releasePreviewReaperLease }) =>
-          releasePreviewReaperLease(),
-        ),
-        import("@/lib/crons/scheduler").then(({ releaseCronSchedulerLease }) =>
-          releaseCronSchedulerLease(),
-        ),
-        import("@/lib/extensions/schedules").then(
-          ({ stopExtensionScheduler }) => stopExtensionScheduler(),
-        ),
-        import("@/lib/security-updates/scheduler").then(
-          ({ releaseSecurityUpdatesLease }) => releaseSecurityUpdatesLease(),
-        ),
-        import("@/lib/auto-updates/scheduler").then(
-          ({ releaseAutoUpdateLease }) => releaseAutoUpdateLease(),
-        ),
-        import("@/lib/notify/maintenance").then(({ releaseMaintenanceLease }) =>
-          releaseMaintenanceLease(),
-        ),
-        import("@/lib/data/migration-runner/run-loop").then(
-          ({ releaseMigrationRunnerLease }) => releaseMigrationRunnerLease(),
-        ),
-        import("@/lib/graphql/pubsub").then(({ stopPubSubBridge }) =>
-          stopPubSubBridge(),
-        ),
-        import("@/lib/infra/agent-link/listener").then(
-          ({ stopAgentLinkListener }) => stopAgentLinkListener(),
-        ),
-      ]);
-      holdExitUntil(done, 3000);
-    });
-  }
+  startTunnelChecks();
+  await startMaintenanceSweeps();
+  await releaseLeasesOnExit();
 }

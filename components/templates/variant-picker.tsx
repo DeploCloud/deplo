@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export interface VariantOption {
+interface VariantOption {
   slug: string;
   name: string;
   href: string;

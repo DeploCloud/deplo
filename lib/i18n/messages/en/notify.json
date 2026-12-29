@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Event",
     "alerts": "Alerts",
+    "open": "Open in {brand}",
     "test": {
       "title": "{brand} test alert",
       "body": "This channel is wired up correctly."
@@ -94,6 +95,10 @@
   },
   "backups": {
     "failed": "Backup of {label} failed",
+    "missed": {
+      "title": "Scheduled backup of {label} missed",
+      "body": "{why, select, down {It was not running at its time, so nothing was saved. Start it again and the next one runs as planned.} restore {A restore of it was running at its time. The next one runs as planned.} other {Another backup of it was still running at its time. The next one runs as planned.}}"
+    },
     "done": {
       "title": "Backed up {label}",
       "body": "{size} uploaded."
@@ -103,13 +108,15 @@
       "body": "{brand} restarted while they were running. They are marked failed."
     },
     "restoreFailed": "Restore of {label} failed",
+    "restoreInterrupted": "The panel restarted before the restore finished. Restore it again.",
     "restored": {
       "title": "Restored {label}",
       "body": "The data is back in place."
     },
     "leftover": {
       "title": "Leftover backups",
-      "body": "Could not remove a deleted team's backups from {destination}: {error}. Delete what is left under {prefix} there by hand."
+      "body": "Could not remove a deleted team's backups from {destination}: {error}. Delete what is left under {prefix} there by hand.",
+      "appBody": "Could not remove a deleted App's backups from {destination}: {error}. Delete what is left under {prefix} there by hand."
     }
   },
   "servers": {
@@ -147,7 +154,15 @@
       "body": "Now at {value}%."
     },
     "cleanupFailed": "Cleanup failed on {name}",
-    "leftovers": "Leftovers after a delete"
+    "leftovers": "Leftovers after a delete",
+    "startGivenUp": {
+      "title": "{name} did not start again",
+      "body": "{brand} tried for 24 hours to start {name} of {team} on {server} after its suspension was lifted, and stopped trying. It stays off until someone starts it. Last error: {reason}"
+    },
+    "portsNotMoved": {
+      "title": "Ports still on {address}",
+      "body": "{brand} took {address} back on {server}, but could not move every port off it. It is given to nobody until those Apps and databases are deployed or started again, or deleted."
+    }
   },
   "domains": {
     "drift": {
@@ -221,13 +236,41 @@
       "title": "Nothing is served here",
       "body": "No app on this {brand} answers for this address. If it is yours, add it as a domain to your app.",
       "neutral": "No app here answers for this address. If it is yours, add it as a domain to your app."
-    }
+    },
+    "unavailable": "This service is temporarily unavailable."
   },
   "instanceEmail": {
     "poweredBy": "Powered by {product}",
     "test": {
       "subject": "Test email from {brand}",
       "body": "This is a test from {brand}. If you are reading it, its email settings work."
+    },
+    "activation": {
+      "subject": "Choose your password for {brand}",
+      "body": "Hi {name},\n\nYour account on {brand} is ready. Open this link to choose a password and sign in:\n\n{url}\n\nThe link lasts 7 days and works only once. If it stops working, ask for a new one."
+    }
+  },
+  "extensions": {
+    "paused": {
+      "title": "The {name} extension is paused",
+      "body": "It kept failing, so {brand} stopped running it. It tries again on its own later, or you can turn it back on now."
+    },
+    "logFull": {
+      "title": "The extension log is over 1 GB",
+      "body": "Only important decisions are left in it and {brand} never deletes those, so it keeps growing. Extensions keep running."
+    }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "Your team is running low on disk space",
+      "body": "It has used at least 80% of the disk space in its plan. Delete what you no longer need, or ask for a bigger plan."
+    },
+    "backup": {
+      "title": "Your team is running low on backup space",
+      "body": "It has used at least 80% of the backup space in its plan. Delete backups you no longer need, or ask for a bigger plan."
+    },
+    "limit": {
+      "body": "It has used at least 80% of its disk limit. Delete what you no longer need, or ask an admin for more."
     }
   }
 }

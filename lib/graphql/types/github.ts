@@ -4,8 +4,8 @@ import {
   removeGithubApp,
   type GithubAppDTO,
   type GithubInstallationDTO,
-} from "@/lib/data/github";
-import { requireCapability } from "@/lib/membership";
+} from "@/lib/data/git/github";
+import { requirePersonCapability } from "@/lib/membership";
 import {
   resolveManifestBaseUrl,
   PUBLIC_URL_PLACEHOLDER,
@@ -40,24 +40,22 @@ const GithubInstallationRef = builder
     }),
   });
 
-export const GithubAppRef = builder
-  .objectRef<GithubAppDTO>("GithubApp")
-  .implement({
-    description: "A GitHub App connected to a team (no secrets exposed).",
-    fields: (t) => ({
-      id: t.exposeID("id", { nullable: false }),
-      appId: t.exposeInt("appId"),
-      slug: t.exposeString("slug"),
-      name: t.exposeString("name"),
-      htmlUrl: t.exposeString("htmlUrl"),
-      createdAt: t.exposeString("createdAt"),
-      installations: t.field({
-        type: [GithubInstallationRef],
-        description: "Installations of this App.",
-        resolve: (a) => a.installations,
-      }),
+const GithubAppRef = builder.objectRef<GithubAppDTO>("GithubApp").implement({
+  description: "A GitHub App connected to a team (no secrets exposed).",
+  fields: (t) => ({
+    id: t.exposeID("id", { nullable: false }),
+    appId: t.exposeInt("appId"),
+    slug: t.exposeString("slug"),
+    name: t.exposeString("name"),
+    htmlUrl: t.exposeString("htmlUrl"),
+    createdAt: t.exposeString("createdAt"),
+    installations: t.field({
+      type: [GithubInstallationRef],
+      description: "Installations of this App.",
+      resolve: (a) => a.installations,
     }),
-  });
+  }),
+});
 
 const GithubConnectStartRef = builder
   .objectRef<GithubConnectStart>("GithubConnectStart")
@@ -97,7 +95,7 @@ builder.mutationFields((t) => ({
       }),
     },
     resolve: async (_r, { org, returnTo }): Promise<GithubConnectStart> => {
-      const { userId } = await requireCapability("manage_git");
+      const { userId, teamId } = await requirePersonCapability("manage_git");
       const base = resolveManifestBaseUrl();
       if (base === PUBLIC_URL_PLACEHOLDER) {
         throw userError("integrations.github.publicUrlMissing");
@@ -105,7 +103,7 @@ builder.mutationFields((t) => ({
       return {
         actionUrl: manifestCreateUrl(org ?? undefined),
         manifest: JSON.stringify(buildManifest(base)),
-        state: signConnectState(userId, returnTo),
+        state: signConnectState(userId, teamId, returnTo),
       };
     },
   }),

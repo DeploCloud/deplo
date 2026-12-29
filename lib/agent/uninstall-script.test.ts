@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { SUSPENDED_PAGE_SERVICE } from "../deploy/suspended-page-stack";
 import { renderUninstallScript } from "./uninstall-script";
 import { uninstallCommand } from "./bootstrap";
 import { bash, shellFn } from "./install-script/install-script-test-helpers";
@@ -11,7 +12,7 @@ import { bash, shellFn } from "./install-script/install-script-test-helpers";
 test("the uninstall command is a copy-and-run one-liner that only asks for --yes", () => {
   assert.equal(
     uninstallCommand({ baseUrl: "https://deplo.example" }),
-    "curl -fsSL 'https://deplo.example/uninstall.sh' --output ~/deplo-uninstall.sh && sudo bash ~/deplo-uninstall.sh --yes --agent-only",
+    "curl -fsSL 'https://deplo.example/uninstall.sh' --output ~/deplo-uninstall.sh && $(command -v sudo) bash ~/deplo-uninstall.sh --yes --agent-only",
   );
   assert.doesNotMatch(uninstallCommand({ baseUrl: "https://x" }), /purge-data/);
   assert.match(uninstallCommand({ baseUrl: "https://x" }), /--agent-only/);
@@ -29,6 +30,12 @@ test("removes the agent service, binary, state, proxy and network", async () => 
   assert.match(script, /--filter label=deplo\.managed=true/);
   assert.match(script, /deplo-traefik/);
   assert.match(script, /deplo-ssh-gateway/);
+  assert.match(script, /--filter label=deplo\.builder;/);
+  assert.match(script, /--filter label=deplo\.team-builder;/);
+  assert.match(
+    script,
+    new RegExp(`NAMED_CONTAINERS=\\([^)]*\\b${SUSPENDED_PAGE_SERVICE}\\b`),
+  );
 });
 
 test("removes the control plane, by compose, before Traefik goes away under it", async () => {
@@ -84,6 +91,9 @@ test("is a dry run unless --yes, and never deletes data without --purge-data", a
   assert.doesNotMatch(beforePurge, /docker rmi/);
   assert.doesNotMatch(beforePurge, /rm -rf \/data/);
   assert.doesNotMatch(beforePurge, /rm -rf "\$DEPLO_DIR"/);
+  // /data/tools may hold somebody else's files: only the agent's own go.
+  assert.match(script.slice(purgeAt), /\/data\/tools\/\{railpack,syft\}-\*/);
+  assert.doesNotMatch(script, /rm -rf [^\n]*\/data\/tools /);
 
   const backupsAt = script.indexOf('if [ "$PURGE_BACKUPS" = true ]');
   assert.ok(backupsAt > 0, "the --purge-backups branch must exist");
@@ -103,7 +113,7 @@ test("--agent-only leaves the control plane's own volumes and directory alone", 
   );
 });
 
-test("--purge-data takes only the volumes of Deplo's own stacks", async () => {
+test("takes only the networks and volumes of Deplo's own stacks", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-uninstall-"));
   try {
     await mkdir(join(dir, "bin"));
@@ -116,7 +126,11 @@ case "$1 $2" in
   "ps -a") printf 'deplo-web\\ndeplo-db\\n' ;;
   "volume ls") printf '%s\\n' "deplo-web_data deplo-web" "deplo-web-uploads " \\
     "deplo-db_db-data deplo-db" "deplo-old-files " "deplo-myproject_data deplo-myproject" \\
-    "deplo-myproject-x " "deplo_deplo-postgres deplo" "other_data other" ;;
+    "deplo-myproject-x " "deplo_deplo-postgres deplo" "other_data other" \\
+    "deplo.builder " "deplo-builder-team_1f " "deplo-builder-mine " ;;
+  "network ls") printf '%s\\n' "bridge " "deplo-web_backend deplo-web" "deplo-team-team_1f " \\
+    "deplo-env-environ_2a " "deplo-preview-web__pr-7 " "deplo-team-mine " \\
+    "deplo-myproject_default deplo-myproject" ;;
 esac
 `,
       { mode: 0o755 },
@@ -124,15 +138,19 @@ esac
     const out = await bash(
       `set -Eeuo pipefail
 STACKS_DIR=${dir}/stacks
+${await shellFn("uninstall.sh", "deplo_projects")}
 ${await shellFn("uninstall.sh", "deplo_volumes")}
+${await shellFn("uninstall.sh", "deplo_networks")}
+echo "networks: $(deplo_networks | tr '\\n' ' ')"
 echo "agent: $(deplo_volumes | tr '\\n' ' ')"
 echo "full: $(deplo_volumes deplo_deplo-postgres | tr '\\n' ' ')"`,
       join(dir, "bin"),
     );
     assert.equal(
       out,
-      "agent: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files \n" +
-        "full: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files deplo_deplo-postgres \n",
+      "networks: deplo-web_backend deplo-team-team_1f deplo-env-environ_2a deplo-preview-web__pr-7 \n" +
+        "agent: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files deplo.builder deplo-builder-team_1f \n" +
+        "full: deplo-web_data deplo-web-uploads deplo-db_db-data deplo-old-files deplo_deplo-postgres deplo.builder deplo-builder-team_1f \n",
     );
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -180,4 +198,74 @@ test("takes deplo-clat away and puts the DNS resolvers NAT64 replaced back", asy
     /rm -f \/etc\/systemd\/resolved\.conf\.d\/deplo-nat64\.conf/,
   );
   assert.match(script, /run mv "\$f\.deplo-bak" "\$f"/);
+});
+
+test("takes the agent's firewall tables and keeps its router advert settings", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-uninstall-"));
+  try {
+    await mkdir(join(dir, "bin"));
+    await writeFile(
+      join(dir, "bin", "nft"),
+      `#!/bin/bash
+[ "$1" = list ] && [ "$4" = deplo_egress ] && exit 1
+echo "nft $*" >> ${dir}/nft.log`,
+      { mode: 0o755 },
+    );
+    const fn = await shellFn("uninstall.sh", "remove_agent_network_rules");
+    await bash(
+      `set -Eeuo pipefail
+       step(){ :; }; applied(){ :; }; run(){ "$@"; }
+       ${fn}
+       remove_agent_network_rules`,
+      join(dir, "bin"),
+    );
+    const log = await readFile(join(dir, "nft.log"), "utf8");
+    assert.match(log, /nft delete table inet deplo_bw\n/);
+    assert.match(log, /nft delete table inet deplo_hostguard\n/);
+    assert.doesNotMatch(log, /delete table inet deplo_egress/);
+    // Docker keeps IPv6 forwarding on: without the router advert files the host loses its route.
+    const script = await readFile("uninstall.sh", "utf8");
+    assert.doesNotMatch(
+      script,
+      /60-deplo-ipv6-ra|sysctl\.d(?!\/60-deplo-inotify\.conf\n)/,
+    );
+    assert.match(script, /rm -f \/etc\/sysctl\.d\/60-deplo-inotify\.conf\n/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("the uninstaller gives back the dedicated addresses the agent put on the server", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-addresses-"));
+  try {
+    const unit = join(dir, "deplo-addresses.service");
+    await writeFile(
+      unit,
+      [
+        "ExecStart=-/bin/sh -c 'echo 1 > /proc/sys/net/ipv4/ip_nonlocal_bind'",
+        "ExecStart=-/usr/sbin/ip -4 addr replace 203.0.113.20/32 dev eth0",
+        "ExecStart=-/usr/sbin/ip -6 addr replace 2001:db8::20/128 dev eth0 nodad preferred_lft 0",
+        "",
+      ].join("\n"),
+    );
+    const fn = await shellFn("uninstall.sh", "remove_bound_addresses");
+    const out = await bash(
+      `set -Eeuo pipefail
+       step(){ :; }; applied(){ :; }; run(){ echo "$@"; }
+       ADDRESS_UNIT=${unit}
+       ${fn}
+       remove_bound_addresses
+       ADDRESS_UNIT=${unit}.none
+       remove_bound_addresses`,
+    );
+    assert.deepEqual(out.trim().split("\n"), [
+      "ip addr del 203.0.113.20/32 dev eth0",
+      "ip addr del 2001:db8::20/128 dev eth0",
+      "systemctl disable --now deplo-addresses",
+      `rm -f ${unit}`,
+      "systemctl daemon-reload",
+    ]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

@@ -67,6 +67,8 @@ export const deployments = pgTable(
     creatorUserId: text("creator_user_id").references(() => users.id, {
       onDelete: "set null",
     }),
+    // The extension that deployed it, by slug, beside the person or alone (ADR-0053 §5).
+    creatorExtension: text("creator_extension"),
     creatorProvider: text("creator_provider"),
     createdAt: isoTimestamptz("created_at").notNull(),
     // Queued until GitHub lets it through: the queue starts it then, and a cancel drops the wait with the row.
@@ -76,11 +78,9 @@ export const deployments = pgTable(
     waitCount: integer("wait_count").notNull().default(0),
   },
   (t) => [
-    index("deployments_app_created_idx").on(
-      t.appId,
-      t.createdAt.desc(),
-      t.seq.desc(),
-    ),
+    index("deployments_app_created_idx").on(t.appId, t.createdAt, t.seq),
+    // The team's page reads the newest of every App at once.
+    index("deployments_created_idx").on(t.createdAt, t.seq),
     index("deployments_creator_user_idx").on(t.creatorUserId),
     index("deployments_queued_server_idx")
       .on(t.serverId, t.createdAt, t.seq)
@@ -92,11 +92,7 @@ export const deployments = pgTable(
     index("deployments_in_flight_app_idx")
       .on(t.appId)
       .where(sql`${t.status} in ('queued', 'building')`),
-    index("deployments_preview_idx").on(
-      t.previewId,
-      t.createdAt.desc(),
-      t.seq.desc(),
-    ),
+    index("deployments_preview_idx").on(t.previewId, t.createdAt, t.seq),
   ],
 );
 
@@ -146,6 +142,7 @@ export const appPreviews = pgTable(
     approvedByUserId: text("approved_by_user_id").references(() => users.id, {
       onDelete: "set null",
     }),
+    approvedByExtension: text("approved_by_extension"),
     approvedAt: isoTimestamptz("approved_at"),
     approvedSha: text("approved_sha"),
     deployKey: text("deploy_key").notNull(),

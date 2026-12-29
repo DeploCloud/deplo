@@ -8,6 +8,7 @@ import { recordActivity } from "../activity";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { getServerById } from "./roster";
 import { bringTraefikToPin } from "./traefik-pin";
+import { activityText } from "../../i18n/activity-text";
 
 // A server belongs to this Deplo only: on every link it hears which certificate authority is this Deplo's, and sets
 // aside what another Deplo left. https://deplo.build/docs/operations/servers/add-a-server
@@ -75,14 +76,14 @@ async function reconcile(serverId: string, claim: boolean): Promise<void> {
     const conn = await connectAgent(serverId);
     let r;
     try {
-      r = await conn.claimServer({ clusterIds: [], clusterHost: false });
+      r = await conn.claimServer({});
     } finally {
       conn.close();
     }
     if (r.restarting) {
       await recordActivity(
         "server",
-        `Setting aside what another Deplo left on ${server.name}`,
+        activityText("servers.claimed", { server: server.name }),
         "Deplo",
       );
       return;

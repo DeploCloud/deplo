@@ -33,7 +33,7 @@ export function defaultRoute(
   return {
     name,
     port,
-    ...domainTlsConfig(tls),
+    ...domainTlsConfig({ ...tls, name }),
     middlewares: [],
     securityHeaders: false,
     corsOrigins: [],
@@ -52,10 +52,7 @@ export async function routableRoutes(appId: string): Promise<RoutableDomain[]> {
     .map((d) => toRoutableDomain(d, all));
 }
 
-export function toRoutableDomain(
-  d: Domain,
-  siblings: Domain[] = [],
-): RoutableDomain {
+function toRoutableDomain(d: Domain, siblings: Domain[] = []): RoutableDomain {
   const tls = domainTlsConfig(d);
   return {
     name: d.name,

@@ -65,23 +65,21 @@ beforeEach(async () => {
 
 type Attempt = { ok: boolean; value?: unknown; code?: string };
 
-// A click by the owner unless told otherwise; "alone" is a cron run, with nobody behind it.
+// A click by the owner unless told otherwise.
 const call = async (
   action: string,
   input: unknown,
-  by: "alone" | { userId?: string; fn?: string } = {},
+  by: { userId?: string; fn?: string } = {},
 ): Promise<Attempt> => {
   const o = await runWorker(
     probe,
-    { group: "functions", name: by === "alone" ? "call" : (by.fn ?? "call") },
-    by === "alone"
-      ? { trigger: "cron", input: { action, input } }
-      : {
-          trigger: "ui",
-          teamId: TEAM_A,
-          userId: by.userId ?? USER_1,
-          input: { action, input },
-        },
+    { group: "functions", name: by.fn ?? "call" },
+    {
+      trigger: "ui",
+      teamId: TEAM_A,
+      userId: by.userId ?? USER_1,
+      input: { action, input },
+    },
   );
   if (!o.ok) return { ok: false, code: (o as { code?: string }).code };
   return o.value as Attempt;
@@ -286,29 +284,4 @@ test("what the person cannot reach is NOT_FOUND, and an input off the MCP shape 
     (await call("environments.manage", { op: "rename", id: "x" })).code,
     "BAD_INPUT",
   );
-});
-
-test("alone, a write is UNAVAILABLE and its decision row says why", async () => {
-  const r = await call(
-    "folders.create",
-    { teamId: TEAM_A, name: "Cron" },
-    "alone",
-  );
-  assert.deepEqual([r.ok, r.code], [false, "UNAVAILABLE"]);
-  assert.equal((await db.select().from(folders)).length, 0);
-  const rows = await db
-    .select({
-      decision: extensionDecisions.decision,
-      reason: extensionDecisions.reason,
-    })
-    .from(extensionDecisions)
-    .where(eq(extensionDecisions.action, "folders.create"));
-  assert.deepEqual(rows, [
-    {
-      decision: "deny",
-      reason: "writes without a person are not available yet",
-    },
-  ]);
-  // A read alone still runs.
-  assert.ok((await call("apps.list", { teamId: TEAM_A }, "alone")).ok);
 });

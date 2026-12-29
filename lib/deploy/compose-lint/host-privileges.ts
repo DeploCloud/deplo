@@ -1,3 +1,4 @@
+import { brandName } from "../../branding/current";
 import {
   composeTruthy,
   interpolates,
@@ -186,10 +187,6 @@ export function hostPrivilegeKeys(svc: Record<string, unknown>): string[] {
   return out;
 }
 
-export function composeNeedsHostPrivileges(composeYaml: string): boolean {
-  return composeHostPrivilegeKeys(composeYaml).length > 0;
-}
-
 export function composeHostPrivilegeKeys(composeYaml: string): string[] {
   const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(
     composeYaml,
@@ -206,20 +203,24 @@ export function composeHostPrivilegeKeys(composeYaml: string): string[] {
 }
 
 export const HOST_BIND = "a bind mount of a folder on the server";
+export const FOREIGN_VOLUME = "a volume it did not declare";
+export const HOST_BUILD = "a build that reaches the server";
+export const FOREIGN_NETWORK = "a network outside this app";
 
 export function composeHostReach(composeYaml: string): string[] {
   const out: string[] = [];
   if (composeHasHostBindMount(composeYaml)) out.push(HOST_BIND);
   const keys = composeHostPrivilegeKeys(composeYaml);
   if (keys.length > 0) out.push(keys.map((k) => `\`${k}\``).join(", "));
-  if (composeMountsForeignStorage(composeYaml))
-    out.push("a volume it did not declare");
-  if (composeBuildReachesHost(composeYaml))
-    out.push("a build that reaches the server");
-  if (composeJoinsForeignNetwork(composeYaml))
-    out.push("a network outside this app");
+  if (composeMountsForeignStorage(composeYaml)) out.push(FOREIGN_VOLUME);
+  if (composeBuildReachesHost(composeYaml)) out.push(HOST_BUILD);
+  if (composeJoinsForeignNetwork(composeYaml)) out.push(FOREIGN_NETWORK);
   return out;
 }
+
+// `oci-layout://` is an image folder on the server's disk, whatever its scheme suggests.
+const isHostContext = (src: string) =>
+  isHostBindSource(src) || /^oci-layout:/i.test(src.trim());
 
 export function composeBuildReachesHost(composeYaml: string): boolean {
   const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(
@@ -232,12 +233,12 @@ export function composeBuildReachesHost(composeYaml: string): boolean {
     const b = (raw as Record<string, unknown>).build;
     if (b == null) continue;
     if (typeof b === "string") {
-      if (isHostBindSource(b)) return true;
+      if (isHostContext(b)) return true;
       continue;
     }
     if (typeof b !== "object" || Array.isArray(b)) continue;
     const rec = b as Record<string, unknown>;
-    if (typeof rec.context === "string" && isHostBindSource(rec.context))
+    if (typeof rec.context === "string" && isHostContext(rec.context))
       return true;
     if (typeof rec.dockerfile === "string" && isHostBindSource(rec.dockerfile))
       return true;
@@ -249,7 +250,7 @@ export function composeBuildReachesHost(composeYaml: string): boolean {
       : ac && typeof ac === "object"
         ? Object.values(ac as Record<string, unknown>).map((v) => String(v))
         : [];
-    if (acSources.some((s) => isHostBindSource(s))) return true;
+    if (acSources.some(isHostContext)) return true;
     if (rec.ssh != null && (Array.isArray(rec.ssh) ? rec.ssh.length > 0 : true))
       return true;
     if (composeTruthy(rec.privileged) || isInterpolated(rec.privileged))
@@ -312,9 +313,9 @@ export function composeUsesExternalMerge(composeYaml: string): string | null {
   return null;
 }
 
-export function externalMergeMessage(key: string): string {
+export function externalMergeMessage(key: string, brand = brandName()): string {
   return (
-    `\`${key}\` merges configuration from another file, which Deplo can't inspect ` +
+    `\`${key}\` merges configuration from another file, which ${brand} can't inspect ` +
     `before it deploys - it could pull in host access or another team's hostname ` +
     `past the checks here. Inline what you need into this compose file instead.`
   );

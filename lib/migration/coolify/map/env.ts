@@ -1,8 +1,8 @@
 import { parseEnvBlob, sharedRefsIn } from "../../map/env";
 import type { SharedRef } from "../../map/env";
-import type { CoolifyEnv } from "../client";
+import type { CoolifyEnv } from "../api-types";
 
-export interface CoolifyEnvRead {
+interface CoolifyEnvRead {
   blob: string;
   previewKeys: string[];
   previewBlob: string;
@@ -14,13 +14,15 @@ export interface CoolifyEnvRead {
   secretKeys: string[];
 }
 
-// A space before `#` starts a comment in a .env, so such a value travels quoted too.
+const readsAs = (text: string, value: string) =>
+  parseEnvBlob(`K=${text}`)[0]?.value === value;
+
+// Quoted whenever the .env reader would take it for something else; a value the panel quoted itself stays as it is.
 function serializeValue(value: string): string {
-  if (!value.includes("\n") && !/\s#/.test(value)) return value;
+  const quoted = /^(["'])[^]*\1$/.test(value);
+  if (quoted || (!/^["']/.test(value) && readsAs(value, value))) return value;
   for (const q of ["'", '"'])
-    if (value.startsWith(q) && value.endsWith(q)) return value;
-  if (!value.includes("'")) return `'${value}'`;
-  if (!value.includes('"')) return `"${value}"`;
+    if (readsAs(`${q}${value}${q}`, value)) return `${q}${value}${q}`;
   return value;
 }
 
@@ -48,7 +50,9 @@ export function coolifyEnvBlob(rows: CoolifyEnv[]): CoolifyEnvRead {
     const key = r.key?.trim();
     if (!key) continue;
     const raw = r.real_value ?? r.value;
-    if (typeof raw === "string") sawValue = true;
+    // A value the token may not read is left out; null is one nobody ever set.
+    const hidden = r.real_value === undefined && r.value === undefined;
+    if (!hidden) sawValue = true;
     const value = typeof raw === "string" ? raw : "";
     if (typeof r.value === "string" && !r.is_preview)
       sharedRefs.push(...sharedRefsIn([{ key, value: r.value }]));
@@ -57,8 +61,7 @@ export function coolifyEnvBlob(rows: CoolifyEnv[]): CoolifyEnvRead {
       previewLines.set(key, `${key}=${serializeValue(value)}`);
       continue;
     }
-    if (typeof raw !== "string" || (r.is_shown_once && !value))
-      unreadableKeys.push(key);
+    if (hidden || (r.is_shown_once && !value)) unreadableKeys.push(key);
     if (r.is_shown_once && value) secretKeys.push(key);
     if (r.is_buildtime && !r.is_runtime) buildOnlyKeys.push(key);
     if (

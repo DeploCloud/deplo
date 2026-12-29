@@ -3,26 +3,19 @@
     "updates": "Updates",
     "general": "General",
     "migrations": "Migrations",
-    "branding": "Branding",
-    "extensions": "Extensions"
+    "branding": "Branding"
   },
   "header": {
     "about": "About"
   },
-  "general": {
-    "instance": "Instance"
-  },
   "access": {
-    "title": "Panel access",
     "address": "Address",
     "backupAddress": "Backup address",
-    "https": "HTTPS",
     "tunnel": "Cloudflare Tunnel",
     "changeAddress": "Change address",
     "moveTo": "Move the panel to {url}?",
     "serveAt": "Serve the panel at {url}?",
     "proxyRestarts": "The proxy restarts: sites on this server are unreachable for a few seconds",
-    "pointsHere": "Points at this server",
     "notPointingHere": "Does not point at this server"
   },
   "address": {
@@ -39,6 +32,10 @@
     "pointsHere": "points at this server",
     "resolvesElsewhere": "It resolves somewhere else",
     "notResolving": "It does not resolve yet",
+    "notHereYet": "{host} doesn't point at this server yet, so the panel won't open there",
+    "moved": "The panel is moving to {host}",
+    "movedHint": "Open it there in a few seconds and sign in again.",
+    "openMoved": "Open",
     "answersWith": "Answers with <mono>{ips}</mono>",
     "type": "Type",
     "name": "Name",
@@ -48,42 +45,26 @@
     "info": "The generated address that answers when your domain does not. Without it, recovering a panel whose domain broke means a command on the server, over SSH.",
     "noServer": "Add this server under Settings, Servers and {brand} generates one.",
     "ownAddress": "This is the panel's own address right now. Give it a domain first.",
-    "routesNowhere": "It routes nowhere. Your domain is the only way to the panel.",
-    "resolvesHere": "It resolves to this server, so it answers with no DNS to set up.",
-    "copy": "Copy the backup address",
-    "reveal": "Reveal the backup address",
-    "hide": "Hide the backup address",
     "confirmTitle": "Turn the backup address off?",
     "confirmBody": "The panel answers at <strong>{host} and nowhere else</strong>.",
     "consequence": "If that domain, its DNS or its certificate breaks, the way back in is a command on the server, over SSH.",
     "confirm": "Turn it off"
   },
   "https": {
-    "info": "Off serves the panel over plain http, for an internal network where no certificate can be issued. Passwords then cross the network in clear.",
-    "selfSigned": "Self-signed",
-    "turnOff": "Turn HTTPS off",
-    "turnOn": "Turn HTTPS on",
-    "noteUnencrypted": "Anyone signing in sends their password unencrypted, and that is on you",
-    "noteReachable": "The address has to reach this server from the internet for the certificate to be issued",
     "unencrypted": "Anyone signing in sends their password unencrypted.",
-    "untrusted": "The browser does not recognise this certificate. Give the panel your own address above to get one it does.",
-    "letsEncrypt": "Let's Encrypt issues the certificate, and renews it on its own."
+    "untrusted": "The browser does not recognise the certificate. An address of your own gets one it does."
   },
   "tunnel": {
     "info": "Cloudflare carries the panel's traffic over a connection this server opens, so the panel works behind a home or office router.",
-    "notConnected": "Not connected",
     "unchanged": "The address stays, and Cloudflare starts carrying its traffic.",
     "turnOff": "Turn off the tunnel",
     "turnOn": "Turn on the tunnel",
     "moved": "The panel moved to {url}",
-    "served": "Cloudflare now serves the panel at {url}",
     "noteOffReach": "This address has to reach this server from the internet, or the panel stays on the tunnel",
     "noteOffDeletes": "{brand} deletes the tunnel and its DNS record in Cloudflare",
     "noteOnCreates": "{brand} creates the tunnel in Cloudflare and points {host} at it",
     "theAddress": "the address",
-    "idle": "Reach the panel through Cloudflare, with no port to open on this server.",
     "unknown": "Cloudflare did not say how the tunnel is doing.",
-    "healthy": "Cloudflare serves {host}, certificate included.",
     "down": "The tunnel is not connected. Check that this server can reach the internet.",
     "setup": {
       "titleChange": "Change the tunnel's address",
@@ -120,7 +101,6 @@
     "getBackIn": "You can always get back in at <mono>{url}</mono>",
     "rows": {
       "passkeys": "{passkeys, plural, one {# passkey} other {# passkeys}} on {people, plural, one {# account} other {# accounts}} stop working - everyone registers a new one",
-      "losesHttps": "Browsers that loaded this panel over https will refuse plain http here for months",
       "deployHooks": "{count, plural, one {# deploy hook} other {# deploy hooks}} keep the old address - re-copy each URL from the app's settings",
       "inviteLinks": "{count, plural, one {# invite link} other {# invite links}} point at the old address - copy and send them again",
       "push": "{count, plural, one {# notification subscription} other {# notification subscriptions}} stop - each person turns them back on",
@@ -130,7 +110,6 @@
     }
   },
   "updates": {
-    "art": "A timeline of {product} releases, with the one this instance runs marked",
     "safeInfo": "{product} saves a copy of its database first, keeps every setting, and puts the old version back if the new one fails.",
     "commitTarget": "commit {sha}",
     "confirmTitle": "Update {product} to {target}?",
@@ -139,18 +118,17 @@
     "confirmRelease": "The machine {product} runs on pulls the new version and restarts the panel. It takes about a <strong>minute</strong>.",
     "confirmConsequence": "The dashboard is unreachable while it restarts. Deployed apps, sites and databases keep running.",
     "update": "Update",
-    "autoOn": "Automatic updates on",
-    "autoOff": "Automatic updates off",
-    "channelLine": "{channel} channel",
     "tryAgainIn": "Try again in {time}",
     "checking": "Checking",
-    "checkNow": "Check now",
-    "checkedJustNow": "Checked just now",
-    "checkedAgo": "Checked {ago}",
     "whatChanged": "What changed",
     "updateLog": "Update log",
     "stranded": "<strong>{name}</strong> is offline and will be unusable until its server agent updates.",
     "strandedOn": "<strong>{name}</strong> is offline on server agent v{version} and will be unusable until its server agent updates.",
+    "strandedExtension": {
+      "min": "<strong>{name}</strong> will stop: it needs {product} {version} or later. Its data is kept.",
+      "max": "<strong>{name}</strong> will stop: it works up to {product} {version}. Its data is kept.",
+      "api": "<strong>{name}</strong> will stop: it needs version {version} of the extension API. Its data is kept."
+    },
     "refused": "The update to {product} {version} did not install",
     "refusedAny": "An update did not install",
     "readFirst": "Before you update to {version}",
@@ -162,27 +140,52 @@
       "startedBy": "{actor} started it.",
       "automatic": "An automatic update.",
       "reloads": "This page reloads itself when {product} is back.",
-      "building": "Building commit {commit}",
-      "updatingTo": "Updating to v{version}",
+      "step": {
+        "build": "Building the new version.",
+        "check": "Checking the server.",
+        "backup": "Saving a copy of {product}'s database.",
+        "download": "Downloading the new version.",
+        "restart": "Restarting {product}. Your apps keep running.",
+        "start": "Starting the new version."
+      },
       "couldNotUpdate": "{product} could not update itself",
       "couldNotCheck": "Couldn't check for updates",
       "historyFailed": "The release history did not load.",
-      "commitAvailable": "Commit {sha} is available",
-      "available": "{product} {version} is available",
       "youreOn": "You're on {version}.",
       "commitBlocked": "Commit {sha} can't be installed yet",
       "gettingReady": "Getting ready for the next update",
       "cantInstall": "{product} {version} can't be installed yet",
+      "devOff": "Turn on developer mode to get new commits",
+      "devOffLine": "Set the channel to Canary in General, then click the version in About {product} ten times. Or wait for the next release.",
       "needsAttention": "A server needs attention",
       "updatingServers": "Updating your servers",
       "serversOn": "{done} of {total, plural, one {# server is} other {# servers are}} on the latest version.",
-      "onCanary": "You're on a canary",
-      "onCanaryLine": "v{version}. The next stable version shows up here.",
-      "upToDate": "{product} is up to date",
-      "devNone": "You're on {version}. No commit of {branch} has passed every check yet.",
-      "devNewest": "You're on {version}, the newest commit of {branch} that passed every check.",
-      "devNewer": "You're on {version}, newer than every commit of {branch} that passed every check."
-    }
+      "devNone": "Nothing to install on {branch} yet.",
+      "devNewest": "The latest on {branch}.",
+      "devNewer": "Ahead of {branch}.",
+      "label": {
+        "ok": "Up to date",
+        "new": "New version",
+        "commit": "New commit",
+        "updating": "Updating",
+        "checking": "Checking"
+      },
+      "commit": "Commit {sha}",
+      "rc": "Release candidate {n}",
+      "canary": "Canary {n}",
+      "takes": "Takes about a minute, and your apps keep running.",
+      "nextStable": "The next stable version shows up here."
+    },
+    "secondsLeft": "About {count, plural, one {# second} other {# seconds}} left",
+    "minutesLeft": "About {count, plural, one {# minute} other {# minutes}} left",
+    "updateNow": "Update now",
+    "readNotes": "Read the notes",
+    "whatsNew": "What's new",
+    "seeAll": "See everything",
+    "history": "Version history",
+    "historyDescription": "What changed in each version of {product}.",
+    "versions": "{count, plural, one {# version} other {# versions}}",
+    "installedAgo": "Installed {ago}"
   },
   "changelog": {
     "unreadable": "Couldn't read the release history",
@@ -193,7 +196,6 @@
     "available": "Update available",
     "canary": "Canary",
     "dev": "Dev",
-    "older": "Show older versions",
     "noNotes": "This release shipped without notes.",
     "openOnGithub": "Open on GitHub",
     "contributors": "Contributors",
@@ -206,10 +208,6 @@
     "loading": "Loading the update log",
     "empty": "No updates yet",
     "emptyBody": "Each update of {product} shows up here, with who started it and how it went.",
-    "when": "When",
-    "what": "What happened",
-    "version": "Version",
-    "byColumn": "By",
     "by": {
       "automatic": "Automatic",
       "installer": "Installer",
@@ -225,11 +223,11 @@
       "held": "{version} needs you"
     },
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "from": "From {version}"
   },
   "prefs": {
-    "channel": "Channel",
-    "channelInfo": "Canary versions come out before a version is marked stable. They never install automatically.",
+    "channel": "Update channel",
     "channelName": {
       "stable": "Stable",
       "canary": "Canary",
@@ -247,7 +245,7 @@
     "branch": {
       "title": "Branch",
       "required": "Name a branch.",
-      "info": "This server builds each commit itself, with up to 5 GB of memory. Automatic updates never install one.",
+      "info": "This server builds each commit itself, with up to 5 GB of memory.",
       "description": "The branch of {product}'s repository its commits come from."
     }
   },
@@ -267,7 +265,15 @@
       "installs": "{version} installs itself {when} ({timezone}).",
       "postponed": "Postponed {times, plural, one {once} other {# times}}, last by {name}.",
       "nextCheck": "Next check {when} ({timezone}).",
-      "on": "On."
+      "on": "On.",
+      "prerelease": "New versions install as soon as they are out and nothing is running."
+    },
+    "force": {
+      "title": "Turn on automatic updates anyway?",
+      "body": "Canary versions, and commits in developer mode, <strong>install themselves as soon as they are out</strong>, day or night.",
+      "consequence": "At your own risk: a version can break your existing configuration, the panel or a server agent. Not recommended.",
+      "confirm": "Accept the risk and turn on",
+      "done": "Automatic updates are on"
     },
     "schedule": {
       "title": "When {product} updates itself",
@@ -299,10 +305,8 @@
     "developerMode": "Developer mode has been enabled",
     "title": "About {product}",
     "description": "{product} is <strong>open source</strong>, and so is the software it is built on.",
-    "version": "Version",
     "commit": "Commit",
     "unknown": "Unknown",
-    "license": "License",
     "source": "Source code",
     "licenses": "Open source licenses",
     "failed": "The license list did not load",
@@ -321,19 +325,18 @@
     "noFile": "No license file ships with this package; its source carries the license."
   },
   "facts": {
-    "title": "This instance",
-    "version": "Version",
-    "commit": "Commit",
-    "address": "Address",
     "runsOn": "Runs on",
     "agent": "Server agent",
-    "unknown": "unknown",
-    "notAdded": "Not added as a server"
+    "notAdded": "Not added as a server",
+    "profile": "Profile",
+    "profiles": {
+      "standard": "Standard",
+      "hosting": "Hosting"
+    }
   },
   "owner": {
     "title": "Instance owner",
     "info": "The owner is the one account no other admin can demote, suspend or delete. Only they can hand the instance to someone else.",
-    "belongsTo": "This instance belongs to <owner>{name}</owner>.",
     "nobody": "Nobody owns this instance yet.",
     "noOther": "There is no other instance admin to hand it to. Make someone an admin under Users first.",
     "transfer": "Transfer",
@@ -351,33 +354,36 @@
     "code": "Code from your authenticator app",
     "pickError": "Pick an instance admin."
   },
-  "logs": {
-    "title": "Log search range",
-    "info": "A limit on what can be asked for, not on what a server keeps. Logs rotate by size, so an older window can come back empty.",
-    "description": "How far back the time range on a log page can reach.",
-    "unit": "{count, plural, one {day} other {days}}"
-  },
-  "history": {
-    "summary": "{count, plural, one {# deployment} other {# deployments}} per App · {period} of Activity",
-    "years": "{count, plural, one {# year} other {# years}}",
-    "days": "{count, plural, one {# day} other {# days}}",
+  "retention": {
+    "title": "How long to keep",
+    "days": "{count, plural, one {day} other {days}}",
+    "perApp": "per App",
+    "logs": {
+      "title": "Logs",
+      "info": "How far back a log page can reach. Logs rotate by size, so an older window can come back empty."
+    },
     "deployments": {
-      "title": "Deployments kept",
-      "info": "Older ones are removed with their build logs by the regular cleanup.",
-      "description": "How many past deployments of each App stay, with their build logs. The live one and the ones you can roll back to always stay.",
-      "unit": "per App"
+      "title": "Deployments",
+      "info": "Past ones of each App, with their build logs. The live one and the ones you can roll back to always stay."
     },
     "activity": {
-      "title": "Activity kept",
-      "info": "Older entries are removed by the regular cleanup.",
-      "description": "How long an Activity entry stays, in every team.",
-      "unit": "days"
-    }
+      "title": "Activity",
+      "info": "How long an entry stays, in every team."
+    },
+    "connections": {
+      "title": "Connections",
+      "info": "The addresses Apps connect to, up to 10 GB on each server."
+    },
+    "access": {
+      "title": "Visits",
+      "info": "Who visited the Apps, up to 10 GB on each server."
+    },
+    "notApplied": "Not changed yet on {servers}: each one takes it when it next connects."
   },
   "usage": {
-    "title": "Anonymous usage statistics",
+    "title": "Usage statistics",
     "info": "Off stops the next report and clears the instance id, so turning it on again starts a history that cannot be joined to the old one.",
-    "description": "One report a day with versions, counts and feature switches, and nothing that names this instance.",
+    "description": "One anonymous report a day with versions, counts and feature switches, and nothing that names this instance.",
     "forcedOff": "Turned off by the install",
     "lastSent": "Last sent: {when}",
     "never": "Never",
@@ -392,24 +398,16 @@
     },
     "recipient": "Anonymous usage statistics go to {product}, the software this platform runs on."
   },
-  "securityUpdates": {
-    "title": "Security updates",
-    "info": "{brand} sends OSV.dev the name and version of each package your apps use, nothing that names your apps or this {brand}.",
-    "failing": "Couldn't reach OSV.dev since {since}.",
-    "checked": "Checks every app and database. Last checked {ago}.",
-    "notChecked": "Checks every app and database. Not checked yet."
-  },
-  "experiments": {
-    "title": "Experimental features",
-    "description": "Features still in testing, for every team.",
-    "descriptionNone": "Features still in testing, for every team. None right now.",
-    "notInUse": "Not in use.",
-    "confirmTitle": "Turn off experimental features?",
-    "inUse": "{label}: {usage}.",
-    "confirm": "Turn them off"
+  "betaFeatures": {
+    "features": {
+      "extensions": {
+        "label": "Extensions",
+        "description": "Install packages that add features to the panel."
+      }
+    }
   },
   "teamAgents": {
-    "art": "Several AI agents reaching {brand} through one door",
+    "art": "Several AI agents reaching {brand} through one switch",
     "title": "AI agents",
     "info": "Off, no member can reach this team from an agent, and the agents already connected stop working here.",
     "allow": "Allow AI agents",
@@ -442,7 +440,7 @@
     "description": "Show repositories created in the last 7 days on the Overview, ready to deploy."
   },
   "branding": {
-    "identity": "Name and images",
+    "identity": "Identity",
     "links": "Links",
     "email": "Email",
     "name": {
@@ -450,11 +448,11 @@
       "description": "In page titles, emails and every message. Empty keeps {product}."
     },
     "logoLight": {
-      "title": "Logo on light backgrounds",
+      "title": "Light logo",
       "description": "The sidebar and the login in the light theme, and emails."
     },
     "logoDark": {
-      "title": "Logo on dark backgrounds",
+      "title": "Dark logo",
       "description": "The sidebar and the login in the dark theme. Without one, the light logo shows."
     },
     "icon": {
@@ -463,23 +461,18 @@
     },
     "supportUrl": {
       "title": "Support",
-      "description": "Where people ask for help, from the login and the account menu.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Privacy policy",
-      "description": "Linked from the login and the account menu.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Terms of service",
-      "description": "Linked from the login and the account menu.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
-      "title": "Sender name",
-      "description": "The name the instance's emails come from. Empty uses the name above.",
-      "placeholder": "Acme Cloud"
+      "title": "Sender name"
     },
     "senderAddress": {
       "title": "Sender address",
@@ -488,7 +481,6 @@
     },
     "signature": {
       "title": "Signature",
-      "description": "Under every email of the instance. One text, the same in every language.",
       "placeholder": "The Acme Cloud team"
     },
     "poweredBy": {
@@ -524,17 +516,24 @@
     "testSent": "Test email sent to {email}"
   },
   "extensions": {
-    "title": "Installed extensions",
-    "upload": "Upload extension",
     "uploadShort": "Upload",
     "emptyTitle": "No extensions installed",
     "emptyDescription": "Extensions add features to the panel. Upload a .depx package, or drop one on this page.",
+    "emptyNoUploads": "Extensions add features to the panel. None is available for this {brand} yet.",
     "loadFailed": "Extensions could not be loaded",
-    "by": "{version} by {author}",
     "unverified": "Unverified",
     "unverifiedHint": "Not signed by the marketplace: it was uploaded by hand.",
+    "profile": "Part of this hosting {brand}",
+    "profileHint": "It updates together with {brand} and can't be uninstalled.",
+    "developmentKey": "Development key",
+    "developmentKeyHint": "Signed with the key of a test build, not of a release.",
     "incompatible": "Incompatible",
-    "incompatibleHint": "This version of {brand} cannot run it.",
+    "incompatibleHint": "This version of {brand} cannot run it",
+    "incompatibleBody": {
+      "min": "It needs {brand} {version} or later. Its code and pages are off and its data is kept. Update {brand} to bring it back.",
+      "max": "It works up to {brand} {version}. Its code and pages are off and its data is kept. Upload a newer version of it, or uninstall it.",
+      "api": "It needs version {version} of the extension API, which {brand} no longer has. Its code and pages are off and its data is kept. Upload a newer version of it, or uninstall it."
+    },
     "uninstall": "Uninstall",
     "uninstallTitle": "Uninstall {name}?",
     "uninstallBody": "{name} is removed from {brand} and its files are deleted.",
@@ -586,7 +585,8 @@
       "destinations": "Where it connects",
       "noDestinations": "It connects to nothing outside {brand}.",
       "showDetails": "Show details",
-      "hideDetails": "Hide details"
+      "hideDetails": "Hide details",
+      "webhooks": "Who can call it from outside"
     },
     "worker": {
       "running": "Running",
@@ -599,13 +599,13 @@
       "resumed": "{name} is back on"
     },
     "removedData": {
-      "title": "Data of removed extensions",
       "meta": "{size} · removed {when}",
       "delete": "Delete",
       "deleteTitle": "Delete the data of {name}?",
       "deleteBody": "Everything {name} stored is deleted for good. Installing it again starts empty.",
       "deleteConfirm": "Delete data",
-      "deleted": "Data of {name} deleted"
+      "deleted": "Data of {name} deleted",
+      "summary": "Data of {count, plural, one {# removed extension} other {# removed extensions}} · {size}"
     },
     "plain": {
       "appsRead": "Reads your apps",
@@ -625,7 +625,6 @@
       "basicAuth": "Puts a password on your apps",
       "envRead": "Reads your variable names, with values hidden",
       "envWrite": "Changes and deletes your variables",
-      "secretsReveal": "Reads hidden values in clear",
       "databasesRead": "Reads your databases",
       "databasesCreate": "Creates databases",
       "databasesConfigure": "Changes database settings",
@@ -643,7 +642,7 @@
       "environments": "Manages project environments",
       "logs": "Reads logs",
       "metrics": "Reads metrics",
-      "monitoring": "Turns metrics history on and off",
+      "monitoring": "Turns metrics history on and off, for every team",
       "activity": "Reads the activity log",
       "teamRead": "Reads your team and its members",
       "notifications": "Manages notifications",
@@ -656,7 +655,7 @@
       "fetch": "Calls {host}",
       "fetchConfigurable": "Calls the address set in “{setting}”",
       "events": "Is told when {event} happens",
-      "slot": "Adds itself to {slot}",
+      "slot": "Shows in the panel · {place}",
       "unknown": "{name}"
     },
     "update": {
@@ -673,6 +672,9 @@
       "changed": "What it changes",
       "removed": "What it removes",
       "takenFromAll": "Taken from every role and member",
+      "quota": "May keep up to {after} MB of data, was {before} MB",
+      "settingsTitle": "It needs its settings",
+      "settingsBody": "After the update, fill in {labels} in its settings. Until then it may not work.",
       "wasLabel": "Was “{label}”",
       "before": "Before:",
       "now": "Now:",
@@ -686,7 +688,74 @@
         "index": "Faster lookups in “{table}”"
       },
       "confirm": "Update",
-      "done": "{name} updated to {version}"
+      "done": "{name} updated to {version}",
+      "webhook": "Can be called from outside: “{label}”"
+    },
+    "settings": {
+      "menu": "Settings",
+      "description": "One value for the whole instance. Only instance admins and the people they choose see them.",
+      "optional": "(optional)",
+      "stored": "Saved. Type a new one to replace it",
+      "remove": "Remove",
+      "removed": "Removed when you save",
+      "keep": "Keep it",
+      "allowPrivate": "Allow a private address",
+      "allowPrivateInfo": "For a server on your own network. {brand}'s own address and services stay closed.",
+      "missingTitle": "It is waiting for its settings",
+      "missingBody": "Fill in {labels} so it can work.",
+      "open": "Open settings",
+      "webhookInfo": "Paste it in the service that calls it. Whoever has this address can.",
+      "webhookCopy": "Copy the address",
+      "webhookShow": "Show the address",
+      "webhookHide": "Hide the address",
+      "webhookPublic": "Anyone can call it: the extension checks the key.",
+      "approved": "Addresses {name} can contact",
+      "approvedNone": "None yet. You add them on the pages of {name}.",
+      "approvedInfo": "{brand} lets the extension send requests to these too. They are approved from its own pages.",
+      "approvedPrivate": "Private address"
+    },
+    "webhookSync": "Answers the caller",
+    "detail": {
+      "tabs": {
+        "overview": "Overview",
+        "activity": "Activity"
+      },
+      "open": "Open",
+      "found": {
+        "title": "Where you find it",
+        "team": "“{title}” in the team menu",
+        "instance": "“{title}” in Settings, under System",
+        "schedule": "Works on its own · {when}",
+        "none": "It adds nothing to the panel."
+      },
+      "edit": "Edit",
+      "notSet": "Not set",
+      "data": {
+        "title": "Data",
+        "used": "Space used",
+        "of": "{used} of {max}",
+        "none": "It keeps no data of its own."
+      },
+      "activityEmpty": "What {name} does in this team shows up here. The rest is under “{filter}”."
+    },
+    "by": "{version} by {author}",
+    "places": {
+      "app_badge": "A badge beside each App's name",
+      "app_sidebar": "A row on each App's page",
+      "app_page": "An entry in each App's menu",
+      "app_settings": "An entry in each App's settings",
+      "app_monitoring": "A chart in each App's Monitoring",
+      "app_domains": "A button above each App's domains",
+      "app_variables": "Entries in the menu that adds a variable",
+      "app_logs": "A button above each App's logs",
+      "domain_badge": "A badge beside each domain",
+      "deployment_badge": "A badge beside each deployment",
+      "deployment_details": "A row on each deployment's page",
+      "database_details": "A row on each database's page",
+      "server_line": "A line on each server's card",
+      "overview_add": "Entries in the Overview's Add menu",
+      "notifications_add": "A channel in Notifications",
+      "search": "Entries in the search"
     }
   }
 }

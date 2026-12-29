@@ -17,6 +17,8 @@ import {
   renameDatabase,
   updateDatabaseLogo,
 } from "./settings";
+import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
+import type { AgentConnection } from "../../infra/agent-client/connection";
 import { asUser1, seedBase } from "./databases-test-helpers";
 
 let db: TestDb;
@@ -97,6 +99,58 @@ test("updateDatabaseImage: set + clear round-trip, syntax rejected", async () =>
       updateDatabaseImage("db_img", { version: "not a tag!" }),
       /valid image tag/,
     );
+  });
+});
+
+test("updateDatabaseImage: a version that cannot open the data is refused, whatever was only saved", async () => {
+  await seedDatabase(db, { id: "db_v", name: "v", type: "mysql" });
+  const running = "mysql:8.4";
+  await db
+    .update(databasesTable)
+    .set({ version: "9" })
+    .where(eq(databasesTable.id, "db_v"));
+  __setAgentConnectorForTest(
+    async () =>
+      ({
+        readStack: async () => ({
+          exists: true,
+          yaml: `services:\n  db-v:\n    image: ${running}\n`,
+        }),
+        close: () => {},
+      }) as unknown as AgentConnection,
+  );
+  try {
+    await asUser1(async () => {
+      await updateDatabaseImage("db_v", { version: "8.4" });
+      await assert.rejects(
+        updateDatabaseImage("db_v", { version: "8.0" }),
+        /written by version 8\.4, and version 8\.0 cannot open it/,
+      );
+      await assert.rejects(
+        updateDatabaseImage("db_v", { customImage: "mysql:5.7" }),
+        /Restore from file/,
+      );
+      await updateDatabaseImage("db_v", { customImage: "mysql:latest" });
+      assert.equal((await getDatabase("db_v"))?.customImage, "mysql:latest");
+    });
+  } finally {
+    __setAgentConnectorForTest();
+  }
+});
+
+test("updateDatabaseImage: with its server silent the saved version decides, and one that failed can go back", async () => {
+  await seedDatabase(db, { id: "db_pg", name: "pg" });
+  await asUser1(async () => {
+    await assert.rejects(
+      updateDatabaseImage("db_pg", { version: "17" }),
+      /written by version 16, and version 17 cannot open it/,
+    );
+    await db
+      .update(databasesTable)
+      .set({ status: "error", version: "17" })
+      .where(eq(databasesTable.id, "db_pg"));
+    await updateDatabaseImage("db_pg", { version: "16" });
+    assert.equal((await getDatabase("db_pg"))?.version, "16");
   });
 });
 

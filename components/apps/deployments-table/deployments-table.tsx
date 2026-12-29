@@ -30,6 +30,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
 import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
 import { IN_PROGRESS, useLiveDeploymentStatuses } from "./deployment-status";
+import { runningIds } from "./status-overlay";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
 import {
   DeploymentTableRow,
@@ -62,9 +63,11 @@ export function DeploymentsTable({
   showServer = false,
   scopeAppId,
   canManage,
+  canDelete,
   canRollbackApps = false,
   loading = false,
   complete = true,
+  capped = false,
 }: {
   deployments: DeploymentRow[];
   header?: React.ReactNode;
@@ -73,9 +76,12 @@ export function DeploymentsTable({
   showServer?: boolean;
   scopeAppId?: string;
   canManage: boolean;
+  canDelete: boolean;
   canRollbackApps?: boolean;
   loading?: boolean;
   complete?: boolean;
+  /** The list stops at its limit: older deployments exist that it does not carry. */
+  capped?: boolean;
 }) {
   const t = useTranslations("deployments.table");
   const tsel = useTranslations("shared.selection");
@@ -126,12 +132,19 @@ export function DeploymentsTable({
   const columnSort = useTableSort(filters.sorted, DEPLOYMENT_SORT);
   const pageRows = columnSort.rows.slice(0, paged.length);
 
+  const running = React.useMemo(() => runningIds(deployments), [deployments]);
   const selectableIds = React.useMemo(
     () =>
       visible
-        .filter((d) => !IN_PROGRESS.has(d.status) && !d.appMigrating)
+        .filter(
+          (d) =>
+            !IN_PROGRESS.has(d.status) &&
+            !d.appMigrating &&
+            !d.appReadOnly &&
+            !running.has(d.id),
+        )
         .map((d) => d.id),
-    [visible],
+    [visible, running],
   );
   const inProgressCount = React.useMemo(
     () => visible.filter((d) => IN_PROGRESS.has(d.status)).length,
@@ -249,11 +262,11 @@ export function DeploymentsTable({
   }
 
   const colSpan =
-    5 + (showApp ? 1 : 0) + (showServer ? 1 : 0) + (canManage ? 1 : 0);
+    5 + (showApp ? 1 : 0) + (showServer ? 1 : 0) + (canDelete ? 1 : 0);
   // Their counts and sweeps read every row, so they wait for the rest of the list.
   const bulkReady = complete;
   const showStopAll = canManage && inProgressCount > 0;
-  const showDeleteAll = canManage && selectableIds.length > 0;
+  const showDeleteAll = canDelete && selectableIds.length > 0;
 
   return (
     <div
@@ -328,7 +341,7 @@ export function DeploymentsTable({
         <Table className="max-md:block max-md:[&_td]:whitespace-normal">
           <TableHeader className="max-md:hidden">
             <TableRow className="hover:bg-transparent">
-              {canManage && (
+              {canDelete && (
                 <TableHead className="w-10">
                   <SimpleTooltip
                     content={
@@ -423,7 +436,9 @@ export function DeploymentsTable({
                   showApp={showApp}
                   showServer={showServer}
                   canManage={canManage}
+                  canDelete={canDelete}
                   canRollbackApps={canRollbackApps}
+                  running={running.has(d.id)}
                   checked={selectableSet.has(d.id) && selected.has(d.id)}
                   liveStatus={liveStatusOf(d.id, d.status)}
                   onOpen={openDeployment}
@@ -497,7 +512,10 @@ export function DeploymentsTable({
       <ConfirmAction
         open={deleteAllOpen}
         onOpenChange={setDeleteAllOpen}
-        title={t("deleteAllTitle", { count: selectableIds.length })}
+        title={t(
+          capped && !hasClientNarrower ? "deleteAllAtLeast" : "deleteAllTitle",
+          { count: selectableIds.length },
+        )}
         description={t.rich("deleteAllDescription", {
           scope: scopeText,
           strong: (c) => <strong>{c}</strong>,
@@ -571,6 +589,7 @@ export function DeploymentsTableSkeleton({
       showServer={showServer}
       scopeAppId={scopeAppId}
       canManage
+      canDelete
       deployments={rows}
     />
   );

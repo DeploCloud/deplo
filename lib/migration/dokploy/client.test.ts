@@ -332,6 +332,11 @@ test("the address keeps rejecting a key smuggled into it", () => {
   );
 });
 
+test("an address that is not one is refused in words", () => {
+  for (const raw of ["", "my panel", "https://"])
+    assert.throws(() => normalizeSourceBaseUrl(raw), /not a web address/, raw);
+});
+
 test("starting a service again calls the stop procedure's own mirror", async (t) => {
   t.after(__resetMigrationFetchForTest);
 

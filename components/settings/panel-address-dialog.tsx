@@ -27,7 +27,6 @@ type Impact = {
   currentUrl: string;
   hostChanges: boolean;
   schemeChanges: boolean;
-  losesHttps: boolean;
   panelFallbackUrl: string | null;
   passkeys: number;
   passkeyPeople: number;
@@ -42,9 +41,9 @@ type Impact = {
 
 type Counted = { url: string; impact: Impact | null; error: string | null };
 
-export type ImpactSeverity = "critical" | "manual" | "minor";
+type ImpactSeverity = "critical" | "manual" | "minor";
 
-export type ImpactNote = { severity: ImpactSeverity; text: string };
+type ImpactNote = { severity: ImpactSeverity; text: string };
 
 type Row = ImpactNote & { weight: number };
 
@@ -82,7 +81,6 @@ const IMPACT_QUERY = /* GraphQL */ `
       currentUrl
       hostChanges
       schemeChanges
-      losesHttps
       panelFallbackUrl
       passkeys
       passkeyPeople
@@ -108,7 +106,6 @@ export function PanelAddressDialog({
   title,
   confirmLabel,
   notes,
-  successMessage,
   unchangedDescription,
   onConfirm,
 }: {
@@ -118,7 +115,6 @@ export function PanelAddressDialog({
   title: string;
   confirmLabel: string;
   notes?: ImpactNote[];
-  successMessage?: string;
   /** What to say when the address stays the same but the move still changes something. */
   unchangedDescription?: string;
   onConfirm: () => Promise<ActionResult<unknown>>;
@@ -176,7 +172,6 @@ export function PanelAddressDialog({
     startTransition(async () => {
       const res = await onConfirm();
       if (res.ok) {
-        if (successMessage) toast.success(successMessage);
         onOpenChange(false);
       } else {
         toast.error(res.error);
@@ -328,10 +323,9 @@ function summarise(t: ImpactWords, rows: Row[]): string {
 }
 
 function countedRows(t: ImpactWords, impact: Impact): Row[] {
-  const originDies = impact.hostChanges || impact.losesHttps;
   const rows: Row[] = [];
 
-  if (originDies && impact.passkeys > 0)
+  if (impact.hostChanges && impact.passkeys > 0)
     rows.push({
       severity: "critical",
       weight: impact.passkeyPeople,
@@ -339,13 +333,6 @@ function countedRows(t: ImpactWords, impact: Impact): Row[] {
         passkeys: impact.passkeys,
         people: impact.passkeyPeople,
       }),
-    });
-
-  if (impact.losesHttps)
-    rows.push({
-      severity: "critical",
-      weight: 0,
-      text: t("rows.losesHttps"),
     });
 
   if (impact.deployHooks > 0)
@@ -383,7 +370,7 @@ function countedRows(t: ImpactWords, impact: Impact): Row[] {
       text: t("rows.servers", { count: impact.pendingServers }),
     });
 
-  if (originDies && impact.sessions > 0)
+  if (impact.hostChanges && impact.sessions > 0)
     rows.push({
       severity: "minor",
       weight: impact.sessionPeople,

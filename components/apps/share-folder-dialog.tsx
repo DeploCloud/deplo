@@ -114,7 +114,8 @@ export function ShareFolderDialog({
     error,
     reset: resetSearch,
   } = usePersonSearch(open && !picked, searchCandidates);
-  const [caps, setCaps] = React.useState<Set<Capability>>(() => new Set());
+  // Null until a box is ticked: what can be granted may load after the person is picked.
+  const [ticked, setTicked] = React.useState<Set<Capability> | null>(null);
 
   const togglableCaps = React.useMemo(
     () =>
@@ -123,6 +124,8 @@ export function ShareFolderDialog({
       ),
     [grantable],
   );
+
+  const caps = ticked ?? new Set(togglableCaps);
 
   const reload = React.useCallback(async () => {
     setLoading(true);
@@ -150,21 +153,19 @@ export function ShareFolderDialog({
   function resetAddFlow() {
     resetSearch();
     setPicked(null);
-    setCaps(new Set());
+    setTicked(null);
   }
 
   function pickCandidate(c: ShareCandidate) {
     setPicked(c);
-    setCaps(new Set(togglableCaps));
+    setTicked(null);
   }
 
   function toggleCap(cap: Capability, on: boolean) {
-    setCaps((prev) => {
-      const next = new Set(prev);
-      if (on) next.add(cap);
-      else next.delete(cap);
-      return next;
-    });
+    const next = new Set(caps);
+    if (on) next.add(cap);
+    else next.delete(cap);
+    setTicked(next);
   }
 
   function onSubmit(e: React.FormEvent) {
@@ -496,12 +497,18 @@ export function ShareFolderDialog({
             <DialogFooter>
               <Button
                 variant="outline"
-                onClick={() => onOpenChange(false)}
+                onClick={() => {
+                  onOpenChange(false);
+                  resetAddFlow();
+                }}
                 disabled={pending}
               >
                 {tc("close")}
               </Button>
-              <Button type="submit" disabled={pending || !picked}>
+              <Button
+                type="submit"
+                disabled={pending || !picked || grantable.length === 0}
+              >
                 <span className="grid place-items-center">
                   <span
                     className={cn(

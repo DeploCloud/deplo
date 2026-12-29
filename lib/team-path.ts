@@ -12,6 +12,7 @@ export class TeamUnavailableError extends Error {
 }
 
 const FLAT_SEGMENTS = [
+  "activate",
   "api",
   "engines",
   "install",
@@ -116,17 +117,59 @@ export function flatPath(pathname: string): string {
   return pathname.slice(slug.length + 1) || "/";
 }
 
-// A deploy button lands a signed-out visitor on /new, and signing in has to bring them back.
-const NEW_APP_PATH = /^\/(?:[a-z0-9-]+\/)?new(?:\?[^#\\]*)?$/;
+/** The path and query being opened, set by the proxy: a layout can't read them itself. */
+export const PATH_HEADER = "x-deplo-path";
 
-export function isNewAppPath(path: string): boolean {
-  return NEW_APP_PATH.test(path);
-}
+const PANEL = "http://panel";
 
+/** Where sign-in may send a browser: a page of the panel on this address, else the home. */
 export function safeNext(raw: string | null | undefined): string {
   if (!raw) return "/";
-  if (/^\/invite\/[A-Za-z0-9_-]+$/.test(raw)) return raw;
-  if (/^\/oauth\/consent\?/.test(raw)) return raw;
-  if (isNewAppPath(raw)) return raw;
-  return "/";
+  // Read as the browser will read it, so "/\\host", "/.//host" and ".." are judged as what they become.
+  const at = URL.canParse(raw, PANEL) ? new URL(raw, PANEL) : null;
+  if (!at || at.origin !== PANEL || !raw.startsWith("/")) return "/";
+  const { pathname } = at;
+  const known =
+    pathname === "/" ||
+    pathname === "/oauth/consent" ||
+    SECTIONS.has(firstSegment(pathname)) ||
+    teamSlugFromPath(pathname);
+  return known ? pathname + at.search + at.hash : "/";
+}
+
+const PUBLIC_PATHS = ["/login", "/setup", "/register", "/activate", "/moving"];
+
+/** A page that opens with no sign-in. */
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.some(
+    (p) => pathname === p || pathname.startsWith(p + "/"),
+  );
+}
+
+/** The sign-in page, keeping the page to come back to. */
+export function loginPath(here: string | null | undefined): string {
+  const next = safeNext(here);
+  return next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`;
+}
+
+function oauthRequest(params: URLSearchParams): boolean {
+  return params.has("client_id") && params.has("sig");
+}
+
+/** Where the browser goes once signed in on `/login?search`. */
+export function afterSignIn(search: string): string {
+  const params = new URLSearchParams(search);
+  if (!oauthRequest(params)) return safeNext(params.get("next"));
+  // Just signed in: whatever asks for this page again would never end.
+  if (params.get("prompt")?.split(" ").includes("consent"))
+    params.set("prompt", "consent");
+  else params.delete("prompt");
+  params.delete("max_age");
+  return `/api/auth/oauth2/authorize?${params}`;
+}
+
+/** Where `/login` sends someone already signed in; null to stay, for an app that asks them to sign in again. */
+export function signedInLanding(here: string | null): string | null {
+  const params = new URLSearchParams(here?.split("?").slice(1).join("?"));
+  return oauthRequest(params) ? null : safeNext(params.get("next"));
 }

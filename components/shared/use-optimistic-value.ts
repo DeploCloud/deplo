@@ -8,7 +8,7 @@ import {
   overrideValue,
   settleOverride,
   type ValueOverride,
-} from "@/lib/optimistic-value";
+} from "@/lib/ui/optimistic-value";
 
 export function useOptimisticValue<T>(serverValue: T): [
   T,

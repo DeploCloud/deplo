@@ -18,7 +18,7 @@ import { getServerById } from "../servers/roster";
 import { serverWildcardIp } from "../servers/addresses";
 import type { createApp } from "../apps/create";
 
-export function importedRoute(d: MappedDomain): ImportedRoute {
+function importedRoute(d: MappedDomain): ImportedRoute {
   return {
     sourceHost: d.host,
     port: d.port,
@@ -31,7 +31,7 @@ export function importedRoute(d: MappedDomain): ImportedRoute {
 }
 
 // What another Deplo set on the domain beyond its route; nothing for a platform that has no such rules.
-export function domainRules(
+function domainRules(
   d: MappedDomain,
 ): Pick<
   DomainPatch,

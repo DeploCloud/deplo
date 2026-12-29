@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "./rows";
 import { loadTeamApp } from "../app-graph-load";
 import { decryptSecretOrThrow } from "../../crypto";
 import { parseConnectionPassword } from "../../deploy/database-compose";
@@ -14,7 +14,7 @@ import { retargetStackNetwork } from "../../deploy/compose-stack/stack-network";
 import {
   buildProjectDescriptor,
   type ProjectBackupDescriptor,
-} from "../project-backup-descriptor";
+} from "./project-descriptor";
 import type {
   DatabaseDescriptor,
   ProjectDescriptor,
@@ -22,8 +22,9 @@ import type {
 import type { BackupTargetKind } from "../../types/backup";
 import type { Database, DatabaseType } from "../../types/database";
 import { userError } from "../../i18n/user-error";
+import { namedTarget, type ActivityParams } from "../../i18n/activity-text";
 
-export function dumpUserFor(db: Database): string {
+function dumpUserFor(db: Database): string {
   switch (db.type) {
     case "mysql":
     case "mariadb":
@@ -50,7 +51,7 @@ export function databaseDescriptor(db: Database): DatabaseDescriptor {
   };
 }
 
-export function toWireProjectDescriptor(
+function toWireProjectDescriptor(
   d: ProjectBackupDescriptor,
   network: string,
 ): ProjectDescriptor {
@@ -76,6 +77,16 @@ export interface ResolvedTarget {
   project?: ProjectDescriptor;
   label: string;
 }
+
+/** A target's Activity params from its label, where a database reads "database web-db". */
+export const labeledTarget = (
+  kind: BackupTargetKind,
+  label: string,
+): ActivityParams =>
+  namedTarget(
+    kind,
+    kind === "database" ? label.replace(/^database /, "") : label,
+  );
 
 /** What a run's Activity calls its target, read before anything can fail on the way to its server. */
 export async function targetLabel(

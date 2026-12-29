@@ -56,7 +56,7 @@ export function Section({
   );
 }
 
-export function Row({
+function Row({
   title,
   info,
   docs,

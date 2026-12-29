@@ -35,20 +35,27 @@ export function Label({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const ROW =
+const ROW =
   "flex min-h-14 w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left";
 
 export function Row({
   href,
+  outsideTeam,
   onClick,
   children,
 }: {
   href?: string;
+  outsideTeam?: boolean;
   onClick?: () => void;
   children: React.ReactNode;
 }) {
   return href ? (
-    <Link href={href} onClick={onClick} className={ROW}>
+    <Link
+      href={href}
+      outsideTeam={outsideTeam}
+      onClick={onClick}
+      className={ROW}
+    >
       {children}
       <ChevronRight className="size-[18px] shrink-0 text-ring" />
     </Link>
@@ -79,7 +86,7 @@ export function NavRow({
       </div>
     );
   return (
-    <Row href={item.href} onClick={onClick}>
+    <Row href={item.href} outsideTeam={item.outsideTeam} onClick={onClick}>
       <RowIcon icon={item.icon} />
       <Text title={label} />
     </Row>

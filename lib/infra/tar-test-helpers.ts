@@ -4,7 +4,7 @@ function octal(value: number, length: number): string {
   return value.toString(8).padStart(length - 1, "0") + "\0";
 }
 
-export function tarHeader(opts: {
+function tarHeader(opts: {
   name: string;
   size: number;
   type?: string;

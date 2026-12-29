@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { clientText } from "./i18n/client-text";
 
 export async function copyText(value: string): Promise<boolean> {
   try {
@@ -26,6 +27,6 @@ export async function copyText(value: string): Promise<boolean> {
     ta.remove();
     active?.focus?.();
   }
-  if (!ok) toast.error("Couldn't copy - select the text and copy it manually");
+  if (!ok) toast.error(clientText("copyBlocked"));
   return ok;
 }

@@ -47,7 +47,8 @@ export interface ProjectCardData {
 export function ProjectContainerCard({
   project,
   view = "grid",
-  canManage = true,
+  canOrganize,
+  canDelete,
   dragHandle,
   dragActive = false,
   dropActive = false,
@@ -56,7 +57,8 @@ export function ProjectContainerCard({
 }: {
   project: ProjectCardData;
   view?: "grid" | "list";
-  canManage?: boolean;
+  canOrganize: boolean;
+  canDelete: boolean;
   dragHandle?: React.ReactNode;
   dragActive?: boolean;
   dropActive?: boolean;
@@ -118,7 +120,7 @@ export function ProjectContainerCard({
         </Link>
       </K.Item>
       {bulk.items(K)}
-      {canManage && (
+      {canOrganize && (
         <>
           <K.Item onSelect={rename.start}>
             <Pencil className="size-4" />
@@ -128,7 +130,11 @@ export function ProjectContainerCard({
             <Palette className="size-4" />
             {tk("changeColour")}
           </K.Item>
-          <K.Separator />
+        </>
+      )}
+      {canDelete && (
+        <>
+          {canOrganize && <K.Separator />}
           <K.Item variant="destructive" onSelect={() => setDeleteOpen(true)}>
             <Trash2 className="size-4" />
             {tk("delete")}
@@ -192,30 +198,33 @@ export function ProjectContainerCard({
     <span className="block truncate font-medium">{rename.name}</span>
   );
 
-  const dialogs = canManage ? (
+  const dialogs = (
     <>
-      <ColorPickerDialog
-        open={colorOpen}
-        onOpenChange={setColorOpen}
-        title={t("colourTitle")}
-        value={project.color ?? null}
-        idPrefix={`project-${project.id}`}
-        onSave={changeColor}
-      />
-
-      <DeleteGroupDialog
-        kind="project"
-        id={project.id}
-        name={project.name}
-        appCount={s}
-        canDeleteApps={canDeleteApps}
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        onDeleted={onDeleted}
-        onRestored={onRestored}
-      />
+      {canOrganize && (
+        <ColorPickerDialog
+          open={colorOpen}
+          onOpenChange={setColorOpen}
+          title={t("colourTitle")}
+          value={project.color ?? null}
+          idPrefix={`project-${project.id}`}
+          onSave={changeColor}
+        />
+      )}
+      {canDelete && (
+        <DeleteGroupDialog
+          kind="project"
+          id={project.id}
+          name={project.name}
+          appCount={s}
+          canDeleteApps={canDeleteApps}
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          onDeleted={onDeleted}
+          onRestored={onRestored}
+        />
+      )}
     </>
-  ) : null;
+  );
 
   const card =
     view === "list" ? (

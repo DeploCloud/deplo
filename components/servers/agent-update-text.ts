@@ -5,7 +5,7 @@ import type { Messages } from "@/lib/i18n/catalog";
 import type { AgentReach } from "@/lib/version";
 
 // servers.agentUpdate, from useTranslations or getTranslations.
-export type AgentUpdateWords = ReturnType<
+type AgentUpdateWords = ReturnType<
   typeof createTranslator<Messages, "servers.agentUpdate">
 >;
 

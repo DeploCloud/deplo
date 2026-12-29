@@ -11,13 +11,23 @@ export function formatBytes(bytes: number): string {
   return prettyBytes(Math.max(0, bytes), { binary: true });
 }
 
-// UTC on purpose: a locale-aware format never matches between SSR and hydration.
-export function formatClockTime(ts: string, withMillis = false): string {
-  const d = new Date(ts);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number, w = 2) => String(n).padStart(w, "0");
-  const hms = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
-  return withMillis ? `${hms}.${pad(d.getUTCMilliseconds(), 3)}` : hms;
+/**
+ * An instant written as the reader's own clock shows it, once `local`: its date and time parts are theirs, not UTC's.
+ * The server render only knows UTC, so pass `useHydrated()`.
+ */
+export function readerIso(iso: string, local: boolean): string {
+  const at = new Date(iso);
+  if (!local || Number.isNaN(at.getTime())) return iso;
+  return new Date(at.getTime() - at.getTimezoneOffset() * 60_000).toISOString();
+}
+
+export function formatClockTime(
+  ts: string,
+  { local, millis = false }: { local: boolean; millis?: boolean },
+): string {
+  const at = new Date(ts);
+  if (Number.isNaN(at.getTime())) return "";
+  return readerIso(at.toISOString(), local).slice(11, millis ? 23 : 19);
 }
 
 export function formatBuildDuration(ms: number | null): string {
@@ -80,6 +90,7 @@ export function repoWebUrl(repo: RepoRef | null | undefined): string | null {
   if (slug) return `https://github.com/${slug}`;
   const base = repo.url
     ?.trim()
+    .replace(/^(https?:\/\/)[^/?#]*@/i, "$1")
     .replace(/\.git$/i, "")
     .replace(/\/+$/, "");
   return base && /^https?:\/\//i.test(base) ? base : null;
@@ -228,6 +239,11 @@ export function repoCredentialMissing(app: {
 
 export function hostVolumeName(slug: string, name: string): string {
   return `deplo-${slug}-${name}`;
+}
+
+/** The volume's key in a stack file. Compose reads `d:/data` as a Windows path, so one letter never stands alone. */
+export function volumeKey(slug: string, name: string): string {
+  return /^[a-z]$/i.test(name) ? hostVolumeName(slug, name) : name;
 }
 
 export function isHexColor(input: string): boolean {

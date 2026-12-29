@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import type { ActivityType } from "@/lib/types/activity";
 import type { VarAuthor } from "@/lib/types/identity";
 import { titleClass } from "@/components/shared/page-header";
+import { toggleValue } from "@/components/env/env-filters/facet-options";
 
 export interface SummaryCount {
   value: string;
@@ -22,12 +23,6 @@ export interface SummaryCount {
 }
 
 const SHOWN = 5;
-
-function toggled(values: string[], value: string): string[] {
-  return values.includes(value)
-    ? values.filter((v) => v !== value)
-    : [...values, value];
-}
 
 export function ActivitySummary({
   label,
@@ -64,7 +59,7 @@ export function ActivitySummary({
               activityHref(
                 {
                   ...params,
-                  types: toggled(params.types, value) as ActivityType[],
+                  types: toggleValue(params.types, value) as ActivityType[],
                 },
                 base,
               )
@@ -85,7 +80,7 @@ export function ActivitySummary({
               activityHref(
                 {
                   ...params,
-                  actorUserIds: toggled(params.actorUserIds, value),
+                  actorUserIds: toggleValue(params.actorUserIds, value),
                 },
                 base,
               )

@@ -7,3 +7,5 @@ npm-debug.log*
 .env*
 README.md
 dist
+**/*.depx
+**/*.pem

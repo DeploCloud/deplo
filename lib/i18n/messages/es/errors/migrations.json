@@ -1,6 +1,6 @@
 {
   "notFound": "Migración no encontrada",
-  "alreadyRunning": "{actor} ya tiene una migración en curso en este equipo. Espera a que termine, o detenla desde Configuración → {brand} → Migraciones.",
+  "alreadyRunning": "{actor} ya tiene una migración en curso en este equipo. Espera a que termine, o detenla desde Configuración → Plataforma → Migraciones.",
   "alreadyReverted": "Esta importación ya se deshizo.",
   "privateAddress": "Solo un administrador de la instancia puede apuntar {brand} a una dirección privada",
   "apiKeyMissing": "Pega la clave de API del panel",
@@ -10,7 +10,7 @@
   "panelSilent": "{panel} no respondió por {service} esta vez. No se copió nada y aquí no cambió nada: vuelve a ejecutar la copia.",
   "serviceGone": "Ese servicio ya no está en la instancia de {panel}.",
   "nothingLanded": "Esta importación no creó nada para {service}, así que aquí no hay dónde copiar sus datos. Importa primero su configuración.",
-  "stillMigrating": "{name} todavía está llegando con una migración. Espera a que termine, o detenla desde Configuración → {brand} → Migraciones: hasta entonces es la migración la que modifica {what, select, app {esta App} database {esta base de datos} project {este Project} environment {este Environment} other {{what}}}.",
+  "stillMigrating": "{name} todavía está llegando con una migración. Espera a que termine, o detenla desde Configuración → Plataforma → Migraciones: hasta entonces es la migración la que modifica {what, select, app {esta App} database {esta base de datos} project {este Project} environment {este Environment} other {{what}}}.",
   "dataNotCopied": "Los datos de {name} no llegaron: {error}. Iniciarlo ahora lo haría arrancar con el almacenamiento vacío. Trae los datos tú mismo, o elige \"Hacer deploy igualmente\" en su página para aceptar iniciarlo sin ellos.",
   "start": {
     "nothingSelected": "No hay nada seleccionado, así que no hay nada que migrar.",
@@ -48,6 +48,9 @@
     "tooOldToHandOver": "Ese {brand} es demasiado antiguo para cederse. Actualízalo y vuelve a conectar.",
     "newer": "Ese {brand} es más reciente que este. Actualiza este {brand} y vuelve a conectar.",
     "older": "Ese {brand} es más antiguo que este. Actualízalo y vuelve a conectar."
+  },
+  "dokploy": {
+    "keyReadOnly": "Esta clave de API solo puede leer: todas las variables y contraseñas de bases de datos llegarían ocultas, y no se podría detener nada antes de copiar sus datos. Crea una con acceso completo en Dokploy, en Settings, Profile, API/CLI, y vuelve a conectar."
   },
   "coolify": {
     "tokenRecipe": "Crea un token nuevo con root marcado, de un admin o un owner, y vuelve a conectar.",

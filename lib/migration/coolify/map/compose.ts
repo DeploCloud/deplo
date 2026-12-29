@@ -1,16 +1,14 @@
 import yaml from "../../../yaml";
-import {
-  composeServiceExposingPort,
-  composeServices,
-} from "../../map/compose-read";
+import { composeServiceNames } from "../../../deploy/compose-lint/routing";
+import { composeServiceExposingPort } from "../../map/compose-read";
 import { deploFilesPath } from "../../map/source-platform";
 import type { SourceCompose, SourceMount } from "../../model";
-import type { CoolifyApplication, CoolifyService } from "../client";
 import { coolifyFallbackPort } from "./applications";
 import { coolifyServiceFqdns, parseCoolifyFqdns } from "./domains";
 import type { CoolifyExtras } from "./extras";
 import { coolifyGitUrl } from "./git-source";
 import { coolifyNotes } from "./platform-notes";
+import type { CoolifyApplication, CoolifyService } from "../api-types";
 
 function fileNamesFromCompose(compose: string | null): Map<string, string> {
   const out = new Map<string, string>();
@@ -54,7 +52,10 @@ export function coolifyCompose(
     );
   const app = row as CoolifyApplication;
   // A one-click service has no fqdn column at all: its address lives in the SERVICE_FQDN_* variables.
-  const magic = coolifyServiceFqdns(extras.env, composeServices(raw ?? parsed));
+  const magic = coolifyServiceFqdns(
+    extras.env,
+    composeServiceNames(raw ?? parsed),
+  );
   const onCompose = {
     service: composeServiceExposingPort(raw ?? parsed),
     port: coolifyFallbackPort(app),
@@ -64,6 +65,7 @@ export function coolifyCompose(
     app.docker_compose_domains,
     magic,
     onCompose,
+    app.settings?.is_stripprefix_enabled !== false,
   );
   if (app.fqdn?.trim() && onCompose.service)
     notes.push(

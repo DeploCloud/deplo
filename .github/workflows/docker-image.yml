@@ -78,11 +78,11 @@ jobs:
                 elif length > 0 and all(.[]; .status == "completed") then "failed"
                 else "pending" end' || echo pending
           }
-          for _ in $(seq 120); do
+          for _ in $(seq 240); do
             ci=$(state ci.yml); lint=$(state lint.yml)
             [ "$ci" = passed ] && [ "$lint" = passed ] && exit 0
             [ "$ci" = failed ] || [ "$lint" = failed ] && break
-            sleep 30
+            sleep 15
           done
           echo "::error::${GITHUB_SHA} has CI ${ci} and Lint ${lint}: push it to a branch and let both pass, or re-run them"
           exit 1
@@ -90,8 +90,10 @@ jobs:
   # One runner per architecture, not QEMU on one: an emulated `next build` takes
   # the release from 5 minutes to ~40 and crashes on its own schedule. GitHub's
   # arm64 runners are free on a public repository.
+  # It does not wait for `checks`: what it pushes has no tag and no attestation, and
+  # only `merge`, which does wait, gives it either.
   build:
-    needs: [agent-pin, checks]
+    needs: agent-pin
     strategy:
       fail-fast: false
       matrix:
@@ -103,6 +105,10 @@ jobs:
             platform: linux/arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    # Holds EXTENSION_SIGNING_KEY, for v* tags alone; not a deployment, so none is recorded.
+    environment:
+      name: release
+      deployment: false
     permissions:
       contents: read
       packages: write
@@ -128,13 +134,19 @@ jobs:
       - name: Build and push by digest
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          EXTENSION_SIGNING_KEY: ${{ secrets.EXTENSION_SIGNING_KEY }}
         with:
           context: .
           platforms: ${{ matrix.platform }}
-          build-args: DEPLO_COMMIT=${{ github.sha }}
+          # `checks` holds the release until CI's type check passed on this commit.
+          build-args: |
+            DEPLO_COMMIT=${{ github.sha }}
+            DEPLO_TYPES_CHECKED=1
+            REQUIRE_HOSTING_PACKAGE=1
+          # From the environment: `secrets` splits a PEM at its line breaks. No key, no release.
+          secret-envs: extension_signing_key=EXTENSION_SIGNING_KEY
           outputs: type=image,name=${{ steps.image.outputs.IMAGE }},push-by-digest=true,name-canonical=true,push=true
-          cache-from: type=gha,scope=${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
 
       - name: Export the digest
         run: |
@@ -151,7 +163,7 @@ jobs:
           retention-days: 1
 
   merge:
-    needs: build
+    needs: [build, checks]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -251,7 +263,7 @@ jobs:
       # behind it, so `install.sh` on that version pulls a tag that was never
       # pushed. A release now means an image exists.
       - name: Create Release
-        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3
         with:
           generate_release_notes: true
           prerelease: ${{ steps.version.outputs.PRERELEASE == 'true' }}

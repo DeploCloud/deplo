@@ -6,8 +6,8 @@ import type {
   deploymentLogs,
 } from "../../db/schema/control-plane/deployments";
 
-export type DeploymentRow = typeof deployments.$inferSelect;
-export type DeploymentLogRow = typeof deploymentLogs.$inferSelect;
+type DeploymentRow = typeof deployments.$inferSelect;
+type DeploymentLogRow = typeof deploymentLogs.$inferSelect;
 
 export function assembleDeployment(row: DeploymentRow): Deployment {
   return {
@@ -36,6 +36,7 @@ export function assembleDeployment(row: DeploymentRow): Deployment {
     rollbackOf: row.rollbackOf,
     creator: row.creator,
     creatorUserId: row.creatorUserId ?? null,
+    creatorExtension: row.creatorExtension,
     creatorUser: null,
     creatorProvider: row.creatorProvider ?? null,
     waitUntil: row.waitUntil,
@@ -69,6 +70,7 @@ export function deploymentToRow(
     rollbackOf: d.rollbackOf ?? null,
     creator: d.creator,
     creatorUserId: d.creatorUserId ?? null,
+    creatorExtension: d.creatorExtension ?? null,
     creatorProvider: d.creatorProvider ?? null,
     createdAt: d.createdAt,
   };

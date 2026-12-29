@@ -5,6 +5,7 @@ import {
   __resetDnsLookupForTest,
   __setDnsLookupForTest,
 } from "../outbound-url";
+import { runWithLocale } from "../i18n/request-locale";
 import { composeOrigin, loadComposeFromUrl, rawComposeUrl } from "./from-url";
 
 const COMPOSE = "services:\n  web:\n    image: nginx:1.27\n";
@@ -175,4 +176,14 @@ test("loadComposeFromUrl: refuses what it cannot deploy", async () => {
     RAW,
     /answered 500 for template\.toml/,
   );
+});
+
+test("loadComposeFromUrl: a refusal reads in the reader's language", async () => {
+  await withFiles({}, async () => {
+    const res = await runWithLocale("it", () => loadComposeFromUrl(RAW));
+    assert.equal(
+      !res.ok && res.error,
+      "raw.githubusercontent.com non ha nessun file a questo indirizzo.",
+    );
+  });
 });

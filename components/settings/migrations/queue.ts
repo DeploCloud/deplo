@@ -22,7 +22,7 @@ export function teamLabel(t: SourceTeam): string {
   return t.teamName?.trim() || t.teamId || "";
 }
 
-export function sameTeamName(a: string, b: string): boolean {
+function sameTeamName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
@@ -37,7 +37,7 @@ export function defaultTarget(
 }
 
 // Keys under migrations.queue; teamListed names the team.
-export type QueueError = "pasteKey" | "keyListed" | "teamListed";
+type QueueError = "pasteKey" | "keyListed" | "teamListed";
 
 export function addTeam(
   queue: QueuedTeam[],
@@ -74,6 +74,35 @@ export function retarget(
   target: TeamTarget,
 ): QueuedTeam[] {
   return queue.map((q, j) => (j === i ? { ...q, target } : q));
+}
+
+// The teams a session walked, in its order: over with, whatever came of them, so only new ones are read next.
+export function afterSession(
+  queue: QueuedTeam[],
+  statuses: string[],
+): QueuedTeam[] {
+  let at = 0;
+  return queue.map((q) => {
+    if (q.status !== "waiting") return q;
+    const was = statuses[at++];
+    return {
+      ...q,
+      status: was === "failed" || was === "stopped" ? was : "done",
+    };
+  });
+}
+
+// What was read for each team is kept by its place in the queue.
+export function withoutTeam<T>(
+  byTeam: Record<number, T>,
+  i: number,
+): Record<number, T> {
+  return Object.fromEntries(
+    Object.entries(byTeam)
+      .map(([j, v]) => [Number(j), v] as const)
+      .filter(([j]) => j !== i)
+      .map(([j, v]) => [j > i ? j - 1 : j, v]),
+  );
 }
 
 export function uncoveredTeams(

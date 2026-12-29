@@ -9,6 +9,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { requireAuth, resetAuth } from "./better-auth";
 import { rebuildOauthQuery } from "./oauth-query";
+import { afterSignIn, signedInLanding } from "../team-path";
 import {
   authServerMetadataResponse,
   protectedResourceResponse,
@@ -271,6 +272,80 @@ test("prompt=none is refused instead of silently re-issuing a code", async () =>
   );
 });
 
+for (const [how, ask] of [
+  ["prompt=login", { prompt: "login" }],
+  ["max_age=0", { max_age: "0" }],
+] as const)
+  test(`an app that asks to sign in again (${how}) gets the form, then goes on to consent`, async () => {
+    const reg = await registerClient();
+    const cookie = await signIn(EMAIL, PASSWORD);
+    const asked = await authorize(cookie, {
+      client_id: String(reg.body.client_id),
+      redirect_uri: REDIRECT,
+      response_type: "code",
+      scope: "openid",
+      state: "st",
+      code_challenge: pkcePair().challenge,
+      code_challenge_method: "S256",
+      ...ask,
+    });
+    const login = new URL(asked.location!, BASE);
+    assert.equal(login.pathname, "/login");
+    assert.equal(
+      signedInLanding(login.pathname + login.search),
+      null,
+      "a person already signed in stays on the form",
+    );
+
+    const again = new URL(afterSignIn(login.search), BASE);
+    assert.equal(again.pathname, "/api/auth/oauth2/authorize");
+    const res = await requireAuth().handler(
+      new Request(again, {
+        headers: { cookie: await signIn(EMAIL, PASSWORD) },
+      }),
+    );
+    assert.equal(
+      new URL(res.headers.get("location")!, BASE).pathname,
+      "/oauth/consent",
+    );
+  });
+
+test("an approved app asks again once its connection is gone or expired", async () => {
+  const clientId = String((await registerClient()).body.client_id);
+  const cookie = await signIn(EMAIL, PASSWORD);
+  const params = {
+    client_id: clientId,
+    redirect_uri: REDIRECT,
+    response_type: "code",
+    scope: "openid",
+    state: "st",
+    code_challenge: pkcePair().challenge,
+    code_challenge_method: "S256",
+  };
+  const asks = async () =>
+    !(await authorize(cookie, params)).location?.startsWith(REDIRECT);
+  const approve = async () => {
+    await consent(cookie, {
+      accept: true,
+      oauth_query: (await authorize(cookie, params)).oauthQuery ?? "",
+    });
+    await pg.query(
+      `insert into api_tokens (id, user_id, name, token_hash, prefix, oauth_client_id, created_at)
+       values ('tok_1', $1, 'Claude', 'h', 'p', $2, now())`,
+      [USER_1, clientId],
+    );
+  };
+
+  await approve();
+  assert.equal(await asks(), false, "a live connection needs no new approval");
+  await pg.query(`update api_tokens set expires_at = now() - interval '1 day'`);
+  assert.equal(await asks(), true, "expired");
+  await pg.query(`delete from api_tokens`);
+  await approve();
+  await pg.query(`delete from api_tokens`);
+  assert.equal(await asks(), true, "never made, or gone");
+});
+
 test("no issued credential is readable from the database", async () => {
   const flow = await fullFlow({ email: EMAIL, password: PASSWORD });
   const dump = JSON.stringify([
@@ -447,6 +522,22 @@ test("a dangerous URL scheme cannot be registered as a redirect", async () => {
       `registration accepted a ${uri.split(":")[0]} redirect (HTTP ${res.status})`,
     );
   }
+});
+
+test("an agent on a computer registers without naming its application type", async () => {
+  for (const redirect_uris of [
+    ["http://localhost:51234/callback"],
+    ["http://127.0.0.1:33418", "https://vscode.dev/redirect"],
+    ["cursor://anysphere.cursor-retrieval/oauth/callback"],
+  ]) {
+    const res = await registerClient({ redirect_uris });
+    assert.equal(res.status, REGISTRATION_CREATED, JSON.stringify(res.body));
+    assert.equal(res.body.application_type, "native");
+  }
+  const lan = await registerClient({
+    redirect_uris: ["http://10.0.0.9:8080/callback"],
+  });
+  assert.ok(lan.status >= 400, "plain http off this computer was accepted");
 });
 
 test("dynamic registration cannot grant itself a silent-approval flag", async () => {

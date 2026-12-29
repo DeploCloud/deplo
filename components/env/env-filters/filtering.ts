@@ -26,6 +26,20 @@ function matchesFilters<T extends FilterableVar>(
   return true;
 }
 
+/** A picked value whose option left with its last row would hide everything and show no box to untick. */
+export function withoutGoneValues<T>(
+  f: EnvFilterState,
+  facets: EnvFacet<T>[],
+): EnvFilterState {
+  const picked = { ...f.facets };
+  for (const facet of facets)
+    if (picked[facet.id])
+      picked[facet.id] = picked[facet.id]!.filter((v) =>
+        facet.options.some((o) => o.value === v),
+      );
+  return { ...f, facets: picked };
+}
+
 export function applyEnvFilters<T extends FilterableVar>(
   rows: T[],
   f: EnvFilterState,

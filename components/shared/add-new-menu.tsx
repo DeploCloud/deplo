@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/tooltip";
 import { CreateFolderDialog } from "@/components/apps/create-folder-dialog";
 import { CreateProjectDialog } from "@/components/apps/create-project-dialog";
+import { useSlots } from "@/components/extensions/slot-context";
+import { SlotMenuItems } from "@/components/extensions/slot-panel";
 import { newAppHref, type OverviewPlacement } from "@/lib/overview-links";
 
 export function AddNewMenu({
@@ -43,6 +45,7 @@ export function AddNewMenu({
   placement?: OverviewPlacement | null;
 }) {
   const t = useTranslations("shared.addNew");
+  const extensions = useSlots("overview.add");
   const [folderOpen, setFolderOpen] = React.useState(false);
   const [projectOpen, setProjectOpen] = React.useState(false);
 
@@ -50,7 +53,8 @@ export function AddNewMenu({
     !canCreateApp &&
     !canCreateDatabase &&
     !canCreateFolder &&
-    !canCreateProject
+    !canCreateProject &&
+    extensions.length === 0
   )
     return (
       <Tooltip>
@@ -112,6 +116,7 @@ export function AddNewMenu({
               {t("project")}
             </DropdownMenuItem>
           )}
+          <SlotMenuItems slot="overview.add" />
         </DropdownMenuContent>
       </DropdownMenu>
 

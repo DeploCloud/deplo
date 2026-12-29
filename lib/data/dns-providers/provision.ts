@@ -4,7 +4,8 @@ import { and, eq, inArray, notInArray, or } from "drizzle-orm";
 
 import { assertUser } from "../../auth/current-user";
 import * as cloudflare from "../../cloudflare/tunnel-api";
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
+import { heldWithinBounds } from "../team-lifecycle/bounds";
 import {
   memberships,
   membershipCapabilities,
@@ -16,13 +17,13 @@ import {
   domainDnsRecords,
 } from "../../db/schema/control-plane/dns-providers";
 import { domains } from "../../db/schema/control-plane/domains";
-import { zoneCovers } from "../../dns-zone";
+import { zoneCovers } from "../../domains/dns-zone";
 import { userError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId } from "../../membership";
 import { loadAppGraph } from "../app-graph-load";
 import { appServerAddresses } from "../domains/dns-check";
-import { recordOfAnotherApp } from "./shared-hostname";
+import { recordOnHostname } from "./shared-hostname";
 import {
   ensureServerTunnel,
   loadProviderSecret,
@@ -35,10 +36,10 @@ export interface AutoDnsZone {
   provider: "cloudflare";
 }
 
-/** The zones this person may create records in for `teamId`: their own, and ones shared with the team. */
+/** The zones this person may create records in for `teamId`: their own, and ones shared with the team. Nobody has only the shared ones. */
 async function usableZones(
   teamId: string,
-  userId: string,
+  userId: string | null,
 ): Promise<(AutoDnsZone & { id: string; mine: boolean })[]> {
   const rows = await getDb()
     .select({
@@ -55,7 +56,10 @@ async function usableZones(
     .where(
       and(
         eq(dnsProviderTeams.teamId, teamId),
-        or(eq(dnsProviders.userId, userId), eq(dnsProviders.shared, true)),
+        or(
+          userId ? eq(dnsProviders.userId, userId) : undefined,
+          eq(dnsProviders.shared, true),
+        ),
       ),
     );
   if (rows.length === 0) return [];
@@ -75,6 +79,7 @@ async function usableZones(
           rows.map((r) => r.ownerId),
         ),
         eq(membershipCapabilities.capability, "manage_domains"),
+        heldWithinBounds(memberships.teamId, membershipCapabilities.capability),
       ),
     );
   const active = new Set(owners.map((o) => o.userId));
@@ -98,10 +103,10 @@ export async function autoDnsZones(): Promise<AutoDnsZone[]> {
     .map((zoneName) => ({ zoneName, provider: "cloudflare" as const }));
 }
 
-export async function providerForHostname(
+async function providerForHostname(
   hostname: string,
   teamId: string,
-  userId: string,
+  userId: string | null,
 ): Promise<{ id: string; zoneName: string } | null> {
   const zones = (await usableZones(teamId, userId)).filter((z) =>
     zoneCovers(z.zoneName, hostname),
@@ -118,6 +123,8 @@ export interface ProvisionedDns {
   zoneId: string;
   recordId: string | null;
   tunnelRowId: string | null;
+  // What the record points at; null for a tunnel, or when Deplo wrote none.
+  address: string | null;
   // Deplo made the record and may delete it; a record that already pointed here is left alone.
   created: boolean;
 }
@@ -132,18 +139,19 @@ export async function provisionDomainDns(input: {
   appId: string;
   hostname: string;
   teamId: string;
-  userId: string;
+  userId: string | null;
   tunnel: boolean;
   proxied?: boolean;
 }): Promise<ProvisionedDns | null> {
-  // Another App answers on this hostname already: one record serves every path, wherever it points.
-  const shared = await recordOfAnotherApp(input.hostname, input.appId);
+  // Something answers on this hostname already: one record serves every path, wherever it points.
+  const shared = await recordOnHostname(input.hostname);
   if (shared)
     return {
       providerId: shared.providerId,
       zoneId: shared.zoneId,
       recordId: shared.recordId,
       tunnelRowId: shared.tunnelId,
+      address: shared.address,
       created: false,
     };
   const match = await providerForHostname(
@@ -161,11 +169,12 @@ export async function provisionDomainDns(input: {
 
   if (!input.tunnel) {
     const targets = await appServerAddresses(input.appId);
+    const to = { v4: targets.v4[0] ?? null, v6: targets.v6[0] ?? null };
     const pointed = await cloudflare.pointAtAddress(
       provider.token,
       provider.zoneId,
       input.hostname,
-      { v4: targets.v4[0] ?? null, v6: targets.v6[0] ?? null },
+      to,
       RECORD_COMMENT,
       { proxied: input.proxied },
     );
@@ -174,6 +183,7 @@ export async function provisionDomainDns(input: {
       zoneId: provider.zoneId,
       recordId: pointed?.id ?? null,
       tunnelRowId: null,
+      address: pointed ? (to.v4 ?? to.v6) : null,
       created: pointed?.created ?? false,
     };
   }
@@ -184,7 +194,7 @@ export async function provisionDomainDns(input: {
 }
 
 /** A CNAME to the provider's tunnel on this server, whose connector runs beside the server's proxy. */
-export async function pointAtServerTunnel(
+async function pointAtServerTunnel(
   provider: ProviderSecret,
   serverId: string,
   hostname: string,
@@ -204,6 +214,7 @@ export async function pointAtServerTunnel(
       zoneId: provider.zoneId,
       recordId: pointed.id,
       tunnelRowId: tunnel.id,
+      address: null,
       created: pointed.created,
     };
   } catch (e) {
@@ -225,6 +236,7 @@ export async function rememberDomainDns(
       zoneId: dns.zoneId,
       recordId: dns.recordId,
       tunnelId: dns.tunnelRowId,
+      address: dns.address,
       created: dns.created,
       createdAt: nowIso(),
     })
@@ -248,6 +260,7 @@ type HeldRecord = {
   zoneId: string;
   recordId: string;
   tunnelId: string | null;
+  address: string | null;
   created: boolean;
   name: string;
 };
@@ -259,15 +272,17 @@ type HeldRecord = {
 export async function takeDomainDns(
   domainIds: string[],
   names: Record<string, string> = {},
+  db: ReturnType<typeof getDb> | DbTx = getDb(),
 ): Promise<HeldRecord[]> {
   if (domainIds.length === 0) return [];
-  const rows = await getDb()
+  const rows = await db
     .select({
       domainId: domainDnsRecords.domainId,
       providerId: domainDnsRecords.providerId,
       zoneId: domainDnsRecords.zoneId,
       recordId: domainDnsRecords.recordId,
       tunnelId: domainDnsRecords.tunnelId,
+      address: domainDnsRecords.address,
       created: domainDnsRecords.created,
       name: domains.name,
     })
@@ -275,25 +290,30 @@ export async function takeDomainDns(
     .innerJoin(domains, eq(domains.id, domainDnsRecords.domainId))
     .where(inArray(domainDnsRecords.domainId, domainIds));
   if (rows.length === 0) return [];
-  await getDb()
-    .delete(domainDnsRecords)
-    .where(
-      inArray(
-        domainDnsRecords.domainId,
-        rows.map((r) => r.domainId),
-      ),
-    );
+  await db.delete(domainDnsRecords).where(
+    inArray(
+      domainDnsRecords.domainId,
+      rows.map((r) => r.domainId),
+    ),
+  );
   return rows.map((r) => ({ ...r, name: names[r.domainId] ?? r.name }));
 }
 
 /** All the records of these apps' domains, taken before the apps are deleted. */
-export async function takeAppDns(appIds: string[]): Promise<HeldRecord[]> {
+export async function takeAppDns(
+  appIds: string[],
+  db: ReturnType<typeof getDb> | DbTx = getDb(),
+): Promise<HeldRecord[]> {
   if (appIds.length === 0) return [];
-  const ids = await getDb()
+  const ids = await db
     .select({ id: domains.id })
     .from(domains)
     .where(inArray(domains.appId, appIds));
-  return takeDomainDns(ids.map((d) => d.id));
+  return takeDomainDns(
+    ids.map((d) => d.id),
+    {},
+    db,
+  );
 }
 
 /**
@@ -302,9 +322,11 @@ export async function takeAppDns(appIds: string[]): Promise<HeldRecord[]> {
  */
 export async function deleteReleasedDns(
   held: HeldRecord[],
+  // Read before the connections themselves were deleted.
+  known?: Map<string, ProviderSecret | null>,
 ): Promise<string | null> {
   const problems: string[] = [];
-  const providers = new Map<string, ProviderSecret | null>();
+  const providers = new Map(known);
   const tunnels = new Map<string, string>();
   for (const r of held) {
     try {
@@ -336,6 +358,7 @@ export async function deleteReleasedDns(
             set: {
               created: true,
               recordId: r.recordId,
+              address: r.address,
             },
           });
         continue;

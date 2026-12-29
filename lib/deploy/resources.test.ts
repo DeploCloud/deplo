@@ -214,3 +214,22 @@ test("buildComposeStack leaves services untouched when there are no limits", () 
   });
   assert.ok(!/mem_limit|cpus:/.test(out));
 });
+
+test("limits join a service's own deploy.resources, which compose refuses to see twice", () => {
+  const shared = { resources: { limits: { memory: "1g" } } };
+  const svc: Record<string, unknown> = { image: "nginx", deploy: shared };
+  mergeResourceLimits(
+    svc,
+    mk({ memoryMb: 512, cpuMilli: 500, memoryReservationMb: 128 }),
+  );
+  assert.deepEqual(svc, {
+    image: "nginx",
+    deploy: { resources: { limits: { memory: "1g", cpus: "0.5" } } },
+    mem_reservation: "128m",
+  });
+  assert.deepEqual(
+    shared,
+    { resources: { limits: { memory: "1g" } } },
+    "another service may share the block through an anchor",
+  );
+});

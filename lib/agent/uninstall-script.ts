@@ -6,7 +6,10 @@ import { join } from "node:path";
 export async function renderUninstallScript(
   opts: { agentOnly?: boolean } = {},
 ): Promise<string> {
-  const script = await readFile(join(process.cwd(), "uninstall.sh"), "utf8");
+  const script = await readFile(
+    join(/* turbopackIgnore: true */ process.cwd(), "uninstall.sh"),
+    "utf8",
+  );
   if (!opts.agentOnly) return script;
 
   const flag = "\nAGENT_ONLY=false\n";

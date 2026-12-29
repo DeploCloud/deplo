@@ -61,18 +61,6 @@ export async function resolveAtSource(
   return atSource(name);
 }
 
-/**
- * A name's A and AAAA answers, or null when asking failed (a name server that just stopped, a timeout) rather than
- * the name having none: no verdict on the name can be read from that.
- */
-export async function lookupHostAddresses(
-  name: string,
-): Promise<string[] | null> {
-  // A domain's records, as its own name servers answer them (resolveAtSource).
-  const found = await atSource(name);
-  return found ? [...found.a, ...found.aaaa] : null;
-}
-
 export async function resolveHostIpv4(name: string): Promise<string[]> {
   try {
     return await dnsResolve4(name);

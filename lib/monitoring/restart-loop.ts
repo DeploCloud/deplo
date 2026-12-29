@@ -2,7 +2,7 @@ export const RESTART_LOOP_THRESHOLD = 10;
 
 export const RESTART_LOOP_WINDOW_MS = 30 * 60_000;
 
-export interface RestartSample {
+interface RestartSample {
   name: string;
   containerId: string;
   state: string;

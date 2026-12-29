@@ -9,6 +9,7 @@ import {
   index,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 import { isoTimestamptz } from "../columns";
 import { deployments } from "./deployments";
@@ -56,6 +57,8 @@ export const apps = pgTable(
     repoProvider: text("repo_provider"),
     repoUrl: text("repo_url"),
     repoRepo: text("repo_repo"),
+    // GitHub's own number for it, which a rename or a move to another account keeps. Learned from what GitHub sends.
+    repoGithubId: bigint("repo_github_id", { mode: "number" }),
     repoBranch: text("repo_branch"),
     repoInstallationId: text("repo_installation_id"),
     repoConnectionId: text("repo_connection_id"),
@@ -80,7 +83,9 @@ export const apps = pgTable(
     // A deploy has no user of its own, so this is who a revoked host-privilege grant is read against.
     traefikLabelsBy: text("traefik_labels_by"),
     hostReachBy: text("host_reach_by"),
-    rollbackKeep: integer("rollback_keep").notNull().default(3),
+    rollbackKeep: integer("rollback_keep").notNull().default(1),
+    // low, normal or high: shown, nothing acts on it.
+    resourcePriority: text("resource_priority").notNull().default("normal"),
     resourceMemLimitMb: integer("resource_mem_limit_mb"),
     resourceMemReservationMb: integer("resource_mem_reservation_mb"),
     resourceMemSwapMb: integer("resource_mem_swap_mb"),
@@ -143,7 +148,17 @@ export const apps = pgTable(
     createdByUserId: text("created_by_user_id").references(() => users.id, {
       onDelete: "set null",
     }),
+    // The extension that wrote it, by slug, beside the person or alone (ADR-0053 §5).
+    createdByExtension: text("created_by_extension"),
     deletingAt: isoTimestamptz("deleting_at"),
+    // DEP-279: a suspended App is stopped and read-only; a closing one is deleted after terminate_after.
+    suspendedAt: isoTimestamptz("suspended_at"),
+    suspendedReason: text("suspended_reason"),
+    // Where the App's team goes to pay; given by whoever suspended it.
+    suspendedPayUrl: text("suspended_pay_url"),
+    terminateAfter: isoTimestamptz("terminate_after"),
+    // When that closure was decided: one from before this Deplo was copied is held (ADR-0035).
+    closingSince: isoTimestamptz("closing_since"),
     pendingChangesAt: isoTimestamptz("pending_changes_at"),
     createdAt: isoTimestamptz("created_at").notNull(),
     updatedAt: isoTimestamptz("updated_at").notNull(),
@@ -156,6 +171,13 @@ export const apps = pgTable(
     index("apps_environment_idx").on(t.environmentId),
     index("apps_server_idx").on(t.serverId),
     index("apps_created_by_idx").on(t.createdByUserId),
+    // teamBounds reads both on every request; holding only suspended or closing Apps, they stay near empty.
+    index("apps_suspended_team_idx")
+      .on(t.teamId)
+      .where(sql`${t.suspendedAt} is not null`),
+    index("apps_closing_team_idx")
+      .on(t.teamId)
+      .where(sql`${t.terminateAfter} is not null`),
   ],
 );
 

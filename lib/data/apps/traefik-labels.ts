@@ -8,6 +8,7 @@ import {
   userMayConfigureTraefik,
 } from "../../membership";
 import {
+  assertOwnRouters,
   composeTraefikLabels,
   validateTraefikLabels,
   type TraefikLabel,
@@ -16,17 +17,24 @@ import { nowIso } from "../../ids";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { requireAppCapability } from "../node-access";
 import { recordActivity } from "../activity";
+import { isHostingProfile } from "../hosting/profile";
 import { activityText } from "../../i18n/activity-text";
 import { getCurrentUser } from "../../auth/current-user";
 import { userError } from "../../i18n/user-error";
 
 export async function authorizeComposeTraefik(
   compose: string | null | undefined,
+  /** The App's, once it has one. */
+  slug: string | null = null,
 ): Promise<string | null> {
   const services = composeTraefikLabels(compose);
   if (!services.size) return null;
   const { userId } = await requireConfigureTraefik();
-  for (const labels of services.values()) validateTraefikLabels(labels);
+  const hosting = await isHostingProfile();
+  for (const labels of services.values()) {
+    validateTraefikLabels(labels);
+    if (hosting) assertOwnRouters(labels, slug);
+  }
   return userId;
 }
 
@@ -54,20 +62,27 @@ export async function getAppTraefikLabels(
 export async function appTraefikOverrides(
   appId: string,
   preview = false,
-): Promise<{ allowTraefikLabels: boolean; traefikLabels: TraefikLabel[] }> {
-  if (preview) return { allowTraefikLabels: false, traefikLabels: [] };
+): Promise<{
+  allowTraefikLabels: boolean;
+  traefikLabels: TraefikLabel[];
+  ownNamesOnly: boolean;
+}> {
+  const ownNamesOnly = await isHostingProfile();
+  const none = { allowTraefikLabels: false, traefikLabels: [], ownNamesOnly };
+  if (preview) return none;
   const [app] = await getDb()
-    .select({ by: apps.traefikLabelsBy })
+    .select({ by: apps.traefikLabelsBy, compose: apps.compose })
     .from(apps)
     .where(eq(apps.id, appId))
     .limit(1);
-  if (!app?.by) return { allowTraefikLabels: false, traefikLabels: [] };
+  if (!app?.by) return none;
+  const traefikLabels = await loadAppTraefikLabels(appId);
+  // The mark of a pasted stack the App has left: its labels went with it.
+  if (!traefikLabels.length && !composeTraefikLabels(app.compose).size)
+    return none;
   if (!(await userMayConfigureTraefik(app.by)))
     throw userError("apps.traefikLabels.authorRevoked");
-  return {
-    allowTraefikLabels: true,
-    traefikLabels: await loadAppTraefikLabels(appId),
-  };
+  return { allowTraefikLabels: true, traefikLabels, ownNamesOnly };
 }
 
 export async function setAppTraefikLabels(
@@ -77,15 +92,17 @@ export async function setAppTraefikLabels(
   const { membership } = await requireAppCapability(appId, "configure_apps");
   const { userId } = await requireConfigureTraefik();
   const validated = validateTraefikLabels(labels);
+  const hosting = await isHostingProfile();
   await getDb().transaction(async (tx) => {
     const [app] = await tx
-      .select({ source: apps.source, compose: apps.compose })
+      .select({ source: apps.source, compose: apps.compose, slug: apps.slug })
       .from(apps)
       .where(and(eq(apps.id, appId), eq(apps.teamId, membership.teamId)))
       .for("update");
     if (!app) throw userError("apps.notFound");
     if (app.source === "compose")
       throw userError("apps.traefikLabels.composeOwns");
+    if (hosting) assertOwnRouters(validated, app.slug);
     await tx.delete(appTraefikLabels).where(eq(appTraefikLabels.appId, appId));
     if (validated.length)
       await tx

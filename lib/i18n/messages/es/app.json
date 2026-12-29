@@ -32,12 +32,13 @@
     "line": "L{line}"
   },
   "logs": {
-    "art": "Un panel de logs vacío que se llena de líneas de salida, una tras otra",
+    "art": "Una ventana de logs con una línea en rojo",
     "failure": {
       "unreachable": "Este servidor está sin conexión. Comprueba que la máquina esté encendida y conectada a internet.",
       "notFound": "Esa parte de la App ya no existe en su servidor.",
       "denied": "Ese log no pertenece a esta App.",
       "forbidden": "Ya no tienes acceso a estos logs.",
+      "replaced": "Hay demasiados logs en directo abiertos y uno más nuevo ocupó el lugar de este. Cierra otro y vuelve a conectar.",
       "failed": "El stream de logs falló."
     },
     "stream": {
@@ -101,7 +102,8 @@
     "connectingTitle": "Conectando a la consola",
     "connectingDescription": "La App acaba de arrancar, conectando ahora.",
     "notRunningTitle": "La App no está en ejecución",
-    "notRunningDescription": "Haz deploy de esta App y vuelve para abrir una consola en ella."
+    "notRunningDescription": "Haz deploy de esta App y vuelve para abrir una consola en ella.",
+    "failedDescription": "La App todavía no responde. Inténtalo de nuevo en un momento."
   },
   "image": {
     "searchingTags": "Buscando tags",
@@ -148,6 +150,7 @@
   },
   "production": {
     "title": "Deploy de producción",
+    "titleIn": "Deploy de {environment}",
     "buildLogs": "Logs del build",
     "visit": "Visitar",
     "source": "Origen",
@@ -418,5 +421,13 @@
       "emptyTitle": "Todavía no hay vistas previas de pull requests",
       "emptyDescription": "Abre una pull request contra la rama de deploy de esta App y {brand} le crea una vista previa con su propia URL, y publica el enlace en la pull request."
     }
+  },
+  "extensions": {
+    "failed": "{name} no pudo hacerlo.",
+    "confirm": "Lo ejecuta la extensión {name}, en <strong>{app}</strong>.",
+    "confirmAlone": "Lo ejecuta la extensión {name}.",
+    "more": "{count, plural, one {Mostrar # más} other {Mostrar # más}}",
+    "less": "Mostrar menos",
+    "menu": "Extensiones"
   }
 }

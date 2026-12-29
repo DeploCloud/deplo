@@ -9,10 +9,12 @@ import {
   type LiveDatabase,
 } from "@/components/storage/database-live-status";
 import { DatabaseRuntimeShare } from "@/components/storage/use-database-runtime";
-import { hasCapability } from "@/lib/membership";
+import { currentCapabilities, reachableCapabilities } from "@/lib/membership";
+import { AppCapabilitiesProvider } from "@/components/apps/app-capabilities";
 import { DbNavSync } from "@/components/storage/db-nav-store";
 import { DetailFrame } from "@/components/layout/detail-frame";
 import { DatabaseHeader } from "@/components/storage/database-header";
+import { getPublicBrand } from "@/lib/data/branding/store";
 
 const DB_TITLE_MAX = 24;
 
@@ -27,10 +29,11 @@ export async function generateMetadata(
   }
   const tn = await getTranslations("shell.nav.label");
   const name = truncate(db.name, DB_TITLE_MAX);
+  const brand = (await getPublicBrand()).name;
   return {
     title: {
-      template: `${name} - %s - Deplo`,
-      default: `${name} - ${tn("overview")} - Deplo`,
+      template: `${name} - %s - ${brand}`,
+      default: `${name} - ${tn("overview")} - ${brand}`,
     },
   };
 }
@@ -39,10 +42,10 @@ export default async function DatabaseLayout(
   props: LayoutProps<"/[team]/storage/databases/[id]">,
 ) {
   const { id } = await props.params;
-  const [db, canConfigure, canDelete] = await Promise.all([
+  const [db, held, capabilities] = await Promise.all([
     getDatabase(id),
-    hasCapability("configure_databases"),
-    hasCapability("delete_databases"),
+    currentCapabilities(),
+    reachableCapabilities(),
   ]);
   if (!db) notFound();
   const logo = logoSrc("database", db.id, db.logo);
@@ -57,38 +60,41 @@ export default async function DatabaseLayout(
 
   return (
     <DatabaseLiveStatusProvider key={db.id} initial={initialLive}>
-      <DatabaseRuntimeShare databaseId={db.id}>
-        <DbNavSync
-          id={db.id}
-          cronsEnabled={db.cronEnabled}
-          logo={logo}
-          type={db.type}
-        />
-        <DetailFrame
-          locked={Boolean(db.migrationRunId)}
-          mobile={{
-            root: `/storage/databases/${db.id}`,
-            name: db.name,
-            parent: { href: "/storage", label: tn("storage") },
-          }}
-          header={
-            <DatabaseHeader
-              db={{
-                id: db.id,
-                name: db.name,
-                type: db.type,
-                logo,
-                version: db.version,
-                status: db.status,
-              }}
-              canConfigure={canConfigure}
-              canDelete={canDelete}
-            />
-          }
-        >
-          {props.children}
-        </DetailFrame>
-      </DatabaseRuntimeShare>
+      <AppCapabilitiesProvider capabilities={held}>
+        <DatabaseRuntimeShare databaseId={db.id}>
+          <DbNavSync
+            id={db.id}
+            cronsEnabled={db.cronEnabled}
+            logo={logo}
+            type={db.type}
+          />
+          <DetailFrame
+            locked={Boolean(db.migrationRunId)}
+            mobile={{
+              root: `/storage/databases/${db.id}`,
+              name: db.name,
+              parent: { href: "/storage", label: tn("storage") },
+              capabilities,
+            }}
+            header={
+              <DatabaseHeader
+                db={{
+                  id: db.id,
+                  name: db.name,
+                  type: db.type,
+                  logo,
+                  version: db.version,
+                  status: db.status,
+                }}
+                canConfigure={held.includes("configure_databases")}
+                canDelete={held.includes("delete_databases")}
+              />
+            }
+          >
+            {props.children}
+          </DetailFrame>
+        </DatabaseRuntimeShare>
+      </AppCapabilitiesProvider>
     </DatabaseLiveStatusProvider>
   );
 }

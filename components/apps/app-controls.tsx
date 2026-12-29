@@ -26,10 +26,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { DeleteWithArtifacts } from "@/components/shared/delete-with-artifacts";
-import { TransferTeamDialog } from "@/components/apps/settings/transfer-team-dialog";
-import { SecurityUpdatesDialog } from "@/components/security-updates/security-updates-dialog";
-import { gqlAction } from "@/lib/graphql-client";
+import { DeleteAppDialog } from "@/components/apps/delete-app-dialog";
+import { onDemand } from "@/components/shared/on-demand";
 import { useAppLifecycle } from "@/components/apps/app-lifecycle";
 import {
   AppRollbackMenuItem,
@@ -39,11 +37,23 @@ import {
 import { useAppRename } from "@/components/apps/app-title";
 import {
   useAppCan,
+  useAppReadOnly,
   useNeedsCapability,
 } from "@/components/apps/app-capabilities";
 import type { AppStatus } from "@/lib/types/app";
 import type { Capability } from "@/lib/types/identity";
 import { Spinner } from "@/components/ui/spinner";
+
+const TransferTeamDialog = onDemand(() =>
+  import("@/components/apps/settings/transfer-team-dialog").then(
+    (m) => m.TransferTeamDialog,
+  ),
+);
+const SecurityUpdatesDialog = onDemand(() =>
+  import("@/components/security-updates/security-updates-dialog").then(
+    (m) => m.SecurityUpdatesDialog,
+  ),
+);
 
 export function AppControls({
   appId,
@@ -84,6 +94,8 @@ export function AppControls({
   const canDelete = useAppCan("delete_apps");
   const canConfigure = useAppCan("configure_apps");
   const canIgnore = useAppCan("ignore_security_updates");
+  // A suspended App keeps only what reads: visit, repository, security, settings.
+  const readOnly = useAppReadOnly();
 
   const tip = (cap: Capability, can: boolean, text: string) =>
     can ? text : needsCapability(cap);
@@ -102,7 +114,7 @@ export function AppControls({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
-          {rollback !== undefined && (
+          {rollback !== undefined && !readOnly && (
             <>
               <AppRollbackMenuItem
                 slug={slug}
@@ -112,17 +124,24 @@ export function AppControls({
               <DropdownMenuSeparator className="md:hidden" />
             </>
           )}
-          <SimpleTooltip
-            content={tip("configure_apps", canConfigure, ta("renameTip"))}
-            side="left"
-          >
-            <DropdownMenuItem onSelect={rename.start} disabled={!canConfigure}>
-              <Pencil className="size-4" />
-              {ta("rename")}
-            </DropdownMenuItem>
-          </SimpleTooltip>
-          <DropdownMenuSeparator />
-          {state === "never-deployed" ? null : (
+          {!readOnly && (
+            <>
+              <SimpleTooltip
+                content={tip("configure_apps", canConfigure, ta("renameTip"))}
+                side="left"
+              >
+                <DropdownMenuItem
+                  onSelect={rename.start}
+                  disabled={!canConfigure}
+                >
+                  <Pencil className="size-4" />
+                  {ta("rename")}
+                </DropdownMenuItem>
+              </SimpleTooltip>
+              <DropdownMenuSeparator />
+            </>
+          )}
+          {state === "never-deployed" || readOnly ? null : (
             <>
               {state === "restoring" ? (
                 <SimpleTooltip content={ta("restoringTip")} side="left">
@@ -215,18 +234,20 @@ export function AppControls({
               {t("security")}
             </DropdownMenuItem>
           </SimpleTooltip>
-          <SimpleTooltip
-            content={tip("move_apps", canMove, t("transferTip"))}
-            side="left"
-          >
-            <DropdownMenuItem
-              onSelect={() => setTransferOpen(true)}
-              disabled={!canMove}
+          {!readOnly && (
+            <SimpleTooltip
+              content={tip("move_apps", canMove, t("transferTip"))}
+              side="left"
             >
-              <ArrowLeftRight className="size-4" />
-              {t("transfer")}
-            </DropdownMenuItem>
-          </SimpleTooltip>
+              <DropdownMenuItem
+                onSelect={() => setTransferOpen(true)}
+                disabled={!canMove}
+              >
+                <ArrowLeftRight className="size-4" />
+                {t("transfer")}
+              </DropdownMenuItem>
+            </SimpleTooltip>
+          )}
 
           <SimpleTooltip content={ta("settingsTip")} side="left">
             <DropdownMenuItem asChild>
@@ -236,20 +257,24 @@ export function AppControls({
               </Link>
             </DropdownMenuItem>
           </SimpleTooltip>
-          <DropdownMenuSeparator />
-          <SimpleTooltip
-            content={tip("delete_apps", canDelete, ta("deleteTip"))}
-            side="left"
-          >
-            <DropdownMenuItem
-              variant="destructive"
-              onSelect={() => setDeleteOpen(true)}
-              disabled={!canDelete}
-            >
-              <Trash2 className="size-4" />
-              {ta("deleteConfirm")}
-            </DropdownMenuItem>
-          </SimpleTooltip>
+          {!readOnly && (
+            <>
+              <DropdownMenuSeparator />
+              <SimpleTooltip
+                content={tip("delete_apps", canDelete, ta("deleteTip"))}
+                side="left"
+              >
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => setDeleteOpen(true)}
+                  disabled={!canDelete}
+                >
+                  <Trash2 className="size-4" />
+                  {ta("deleteConfirm")}
+                </DropdownMenuItem>
+              </SimpleTooltip>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -277,23 +302,11 @@ export function AppControls({
         appId={appId}
         appName={name}
       />
-      <DeleteWithArtifacts
+      <DeleteAppDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        targetName={name}
-        title={ta("deleteTitle")}
-        description={ta.rich("deleteBody", {
-          name,
-          strong: (c) => <strong>{c}</strong>,
-        })}
-        consequence={ta("deleteConsequence")}
-        confirmLabel={ta("deleteConfirm")}
-        successMessage={ta("deleted")}
-        deleteMutation={() =>
-          gqlAction(`mutation($id: ID!) { deleteApp(id: $id) }`, {
-            id: appId,
-          })
-        }
+        appId={appId}
+        name={name}
         onDeleted={() => router.push("/")}
       />
     </>

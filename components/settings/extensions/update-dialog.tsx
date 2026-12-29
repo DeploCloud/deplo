@@ -9,12 +9,13 @@ import {
   Minus,
   MousePointerClick,
   Users,
+  Webhook,
 } from "lucide-react";
 
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { useLastShown } from "@/components/shared/use-last-shown";
-import type { StagedPackage } from "@/lib/data/extension-packages";
+import type { StagedPackage } from "@/lib/data/extensions/packages";
 import type {
   DbChange,
   ManifestChanges,
@@ -22,6 +23,7 @@ import type {
 } from "@/lib/extensions/manifest-diff";
 import { plainSentences } from "@/lib/extensions/plain";
 import type { ActionResult } from "@/lib/result";
+import { missingSettings } from "./settings-fields";
 import { UserPermissionRow, UserPermissionScope } from "./install-dialog";
 import {
   DetailsToggle,
@@ -76,11 +78,12 @@ export function UpdateDialog({
 export function UpdateDetails({ staged }: { staged: StagedPackage }) {
   const ti = useTranslations("platform.extensions.install");
   const tu = useTranslations("platform.extensions.update");
-  const tp = useTranslations("platform.extensions.plain");
+  const tp = useTranslations("platform.extensions");
   const [details, setDetails] = React.useState(false);
   const { diff, fromVersion } = staged.update!;
   const added = !isEmpty(diff.added);
-  const changed = diff.changed.length > 0;
+  const changed = diff.changed.length > 0 || diff.quotaMb !== null;
+  const missing = missingSettings(staged.settings);
   const removed = !isEmpty(diff.removed);
   // Every added catalog permission asks for more, and the function permissions the diff names.
   const labels = new Map(
@@ -92,6 +95,7 @@ export function UpdateDetails({ staged }: { staged: StagedPackage }) {
     ...plainSentences(diff.added.permissions).map(
       plainText(tp, staged.settingLabels),
     ),
+    ...diff.added.webhooks.map((w) => tu("webhook", { label: w.label })),
     ...diff.asksMoreFor.map((n) => labels.get(n) ?? n),
   ];
   const toggle = (
@@ -124,10 +128,24 @@ export function UpdateDetails({ staged }: { staged: StagedPackage }) {
         </WarningNotice>
       ) : (
         <p className="text-sm text-balance text-muted-foreground">
-          {tu(added || changed || removed ? "nothingMore" : "onlyCode", {
-            from: fromVersion,
-          })}
+          {tu(
+            missing.length || diff.quotaMb
+              ? "asksMoreBody"
+              : added || changed || removed
+                ? "nothingMore"
+                : "onlyCode",
+            { from: fromVersion },
+          )}
         </p>
+      )}
+      {missing.length > 0 && (
+        <WarningNotice title={tu("settingsTitle")}>
+          <span className="text-balance">
+            {tu("settingsBody", {
+              labels: missing.map((s) => s.label).join(", "),
+            })}
+          </span>
+        </WarningNotice>
       )}
       {added && (
         <ChangeList
@@ -148,6 +166,15 @@ export function UpdateDetails({ staged }: { staged: StagedPackage }) {
             {diff.changed.map((c) => (
               <ChangedRow key={c.after.name} change={c} details={details} />
             ))}
+            {diff.quotaMb && (
+              <PlainRow
+                icon={Database}
+                details={details}
+                detail="storage.quotaMb"
+              >
+                {tu("quota", diff.quotaMb)}
+              </PlainRow>
+            )}
           </PlainList>
         </div>
       )}
@@ -243,10 +270,10 @@ function ChangeList({
         ))}
         {c.functions.map((f) => (
           <PlainRow
-            key={`${f.name} ${f.permission}`}
+            key={f.name}
             icon={gone ?? MousePointerClick}
             details={details}
-            detail={f.permission}
+            detail={[f.permission, f.resource].filter(Boolean).join(" · ")}
           >
             {tu("function", { name: f.name })}
           </PlainRow>
@@ -269,6 +296,16 @@ function ChangeList({
             detail={p.path}
           >
             {tu("page", { title: p.title })}
+          </PlainRow>
+        ))}
+        {c.webhooks.map((w) => (
+          <PlainRow
+            key={w.id}
+            icon={gone ?? Webhook}
+            details={details}
+            detail={w.id}
+          >
+            {tu("webhook", { label: w.label })}
           </PlainRow>
         ))}
         {c.db.map((d) => (

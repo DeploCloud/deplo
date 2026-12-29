@@ -12,7 +12,7 @@ import {
   backupRunToRow,
   databaseToRow,
   destinationToRow,
-} from "./backup-rows";
+} from "./backups/rows";
 import { encryptSecret } from "../crypto";
 import type { TestDb } from "../db/test-harness";
 import type { Backup, BackupRun, BackupDestination } from "../types/backup";
@@ -23,7 +23,7 @@ import { SERVER_1 } from "./app-graph-test-helpers";
 const T0 = "2026-01-01T00:00:00.000Z";
 
 export const TRUNCATE_BACKUPS = `truncate table
-  pending_teardowns, backup_runs, backups, databases, backup_destination
+  pending_teardowns, pending_backup_sweeps, backup_runs, backups, databases, backup_destination
   restart identity cascade;`;
 
 export async function settleProvisioning(db: TestDb): Promise<void> {
@@ -195,6 +195,7 @@ export interface SeedBackupOpts {
   schedule?: string;
   timezone?: string;
   enabled?: boolean;
+  createdAt?: string;
   retentionCount?: number;
 }
 
@@ -217,7 +218,7 @@ export async function seedBackup(
     lastRunAt: null,
     lastStatus: "never",
     enabled: opts.enabled ?? true,
-    createdAt: T0,
+    createdAt: opts.createdAt ?? T0,
   };
   await db.insert(backupsTable).values(backupToRow(row));
   return row.id;

@@ -23,9 +23,11 @@ export interface ManifestChanges {
   // Extension catalog names, outgoing destinations (`net.fetch*`) among them.
   permissions: string[];
   userPermissions: StagedUserPermission[];
-  functions: { name: string; permission: string }[];
+  // `resource`: what the permission is checked on and the input field that names it, "app: appId".
+  functions: { name: string; permission: string; resource?: string }[];
   schedules: { id: string; cron: string }[];
   pages: { path: string; title: string }[];
+  webhooks: { id: string; label: string }[];
   db: DbChange[];
 }
 
@@ -39,7 +41,9 @@ export interface ManifestDiff {
   removed: ManifestChanges;
   // Same name, another label, reach or default roles.
   changed: UserPermissionChange[];
-  // More permissions, destinations, default grants or a wider reach than the installed version (architecture §9).
+  // Null when it stays the same.
+  quotaMb: { before: number; after: number } | null;
+  // More permissions, destinations, addresses open to the outside, default grants or a wider reach than the installed version (architecture §9).
   asksMore: boolean;
   // The function permissions behind `asksMore`, by name; every added catalog permission is behind it too.
   asksMoreFor: string[];
@@ -102,10 +106,19 @@ function sides<T>(
 }
 
 const functionsOf = (m: Manifest) =>
-  Object.entries(m.actions ?? {}).map(([name, entry]) => ({
-    name,
-    permission: readAction(entry).permission,
-  }));
+  Object.entries(m.actions ?? {}).map(([name, entry]) => {
+    const { permission, resource } = readAction(entry);
+    return {
+      name,
+      permission,
+      ...(resource && { resource: `${resource.kind}: ${resource.field}` }),
+    };
+  });
+
+// shortcut: a manifest with no `storage` block gets the design's 25 MB; revisit with real usage.
+export const DEFAULT_QUOTA_MB = 25;
+
+export const quotaOf = (m: Manifest) => m.storage?.quotaMb ?? DEFAULT_QUOTA_MB;
 
 function dbChanges(d: DbSchemaDiff | null): DbChange[] {
   if (!d) return [];
@@ -136,7 +149,7 @@ export function diffManifests(
   const [addedFns, removedFns] = sides(
     functionsOf(installed),
     functionsOf(next),
-    (f) => `${f.name} ${f.permission}`,
+    (f) => `${f.name} ${f.permission} ${f.resource}`,
   );
   const [addedSchedules, removedSchedules] = sides(
     installed.schedules ?? [],
@@ -147,6 +160,11 @@ export function diffManifests(
     installed.ui?.pages ?? [],
     next.ui?.pages ?? [],
     (p) => `${p.path} ${p.title}`,
+  );
+  const [addedHooks, removedHooks] = sides(
+    installed.webhooks ?? [],
+    next.webhooks ?? [],
+    (w) => w.id,
   );
   const newUser = addedUser.map(stagedUserPermission);
   const changed = changedUserPermissions(installed, next);
@@ -161,6 +179,7 @@ export function diffManifests(
       functions: addedFns,
       schedules: addedSchedules,
       pages: addedPages,
+      webhooks: addedHooks,
       db: dbChanges(db),
     },
     removed: {
@@ -169,10 +188,16 @@ export function diffManifests(
       functions: removedFns,
       schedules: removedSchedules,
       pages: removedPages,
+      webhooks: removedHooks,
       db: [],
     },
     changed,
-    asksMore: addedPerms.length > 0 || asksMoreFor.length > 0,
+    quotaMb:
+      quotaOf(installed) === quotaOf(next)
+        ? null
+        : { before: quotaOf(installed), after: quotaOf(next) },
+    asksMore:
+      addedPerms.length > 0 || addedHooks.length > 0 || asksMoreFor.length > 0,
     asksMoreFor,
   };
 }

@@ -78,7 +78,7 @@
     "submodules": "submódulos",
     "rollbacksKept": "Rollbacks mantidos",
     "rollbacksDescription": "Volte para um deles na hora, sem refazer o build.",
-    "rollbacksInfo": "Os mais antigos de um repositório são reconstruídos a partir do commit, o que leva alguns minutos.",
+    "rollbacksInfo": "Os mais antigos de um repositório são reconstruídos a partir do commit, o que leva alguns minutos. Enquanto o disco do servidor estiver quase cheio, só 1 é mantido.",
     "rollbackUnit": "{count, plural, one {rollback} other {rollbacks}}"
   },
   "screenshots": {
@@ -94,7 +94,7 @@
   "restartLoop": {
     "title": "Proteção contra reinícios em loop",
     "info": "Uma App que trava e reinicia sem parar queima a CPU do servidor e enche o disco dele de logs.",
-    "description": "Para a App depois de 10 reinícios em 30 minutos."
+    "description": "Para depois de 10 reinícios em 30 minutos."
   },
   "restartUnresponsive": {
     "title": "Reiniciar quando parar de responder",
@@ -214,9 +214,10 @@
     "duplicate": "Esta App publica {port} duas vezes.",
     "add": "Adicionar porta",
     "title": "Portas publicadas",
-    "info": "Uma porta do servidor ligada direto a uma porta da App. Sem certificado e sem proxy: use um domínio sempre que a App falar HTTP.",
+    "info": "Uma porta do servidor ligada direto à App: sem certificado nem proxy. Para HTTP, use um domínio. Em um endereço IPv6, a App também precisa escutar em IPv6.",
     "description": "Acesse esta App por uma porta do servidor, para tudo o que não é um site.",
     "noPermission": "Você não tem permissão para publicar portas",
+    "needsDedicatedIp": "As portas precisam de um endereço só seu, e suas Apps usam o compartilhado do servidor.",
     "hostPort": "Porta do servidor",
     "protocol": "Protocolo"
   },
@@ -354,6 +355,8 @@
     "tokens": "{count, plural, one {# token de API} other {# tokens de API}}",
     "losingAccess": "{who} com acesso só a esta App perdem esse acesso.",
     "repositoryLost": "O deploy automático para: reconecte o repositório a partir de {team}.",
+    "dedicatedIpFreed": "{count, plural, one {O IP dedicado {ips} dela é liberado} other {Os IPs dedicados {ips} dela são liberados}}: a App não {count, plural, one {o} other {os}} leva junto.",
+    "portsClose": "As portas abertas dela fecham até {team} ter um IP dedicado neste servidor.",
     "restarts": "Ela reinicia rapidamente.",
     "losesAccessTo": "Esta equipe perde o acesso a {names}.",
     "othersStopReaching": "{apps} {count, plural, one {deixará} other {deixarão}} de alcançar {name}.",

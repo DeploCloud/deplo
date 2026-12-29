@@ -1,4 +1,4 @@
-import { EnvironmentSkeleton } from "@/components/apps/app-tab-skeletons";
+import { EnvironmentSkeleton } from "@/components/apps/tab-skeletons/environment";
 
 export default function Loading() {
   return <EnvironmentSkeleton />;

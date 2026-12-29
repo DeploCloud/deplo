@@ -1,5 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { setTimeout } from "node:timers/promises";
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
@@ -9,6 +10,7 @@ import { runWithIdentity } from "../../auth/request-context";
 import { encryptSecret } from "../../crypto";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { seedApp, seedServer, SERVER_1 } from "../app-graph-test-helpers";
+import { sweepOrphanedBackupArtifacts } from "../backups/orphan-sweep";
 import { seedBackup, seedDatabase, seedS3 } from "../backup-test-helpers";
 import { seedBase, USER_MEMBER } from "./databases-test-helpers";
 import {
@@ -22,6 +24,7 @@ import {
 } from "../../db/schema/control-plane/backups";
 import { cronJobs as cronJobsTable } from "../../db/schema/control-plane/crons";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { workloadTransfers } from "../../db/schema/control-plane/network";
 import { teamDatabaseOrder } from "../../db/schema/control-plane/display-order";
 import {
   envVars as envVarsTable,
@@ -32,9 +35,11 @@ import {
   servers as serversTable,
   serverTeams as serverTeamsTable,
 } from "../../db/schema/control-plane/servers";
+import { suspensionRunning } from "../../db/schema/control-plane/identity";
 import { environments as environmentsTable } from "../../db/schema/control-plane/projects";
 import { seedProject } from "../tokens/tokens-test-helpers";
-import { mentionsHost } from "../database-usage";
+import { holdKeyedLock } from "../keyed-mutex";
+import { mentionsHost } from "./usage";
 import { databaseTransferInfo, transferDatabaseToTeam } from "./team-transfer";
 import type { Capability } from "../../types/identity";
 
@@ -96,7 +101,7 @@ async function setEnv(appId: string, key: string, value: string) {
 
 beforeEach(async () => {
   await pg.exec(
-    "truncate table activities, cron_jobs, env_vars, shared_env_vars, apps restart identity cascade;",
+    "truncate table workload_transfers, activities, cron_jobs, env_vars, shared_env_vars, apps restart identity cascade;",
   );
   await seedBase(db, pg);
   await seedDatabase(db, { id: DB, name: "shop" });
@@ -175,6 +180,15 @@ test("transfers the database and severs every tie to the team it came from", asy
   assert.equal(run.databaseId, null);
   const acts = await db.select().from(activitiesTable);
   assert.equal(acts.find((a) => a.id === "act_1")?.databaseId, null);
+
+  await sweepOrphanedBackupArtifacts();
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_B }, () =>
+    transferDatabaseToTeam(DB, TEAM_A),
+  );
+  const [back] = await db.select().from(backupRunsTable);
+  assert.equal(back.databaseId, DB, "back in its team, its backups are too");
+  assert.equal(back.orphanedAt, null, "and are not deleted after 30 days");
+  assert.ok(back.scheduleGoneAt, "nor pruned as one made by hand");
   assert.ok(
     acts.some(
       (a) => a.teamId === TEAM_A && a.message.startsWith("Transferred"),
@@ -188,6 +202,28 @@ test("transfers the database and severs every tie to the team it came from", asy
         a.databaseId === DB,
     ),
   );
+});
+
+test("a transfer keeps when the database changed team", async () => {
+  await joinTeam(USER_1, TEAM_B, ["view", "move_databases"]);
+  await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+    transferDatabaseToTeam(DB, TEAM_B),
+  );
+  const rows = await db.select().from(workloadTransfers);
+  assert.deepEqual(
+    rows.map((r) => [r.kind, r.workloadId, r.fromTeamId, r.toTeamId]),
+    [["database", DB, TEAM_A, TEAM_B]],
+  );
+});
+
+test("a start a reactivation still owes goes with the database", async () => {
+  await joinTeam(USER_1, TEAM_B, ["view", "move_databases"]);
+  await db
+    .insert(suspensionRunning)
+    .values({ kind: "database", id: DB, teamId: TEAM_A });
+  await as(USER_1, () => transferDatabaseToTeam(DB, TEAM_B));
+  const [row] = await db.select().from(suspensionRunning);
+  assert.equal(row!.teamId, TEAM_B);
 });
 
 test("leaves its Environment and lands at the top level", async () => {
@@ -274,6 +310,25 @@ test("a database of another team is not found", async () => {
     /Not found/,
   );
   assert.equal((await dbRow("db_b")).teamId, TEAM_B);
+});
+
+test("a transfer asked during a move is refused on the server it reached", async () => {
+  await joinTeam(USER_1, TEAM_B, ["view", "move_databases"]);
+  await seedServer(db, "srv_2");
+  await db
+    .update(serversTable)
+    .set({ allTeams: false })
+    .where(eq(serversTable.id, "srv_2"));
+  const release = await holdKeyedLock(DB);
+  const transfer = as(USER_1, () => transferDatabaseToTeam(DB, TEAM_B));
+  await Promise.race([transfer, setTimeout(300)]);
+  await db
+    .update(databasesTable)
+    .set({ serverId: "srv_2" })
+    .where(eq(databasesTable.id, DB));
+  release();
+  await assert.rejects(transfer);
+  assert.equal((await dbRow()).teamId, TEAM_A);
 });
 
 test("refuses when the server is not shared with the destination", async () => {

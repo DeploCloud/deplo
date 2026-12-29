@@ -1,6 +1,6 @@
 import "server-only";
 
-import { count, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { getDb, type DbTx } from "../db/client";
 import {
   memberships as membershipsTable,
@@ -11,7 +11,10 @@ import {
   users as usersTable,
 } from "../db/schema/control-plane/identity";
 import { instanceSettings as instanceSettingsTable } from "../db/schema/control-plane/instance";
-import { monogramColor } from "../avatar-colors";
+import { ensureTeamRoles } from "../data/roles/builtin-roles";
+import { syncExtensionGrants } from "../data/roles/extension-grants";
+import { roleAssignment } from "../data/roles/role-assignment";
+import { monogramColor } from "./avatar-colors";
 import type { Capability, Role, User } from "../types/identity";
 import type { Team } from "../types/team";
 import { capabilitiesForRole, cleanCapabilities } from "../membership-shared";
@@ -24,18 +27,21 @@ import {
 import { randomBytes } from "node:crypto";
 import { pickTeamSlug } from "../team-path";
 import { assertPasswordNotPwned } from "../pwned-password";
+import type { Locale } from "../i18n/locales";
 import { userError } from "../i18n/user-error";
 import { assertPasswordPolicy, assertValidUsername } from "./credential-rules";
 import { insertCredentialAccount } from "./password-credential";
 
-async function insertUserCore(
+export async function insertUserCore(
   tx: DbTx,
   input: {
     username: string;
     name: string;
     email: string;
-    password: string;
+    // null: no credential until an activation link sets one.
+    password: string | null;
     image?: string | null;
+    locale?: Locale | null;
   },
   opts: {
     isInstanceAdmin?: boolean;
@@ -82,10 +88,12 @@ async function insertUserCore(
     mustChangePassword: opts.mustChangePassword ?? false,
     avatarColor: user.avatarColor,
     image: input.image ?? randomFaceValue(),
+    locale: input.locale ?? null,
     createdAt: user.createdAt,
     updatedAt: now,
   });
-  await insertCredentialAccount(tx, user.id, input.password);
+  if (input.password !== null)
+    await insertCredentialAccount(tx, user.id, input.password);
   return user;
 }
 
@@ -288,9 +296,13 @@ export async function createAccountWithTeams(
       .select({ id: teamsTable.id })
       .from(teamsTable)
       .where(
-        inArray(
-          teamsTable.id,
-          assignments.map((a) => a.teamId),
+        and(
+          inArray(
+            teamsTable.id,
+            assignments.map((a) => a.teamId),
+          ),
+          // A team in closure is gone for its members.
+          isNull(teamsTable.terminateAfter),
         ),
       );
     const liveIds = new Set(live.map((r) => r.id));
@@ -306,17 +318,32 @@ export async function createAccountWithTeams(
     const now = new Date().toISOString();
     for (const a of resolved) {
       const membershipId = `mbr_${randomBytes(8).toString("hex")}`;
-      const caps = cleanCapabilities(a.capabilities, a.role);
+      const role = a.capabilities.length
+        ? null
+        : await roleAssignment(
+            tx,
+            a.teamId,
+            (await ensureTeamRoles(tx, a.teamId)).get(a.role)!,
+          );
+      const caps =
+        role?.capabilities ?? cleanCapabilities(a.capabilities, a.role);
       await tx.insert(membershipsTable).values({
         id: membershipId,
         userId: user.id,
         teamId: a.teamId,
         role: a.role,
+        roleId: role?.roleId ?? null,
         createdAt: now,
       });
       await tx
         .insert(membershipCapabilitiesTable)
         .values(caps.map((c) => ({ membershipId, capability: c })));
+      if (role) {
+        await syncExtensionGrants(tx, { membershipIds: [membershipId] });
+        continue;
+      }
+      // Gives them the role their set matches, with its extensions' function permissions.
+      await ensureTeamRoles(tx, a.teamId);
     }
     return { user, activeTeamId: resolved[0].teamId };
   });

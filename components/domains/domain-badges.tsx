@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { CloudflareIcon } from "@/components/shared/brand-icons";
+import { CloudflareIcon } from "@/components/shared/service-icons";
 import { Badge } from "@/components/ui/badge";
 import { DocsLink } from "@/components/ui/docs-link";
 import { SimpleTooltip } from "@/components/ui/tooltip";

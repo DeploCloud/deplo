@@ -49,7 +49,7 @@ export function hostRpc(
       return new Promise<{ available: boolean; reason: string }>(
         (resolve, reject) => {
           client.checkPort(
-            { port },
+            { port, address: "" },
             new Metadata(),
             { deadline: new Date(Date.now() + CHECK_PORT_DEADLINE_MS) },
             (err, resp) =>

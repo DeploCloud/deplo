@@ -103,6 +103,29 @@ test("a limited admin can neither widen a role nor reset one", async () => {
   );
 });
 
+test("a limited role reaches further only by the hand of who holds what it gives", async () => {
+  const { createRole, updateRole } = await import("../roles/role-editing");
+  const role = await as(ADMIN, () =>
+    createRole({
+      name: "Shipper",
+      capabilities: ["view", "deploy_apps"],
+      scope: { projectIds: [PRC_IN, PRC_OUT] },
+    }),
+  );
+  const m = `(select id from memberships where user_id = '${DEV}')`;
+  await h.pg.exec(
+    `delete from membership_capabilities where membership_id = ${m};
+     insert into membership_capabilities (membership_id, capability)
+     select ${m}, c from unnest(array['view','manage_roles']) c;`,
+  );
+  const reach = (projectIds: string[]) =>
+    as(DEV, () =>
+      updateRole({ id: role.id, name: "Shipper", scope: { projectIds } }),
+    );
+  await reach([PRC_IN]);
+  await assert.rejects(() => reach([PRC_IN, PRC_OUT]), /hold yourself/);
+});
+
 test("a scoped role cannot hold a team-wide capability, however it was authored", async () => {
   await h.db
     .delete(teamRoleCapabilitiesTable)

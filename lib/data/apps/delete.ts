@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq, inArray, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lte } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -14,17 +14,30 @@ import { requireAppCapability } from "../node-access";
 import { withKeyedLock } from "../keyed-mutex";
 import { destroyPreviewsForApp } from "../../deploy/preview-lifecycle/close";
 import { removeUploads } from "../../deploy/upload";
-import { appOwnVolumeNames } from "../project-backup-descriptor";
+import { appOwnVolumeNames } from "../backups/project-descriptor";
+import { sweepSupersededAppImages } from "../docker-cleanup/deploy-sweep";
+import { releaseOrphanAddresses } from "../ip-pool/orphans";
 import { teardownOrQueue } from "../teardown-queue";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
-import { deleteBackupsWithTarget } from "../backups/artifact-delete";
+import {
+  deleteBackupsWithTarget,
+  removeTargetBackups,
+} from "../backups/artifact-delete";
 import { cancelBackupsOfDeleted } from "../backups/execute-backup";
 import { mapLimit } from "../../utils";
+import { leftStacksOf } from "./left-stacks";
 import { errMsg } from "./lifecycle";
+import { stopInFlight } from "../team-lifecycle/running";
 import type { App } from "../../types/app";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
 import { userError } from "../../i18n/user-error";
+import {
+  deleteTeamIfEmpty,
+  takingAppsOut,
+  type LeavingOptions,
+} from "../team-lifecycle/empty-team";
+import { announceLeftoverBackups } from "../teams/backup-sweeps";
 
 // The point of no return: from here every gate refuses the app, and nothing ever clears the stamp.
 async function markAppsDeleting(ids: string[]): Promise<void> {
@@ -34,24 +47,69 @@ async function markAppsDeleting(ids: string[]): Promise<void> {
     .set({ deletingAt: nowIso() })
     .where(inArray(appsTable.id, ids));
   for (const id of ids) await cancelBackupsOfDeleted(id);
+  // A running deploy holds the app's lifecycle lock, so the teardown would wait for its build to end.
+  await stopInFlight(ids);
 }
 
 async function beginAppDelete(
   id: string,
+  opts: LeavingOptions,
 ): Promise<{ project: App; actor: string }> {
   const { membership } = await requireAppCapability(id, "delete_apps");
   const by = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
-  // Before the point of no return: a backup that cannot be deleted keeps the app.
-  await deleteBackupsWithTarget({ kind: "app", targetId: id });
-  await markAppsDeleting([id]);
+  await takingAppsOut(project.teamId, [id], opts, async () => {
+    // Before the point of no return: a backup that cannot be deleted keeps the app.
+    await deleteBackupsWithTarget({ kind: "app", targetId: id });
+    await markAppsDeleting([id]);
+  });
   return { project, actor: by };
 }
 
 /**
- * Every server that may hold any of it: where it runs, and where it moved from. A server that does not answer has
+ * Ungated, for a closure due by `closingBy`: claimed in its own transaction, then its backups go; `destroyApp` follows.
+ * A backup that cannot be deleted is left behind and announced, as a team closure does (operator, 2026-12-25).
+ */
+export async function beginAppPurge(
+  id: string,
+  closingBy: Date,
+): Promise<App | null> {
+  // A cancel on another process lands between any two reads, so only the row lock settles it.
+  const claimed = await getDb().transaction(async (tx) => {
+    const [due] = await tx
+      .select({ deletingAt: appsTable.deletingAt })
+      .from(appsTable)
+      .where(
+        and(
+          eq(appsTable.id, id),
+          lte(appsTable.terminateAfter, closingBy.toISOString()),
+        ),
+      )
+      .for("update");
+    if (!due) return false;
+    if (!due.deletingAt)
+      await tx
+        .update(appsTable)
+        .set({ deletingAt: nowIso() })
+        .where(eq(appsTable.id, id));
+    return true;
+  });
+  const project = claimed ? await loadAppGraph(id) : null;
+  if (!project) return null;
+  const leftovers = await removeTargetBackups(
+    project.teamId,
+    { kind: "app", targetId: id },
+    { leaveLeftovers: true },
+  );
+  for (const left of leftovers)
+    announceLeftoverBackups("app-closure", left, "app");
+  return project;
+}
+
+/**
+ * Every server that may hold any of it: where it runs, and where a move left it. A server that does not answer has
  * it queued, and done once it answers.
  */
 async function tearDownEverywhere(project: App): Promise<boolean> {
@@ -65,12 +123,10 @@ async function tearDownEverywhere(project: App): Promise<boolean> {
       teamId: project.teamId,
       reclaimVolumes,
     });
+  const others = await leftStacksOf([project]);
   const ok = await on(project.serverId);
-  const others = new Set<string>(
-    project.migrateFromServerId ? [project.migrateFromServerId] : [],
-  );
-  others.delete(project.serverId);
-  for (const serverId of others) await on(serverId).catch(() => {});
+  // On the queue whatever its server answers: past the App's row nothing else names that stack.
+  for (const { serverId } of others) await on(serverId);
   return ok;
 }
 
@@ -116,13 +172,14 @@ async function reportMissed(
   );
 }
 
-async function destroyApp(project: App, actor: string): Promise<void> {
+export async function destroyApp(project: App, actor: string): Promise<void> {
   const id = project.id;
 
   const { ok: tornDown, missed } = await withKeyedLock(
     `app-lifecycle:${id}`,
     () => removeApp(project, () => tearDownEverywhere(project)),
   );
+  void sweepSupersededAppImages(project.serverId);
   await reportMissed(project, missed, actor);
   const server = await getServerById(project.serverId);
   if (!tornDown) {
@@ -144,15 +201,23 @@ async function destroyApp(project: App, actor: string): Promise<void> {
     null,
     project.teamId,
   );
+  await releaseOrphanAddresses();
+  await deleteTeamIfEmpty(project.teamId);
 }
 
-export async function deleteApp(id: string): Promise<void> {
-  const { project, actor } = await beginAppDelete(id);
+export async function deleteApp(
+  id: string,
+  opts: LeavingOptions = {},
+): Promise<void> {
+  const { project, actor } = await beginAppDelete(id, opts);
   await destroyApp(project, actor);
 }
 
-export async function startAppDelete(id: string): Promise<void> {
-  const { project, actor } = await beginAppDelete(id);
+export async function startAppDelete(
+  id: string,
+  opts: LeavingOptions = {},
+): Promise<void> {
+  const { project, actor } = await beginAppDelete(id, opts);
   void destroyApp(project, actor).catch((e) =>
     console.error(
       `[deplo] delete of ${project.name} did not finish:`,
@@ -161,15 +226,21 @@ export async function startAppDelete(id: string): Promise<void> {
   );
 }
 
-export async function deleteApps(ids: string[]): Promise<number> {
-  const { apps, actor } = await beginAppsDelete(ids);
+export async function deleteApps(
+  ids: string[],
+  opts: LeavingOptions = {},
+): Promise<number> {
+  const { apps, actor } = await beginAppsDelete(ids, opts);
   if (apps.length === 0) return 0;
   await destroyApps(apps, actor);
   return apps.length;
 }
 
-export async function startAppsDelete(ids: string[]): Promise<number> {
-  const { apps, actor } = await beginAppsDelete(ids);
+export async function startAppsDelete(
+  ids: string[],
+  opts: LeavingOptions = {},
+): Promise<number> {
+  const { apps, actor } = await beginAppsDelete(ids, opts);
   if (apps.length === 0) return 0;
   void destroyApps(apps, actor).catch((e) =>
     console.error("[deplo] bulk delete did not finish:", errMsg(e)),
@@ -179,6 +250,7 @@ export async function startAppsDelete(ids: string[]): Promise<number> {
 
 async function beginAppsDelete(
   ids: string[],
+  opts: LeavingOptions,
 ): Promise<{ apps: App[]; actor: string }> {
   const { membership } = await requireMembership();
   const by = await actorName();
@@ -192,7 +264,10 @@ async function beginAppsDelete(
     // Gate EACH app on its own node (ADR-0016): a bulk delete is not a way around per-folder access.
     await requireAppCapability(p.id, "delete_apps");
   }
-  await markAppsDeleting(apps.map((p) => p.id));
+  const leaving = apps.map((p) => p.id);
+  await takingAppsOut(membership.teamId, leaving, opts, () =>
+    markAppsDeleting(leaving),
+  );
   return { apps, actor: by };
 }
 
@@ -217,6 +292,8 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
       unreachable.push(`${project.name} (${server?.name ?? "its server"})`);
     }
   });
+  for (const serverId of new Set(apps.map((a) => a.serverId)))
+    void sweepSupersededAppImages(serverId);
 
   await recordActivity(
     "app",
@@ -234,13 +311,18 @@ async function destroyApps(apps: App[], actor: string): Promise<void> {
       apps[0]!.teamId,
     );
   }
+  await releaseOrphanAddresses();
+  await deleteTeamIfEmpty(apps[0]!.teamId);
 }
 
 export async function resumeAppDeletes(): Promise<void> {
   const rows = await getDb()
     .select({ id: appsTable.id })
     .from(appsTable)
-    .where(isNotNull(appsTable.deletingAt));
+    // A closure is the lifecycle sweep's to finish: its backups go first.
+    .where(
+      and(isNotNull(appsTable.deletingAt), isNull(appsTable.terminateAfter)),
+    );
   for (const { id } of rows) {
     const project = await loadAppGraph(id);
     if (!project) continue;

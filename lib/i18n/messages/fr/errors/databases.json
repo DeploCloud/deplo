@@ -9,6 +9,10 @@
   "provisioning": "La base de données est encore en cours de création - attendez qu'elle soit prête avant de {action, select, start {la démarrer ou l'arrêter} restart {la redémarrer} redeploy {refaire son deploy} rebuild {la reconstruire} other {la modifier}}.",
   "clickhouseTemplate": "Les nouvelles bases de données ClickHouse se créent depuis l'App ClickHouse de l'App Store.",
   "versionInvalid": "La version doit être un tag d'image valide.",
+  "version": {
+    "unreadable": "Les données de cette base viennent de la version {from}, et la version {to} ne peut pas les ouvrir. Créez une nouvelle base de données en version {to}, puis chargez-y une sauvegarde de celle-ci avec Restaurer depuis un fichier, dans son onglet Sauvegardes.",
+    "step": "Les données de cette base viennent de la version {from}, et la version {to} ne peut pas les mettre à niveau en une seule étape. Passez d'abord à la version {via} et refaites le deploy."
+  },
   "customCommandMultiline": "La commande personnalisée doit tenir sur une seule ligne.",
   "customImageInvalid": "L'image personnalisée doit être une simple référence d'image (repo[:tag] ou repo@digest), sans espaces ni guillemets.",
   "nameTaken": "Une base de données nommée « {name} » existe déjà dans cette équipe.",
@@ -31,7 +35,8 @@
     "required": "Un port du serveur est nécessaire pour exposer la base de données publiquement",
     "invalid": "Le port {port} n'est pas valide - choisissez un port non privilégié ({min}-{max})",
     "taken": "Le port {port} est déjà utilisé sur {server}. Choisissez un autre port.",
-    "noneFree": "Impossible de trouver automatiquement un port libre sur ce serveur. Saisissez-en un à la main."
+    "noneFree": "Impossible de trouver automatiquement un port libre sur ce serveur. Saisissez-en un à la main.",
+    "needsDedicatedIp": "Une base de données publique demande une adresse à vous. Demandez à votre fournisseur une IP dédiée sur le serveur de cette base de données."
   },
   "server": {
     "noneAvailable": "Aucun serveur disponible",
@@ -59,6 +64,7 @@
   },
   "password": {
     "unsafe": "Le mot de passe ne peut contenir ni $ ni espaces",
+    "mysqlUnsafe": "Une nouvelle base de données MySQL n'accepte ni apostrophe ni barre oblique inverse dans son mot de passe. Choisissez-en un sans ces caractères.",
     "notRunning": "Démarrez la base de données avant de changer son mot de passe.",
     "runFailed": "Impossible de changer le mot de passe dans la base de données : {error}",
     "rejected": "Le moteur a refusé le changement de mot de passe : {error}",
@@ -69,7 +75,8 @@
     "clash": "{db} ne peut pas être déplacée vers {server} : {clash}.",
     "nothingToMove": "{volumes} n'est pas sur ce serveur, il n'y avait donc rien à déplacer",
     "copyFailed": "La copie des données de {db} vers {server} a échoué : {error}. Le déplacement a été annulé - la base de données est toujours sur son serveur d'origine.",
-    "copyFailedStopped": "La copie des données de {db} vers {server} a échoué : {error}. Le déplacement a été annulé - la base de données est toujours sur son serveur d'origine, mais elle n'y a pas démarré : cliquez sur Démarrer."
+    "copyFailedStopped": "La copie des données de {db} vers {server} a échoué : {error}. Le déplacement a été annulé - la base de données est toujours sur son serveur d'origine, mais elle n'y a pas démarré : cliquez sur Démarrer.",
+    "justMoved": "{db} vient d'être déplacée vers un autre serveur. Rechargez la page, puis réessayez."
   },
   "transfer": {
     "provisioning": "{db} est encore en cours de création - réessayez dans un instant.",

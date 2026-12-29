@@ -1,7 +1,10 @@
 import "server-only";
 
 import { loadDeployment } from "../../data/app-graph-load";
-import { followAppServer } from "../../data/dns-providers/follow";
+import {
+  followAppAddress,
+  followAppServer,
+} from "../../data/dns-providers/follow";
 import {
   primaryDomainName,
   syncProductionUrl,
@@ -10,6 +13,7 @@ import type { RoutableDomain } from "../../data/domains/routes";
 import { routableForDeploy } from "./deploy-routes";
 import { log } from "./deployment-state";
 import { rerouteApp } from "./reroute";
+import { messageOf } from "../../utils";
 
 const CONNECTOR_WAIT_MS = 30_000;
 
@@ -41,6 +45,19 @@ export async function applyDomainEditsMadeDuringBuild(
         "warn",
         `Could not move these to the Cloudflare Tunnel on this server, Deplo tries again shortly: ${followed.problems.join("; ")}`,
       );
+    const repointed = await followAppAddress(appId);
+    if (repointed.moved.length > 0)
+      log(
+        depId,
+        "info",
+        `Pointed the DNS of ${repointed.moved.join(", ")} at this server`,
+      );
+    if (repointed.problems.length > 0)
+      log(
+        depId,
+        "warn",
+        `Could not point the DNS of these at this server, change it in Cloudflare: ${repointed.problems.join("; ")}`,
+      );
     const current = await routableForDeploy(
       appId,
       "production",
@@ -57,9 +74,9 @@ export async function applyDomainEditsMadeDuringBuild(
     log(
       depId,
       "warn",
-      `The domain changes made during the build could not be applied: ${
-        e instanceof Error ? e.message : String(e)
-      }. Deploy again to apply them.`,
+      `The domain changes made during the build could not be applied: ${messageOf(
+        e,
+      )}. Deploy again to apply them.`,
     );
   }
 }

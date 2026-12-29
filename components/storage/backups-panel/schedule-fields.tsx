@@ -43,7 +43,7 @@ export function useScheduleDraft(
   };
 }
 
-export type ScheduleDraft = ReturnType<typeof useScheduleDraft>;
+type ScheduleDraft = ReturnType<typeof useScheduleDraft>;
 
 export function ScheduleStep({
   idPrefix,

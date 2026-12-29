@@ -2,8 +2,7 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Connectez les hôtes où est hébergé votre code, pour les imports et les deploys automatiques.",
-      "outsideWhat": "Les connexions Git"
+      "description": "Connectez les hôtes où est hébergé votre code, pour les imports et les deploys automatiques."
     },
     "connect": "Connecter",
     "working": "{name} fonctionne",
@@ -17,7 +16,7 @@
     "removeTitle": "Retirer cette connexion ?",
     "removeUsed": "{count, plural, one {<strong># App</strong> l'utilise pour ses deploys.} other {<strong># Apps</strong> l'utilisent pour leurs deploys.}}",
     "removeUnused": "Les clones privés qui l'utilisent échoueront jusqu'à ce que vous la reconnectiez.",
-    "removeConsequence": "Elles perdent le deploy automatique, et les clones privés échouent jusqu'à la reconnexion.",
+    "removeConsequence": "Elles perdent le deploy automatique, et les clones privés échouent tant que vous ne rechoisissez pas le dépôt dans chaque App.",
     "removed": "Connexion retirée",
     "manage": "Gérer",
     "installations": "{count, plural, one {# installation} other {# installations}}",
@@ -54,6 +53,11 @@
       "createOne": "En créer un",
       "privateTitle": "Ce serveur Git est sur mon propre réseau",
       "privateHint": "Autorise une adresse privée comme 10.0.0.5 ou un nom d'hôte qui y mène. Désactivé par défaut pour qu'une adresse mal tapée n'atteigne pas votre réseau interne."
+    },
+    "callback": {
+      "connected": "GitHub App connectée",
+      "error": "La connexion à GitHub a échoué. Réessayez.",
+      "state_error": "La connexion à GitHub a expiré. Réessayez."
     }
   },
   "registries": {
@@ -98,21 +102,18 @@
   "notifications": {
     "title": "Notifications",
     "description": "Choisissez un canal, puis ce dont il doit vous avertir.",
-    "outsideWhat": "Les canaux de notification de l'équipe",
     "addChannel": "Ajouter un canal",
     "saved": "Canal enregistré",
     "added": "Canal ajouté",
     "testSent": "Alerte de test envoyée",
-    "emptyTitle": "Aucun canal pour l'instant",
-    "emptyDescription": "Ajoutez un canal, puis choisissez ce dont il doit vous avertir.",
-    "alertChannels": "Canaux d'alerte",
-    "alertChannelsInfo": "Où vont les alertes. Chaque canal a sa propre liste de ce dont il est averti.",
-    "onCount": "Actifs : {count}",
     "turnOn": "Activer {name}",
     "turnOff": "Désactiver {name}",
-    "addTitle": "Ajouter un canal",
-    "addDescription": "Choisissez où ces alertes doivent aller. Vous pouvez ajouter le même canal plusieurs fois.",
-    "moreChannels": "Autres canaux",
+    "edit": "Modifier",
+    "add": "Ajouter {name}",
+    "suggested": "Suggestions",
+    "allAlerts": "Toutes les alertes",
+    "defaultAlerts": "Alertes par défaut",
+    "pushTarget": "Téléphones et navigateurs",
     "name": "Nom",
     "sending": "Envoi",
     "sendTest": "Envoyer un test",
@@ -167,62 +168,40 @@
       "chatId": "ID de la discussion"
     },
     "illustration": {
-      "art": "Des alertes de trois canaux qui arrivent sur un téléphone",
-      "caption": "{brand} vous dit ce qui s'est passé, sur les canaux que vous choisissez, où que vous soyez.",
-      "deployFailed": "api : échec du deploy",
-      "deployFailedBody": "L'erreur est dans le log.",
-      "diskFull": "eu-main-1 plein à 92 %",
-      "diskFullBody": "Plein, les deploys échouent.",
-      "backedUp": "quotedb sauvegardée",
-      "backedUpBody": "412 MB envoyés."
+      "art": "Une cloche qui envoie les alertes à chaque canal actif"
     }
   },
   "alerts": {
     "hint": "Tout ce dont {brand} peut vous avertir. Cochez ce qui mérite de vous interrompre ; le reste reste dans Activité.",
     "title": "Alertes",
     "resetDefaults": "Rétablir les valeurs par défaut",
-    "selectAll": "Tout sélectionner",
-    "unselectAll": "Tout désélectionner",
-    "search": "Rechercher des alertes",
-    "clearSearch": "Effacer la recherche",
-    "noMatch": "Aucune alerte ne correspond à votre recherche.",
-    "matches": "{count, plural, one {# alerte correspond à « {query} ».} other {# alertes correspondent à « {query} ».}}",
     "categories": {
       "deployments": {
-        "label": "Deploys",
-        "description": "Le code qui part vers vos Apps."
+        "label": "Deploys"
       },
       "apps": {
-        "label": "Apps",
-        "description": "Le comportement de vos Apps en cours d'exécution."
+        "label": "Apps"
       },
       "crons": {
-        "label": "Tâches cron",
-        "description": "Les commandes planifiées qui tournent dans vos Apps."
+        "label": "Tâches cron"
       },
       "databases": {
-        "label": "Bases de données",
-        "description": "Les bases de données gérées sur vos serveurs."
+        "label": "Bases de données"
       },
       "backups": {
-        "label": "Sauvegardes et restauration",
-        "description": "Les sauvegardes et les restaurations qui s'en servent."
+        "label": "Sauvegardes et restauration"
       },
       "servers": {
-        "label": "Serveurs",
-        "description": "Les serveurs sur lesquels {brand} exécute vos Apps."
+        "label": "Serveurs"
       },
       "instance": {
-        "label": "Cette instance de {brand}",
-        "description": "Le panneau lui-même, pas les Apps qu'il exécute."
+        "label": "Cette instance de {brand}"
       },
       "security": {
-        "label": "Sécurité et équipe",
-        "description": "Qui peut accéder à cette équipe et ce qu'il peut faire."
+        "label": "Sécurité et équipe"
       },
       "domains": {
-        "label": "Domaines et TLS",
-        "description": "Où répondent vos Apps et les certificats qu'elles utilisent."
+        "label": "Domaines et TLS"
       }
     },
     "catalog": {
@@ -257,6 +236,10 @@
       "app_out_of_memory": {
         "label": "L'App a manqué de mémoire",
         "description": "Une App a utilisé toute la mémoire permise et a été arrêtée."
+      },
+      "team_usage_high": {
+        "label": "Espace de l'équipe presque épuisé",
+        "description": "Votre équipe a utilisé 80% de l'espace qui lui est attribué."
       },
       "database_ready": {
         "label": "Base de données prête",
@@ -346,6 +329,14 @@
         "label": "Restes après une suppression",
         "description": "{brand} n'a pas pu retirer ce qui tournait encore, ou les sauvegardes, d'un élément que vous avez supprimé."
       },
+      "start_given_up": {
+        "label": "Non redémarrés après une suspension",
+        "description": "Une App ou une base de données n'a pas réussi à démarrer pendant 24 heures après la levée de sa suspension, et {brand} a cessé d'essayer."
+      },
+      "ip_ports_not_moved": {
+        "label": "Ports restés sur une adresse reprise",
+        "description": "{brand} a repris une adresse dédiée mais n'a pas pu en déplacer certains ports. Personne ne reçoit l'adresse tant qu'ils n'ont pas bougé."
+      },
       "deplo_update_available": {
         "label": "Mise à jour de {brand} disponible",
         "description": "Une version plus récente de {brand} peut être installée."
@@ -361,6 +352,14 @@
       "deplo_auto_update_stopped": {
         "label": "Mise à jour automatique arrêtée",
         "description": "Une mise à jour automatique a échoué, ou une nouvelle version doit être installée manuellement."
+      },
+      "extension_paused": {
+        "label": "Extension en pause",
+        "description": "Une extension échouait sans cesse, donc {brand} l'a mise en pause pour un moment."
+      },
+      "extension_log_full": {
+        "label": "Journal des extensions plein",
+        "description": "Le journal des décisions des extensions dépasse sa limite de 1 Go et il ne reste que des lignes importantes."
       },
       "member_joined": {
         "label": "Nouveau membre",

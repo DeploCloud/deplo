@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Cloud, Plus, Server } from "lucide-react";
+import { Plus } from "lucide-react";
+import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -18,7 +19,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { BetaChip } from "@/components/shared/beta-chip";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -39,13 +39,16 @@ import {
 } from "@/components/ui/tooltip";
 import { useRouter } from "@/lib/nav";
 import { AnimatedHeight } from "@/components/shared/animated-height";
-import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { usePendingCreate } from "@/components/shared/pending-create";
+import { useServerChoice } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
-import { KindCard } from "@/components/shared/kind-card";
+import { firstLine } from "@/components/storage/destination-actions";
 import { offerRecoveryKey } from "@/components/storage/recovery-key";
+import { useBrand } from "@/components/brand/brand-provider";
 import { S3_ARGS_ALLOWED, validateS3Args } from "@/lib/backups/s3-args";
 import type { DestinationKind, S3Provider } from "@/lib/types/backup";
+import { DestinationKindPicker } from "./destination-kind-picker";
+import { ServerFields, S3KeyFields } from "./destination-fields";
 
 // minio and other carry a description, not a product name: backups.create.providers.
 const PROVIDERS: { id: S3Provider; name?: string; endpointHint: string }[] = [
@@ -99,6 +102,18 @@ const EMPTY_S3 = {
   secretKey: "",
 };
 
+/** Tested as it is added, so a wrong key is seen now and not at the first nightly backup. */
+async function testNew(id: string, unreachable: string) {
+  const res = await gqlAction<{
+    testDestination: { report: { ok: boolean; error: string } };
+  }>(
+    `mutation($id: ID!) { testDestination(id: $id) { report { ok error } } }`,
+    { id },
+  );
+  const report = res.ok ? res.data?.testDestination.report : undefined;
+  if (report && !report.ok) toast.error(firstLine(report.error) || unreachable);
+}
+
 export function CreateDestination({
   canCreate,
   servers,
@@ -127,7 +142,9 @@ export function CreateDestination({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [kind, setKind] = React.useState<DestinationKind>("server");
+  const [kind, setKind] = React.useState<DestinationKind>(
+    useServerChoice() ? "server" : "s3",
+  );
   const [name, setName] = React.useState("");
   const [serverId, setServerId] = React.useState(servers[0]?.id ?? "");
   const [path, setPath] = React.useState("");
@@ -135,7 +152,8 @@ export function CreateDestination({
   const [s3, setS3] = React.useState(EMPTY_S3);
   const [allowPrivate, setAllowPrivate] = React.useState(false);
   const [s3Args, setS3Args] = React.useState("");
-  const argsError = validateS3Args(s3Args);
+  const brand = useBrand().name;
+  const argsError = validateS3Args(s3Args, brand);
   const advancedSummary =
     kind === "server"
       ? path.trim() || t("summary.managedFolder")
@@ -194,8 +212,8 @@ export function CreateDestination({
           typed.name || (typed.kind === "server" ? serverName : typed.bucket),
         note: t("checking"),
       },
-      () =>
-        gqlAction<{ createDestination: { id: string } }>(
+      async () => {
+        const made = await gqlAction<{ createDestination: { id: string } }>(
           `mutation($input: CreateDestinationInput!) { createDestination(input: $input) { id } }`,
           {
             input:
@@ -219,7 +237,14 @@ export function CreateDestination({
                     s3ExtraArgs: typed.s3Args.trim() || null,
                   },
           },
-        ),
+        );
+        if (made.ok && made.data)
+          await testNew(
+            made.data.createDestination.id,
+            tb("destination.unreachable"),
+          );
+        return made;
+      },
       {
         success: t("added"),
         onSuccess: (data) => {
@@ -283,27 +308,7 @@ export function CreateDestination({
         </DialogHeader>
         <form className="grid gap-4" onSubmit={onSubmit}>
           <AnimatedHeight className="space-y-4">
-            <div
-              role="radiogroup"
-              aria-label={t("type")}
-              className="grid grid-cols-2 gap-3"
-            >
-              <KindCard
-                selected={kind === "server"}
-                onSelect={() => setKind("server")}
-                icon={<Server className="size-4" />}
-                title={t("server")}
-                caption={t("serverCaption")}
-                badge={<BetaChip />}
-              />
-              <KindCard
-                selected={kind === "s3"}
-                onSelect={() => setKind("s3")}
-                icon={<Cloud className="size-4" />}
-                title={t("s3")}
-                caption={t("s3Caption")}
-              />
-            </div>
+            <DestinationKindPicker kind={kind} onChange={setKind} />
 
             <div className="space-y-2">
               <Label htmlFor="destination-name">{tb("fields.name")}</Label>
@@ -394,25 +399,12 @@ export function CreateDestination({
                     />
                   </div>
                 </div>
-                <div className="space-y-2">
-                  <Label>{t("accessKey")}</Label>
-                  <Input
-                    value={s3.accessKey}
-                    onChange={setField("accessKey")}
-                    className="font-mono text-xs"
-                    autoComplete="off"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>{t("secretKey")}</Label>
-                  <Input
-                    type="password"
-                    value={s3.secretKey}
-                    onChange={setField("secretKey")}
-                    className="font-mono text-xs"
-                    autoComplete="off"
-                  />
-                </div>
+                <S3KeyFields
+                  accessKey={s3.accessKey}
+                  secretKey={s3.secretKey}
+                  onAccessKey={setField("accessKey")}
+                  onSecretKey={setField("secretKey")}
+                />
               </>
             )}
 
@@ -517,52 +509,5 @@ export function CreateDestination({
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function ServerFields({
-  servers,
-  serverId,
-  onServerChange,
-}: {
-  servers: DestinationServerOption[];
-  serverId: string;
-  onServerChange: (v: string) => void;
-}) {
-  const t = useTranslations("backups.create");
-  if (servers.length === 0) {
-    return (
-      <p className="rounded-xl border border-border bg-surface p-3 text-xs text-muted-foreground">
-        {t("noServer")}
-      </p>
-    );
-  }
-  return (
-    <div className="space-y-2">
-      <FieldLabel info={t("serverInfo")} docs="backups.destinations">
-        {t("server")}
-      </FieldLabel>
-      <Select value={serverId} onValueChange={onServerChange}>
-        <SelectTrigger>
-          <SelectValue placeholder={t("selectServer")} />
-        </SelectTrigger>
-        <SelectContent>
-          {servers.map((s) => (
-            <SelectItem key={s.id} value={s.id}>
-              <span className="flex items-center gap-2">
-                <Server className="size-4 text-muted-foreground" />
-                {s.name}
-                <ServerRoleHint isDeploHost={s.isDeploHost} />
-                {s.storageOnly && (
-                  <Badge variant="muted" className="text-[10px] font-normal">
-                    {t("storageOnly")}
-                  </Badge>
-                )}
-              </span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
   );
 }

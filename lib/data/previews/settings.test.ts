@@ -10,7 +10,7 @@ import { previewSettings } from "../../deploy/preview-lifecycle/settings";
 import { seedServer } from "../app-graph-test-helpers";
 import { TEAM_A, USER_1 } from "../identity-test-helpers";
 import { loadAppGraph } from "../app-graph-load";
-import { setAppPreviewSettings } from "../previews";
+import { setAppPreviewSettings } from "./index";
 import { withRevokeBeforeTransaction } from "../servers/revoke-test-helpers";
 import { updateAppSource } from "../apps/source";
 import {
@@ -68,6 +68,19 @@ test("repointing previews at another server stops the ones running on the old on
   await deployPreviewRow(up.previewId!, { actor: "o" });
   await runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
     setAppPreviewSettings("prj_1", { serverId: "srv_other", maxActive: 4 }),
+  );
+  assert.equal((await rowOf(h.db, up.previewId!)).status, "queued");
+});
+
+test("a save refused for its port leaves the running previews alone", async () => {
+  await seedPreviewApp(h.db, "prj_1", { slug: "blog" });
+  await seedServer(h.db, "srv_other");
+  const up = await openOrSyncPreview("prj_1", PR, { actor: "o" });
+  await assert.rejects(
+    runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
+      setAppPreviewSettings("prj_1", { serverId: "srv_other", port: 70_000 }),
+    ),
+    /65535/,
   );
   assert.equal((await rowOf(h.db, up.previewId!)).status, "queued");
 });

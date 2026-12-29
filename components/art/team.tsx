@@ -6,7 +6,6 @@ import {
   LayoutTemplate,
   Plug,
   Plus,
-  Search,
   SearchX,
   TriangleAlert,
   Unplug,
@@ -18,7 +17,7 @@ import {
   badge,
   bare,
   bars,
-  block,
+  box,
   chart,
   crate,
   globe,
@@ -32,126 +31,135 @@ import {
   sign,
   split,
   win,
+  back,
   X,
 } from "./kit";
 
 export const ActivityNoneArt = art("activityNone", [
-  panel(X(0), bare(rows(4, true)), { w: 1.5, h: 1.3 }),
-  person(X(2.2)),
+  panel(X(0), bare(rows(4, true)), { w: 1.7, h: 1.5 }),
+  person(X(3.1)),
 ]);
 
 export const ActivityNoMatchArt = art("activityNoMatch", [
-  panel(X(0), bare(rows(4)), { w: 1.5, h: 1.3 }),
-  badge(X(1.5, 1.1, 0.3), SearchX),
+  panel(X(0), bare(rows(4)), { w: 1.7, h: 1.5 }),
+  badge(X(2.2, 1.9), SearchX),
 ]);
 
 export const ScopedActivityNoneArt = art("scopedActivityNone", [
-  sheet(X(0), rows(3, true), { w: 1.4, d: 1 }),
-  badge(X(1.4, 0.4, 0.6), History),
+  sheet(X(0), rows(4, true), { w: 1.4, h: 1.6 }),
+  badge(X(0.85, 0.3), History),
 ]);
 
 export const ScopedActivityNoMatchArt = art("scopedActivityNoMatch", [
-  sheet(X(0), rows(4), { w: 1.4, d: 1 }),
-  sheet(X(0.3, 0, 1.3), rows(2, true), { ghost: true, w: 1.4, d: 0.5 }),
-  badge(X(1.6, 0.4, 0.8), SearchX),
+  back(sheet(X(0.45, 0.35), rows(4, true), { ghost: true, w: 1.4, h: 1.5 })),
+  sheet(X(0), rows(4), { w: 1.4, h: 1.5 }),
+  badge(X(1.35, 2.2), SearchX),
 ]);
 
 export const MonitoringNoServersArt = art("monitoringNoServers", [
   server(X(0), { ghost: true }),
-  panel(X(1.7), bare(chart([0.5, 0.5, 0.5], true)), { w: 1.1, h: 0.85 }),
+  panel(X(1.15), bare(chart([0.5, 0.5, 0.5], true)), { w: 1.6, h: 1.1 }),
 ]);
 
 export const NoLiveMetricsArt = art("noLiveMetrics", [
   server(X(0)),
-  link([X(1.4), X(2.3)]),
-  panel(X(2.4), win(chart([0.3, 0.3, 0.3, 0.3], true)), { w: 1.7, h: 1.15 }),
+  link([X(1), X(1.85)]),
+  panel(X(1.95), win(chart([0.3, 0.3, 0.3, 0.3], true)), { w: 2, h: 1.35 }),
 ]);
 
 export const UpdateAgentArt = art("updateAgent", [
   server(X(0)),
-  badge(X(1.1, 1.4, 0.5), ArrowUp),
+  badge(X(0.85, 1.6), ArrowUp),
 ]);
 
 export const NoMetricsYetArt = art("noMetricsYet", [
   app(X(0)),
-  panel(X(2.4), win(bars([0.3, 0.6, 0.45, 0.8], true)), { w: 1.8, h: 1.2 }),
+  panel(X(1.4), win(bars([0.3, 0.6, 0.45, 0.8], true)), { w: 2, h: 1.35 }),
 ]);
 
 export const CollectingArt = art("collecting", [
   app(X(0)),
-  link([X(1.3), X(2.3)], { arrow: true, pulse: true }),
-  panel(X(2.4), win(chart([0.2, 0.45, 0.35])), { w: 1.8, h: 1.2 }),
+  link([X(1.2), X(2.1)], { arrow: true, pulse: true }),
+  panel(X(2.3), win(chart([0.2, 0.45, 0.35])), { w: 2, h: 1.35 }),
 ]);
 
 export const NoServersArt = art("noServers", [
   server(X(0), { ghost: true }),
-  link([X(1.4), X(2.4)]),
-  sign(X(2.5), Plug),
+  link([X(1), X(2)]),
+  sign(X(2.1), Plug),
 ]);
 
 export const NoMatchingServersArt = art("noMatchingServers", [
   server(X(0)),
-  server(X(2.4), { units: 2 }),
-  badge(X(3.8, 0.9, 0.6), SearchX),
+  server(X(2), { units: 2 }),
+  badge(X(2.85, 1.15), SearchX),
 ]);
 
 export const HostUnavailableArt = art("hostUnavailable", [
-  server(X(0), { units: 2 }),
-  link([X(1.4), X(2.6)]),
-  badge(X(2, 0.2), Unplug),
+  server(X(0)),
+  link([X(0.9), X(2.55)]),
+  sign(X(2.55), Plug, { ghost: true }),
+  badge(X(1.7, 0.71), Unplug),
 ]);
 
 export const WorkloadsErrorArt = art("workloadsError", [
   server(X(0)),
-  badge(X(1.1, 1.4, 0.5), TriangleAlert),
+  badge(X(0.85, 1.6), TriangleAlert),
 ]);
 
 export const WorkloadsEmptyArt = art("workloadsEmpty", [
   server(X(0)),
-  block(X(0.15, 1.26, 0.1), [0.45, 0.4, 0.3], {}, { ghost: true }),
-  block(X(0.15, 1.26, 0.6), [0.45, 0.35, 0.3], {}, { ghost: true }),
+  crate(X(1.75), { ghost: true, w: 54, h: 42 }),
+  crate(X(3.05), { ghost: true, w: 54, h: 42 }),
 ]);
 
 export const NoMatchingMembersArt = art("noMatchingMembers", [
   person(X(0)),
-  person(X(1.1)),
-  person(X(2.2)),
-  badge(X(3, 1, 0.3), SearchX),
+  person(X(1.45)),
+  person(X(2.9)),
+  badge(X(3.45, 1.1), SearchX),
 ]);
 
 export const NoMatchingUsersArt = art("noMatchingUsers", [
   person(X(0)),
-  sheet(X(0.9), rows(3), { w: 1.2, d: 0.9 }),
-  badge(X(2.2, 0.4, 0.5), SearchX),
+  sheet(X(1.65), rows(3)),
+  badge(X(2.4, 1.5), SearchX),
 ]);
 
 export const NoTokensArt = art("noTokens", [
   panel(X(0), bare(split(icon(Key, 0.9), rows(2, true))), {
-    w: 1.6,
-    h: 1,
+    w: 2,
+    h: 1.15,
   }),
-  badge(X(1.6, 0.8, 0.3), Plus),
+  badge(X(2.6, 1.45), Plus),
 ]);
 
 export const TemplateGoneArt = art("templateGone", [
   crate(X(0), { ghost: true, icon: LayoutTemplate }),
-  badge(X(1.1, 0.7, 0.5), CloudOff),
+  badge(X(0.8, 1.3), CloudOff),
 ]);
 
 export const CatalogOfflineArt = art("catalogOffline", [
   globe(X(0)),
-  link([X(1), X(2.3)]),
-  server(X(3.4)),
-  badge(X(1.65, 0.25), CloudOff),
+  link([X(0.8), X(3)]),
+  server(X(3.85)),
+  badge(X(1.9, 0.71), CloudOff),
 ]);
 
 export const NoTemplatesMatchArt = art("noTemplatesMatch", [
-  ...[0, 1.5, 3].map((s) => block(X(s), [0.8, 0.7, 0.3], {}, { ghost: true })),
-  badge(X(3.9, 0.6, 0.5), SearchX),
+  ...[0, 1.35, 2.7].map((s) =>
+    box(X(s), 52, 52, () => <path d="M13 38h26" />, { ghost: true, q: 11 }),
+  ),
+  badge(X(3.25, 1.05), SearchX),
 ]);
 
 export const PaletteEmptyArt = art("paletteEmpty", [
-  sheet(X(0), split(icon(Search, 0.9), rows(1)), { w: 1.8, d: 0.45 }),
-  sheet(X(0, 0, 0.65), rows(1, true), { ghost: true, w: 1.8, d: 0.45 }),
-  sheet(X(0, 0, 1.3), rows(1, true), { ghost: true, w: 1.8, d: 0.45 }),
+  box(X(0, 1.5), 160, 28, () => (
+    <>
+      <circle cx={17} cy={13} r={5} />
+      <path d="M20.5 16.5l4 4M36 14h48" />
+    </>
+  )),
+  box(X(0, 0.75), 160, 28, () => <path d="M14 14h90" />, { ghost: true }),
+  box(X(0), 160, 28, () => <path d="M14 14h64" />, { ghost: true }),
 ]);

@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -37,11 +36,12 @@ import {
 } from "@/components/shared/save-bar/save-bar";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { SettingRow } from "@/components/shared/setting-row";
+import { useServerChoice } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
 import { ConsequenceNote } from "@/components/shared/confirm-action";
 import { LoadingText } from "@/components/apps/settings/settings-loading";
 
-export interface PreviewSettingsFormProps {
+interface PreviewSettingsFormProps {
   appId: string;
   branch: string;
   enabled: boolean;
@@ -66,7 +66,6 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
   const t = useTranslations("appSettings.previews");
   const tc = useTranslations("common");
   const tn = useTranslations("newApp.advanced");
-  const ts = useTranslations("shared.serverMove");
   const offGate = useConfirmGate();
   const enabledDraft = useSavedDraft(props.enabled, {
     anchor: "preview-enabled",
@@ -127,9 +126,6 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
     draft.set((f) => ({ ...f, [k]: v }));
   const canHttps = form.baseDomain.trim() !== "";
 
-  const serverName =
-    props.servers.find((s) => s.id === props.appServerId)?.name ?? "";
-
   return (
     <div className="space-y-4">
       <Card id="preview-enabled">
@@ -140,7 +136,7 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                 {t("deployPullRequests")}
                 <ChangedDot show={enabledDraft.dirty} />
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
                 {t.rich("intro", {
                   branch: () => (
                     <span className="font-mono">
@@ -359,42 +355,12 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
                     </Select>
                   </div>
 
-                  <div className="grid gap-1.5">
-                    <FieldLabel
-                      htmlFor="pv-server"
-                      info={t("serverInfo")}
-                      docs="previews.settings"
-                    >
-                      {ts("server")}
-                    </FieldLabel>
-                    <Select
-                      value={form.serverId || "__app__"}
-                      onValueChange={(v) =>
-                        set("serverId", v === "__app__" ? "" : v)
-                      }
-                    >
-                      <SelectTrigger id="pv-server">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="__app__">
-                          {serverName
-                            ? t("sameAsAppNamed", { server: serverName })
-                            : t("sameAsApp")}
-                        </SelectItem>
-                        {props.servers
-                          .filter((s) => s.id !== props.appServerId)
-                          .map((s) => (
-                            <SelectItem key={s.id} value={s.id}>
-                              <span className="flex items-center gap-2">
-                                {s.name}
-                                <ServerRoleHint isDeploHost={s.isDeploHost} />
-                              </span>
-                            </SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                  <PreviewServerField
+                    value={form.serverId}
+                    onChange={(v) => set("serverId", v)}
+                    servers={props.servers}
+                    appServerId={props.appServerId}
+                  />
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
@@ -423,6 +389,57 @@ export function PreviewSettingsForm(props: PreviewSettingsFormProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+export function PreviewServerField({
+  value,
+  onChange,
+  servers,
+  appServerId,
+}: {
+  value: string;
+  onChange: (serverId: string) => void;
+} & Pick<PreviewSettingsFormProps, "servers" | "appServerId">) {
+  const t = useTranslations("appSettings.previews");
+  const ts = useTranslations("shared.serverMove");
+  const serverName = servers.find((s) => s.id === appServerId)?.name ?? "";
+  if (!useServerChoice()) return null;
+  return (
+    <div className="grid gap-1.5">
+      <FieldLabel
+        htmlFor="pv-server"
+        info={t("serverInfo")}
+        docs="previews.settings"
+      >
+        {ts("server")}
+      </FieldLabel>
+      <Select
+        value={value || "__app__"}
+        onValueChange={(v) => onChange(v === "__app__" ? "" : v)}
+      >
+        <SelectTrigger id="pv-server">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="__app__">
+            {serverName
+              ? t("sameAsAppNamed", { server: serverName })
+              : t("sameAsApp")}
+          </SelectItem>
+          {servers
+            .filter((s) => s.id !== appServerId)
+            .map((s) => (
+              <SelectItem key={s.id} value={s.id}>
+                <span className="flex items-center gap-2">
+                  {s.name}
+                  <ServerRoleHint isDeploHost={s.isDeploHost} />
+                </span>
+              </SelectItem>
+            ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }

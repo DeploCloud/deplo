@@ -31,7 +31,7 @@ export const automaticLocale = cache(async (): Promise<Locale> => {
 });
 
 // https://next-intl.dev/docs/usage/configuration#i18n-request
-export const requestLocale = cache(async (): Promise<Locale> => {
+const requestLocale = cache(async (): Promise<Locale> => {
   const user = await getCurrentUser().catch(() => null);
   return user?.locale ?? automaticLocale();
 });

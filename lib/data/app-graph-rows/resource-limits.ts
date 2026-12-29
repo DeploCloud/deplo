@@ -2,7 +2,7 @@ import "server-only";
 
 import type { ResourceLimits } from "../../types/container";
 
-export interface ResourceLimitsRowColumns {
+interface ResourceLimitsRowColumns {
   resourceMemLimitMb: number | null;
   resourceMemReservationMb: number | null;
   resourceMemSwapMb: number | null;

@@ -4,7 +4,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
-import { noDeployInFlight } from "../data/restart-loop-guard";
+import { noDeployInFlight } from "../data/restarts/loop-guard";
 import { dispatchAlert } from "./dispatch";
 import { localized } from "./text";
 import { shouldFire } from "./cooldown";
@@ -16,6 +16,10 @@ const lastSeen = ((globalThis as Record<symbol, unknown>)[KEY] ??= new Map<
   string,
   Set<string>
 >()) as Map<string, Set<string>>;
+
+const HEALTHY_KEY = Symbol.for("deplo.notify.crashloop.healthy");
+const lastHealthy = ((globalThis as Record<symbol, unknown>)[HEALTHY_KEY] ??=
+  new Map<string, Set<string>>()) as Map<string, Set<string>>;
 
 // app id -> the server it was alerted on.
 const ALERTED_KEY = Symbol.for("deplo.notify.crashloop.alerted-by-server");
@@ -40,9 +44,14 @@ export async function reportAppHealth(
   const previous = lastSeen.get(serverId) ?? new Set<string>();
   lastSeen.set(serverId, new Set(crashing));
 
+  // A crash loop is up for a moment between two crashes: one healthy reading is no recovery.
+  const healthyBefore = lastHealthy.get(serverId);
+  lastHealthy.set(serverId, new Set(healthy));
   const recovered = healthy.filter(
     (id) =>
-      alerted.delete(id) && shouldFire("app_crash_loop", `app:${id}`, "ok"),
+      healthyBefore?.has(id) &&
+      alerted.delete(id) &&
+      shouldFire("app_crash_loop", `app:${id}`, "ok"),
   );
   pruneAlerted(alerted, serverId, new Set([...crashing, ...healthy]));
   const confirmed = crashing.filter((id) => previous.has(id));

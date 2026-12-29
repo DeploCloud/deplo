@@ -1,113 +1,100 @@
 "use client";
 
 import * as React from "react";
-import Link from "@/components/ui/link";
-import { ShieldAlert } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { TeamAvatar } from "@/components/shared/user-avatar";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { TwoFactorWizard } from "./two-factor-wizard";
-import { gqlAction } from "@/lib/graphql-client";
+import { TwoFactorLockGraphic } from "@/components/art/scenes";
+import { ScreenMessage } from "@/components/shared/screen-message";
+import { TeamLinks, type TeamLink } from "@/components/teams/team-links";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { DocsLink } from "@/components/ui/docs-link";
 
+// Every dashboard page may show this screen; almost none opens the wizard.
+const TwoFactorWizard = dynamic(() =>
+  import("./two-factor-wizard").then((m) => m.TwoFactorWizard),
+);
+const AddPasskeyDialog = dynamic(() =>
+  import("./add-passkey-dialog").then((m) => m.AddPasskeyDialog),
+);
+
 export function TwoFactorLockScreen({
-  reason,
-  otherTeams,
+  reason = "",
+  otherTeams = [],
   hasPasskey = false,
+  staff = false,
+  panelUrl = null,
+  rpId = null,
 }: {
-  reason: string;
-  otherTeams: {
-    id: string;
-    name: string;
-    slug: string;
-    avatarUrl: string | null;
-  }[];
+  reason?: string;
+  staff?: boolean;
+  otherTeams?: TeamLink[];
   hasPasskey?: boolean;
+  panelUrl?: string | null;
+  rpId?: string | null;
 }) {
   const t = useTranslations("security.lock");
-  const tc = useTranslations("common");
   const [wizard, setWizard] = React.useState(false);
+  const [passkey, setPasskey] = React.useState(false);
 
   return (
     <div className="flex min-h-svh items-center justify-center p-6">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-[var(--warning)]/10">
-            <ShieldAlert className="size-5 text-[var(--warning)]" />
-          </div>
-          <CardTitle>{t("title")}</CardTitle>
-          <CardDescription>
-            {t("description", { team: reason })}{" "}
-            <DocsLink topic="team.requireTwoFactor" />
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {!hasPasskey && (
-            <Button className="w-full" onClick={() => setWizard(true)}>
-              {t("turnOn")}
-            </Button>
-          )}
-          <p className="text-center text-sm text-balance text-muted-foreground">
+      <ScreenMessage
+        graphic={<TwoFactorLockGraphic className="h-auto w-70 max-w-full" />}
+        title={t("title")}
+        description={
+          staff ? (
+            t("staffDescription")
+          ) : (
+            <>
+              {t("description", { team: reason })}{" "}
+              <DocsLink topic="team.requireTwoFactor" />
+            </>
+          )
+        }
+      >
+        {!hasPasskey && (
+          <Button onClick={() => setWizard(true)}>{t("turnOn")}</Button>
+        )}
+        {(hasPasskey || (!staff && rpId)) && (
+          <p className="text-sm text-balance text-muted-foreground">
             {hasPasskey
               ? t("usePasskey")
               : t.rich("addPasskey", {
                   link: (c) => (
-                    <Link
-                      href="/settings/security"
-                      className="underline underline-offset-4 hover:text-foreground"
+                    <button
+                      type="button"
+                      onClick={() => setPasskey(true)}
+                      className="cursor-pointer underline underline-offset-4 hover:text-foreground"
                     >
                       {c}
-                    </Link>
+                    </button>
                   ),
                 })}
           </p>
-
-          {otherTeams.length > 0 && (
-            <div className="space-y-2 border-t border-border pt-4">
-              <p className="text-sm text-muted-foreground">{t("switchTeam")}</p>
-              <div className="flex flex-wrap gap-2">
-                {otherTeams.map((team) => (
-                  <Button key={team.id} asChild variant="outline" size="sm">
-                    <Link href={`/${team.slug}`}>
-                      <TeamAvatar
-                        name={team.name}
-                        avatarUrl={team.avatarUrl}
-                        size="sm"
-                      />
-                      {team.name}
-                    </Link>
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="border-t border-border pt-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="w-full"
-              onClick={async () => {
-                await gqlAction(`mutation { logout }`, {});
-                // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full load drops the signed-out session's cached pages
-                window.location.assign("/login");
-              }}
-            >
-              {tc("signOut")}
-            </Button>
+        )}
+        {otherTeams.length > 0 && (
+          <div className="mt-4 w-full max-w-90 space-y-3">
+            <p className="text-sm text-balance text-muted-foreground">
+              {t("switchTeam")}
+            </p>
+            <TeamLinks teams={otherTeams} />
           </div>
-        </CardContent>
-      </Card>
+        )}
+        <SignOutButton className="w-auto" />
+      </ScreenMessage>
 
       <TwoFactorWizard open={wizard} onOpenChange={setWizard} />
+      {rpId && (
+        <AddPasskeyDialog
+          panelUrl={panelUrl}
+          rpId={rpId}
+          needsCode={false}
+          open={passkey}
+          onOpenChange={setPasskey}
+        />
+      )}
     </div>
   );
 }

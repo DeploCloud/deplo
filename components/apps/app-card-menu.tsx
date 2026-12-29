@@ -36,7 +36,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { useAction } from "@/lib/use-graphql";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import { GroupIcon } from "./group-icon";
-import type { FolderRef } from "./apps-grid/grid-contract";
+import type { FolderRef, ProjectRef } from "./apps-grid/grid-contract";
 import type { AppStatus } from "@/lib/types/app";
 import type { Capability } from "@/lib/types/identity";
 
@@ -45,7 +45,8 @@ export function AppCardMenu({
   project,
   status,
   neverDeployed,
-  folders,
+  folders = [],
+  projects = [],
   canMoveApps,
   environments,
   onRename,
@@ -57,6 +58,7 @@ export function AppCardMenu({
   status: AppStatus;
   neverDeployed: boolean;
   folders?: FolderRef[];
+  projects?: ProjectRef[];
   canMoveApps: boolean;
   environments?: { id: string; name: string }[];
   onRename: () => void;
@@ -65,6 +67,7 @@ export function AppCardMenu({
   onMoveFailed?: () => void;
 }) {
   const t = useTranslations("overview.appCard");
+  const tm = useTranslations("overview.moves");
   const router = useRouter();
   const [pending, startAction] = useAction();
   const caps = project.capabilities;
@@ -74,6 +77,8 @@ export function AppCardMenu({
     status === "starting" || status === "stopping" ? status : null;
   const restoring = status === "restoring";
   const href = `/apps/${project.slug}`;
+  // DEP-279: a suspended App, or one in a suspended team, keeps only the links.
+  const readOnly = project.readOnly === true;
 
   function redeploy() {
     startAction(async () => {
@@ -173,6 +178,22 @@ export function AppCardMenu({
     });
   }
 
+  function moveToProject(projectId: string) {
+    onMoved?.();
+    startAction(async () => {
+      const res = await gqlAction(
+        `mutation($appId: ID!, $projectId: ID) { moveAppToProject(id: $appId, projectId: $projectId) }`,
+        { appId: project.id, projectId },
+      );
+      if (res.ok) toast.success(tm("intoProject"));
+      else {
+        onMoveFailed?.();
+        toast.error(res.error);
+      }
+      router.refresh();
+    });
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -181,17 +202,21 @@ export function AppCardMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52">
-        <SimpleTooltip content={t("renameTip")} side="left">
-          <DropdownMenuItem
-            onSelect={onRename}
-            disabled={!can("configure_apps")}
-          >
-            <Pencil className="size-4" />
-            {t("rename")}
-          </DropdownMenuItem>
-        </SimpleTooltip>
-        <DropdownMenuSeparator />
-        {neverDeployed ? null : restoring ? (
+        {!readOnly && (
+          <>
+            <SimpleTooltip content={t("renameTip")} side="left">
+              <DropdownMenuItem
+                onSelect={onRename}
+                disabled={!can("configure_apps")}
+              >
+                <Pencil className="size-4" />
+                {t("rename")}
+              </DropdownMenuItem>
+            </SimpleTooltip>
+            <DropdownMenuSeparator />
+          </>
+        )}
+        {neverDeployed || readOnly ? null : restoring ? (
           <SimpleTooltip content={t("restoringTip")} side="left">
             <DropdownMenuItem disabled>
               <Spinner className="size-4" />
@@ -236,7 +261,7 @@ export function AppCardMenu({
             </DropdownMenuItem>
           </SimpleTooltip>
         )}
-        {!neverDeployed && (
+        {!neverDeployed && !readOnly && (
           <SimpleTooltip content={t("reloadTip")} side="left">
             <DropdownMenuItem onSelect={reload} disabled={!can("control_apps")}>
               <RefreshCw className="size-4" />
@@ -244,23 +269,27 @@ export function AppCardMenu({
             </DropdownMenuItem>
           </SimpleTooltip>
         )}
-        <SimpleTooltip
-          content={neverDeployed ? t("deployTip") : t("redeployTip")}
-          side="left"
-        >
-          <DropdownMenuItem
-            onSelect={redeploy}
-            disabled={pending || !can("deploy_apps")}
-          >
-            {neverDeployed ? (
-              <Rocket className="size-4" />
-            ) : (
-              <RotateCw className="size-4" />
-            )}
-            {neverDeployed ? t("deploy") : t("redeploy")}
-          </DropdownMenuItem>
-        </SimpleTooltip>
-        <DropdownMenuSeparator />
+        {!readOnly && (
+          <>
+            <SimpleTooltip
+              content={neverDeployed ? t("deployTip") : t("redeployTip")}
+              side="left"
+            >
+              <DropdownMenuItem
+                onSelect={redeploy}
+                disabled={pending || !can("deploy_apps")}
+              >
+                {neverDeployed ? (
+                  <Rocket className="size-4" />
+                ) : (
+                  <RotateCw className="size-4" />
+                )}
+                {neverDeployed ? t("deploy") : t("redeploy")}
+              </DropdownMenuItem>
+            </SimpleTooltip>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <SimpleTooltip content={t("viewDeploymentsTip")} side="left">
           <DropdownMenuItem asChild>
             <Link href={href} className="cursor-pointer">
@@ -277,7 +306,7 @@ export function AppCardMenu({
             </Link>
           </DropdownMenuItem>
         </SimpleTooltip>
-        {canMoveApps && folders && folders.length > 0 && (
+        {canMoveApps && !readOnly && folders.length + projects.length > 0 && (
           <MenuSubTooltip
             Sub={DropdownMenuSub}
             SubTrigger={DropdownMenuSubTrigger}
@@ -305,6 +334,21 @@ export function AppCardMenu({
                 <DropdownMenuSeparator />
               </>
             )}
+            {projects.map((p) => (
+              <SimpleTooltip
+                key={p.id}
+                content={t("moveInto", { name: p.name })}
+                side="left"
+              >
+                <DropdownMenuItem
+                  onSelect={() => moveToProject(p.id)}
+                  disabled={!can("move_apps") || p.id === project.projectId}
+                >
+                  <GroupIcon color={p.color} />
+                  {p.name}
+                </DropdownMenuItem>
+              </SimpleTooltip>
+            ))}
             {folders.map((f) => (
               <SimpleTooltip
                 key={f.id}
@@ -322,7 +366,7 @@ export function AppCardMenu({
             ))}
           </MenuSubTooltip>
         )}
-        {environments && environments.length > 0 && (
+        {!readOnly && environments && environments.length > 0 && (
           <MenuSubTooltip
             Sub={DropdownMenuSub}
             SubTrigger={DropdownMenuSubTrigger}
@@ -365,17 +409,21 @@ export function AppCardMenu({
             )}
           </MenuSubTooltip>
         )}
-        <DropdownMenuSeparator />
-        <SimpleTooltip content={t("deleteTip")} side="left">
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={onDelete}
-            disabled={!can("delete_apps")}
-          >
-            <Trash2 className="size-4" />
-            {t("delete")}
-          </DropdownMenuItem>
-        </SimpleTooltip>
+        {!readOnly && (
+          <>
+            <DropdownMenuSeparator />
+            <SimpleTooltip content={t("deleteTip")} side="left">
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={onDelete}
+                disabled={!can("delete_apps")}
+              >
+                <Trash2 className="size-4" />
+                {t("delete")}
+              </DropdownMenuItem>
+            </SimpleTooltip>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

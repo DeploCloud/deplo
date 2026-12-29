@@ -84,6 +84,18 @@ services:
   });
 });
 
+test("a one-letter volume is not taken for a Windows drive", () => {
+  const doc = buildDoc(`services:\n  web:\n    image: nginx\n`, {
+    volumes: [vol({ name: "d", mountPath: "/d" })],
+  });
+  assert.deepEqual(volsOf(doc.services.web as Svc & { volumes?: unknown }), [
+    "deplo-demo-d:/d",
+  ]);
+  assert.deepEqual(topVolumes(doc), {
+    "deplo-demo-d": { name: "deplo-demo-d" },
+  });
+});
+
 test("a volume with no service named stays where it always landed", () => {
   const doc = buildDoc(
     `
@@ -365,4 +377,29 @@ test("an env file inside a folder the stack can write is refused at render", () 
       ),
     /could swap that file for a link/,
   );
+});
+
+test("a path without `./` is anchored too, so the server agent checks it for planted links", () => {
+  const doc = buildDoc(
+    `
+services:
+  web:
+    image: nginx
+    volumes:
+      - {type: bind, source: evil, target: /host}
+      - ..evil:/up
+      - .env:/app/.env
+      - {type: volume, source: data, target: /data}
+volumes:
+  data: {}
+`,
+    { filesDir: "/srv/stacks/files/demo" },
+  );
+  const vols = volsOf(doc.services.web as Svc & { volumes?: unknown });
+  assert.deepEqual(vols, [
+    { type: "bind", source: "/srv/stacks/files/demo/evil", target: "/host" },
+    "/srv/stacks/files/demo/..evil:/up",
+    "/srv/stacks/files/demo/.env:/app/.env",
+    { type: "volume", source: "data", target: "/data" },
+  ]);
 });

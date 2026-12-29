@@ -5,7 +5,7 @@ import { isInstanceAdmin, requireActiveTeamId } from "../../membership";
 import type { MappedDomain } from "../../migration/map/domains";
 import type { SourceDomain } from "../../migration/model";
 import { blocker, type Note } from "../../migration/note";
-import { wwwCounterpart } from "../../www-redirect";
+import { wwwCounterpart } from "../../domains/www-redirect";
 import { loadDomainsForApp } from "../app-graph-load";
 import { updateDomain } from "../domains/crud";
 import { parseCertificate } from "../certificates/pem";

@@ -1,0 +1,1 @@
+ALTER TABLE "apps" ADD COLUMN "repo_github_id" bigint;

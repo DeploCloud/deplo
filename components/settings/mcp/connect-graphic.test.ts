@@ -3,18 +3,30 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { DEPLO } from "../../iso/parts";
-import { AGENTS } from "./agents";
-import { ConnectGraphic } from "./connect-graphic";
+import { LIVE } from "@/components/art/flat";
+import { MARK_PATH } from "@/components/logo";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
+import { AGENTS } from "./agents";
+import { ConnectGraphic, type ConnectState } from "./connect-graphic";
 
-test("the cable is drawn over Deplo's right face, so it reaches the port", () => {
-  const agent = AGENTS.find((a) => a.id === "claude-code")!;
-  const svg = renderToStaticMarkup(
-    withIntl(createElement(ConnectGraphic, { state: "connected", agent })),
+const agent = AGENTS.find((a) => a.id === "chatgpt")!;
+const drawn = (state: ConnectState) =>
+  renderToStaticMarkup(
+    withIntl(createElement(ConnectGraphic, { state, agent })),
   );
-  const cube = svg.indexOf(`fill="${DEPLO.right}"`);
-  const cable = svg.indexOf(`data-iso="draw"`);
-  assert.ok(cube > 0 && cable > 0, "both are drawn");
-  assert.ok(cable > cube, "the cable comes after the cube");
+
+test("the wire turns live only once the agent is connected", () => {
+  assert.ok(!drawn("picked").includes(LIVE));
+  assert.ok(!drawn("reaching").includes(LIVE));
+  assert.ok(drawn("connected").includes(`stroke="${LIVE}"`));
+});
+
+test("the wire runs only while the agent is being reached", () => {
+  assert.ok(!drawn("picked").includes('data-move="march"'));
+  assert.ok(drawn("reaching").includes('data-move="march"'));
+});
+
+test("every state shows the instance beside the agents", () => {
+  for (const state of ["idle", "picked", "reaching", "connected"] as const)
+    assert.ok(drawn(state).includes(MARK_PATH), state);
 });

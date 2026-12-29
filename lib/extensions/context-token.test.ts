@@ -33,6 +33,17 @@ test("a token verifies to its claims, with no permission in them", () => {
   assert.notEqual(signContextToken(CLAIMS, T).claims.id, claims.id);
 });
 
+test("a token without a team verifies, an empty team does not", () => {
+  const { token, claims } = signContextToken({ ...CLAIMS, teamId: null }, T);
+  assert.equal(claims.teamId, null);
+  assert.deepEqual(verifyContextToken(token, T + 1), claims);
+  // Signed all the same: only an explicit null means the instance area.
+  for (const teamId of ["", undefined, 0]) {
+    const bad = signContextToken({ ...CLAIMS, teamId: teamId as never }, T);
+    assert.equal(verifyContextToken(bad.token, T + 1), null, String(teamId));
+  }
+});
+
 test("a token is refused once ten minutes have passed", () => {
   const { token } = signContextToken(CLAIMS, T);
   assert.ok(verifyContextToken(token, T + CONTEXT_TOKEN_TTL_MS - 1));
@@ -47,7 +58,7 @@ test("a token changed anywhere, or not one, is refused", () => {
   ).toString("base64url");
   for (const bad of [
     `${prefix}.${forged}.${sig}`,
-    `${prefix}.${body}.${sig.slice(0, -2)}AA`,
+    `${prefix}.${body}.${sig[0] === "A" ? "B" : "A"}${sig.slice(1)}`,
     `ect2.${body}.${sig}`,
     `${prefix}.${body}`,
     "",

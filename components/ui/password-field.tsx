@@ -5,7 +5,6 @@ import { Check, Eye, EyeOff, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { FieldLabel } from "@/components/ui/info-tip";
-import type { DocsTopic } from "@/lib/docs";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -82,29 +81,19 @@ export function PasswordField({
   value,
   onChange,
   label,
-  info,
-  docs,
   name,
-  autoComplete = "new-password",
   placeholder,
   required,
   disabled,
-  autoFocus,
-  className,
 }: {
   id?: string;
   value: string;
   onChange: (value: string) => void;
   label?: React.ReactNode;
-  info?: React.ReactNode;
-  docs?: DocsTopic;
   name?: string;
-  autoComplete?: string;
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
-  autoFocus?: boolean;
-  className?: string;
 }) {
   const t = useTranslations("common.password");
   const generatedId = React.useId();
@@ -119,11 +108,9 @@ export function PasswordField({
   const open = hintOpen && value !== "";
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className="space-y-2">
       {labelled && (
-        <FieldLabel htmlFor={fieldId} info={info} docs={docs}>
-          {label ?? t("label")}
-        </FieldLabel>
+        <FieldLabel htmlFor={fieldId}>{label ?? t("label")}</FieldLabel>
       )}
       <Popover open={open} onOpenChange={setHintOpen}>
         <PopoverAnchor asChild>
@@ -145,11 +132,10 @@ export function PasswordField({
                 onChange(e.target.value);
                 setHintOpen(true);
               }}
-              autoComplete={autoComplete}
+              autoComplete="new-password"
               placeholder={placeholder ?? t("placeholder")}
               required={required}
               disabled={disabled}
-              autoFocus={autoFocus}
               aria-label={labelled ? undefined : t("label")}
               aria-describedby={open ? `${fieldId}-strength` : undefined}
             />

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "@/lib/request-cache";
-import { eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -24,11 +24,15 @@ import {
 import {
   appCapabilities,
   appCapabilitiesForTeam,
+  hasAppCapability,
   nodeCapabilitiesFor,
 } from "../node-access";
 import { summarize, summarizeOne, type AppSummary } from "./summary";
 import type { App } from "../../types/app";
+import { redactCloneUrl } from "../../git/clone-url";
 import { appSecurityCounts } from "../security-updates/read";
+import { appReadOnly, teamBounds } from "../team-lifecycle/bounds";
+import { byRankThenNewest, mergeOrder } from "../custom-order";
 
 async function appOrderRank(teamId: string): Promise<Map<string, number>> {
   const rows = await getDb()
@@ -60,22 +64,20 @@ export async function listApps(query?: string): Promise<AppSummary[]> {
   const hits = query
     ? proj.filter((p) => matchesQuery(query, p.name, p.slug, p.id))
     : proj;
-  const [pre, security] = await Promise.all([
+  const [pre, security, bounds] = await Promise.all([
     preloadSummaries(hits),
     appSecurityCounts(hits.map((p) => p.id)),
+    teamBounds(teamId),
   ]);
+  const repos = await Promise.all(hits.map((p) => repoForReader(p)));
   return hits
-    .map((p) => ({
-      ...summarize(p, pre),
+    .map((p, i) => ({
+      ...summarize({ ...p, repo: repos[i] }, pre),
       capabilities: reach.get(p.id),
+      readOnly: appReadOnly(bounds, p.id),
       securityUpdates: security.get(p.id),
     }))
-    .sort((a, b) => {
-      const ra = rank.get(a.id) ?? Infinity;
-      const rb = rank.get(b.id) ?? Infinity;
-      if (ra !== rb) return ra - rb;
-      return a.updatedAt < b.updatedAt ? 1 : -1;
-    });
+    .sort(byRankThenNewest(rank, (x) => x.updatedAt));
 }
 
 export async function reorderApps(orderedIds: string[]): Promise<void> {
@@ -89,18 +91,11 @@ export async function reorderApps(orderedIds: string[]): Promise<void> {
       await tx
         .select({ id: appsTable.id })
         .from(appsTable)
+        .leftJoin(teamAppOrder, eq(teamAppOrder.appId, appsTable.id))
         .where(eq(appsTable.teamId, teamId))
+        .orderBy(asc(teamAppOrder.position), desc(appsTable.updatedAt))
     ).map((r) => r.id);
-    const valid = new Set(teamAppIds);
-    const seen = new Set<string>();
-    const next: string[] = [];
-    for (const id of orderedIds) {
-      if (valid.has(id) && !seen.has(id)) {
-        seen.add(id);
-        next.push(id);
-      }
-    }
-    for (const id of teamAppIds) if (!seen.has(id)) next.push(id);
+    const next = mergeOrder(orderedIds, teamAppIds);
     await tx.delete(teamAppOrder).where(eq(teamAppOrder.teamId, teamId));
     if (next.length > 0) {
       await tx
@@ -116,9 +111,22 @@ export const getAppBySlug = cache(async function getAppBySlug(
   const teamId = await requireActiveTeamId();
   const p = await loadAppGraphBySlug(slug);
   return p && p.teamId === teamId && inAppScope(p) && (await canReachApp(p.id))
-    ? summarizeOne(p)
+    ? summarizeOne({ ...p, repo: await repoForReader(p) })
     : null;
 });
+
+// A repository address may carry a token, which only whoever configures the App reads.
+export async function repoForReader(
+  app: Pick<App, "id" | "repo">,
+): Promise<App["repo"]> {
+  const { id, repo } = app;
+  if (!repo) return repo;
+  const url = redactCloneUrl(repo.url);
+  if (!repo.url.includes("@") || url === repo.url) return repo;
+  return (await hasAppCapability(id, "configure_apps"))
+    ? repo
+    : { ...repo, url };
+}
 
 export async function getAppById(id: string): Promise<App | null> {
   const p = await loadTeamApp(id, await requireActiveTeamId());

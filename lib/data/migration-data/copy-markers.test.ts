@@ -17,7 +17,8 @@ import { startDeployment } from "../../deploy/build/deploy-start";
 import { acceptDataCopyLoss } from "../data-copy";
 import { startApp } from "../apps/lifecycle";
 import { finishMigration } from "../migration-import/run-lifecycle";
-import { moveMigrationServiceData } from "./move";
+import { abortRunCopy, moveMigrationServiceData } from "./move";
+import { markRunTargetsUncopied } from "./recopy";
 
 let db: TestDb;
 
@@ -143,4 +144,32 @@ test("a volume missing from a RUNNING service holds the deploy", async () => {
     "select data_copy_error from apps where id = 'prj_web'",
   );
   assert.match(String(app.rows[0].data_copy_error), /not on the machine/);
+});
+
+test("a copy cut between two volumes holds the deploy when its run ends there", async () => {
+  await seedMigrationHostServer();
+  const runId = await openRun();
+
+  await assert.rejects(() =>
+    asOwner(() =>
+      moveMigrationServiceData({
+        ...CONNECT,
+        runId,
+        sourceKind: "application",
+        sourceId: "dok-app-web",
+        onBytes: () => abortRunCopy(runId),
+      }),
+    ),
+  );
+  const copied = await db.execute(
+    `select 1 from migration_run_items where run_id = '${runId}' and source_kind = 'volume' and outcome = 'created'`,
+  );
+  assert.equal(copied.rows.length, 1, "one of the two landed");
+  await markRunTargetsUncopied(runId, "the panel went away");
+  await asOwner(() => finishMigration(runId));
+
+  await assert.rejects(
+    () => asOwner(() => startDeployment("prj_web", { creator: "test" })),
+    /did not come across/,
+  );
 });

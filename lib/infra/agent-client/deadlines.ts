@@ -12,7 +12,8 @@ export const FILES_TIMEOUT_MS = 15_000;
 export const STREAM_DEADLINE_MS = 30 * 60_000;
 export const METRICS_STREAM_DEADLINE_MS = 55 * 60_000;
 export const METRICS_STREAM_MAX_QUEUED = 4;
-export const BACKUP_DEADLINE_MS = 60 * 60_000;
+// As long as the agent gives one paced copy: about 28 GB at the 2 MB/s a busy disk leaves it.
+export const BACKUP_DEADLINE_MS = 4 * 60 * 60_000;
 export const BACKUP_RUN_MAX_MS = BACKUP_DEADLINE_MS + 30 * 60_000;
 // A restore downloads and checks the artifact BEFORE applying it, so the two no longer overlap.
 export const RESTORE_DEADLINE_MS = 2 * BACKUP_DEADLINE_MS;
@@ -22,6 +23,8 @@ export const S3_OP_DEADLINE_MS = 60_000;
 export const SELF_UPDATE_TIMEOUT_MS = 10 * 60_000;
 export const SELF_UNINSTALL_TIMEOUT_MS = 60_000;
 export const STACK_DEADLINE_MS = 3 * 60_000;
+// The agent waits up to 5 minutes for health checks, twice when a service starts after the rest.
+export const STACK_UP_DEADLINE_MS = 11 * 60_000;
 export const VOLUME_COPY_DEADLINE_MS = 7 * 60 * 60_000;
 export const STREAM_BYTES_PAUSE_ABOVE = 8;
 export const CHECK_PORT_DEADLINE_MS = 15_000;

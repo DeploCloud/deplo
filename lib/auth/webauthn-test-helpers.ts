@@ -1,0 +1,189 @@
+import {
+  createHash,
+  createSign,
+  generateKeyPairSync,
+  randomBytes,
+  type KeyObject,
+} from "node:crypto";
+
+function head(major: number, n: number): Buffer {
+  const tag = major << 5;
+  if (n < 24) return Buffer.from([tag | n]);
+  if (n < 0x100) return Buffer.from([tag | 24, n]);
+  if (n < 0x10000) return Buffer.from([tag | 25, n >> 8, n & 0xff]);
+  const b = Buffer.alloc(5);
+  b[0] = tag | 26;
+  b.writeUInt32BE(n, 1);
+  return b;
+}
+
+const cborUint = (n: number) => head(0, n);
+const cborNegative = (n: number) => head(1, -1 - n);
+const cborBytes = (b: Buffer) => Buffer.concat([head(2, b.length), b]);
+const cborText = (s: string) => {
+  const b = Buffer.from(s, "utf8");
+  return Buffer.concat([head(3, b.length), b]);
+};
+const cborMap = (entries: [Buffer, Buffer][]) =>
+  Buffer.concat([head(5, entries.length), ...entries.flat()]);
+
+export const FLAG = {
+  up: 0x01,
+  uv: 0x04,
+  at: 0x40,
+} as const;
+
+interface Authenticator {
+  credentialId: Buffer;
+  counter: number;
+  register(opts: {
+    challenge: string;
+    origin: string;
+    rpId: string;
+    flags?: number;
+  }): RegistrationResponseLike;
+  authenticate(opts: {
+    challenge: string;
+    origin: string;
+    rpId: string;
+    flags?: number;
+  }): AuthenticationResponseLike;
+}
+
+interface RegistrationResponseLike {
+  id: string;
+  rawId: string;
+  type: "public-key";
+  clientExtensionResults: Record<string, never>;
+  response: {
+    clientDataJSON: string;
+    attestationObject: string;
+    transports: string[];
+  };
+}
+
+interface AuthenticationResponseLike {
+  id: string;
+  rawId: string;
+  type: "public-key";
+  clientExtensionResults: Record<string, never>;
+  response: {
+    clientDataJSON: string;
+    authenticatorData: string;
+    signature: string;
+    userHandle?: string;
+  };
+}
+
+const b64url = (b: Buffer) => b.toString("base64url");
+
+function clientData(
+  type: "webauthn.create" | "webauthn.get",
+  challenge: string,
+  origin: string,
+): Buffer {
+  return Buffer.from(
+    JSON.stringify({ type, challenge, origin, crossOrigin: false }),
+    "utf8",
+  );
+}
+
+function authData(
+  rpId: string,
+  flags: number,
+  counter: number,
+  attested?: Buffer,
+): Buffer {
+  const rpIdHash = createHash("sha256").update(rpId).digest();
+  const flagByte = Buffer.from([flags]);
+  const count = Buffer.alloc(4);
+  count.writeUInt32BE(counter);
+  return Buffer.concat(
+    attested
+      ? [rpIdHash, flagByte, count, attested]
+      : [rpIdHash, flagByte, count],
+  );
+}
+
+function coseKey(publicKey: KeyObject): Buffer {
+  const jwk = publicKey.export({ format: "jwk" }) as { x: string; y: string };
+  const x = Buffer.from(jwk.x, "base64url");
+  const y = Buffer.from(jwk.y, "base64url");
+  return cborMap([
+    [cborUint(1), cborUint(2)],
+    [cborUint(3), cborNegative(-7)],
+    [cborNegative(-1), cborUint(1)],
+    [cborNegative(-2), cborBytes(x)],
+    [cborNegative(-3), cborBytes(y)],
+  ]);
+}
+
+export function makeAuthenticator(): Authenticator {
+  const { publicKey, privateKey } = generateKeyPairSync("ec", {
+    namedCurve: "prime256v1",
+  });
+  const credentialId = randomBytes(32);
+  const cose = coseKey(publicKey);
+
+  const state = { counter: 0 };
+
+  return {
+    credentialId,
+    get counter() {
+      return state.counter;
+    },
+    set counter(n: number) {
+      state.counter = n;
+    },
+
+    register({ challenge, origin, rpId, flags = FLAG.up | FLAG.uv | FLAG.at }) {
+      const cdj = clientData("webauthn.create", challenge, origin);
+      const credIdLen = Buffer.alloc(2);
+      credIdLen.writeUInt16BE(credentialId.length);
+      const attested = Buffer.concat([
+        Buffer.alloc(16),
+        credIdLen,
+        credentialId,
+        cose,
+      ]);
+      const attestationObject = cborMap([
+        [cborText("fmt"), cborText("none")],
+        [cborText("attStmt"), cborMap([])],
+        [cborText("authData"), cborBytes(authData(rpId, flags, 0, attested))],
+      ]);
+      return {
+        id: b64url(credentialId),
+        rawId: b64url(credentialId),
+        type: "public-key",
+        clientExtensionResults: {},
+        response: {
+          clientDataJSON: b64url(cdj),
+          attestationObject: b64url(attestationObject),
+          transports: ["internal"],
+        },
+      };
+    },
+
+    authenticate({ challenge, origin, rpId, flags = FLAG.up | FLAG.uv }) {
+      state.counter += 1;
+      const cdj = clientData("webauthn.get", challenge, origin);
+      const ad = authData(rpId, flags, state.counter);
+      const signed = Buffer.concat([
+        ad,
+        createHash("sha256").update(cdj).digest(),
+      ]);
+      const signature = createSign("SHA256").update(signed).sign(privateKey);
+      return {
+        id: b64url(credentialId),
+        rawId: b64url(credentialId),
+        type: "public-key",
+        clientExtensionResults: {},
+        response: {
+          clientDataJSON: b64url(cdj),
+          authenticatorData: b64url(ad),
+          signature: b64url(signature),
+        },
+      };
+    },
+  };
+}

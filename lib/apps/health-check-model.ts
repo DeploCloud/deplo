@@ -1,5 +1,6 @@
 import type { HealthCheck } from "../types/container";
 import { HEALTH_CHECK_DEFAULTS } from "../deploy/health-check";
+import { clientText } from "../i18n/client-text";
 
 export interface HealthCheckForm {
   enabled: boolean;
@@ -81,11 +82,11 @@ export function healthCheckIssue(
 export function healthCheckProblem(h: HealthCheck | null): string | null {
   switch (healthCheckIssue(h)) {
     case "commandMissing":
-      return "Give the command to run, or switch the check to HTTP.";
+      return clientText("healthCommandMissing");
     case "pathRelative":
-      return "The path has to start with a slash.";
+      return clientText("healthPathRelative");
     case "timeoutTooLong":
-      return "The timeout has to be shorter than the interval, or a slow check never finishes before the next one starts.";
+      return clientText("healthTimeoutTooLong");
     default:
       return null;
   }

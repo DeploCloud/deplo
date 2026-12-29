@@ -3,13 +3,13 @@ import type { ID } from "./identity";
 export type ServerStatus =
   "online" | "warning" | "error" | "offline" | "provisioning";
 
-export interface ServerAgent {
+interface ServerAgent {
   certFingerprint: string;
   certPem: string;
   version: string;
 }
 
-export interface ServerBootstrap {
+interface ServerBootstrap {
   tokenHash: string;
   expiresAt: string;
   usedAt: string | null;
@@ -47,6 +47,8 @@ export interface Server {
   /** The address an admin chose for its generated names; null = automatic. */
   preferredAddress: string | null;
   importOnly: boolean;
+  /** Hosting: staff accepted that its containers share user ids. */
+  acceptSharedUserIds?: boolean;
   uninstallPending: boolean;
   uninstallError: string;
   hostArch: string;
@@ -63,7 +65,7 @@ export interface Server {
   leftBehindAt?: string;
   /** The server the installer enrolled for the machine Deplo runs on (ADR-0050). */
   deploHost?: boolean;
-  /** Where its agent link last came from; information only, never an identity. */
+  /** Where its agent link last came from: never an identity, a DNS target only when no other address is public. */
   connectedFrom?: string;
   /** That address was none of its own: it sits behind a router. */
   behindRouter?: boolean;

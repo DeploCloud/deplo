@@ -5,6 +5,7 @@ import { Copy, LockKeyhole, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
+import { copyText } from "@/lib/clipboard";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { TableCell, TableHead } from "@/components/ui/table";
@@ -18,7 +19,7 @@ import {
   retainEnvSelection,
   runEnvBulk,
   type BulkEnvItem,
-} from "@/lib/env-bulk";
+} from "@/lib/env/env-bulk";
 
 const SelectionContext = React.createContext<{
   items: BulkEnvItem[];
@@ -159,12 +160,8 @@ export function EnvBulkSelection({
   }
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(copyEnvItems(readable));
+    if (await copyText(copyEnvItems(readable)))
       toast.success(t("copied", { count: readable.length }));
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("copyFailed"));
-    }
   }
 
   return (

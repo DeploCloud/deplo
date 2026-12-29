@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { Database as DatabaseIcon } from "lucide-react";
 import { LogoImage } from "@/components/shared/project-logo";
 import { DB_LOGOS } from "@/components/storage/db-engines";

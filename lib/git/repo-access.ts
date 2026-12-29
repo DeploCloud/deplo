@@ -1,7 +1,7 @@
 import "server-only";
 
-import { checkRepoVisible } from "../github/app";
-import { readGitCredential } from "../data/git-connections";
+import { checkRepoVisible } from "../github/repos";
+import { readGitCredential } from "../data/git/connections";
 import { PROVIDERS } from "./providers/registry";
 import type { GitRepo } from "../types/build";
 

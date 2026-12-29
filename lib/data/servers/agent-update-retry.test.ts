@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
 
+import { DEFAULT_BRAND, setCurrentBrand } from "../../branding/current";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb } from "../../db/client";
 import { activities } from "../../db/schema/control-plane/activity";
@@ -296,6 +297,18 @@ test("a server back on the version it had stops the rollout, and is not tried ag
 
   await runAgentRollout();
   assert.deepEqual(order, ["srv_a"], "a later pass tries nobody");
+});
+
+test("a rollout that stops says so with the instance's brand", async () => {
+  await server("srv_a", BEHIND, { goesBack: true });
+  setCurrentBrand({ ...DEFAULT_BRAND, name: "Acme Cloud" });
+  try {
+    await runAgentRollout();
+  } finally {
+    setCurrentBrand(DEFAULT_BRAND);
+  }
+  const { lastError } = (await getAgentUpdate("srv_a"))!;
+  assert.match(lastError!, /Acme Cloud stopped updating the other servers\.$/);
 });
 
 // c49: the old process answers until its exec, timed right after a renewal.

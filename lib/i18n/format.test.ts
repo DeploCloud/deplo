@@ -1,8 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { createFormatter } from "next-intl";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createFormatter, NextIntlClientProvider } from "next-intl";
 
-import { formats } from "./format";
+import { formats, useFormats } from "./format";
 
 // No time zone in tests either, as in the panel.
 const quiet = () => {};
@@ -18,6 +20,21 @@ describe("i18n formats", () => {
     assert.equal(en.timeAgoShort(ago(8 * H)), "8h ago");
     assert.equal(en.timeAgoShort(ago(26 * H)), "1d ago");
     assert.equal(en.timeAgoShort(new Date(Date.now() + 3 * 60_000)), "in 3m");
+  });
+
+  test("a page is written against its own time, not the clock", () => {
+    const At = () => useFormats().timeAgo("2026-01-01T00:00:00Z");
+    const now = new Date("2026-01-01T00:00:15Z");
+    const page = {
+      locale: "en" as const,
+      messages: {},
+      now,
+      children: createElement(At),
+    };
+    assert.equal(
+      renderToStaticMarkup(createElement(NextIntlClientProvider, page)),
+      "15 seconds ago",
+    );
   });
 
   test("an uptime is a duration, capped at days", () => {

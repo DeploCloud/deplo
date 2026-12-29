@@ -1,12 +1,11 @@
 "use client";
 
-import * as React from "react";
 import {
   VersionCombobox,
   type VersionItem,
 } from "@/components/apps/version-combobox";
 
-export interface NodeVersionInputProps {
+interface NodeVersionInputProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;

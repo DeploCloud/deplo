@@ -1,16 +1,24 @@
 import "server-only";
 
-import { DEPLO_COMMIT, DEPLO_REPO, versionTag } from "../../version";
+import {
+  DEPLO_COMMIT,
+  DEPLO_REPO,
+  DEPLO_VERSION,
+  isNewer,
+  versionTag,
+} from "../../version";
 import {
   readDeploGithub,
   type DeploAnswer,
   type DeploRead,
-} from "../deplo-github";
+} from "../updates/deplo-github";
 import { readDeclarationAt } from "../update-stops/declaration";
 import { stopPassed } from "../update-stops/passed";
+import { branchHead, readsForHead } from "./head";
+import { behindDatabase } from "./release-fit";
 
 /** A commit of the followed branch whose lint and tests passed: what developer mode can install. */
-export interface DevBuild {
+interface DevBuild {
   sha: string;
   title: string;
   message: string;
@@ -20,11 +28,22 @@ export interface DevBuild {
 export interface DevUpdate extends DevBuild {
   /** package.json's version at that commit, which it installs as. */
   version: string | null;
-  /** Why Update cannot install it, as ADR-0041 has it; null when it can. */
+  /** Why Update cannot install it; null when it can. */
   blocked: string | null;
 }
 
-interface LintRun {
+/** Whether a build is past the running commit: by the branch's order, or by date when that commit is not on it. */
+export function isPast(
+  build: DevBuild,
+  { order }: DevBranch,
+  sha: string,
+  at: string | null,
+): boolean {
+  if (order.includes(sha)) return order.indexOf(build.sha) < order.indexOf(sha);
+  return at !== null && Date.parse(build.at) > Date.parse(at);
+}
+
+export interface LintRun {
   head_sha?: string;
   conclusion?: string | null;
   head_commit?: { message?: string; timestamp?: string } | null;
@@ -36,6 +55,8 @@ const SHA = /^[0-9a-f]{40}$/;
 export interface DevBranch {
   builds: DevBuild[];
   order: string[];
+  /** Set when GitHub refused or did not answer: the list is an older copy. */
+  held?: { error: string; until: string | null };
 }
 
 // Saved as only what a build is made of: a run is a sha, its result and its commit's message.
@@ -68,27 +89,24 @@ export async function listDevBuilds(
     event: "push",
     per_page: "30",
   });
+  const urls = {
+    lint: `${api}/actions/workflows/lint.yml/runs?${runsQuery}`,
+    ci: `${api}/actions/workflows/ci.yml/runs?${runsQuery}`,
+    commits: `${api}/commits?${new URLSearchParams({ sha: branch, per_page: "100" })}`,
+  };
+  const head = read.followHead ? await branchHead(repo, branch) : null;
+  const reads = head
+    ? await readsForHead(head, urls, read)
+    : { lint: read, ci: read, commits: read };
   // A run outlives a force-push, so only a commit still on the branch counts.
   let runs: DeploAnswer<LintRun[]>;
   let tested: DeploAnswer<LintRun[]>;
   let commits: DeploAnswer<string[]>;
   try {
     [runs, tested, commits] = await Promise.all([
-      readDeploGithub(
-        `${api}/actions/workflows/lint.yml/runs?${runsQuery}`,
-        read,
-        { shrink: trimRuns },
-      ),
-      readDeploGithub(
-        `${api}/actions/workflows/ci.yml/runs?${runsQuery}`,
-        read,
-        { shrink: trimRuns },
-      ),
-      readDeploGithub(
-        `${api}/commits?${new URLSearchParams({ sha: branch, per_page: "100" })}`,
-        read,
-        { shrink: trimShas },
-      ),
+      readDeploGithub(urls.lint, reads.lint, { shrink: trimRuns }),
+      readDeploGithub(urls.ci, reads.ci, { shrink: trimRuns }),
+      readDeploGithub(urls.commits, reads.commits, { shrink: trimShas }),
     ]);
   } catch (e) {
     return {
@@ -102,7 +120,13 @@ export async function listDevBuilds(
   const builds = devBuildsOf(runs.json ?? [], tested.json ?? [])
     .filter((b) => order.includes(b.sha))
     .sort((a, b) => order.indexOf(a.sha) - order.indexOf(b.sha));
-  return { builds, order };
+  const old = [runs, tested, commits].find((a) => a.stale);
+  if (!old?.stale) return { builds, order };
+  return {
+    builds,
+    order,
+    held: { error: old.stale, until: old.limitedUntil },
+  };
 }
 
 /** Green lint runs whose commit's CI (tests, types, audit) passed too: a red suite never reaches a panel. */
@@ -162,7 +186,7 @@ export function newerBuilds(
   );
 }
 
-/** The newest commit as an update: its version, and the update stop it is still waiting on. */
+/** The newest commit as an update: its version, and what keeps it from being installed. */
 export async function devUpdateFor(
   build: DevBuild,
   passed: readonly string[],
@@ -177,12 +201,11 @@ export async function devUpdateFor(
       blocked: `Couldn't check what commit ${short} needs before it installs.`,
     };
   const stop = declared.requiresStop;
-  return {
-    ...build,
-    version: declared.version,
-    blocked:
-      stop && !stopPassed(stop, passed)
-        ? `Commit ${short} has to come after ${versionTag(stop)}, which this instance has not passed.`
-        : null,
-  };
+  // A branch can sit behind the release running here, and its installer would undo what that one set up.
+  const blocked = isNewer(DEPLO_VERSION, declared.version)
+    ? `Commit ${short} is Deplo ${versionTag(declared.version)}, older than the ${versionTag(DEPLO_VERSION)} running here. Follow another branch, or wait for this one to catch up.`
+    : stop && !stopPassed(stop, passed)
+      ? `Commit ${short} has to come after ${versionTag(stop)}, which this instance has not passed.`
+      : await behindDatabase(build.sha, read, `commit ${short}`);
+  return { ...build, version: declared.version, blocked };
 }

@@ -104,6 +104,44 @@ test("health is written AT MOST once per 10s and AT LEAST once per 15s under a 5
   }
 });
 
+test("Docker coming back, or going, while the stream stays open changes the server's status", async () => {
+  await seedEnrolledServer(h.db, SRV_A, "2026-01-01T00:00:00.000Z");
+  const status = async () =>
+    (
+      await h.db
+        .select({ status: serversTable.status })
+        .from(serversTable)
+        .where(eq(serversTable.id, SRV_A))
+    )[0]?.status;
+
+  const realNow = Date.now;
+  let clock = realNow();
+  Date.now = () => clock;
+  try {
+    const feed = new Feed();
+    __setMetricsConnectorForTest(async () => ({
+      conn: feed.connection(),
+      hello: hello({ dockerAvailable: false }),
+    }));
+    startMetricsStreams();
+    await waitFor(async () => (await status()) === "warning", "Docker down");
+
+    const minute = async () => {
+      for (let i = 0; i < 12; i++) {
+        clock += 5_000;
+        await feed.send(frame());
+      }
+    };
+    await minute();
+    assert.equal(await status(), "online");
+    feed.hello = hello({ dockerAvailable: false });
+    await minute();
+    assert.equal(await status(), "warning");
+  } finally {
+    Date.now = realNow;
+  }
+});
+
 test("a new server's memory is written on its first frame, not a health round later", async () => {
   await seedEnrolledServer(h.db, SRV_A, "2026-01-01T00:00:00.000Z");
   const feed = new Feed();

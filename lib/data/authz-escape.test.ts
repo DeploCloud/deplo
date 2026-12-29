@@ -63,7 +63,7 @@ import {
   deployHookUrlMasked,
   revealDeployHook,
   verifyDeployHookToken,
-} from "./deploy-hook";
+} from "./deployments/deploy-hook";
 
 let db: TestDb;
 let pg: PGlite;

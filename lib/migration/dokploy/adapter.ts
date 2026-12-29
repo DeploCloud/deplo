@@ -1,3 +1,4 @@
+import { userError } from "../../i18n/user-error";
 import { mapLimit } from "../../utils";
 import type {
   MigrationSourceClient,
@@ -7,6 +8,7 @@ import type {
 } from "../source";
 import {
   activeOrganization,
+  canStop,
   getConvertedCompose,
   getEnvironment,
   getService,
@@ -30,6 +32,7 @@ import { parseEnvBlob, sharedRefsIn } from "../map/env";
 import { DOKPLOY_PLATFORM } from "../map/source-platform";
 import {
   sourceBindMountsFrom,
+  composeVolumeHostNames,
   sourceVolumesFrom,
 } from "../map/volume-discovery";
 import type { HostMount, NamedVolume, SourceBackupSchedule } from "../model";
@@ -92,24 +95,41 @@ async function serviceRuntime(
   c: SourceCredential,
   svc: RuntimeQuery,
 ): Promise<ServiceRuntime> {
+  // A pinned `name:` says nothing about which volume of the stack it is, so the key goes with it.
+  const keyOf = new Map(
+    [...composeVolumeHostNames(svc.composeFile ?? "")].map(([key, name]) => [
+      name,
+      key,
+    ]),
+  );
+  const keyed = (v: NamedVolume): NamedVolume => {
+    const alias = keyOf.get(v.name);
+    return alias ? { ...v, alias } : v;
+  };
+
   const order: DokployRuntime[] =
     svc.kind === "compose" ? ["standalone", "swarm"] : ["swarm", "standalone"];
 
   let containers: { containerId: string }[] = [];
+  let runningUnknown = false;
   for (const type of order) {
     containers = await listAppContainers(
       c,
       svc.appName,
       type,
       svc.serverId,
-    ).catch(() => []);
+    ).catch(() => {
+      runningUnknown = true;
+      return [];
+    });
     if (containers.length > 0) break;
   }
   if (containers.length === 0)
     return {
-      volumes: svc.declaredVolumes,
+      volumes: svc.declaredVolumes.map(keyed),
       hostMounts: svc.declaredBindMounts,
       running: false,
+      runningUnknown,
       undetermined:
         svc.declaredVolumes.length + svc.declaredBindMounts.length === 0,
       notes:
@@ -133,6 +153,7 @@ async function serviceRuntime(
       () => null,
     );
     if (!info) {
+      runningUnknown = true;
       notes.push(`Dokploy would not inspect container ${ct.containerId}.`);
       return;
     }
@@ -140,15 +161,15 @@ async function serviceRuntime(
     for (const v of sourceVolumesFrom(info))
       if (!seen.has(v.name)) {
         seen.add(v.name);
-        volumes.push(v);
+        volumes.push(keyed(v));
       }
     for (const m of sourceBindMountsFrom(info))
-      if (!seenBind.has(m.mountPath)) {
-        seenBind.add(m.mountPath);
+      if (!seenBind.has(`${m.hostPath}\n${m.mountPath}`)) {
+        seenBind.add(`${m.hostPath}\n${m.mountPath}`);
         hostMounts.push(m);
       }
   });
-  return { volumes, hostMounts, running, notes };
+  return { volumes, hostMounts, running, runningUnknown, notes };
 }
 
 async function volumeBackupsOf(
@@ -182,7 +203,11 @@ export function dokployClient(c: SourceCredential): MigrationSourceClient {
     platform: "dokploy",
     baseUrl: c.baseUrl,
     displayName: DOKPLOY_PLATFORM.name,
-    assertReadable: async () => {},
+    // A read-only key also gets every value as "[redacted]", a database's password too.
+    assertReadable: async () => {
+      if (!(await canStop(c)))
+        throw userError("migrations.dokploy.keyReadOnly");
+    },
     listProjects: () => listProjects(c),
     getEnvironment: (id) => getEnvironment(c, id),
     getService: async (kind, id) => {

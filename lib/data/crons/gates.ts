@@ -13,7 +13,7 @@ import {
 } from "../../membership";
 import { userError } from "../../i18n/user-error";
 import { loadAppGraph } from "../app-graph-load";
-import { requireFolderCapabilityForApp } from "../folder-access";
+import { requireFolderCapabilityForApp } from "../folders/access";
 import { requireAppCapability } from "../node-access";
 import type { JobRow } from "./dto";
 

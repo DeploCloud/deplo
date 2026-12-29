@@ -5,7 +5,7 @@ import {
   SaveMetricsMenu,
   SaveMetricsMenuSkeleton,
 } from "@/components/monitoring/save-metrics-menu";
-import { getMonitoringSettings } from "@/lib/data/monitoring-settings";
+import { getMonitoringSettings } from "@/lib/data/monitoring/settings";
 import { hasCapability, isInstanceAdmin } from "@/lib/membership";
 
 // Sync on purpose: an awaiting layout sits outside its own loading.tsx.

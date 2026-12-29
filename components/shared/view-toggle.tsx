@@ -12,19 +12,17 @@ export type ListView = "grid" | "list";
 export function ViewToggle({
   view,
   onView,
-  gridLabel,
   listLabel,
   className,
 }: {
   view: ListView;
   onView: (v: ListView) => void;
-  gridLabel?: string;
   listLabel?: string;
   className?: string;
 }) {
   const t = useTranslations("shared.view");
   const options = [
-    ["grid", gridLabel ?? t("grid"), LayoutGrid],
+    ["grid", t("grid"), LayoutGrid],
     ["list", listLabel ?? t("list"), List],
   ] as const;
 
@@ -59,17 +57,15 @@ export function ViewToggle({
 export function ViewChoice({
   view,
   onView,
-  gridLabel,
   listLabel,
 }: {
   view: ListView;
   onView: (v: ListView) => void;
-  gridLabel?: string;
   listLabel?: string;
 }) {
   const t = useTranslations("shared.view");
   const options = [
-    ["grid", gridLabel ?? t("grid"), LayoutGrid],
+    ["grid", t("grid"), LayoutGrid],
     ["list", listLabel ?? t("list"), List],
   ] as const;
   return (

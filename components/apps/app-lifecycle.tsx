@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
@@ -12,12 +11,16 @@ import {
   useLiveStatus,
   useNeverDeployed,
 } from "@/components/apps/app-live-status";
-import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
+import {
+  CapabilityTip,
+  useAppCan,
+  useAppReadOnly,
+} from "@/components/apps/app-capabilities";
 import type { AppStatus } from "@/lib/types/app";
 import { useAction } from "@/lib/use-graphql";
 import { Spinner } from "@/components/ui/spinner";
 
-export type AppLifecycleState =
+type AppLifecycleState =
   | "never-deployed"
   | "restoring"
   | "starting"
@@ -114,7 +117,8 @@ export function AppLifecycleButtons({
     appId,
     status,
   );
-  if (state === "never-deployed") return null;
+  const readOnly = useAppReadOnly();
+  if (state === "never-deployed" || readOnly) return null;
 
   const stopped = state === "stopped";
   const Icon = pending ? Loader2 : stopped ? Play : Square;

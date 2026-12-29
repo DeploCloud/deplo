@@ -1,0 +1,1 @@
+ALTER TABLE "backup_runs" ADD COLUMN "schedule_gone_at" timestamp with time zone;

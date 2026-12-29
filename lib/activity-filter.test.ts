@@ -7,6 +7,7 @@ import {
   activityCountWindow,
   activityCountWindowLabel,
   activityHref,
+  parseActivityParams,
   scopedActivityFilter,
   type ActivityParams,
 } from "./activity-filter";
@@ -76,6 +77,8 @@ test("a person's own page ignores an actor picked in the URL", () => {
       actorUserIds: ["usr_ada"],
       types: ["deployment"],
       resourceIds: ["prj_1"],
+      extensions: [],
+      runs: false,
       from: "2026-08-24T00:00:00.000Z",
     },
   );
@@ -89,10 +92,20 @@ test("a resource's own tab ignores a resource picked in the URL", () => {
       actorUserIds: ["usr_ada"],
       types: [],
       resourceIds: ["prj_1"],
+      extensions: [],
+      runs: false,
       from: undefined,
       to: undefined,
     },
   );
+});
+
+test("an extension's own tab ignores an extension picked in the URL, and can show what it did with no team", () => {
+  const p = params({ extensions: ["other"], instance: true });
+  const own = scopedActivityFilter(p, { kind: "extension", slug: "up" }, NOW);
+  assert.deepEqual([own.extensions, own.instance], [["up"], true]);
+  const app = scopedActivityFilter(p, { kind: "resource", resourceId: "a" });
+  assert.equal(app.instance, undefined);
 });
 
 test("a base that is a tab keeps its query", () => {
@@ -105,4 +118,26 @@ test("a base that is a tab keeps its query", () => {
     activityHref(EMPTY_ACTIVITY_PARAMS, "/settings/members/u1?tab=activity"),
     "/settings/members/u1?tab=activity",
   );
+});
+
+test("a day that does not exist is no filter", () => {
+  for (const day of ["2026-99-99", "2026-02-31", "0000-01-01", "9999-12-31"]) {
+    const p = parseActivityParams({ from: day, to: day });
+    assert.deepEqual([p.from, p.to], ["", ""], day);
+  }
+  assert.equal(parseActivityParams({ to: "2028-02-29" }).to, "2028-02-29");
+});
+
+test("what extensions ran is a list of its own, and an old link still finds it", () => {
+  const runs = parseActivityParams({ view: "extensions", event: "app" });
+  assert.equal(runs.view, "extensions");
+  assert.deepEqual(runs.types, []);
+  assert.equal(activityHref(runs), "/activity?view=extensions");
+  assert.equal(
+    scopedActivityFilter(runs, { kind: "resource", resourceId: "a" }).runs,
+    "only",
+  );
+  for (const old of [{ extension: "uptime" }, { event: "extension" }])
+    assert.equal(parseActivityParams(old).view, "extensions");
+  assert.equal(parseActivityParams({ event: "app" }).view, "team");
 });

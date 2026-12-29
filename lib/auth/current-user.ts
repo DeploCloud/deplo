@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "@/lib/request-cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getDb } from "../db/client";
@@ -12,8 +13,10 @@ import type { PublicUser } from "../types/identity";
 import { asLocale } from "../i18n/locales";
 import { userError } from "../i18n/user-error";
 import { currentIdentity } from "./request-context";
+import { staffNeedsTwoFactor } from "./staff-two-factor";
 import { authHeaders } from "./session-cookies";
 import { SESSION_MAX_AGE_MS } from "./session-constants";
+import { PATH_HEADER, loginPath } from "../team-path";
 
 const PUBLIC_USER_COLS = {
   id: usersTable.id,
@@ -42,14 +45,15 @@ async function toPublic(u: {
   mustChangePassword: boolean | null;
   locale: string | null;
 }): Promise<PublicUser> {
+  // A temporary password the host also knows must not reach instance-admin powers.
+  const admin = (u.isInstanceAdmin ?? false) && !u.mustChangePassword;
   return {
     id: u.id,
     email: u.email,
     username: u.username,
     name: u.name,
     role: u.role as PublicUser["role"],
-    // A temporary password the host also knows must not reach instance-admin powers.
-    isInstanceAdmin: (u.isInstanceAdmin ?? false) && !u.mustChangePassword,
+    isInstanceAdmin: admin && !(await staffNeedsTwoFactor(u.id)),
     avatarColor: u.avatarColor,
     avatarUrl: avatarUrlFor(u),
     twoFactorEnabled: u.twoFactorEnabled ?? false,
@@ -74,10 +78,12 @@ const currentSession = cache(async () => {
   return s;
 });
 
+export async function signedInUserId(): Promise<string | undefined> {
+  return currentIdentity()?.userId ?? (await currentSession())?.user?.id;
+}
+
 export const getCurrentUser = cache(async (): Promise<PublicUser | null> => {
-  const override = currentIdentity();
-  let uid = override?.userId;
-  if (!uid) uid = (await currentSession())?.user?.id;
+  const uid = await signedInUserId();
   if (!uid) return null;
   const rows = await getDb()
     .select({ ...PUBLIC_USER_COLS, suspended: usersTable.suspended })
@@ -106,6 +112,16 @@ export async function whileSignedIn(
   const tokenId = currentIdentity()?.token?.id ?? null;
   return async () =>
     (await signInIsLive(userId, sessionId, tokenId)) && (await check());
+}
+
+/** Whether this browser's sign-in still stands: throws when that cannot be read, and never prolongs it. */
+export async function sessionStands(): Promise<boolean> {
+  const { requireAuth } = await import("./better-auth");
+  const s = await requireAuth().api.getSession({
+    headers: await authHeaders(),
+    query: { disableRefresh: true },
+  });
+  return !!s && signInIsLive(s.user.id, s.session.id, null);
 }
 
 async function signInIsLive(
@@ -167,7 +183,11 @@ export async function requireUser(): Promise<PublicUser> {
   const user = await getCurrentUser();
   if (!user) {
     const { isSetupNeeded } = await import("./setup");
-    redirect((await isSetupNeeded()) ? "/setup" : "/login");
+    redirect(
+      (await isSetupNeeded())
+        ? "/setup"
+        : loginPath((await headers()).get(PATH_HEADER)),
+    );
   }
   return user;
 }
@@ -177,7 +197,7 @@ export async function actorName(): Promise<string> {
   const user = await getCurrentUser();
   if (user) return user.name;
   const extension = currentIdentity()?.extension;
-  if (extension) return extension.slug;
+  if (extension) return extension.clicker?.name ?? extension.slug;
   throw userError("auth.unauthorized");
 }
 

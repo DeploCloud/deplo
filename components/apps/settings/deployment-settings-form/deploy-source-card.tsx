@@ -1,6 +1,6 @@
 "use client";
 
-import { Code, FileText, Rocket } from "lucide-react";
+import { ArrowUpRight, Code, FileText, Rocket } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   Card,
@@ -16,6 +16,7 @@ import {
   UnderlineTabsList,
   UnderlineTabsTrigger,
 } from "@/components/ui/tabs";
+import { useAppCan } from "@/components/apps/app-capabilities";
 import { ComposeEditor } from "@/components/apps/compose-editor";
 import { ComposeLintSummary } from "@/components/apps/compose-lint-summary";
 import { FullComposeDialog } from "@/components/apps/full-compose-dialog";
@@ -50,6 +51,7 @@ export function DeploySourceCard({
   cloneRefusal,
   connectionAccess,
   canManageGit,
+  needsDedicatedIp,
 }: DeploymentSettingsProps & { settings: DeploymentSettings }) {
   const t = useTranslations("appSettings.source");
   const tn = useTranslations("newApp");
@@ -74,6 +76,7 @@ export function DeploySourceCard({
     pending,
     saveAndDeploy,
   } = settings;
+  const canEdit = useAppCan("configure_apps");
 
   return (
     <Card id="deploy-source">
@@ -106,6 +109,7 @@ export function DeploySourceCard({
         <AnimatedHeight className="space-y-4" scroll={false}>
           {usesGithubApp && (
             <GithubRepoPicker
+              key={settings.pickerKey}
               installations={installations}
               manageHref="/settings/git"
               onUsePublicUrl={() => setSource("git")}
@@ -124,6 +128,7 @@ export function DeploySourceCard({
 
           {usesGitUrl && (
             <GitSourcePicker
+              key={settings.pickerKey}
               connections={connections}
               providers={providers}
               isInstanceAdmin={isInstanceAdmin}
@@ -211,12 +216,16 @@ export function DeploySourceCard({
           )}
 
           {source === "upload" && (
-            <UploadInput appId={appId} current={initialUpload} />
+            <UploadInput
+              appId={appId}
+              current={initialUpload}
+              disabled={!canEdit}
+            />
           )}
 
           {source === "compose" && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <FieldLabel
                   className="flex items-center gap-1.5"
                   info={t("composeInfo")}
@@ -231,10 +240,15 @@ export function DeploySourceCard({
                 value={compose}
                 onChange={setCompose}
                 onDiagnostics={setComposeDiags}
+                readOnly={!canEdit}
                 minHeight={340}
               />
               <ComposeLintSummary diagnostics={composeDiags} />
             </div>
+          )}
+
+          {needsDedicatedIp && source === initialSource && (
+            <ComposePortsNeedAddress needsDedicatedIp={needsDedicatedIp} />
           )}
 
           {settings.rootCardVisible && (
@@ -252,7 +266,7 @@ export function DeploySourceCard({
           {source === "upload" && (
             <Button
               onClick={saveAndDeploy}
-              disabled={pending || !initialUpload}
+              disabled={pending || !initialUpload || sourceDirty}
             >
               <Rocket className="size-4" />
               {tr("deploy")}
@@ -261,5 +275,32 @@ export function DeploySourceCard({
         </CardFooter>
       )}
     </Card>
+  );
+}
+
+/** A stack whose saved ports are not published: the same reason and upgrade link as Published ports. */
+export function ComposePortsNeedAddress({
+  needsDedicatedIp,
+}: {
+  needsDedicatedIp: { upgradeUrl: string | null };
+}) {
+  const t = useTranslations("appSettings.ports");
+  const tr = useTranslations("teams.resources");
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <p className="text-sm text-muted-foreground">{t("needsDedicatedIp")}</p>
+      {needsDedicatedIp.upgradeUrl && (
+        <Button asChild variant="outline" size="sm">
+          <a
+            href={needsDedicatedIp.upgradeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ArrowUpRight className="size-4" />
+            {tr("upgrade")}
+          </a>
+        </Button>
+      )}
+    </div>
   );
 }

@@ -3,12 +3,21 @@ import "server-only";
 import { stat } from "node:fs/promises";
 import { join, posix, resolve, sep } from "node:path";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
-import { composeTruthy } from "../../deploy/compose-lint/document";
+import {
+  composeTruthy,
+  interpolates,
+  loadComposeDoc,
+  type ComposeDocShape,
+} from "../../deploy/compose-lint/document";
+import {
+  isHostBindSource,
+  volumeSource,
+} from "../../deploy/compose-lint/volumes";
 import { stackFilesDir } from "../../deploy/deploy-key";
 import type {
   MovePauseResponse,
@@ -35,7 +44,7 @@ import {
   appMoveVolumeNames,
   appOwnVolumeNames,
   assertSafeVolumeNames,
-} from "../project-backup-descriptor";
+} from "../backups/project-descriptor";
 import { dataDir } from "../../data-dir";
 import {
   auth,
@@ -71,6 +80,12 @@ export async function workloadOf(raw: Partial<WorkloadRef>): Promise<Workload> {
       throw new MoveRefusedError(
         `There is no app ${ref.id} on the old Deplo.`,
         404,
+      );
+    // Its data is on two servers until that move ends: copied now, it would come across half empty.
+    if (app.migrateFromServerId)
+      throw new MoveRefusedError(
+        `${app.name} is moving to another server on the old Deplo. Try again when it is done.`,
+        409,
       );
     return {
       ref,
@@ -210,6 +225,24 @@ function composeBindModes(compose: string): Map<string, boolean> {
   return out;
 }
 
+// Folders only the server that runs the stack can place: a variable, `~` or `..` in the path.
+function unplacedBinds(compose: string): string[] {
+  const services = loadComposeDoc<ComposeDocShape>(compose)?.services;
+  const out = new Set<string>();
+  for (const svc of Object.values(services ?? {})) {
+    if (!Array.isArray(svc?.volumes)) continue;
+    for (const raw of svc.volumes) {
+      const src =
+        typeof raw === "string"
+          ? raw.match(/^(?:\$\{[^}]*\}|[^:])+/)?.[0]
+          : volumeSource(raw);
+      if (!src || !isHostBindSource(src)) continue;
+      if (!src.startsWith("/") || interpolates(src)) out.add(src.trim());
+    }
+  }
+  return [...out];
+}
+
 export function hostPathsOf(app: App): {
   copied: { path: string; allowFile: boolean }[];
   skipped: string[];
@@ -222,12 +255,12 @@ export function hostPathsOf(app: App): {
       add(canonicalPath(v.hostPath), !v.readOnly);
   const modes = composeBindModes(app.compose ?? "");
   for (const m of composeHostMounts(app.compose ?? "", stackFilesDir(app.slug)))
-    if (!m.stackRelative) {
+    if (!m.stackRelative && !interpolates(m.hostPath)) {
       const path = canonicalPath(m.hostPath);
       add(path, modes.get(path) ?? true);
     }
   const copied: { path: string; allowFile: boolean }[] = [];
-  const skipped: string[] = [];
+  const skipped = unplacedBinds(app.compose ?? "");
   for (const [path, w] of writable)
     if (w && !isServerOwned(path)) copied.push({ path, allowFile: true });
     else skipped.push(path);
@@ -314,15 +347,39 @@ export async function movePause(
   const row = await auth(caller);
   requireCopying(row);
   const w = await workloadOf(raw);
+  await refuseWhileDeploying(w);
   try {
-    return await pauseWorkload(
+    const paused = await pauseWorkload(
       row.id,
       { ref: w.ref, name: w.name, serverId: w.serverId, stack: w.slug },
       () => onServer(w, (conn) => isRunning(conn, w)),
     );
+    // One queued just before the pause would start the app again under the copy.
+    await refuseWhileDeploying(w).catch(async (e) => {
+      await resumeWorkload(row.id, w.ref);
+      throw e;
+    });
+    return paused;
   } catch (e) {
     throw toRefusal(e, w.name);
   }
+}
+
+async function refuseWhileDeploying(w: Workload): Promise<void> {
+  if (!w.app) return;
+  const running = await getDb().$count(
+    deploymentsTable,
+    and(
+      eq(deploymentsTable.appId, w.ref.id),
+      isNull(deploymentsTable.previewId),
+      inArray(deploymentsTable.status, ["queued", "building"]),
+    ),
+  );
+  if (running > 0)
+    throw new MoveRefusedError(
+      `${w.name} is being deployed on the old Deplo. Try again once that deploy ends.`,
+      409,
+    );
 }
 
 // `resumed: false`: there was no lease to give back - it lapsed, so the workload already started again.

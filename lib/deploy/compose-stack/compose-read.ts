@@ -1,7 +1,6 @@
 import "server-only";
 
-import yaml from "../../yaml";
-
+import { loadComposeDoc } from "../compose-lint/document";
 import {
   serviceClaimedNames,
   serviceReservedClaim,
@@ -10,7 +9,7 @@ import { declaredPort } from "../compose-lint/routing";
 import { declaredNetworkKeys, internalNetworkKeys } from "./stack-network";
 import type { App, ComposeDoc } from "./types";
 
-export { detectDefaultApp } from "../compose-lint/routing";
+export { composeServiceNames, detectDefaultApp } from "../compose-lint/routing";
 
 // `docker compose` interpolates `$VAR` in every value it reads, so an authored `$` arrived gutted.
 export function escapeComposeDollars(encoded: string): string {
@@ -21,42 +20,16 @@ export function composeServicePort(
   compose: string | null,
   service: string,
 ): number | null {
-  if (!compose || !compose.trim() || !service) return null;
-  let doc: ComposeDoc;
-  try {
-    doc = (yaml.load(compose) as ComposeDoc) ?? {};
-  } catch {
-    return null;
-  }
-  const svc = doc.services?.[service];
+  if (!compose || !service) return null;
+  const svc = loadComposeDoc<ComposeDoc>(compose)?.services?.[service];
   if (!svc || typeof svc !== "object") return null;
   return declaredPort(svc) ?? 80;
 }
 
-export function composeServiceNames(compose: string | null): string[] {
-  if (!compose || !compose.trim()) return [];
-  let doc: ComposeDoc;
-  try {
-    doc = (yaml.load(compose) as ComposeDoc) ?? {};
-  } catch {
-    return [];
-  }
-  const services = doc.services;
-  if (!services || typeof services !== "object" || Array.isArray(services))
-    return [];
-  return Object.keys(services as Record<string, unknown>);
-}
-
 export function composeDeclaredEnvKeys(compose: string | null): string[] {
-  if (!compose || !compose.trim()) return [];
-  let doc: ComposeDoc;
-  try {
-    doc = (yaml.load(compose) as ComposeDoc) ?? {};
-  } catch {
-    return [];
-  }
   const out = new Set<string>();
-  for (const svc of Object.values(doc.services ?? {})) {
+  const doc = loadComposeDoc<ComposeDoc>(compose ?? "");
+  for (const svc of Object.values(doc?.services ?? {})) {
     const env = (svc as App)?.environment;
     if (Array.isArray(env)) {
       for (const e of env) {
@@ -72,14 +45,9 @@ export function composeDeclaredEnvKeys(compose: string | null): string[] {
 }
 
 export function composeEnvValues(compose: string): Record<string, string> {
-  let doc: ComposeDoc;
-  try {
-    doc = (yaml.load(compose) as ComposeDoc) ?? {};
-  } catch {
-    return {};
-  }
   const out: Record<string, string> = {};
-  for (const svc of Object.values(doc.services ?? {})) {
+  const doc = loadComposeDoc<ComposeDoc>(compose);
+  for (const svc of Object.values(doc?.services ?? {})) {
     const env = (svc as App)?.environment;
     if (Array.isArray(env)) {
       for (const e of env) {
@@ -97,14 +65,14 @@ export function composeEnvValues(compose: string): Record<string, string> {
 
 // What a clash guard must ask: a service on a private network of its own is nobody's neighbour.
 export function composeNamesOnNetwork(compose: string): string[] {
-  let doc: ComposeDoc;
-  try {
-    doc = (yaml.load(compose) as ComposeDoc) ?? {};
-  } catch {
-    return [];
-  }
-  const services = doc.services;
-  if (!services || typeof services !== "object" || Array.isArray(services))
+  const doc = loadComposeDoc<ComposeDoc>(compose);
+  const services = doc?.services;
+  if (
+    !doc ||
+    !services ||
+    typeof services !== "object" ||
+    Array.isArray(services)
+  )
     return [];
   const internal = internalNetworkKeys(doc);
   const out = new Set<string>();

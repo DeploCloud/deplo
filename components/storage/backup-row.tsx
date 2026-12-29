@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-
 import { useTranslations } from "next-intl";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
@@ -75,7 +73,10 @@ export function BackupRow({
             {t("lastStatus.running")}
           </span>
         ) : (
-          <span className="flex items-center gap-1.5 text-xs">
+          <span
+            className="flex items-center gap-1.5 text-xs"
+            suppressHydrationWarning
+          >
             <StatusDot status={backup.lastStatus} />
             {backup.lastRunAt ? f.timeAgo(backup.lastRunAt) : ""}
           </span>

@@ -1,8 +1,5 @@
 import "server-only";
 
-import { randomBytes } from "node:crypto";
-import { hostname } from "node:os";
-
 import { and, eq, lt, notExists, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
@@ -20,7 +17,7 @@ import {
 import { decryptSecretOrThrow } from "../crypto";
 import { nowIso } from "../ids";
 import { sweepRateLimits } from "../security";
-import { probeCredential } from "../data/git-connections";
+import { probeCredential } from "../data/git/connections";
 import { readAppAccess } from "../github/app";
 import {
   grantedFromScopes,
@@ -32,26 +29,34 @@ import { sweepCloudflareCertificates } from "../data/domains/cloudflare-mode";
 import { syncCertificatesEverywhere } from "../data/certificates/sync";
 import { certificateExpiryAlerts } from "../data/certificates/expiry";
 import { sweepGithubLimits } from "../github/limit";
-import { sweepDeploGithub } from "../data/deplo-github";
+import { sweepDeploGithub } from "../data/updates/deplo-github";
 import {
   BACKGROUND_READ,
   getUpdateInfo,
   type UpdateInfo,
 } from "../data/updates";
-import { sweepUpdateLog } from "../data/update-log";
+import { sweepUpdateLog } from "../data/updates/log";
 import { sweepOldHistory } from "../data/history-retention";
-import { autoUpdatePlan, statusFromPlan } from "../data/auto-updates";
+import {
+  finishOpenReleases,
+  releaseOrphanAddresses,
+} from "../data/ip-pool/orphans";
+import { sweepIpAssignments } from "../data/ip-pool/pool";
+import { sweepWorkloadTransfers } from "../data/workload-transfers";
+import { sweepExtensionLog } from "../extensions/log-retention";
+import { autoUpdatePlan, statusFromPlan } from "../data/updates/auto";
 import { sweepFinishedMigrationMarks } from "../data/migration-import/run-report";
 import { sweepOldMigrationRuns } from "../data/migration-import/run-retention";
-import { autoLinkAllEnv } from "../data/database-autolink";
+import { autoLinkAllEnv } from "../data/databases/autolink";
 import { sendUsageReport } from "../usage-report/send";
 import { dispatchAlert, dispatchToTeams } from "./dispatch";
 import { localized, type NotifyKey } from "./text";
-import { allTeamIds } from "./server-teams";
+import { teamsForInstanceAlerts } from "./server-teams";
 import type { GitProviderId } from "../types/git";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import {
   acquireLease,
+  leaseOwner,
   MAINTENANCE_SWEEP_LEASE,
   releaseLease,
 } from "../scheduler/lease";
@@ -61,7 +66,7 @@ let sweeping: string | null = null;
 export async function runMaintenanceSweep(): Promise<void> {
   if (await instanceFrozen()) return;
   // One owner per run: a second instance, or a tick that overlaps a slow one, finds it held.
-  const owner = `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
+  const owner = leaseOwner();
   if (!(await acquireLease(MAINTENANCE_SWEEP_LEASE, owner))) return;
   sweeping = owner;
   try {
@@ -95,6 +100,11 @@ async function sweepAll(): Promise<void> {
   await settle("expired sessions", sweepExpiredSessions);
   await settle("update log", () => sweepUpdateLog());
   await settle("old history", () => sweepOldHistory());
+  await settle("freed addresses", releaseOrphanAddresses);
+  await settle("releases cut short", finishOpenReleases);
+  await settle("ip assignments", async () => void (await sweepIpAssignments()));
+  await settle("team transfers", () => sweepWorkloadTransfers());
+  await settle("extension log", () => sweepExtensionLog());
   await settle("usage report", async () => {
     await sendUsageReport();
   });
@@ -173,9 +183,7 @@ async function checkDeploUpdate(): Promise<void> {
   const auto = statusFromPlan(await autoUpdatePlan(info));
   const alert = deploUpdateAlert(info, auto.installsAt !== null);
   if (!alert) return;
-  const teams = await allTeamIds();
-  if (teams.length === 0) return;
-  await dispatchToTeams(teams, alert);
+  await dispatchToTeams(await teamsForInstanceAlerts(), alert);
 }
 
 async function checkCustomCertificates(): Promise<void> {
@@ -187,18 +195,20 @@ async function checkCustomCertificates(): Promise<void> {
 async function checkGitConnections(): Promise<void> {
   const rows = await getDb().select().from(gitConnectionsTable);
   for (const row of rows) {
+    let token: string | null = null;
     let patch: Awaited<ReturnType<typeof probeCredential>>;
     try {
+      token = decryptSecretOrThrow(row.tokenEnc, "This git connection's token");
       patch = await probeCredential({
         provider: row.provider as GitProviderId,
         baseUrl: row.baseUrl,
         username: row.username,
-        token: decryptSecretOrThrow(
-          row.tokenEnc,
-          "This git connection's token",
-        ),
+        allowPrivate: row.allowPrivateEndpoint,
+        token,
       });
     } catch (e) {
+      // The host is down or slow, which says nothing about the token: its last answer stands.
+      if (token !== null) continue;
       patch = {
         health: "failing",
         healthError: (e as Error).message,

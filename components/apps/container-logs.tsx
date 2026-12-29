@@ -28,7 +28,6 @@ import {
   LogRow,
 } from "@/components/shared/log-line-row";
 import { LogsDisplayMenu } from "@/components/shared/logs-display";
-import { closeStreamSession } from "@/components/apps/stream-session";
 import {
   LogSearch,
   LogLevelFilter,
@@ -45,150 +44,13 @@ import {
 } from "@/components/logs/timeline-menu";
 import type { AppRuntimeView } from "@/components/apps/use-app-runtime";
 import type { ConsoleInstance } from "@/lib/data/console";
-
-import { stripAnsi } from "@/lib/ansi";
-import { mergeLogBurst } from "@/lib/logs/merge";
-import { splitTimestamp } from "@/lib/logs/window";
-import {
-  advanceParse,
-  capText,
-  emptyParse,
-  type ParseState,
-} from "@/lib/logs/incremental-parse";
-import { detectLogLevel, isLogContinuation } from "@/lib/log-level-detect";
-import { DEFAULT_LOG_RANGE_DAYS, type LogLevel } from "@/lib/types/deployment";
+import { stripAnsi } from "@/lib/logs/ansi";
+import { useFormats } from "@/lib/i18n/format";
+import { DEFAULT_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 import { cn } from "@/lib/utils";
 import { Pulse } from "@/components/motion/pulse";
-
-type Status = "connecting" | "live" | "reattaching" | "ended" | "error";
-
-// A failure reason from the stream, to its key under app.logs.failure.
-const FAILURE_KEY = {
-  unreachable: "unreachable",
-  "not-found": "notFound",
-  denied: "denied",
-  forbidden: "forbidden",
-  failed: "failed",
-} as const;
-type FailureKey = (typeof FAILURE_KEY)[keyof typeof FAILURE_KEY];
-
-const REATTACH_MS = [1_000, 2_000, 4_000, 8_000, 10_000];
-const MAX_REATTACHES = 60;
-const REPLAY_WINDOW_MS = 3_000;
-const MAX_BUFFER_CHARS = 512_000;
-const MAX_RENDER_LINES = 5_000;
-const MAX_DETECT_CHARS = 2_000;
-
-function classifyLine(raw: string, prev: LogLevel): ParsedLine {
-  const { ts, rest: text } = splitTimestamp(raw);
-  const sample =
-    text.length > MAX_DETECT_CHARS ? text.slice(0, MAX_DETECT_CHARS) : text;
-  const plain = stripAnsi(sample);
-  if (prev !== "info" && isLogContinuation(plain))
-    return { level: prev, text, ts };
-  return { level: detectLogLevel(plain), text, ts };
-}
-
-interface ParsedLine {
-  level: LogLevel;
-  text: string;
-  ts: string | null;
-}
-
-function StreamStatus({ status }: { status: Status }) {
-  const t = useTranslations("app.logs.stream");
-  return (
-    <span
-      className={cn(
-        "flex shrink-0 items-center gap-1.5 text-[11px]",
-        status === "live"
-          ? "text-[var(--success)]"
-          : status === "error"
-            ? "text-destructive"
-            : status === "reattaching"
-              ? "text-[var(--warning)]"
-              : "text-muted-foreground",
-      )}
-    >
-      <Pulse active={status === "live" || status === "reattaching"}>
-        <span
-          className={cn(
-            "size-1.5 rounded-full",
-            status === "live"
-              ? "bg-[var(--success)]"
-              : status === "error"
-                ? "bg-destructive"
-                : status === "reattaching"
-                  ? "bg-[var(--warning)]"
-                  : "bg-ring",
-          )}
-        />
-      </Pulse>
-      {t(status)}
-    </span>
-  );
-}
-
-const NO_OP = () => {};
-
-/** The pane before its page has loaded: the toolbar idle, the stream still connecting. */
-export function ContainerLogsSkeleton({ title }: { title: PaneTitle }) {
-  const t = useTranslations("app.logs");
-  const filters = useLogFilters([], RUNTIME_LEVELS);
-  return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div
-        inert
-        className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2"
-      >
-        <Logs className="size-4 shrink-0 text-muted-foreground" />
-        <PaneTitleLink title={title} loading />
-        <StreamStatus status="connecting" />
-        <LogSearch
-          value=""
-          onChange={NO_OP}
-          className="basis-full sm:basis-auto"
-        />
-        <LogLevelFilter
-          facet={filters.facet}
-          values={[]}
-          counts={filters.counts}
-          onChange={NO_OP}
-        />
-        <TimelineMenu
-          value={defaultTimeline(DEFAULT_LOG_RANGE_DAYS)}
-          onChange={NO_OP}
-          maxDays={DEFAULT_LOG_RANGE_DAYS}
-          disabled
-        />
-        <div className="ml-auto flex shrink-0 items-center gap-1">
-          <Button
-            variant="ghost"
-            disabled
-            aria-label={t("pause")}
-            className="size-9"
-          >
-            <Pause className="size-3.5" />
-          </Button>
-          <Button
-            variant="ghost"
-            disabled
-            aria-label={t("clear")}
-            className="size-9"
-          >
-            <Trash2 className="size-3.5" />
-          </Button>
-          <LogsDisplayMenu />
-          <CopyButton value="" className="size-9" />
-          <DownloadButton value="" filename="logs.log" className="size-9" />
-        </div>
-      </div>
-      <LogLines className="min-h-0 flex-1">
-        <p className="text-[11px] text-zinc-500">{t("connecting")}</p>
-      </LogLines>
-    </div>
-  );
-}
+import { StreamStatus } from "./log-stream-status";
+import { useLogStream } from "./use-log-stream";
 
 export function ContainerLogs({
   appId,
@@ -214,191 +76,32 @@ export function ContainerLogs({
   initialContainer?: string;
 }) {
   const t = useTranslations("app.logs");
-  const [active, setActive] = React.useState<ConsoleInstance>(
-    () => instances.find((i) => i.name === initialContainer) ?? instances[0],
-  );
-  const [status, setStatus] = React.useState<Status>("connecting");
-  const statusRef = React.useRef(status);
-  React.useEffect(() => {
-    statusRef.current = status;
-  }, [status]);
+  const [picked, setPicked] = React.useState(initialContainer);
+  // A deploy can rename or drop the container that was on screen.
+  const active = instances.find((i) => i.name === picked) ?? instances[0];
   const [timeline, setTimeline] = React.useState<LogTimeline>(() =>
     defaultTimeline(logMaxDays),
   );
-  const [failure, setFailure] = React.useState<FailureKey | null>(null);
-  const [output, setOutput] = React.useState("");
-  const [lines, setLines] = React.useState<ParsedLine[]>([]);
   const [follow, setFollow] = React.useState(true);
-  const sessionId = React.useRef<string | null>(null);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const programmaticScroll = React.useRef(false);
-  const [attempt, setAttempt] = React.useState(0);
-
-  const outputRef = React.useRef("");
-  const replayBaseRef = React.useRef<string | null>(null);
-  const replayBurstRef = React.useRef("");
-  const replayUntilRef = React.useRef(0);
-  const parseRef = React.useRef<ParseState<ParsedLine>>(emptyParse());
-
-  const publishLines = React.useCallback((dropped = 0) => {
-    const next = advanceParse(
-      parseRef.current,
-      outputRef.current,
-      dropped,
-      (raw, prev) => classifyLine(raw, prev?.level ?? "info"),
-      MAX_RENDER_LINES,
-    );
-    parseRef.current = next;
-    const { text, parsedTo: from, lines: acc } = next;
-    if (!text) {
-      setLines([]);
-      return;
-    }
-    const partial = text.slice(from);
-    const tailLevel: LogLevel = acc.length
-      ? acc[acc.length - 1]!.level
-      : "info";
-    setLines(partial ? [...acc, classifyLine(partial, tailLevel)] : [...acc]);
-  }, []);
-  const reattachCount = React.useRef(0);
-
-  const liveState = runtime?.containers.find((c) => c.name === active.name);
-  const comingBack =
-    !!runtime &&
-    !runtime.unreachable &&
-    (liveState?.state === "restarting" ||
-      runtime.restarting > 0 ||
-      !!liveState?.running);
-  const comingBackRef = React.useRef(comingBack);
-  React.useEffect(() => {
-    comingBackRef.current = comingBack;
-  }, [comingBack]);
-
   const base = apiBase ?? `/api/apps/${encodeURIComponent(appId)}/logs`;
 
-  const windowKeyRef = React.useRef<string | null>(null);
+  const { status, failure, output, lines, reopen, clear } = useLogStream({
+    base,
+    container: active.name,
+    runtime,
+    timeline,
+    supportsTimeline,
+  });
 
-  const [nowMs, setNowMs] = React.useState(() => Date.now());
+  const f = useFormats();
+  const [, tick] = React.useReducer((n: number) => n + 1, 0);
   React.useEffect(() => {
     if (!timeline.timestamps || timeline.format !== "relative") return;
-    const t = setInterval(() => setNowMs(Date.now()), 10_000);
+    const t = setInterval(tick, 10_000);
     return () => clearInterval(t);
   }, [timeline.timestamps, timeline.format]);
-
-  React.useEffect(() => {
-    const windowKey = `${supportsTimeline}:${timeline.sinceMinutes}:${timeline.timestamps}`;
-
-    const previous = windowKeyRef.current;
-    windowKeyRef.current = windowKey;
-    if (previous !== null && previous !== windowKey) {
-      outputRef.current = "";
-      setOutput("");
-      publishLines();
-      replayBaseRef.current = null;
-      replayBurstRef.current = "";
-    }
-
-    const params = new URLSearchParams({ container: active.name });
-    if (supportsTimeline) {
-      params.set("sinceMinutes", String(timeline.sinceMinutes));
-      if (timeline.timestamps) params.set("timestamps", "1");
-    }
-    const url = `${base}?${params.toString()}`;
-    const es = new EventSource(url);
-    let reattachTimer: ReturnType<typeof setTimeout> | undefined;
-
-    if (outputRef.current) {
-      replayBaseRef.current = outputRef.current;
-      replayBurstRef.current = "";
-      replayUntilRef.current = Date.now() + REPLAY_WINDOW_MS;
-    }
-
-    const appendChunk = (text: string) => {
-      const replaying =
-        replayBaseRef.current !== null && Date.now() < replayUntilRef.current;
-      if (replaying) {
-        replayBurstRef.current += text;
-        outputRef.current = mergeLogBurst(
-          replayBaseRef.current!,
-          replayBurstRef.current,
-        );
-        if (replayBurstRef.current.length > MAX_BUFFER_CHARS) {
-          replayBaseRef.current = null;
-          replayBurstRef.current = "";
-        }
-      } else {
-        replayBaseRef.current = null;
-        replayBurstRef.current = "";
-        outputRef.current += text;
-      }
-      const uncapped = outputRef.current;
-      outputRef.current = capText(uncapped, MAX_BUFFER_CHARS);
-      setOutput(outputRef.current);
-      publishLines(uncapped.length - outputRef.current.length);
-    };
-
-    es.addEventListener("session", (e) => {
-      sessionId.current = JSON.parse((e as MessageEvent).data);
-      setStatus("live");
-      setFailure(null);
-    });
-    es.addEventListener("data", (e) => {
-      appendChunk(JSON.parse((e as MessageEvent).data) as string);
-    });
-
-    es.addEventListener("failure", (e) => {
-      const reason = JSON.parse((e as MessageEvent).data) as string;
-      setFailure(
-        FAILURE_KEY[reason as keyof typeof FAILURE_KEY] ?? FAILURE_KEY.failed,
-      );
-      setStatus("error");
-      es.close();
-    });
-
-    es.addEventListener("exit", () => {
-      es.close();
-      if (comingBackRef.current && reattachCount.current < MAX_REATTACHES) {
-        const wait =
-          REATTACH_MS[Math.min(reattachCount.current, REATTACH_MS.length - 1)];
-        reattachCount.current += 1;
-        setStatus("reattaching");
-        reattachTimer = setTimeout(() => setAttempt((n) => n + 1), wait);
-        return;
-      }
-      setStatus("ended");
-    });
-
-    es.onerror = () => {
-      es.close();
-      if (statusRef.current !== "live") {
-        setStatus("error");
-      } else if (
-        comingBackRef.current &&
-        reattachCount.current < MAX_REATTACHES
-      ) {
-        reattachCount.current += 1;
-        reattachTimer = setTimeout(() => setAttempt((n) => n + 1), 2_000);
-        setStatus("reattaching");
-      } else {
-        setStatus("ended");
-      }
-    };
-
-    return () => {
-      clearTimeout(reattachTimer);
-      es.close();
-      if (sessionId.current) closeStreamSession(base, sessionId.current);
-      sessionId.current = null;
-    };
-  }, [
-    base,
-    active.name,
-    attempt,
-    publishLines,
-    supportsTimeline,
-    timeline.sinceMinutes,
-    timeline.timestamps,
-  ]);
 
   React.useEffect(() => {
     if (!follow) return;
@@ -433,36 +136,16 @@ export function ContainerLogs({
     setFollow(atBottom);
   }
 
-  function resetStream() {
-    setOutput("");
-    outputRef.current = "";
-    publishLines();
-    replayBaseRef.current = null;
-    replayBurstRef.current = "";
-    reattachCount.current = 0;
-    sessionId.current = null;
-    setFailure(null);
-    setStatus("connecting");
-    setFollow(true);
-  }
-
   function switchInstance(name: string) {
-    const next = instances.find((i) => i.name === name);
-    if (!next || next.name === active.name) return;
-    resetStream();
-    setActive(next);
-    setAttempt((n) => n + 1);
+    if (name === active.name) return;
+    setFollow(true);
+    setPicked(name);
+    reopen();
   }
 
   function reconnect() {
-    resetStream();
-    setAttempt((n) => n + 1);
-  }
-
-  function clear() {
-    setOutput("");
-    outputRef.current = "";
-    publishLines();
+    setFollow(true);
+    reopen();
   }
 
   function resumeFollow() {
@@ -607,7 +290,7 @@ export function ContainerLogs({
             text={l.text}
             time={
               l.ts && timeline.timestamps
-                ? formatLogClock(l.ts, timeline.format, nowMs)
+                ? formatLogClock(l.ts, timeline.format, f.timeAgoShort)
                 : undefined
             }
             tintMessage={false}

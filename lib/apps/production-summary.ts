@@ -2,7 +2,7 @@ import type { App } from "@/lib/types/app";
 import { usesPastedCompose } from "@/lib/utils";
 
 // A key under app.production.hint; `branch` or `image` fills its <code>.
-export interface ProductionHint {
+interface ProductionHint {
   auto: boolean;
   kind:
     | "pastedCompose"
@@ -18,9 +18,12 @@ export interface ProductionHint {
 }
 
 // The footer states what ships production, so it reads every switch a push goes through.
+// A suspended App ships nothing, so it gets no footer (DEP-279).
 export function productionHint(
   app: Pick<App, "source" | "repo" | "compose" | "dockerImage" | "autoDeploy">,
+  readOnly = false,
 ): ProductionHint | null {
+  if (readOnly) return null;
   if (usesPastedCompose(app)) return { auto: false, kind: "pastedCompose" };
   if (app.repo) {
     const branch = app.repo.branch;
@@ -62,7 +65,7 @@ export interface RuntimeLike {
 }
 
 // `dot` is a StatusDot status; `rank` puts what needs a look first; `state` is a key under app.containers.state.
-export interface ContainerRow {
+interface ContainerRow {
   key: string;
   label: string;
   state:

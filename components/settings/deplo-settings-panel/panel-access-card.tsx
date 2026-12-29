@@ -1,95 +1,65 @@
 "use client";
 
 import * as React from "react";
-import {
-  CheckCircle2,
-  Globe,
-  LifeBuoy,
-  ShieldCheck,
-  TriangleAlert,
-} from "lucide-react";
+import { Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Bone } from "@/components/ui/skeleton";
-import { CloudflareIcon } from "@/components/shared/brand-icons";
 import { Collapse } from "@/components/shared/collapse";
 import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
-import { PanelAddressItem } from "./panel-address-card";
+import { TileRow } from "./general-parts";
+import { hostPart, PanelAddressItem } from "./panel-address-card";
 import { PanelBackupAddressCard } from "./panel-backup-address-card";
-import { PanelHttpCard, usePanelHttps } from "./panel-http-card";
+import { PanelPreview } from "./panel-preview";
 import { PanelTunnelCard } from "./panel-tunnel-card";
-import { SettingCard, SettingItem } from "./setting-item";
+import { httpsProblem, usePanelHttps } from "./use-panel-https";
 
 // Switches sit in the card as they are; a field to type in opens with Change.
 export function PanelAccessCard({ settings }: { settings: InstanceSettings }) {
   const t = useTranslations("platform.access");
-  const https = usePanelHttps();
+  const th = useTranslations("platform.https");
+  const ta = useTranslations("platform.address");
+  const cert = usePanelHttps();
   const [dns, setDns] = React.useState<PanelDns | null>(null);
+  const problem = httpsProblem(cert);
+  const elsewhere =
+    !settings.panelTunnelHostname &&
+    (dns?.status === "misconfigured" || dns?.status === "pending");
 
   return (
-    <SettingCard title={t("title")}>
-      <Folding
-        summary={(open) => (
-          <SettingItem
-            icon={Globe}
-            title={t("address")}
-            description={
-              <span className="flex min-w-0 items-center gap-1.5 text-foreground">
-                <span className="truncate font-mono">{settings.panelUrl}</span>
-                {!settings.panelTunnelHostname && <DnsMark dns={dns} />}
-              </span>
-            }
-            control={<ChangeButton onClick={open} />}
-          />
-        )}
-        editor={(close) => (
-          <PanelAddressItem
-            settings={settings}
-            cert={https.cert}
-            onDns={setDns}
-            control={<CloseButton onClick={close} />}
-          />
-        )}
+    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
+      <PanelPreview
+        host={hostPart(settings.panelUrl)}
+        secure={cert && !cert.unavailable ? problem === null : null}
       />
-      <PanelBackupAddressCard settings={settings} cert={https.cert} />
-      <PanelHttpCard https={https} />
-      <PanelTunnelCard settings={settings} />
-    </SettingCard>
-  );
-}
-
-export function PanelAccessSkeleton() {
-  const t = useTranslations("platform.access");
-  const rows: [React.ComponentType<{ className?: string }>, string, boolean][] =
-    [
-      [Globe, t("address"), false],
-      [LifeBuoy, t("backupAddress"), true],
-      [ShieldCheck, t("https"), true],
-      [CloudflareIcon, t("tunnel"), true],
-    ];
-  return (
-    <SettingCard title={t("title")}>
-      {rows.map(([icon, title, toggle]) => (
-        <SettingItem
-          key={title}
-          icon={icon}
-          title={title}
-          description={<Bone>https://deplo.example.com</Bone>}
-          control={
-            toggle ? (
-              <Bone box>
-                <Switch checked={false} disabled aria-hidden />
-              </Bone>
-            ) : (
-              <ChangeButton />
-            )
-          }
+      <div className="mt-4">
+        <Folding
+          summary={(open) => (
+            <TileRow
+              icon={Globe}
+              title={t("address")}
+              info={ta("info")}
+              docs="panel.address"
+              control={<ChangeButton onClick={open} />}
+              note={
+                elsewhere ? t("notPointingHere") : problem ? th(problem) : null
+              }
+            />
+          )}
+          editor={(close) => (
+            <PanelAddressItem
+              settings={settings}
+              cert={cert}
+              onDns={setDns}
+              control={<CloseButton onClick={close} />}
+            />
+          )}
         />
-      ))}
-    </SettingCard>
+        <PanelBackupAddressCard settings={settings} cert={cert} />
+        <PanelTunnelCard settings={settings} />
+      </div>
+    </div>
   );
 }
 
@@ -115,21 +85,22 @@ function Folding({
     });
   };
   return (
-    <div id={id}>
-      <Collapse open={!open}>
+    // The padding inside the Collapse is the room a field's focus ring draws in.
+    <div id={id} className="-mx-1">
+      <Collapse open={!open} className="px-1">
         <div data-side="false">{summary(() => flip(true))}</div>
       </Collapse>
-      <Collapse open={open}>
+      <Collapse open={open} className="px-1 pb-1">
         <div data-side="true">{editor(() => flip(false))}</div>
       </Collapse>
     </div>
   );
 }
 
-function ChangeButton({ onClick }: { onClick?: () => void }) {
+function ChangeButton({ onClick }: { onClick: () => void }) {
   const t = useTranslations("common");
   return (
-    <Button variant="outline" size="sm" onClick={onClick} disabled={!onClick}>
+    <Button variant="outline" size="sm" onClick={onClick}>
       {t("change")}
     </Button>
   );
@@ -142,23 +113,4 @@ function CloseButton({ onClick }: { onClick: () => void }) {
       {t("close")}
     </Button>
   );
-}
-
-function DnsMark({ dns }: { dns: PanelDns | null }) {
-  const t = useTranslations("platform.access");
-  if (dns?.status === "valid")
-    return (
-      <CheckCircle2
-        aria-label={t("pointsHere")}
-        className="size-4 shrink-0 text-success"
-      />
-    );
-  if (dns?.status === "misconfigured" || dns?.status === "pending")
-    return (
-      <TriangleAlert
-        aria-label={t("notPointingHere")}
-        className="size-4 shrink-0 text-warning"
-      />
-    );
-  return null;
 }

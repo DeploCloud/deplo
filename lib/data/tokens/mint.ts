@@ -35,8 +35,9 @@ import {
 } from "./acting-token";
 import { trail } from "./activity-trail";
 import { isMcpAgentId } from "../../mcp/agent-ids";
-import { getMcpSettings } from "../mcp-settings";
+import { getMcpSettings } from "../mcp/settings";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 const MAX_NAME = 40;
 
@@ -57,7 +58,7 @@ async function reachOf(
     : (await tokenReach(userId)).map((t) => t.id);
 }
 
-export const DEFAULT_TOKEN_DAYS = 90;
+const DEFAULT_TOKEN_DAYS = 90;
 
 /** A fresh `deplo_` secret, its display prefix and the hash that authenticates it. */
 export function mintSecret(): {
@@ -137,7 +138,7 @@ export async function createToken(
     await writeScope(tx, id, scope);
   });
 
-  await trail(reach, `Created the ${name} API token`, "token_created");
+  await trail(reach, activityText("tokens.created", { name }), "token_created");
   return {
     raw,
     token: {
@@ -226,5 +227,5 @@ export async function updateToken(
     await writeScope(tx, input.id, scope);
   });
 
-  await trail(reach, `Updated the ${name} API token`);
+  await trail(reach, activityText("tokens.updated", { name }));
 }

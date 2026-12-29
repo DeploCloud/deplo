@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Outside your access",
-    "description": "Your role reaches part of this team. {what} belongs to the whole of it."
+    "description": "Your role reaches part of this team. This page is for roles that reach all of it."
   },
   "recopy": {
     "nothingLeft": "{panel} has nothing left for {name}, so there is nothing to copy.",
@@ -203,7 +203,8 @@
     "consequence": "{name} is offline during the copy. If the copy fails, it stays on {server}.",
     "moveTo": "Move to",
     "pick": "Pick a server",
-    "neighbours": "Stops reaching {names} by name: {count, plural, one {it stays} other {they stay}} on {server}."
+    "neighbours": "Stops reaching {names} by name: {count, plural, one {it stays} other {they stay}} on {server}.",
+    "usedBy": "{names} {count, plural, one {stops} other {stop}} reaching it by name: {count, plural, one {it stays} other {they stay}} on {server}."
   },
   "serverRole": {
     "host": "{brand} host",
@@ -259,7 +260,8 @@
     "idle": "Stopped",
     "stopped": "Stopped",
     "canceled": "Canceled",
-    "notDeployed": "Not deployed"
+    "notDeployed": "Not deployed",
+    "suspended": "Suspended"
   },
   "appStatus": {
     "unreachable": "The server this app runs on is not answering {brand}, so the app counts as offline. The Servers page shows why.",

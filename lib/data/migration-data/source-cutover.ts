@@ -21,7 +21,7 @@ import type {
   SourceDataExport,
 } from "../../migration/source";
 
-import { sourceAgentReachable } from "../agent-reach";
+import { sourceAgentReachable } from "../servers/agent-reach";
 import { listServersForTeam } from "../servers/roster";
 import {
   migrationMachines,
@@ -30,12 +30,8 @@ import {
 import { servicesOf } from "../migration-import/source-tree";
 
 /**
- * Which of `names` that host actually HAS. `null` when it could not be asked -
- * an agent too old answers that way too, and refusing a copy over a question
- * nobody could answer is the worse mistake.
- *
- * ponytail: `volumeUsage` SIZES each volume (a `du`) to answer a yes/no. A
- * dedicated exists-RPC if this ever runs anywhere hot.
+ * Which of `names` that host HAS; `null` when it could not say, as an old agent does: never a reason to refuse a copy.
+ * shortcut: `volumeUsage` sizes each volume to answer a yes/no; a dedicated RPC if this ever runs often.
  */
 export async function volumesOnHost(
   serverId: string,
@@ -65,6 +61,36 @@ export async function recordSourceStopped(
     .where(
       and(eq(targetsTable.runId, runId), eq(targetsTable.serviceId, serviceId)),
     );
+}
+
+export async function forgetSourceStopped(
+  runId: string,
+  serviceId: string,
+): Promise<void> {
+  await getDb()
+    .update(targetsTable)
+    .set({ stoppedAt: null, stoppedKind: null })
+    .where(
+      and(eq(targetsTable.runId, runId), eq(targetsTable.serviceId, serviceId)),
+    );
+}
+
+export async function sourceStoppedByRun(
+  runId: string,
+  serviceId: string,
+): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: targetsTable.id })
+    .from(targetsTable)
+    .where(
+      and(
+        eq(targetsTable.runId, runId),
+        eq(targetsTable.serviceId, serviceId),
+        isNotNull(targetsTable.stoppedAt),
+      ),
+    )
+    .limit(1);
+  return rows.length > 0;
 }
 
 export async function assertMigrationMachinesReady(
@@ -121,9 +147,11 @@ async function assertPanelServesData(
     });
 }
 
+// `keep`: a service whose data did come across stays stopped there.
 export async function restartSourcesStoppedByRun(
   runId: string,
   c: SourceCredential,
+  keep: (serviceId: string) => boolean = () => false,
 ): Promise<{ restarted: number; left: string[] }> {
   const stopped = await getDb()
     .select({
@@ -138,17 +166,10 @@ export async function restartSourcesStoppedByRun(
   let restarted = 0;
   const left: string[] = [];
   for (const t of stopped) {
+    if (keep(t.serviceId)) continue;
     try {
       await sourceClient(c).startService(t.kind ?? "application", t.serviceId);
-      await getDb()
-        .update(targetsTable)
-        .set({ stoppedAt: null, stoppedKind: null })
-        .where(
-          and(
-            eq(targetsTable.runId, runId),
-            eq(targetsTable.serviceId, t.serviceId),
-          ),
-        );
+      await forgetSourceStopped(runId, t.serviceId);
       restarted++;
     } catch (e) {
       left.push(

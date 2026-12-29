@@ -143,22 +143,29 @@ foreign_ids() {
 # the ports Deplo's proxy is about to take, and two copies of one app would run.
 foreign_stop() {
   local ids svc n c pol saved=""
+  ids="$(foreign_ids)"
+  # A cutover cut off by a reboot runs again from the top: what it already stopped
+  # keeps the record of how it was, or a rollback would leave it down.
+  if [ "$(state_get foreign_stopped || true)" != 1 ]; then
+    for svc in $(foreign_services); do
+      n="$(docker service inspect "$svc" --format '{{.Spec.Mode.Replicated.Replicas}}' 2>/dev/null || true)"
+      state_set "foreign_replicas_$svc" "${n:-1}"
+    done
+    # The policy of EVERYTHING this touches, plus whether it was running: `--restart=no`
+    # below hits the ones already down too, and an unrecorded one never gets it back.
+    for c in $ids; do
+      pol="$(docker inspect "$c" --format '{{or .HostConfig.RestartPolicy.Name "no"}}:{{if .State.Running}}1{{else}}0{{end}}' 2>/dev/null || true)"
+      [ -n "$pol" ] && saved="$saved $c:$pol"
+    done
+    state_set foreign_restart "${saved# }"
+    state_set foreign_stopped 1
+  fi
   for svc in $(foreign_services); do
-    n="$(docker service inspect "$svc" --format '{{.Spec.Mode.Replicated.Replicas}}' 2>/dev/null || true)"
-    state_set "foreign_replicas_$svc" "${n:-1}"
     # --detach, or this blocks until the service converges - and a panel whose
     # database is already at zero never will.
     docker service update --detach --replicas 0 "$svc" >&9 2>&9 || true
   done
-  ids="$(foreign_ids)"
   [ -n "$ids" ] || return 0
-  # The policy of EVERYTHING this touches, plus whether it was running: `--restart=no`
-  # below hits the ones already down too, and an unrecorded one never gets it back.
-  for c in $ids; do
-    pol="$(docker inspect "$c" --format '{{or .HostConfig.RestartPolicy.Name "no"}}:{{if .State.Running}}1{{else}}0{{end}}' 2>/dev/null || true)"
-    [ -n "$pol" ] && saved="$saved $c:$pol"
-  done
-  state_set foreign_restart "${saved# }"
   # shellcheck disable=SC2086
   docker update --restart=no $ids >&9 2>&9 || true
   # shellcheck disable=SC2086
@@ -179,6 +186,7 @@ foreign_start() {
     docker update --restart="${pol:-no}" "$c" >&9 2>&9 || true
     [ "$run" = 0 ] || docker start "$c" >&9 2>&9 || true
   done
+  state_set foreign_stopped 0
 }
 
 # The certificates the domains pointing here already have. Best effort by design:
@@ -252,21 +260,6 @@ takeover_apply_ports() { # $1 http, $2 https
   render_traefik_panel_config
   write_traefik_compose
   takeover_up_stacks
-}
-
-# The dashboard THROUGH the proxy on 443, which is the only proof that counts: the
-# panel itself never went down.
-panel_answers_on_443() {
-  curl -fsk -o /dev/null --max-time 4 --resolve "$PANEL_HOST:443:127.0.0.1" \
-    "https://$PANEL_HOST/api/health" </dev/null 2>/dev/null
-}
-wait_for_proxy() {
-  local tries="$1" i=0
-  while [ "$i" -lt "$tries" ]; do
-    panel_answers_on_443 && return 0
-    i=$((i + 1)); sleep 2
-  done
-  return 1
 }
 
 takeover_up_stacks() {
@@ -471,6 +464,15 @@ remove_platform_dir_below() {
   done
 }
 
+# Dokploy's installer adds a timer that looks after its proxy every minute, for good.
+foreign_units_remove() {
+  local units="dokploy-traefik.timer dokploy-traefik.service" u
+  # shellcheck disable=SC2086
+  systemctl disable --now $units >&9 2>&9 || true
+  for u in $units; do rm -f "/etc/systemd/system/$u"; done
+  systemctl daemon-reload >&9 2>&9 || true
+}
+
 foreign_remove() {
   blank
   phase "Removing $FOREIGN_LABEL"
@@ -496,6 +498,7 @@ foreign_remove() {
   # survive every `docker rm`. A Dokploy host has a swarm because Dokploy made it
   # one, so everything in it is its.
   if [ "$TAKEOVER" = dokploy ]; then
+    foreign_units_remove
     svcs="$(docker service ls --format '{{.Name}}' 2>/dev/null || true)"
     if [ -n "$svcs" ]; then
       step "Removing $(printf '%s\n' "$svcs" | wc -l | tr -d ' ') swarm service(s)"

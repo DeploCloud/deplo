@@ -21,7 +21,6 @@ import {
   removeBasicAuthUser,
   revealBasicAuthPassword,
   basicAuthUsersValue,
-  appHasBasicAuth,
 } from "./basic-auth";
 
 process.env.DEPLO_SECRET = "test-secret-for-basic-auth-aaaaaaaaaaaaaaaa";
@@ -98,7 +97,6 @@ test("the rendered value is one htpasswd line per user, alphabetical, comma-join
       "",
       "no users ⇒ no middleware",
     );
-    assert.equal(await appHasBasicAuth(APP_A), false);
 
     await addBasicAuthUser(APP_A, "zoe", "Pw-Zoe1!x");
     await addBasicAuthUser(APP_A, "alice", "Pw-Alice1!");
@@ -109,7 +107,6 @@ test("the rendered value is one htpasswd line per user, alphabetical, comma-join
     assert.ok(lines[0].startsWith("alice:"), `alphabetical, got ${value}`);
     assert.ok(lines[1].startsWith("zoe:"));
     for (const line of lines) assert.match(line, HTPASSWD_LINE);
-    assert.equal(await appHasBasicAuth(APP_A), true);
   });
 });
 
@@ -161,7 +158,6 @@ test("removing the last user renders nothing - the login prompt disappears", asy
     const u = await addBasicAuthUser(APP_A, "alice", "Hunter2!x");
     await removeBasicAuthUser(u.id);
     assert.equal(await basicAuthUsersValue(APP_A), "");
-    assert.equal(await appHasBasicAuth(APP_A), false);
   });
 });
 

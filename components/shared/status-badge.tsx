@@ -148,7 +148,7 @@ export function StatusDot({
 type StatusKey = keyof Messages["shared"]["status"];
 
 // shared.status, from useTranslations or getTranslations.
-export type StatusWords = ReturnType<
+type StatusWords = ReturnType<
   typeof createTranslator<Messages, "shared.status">
 >;
 

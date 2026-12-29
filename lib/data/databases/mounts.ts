@@ -11,15 +11,18 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { DB_DATA_DIRS } from "../../deploy/database-compose";
 import { withKeyedLock } from "../keyed-mutex";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
+import { releasesWaitingOn } from "../ip-pool/binding";
 import { requireDatabase } from "./rows";
 import {
   databasePassword,
-  renderDatabaseStackYaml,
+  databaseRendered,
+  renderDatabaseStack,
   rerouteRequest,
 } from "./stack";
 import type { DatabaseMount, DatabaseType } from "../../types/database";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { translateError, userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 const MAX_MOUNT_BYTES = 1024 * 1024;
 
@@ -105,13 +108,15 @@ export async function setDatabaseMounts(
     });
     publishDatabaseChanged(id);
 
-    if (cur.status === "provisioning") return;
+    // Start writes them: applying now would turn a stopped database on.
+    if (cur.status === "provisioning" || cur.status === "stopped") return;
     const password = databasePassword(cur);
     const next = { ...cur, mounts: validated };
+    const waiting = await releasesWaitingOn("database", id, next.serverId);
     const conn = await connectAgent(cur.serverId);
     try {
       const res = await conn.reroute(
-        rerouteRequest(next, renderDatabaseStackYaml(next, password)),
+        rerouteRequest(next, await renderDatabaseStack(next, password)),
       );
       if (!res.ok)
         throw userError("databases.files.notApplied", {
@@ -123,10 +128,11 @@ export async function setDatabaseMounts(
     } finally {
       conn.close();
     }
+    await databaseRendered(next, waiting);
   });
   await recordActivity(
     "database",
-    `Updated the config files of ${name}`,
+    activityText("databases.configFiles", { database: name }),
     actor,
     null,
     teamId,

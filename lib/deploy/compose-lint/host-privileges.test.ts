@@ -1,15 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import yaml from "../../yaml";
 import {
   composeBuildReachesHost,
   composeHostReach,
-  composeNeedsHostPrivileges,
+  composeHostPrivilegeKeys,
   composeUsesExternalMerge,
 } from "./host-privileges";
 import { composeMountsForeignStorage } from "./volumes";
 
-test("composeNeedsHostPrivileges: every escape shape is caught", () => {
+const needsHostPrivileges = (yaml: string) =>
+  composeHostPrivilegeKeys(yaml).length > 0;
+
+test("composeHostPrivilegeKeys: every escape shape is caught", () => {
   const shapes = [
     "    privileged: true",
     '    cap_add: ["SYS_ADMIN"]',
@@ -23,25 +27,21 @@ test("composeNeedsHostPrivileges: every escape shape is caught", () => {
   ];
   for (const line of shapes) {
     const yaml = `services:\n  app:\n    image: nginx\n${line}`;
-    assert.equal(
-      composeNeedsHostPrivileges(yaml),
-      true,
-      `not caught: ${line.trim()}`,
-    );
+    assert.equal(needsHostPrivileges(yaml), true, `not caught: ${line.trim()}`);
   }
 });
 
-test("composeNeedsHostPrivileges: hardening is never gated", () => {
+test("composeHostPrivilegeKeys: hardening is never gated", () => {
   const yaml = `services:\n  app:\n    image: nginx\n    security_opt: ["no-new-privileges:true"]\n    cap_drop: ["ALL"]\n    read_only: true`;
-  assert.equal(composeNeedsHostPrivileges(yaml), false);
+  assert.equal(needsHostPrivileges(yaml), false);
 });
 
-test("composeNeedsHostPrivileges: an unconfining security_opt IS gated", () => {
+test("composeHostPrivilegeKeys: an unconfining security_opt IS gated", () => {
   const yaml = `services:\n  app:\n    image: nginx\n    security_opt: ["no-new-privileges:true", "seccomp:unconfined"]`;
-  assert.equal(composeNeedsHostPrivileges(yaml), true);
+  assert.equal(needsHostPrivileges(yaml), true);
 });
 
-test("composeNeedsHostPrivileges: an ordinary stack asks for nothing", () => {
+test("composeHostPrivilegeKeys: an ordinary stack asks for nothing", () => {
   const yaml = `services:
   web:
     image: nginx:1.27
@@ -53,46 +53,42 @@ test("composeNeedsHostPrivileges: an ordinary stack asks for nothing", () => {
       - "8080:80"
   worker:
     image: redis:7`;
-  assert.equal(composeNeedsHostPrivileges(yaml), false);
+  assert.equal(needsHostPrivileges(yaml), false);
 });
 
-test("composeNeedsHostPrivileges: pid/ipc/network_mode container: escapes (C-1)", () => {
+test("composeHostPrivilegeKeys: pid/ipc/network_mode container: escapes (C-1)", () => {
   for (const line of [
     '    pid: "container:x"',
     '    ipc: "container:x"',
     '    network_mode: "container:x"',
   ]) {
     const yaml = `services:\n  app:\n    image: nginx\n${line}`;
-    assert.equal(
-      composeNeedsHostPrivileges(yaml),
-      true,
-      `not caught: ${line.trim()}`,
-    );
+    assert.equal(needsHostPrivileges(yaml), true, `not caught: ${line.trim()}`);
   }
 });
 
-test("composeNeedsHostPrivileges: unparseable YAML is not a detection", () => {
-  assert.equal(composeNeedsHostPrivileges("services: [oops"), false);
-  assert.equal(composeNeedsHostPrivileges(""), false);
+test("composeHostPrivilegeKeys: unparseable YAML is not a detection", () => {
+  assert.equal(needsHostPrivileges("services: [oops"), false);
+  assert.equal(needsHostPrivileges(""), false);
 });
 
-test("composeNeedsHostPrivileges: env_file is gated by its PATH, like a bind", () => {
+test("composeHostPrivilegeKeys: env_file is gated by its PATH, like a bind", () => {
   for (const ef of ["/data/stacks/victim.env", "../victim/.env"]) {
     const yaml = `services:\n  a:\n    image: x\n    env_file:\n      - ${ef}`;
-    assert.equal(composeNeedsHostPrivileges(yaml), true, `env_file ${ef}`);
+    assert.equal(needsHostPrivileges(yaml), true, `env_file ${ef}`);
   }
   assert.equal(
-    composeNeedsHostPrivileges(
+    needsHostPrivileges(
       `services:\n  a:\n    image: x\n    env_file:\n      - path: /etc/secret\n        required: false`,
     ),
     true,
   );
   for (const ef of [".env", "./stack.env", "config/app.env"]) {
     const yaml = `services:\n  a:\n    image: x\n    env_file:\n      - ${ef}`;
-    assert.equal(composeNeedsHostPrivileges(yaml), false, `env_file ${ef}`);
+    assert.equal(needsHostPrivileges(yaml), false, `env_file ${ef}`);
   }
   assert.equal(
-    composeNeedsHostPrivileges(
+    needsHostPrivileges(
       `services:\n  a:\n    image: x\n    env_file:\n      - path: .env\n        required: false`,
     ),
     false,
@@ -116,51 +112,47 @@ test("composeHostReach names what tripped it, so a refusal can too", () => {
   );
 });
 
-test("composeNeedsHostPrivileges: volumes_from container: escapes; a bare service is same-stack", () => {
+test("composeHostPrivilegeKeys: volumes_from container: escapes; a bare service is same-stack", () => {
   assert.equal(
-    composeNeedsHostPrivileges(
+    needsHostPrivileges(
       `services:\n  a:\n    image: x\n    volumes_from:\n      - "container:deplo-victim-web-1"`,
     ),
     true,
   );
   assert.equal(
-    composeNeedsHostPrivileges(
+    needsHostPrivileges(
       `services:\n  a:\n    image: x\n    volumes_from:\n      - db`,
     ),
     false,
   );
 });
 
-test("composeNeedsHostPrivileges: cgroup host escapes; cgroup private does not", () => {
+test("composeHostPrivilegeKeys: cgroup host escapes; cgroup private does not", () => {
   assert.equal(
-    composeNeedsHostPrivileges(
-      `services:\n  a:\n    image: x\n    cgroup: host`,
-    ),
+    needsHostPrivileges(`services:\n  a:\n    image: x\n    cgroup: host`),
     true,
   );
   assert.equal(
-    composeNeedsHostPrivileges(
-      `services:\n  a:\n    image: x\n    cgroup: private`,
-    ),
+    needsHostPrivileges(`services:\n  a:\n    image: x\n    cgroup: private`),
     false,
   );
 });
 
 test("the five ungated escapes leave an ordinary compose free (no over-gating)", () => {
   const plain = `services:\n  web:\n    image: nginx:1.27\n    ports:\n      - "8080:80"\nvolumes:\n  data: {}`;
-  assert.equal(composeNeedsHostPrivileges(plain), false);
+  assert.equal(needsHostPrivileges(plain), false);
   assert.equal(composeMountsForeignStorage(plain), false);
 });
 
 test("oom_kill_disable is a cross-tenant DoS and needs the grant; false does not", () => {
   assert.equal(
-    composeNeedsHostPrivileges(
+    needsHostPrivileges(
       `services:\n  a:\n    image: x\n    oom_kill_disable: true`,
     ),
     true,
   );
   assert.equal(
-    composeNeedsHostPrivileges(
+    needsHostPrivileges(
       `services:\n  a:\n    image: x\n    oom_kill_disable: false`,
     ),
     false,
@@ -172,6 +164,8 @@ test("composeBuildReachesHost: absolute/ssh/privileged build reaches the host; a
     `build:\n      context: /etc`,
     `build: /etc`,
     `build:\n      context: ./app\n      additional_contexts:\n        - h=/root`,
+    `build:\n      context: ./app\n      additional_contexts:\n        h: oci-layout:///srv/other`,
+    `build:\n      context: oci-layout:///srv/other`,
     `build:\n      context: ./app\n      ssh:\n        - default`,
     `build:\n      context: ./app\n      privileged: true`,
     `build:\n      context: ./app\n      cache_from:\n        - type=local,src=/var/lib/docker`,
@@ -205,7 +199,7 @@ test("composeBuildReachesHost: absolute/ssh/privileged build reaches the host; a
 
 test("gpus, a non-default runtime and extra_hosts host-gateway are host privileges", () => {
   const svc = (body: string) =>
-    composeNeedsHostPrivileges(`services:\n  x:\n    image: alpine\n${body}\n`);
+    needsHostPrivileges(`services:\n  x:\n    image: alpine\n${body}\n`);
   assert.equal(svc("    gpus: all"), true);
   assert.equal(
     svc("    gpus:\n      - driver: nvidia\n        count: all"),
@@ -222,7 +216,7 @@ test("gpus, a non-default runtime and extra_hosts host-gateway are host privileg
 
 test("oom_score_adj is a privilege only when NEGATIVE; group_add and a foreign logging driver always are", () => {
   const svc = (line: string) =>
-    composeNeedsHostPrivileges(`services:\n  a:\n    image: x\n${line}`);
+    needsHostPrivileges(`services:\n  a:\n    image: x\n${line}`);
   assert.equal(svc("    oom_score_adj: -1000"), true);
   assert.equal(svc("    oom_score_adj: 500"), false);
   assert.equal(svc(`    group_add: ["docker"]`), true);
@@ -306,4 +300,25 @@ test("composeBuildReachesHost: build entitlements and host networking need the g
       `should not flag: ${b}`,
     );
   }
+});
+
+test("a tagged value is read as the text the server would decode, never as bytes no gate can see", () => {
+  const b64 = (s: string) => Buffer.from(s).toString("base64");
+  // compose decodes `!!binary` to a string, so each of these reached the server with no grant asked.
+  for (const body of [
+    `    privileged: !!binary ${b64("true")}`,
+    `    volumes: [!!binary ${b64("/:/host")}]`,
+    `    volumes: [{type: bind, source: !!binary ${b64("/")}, target: /host}]`,
+    `    network_mode: !!binary ${b64("host")}`,
+  ]) {
+    const compose = `services:\n  a:\n    image: x\n${body}\n`;
+    const shipped = yaml.dump(yaml.load(compose));
+    assert.doesNotMatch(shipped, /!!/, body);
+  }
+  assert.deepEqual(
+    composeHostReach(
+      "services:\n  a:\n    image: x\n    cap_add: !!set {ALL}\n",
+    ),
+    ["`cap_add`"],
+  );
 });

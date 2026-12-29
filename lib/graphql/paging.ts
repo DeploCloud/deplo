@@ -13,7 +13,7 @@ export const pageArgs = builder.args((t) => ({
   }),
 }));
 
-export interface PageArgs {
+interface PageArgs {
   limit?: number | null;
   offset?: number | null;
 }

@@ -1,6 +1,8 @@
 {
   "notFound": "App not found",
   "beingDeleted": "This app is being deleted",
+  "createdUnfinished": "{app} was created, but not everything was set up: {error}",
+  "notSuspended": "This App is not suspended.",
   "name": {
     "required": "App name is required.",
     "tooLong": "App name must be {max} characters or fewer."
@@ -29,7 +31,9 @@
   },
   "lifecycle": {
     "notStopped": "The stack on {app}'s server was not stopped: {error}",
-    "notStarted": "The stack on {app}'s server was not started: {error}"
+    "notStarted": "The stack on {app}'s server was not started: {error}",
+    "deploying": "{app} is being deployed. Restart it once the deploy is over.",
+    "moving": "{app} is moving to another server, and starts there once its data is copied. Stop it after that."
   },
   "logo": {
     "unsupported": "Unsupported logo image",
@@ -43,7 +47,8 @@
     "duplicate": "This app publishes {port} twice.",
     "tooMany": "An app can publish at most {max} ports.",
     "composeOwns": "A compose stack publishes its ports in its own compose file.",
-    "taken": "Port {port} is already published on this server. Pick a different one."
+    "taken": "Port {port} is already published on this server. Pick a different one.",
+    "needsDedicatedIp": "Ports need an address of your own. Ask your provider for a dedicated IP, then this App can publish them on it."
   },
   "resources": {
     "wholeNumber": "{label} must be a whole number.",
@@ -71,6 +76,7 @@
     "imageRef": "Enter a valid image reference (e.g. nginx:1.27 or ghcr.io/org/app@sha256:…).",
     "repoMissing": "Choose the repository this App deploys from.",
     "composeMissing": "Paste the compose file this App runs.",
+    "rootOutsideRepo": "The root directory must be a folder inside the repository, without \"..\".",
     "composeFilePath": "The compose file must be a path inside the repository, like docker-compose.yml or deploy/compose.yaml",
     "dataNotCopied": "{app}'s data did not come across from its migration - copy it again, or choose \"Deploy anyway\" on its page, before moving it.",
     "moveWhileBusy": "{app} is busy with a deploy, a data copy or a restore. Wait until it finishes, then move it to the other server.",
@@ -89,7 +95,10 @@
     "externalMerge": "`{key}` merges configuration from another file, which {brand} can't inspect before it deploys - it could pull in host access or another team's hostname past the checks here. Inline what you need into this compose file instead.",
     "reservedName": "`{name}` is a name {brand}'s own infrastructure answers to, and the proxy resolves it from inside your network - two containers claiming one name split the traffic between them. Rename the service, or its `hostname:` if that is what this names.",
     "hostnameFromVariable": "`hostname` on service `{service}` is filled in from a variable, so {brand} cannot tell which name that container answers to on its network. Write the value in the compose file.",
-    "swappableEnvFile": "Service `{service}` reads its env file `{file}` from `./{folder}`, which service `{writer}` can write to, so a container could swap that file for a link to a secret on the server. Mount that folder read-only (`:ro`), or keep the env file outside it."
+    "swappableEnvFile": "Service `{service}` reads its env file `{file}` from `./{folder}`, which service `{writer}` can write to, so a container could swap that file for a link to a secret on the server. Mount that folder read-only (`:ro`), or keep the env file outside it.",
+    "portNeedsDedicatedIp": "Service `{service}` publishes a port, and ports need an address of your own. Ask your provider for a dedicated IP.",
+    "portAddressNotYours": "Service `{service}` publishes a port on {address}, which is not one of your team's addresses. Leave the address out and {brand} uses yours.",
+    "portAddressFromVariable": "Service `{service}` takes the address of a port from a variable, so {brand} cannot tell whether it is yours. Write the address out, or leave it out."
   },
   "composeArgs": {
     "tooMany": "That is {count} arguments - {max} is the most a bring-up can take.",
@@ -128,7 +137,7 @@
     "nameClash": "The volume name \"{name}\" clashes with another app's storage. Pick a different name."
   },
   "files": {
-    "envFile": "The .env file is written by {brand} from the app's variables - edit those in Settings → Environment.",
+    "envFile": "The .env file is written by {brand} from the app's variables - edit those in Environment.",
     "traversal": "Path traversal is not allowed",
     "tooLarge": "File is too large to save (1 MiB max)",
     "serverSilent": "The server that runs this app didn't answer, so {brand} couldn't read this file. It may be offline.",
@@ -166,5 +175,11 @@
       "characters": "Use letters, digits, dots, dashes and underscores only",
       "dotGit": "A repository name can't end in .git"
     }
+  },
+  "suspended": {
+    "readOnly": "This App is suspended, so it can't be changed. Its backups can still be downloaded."
+  },
+  "closing": {
+    "cancelFirst": "This App is closing. Cancel the closure before reactivating it."
   }
 }

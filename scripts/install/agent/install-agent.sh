@@ -71,6 +71,9 @@ BUILD_ONLY="${DEPLO_BUILD_ONLY:-0}"
 # when the migration ends.
 # Set by the import wizard, which prefixes the command with DEPLO_IMPORT_ONLY=1.
 IMPORT_ONLY="${DEPLO_IMPORT_ONLY:-0}"
+# A server of a hosting Deplo (DEP-287): the dashboard prefixes the command with DEPLO_HOSTING=1.
+HOSTING="${DEPLO_HOSTING:-0}"
+NO_USERNS_REMAP="${DEPLO_NO_USERNS_REMAP:-0}"
 
 UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-agent-install.log}"
 UI_ACTION="install"

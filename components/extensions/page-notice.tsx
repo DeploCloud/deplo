@@ -1,7 +1,9 @@
 "use client";
 
-import { WorkerNotice } from "@/components/settings/extensions/extension-list";
-import { gqlAction } from "@/lib/graphql-client";
+import {
+  resumeExtension,
+  WorkerNotice,
+} from "@/components/settings/extensions/worker-notice";
 import type { WorkerHealth } from "@/lib/extensions/breaker";
 import { useRouter } from "@/lib/nav";
 
@@ -25,10 +27,7 @@ export function ExtensionPageNotice({
       onResume={
         canResume
           ? async () => {
-              const res = await gqlAction(
-                `mutation ResumeExtension($id: ID!) { resumeExtension(id: $id) { id } }`,
-                { id: installationId },
-              );
+              const res = await resumeExtension(installationId);
               if (res.ok) router.refresh();
               return res;
             }

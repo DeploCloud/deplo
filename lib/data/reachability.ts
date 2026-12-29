@@ -13,7 +13,7 @@ import { appEnv } from "../deploy/build/deploy-env";
 import type { Placement } from "./name-clash";
 import { recordActivity } from "./activity";
 
-export interface LostNeighbour {
+interface LostNeighbour {
   name: string;
   kind: "database" | "app";
 }
@@ -117,13 +117,8 @@ export async function lostNeighboursNotice(
           .from(appsTable)
           .where(eq(appsTable.id, id))
           .limit(1);
-        await recordActivity(
-          "app",
-          lostNeighbourMessage(row?.name ?? id, lost),
-          "Deplo",
-          id,
-          to.teamId,
-        );
+        const text = lostNeighbourMessage(row?.name ?? id, lost);
+        await recordActivity("app", text, "Deplo", id, to.teamId);
       } catch {}
     }
   };

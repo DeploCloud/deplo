@@ -141,7 +141,9 @@
     "unencryptedLabel": "Mir ist klar, dass dieser Server über eine unverschlüsselte Verbindung installiert wird",
     "unencryptedHint": "Dieses {brand} läuft unter einer http-Adresse, also kann jeder zwischen dem Server und {brand} das Installationsprogramm austauschen oder sein Token abgreifen. In einem nicht vertrauenswürdigen Netz gib {brand} zuerst eine Domain mit HTTPS.",
     "submit": "Server hinzufügen",
-    "registered": "{name} registriert - führe den Installationsbefehl darauf aus"
+    "registered": "{name} registriert - führe den Installationsbefehl darauf aus",
+    "sharedUserIdsLabel": "Dieser Server kann die Container-Benutzer der Kunden nicht voneinander trennen",
+    "sharedUserIdsHint": "Nur für einen kleinen Container oder eine virtuelle Maschine, die nicht jedem Container eigene Benutzer geben kann. Die Apps der Kunden sind dort weniger streng getrennt."
   },
   "readiness": {
     "verdicts": {
@@ -240,7 +242,9 @@
     "manage": "{name} verwalten",
     "connectedFrom": "Verbunden von <mono>{address}</mono>",
     "removing": "{brand} entfernt seinen Server-Agent von dieser Maschine.",
-    "removeFailed": "{brand} konnte seinen Agent nicht entfernen: {error}"
+    "removeFailed": "{brand} konnte seinen Agent nicht entfernen: {error}",
+    "sharedUserIds": "{name} kann die Container-Benutzer der Kunden nicht voneinander trennen, deshalb nutzt {brand} ihn nicht. Füge ihn erneut hinzu und akzeptiere das unter Erweitert, oder installiere ihn auf einer virtuellen Maschine.",
+    "agentTooOld": "Der Server-Agent auf {name} ist zu alt, um zu sagen, ob er die Container-Benutzer der Kunden voneinander trennt, deshalb nutzt {brand} den Server nicht. Aktualisiere ihn zuerst."
   },
   "detail": {
     "pageTitle": "{name} · Server",
@@ -252,7 +256,8 @@
       "volumes": "{count, plural, one {# Volume} other {# Volumes}}",
       "both": "{containers} und {volumes}",
       "untouched": "Die {what} seiner Apps bleiben unberührt, du entscheidest:"
-    }
+    },
+    "sharedUserIds": "Benutzer nicht getrennt"
   },
   "rename": {
     "done": "Server umbenannt",
@@ -273,7 +278,8 @@
     "overview": "Übersicht",
     "apps": "Apps",
     "settings": "Einstellungen",
-    "noTeam": "Kein Team"
+    "noTeam": "Kein Team",
+    "network": "Netzwerk"
   },
   "actions": {
     "checkReadiness": "Bereitschaft prüfen",
@@ -438,5 +444,44 @@
       "dockerDataTip": "Wo Images und Volumes gespeichert sind. Auf einem Server mit eigener Datenplatte ist das nicht das Haupt-Dateisystem.",
       "clock": "Uhr"
     }
+  },
+  "network": {
+    "addressesTitle": "Adressen",
+    "addressesDescription": "Die Adressen, auf denen dieser Server antwortet. Gib einem Team eine eigene: Seine Apps veröffentlichen darauf Ports und gehen darüber ins Internet.",
+    "noAddresses": "Dieser Server hat noch keine Adresse gemeldet.",
+    "heldBy": "Gehört {team}",
+    "heldByApp": "Gehört {team}, für {app}",
+    "free": "Frei",
+    "notOnServer": "Noch nicht auf diesem Server",
+    "kindLabel": "Verwendung",
+    "kind": {
+      "shared": "Geteilt",
+      "dedicated": "Eigene",
+      "none": "Nicht eingerichtet"
+    },
+    "give": "Einem Team geben",
+    "giveTitle": "{address} einem Team geben",
+    "giveDescription": "Ab ihrem nächsten Deployment veröffentlichen die Apps des Teams ihre Ports darauf und gehen darüber ins Internet.",
+    "teamLabel": "Team",
+    "given": "{address} gehört jetzt dem Team.",
+    "takeBack": "Zurücknehmen",
+    "takeBackTitle": "{address} zurücknehmen?",
+    "takeBackDescription": "Die Apps von {team} nutzen wieder die geteilte Adresse des Servers. Auf {address} veröffentlichte Ports antworten nicht mehr.",
+    "addLabel": "Hinzuzufügende Adresse",
+    "add": "Hinzufügen",
+    "historyTitle": "Wer eine Adresse hatte",
+    "noHistory": "Noch wurde keinem Team eine Adresse gegeben. Dieser Verlauf bleibt 24 Monate erhalten.",
+    "heldSince": "Seit {from}",
+    "heldFromTo": "{from} bis {to}",
+    "checkTitle": "Was die Apps der Kunden erreichen",
+    "checkDescription": "Die letzte Prüfung wird geladen.",
+    "notChecked": "Noch nicht geprüft.",
+    "findings": "Geprüft {when}: {count, plural, one {# Ziel antwortet} other {# Ziele antworten}}, die die Apps der Kunden nicht erreichen sollten.",
+    "noFindings": "Geprüft {when}: Die Apps der Kunden erreichen nichts, was sie nicht sollten.",
+    "checkAgain": "Erneut prüfen",
+    "reachable": "Erreichbar",
+    "closed": "Geschlossen",
+    "passed": "{count, plural, one {# Prüfung bestanden} other {# Prüfungen bestanden}}",
+    "freeUsual": "Frei. Der Server geht darüber ins Internet"
   }
 }

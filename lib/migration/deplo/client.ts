@@ -17,7 +17,7 @@ import {
   type UserError,
 } from "../../i18n/user-error";
 
-export const DEPLO_PANEL: PanelIdentity = { name: "Deplo", portHint: ":3000" };
+const DEPLO_PANEL: PanelIdentity = { name: "Deplo" };
 
 // A source older than the request answers it as one naming neither a volume nor a path.
 export class DeploTooOldError extends Error {}
@@ -73,7 +73,7 @@ async function refusal(res: Response): Promise<UserError> {
     : userError("migrations.deplo.answered", { status: res.status });
 }
 
-export async function graphql<T>(
+async function graphql<T>(
   c: SourceCredential,
   query: string,
   variables: Record<string, unknown> = {},
@@ -128,6 +128,11 @@ async function fetchExport(c: SourceCredential): Promise<DeploExport> {
   ).catch((e: Error) => {
     if (/Cannot query field "migrationExport"/.test(e.message))
       throw userError("migrations.deplo.tooOldToHandOver");
+    // The gate of the export: a token without Reveal secret values.
+    if (/Not authorized to resolve Query\.migrationExport/.test(e.message))
+      throw userError("migrations.coolify.cannotReadValues", {
+        recipe: (l) => translateError(l, "migrations.deplo.tokenRecipe"),
+      });
     throw e;
   });
   const x = d.migrationExport;
@@ -201,7 +206,7 @@ export async function setRunning(
     );
 }
 
-export interface DataRequest {
+interface DataRequest {
   kind: WorkloadKind;
   id: string;
   volume?: string;

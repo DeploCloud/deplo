@@ -7,6 +7,7 @@ import { parseMountPropagation } from "../../apps/volume-model";
 import type { MountPropagation } from "../../types/container";
 import { dataDir } from "../../data-dir";
 import { RESOURCE_COMPOSE_KEYS } from "../resources";
+import { portIsOn } from "../compose-stack/port-binding";
 import { AGENT_PROBE_DIR, runsAgentProbe } from "../port-probe";
 
 export function readStackImageFromYaml(
@@ -46,7 +47,7 @@ export function readStackEnvFromYaml(
   }
 }
 
-export type StackVolume = {
+type StackVolume = {
   type?: "named" | "app" | "host";
   name: string;
   projectPath?: string;
@@ -80,6 +81,47 @@ export function parseStackPorts(yamlText: string, service: string): string[] {
       : [];
   } catch {
     return [];
+  }
+}
+
+const servicesOf = (yamlText: string) =>
+  Object.values(
+    (
+      yaml.load(yamlText) as {
+        services?: Record<string, Record<string, unknown> | null>;
+      } | null
+    )?.services ?? {},
+  );
+
+/** Whether the stack publishes a port on that address; one that cannot be read may. */
+export function stackPublishesOn(yamlText: string, address: string): boolean {
+  try {
+    return servicesOf(yamlText).some(
+      (s) =>
+        Array.isArray(s?.ports) && s.ports.some((p) => portIsOn(p, address)),
+    );
+  } catch {
+    return true;
+  }
+}
+
+const STAYS_STOPPED = /^(|no|none|false|unless-stopped|on-failure(:\d+)?)$/;
+
+/** Whether Docker may start a stopped service again by itself, as `restart: always` does when its daemon restarts. */
+export function stackComesBackAlone(yamlText: string): boolean {
+  try {
+    return servicesOf(yamlText).some((s) => {
+      const deploy = s?.deploy as {
+        restart_policy?: { condition?: unknown } | null;
+      } | null;
+      // Compose reads `deploy.restart_policy` over `restart`, and its `any` as `always`.
+      const policy = deploy?.restart_policy
+        ? (deploy.restart_policy.condition ?? "any")
+        : (s?.restart ?? "");
+      return !STAYS_STOPPED.test(String(policy));
+    });
+  } catch {
+    return true;
   }
 }
 
@@ -151,6 +193,7 @@ export function parseStackVolumes(
 ): StackVolume[] {
   const doc = yaml.load(yamlText) as {
     services?: Record<string, { volumes?: unknown }>;
+    volumes?: Record<string, { name?: string } | null>;
   } | null;
   const list = doc?.services?.[service]?.volumes;
   if (!Array.isArray(list)) return [];
@@ -186,6 +229,9 @@ export function parseStackVolumes(
         },
       ];
     }
-    return [{ name: source, mountPath, readOnly }];
+    // A one-letter name has its volume's own as its key: see volumeKey.
+    const name =
+      doc?.volumes?.[source]?.name === source ? source.slice(-1) : source;
+    return [{ name, mountPath, readOnly }];
   });
 }

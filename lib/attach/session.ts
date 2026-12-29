@@ -6,7 +6,7 @@ import {
   accessSweep,
   makeRoom,
   type LiveSessionOwner,
-} from "../live-session-guard";
+} from "./live-session-guard";
 
 export interface AttachOwner extends LiveSessionOwner {
   // App and database consoles share this store; each route resolves only its own kind.

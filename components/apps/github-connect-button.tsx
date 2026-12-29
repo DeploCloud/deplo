@@ -168,15 +168,9 @@ function GithubOrgDialog({
 }
 
 export function GithubConnectButton({
-  label,
-  variant = "default",
   size,
-  className,
 }: {
-  label?: string;
-  variant?: VariantProps<typeof buttonVariants>["variant"];
   size?: VariantProps<typeof buttonVariants>["size"];
-  className?: string;
 }) {
   const t = useTranslations("newApp.github");
   const { items, dialog, pending } = useGithubOwnerConnect();
@@ -187,9 +181,8 @@ export function GithubConnectButton({
         <DropdownMenuTrigger asChild>
           <Button
             type="button"
-            variant={variant}
+            variant="default"
             size={size}
-            className={className}
             disabled={pending}
           >
             {pending ? (
@@ -197,7 +190,7 @@ export function GithubConnectButton({
             ) : (
               <GitHubIcon className="size-4" />
             )}
-            {label ?? t("connect")}
+            {t("connect")}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="center" className="w-52">

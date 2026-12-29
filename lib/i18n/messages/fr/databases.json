@@ -98,6 +98,7 @@
     "portProblem": "Choisissez un port entre {min} et {max}, ou cliquez sur Générer.",
     "noChangePermission": "Vous n'avez pas l'autorisation de modifier cette base de données",
     "noPublishPermission": "Vous n'avez pas l'autorisation de publier des ports",
+    "needsDedicatedIp": "Une base de données publique demande une adresse à vous, et vos bases de données utilisent celle partagée du serveur.",
     "hostPort": "Port du serveur",
     "hostPortInfo": "Port auquel les clients se connectent. Prenez un port libre non privilégié ({min}-{max}), ou cliquez sur Générer.",
     "exposePublicly": "Exposer publiquement",
@@ -194,8 +195,9 @@
     "newPasswordInfo": "Laissez vide pour générer un mot de passe fort. Sans guillemets, espaces ni caractères d'URL.",
     "newPassword": "Nouveau mot de passe (facultatif)",
     "newPasswordPlaceholder": "Laissez vide pour le générer",
-    "newConnection": "Nouvelle chaîne de connexion - affichée une seule fois, copiez-la maintenant.",
-    "rotating": "Changement en cours"
+    "newConnection": "Nouvelle chaîne de connexion",
+    "rotateConfirmTitle": "Changer le mot de passe de {name} ?",
+    "rotateConfirmBody": "L'ancien mot de passe cesse de fonctionner immédiatement. Les Apps connectées reçoivent le nouveau quand vous refaites leur deploy ; tout ce qui l'utilise ailleurs a besoin de la nouvelle chaîne de connexion."
   },
   "connectedApps": {
     "title": "Apps connectées",

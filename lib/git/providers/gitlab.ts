@@ -1,6 +1,7 @@
 import { parsePushEvent } from "../../deploy/git-webhook";
 
 import {
+  allPages,
   assertFullName,
   call,
   fetchRaw,
@@ -79,10 +80,12 @@ export const gitlab: GitProviderApi = {
   },
 
   async listBranches(c, fullName) {
-    const rows = await json<{ name: string }[]>(
-      c,
-      `${glProject(fullName)}/repository/branches?per_page=100`,
-      { auth: glAuth(c) },
+    const rows = await allPages(PER_PAGE, (page) =>
+      json<{ name: string }[]>(
+        c,
+        `${glProject(fullName)}/repository/branches?per_page=${PER_PAGE}&page=${page}`,
+        { auth: glAuth(c) },
+      ),
     );
     return rows.map((b) => b.name);
   },
@@ -118,10 +121,12 @@ export const gitlab: GitProviderApi = {
   },
 
   async listTree(c, fullName, ref) {
-    const rows = await json<{ path: string; type: string }[]>(
-      c,
-      `${glProject(fullName)}/repository/tree?recursive=true&per_page=100&ref=${encodeURIComponent(ref)}`,
-      { auth: glAuth(c) },
+    const rows = await allPages(PER_PAGE, (page) =>
+      json<{ path: string; type: string }[]>(
+        c,
+        `${glProject(fullName)}/repository/tree?recursive=true&per_page=${PER_PAGE}&page=${page}&ref=${encodeURIComponent(ref)}`,
+        { auth: glAuth(c) },
+      ),
     );
     return rows.filter((e) => e.type === "blob").map((e) => e.path);
   },
@@ -151,6 +156,7 @@ export const gitlab: GitProviderApi = {
         modified?: string[];
         removed?: string[];
       }[];
+      total_commits_count?: number;
       project?: { path_with_namespace?: string };
       user_username?: string;
       user_name?: string;
@@ -161,7 +167,12 @@ export const gitlab: GitProviderApi = {
     const deleted = /^0+$/.test(p.after ?? "");
     return [
       {
-        event: parsePushEvent({ ref: p.ref, deleted, commits: p.commits }),
+        event: parsePushEvent({
+          ref: p.ref,
+          deleted,
+          commits: p.commits,
+          total_commits: p.total_commits_count,
+        }),
         repoFullName,
         commitMessage: lastCommitMessage(p.commits) || (deleted ? "" : "Push"),
         author: p.user_username || p.user_name || "gitlab",

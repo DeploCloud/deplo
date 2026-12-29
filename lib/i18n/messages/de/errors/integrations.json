@@ -44,7 +44,8 @@
     "redirect": "{provider} antwortete mit einer Weiterleitung ({status}). {brand} folgt hier keinen Weiterleitungen. Richte diese Verbindung auf die Adresse aus, die direkt antwortet.",
     "redirectTo": "{provider} antwortete mit einer Weiterleitung ({status}) auf {to}. {brand} folgt hier keinen Weiterleitungen. Richte diese Verbindung auf die Adresse aus, die direkt antwortet.",
     "requestFailed": "Anfrage an {provider} fehlgeschlagen ({status})",
-    "requestFailedDetail": "Anfrage an {provider} fehlgeschlagen ({status}): {detail}"
+    "requestFailedDetail": "Anfrage an {provider} fehlgeschlagen ({status}): {detail}",
+    "tokenRefused": "{provider} hat dieses Token abgelehnt ({status}). Es ist vielleicht falsch eingegeben, abgelaufen oder widerrufen: Erstelle ein neues und füge es hier ein."
   },
   "github": {
     "signIn": "Anmeldung bei GitHub fehlgeschlagen",

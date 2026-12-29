@@ -10,6 +10,8 @@ import {
   cronJobs as cronJobsTable,
   cronRuns as cronRunsTable,
 } from "../db/schema/control-plane/crons";
+import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { seedApp, seedServer } from "../data/app-graph-test-helpers";
 import {
@@ -18,7 +20,7 @@ import {
   runsOf,
   seedCronJob,
   TRUNCATE_CRONS,
-} from "../data/cron-test-helpers";
+} from "../data/crons/cron-test-helpers";
 import { __resetCronConnector, __setCronConnector } from "./runner/agent";
 import { __setQuickFinishPolls, reapInFlightRuns } from "./runner/attempt";
 import { RETRY_BACKOFF_MS, STALE_CLAIM_MS } from "./runner/deadlines";
@@ -323,6 +325,35 @@ test("a retry stays in the SAME row and relaunches after the backoff", async () 
   assert.equal(run.stderr, "second", "the stored output is the LAST attempt's");
 });
 
+for (const [what, stop] of [
+  [
+    "its job is turned off",
+    () => db.update(cronJobsTable).set({ enabled: false }),
+  ],
+  [
+    "the App's cron jobs are switched off",
+    () => db.update(appsTable).set({ cronEnabled: false }),
+  ],
+  [
+    "its team is suspended",
+    () => db.update(teamsTable).set({ suspendedAt: MINUTE.toISOString() }),
+  ],
+] as const)
+  test(`a retry still waiting when ${what} never launches`, async () => {
+    await seedCronJob(db, { id: "cron_1", maxAttempts: 2 });
+    await fireDueJobs([MINUTE]);
+    agent.settleAll({ exitCode: 1, stderr: "first" });
+    const t1 = new Date(MINUTE.getTime() + 60_000);
+    await reapInFlightRuns(t1);
+    await stop();
+    await reapInFlightRuns(new Date(t1.getTime() + RETRY_BACKOFF_MS + 1_000));
+    assert.equal(agent.started.length, 1);
+    const run = await oneRun("cron_1");
+    assert.equal(run.status, "failed");
+    assert.match(run.error ?? "", /not tried again/);
+    assert.equal(run.stderr, "first");
+  });
+
 test("an agent that lost the job records `lost`, never `failed`", async () => {
   await seedCronJob(db, { id: "cron_1", maxAttempts: 3 });
   await fireDueJobs([MINUTE]);
@@ -371,6 +402,19 @@ test("history is pruned to the job's retention", async () => {
   assert.ok(runs.every((r) => r.status === "succeeded"));
 });
 
+test("a run still going outlives the retention", async () => {
+  await seedCronJob(db, { id: "cron_1", keepRuns: 1, overlap: "allow" });
+  for (let i = 0; i < 4; i++)
+    await fireDueJobs([new Date(MINUTE.getTime() + i * 60_000)]);
+  for (const id of ["agentjob_2", "agentjob_3", "agentjob_4"])
+    agent.jobs.set(id, { found: true, running: false, exitCode: 0 });
+  await reapInFlightRuns(new Date(MINUTE.getTime() + 4 * 60_000));
+  assert.deepEqual(
+    (await runsOf(db, "cron_1")).map((r) => r.status),
+    ["running", "succeeded"],
+  );
+});
+
 test("a bad timezone stops that job only", async () => {
   await seedCronJob(db, { id: "cron_ok" });
   await seedCronJob(db, { id: "cron_bad", name: "bad" });
@@ -403,9 +447,40 @@ test("every agent connection is closed", async () => {
   assert.equal(agent.closed, 2, "one per phase, and neither leaks");
 });
 
+test("the jobs due on one server share one connection", async () => {
+  await seedCronJob(db, { id: "cron_1" });
+  await seedCronJob(db, { id: "cron_2" });
+  await fireDueJobs([MINUTE]);
+  assert.equal(agent.started.length, 2);
+  assert.equal(agent.closed, 1);
+});
+
+test("a server slow to answer holds only its own jobs", async () => {
+  await seedServer(db, "srv_slow");
+  await seedApp(db, { id: "prj_slow", slug: "slow", serverId: "srv_slow" });
+  await enableCrons(db, "app", "prj_slow");
+  await seedCronJob(db, { id: "cron_0", appId: "prj_slow" });
+  await seedCronJob(db, { id: "cron_1" });
+  let answer = () => {};
+  const slow = new Promise<void>((resolve) => (answer = resolve));
+  __setCronConnector(async (serverId) => {
+    if (serverId === "srv_slow") await slow;
+    return agent.connection();
+  });
+
+  const firing = fireDueJobs([MINUTE]);
+  for (let i = 0; i < 400 && agent.started.length === 0; i++)
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  const beforeItAnswered = agent.started.length;
+  answer();
+  await firing;
+  assert.equal(beforeItAnswered, 1, "the other server's job did not wait");
+  assert.equal(agent.started.length, 2);
+});
+
 test("the reaper heartbeat can stop a drain mid-flight", async () => {
   await seedCronJob(db, { id: "cron_1" });
-  await fireDueJobs([MINUTE], async () => false);
+  assert.equal(await fireDueJobs([MINUTE], async () => false), false);
   assert.equal((await runsOf(db, "cron_1")).length, 0);
 });
 
@@ -540,7 +615,10 @@ test("cancelling settles the row even when the agent cannot be reached", async (
     await db.select().from(cronRunsTable).where(eq(cronRunsTable.id, run.id))
   )[0];
   assert.equal(after.status, "failed");
-  assert.match(after.error ?? "", /Stopped by Ada/);
+  assert.match(
+    after.error ?? "",
+    /Stopped by Ada, but its server did not answer/,
+  );
   assert.ok(
     shouldFire("cron_job_failed", "cron:cron_1", "failed"),
     "a stop by hand raises no failure alert, so the next real one still fires",
@@ -581,4 +659,70 @@ test("a retry gets the job's whole timeout, not what the first attempt left", as
   run = await oneRun("cron_1");
   assert.equal(run.status, "timedout");
   assert.equal(agent.killed.length, 1);
+});
+
+// PostgreSQL text cannot hold a NUL: `find -print0` left its run "running" until the agent forgot it.
+test("a command that prints NUL bytes still settles", async () => {
+  await seedCronJob(db, { id: "cron_1" });
+  await fireDueJobs([MINUTE]);
+  agent.settleAll({ exitCode: 0, stdout: "a\0b\0", stderr: "\0" });
+  await reapInFlightRuns(new Date(MINUTE.getTime() + 5_000));
+  const run = await oneRun("cron_1");
+  assert.equal(run.status, "succeeded");
+  assert.equal(run.stdout, "ab");
+});
+
+test("a run stopped while its command was being launched does not leave it running", async () => {
+  const { cancelRun } = await import("./runner/fire");
+  const { loadInFlightRun } = await import("./runner/targets");
+  await seedCronJob(db, { id: "cron_1" });
+  const plain = agent.connection();
+  __setCronConnector(async () => {
+    const conn = Object.create(plain) as typeof plain;
+    conn.startJob = async (req) => {
+      const run = await oneRun("cron_1");
+      await cancelRun((await loadInFlightRun(run.id))!, "Ada");
+      return plain.startJob(req);
+    };
+    return conn;
+  });
+  await fireDueJobs([MINUTE]);
+  assert.equal((await oneRun("cron_1")).status, "failed");
+  assert.deepEqual(agent.killed, ["agentjob_1"]);
+});
+
+test("a start whose answer is lost is followed, never started twice", async () => {
+  const { AgentUnreachableError } =
+    await import("../infra/agent-client/errors");
+  await seedCronJob(db, { id: "cron_1", maxAttempts: 3 });
+  const at = (s: number) => new Date(MINUTE.getTime() + s * 1000);
+  agent.loseStartAnswer = new AgentUnreachableError("the link dropped", 14);
+  await fireDueJobs([MINUTE]);
+  let run = await oneRun("cron_1");
+  assert.equal(run.status, "running");
+  assert.match(run.agentJobId!, /^[0-9a-f]{24}$/);
+
+  await reapInFlightRuns(at(70));
+  assert.equal(agent.started.length, 1);
+  agent.settleAll({ exitCode: 0, stdout: "charged" });
+  await reapInFlightRuns(at(130));
+  run = await oneRun("cron_1");
+  assert.equal(run.status, "succeeded");
+  assert.equal(run.stdout, "charged");
+  assert.equal(run.error, null);
+  assert.equal(agent.started.length, 1);
+});
+
+test("a lost start the agent knows nothing of ends as lost, and says why", async () => {
+  const { AgentUnreachableError } =
+    await import("../infra/agent-client/errors");
+  await seedCronJob(db, { id: "cron_1", maxAttempts: 3 });
+  agent.loseStartAnswer = new AgentUnreachableError("the link dropped", 14);
+  await fireDueJobs([MINUTE]);
+  agent.jobs.clear();
+  await reapInFlightRuns(new Date(MINUTE.getTime() + 70_000));
+  const run = await oneRun("cron_1");
+  assert.equal(run.status, "lost");
+  assert.match(run.error!, /the link dropped.*may have run/);
+  assert.equal(agent.started.length, 1);
 });

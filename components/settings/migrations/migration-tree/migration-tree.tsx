@@ -20,7 +20,14 @@ import { BuildSelect } from "./placement-selects";
 import type { PortConflict } from "./port-conflict-row";
 import { Row } from "./row";
 import { useTreeSearch } from "./search";
-import { countLabel, placeAll, shared, tickAll, tristate } from "./selection";
+import {
+  countLabel,
+  sweepable,
+  placeAll,
+  shared,
+  tickAll,
+  tristate,
+} from "./selection";
 
 export function MigrationTree({
   projects,
@@ -148,7 +155,7 @@ export function MigrationTree({
                       checked={
                         empty
                           ? chosen.has(p.sourceId)
-                          : tristate(on, pickable.length)
+                          : tristate(on, sweepable(pickable, chosen))
                       }
                       disabled={!empty && pickable.length === 0}
                       onCheckedChange={(v) =>

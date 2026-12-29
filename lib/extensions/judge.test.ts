@@ -13,20 +13,22 @@ import {
   extensionInstallations,
   extensionRuns,
 } from "../db/schema/control-plane/extensions";
+import { users } from "../db/schema/control-plane/identity";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import {
-  ExtensionForbidden,
-  ExtensionRefused,
   STORAGE_DROP,
   STORAGE_SCHEMA,
   execute,
   executeOwn,
+  isSuperficial,
   judge,
+  judgeClick,
   judgeOrphanStorageDrop,
   judgeStorageDrop,
   judgeStorageSchema,
-  openRun,
 } from "./judge";
+import { ExtensionForbidden, ExtensionRefused } from "./judge/refusal";
+import { openRun } from "./judge/run";
 
 const VIEWER = "user_viewer";
 const INSTALL = "ext_uptime";
@@ -114,6 +116,60 @@ test("a declared action is allowed, logged, and runs under a one-capability badg
   assert.equal(row.superficial, false);
 });
 
+test("an allowed read is superficial; a refused one and a write are not", async () => {
+  const run = await alone();
+  await judge(run, { action: "apps.read", teamId: TEAM_A });
+  await assert.rejects(judge(run, { action: "apps.read", teamId: null }));
+  await judge(run, { action: "apps.deploy", teamId: TEAM_A });
+  assert.deepEqual(
+    (await decisions()).map((r) => r.superficial),
+    [true, false, false],
+  );
+});
+
+test("superficial: what changes nothing in Deplo and sends nothing out", () => {
+  for (const a of [
+    "apps.list",
+    "logs.read",
+    "storage.insert",
+    "storage.read",
+    "ui.toast",
+    "ui.slot: app.sidebar",
+    "cron",
+    "webhook",
+    "events.subscribe: deployment.failed",
+    "users.read",
+    "ip.pool.read",
+    "ip.subnets.read",
+    "ip.history",
+    "instance.teams.read",
+    "servers.capacity",
+    "usage.read",
+    "templates.read",
+  ])
+    assert.equal(isSuperficial(a), true, a);
+  for (const a of [
+    "apps.deploy",
+    "net.fetch",
+    "settings.read",
+    "monitoring.manage",
+    "storage.schema",
+    "storage.drop",
+    "settings.write",
+    "teams.suspend",
+    "abuse.search",
+    "users.export",
+    "hosting.settings.write",
+  ])
+    assert.equal(isSuperficial(a), false, a);
+  assert.equal(isSuperficial("hosting.settings.write", "read"), true);
+  assert.equal(isSuperficial("hosting.settings.write", "write"), false);
+  assert.equal(isSuperficial("destinations.approve", "list"), true);
+  assert.equal(isSuperficial("destinations.approve", "approve"), false);
+  // Only an instance action says what it does in `op`.
+  assert.equal(isSuperficial("net.fetch", "read"), false);
+});
+
 test("a decision is spent once", async () => {
   const d = await judge(await alone(), { action: "apps.read", teamId: TEAM_A });
   execute(d, () => null);
@@ -184,7 +240,7 @@ test("instance actions and team actions without a team are refused", async () =>
   );
   await assert.rejects(
     judge(run, { action: "apps.read", teamId: null }),
-    forbidden,
+    (e) => e instanceof ExtensionRefused && e.code === "BAD_INPUT",
   );
   assert.deepEqual(
     (await decisions()).map((r) => r.reason),
@@ -236,6 +292,20 @@ test("a click passes only while the person holds the function's permission", asy
       ["deploy_apps", "the person lacks the function's permission"],
       ["deploy_apps", "the person lacks the function's permission"],
     ],
+  );
+});
+
+test("a person suspended while their click runs stops it at the next call", async () => {
+  const run = await click(USER_1, "redeploy");
+  await judge(run, { action: "net.fetch: hooks.slack.com", teamId: TEAM_A });
+  await db.update(users).set({ suspended: true }).where(eq(users.id, USER_1));
+  await assert.rejects(
+    judge(run, { action: "net.fetch: hooks.slack.com", teamId: TEAM_A }),
+    forbidden,
+  );
+  assert.deepEqual(
+    (await decisions()).map((r) => r.reason),
+    [null, "the person's account is not active"],
   );
 });
 
@@ -310,7 +380,7 @@ test("a DDL that is not additive is refused and logged; a worker never gets one"
     (await decisions()).map((r) => [r.decision, r.reason]),
     [
       ["deny", 'kept data would change: table "t" is dropped'],
-      ["deny", "only Deplo changes the storage"],
+      ["deny", "only Deplo does this, for an admin"],
     ],
   );
 });
@@ -342,7 +412,7 @@ test("a removed installation lets only Deplo drop its data through", async () =>
     [
       [STORAGE_DROP, "allow", null],
       [STORAGE_SCHEMA, "deny", "the installation is not active"],
-      [STORAGE_DROP, "deny", "only Deplo changes the storage"],
+      [STORAGE_DROP, "deny", "only Deplo does this, for an admin"],
       ["apps.read", "deny", "the installation is not active"],
     ],
   );
@@ -431,5 +501,59 @@ test("only a click runs for a person", async () => {
       userId: USER_1,
     }),
     /Only a click/,
+  );
+});
+
+test("a standard Deplo refuses an instance action", async () => {
+  await db
+    .update(extensionInstallations)
+    .set({
+      manifest: {
+        ...manifest,
+        profile: "hosting",
+        permissions: ["teams.suspend"],
+      },
+      origin: "profile",
+      signedBy: "production",
+    })
+    .where(eq(extensionInstallations.id, INSTALL));
+  await assert.rejects(
+    judge(await alone(), { action: "teams.suspend", teamId: TEAM_A }),
+    forbidden,
+  );
+  const [row] = await decisions();
+  assert.deepEqual(
+    [row.decision, row.reason],
+    ["deny", "the extension is not for this Deplo's profile"],
+  );
+});
+
+test("a click without a team refuses a function of reach team", async () => {
+  await db
+    .update(extensionInstallations)
+    .set({
+      manifest: {
+        ...manifest,
+        user_permissions: [
+          { name: "ext.uptime.invoice", label: "Invoice", reach: "team" },
+        ],
+        actions: { ...manifest.actions, look: "view" },
+      },
+    })
+    .where(eq(extensionInstallations.id, INSTALL));
+  // USER_1 may click each of them in the team.
+  for (const fn of ["redeploy", "invoice", "look"]) {
+    const run = await openRun({
+      installationId: INSTALL,
+      trigger: "ui",
+      teamId: null,
+      mainAction: fn,
+      userId: USER_1,
+    });
+    await assert.rejects(judgeClick(run), forbidden, fn);
+  }
+  assert.deepEqual(
+    (await decisions()).map((d) => [d.decision, d.reason, d.teamId]),
+    Array(3).fill(["deny", "the function needs a team", null]),
   );
 });

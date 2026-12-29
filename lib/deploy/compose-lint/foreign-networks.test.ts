@@ -95,3 +95,47 @@ test("composeJoinsForeignNetwork: a network Deplo mints is rewritten, not gated"
     false,
   );
 });
+
+test("composeJoinsForeignNetwork: a foreign `default` counts though no service names it", () => {
+  // The render puts every service on `default` as soon as one is kept off the Environment's network.
+  assert.equal(
+    composeJoinsForeignNetwork(
+      `services:\n  postgres:\n    image: x\n    networks: [own]\nnetworks:\n  own: {}\n  default:\n    external: true\n    name: host`,
+    ),
+    true,
+  );
+});
+
+test("composeJoinsForeignNetwork: public subnets and a driver from a variable need the grant", () => {
+  const with_ = (body: string) =>
+    composeJoinsForeignNetwork(
+      `services:\n  a:\n    image: x\nnetworks:\n  default:\n    ${body}`,
+    );
+  // The bridge would take that range's traffic for the whole server.
+  for (const subnet of [
+    "8.8.8.0/24",
+    "0.0.0.0/1",
+    "10.0.0.0/4",
+    "169.254.169.0/24",
+    "2606:4700::/32",
+    "${NET}",
+  ])
+    assert.equal(
+      with_(`ipam: {config: [{subnet: "${subnet}"}]}`),
+      true,
+      subnet,
+    );
+  for (const subnet of [
+    "172.28.0.0/16",
+    "10.5.0.0/24",
+    "192.168.90.0/24",
+    "fd00:1::/64",
+  ])
+    assert.equal(
+      with_(`ipam: {config: [{subnet: "${subnet}"}]}`),
+      false,
+      subnet,
+    );
+  assert.equal(with_('driver: "${D:-macvlan}"'), true);
+  assert.equal(with_("ipam: {driver: default}"), false);
+});

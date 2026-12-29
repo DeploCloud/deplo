@@ -42,6 +42,11 @@ export function CreateFolderDialog({
     setColor(null);
   }
 
+  function close(o: boolean) {
+    onOpenChange(o);
+    if (!o) reset();
+  }
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     create();
@@ -50,8 +55,7 @@ export function CreateFolderDialog({
   function create() {
     if (!name.trim()) return;
     const typed = { name, color };
-    onOpenChange(false);
-    reset();
+    close(false);
     void (async () => {
       const res = await gqlAction<
         { createFolder: { id: string } },
@@ -75,13 +79,7 @@ export function CreateFolderDialog({
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
-        onOpenChange(o);
-        if (!o) reset();
-      }}
-    >
+    <Dialog open={open} onOpenChange={close}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
@@ -111,7 +109,7 @@ export function CreateFolderDialog({
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" onClick={() => close(false)}>
               {tc("cancel")}
             </Button>
             <Button type="submit" disabled={!name.trim()}>

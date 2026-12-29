@@ -1,5 +1,5 @@
-export const COMPOSE_UP_ARGS_MAX_TOKENS = 24;
-export const COMPOSE_UP_ARGS_MAX_TOKEN_LENGTH = 128;
+const COMPOSE_UP_ARGS_MAX_TOKENS = 24;
+const COMPOSE_UP_ARGS_MAX_TOKEN_LENGTH = 128;
 
 const DENIED = new Set([
   "-p",
@@ -50,13 +50,49 @@ const ALLOWED = new Set([
   "--yes",
 ]);
 
+// Those of ALLOWED that take the next token as their value when they carry no `=`, whatever it looks like.
+const TAKES_VALUE = new Set([
+  "--attach",
+  "--exit-code-from",
+  "--no-attach",
+  "--profile",
+  "--pull",
+  "--scale",
+  "-t",
+  "--timeout",
+  "--wait-timeout",
+]);
+
 const TOKEN_RE = /^[A-Za-z0-9._:/=,+@-]+$/;
 
 export function parseComposeUpArgs(raw: string | null | undefined): string[] {
   return (raw ?? "").trim().split(/\s+/).filter(Boolean);
 }
 
-export type ComposeUpArgsIssue =
+// A service name brings up only that service; `--remove-orphans=false` undoes Deplo's own and keeps a removed service up.
+const keepsOldContainer = (token: string) =>
+  !token.startsWith("-") ||
+  /^--(no-recreate|dry-run)(=|$)/.test(token) ||
+  token.startsWith("--remove-orphans=");
+
+/** The saved flags for an apply that must leave no container as it was, and what it leaves out. */
+export function forcedComposeUpArgs(raw: string | null | undefined): {
+  args: string[];
+  dropped: string[];
+} {
+  const args: string[] = [];
+  const dropped: string[] = [];
+  const tokens = parseComposeUpArgs(raw);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    (keepsOldContainer(token) ? dropped : args).push(token);
+    if (TAKES_VALUE.has(token) && i + 1 < tokens.length)
+      args.push(tokens[++i]!);
+  }
+  return { args, dropped };
+}
+
+type ComposeUpArgsIssue =
   | { id: "tooMany"; count: number; max: number }
   | { id: "flagFirst"; token: string }
   | { id: "tooLong"; start: string; max: number }

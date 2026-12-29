@@ -138,6 +138,27 @@ describe("the instance's own email (DEP-299)", () => {
     assert.match(String(mail.body.text), /-- \nThe Acme team/);
   });
 
+  test("an address in the text can be clicked, and the text around it stays text", () => {
+    const { html, text } = renderInstanceEmail(
+      {
+        to: "a@b.io",
+        subject: "s",
+        text: 'Open https://a.io/x?b=1&c=2. Or "http://b.io"<i>',
+      },
+      {
+        state: { ...DEFAULT_BRAND, name: "Acme", poweredBy: false },
+        signature: null,
+        logo: null,
+        poweredBy: "",
+      },
+    );
+    assert.match(
+      html!,
+      /Open <a href="https:\/\/a\.io\/x\?b=1&amp;c=2">https:\/\/a\.io\/x\?b=1&amp;c=2<\/a>\. Or &quot;<a href="http:\/\/b\.io">http:\/\/b\.io<\/a>&quot;&lt;i&gt;/,
+    );
+    assert.doesNotMatch(text, /<a /);
+  });
+
   test("the signature is text, never markup, and Powered by goes when it is off", () => {
     const { html, text } = renderInstanceEmail(
       { to: "a@b.io", subject: "s", text: "Hello" },

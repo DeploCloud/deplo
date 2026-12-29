@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createTranslator } from "next-intl";
+
 import { ALERT_CATEGORIES } from "../alerts";
 import { assertSafeOutboundUrl, fetchPublic } from "../outbound-url";
 import { sendEmail, type EmailConfig } from "./email";
@@ -78,7 +80,7 @@ export async function sendToChannel(
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             chat_id: channel.chatId,
-            text: `${msg.title}\n${msg.body}${linkLine(msg)}`,
+            text: `${cut(`${msg.title}\n${msg.body}`, TELEGRAM_MAX - linkLine(msg).length)}${linkLine(msg)}`,
             disable_web_page_preview: true,
           }),
           redirect: "manual",
@@ -120,7 +122,7 @@ export async function sendToChannel(
       await postJson(
         channel.webhookUrl,
         "Microsoft Teams webhook URL",
-        { text: `**${msg.title}**\n\n${msg.body}${linkLine(msg)}` },
+        teamsPayload(msg, locale),
         signal,
       );
       return;
@@ -132,12 +134,32 @@ export async function sendToChannel(
   }
 }
 
+// Longer than this and the service refuses the whole message.
+const TELEGRAM_MAX = 4096;
+const DISCORD_TITLE_MAX = 256;
+const DISCORD_DESCRIPTION_MAX = 4096;
+const TEAMS_TITLE_MAX = 256;
+const TEAMS_BODY_MAX = 4096;
+
+function cut(text: string, max: number): string {
+  if (text.length <= max) return text;
+  // toWellFormed: the cut can fall inside an emoji.
+  return `${text
+    .slice(0, max - 1)
+    .toWellFormed()
+    .replace(/\uFFFD$/, "")}…`;
+}
+
 function linkLine(msg: AlertMessage): string {
   return msg.url ? `\n${msg.url}` : "";
 }
 
 function discordPayload(msg: AlertMessage, locale: Locale) {
-  const alerts = messagesFor(locale).integrations.alerts;
+  const t = createTranslator({
+    locale,
+    messages: messagesFor(locale),
+    namespace: "integrations.alerts",
+  });
   const category = ALERT_CATEGORIES.find((c) => c.alerts.includes(msg.key));
   return {
     username: brandName(),
@@ -146,22 +168,62 @@ function discordPayload(msg: AlertMessage, locale: Locale) {
         author: {
           name: notifyText(locale, "channel.author", {
             category: category
-              ? alerts.categories[category.key].label
+              ? t(`categories.${category.key}.label`)
               : notifyText(locale, "channel.alerts"),
           }),
         },
-        title: msg.title,
+        title: cut(msg.title, DISCORD_TITLE_MAX),
         ...(msg.url ? { url: msg.url } : {}),
-        description: msg.body,
+        description: cut(msg.body, DISCORD_DESCRIPTION_MAX),
         color: embedColor(msg.key),
         fields: [
           {
             name: notifyText(locale, "channel.event"),
-            value: alerts.catalog[msg.key].label,
+            value: t(`catalog.${msg.key}.label`),
             inline: true,
           },
         ],
         timestamp: msg.ts,
+      },
+    ],
+  };
+}
+
+// A workflow posts only an adaptive card. Text runs, because a TextBlock reads Markdown.
+function teamsPayload(msg: AlertMessage, locale: Locale) {
+  const text = (run: { text: string; size?: string; weight?: string }) => ({
+    type: "RichTextBlock",
+    inlines: [{ type: "TextRun", ...run }],
+  });
+  return {
+    type: "message",
+    attachments: [
+      {
+        contentType: "application/vnd.microsoft.card.adaptive",
+        content: {
+          $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
+          type: "AdaptiveCard",
+          version: "1.4",
+          body: [
+            text({
+              text: cut(msg.title, TEAMS_TITLE_MAX),
+              size: "Medium",
+              weight: "Bolder",
+            }),
+            text({ text: cut(msg.body, TEAMS_BODY_MAX) }),
+          ],
+          ...(msg.url
+            ? {
+                actions: [
+                  {
+                    type: "Action.OpenUrl",
+                    title: notifyText(locale, "channel.open"),
+                    url: msg.url,
+                  },
+                ],
+              }
+            : {}),
+        },
       },
     ],
   };
@@ -183,6 +245,7 @@ const WARN = new Set<AlertKey>([
   "cron_run_lost",
   "app_unresponsive",
   "app_out_of_memory",
+  "team_usage_high",
   "security_update_available",
   "deployment_interrupted",
   "database_rebuilt",
@@ -192,8 +255,12 @@ const WARN = new Set<AlertKey>([
   "certificate_expiring",
   "domain_dns_drift",
   "teardown_abandoned",
+  "ip_ports_not_moved",
+  "start_given_up",
   "git_access_missing",
   "deplo_auto_update_stopped",
+  "extension_paused",
+  "extension_log_full",
 ]);
 
 function embedColor(key: AlertKey): number {

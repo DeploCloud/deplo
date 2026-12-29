@@ -2,11 +2,15 @@
 
 import * as React from "react";
 import { useFlatPathname } from "@/lib/nav";
-import { MobileMorePanel } from "./mobile-more-panel";
+import { onDemand } from "@/components/shared/on-demand";
 import { MobileTabBar } from "./mobile-tab-bar";
 import { startPwa } from "./pwa";
 import type { PublicUser } from "@/lib/types/identity";
 import type { TeamIdentity, TeamSummary } from "@/lib/types/team";
+
+const MobileMorePanel = onDemand(() =>
+  import("./mobile-more-panel").then((m) => m.MobileMorePanel),
+);
 
 export function MobileNav(props: {
   user: PublicUser;
@@ -28,7 +32,7 @@ export function MobileNav(props: {
 
   return (
     <>
-      {moreOpen && <MobileMorePanel {...props} onClose={close} />}
+      <MobileMorePanel {...props} open={moreOpen} onClose={close} />
       <MobileTabBar
         moreOpen={moreOpen}
         onMore={() => setMoreOpen((o) => !o)}

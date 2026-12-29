@@ -111,6 +111,17 @@ describe("production-summary", () => {
     );
   });
 
+  test("a suspended App gets no hint: nothing reaches production", () => {
+    assert.equal(
+      productionHint(
+        app({ source: "docker-image", repo: null, dockerImage: "nginx:1" }),
+        true,
+      ),
+      null,
+    );
+    assert.equal(productionHint(app(), true), null);
+  });
+
   test("rows put what needs a look first, and list a service with no container", () => {
     const rows = containerRows(
       runtime(

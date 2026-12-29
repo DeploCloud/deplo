@@ -49,6 +49,8 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
     .where(eq(membershipsTable.teamId, teamId));
   // A stranger is offered only by exact username; colleagues are everyone sharing a team with the actor.
   let reachable: SQL | undefined;
+  // Nor the name of a team the actor is not in.
+  let visibleTeam: SQL | undefined;
   if (!admin) {
     const me = await assertUser();
     const myTeams = db
@@ -59,6 +61,7 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
       .selectDistinct({ userId: membershipsTable.userId })
       .from(membershipsTable)
       .where(inArray(membershipsTable.teamId, myTeams));
+    visibleTeam = inArray(membershipsTable.teamId, myTeams);
     reachable = or(
       inArray(usersTable.id, colleagues),
       q ? eq(sql`lower(${usersTable.username})`, q) : undefined,
@@ -100,7 +103,7 @@ export async function searchUsers(query: string): Promise<UserSearchResult[]> {
     })
     .from(membershipsTable)
     .innerJoin(teamsTable, eq(teamsTable.id, membershipsTable.teamId))
-    .where(inArray(membershipsTable.userId, candidateIds));
+    .where(and(inArray(membershipsTable.userId, candidateIds), visibleTeam));
   const homeByUser = new Map<string, { name: string; image: string | null }>();
   const ownedSet = new Set<string>();
   for (const m of mine) {

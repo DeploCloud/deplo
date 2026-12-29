@@ -20,22 +20,7 @@
       "passkey": "Password and a passkey.",
       "weak": "Anyone who learns it can sign in as you."
     },
-    "title": "Account protection",
-    "info": "What this account can prove about you: a password you know, a code from your phone, and a passkey only your device can produce.",
-    "next": {
-      "twoFactor": {
-        "label": "Turn on two-factor authentication",
-        "hint": "A code from your phone, on top of your password."
-      },
-      "passkey": {
-        "label": "Add a passkey",
-        "hint": "Sign in with your fingerprint, face or device PIN."
-      },
-      "devices": {
-        "label": "Review your signed-in devices",
-        "hint": "Sign out anything you do not recognise."
-      }
-    }
+    "info": "What this account can prove about you: a password you know, a code from your phone, and a passkey only your device can produce."
   },
   "password": {
     "mismatch": "New passwords don't match",
@@ -49,7 +34,8 @@
     "new": "New password",
     "confirm": "Confirm new password",
     "confirmPlaceholder": "Type it again",
-    "change": "Change password"
+    "change": "Change password",
+    "hint": "The one you sign in with."
   },
   "twoFactor": {
     "currentPassword": "Current password",
@@ -57,8 +43,6 @@
     "title": "Two-factor authentication",
     "info": "A code from your phone, on top of your password. Someone who learns your password still cannot sign in.",
     "on": "On",
-    "off": "Off",
-    "app": "Authenticator app",
     "enabledHint": "Sign-in asks for a code from your authenticator app.",
     "passkeyCarrying": "Your passkey is already your second factor. An authenticator app is a spare.",
     "passkeyIdle": "Your passkey counts as a second factor, but this session signed in with your password.",
@@ -124,14 +108,13 @@
       "securityKey": "Security key"
     },
     "blocked": {
-      "noAddress": "Set this instance's address in Settings -> {brand} before adding a passkey.",
+      "noAddress": "Set this instance's address in Settings → Platform before adding a passkey.",
       "noHttps": "Passkeys need https. This panel answers on {url}.",
       "passkeySession": "Sign in with your passkey to add another one."
     },
     "add": "Add passkey",
     "title": "Passkeys",
     "info": "Sign in with your fingerprint, face or device PIN instead of a password, and it counts as your second factor.",
-    "emptyTitle": "No passkeys yet",
     "emptyDescription": "Add one and this device signs you in without a password.",
     "elsewhereHint": "Registered for a different address of this panel, so this browser will not offer it. Remove it.",
     "elsewhere": "Not usable here",
@@ -150,7 +133,8 @@
     "renamed": "Passkey renamed",
     "removeTitle": "Remove passkey?",
     "removeDescription": "{name} stops signing you in. The passkey stays on that device until you delete it there too.",
-    "removed": "Passkey removed"
+    "removed": "Passkey removed",
+    "registered": "{count, plural, one {# registered} other {# registered}}"
   },
   "passkeyError": {
     "wrongPlaceUrl": "Passkeys only work on {url}. Open the panel there and try again.",
@@ -163,7 +147,7 @@
     "failed": "That did not work. Try again."
   },
   "art": {
-    "shield": "A shield of three plates, {count} of them closed",
+    "steps": "Password, phone and passkey in front of a shield, {count} of the three in place",
     "phone": "A phone showing a six-digit code and its countdown"
   },
   "devices": {
@@ -194,6 +178,7 @@
   "lock": {
     "title": "Two-factor authentication required",
     "description": "{team} requires every member to have a second factor. Add one to continue.",
+    "staffDescription": "This instance hosts customers, so its admins need two-factor authentication. Turn it on to continue.",
     "turnOn": "Turn on two-factor authentication",
     "usePasskey": "Sign out and sign back in with your passkey.",
     "addPasskey": "Or <link>add a passkey</link> - that counts too.",

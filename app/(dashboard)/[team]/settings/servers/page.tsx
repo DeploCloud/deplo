@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { AddServer } from "@/components/servers/add-server";
+import { RemovedServerDialog } from "@/components/servers/removed-server-dialog";
 import { bootstrapBaseUrl } from "@/lib/data/servers/panel-address";
 import { serverUse } from "@/components/servers/server-role-badge";
 import { listAllServers } from "@/lib/data/servers/roster";
@@ -17,10 +18,11 @@ import {
   reportedAgentVersion,
   type AgentReach,
 } from "@/lib/version";
-import { offlineAdviceIn } from "@/lib/data/server-health";
+import { offlineAdviceIn } from "@/lib/data/servers/health";
 import type { Server } from "@/lib/types/server";
 import type { TeamOption } from "@/components/servers/server-team-access";
 import type { ServerCardData } from "./server-card";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { ServersGrid } from "./servers-grid";
 import { ServersHeader } from "./servers-shell";
 import {
@@ -34,6 +36,8 @@ import { appCounts } from "@/lib/data/servers/workloads";
 import { displayPositions } from "@/lib/data/servers/display-order";
 import { inDisplayOrder } from "@/components/servers/display-order";
 import { NoServersArt } from "@/components/art/team";
+import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { serversRefusedForSharedUserIds } from "@/lib/data/hosting/userns";
 
 export async function generateMetadata() {
   const t = await getTranslations("servers.list");
@@ -72,12 +76,15 @@ export default async function ServersPage(
     avatarUrl: t.avatarUrl,
   }));
 
-  const [usages, counts, positions, fullDisks] = await Promise.all([
-    serverUsages(serversRaw.map((s) => s.id)),
-    appCounts(),
-    displayPositions(),
-    diskWarnings(serversRaw.map((s) => ({ id: s.id, name: serverLabel(s) }))),
-  ]);
+  const [usages, counts, positions, fullDisks, refusals, hosting] =
+    await Promise.all([
+      serverUsages(serversRaw.map((s) => s.id)),
+      appCounts(),
+      displayPositions(),
+      diskWarnings(serversRaw.map((s) => ({ id: s.id, name: serverLabel(s) }))),
+      serversRefusedForSharedUserIds(serversRaw),
+      isHostingProfile(),
+    ]);
   const servers = inDisplayOrder(serversRaw, positions.servers, (s) =>
     isDeploHostServer(s),
   );
@@ -99,6 +106,7 @@ export default async function ServersPage(
   );
   const cards: ServerCardData[] = servers.map((server) => {
     const accessTeamIds = serverTeamIds.get(server.id) ?? [];
+    const refusal = refusals.get(server.id);
     return {
       id: server.id,
       name: serverLabel(server),
@@ -130,6 +138,9 @@ export default async function ServersPage(
       usage: usages.get(server.id) ?? null,
       apps: counts.byServer.get(server.id) ?? 0,
       diskWarning: fullDisks.get(server.id) ?? "",
+      usersWarning: refusal
+        ? t(`card.${refusal}`, { name: serverLabel(server) })
+        : "",
     };
   });
 
@@ -151,6 +162,7 @@ export default async function ServersPage(
                 autoOpen={autoOpenServer}
                 teams={teams}
                 unencrypted={unencrypted}
+                hosting={hosting}
               />
             </>
           }
@@ -164,9 +176,12 @@ export default async function ServersPage(
             description={t("list.emptyDescription")}
           />
         ) : (
-          <ServersGrid servers={cards} view={view} />
+          <ExtensionSlots of={{ "server.line": cards.map((c) => c.id) }}>
+            <ServersGrid servers={cards} view={view} />
+          </ExtensionSlots>
         )}
       </div>
+      <RemovedServerDialog />
     </ServerHealthProvider>
   );
 }

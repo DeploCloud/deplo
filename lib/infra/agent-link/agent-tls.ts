@@ -34,7 +34,7 @@ export function agentCertProblem(
   return null;
 }
 
-export class AgentTrustError extends Error {}
+class AgentTrustError extends Error {}
 
 /** Whether a certificate's dates have passed (or not begun): only then may its handshake overlook them. */
 export function certLapsed(certPem: string, now = Date.now()): boolean {

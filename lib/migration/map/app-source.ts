@@ -6,7 +6,7 @@ import type { SourceApplication, SourceCompose } from "../model";
 import { type Mapped, truncate } from "./source-platform";
 import { readComposeDoc, toPlain } from "./compose-yaml";
 
-export type MappedSource =
+type MappedSource =
   | { kind: "git"; repo: GitRepo }
   | { kind: "docker-image"; image: string }
   | { kind: "none" };

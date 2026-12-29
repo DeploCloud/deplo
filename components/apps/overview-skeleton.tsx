@@ -135,7 +135,11 @@ export function OverviewSkeleton({ cookie }: { cookie: string }) {
             </Bone>
           }
         />
-        <AppSearch initialQuery={params.get("q") ?? ""} initialView={view} />
+        <AppSearch
+          loading
+          initialQuery={params.get("q") ?? ""}
+          initialView={view}
+        />
         <div ref={ref} className="relative min-h-[60vh] space-y-6">
           <div className={MARQUEE_BOX} />
           {drilled && !flat && (

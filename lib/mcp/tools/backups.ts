@@ -220,14 +220,18 @@ export const BACKUP_SCHEDULES: McpToolDef[] = [
         name: a.name ?? "",
         destinationId: a.destinationId ?? "",
         schedule: a.schedule ?? "",
-        retentionCount: a.retentionCount ?? 7,
         timezone: a.timezone,
       };
       return {
         id: a.id ?? "",
         enabled: a.enabled ?? true,
-        create: { ...fields, appId: a.appId, databaseId: a.databaseId },
-        update: fields,
+        create: {
+          ...fields,
+          retentionCount: a.retentionCount ?? 7,
+          appId: a.appId,
+          databaseId: a.databaseId,
+        },
+        update: { ...fields, retentionCount: a.retentionCount },
         isCreate: !a.id,
         isUpdate: Boolean(a.id) && !toggleOnly,
         isToggle: Boolean(a.id) && a.enabled !== undefined,

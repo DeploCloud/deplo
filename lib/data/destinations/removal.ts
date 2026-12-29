@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -16,15 +16,19 @@ import {
 } from "../../membership";
 import { recordActivity } from "../activity";
 import { notCopied } from "../backups/copied-runs";
-import { anyBackupCapableServer } from "../backups/target-lookup";
+import {
+  anyBackupCapableServer,
+  deleteSchedules,
+} from "../backups/target-lookup";
 import {
   destinationServerId,
   getDestinationWithSecretsForTeam,
 } from "./credentials";
 import { loadDestination } from "./listing";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
-export interface DestinationRemovalImpact {
+interface DestinationRemovalImpact {
   schedules: number;
   runs: number;
   artifacts: number;
@@ -111,7 +115,10 @@ export async function dropDestination(
 
   if (opts.deleteArtifacts) {
     const runs = await getDb()
-      .select({ objectKey: backupRunsTable.objectKey })
+      .select({
+        id: backupRunsTable.id,
+        objectKey: backupRunsTable.objectKey,
+      })
       .from(backupRunsTable)
       .where(
         and(
@@ -121,24 +128,34 @@ export async function dropDestination(
           notCopied,
         ),
       );
-    const keys = runs
-      .filter((r) => r.objectKey)
-      .map((r) => ({ key: r.objectKey }));
-    if (keys.length > 0) {
-      const { deleteManyFromDestination } = await import("../backup-transport");
+    const stored = runs.filter((r) => r.objectKey);
+    if (stored.length > 0) {
+      const { deleteManyFromDestination } =
+        await import("../backups/transport");
       const creds = await getDestinationWithSecretsForTeam(teamId, id);
       const via =
         destinationServerId(creds.destination, "") ||
         (await anyBackupCapableServer(teamId));
       if (!via) throw userError("backups.destination.noServerReaches");
-      const results = await deleteManyFromDestination(creds, via, keys);
+      const results = await deleteManyFromDestination(
+        creds,
+        via,
+        stored.map((r) => ({ key: r.objectKey })),
+      );
       const failed = results.filter((r) => !r.ok);
-      if (failed.length > 0)
+      if (failed.length > 0) {
+        // It stays, so a backup whose file is gone must not stay with it as a restore point.
+        const gone = stored.filter((_, i) => results[i]?.ok).map((r) => r.id);
+        if (gone.length > 0)
+          await getDb()
+            .delete(backupRunsTable)
+            .where(inArray(backupRunsTable.id, gone));
         throw failed[0]!.error
           ? new Error(failed[0]!.error)
           : userError("backups.destination.filesNotDeleted", {
               count: failed.length,
             });
+      }
     }
   }
   await getDb().transaction(async (tx) => {
@@ -150,23 +167,22 @@ export async function dropDestination(
           eq(backupRunsTable.teamId, teamId),
         ),
       );
-    await tx
-      .delete(backupsTable)
-      .where(
-        and(
-          eq(backupsTable.destinationId, id),
-          eq(backupsTable.teamId, teamId),
-        ),
-      );
+    await deleteSchedules(
+      tx,
+      and(eq(backupsTable.destinationId, id), eq(backupsTable.teamId, teamId))!,
+    );
     await tx
       .delete(destTable)
       .where(and(eq(destTable.id, id), eq(destTable.teamId, teamId)));
   });
   await recordActivity(
     "s3",
-    opts.deleteArtifacts
-      ? `Removed backup destination ${d.name} and the backups kept there`
-      : `Removed backup destination ${d.name}`,
+    activityText(
+      opts.deleteArtifacts
+        ? "destinations.removedWithBackups"
+        : "destinations.removed",
+      { name: d.name },
+    ),
     actorName,
     null,
     teamId,

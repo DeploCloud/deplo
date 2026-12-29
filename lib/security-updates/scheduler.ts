@@ -1,10 +1,8 @@
 import "server-only";
 
-import { hostname } from "node:os";
-import { randomBytes } from "node:crypto";
-
 import {
   acquireLease,
+  leaseOwner,
   releaseLease,
   SECURITY_UPDATES_LEASE,
 } from "../scheduler/lease";
@@ -14,19 +12,18 @@ import { schedulesPaused } from "../data/deplo-move/schedules";
 import { listAllServers } from "../data/servers/roster";
 import { refreshEpss } from "./epss";
 import { fetchKevCves } from "./kev";
-import { matchWorkloads, storeKev } from "./match";
+import { matchWorkloads } from "./match";
 import { OsvUnavailableError } from "./osv";
 import { securityState, stampSecurityState } from "./state";
-import {
-  dropUnusedInventories,
-  refreshRegistryStates,
-  refreshServer,
-} from "./workloads";
+import { dropUnusedInventories, refreshServer } from "./workloads";
+import { messageOf } from "../utils";
+import { storeKev } from "./vuln-cache";
+import { refreshRegistryStates } from "./registry-states";
 
 const TICK_MS = 5 * 60_000;
 // A deploy's containers settle first, then its image is read.
 const SOON_MS = 20_000;
-export const FULL_MATCH_EVERY_MS = 6 * 60 * 60_000;
+const FULL_MATCH_EVERY_MS = 6 * 60 * 60_000;
 const KEV_EVERY_MS = 24 * 60 * 60_000;
 
 interface SchedulerState {
@@ -42,7 +39,7 @@ const STATE_KEY = Symbol.for("deplo.security-updates.scheduler");
 const g = globalThis as unknown as { [STATE_KEY]?: SchedulerState };
 const state: SchedulerState = (g[STATE_KEY] ??= {
   started: false,
-  owner: `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`,
+  owner: leaseOwner(),
   ticking: false,
   wanted: false,
   soon: null,
@@ -79,7 +76,7 @@ export async function runSecurityUpdatesTick(
         await stampSecurityState({ kevFetchedAt: now.toISOString() });
       } catch (e) {
         console.warn(
-          `[security-updates] known-exploited list: ${e instanceof Error ? e.message : String(e)}`,
+          `[security-updates] known-exploited list: ${messageOf(e)}`,
         );
       }
     }
@@ -93,9 +90,7 @@ export async function runSecurityUpdatesTick(
       // After the match, so a CVE found in this pass is scored today.
       if (daily)
         await refreshEpss(now).catch((e) =>
-          console.warn(
-            `[security-updates] EPSS scores: ${e instanceof Error ? e.message : String(e)}`,
-          ),
+          console.warn(`[security-updates] EPSS scores: ${messageOf(e)}`),
         );
     } catch (e) {
       if (!(e instanceof OsvUnavailableError)) throw e;

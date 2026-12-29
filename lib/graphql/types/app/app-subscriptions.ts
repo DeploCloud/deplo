@@ -9,11 +9,12 @@ import { pubSub, type TeamChangeKind } from "../../pubsub";
 import { Repeater } from "@graphql-yoga/subscription";
 import { liveKeys, liveStream } from "../../live-stream";
 import { countActiveDeploymentsForTeam } from "@/lib/data/deployments/deployment-queries";
+import { ungatedMembership } from "@/lib/membership";
 import { userError } from "../../../i18n/user-error";
 
 builder.subscriptionType({});
 
-export interface ShellPulse {
+interface ShellPulse {
   activeDeployments: number;
   changed: TeamChangeKind | null;
   changedBy: string | null;
@@ -30,7 +31,7 @@ const ShellPulseRef = builder.objectRef<ShellPulse>("ShellPulse").implement({
     changed: t.exposeString("changed", {
       nullable: true,
       description:
-        'Set when the team changed: "activity" (someone\'s action or a finished deploy), "backup" or "cron" (a run started or ended). Null when only the count moved.',
+        'Set when the team changed: "activity" (someone\'s action or a finished deploy), "backup" or "cron" (a run started or ended) or "extension" (an extension did something in it). Null when only the count moved.',
     }),
     changedBy: t.exposeString("changedBy", {
       nullable: true,
@@ -88,11 +89,10 @@ export function activeDeploymentsStream(
 ) {
   return liveStream(async function* (track): AsyncGenerator<number> {
     if (!teamId || !userId) throw userError("api.notSignedIn");
+    const changes = track(pubSub.subscribe("appActivity", teamId));
     let last = await countActiveDeploymentsForTeam(teamId, userId);
     yield last;
-    for await (const changedId of track(
-      pubSub.subscribe("appActivity", teamId),
-    )) {
+    for await (const changedId of changes) {
       void changedId;
       const next = await countActiveDeploymentsForTeam(teamId, userId);
       if (next === last) continue;
@@ -102,23 +102,35 @@ export function activeDeploymentsStream(
   });
 }
 
-const CHANGE_KINDS: readonly TeamChangeKind[] = ["activity", "backup", "cron"];
+const CHANGE_KINDS: readonly TeamChangeKind[] = [
+  "activity",
+  "backup",
+  "cron",
+  "extension",
+];
 
 async function* tagged<T>(source: AsyncIterable<string>, tag: T) {
   for await (const payload of source) yield { tag, payload };
 }
 
-// A team change costs no query: only the deploy count is read again, and only when a deploy moved.
+// A team change reads only the membership; the deploy count is read again when a deploy moved.
 export function shellPulseStream(teamId: string | null, userId: string | null) {
   return liveStream(async function* (track): AsyncGenerator<ShellPulse> {
     if (!teamId || !userId) throw userError("api.notSignedIn");
+    const deploys = track(pubSub.subscribe("appActivity", teamId));
+    const team = track(pubSub.subscribe("teamChanged", teamId));
     let count = await countActiveDeploymentsForTeam(teamId, userId);
     yield { activeDeployments: count, changed: null, changedBy: null };
     const events = Repeater.merge([
-      tagged(track(pubSub.subscribe("appActivity", teamId)), "deploy" as const),
-      tagged(track(pubSub.subscribe("teamChanged", teamId)), "team" as const),
+      tagged(deploys, "deploy" as const),
+      tagged(team, "team" as const),
     ]);
     for await (const { tag, payload } of events) {
+      if (!(await ungatedMembership(userId, teamId))) {
+        // Closed first: the merge cannot end while a source still waits for its next ping.
+        await Promise.all([deploys.return?.(), team.return?.()]);
+        return;
+      }
       if (tag === "deploy") {
         const next = await countActiveDeploymentsForTeam(teamId, userId);
         if (next === count) continue;
@@ -162,13 +174,10 @@ export function appStatusStream(
     if (!teamId || !userId) throw userError("apps.notFound");
     const project = await findAppSummaryBySlugForTeam(slug, teamId, userId);
     if (!project) throw userError("apps.notFound");
-    const appId = project.id;
-
+    const changes = track(pubSub.subscribe("appChanged", project.id));
     yield project;
 
-    for await (const changedId of track(
-      pubSub.subscribe("appChanged", appId),
-    )) {
+    for await (const changedId of changes) {
       const next = await summarizeForTeam(changedId, teamId, userId);
       if (!next) return;
       yield next;
@@ -183,18 +192,15 @@ export function appsStatusStream(
 ) {
   return liveStream(async function* (track): AsyncGenerator<AppSummary> {
     if (!teamId || !userId) throw userError("apps.notFound");
-    const found: string[] = [];
+    const changes: AsyncIterable<string>[] = [];
     for (const slug of liveKeys(slugs)) {
       const project = await findAppSummaryBySlugForTeam(slug, teamId, userId);
       if (!project) continue;
-      found.push(project.id);
+      changes.push(track(pubSub.subscribe("appChanged", project.id)));
       yield project;
     }
-    if (found.length === 0) return;
+    if (changes.length === 0) return;
 
-    const changes = found.map((id) =>
-      track(pubSub.subscribe("appChanged", id)),
-    );
     for await (const changedId of Repeater.merge(changes)) {
       const next = await summarizeForTeam(changedId, teamId, userId);
       if (next) yield next;

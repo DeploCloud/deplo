@@ -60,6 +60,27 @@ test("a scoped member sees only the backups of apps in their scope, a whole-team
   );
 });
 
+test("the backups of an app in a folder nobody shared stay out of sight", async () => {
+  await h.pg.exec(`
+    insert into folders (id, team_id, name, owner_user_id, created_at, updated_at)
+      select 'fld_private', team_id, 'Private', '${ADMIN}', now(), now()
+      from apps where id = '${APP_OUT_PRC}';
+    update apps set folder_id = 'fld_private' where id = '${APP_OUT_PRC}';`);
+  const gone = { id: "gone", targetKind: "app" as const, appId: null };
+  await as(DEV, async () => {
+    assert.deepEqual(
+      (await filterBackupsToScope([...ROWS, gone])).map((r) => r.id),
+      ["in", "db", "gone"],
+    );
+    assert.equal(await backupTargetInScope("app", APP_OUT_PRC), false);
+    assert.equal(await backupTargetInScope("app", "app_deleted"), true);
+  });
+  assert.equal(
+    await as(ADMIN, () => backupTargetInScope("app", APP_OUT_PRC)),
+    true,
+  );
+});
+
 test("an app backup is gated on the app, anything else on the whole team", async () => {
   await grant("manage_backups");
   const db = { targetKind: "database" as const, appId: null };

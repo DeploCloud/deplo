@@ -13,7 +13,7 @@ const SLIDE = { duration: 0.3, ease: [0.25, 1, 0.5, 1] } as const;
 export const SLIDING_ITEM_FOCUS =
   "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:ring-offset-0 focus-visible:outline-none";
 
-export interface SlideRect {
+interface SlideRect {
   top: number;
   left: number;
   width: number;
@@ -145,14 +145,8 @@ function SlidingIndicator({
   );
 }
 
-export function SlidingUnderline({
-  rect,
-  className,
-}: {
-  rect: SlideRect | null;
-  className?: string;
-}) {
-  return <SlidingIndicator rect={rect} className={className} underline />;
+export function SlidingUnderline({ rect }: { rect: SlideRect | null }) {
+  return <SlidingIndicator rect={rect} underline />;
 }
 
 export function SlidingBackground(props: {

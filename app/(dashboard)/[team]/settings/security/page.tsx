@@ -7,8 +7,8 @@ import {
   userHasPasskey,
 } from "@/lib/passkey-policy";
 import { passkeyRelyingParty, publicBaseUrl } from "@/lib/public-url";
-import { listMySessions } from "@/lib/data/sessions";
-import { listMyPasskeys } from "@/lib/data/passkeys";
+import { listMySessions } from "@/lib/data/account/sessions";
+import { listMyPasskeys } from "@/lib/data/account/passkeys";
 import { PageHeader } from "@/components/shared/page-header";
 import { SecurityTabs } from "@/components/settings/security/security-tabs";
 

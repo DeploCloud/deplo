@@ -5,6 +5,7 @@
 # a host that cannot finish says so in ten seconds instead of after installing
 # Docker. Failures stop the run (--force overrides); warnings never do.
 phase "Preflight"
+update_step check
 
 PF_FAIL=0
 PF_WARN=0
@@ -52,10 +53,14 @@ if [ "${CPU_CORES:-0}" -ge 2 ]; then ok "CPU: ${CPU_CORES} cores"
 elif [ "${CPU_CORES:-0}" -ge 1 ]; then pf_warn "Only ${CPU_CORES} CPU $(plural "$CPU_CORES" core)." "A build takes the whole machine. 2 cores is the minimum, 4 the recommendation."
 else skip "CPU: cannot tell how many cores this host has"; fi
 
+# An update only adds the new version's image, and a takeover's worker already has it.
+DISK_NEED=8
+[ "$FIRST_INSTALL" = true ] || DISK_NEED=4
+[ "$TAKEOVER_WORKER" != true ] || DISK_NEED=0
 DISK_GB="$(df -PBG / 2>/dev/null | awk 'NR==2 {gsub("G","",$4); print $4}' || true)"
 if [ "${DISK_GB:-0}" -ge 30 ]; then ok "Disk: ${DISK_GB} GB free on /"
-elif [ "${DISK_GB:-0}" -ge 8 ]; then pf_warn "${DISK_GB} GB free on /." "Images and build caches grow fast; 30 GB is the recommended minimum."
-else pf_fail "Only ${DISK_GB:-0} GB free on /." "Docker images alone need more than this. Free some space and re-run."; fi
+elif [ "${DISK_GB:-0}" -ge "$DISK_NEED" ]; then pf_warn "${DISK_GB} GB free on /." "Images and build caches grow fast; 30 GB is the recommended minimum."
+else pf_fail "Only ${DISK_GB:-0} GB free on /." "Deplo's own images need $DISK_NEED GB. Free some space and re-run."; fi
 
 # Docker -----------------------------------------------------------------------
 if command -v docker >/dev/null 2>&1; then
@@ -233,7 +238,7 @@ NAT64_PENDING=false
 if [ "$IPV6_ONLY" = true ] && [ "${DEPLO_SKIP_NET_CHECKS:-0}" != 1 ]; then
   if [ "$CHECK_ONLY" != true ]; then
     ensure_nat64 || PF_FAIL=$((PF_FAIL + 1))
-    if [ "$IMAGE_PINNED" = false ] && [ "$DEPLO_VERSION" = latest ]; then
+    if [ "$IMAGE_PINNED" = false ] && { [ "$DEPLO_VERSION" = latest ] || [ "${VERSION_UNKNOWN:-false}" = true ]; }; then
       resolve_version
       route_through_stops
       DEPLO_IMAGE="ghcr.io/deplocloud/deplo:${DEPLO_VERSION}"
@@ -254,11 +259,17 @@ else
   [ "$NAT64_PENDING" = true ] || can_reach "https://ghcr.io/v2/" || NET_BAD="$NET_BAD ghcr.io"
   command -v docker >/dev/null 2>&1 || can_reach "https://download.docker.com" || NET_BAD="$NET_BAD download.docker.com"
   spin_kill
-  if [ -n "$NET_BAD" ]; then
+  if [ -n "$NET_BAD" ] && [ "$TAKEOVER_WORKER" = true ]; then
+    pf_warn "Cannot reach:$NET_BAD." "The takeover goes on: Deplo's image is already on this machine."
+  elif [ -n "$NET_BAD" ]; then
     pf_fail "Cannot reach:$NET_BAD." "Deplo pulls its image from ghcr.io. Check egress, a proxy, or a firewall."
   elif [ "$NAT64_PENDING" != true ]; then
     ok "Outbound HTTPS reaches ghcr.io"
   fi
+fi
+# Going on would put the installed version back and call it an update.
+if [ "${VERSION_UNKNOWN:-false}" = true ] && [ "$FIRST_INSTALL" = false ] && [ "$NAT64_PENDING" = false ]; then
+  pf_fail "GitHub did not say which version of Deplo is the newest." "Try again in a few minutes, or name one with --version <version>."
 fi
 
 # The IPv4 is asked of the internet too: behind NAT the host's own is private.
@@ -298,12 +309,10 @@ FALLBACK_HOST="deplo-$(ip_label "$TARGET_IP" || ip_hex 127.0.0.1).deplo.site"
 # What the panel serves RIGHT NOW. Its settings page moves the panel's address and
 # its certificate contact by rewriting the proxy's stack file, never this .env, so
 # re-rendering from .env put a panel on its own domain back on the generated host.
-live_panel_route() { # "<host> <web|websecure>" of the deplo-panel router
+live_panel_route() { # the host of the deplo-panel router
   [ -f "$TRAEFIK_COMPOSE" ] || return 0
   awk '
-    /Host\(`/ && host == "" { host = $0; sub(/^.*Host\(`/, "", host); sub(/`\).*$/, "", host); next }
-    host != "" && /^[[:space:]]*-[[:space:]]*websecure[[:space:]]*$/ { print host, "websecure"; exit }
-    host != "" && /^[[:space:]]*-[[:space:]]*web[[:space:]]*$/ { print host, "web"; exit }
+    /Host\(`/ { sub(/^.*Host\(`/, ""); sub(/`\).*$/, ""); print; exit }
   ' "$TRAEFIK_COMPOSE"
 }
 # The Cloudflare Tunnel connector the panel runs beside its proxy, carried over as it is:
@@ -340,14 +349,21 @@ names_this_machine() {
   return 1
 }
 
+# The public address did not answer this time, and the host embeds a public IPv4: behind NAT it may still be ours.
+maybe_public_address() {
+  [ -n "$V4_LOCAL" ] && [ -z "$PUBLIC_IP" ] || return 1
+  case "$1" in *-v6-*) return 1 ;; esac
+  ! private_generated_host "$1"
+}
+
 # An update keeps the backup address the proxy routes, and keeps it off when it was turned off (#234). It
 # is named again only by a run that moves to the other kind of address, or once it names this machine no more.
 FALLBACK_OFF=false
 adopt_live_fallback() {
   [ "$MODE" = update ] || return 0
   [ -z "$FAMILY_FLAG" ] || [ "$FAMILY_FLAG" = "$(grep '^DEPLO_IP_FAMILY=' "$ENV_FILE" 2>/dev/null | cut -d= -f2- || true)" ] || return 0
-  local panel="" host
-  read -r panel _ <<<"$(live_panel_route)" || true
+  local panel host
+  panel="$(live_panel_route)"
   [ -n "$panel" ] || return 0
   host="$(live_panel_fallback)"
   if [ -z "$host" ]; then
@@ -355,18 +371,27 @@ adopt_live_fallback() {
     is_generated_host "$panel" || { FALLBACK_OFF=true; return 0; }
     host="$panel"
   fi
-  [ "${DEPLO_SKIP_NET_CHECKS:-0}" = 1 ] || names_this_machine "$host" || return 0
+  [ "${DEPLO_SKIP_NET_CHECKS:-0}" = 1 ] || names_this_machine "$host" || maybe_public_address "$host" || return 0
   FALLBACK_HOST="$host"
 }
 
 # The domain, before Let's Encrypt is asked for anything -------------------------
 # A certificate ordered for a name that does not point here fails the HTTP-01
 # challenge and eats a rate limit that lasts an hour. Resolve it first.
-PANEL_HTTPS=true
+if [ -n "${DEPLO_DOMAIN:-}" ]; then
+  TYPED_DOMAIN="$DEPLO_DOMAIN"
+  DEPLO_DOMAIN="$(domain_host "$TYPED_DOMAIN")"
+  case "$DEPLO_DOMAIN" in
+    "" | *[!a-z0-9.:-]*)
+      err "'$TYPED_DOMAIN' is not a domain. Pass one like panel.example.com."
+      UI_ERR_SEEN=1
+      exit 1 ;;
+  esac
+fi
 adopt_live_panel_route() {
   [ "$MODE" = update ] && [ -z "${DEPLO_DOMAIN:-}" ] && [ -f "$ENV_FILE" ] || return 0
-  local host="" entry=""
-  read -r host entry <<<"$(live_panel_route)" || true
+  local host
+  host="$(live_panel_route)"
   # Nothing to read from: an instance installed before the panel owned its route.
   if [ -z "$host" ]; then
     DEPLO_DOMAIN="$(grep '^DEPLO_DOMAIN=' "$ENV_FILE" | cut -d= -f2- || true)"
@@ -376,8 +401,6 @@ adopt_live_panel_route() {
   # A generated host is not a domain: storing it as one would pin the panel to an
   # IP that moves, or to the kind of address this run is moving off.
   is_generated_host "$host" || DEPLO_DOMAIN="$host"
-  # Plain http is the operator's advanced opt-out, made from the panel itself.
-  [ "$entry" != web ] || PANEL_HTTPS=false
 }
 adopt_live_panel_route
 adopt_live_fallback
@@ -388,10 +411,9 @@ if [ -n "${DEPLO_DOMAIN:-}" ] && [ "$DEPLO_DOMAIN" = "${LIVE_PANEL_HOST:-}" ]; t
   TRAEFIK_TUNNEL_SERVICE="$(live_tunnel_service)"
 fi
 
-# A bare address reads as a domain to the lexical check below, and no certificate
-# authority issues for one. The generated host is the better answer.
-if [ -n "${DEPLO_DOMAIN:-}" ] && { ip_hex "${DEPLO_DOMAIN}" || ip_label "${DEPLO_DOMAIN}"; } >/dev/null 2>&1; then
-  pf_warn "'$DEPLO_DOMAIN' is an IP address, not a domain, so the dashboard stays on https://$FALLBACK_HOST."
+# An IPv4 is served on the proxy's own certificate. No route takes an IPv6 or a malformed one.
+if [ -n "${DEPLO_DOMAIN:-}" ] && ! is_ipv4 "$DEPLO_DOMAIN" && { ip_hex "${DEPLO_DOMAIN}" || ip_label "${DEPLO_DOMAIN}"; } >/dev/null 2>&1; then
+  pf_warn "'$DEPLO_DOMAIN' is not an address the dashboard can use, so it stays on https://$FALLBACK_HOST."
   DEPLO_DOMAIN=""
 fi
 
@@ -399,6 +421,8 @@ if is_real_domain "${DEPLO_DOMAIN:-}"; then
   DOMAIN_IPS="$(resolve_target "$DEPLO_DOMAIN" | tr '\n' ' ' | sed 's/ *$//' || true)"
   if [ -n "$TRAEFIK_TUNNEL_SERVICE" ]; then
     ok "$DEPLO_DOMAIN $G_ARROW Cloudflare Tunnel"
+  elif is_ipv4 "$DEPLO_DOMAIN"; then
+    ok "$DEPLO_DOMAIN, HTTPS on Deplo's own certificate"
   elif [ -z "$DOMAIN_IPS" ]; then
     pf_warn "$DEPLO_DOMAIN does not resolve yet." \
       "Point its $DNS_RECORD record at $TARGET_IP.$([ "$FALLBACK_OFF" = true ] || printf ' The dashboard answers on https://%s meanwhile.' "$FALLBACK_HOST")"

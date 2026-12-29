@@ -6,6 +6,7 @@ import { and, asc, desc, eq, gt, inArray, isNotNull, ne } from "drizzle-orm";
 import { decryptSecretOrThrow } from "../../crypto";
 import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { cronRuns } from "../../db/schema/control-plane/crons";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
 import { extensionInstallations } from "../../db/schema/control-plane/extensions";
@@ -24,6 +25,10 @@ import {
   installationFilesPresent,
   restoreInstallationFiles,
 } from "../../extensions/files";
+import {
+  imageDevKey,
+  reconcileProfileExtension,
+} from "../../extensions/preinstall";
 import type {
   MoveWorkloadState,
   TargetMoveState,
@@ -37,10 +42,11 @@ import { invalidateSchedulesPaused } from "./schedules";
 import { recordForEveryTeam } from "./source-row";
 import { MoveClaims } from "./workload-claims";
 import { copyWorkload } from "./workload-copy";
+import { activityText } from "../../i18n/activity-text";
 
 // The new Deplo's half of a Deplo move (ADR-0035): copy the database, then deploy and fill every workload here.
 export type TargetMoveRow = typeof deploMoves.$inferSelect;
-export type TargetMoveServerRow = typeof deploMoveServers.$inferSelect;
+type TargetMoveServerRow = typeof deploMoveServers.$inferSelect;
 export type TargetMoveWorkloadRow = typeof deploMoveWorkloads.$inferSelect;
 
 // What the public status says instead of an error it must not repeat.
@@ -52,6 +58,8 @@ export const SKIPPED_NOTE =
   "Its data never came across: restore it from a backup.";
 export const MIGRATION_STOPPED_NOTE =
   "Stopped by the Deplo move: the old Deplo still runs it.";
+const CRON_RUN_THERE =
+  "The old Deplo had this run going when it was copied: how it ended is there.";
 const STOPPED_HERE = "The move stopped because of an error on this Deplo.";
 const STOPPED = "The move was stopped.";
 
@@ -169,7 +177,7 @@ export async function setMoveState(
   invalidateFrozen();
 }
 
-export async function markWorkload(
+async function markWorkload(
   moveId: string,
   w: Pick<TargetMoveWorkloadRow, "kind" | "workloadId">,
   state: MoveWorkloadState,
@@ -212,7 +220,7 @@ function fromTheDatabase(o: ErrorLink): boolean {
 }
 
 // Only sentences this code wrote reach the row; a database error is logged by its code and names alone.
-export function sentenceOf(e: unknown, fallback: string): string {
+function sentenceOf(e: unknown, fallback: string): string {
   const chain = causeChain(e);
   if (chain.some(fromTheDatabase)) {
     const pg = chain.find((o) => typeof o.code === "string") ?? {};
@@ -274,7 +282,7 @@ async function copyEverything(
   invalidateFrozen();
   invalidateSchedulesPaused();
   await recordForEveryTeam(
-    `Copied this Deplo here from ${row.peerUrl}`,
+    activityText("move.copiedHere", { peer: row.peerUrl ?? "" }),
     row.startedBy,
   ).catch((e) =>
     console.error(
@@ -314,6 +322,17 @@ async function recordCopy(
     .update(deploymentsTable)
     .set({ status: "canceled" })
     .where(inArray(deploymentsTable.status, ["queued", "building"]));
+  // A cron run waiting to be tried again would run its command on both Deplos.
+  await tx
+    .update(cronRuns)
+    .set({
+      status: "lost",
+      error: CRON_RUN_THERE,
+      finishedAt: now,
+      agentJobId: null,
+      nextAttemptAt: null,
+    })
+    .where(eq(cronRuns.status, "running"));
   // Its migrations too: driven from here as well, every import would run twice.
   await tx
     .update(migrationRuns)
@@ -418,12 +437,16 @@ async function copyExtensionFiles(
   signal: AbortSignal,
 ): Promise<void> {
   const installed = await getDb()
-    .select({ id: extensionInstallations.id })
+    .select({
+      id: extensionInstallations.id,
+      version: extensionInstallations.version,
+      origin: extensionInstallations.origin,
+    })
     .from(extensionInstallations)
     .where(ne(extensionInstallations.status, "removed"));
-  for (const { id } of installed) {
+  for (const { id, version, origin } of installed) {
     signal.throwIfAborted();
-    if (await installationFilesPresent(id)) continue;
+    if (await installationFilesPresent(id, version)) continue;
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of moveClient.extension(c, id, signal)) {
@@ -434,11 +457,15 @@ async function copyExtensionFiles(
         );
       chunks.push(chunk);
     }
-    await restoreInstallationFiles(id, Buffer.concat(chunks));
+    await restoreInstallationFiles(
+      id,
+      Buffer.concat(chunks),
+      origin === "profile" ? { devKey: await imageDevKey() } : undefined,
+    );
   }
 }
 
-export function skippedSentence(left: number): string {
+function skippedSentence(left: number): string {
   if (left === 0)
     return "Finished without the old Deplo: everything came across.";
   return `Finished without the old Deplo: ${left === 1 ? "1 app or database was" : `${left} apps or databases were`} left out.`;
@@ -491,33 +518,46 @@ export async function finishWithoutOldDeplo(
   invalidateFrozen();
   if (!left) return false;
   await recordForEveryTeam(
-    `Finished copying this Deplo here without the old one at ${left.peerUrl ?? "its old address"}: ${
-      left.count === 1
-        ? "1 app or database was left out"
-        : `${left.count} apps or databases were left out`
-    }`,
+    activityText("move.finishedWithout", {
+      peer: left.peerUrl ?? "none",
+      count: left.count,
+    }),
     actor,
   );
   return true;
 }
 
-// The boot one-shots a frozen Deplo skipped: they find the copied backups, cleanups and deletes in flight.
+// The boot one-shots a frozen Deplo skipped and the copy needs now: the rest wait for the next start.
 async function runSkippedBootJobs(): Promise<void> {
   const jobs: [string, () => Promise<unknown>][] = [
     [
       "deployment reconcile",
       async () => {
         const { reconcileInFlightDeployments } =
-          await import("../../deploy/build/deployment-state");
+          await import("../../deploy/build/restart-recovery");
         const { startDeployQueue } = await import("../../deploy/deploy-queue");
         await reconcileInFlightDeployments();
         await startDeployQueue();
       },
     ],
     [
+      "database reconcile",
+      async () =>
+        (
+          await import("../databases/provision")
+        ).reconcileInterruptedDatabases(),
+    ],
+    [
       "backup reconcile",
       async () =>
         (await import("../backups/orphan-sweep")).reconcileInFlightBackupRuns(),
+    ],
+    [
+      "restore reconcile",
+      async () =>
+        (
+          await import("../backups/orphan-sweep")
+        ).reconcileInterruptedRestores(),
     ],
     [
       "cleanup reconcile",
@@ -535,6 +575,7 @@ async function runSkippedBootJobs(): Promise<void> {
       async () =>
         (await import("../../auth/oauth-resources")).reconcileOAuthResources(),
     ],
+    ["hosting extension", () => reconcileProfileExtension()],
   ];
   for (const [name, job] of jobs)
     await job().catch((e) =>

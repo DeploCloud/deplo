@@ -20,7 +20,7 @@ import type {
   SourceServer,
 } from "../model";
 
-export const DOKPLOY_DB_KINDS = [
+const DOKPLOY_DB_KINDS = [
   "postgres",
   "mysql",
   "mariadb",
@@ -28,7 +28,7 @@ export const DOKPLOY_DB_KINDS = [
   "redis",
   "libsql",
 ] as const;
-export type DokployDbKind = (typeof DOKPLOY_DB_KINDS)[number];
+type DokployDbKind = (typeof DOKPLOY_DB_KINDS)[number];
 
 const DOKPLOY_PANEL: PanelIdentity = { name: "Dokploy", portHint: ":3000" };
 
@@ -176,21 +176,21 @@ export async function getEnvironment(
   }
 }
 
-export function getApplication(
+function getApplication(
   c: SourceCredential,
   applicationId: string,
 ): Promise<SourceApplication> {
   return get<SourceApplication>(c, "application.one", { applicationId });
 }
 
-export function getCompose(
+function getCompose(
   c: SourceCredential,
   composeId: string,
 ): Promise<SourceCompose> {
   return get<SourceCompose>(c, "compose.one", { composeId });
 }
 
-export function getDatabase(
+function getDatabase(
   c: SourceCredential,
   kind: DokployDbKind,
   id: string,
@@ -256,7 +256,7 @@ export async function readTraefikConfig(
   }
 }
 
-export interface DokployDestination {
+interface DokployDestination {
   destinationId?: string | null;
   name?: string | null;
   endpoint?: string | null;
@@ -266,7 +266,7 @@ export interface DokployDestination {
   secretAccessKey?: string | null;
 }
 
-export interface DokployVolumeBackup {
+interface DokployVolumeBackup {
   volumeBackupId?: string | null;
   name?: string | null;
   volumeName?: string | null;
@@ -355,7 +355,7 @@ export async function listOrganizations(
   }
 }
 
-export interface DokployContainer {
+interface DokployContainer {
   containerId: string;
   name: string;
   state: string;
@@ -378,7 +378,7 @@ export async function listAppContainers(
   return Array.isArray(rows) ? rows : [];
 }
 
-export interface DokployNetwork {
+interface DokployNetwork {
   networkId: string;
   name: string;
 }
@@ -392,7 +392,7 @@ export async function listNetworks(
   return Array.isArray(rows) ? rows : [];
 }
 
-export interface DokployInspect {
+interface DokployInspect {
   Name?: string;
   State?: { Running?: boolean; Status?: string };
   Mounts?: {
@@ -423,6 +423,16 @@ const STOP_PROCEDURE: Record<string, string> = {
   mongo: "mongo.stop",
   redis: "redis.stop",
 };
+
+// Refused before it looks for the app, so only a key that may stop one gets to "not found".
+export async function canStop(c: SourceCredential): Promise<boolean> {
+  try {
+    await stopService(c, "application", "deplo-probe");
+  } catch (e) {
+    return !(e instanceof Error && e.message.includes("(403)"));
+  }
+  return true;
+}
 
 export async function stopService(
   c: SourceCredential,

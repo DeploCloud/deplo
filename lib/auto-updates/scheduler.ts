@@ -1,32 +1,32 @@
 import "server-only";
 
-import { hostname } from "node:os";
-import { randomBytes } from "node:crypto";
-
 import { and, eq, inArray, or } from "drizzle-orm";
 
 import {
   acquireLease,
+  leaseOwner,
   AUTO_UPDATE_LEASE,
   releaseLease,
 } from "../scheduler/lease";
 import { getDb } from "../db/client";
 import { backupRuns } from "../db/schema/control-plane/backups";
-import { databases } from "../db/schema/control-plane/databases";
 import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { deployments } from "../db/schema/control-plane/deployments";
 import { dockerCleanupRuns } from "../db/schema/control-plane/docker-cleanup";
 import { migrationRuns } from "../db/schema/control-plane/migration";
-import { autoUpdatePlan } from "../data/auto-updates";
+import { autoUpdatePlan, readAutoUpdateSettings } from "../data/updates/auto";
+import { PRERELEASE_READ } from "../data/updates/deplo-github";
+import { developerMode } from "../data/developer-mode/settings";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
+import { hasPendingLockLike } from "../data/keyed-mutex";
 import {
   logUpdateEvent,
   markAnnounced,
   settleUnfinishedUpdates,
   unannouncedAutomatic,
   type UpdateLogEntry,
-} from "../data/update-log";
+} from "../data/updates/log";
 import {
   BACKGROUND_READ,
   getUpdateInfo,
@@ -34,11 +34,12 @@ import {
 } from "../data/updates";
 import { dispatchToTeams } from "../notify/dispatch";
 import { localized } from "../notify/text";
-import { allTeamIds } from "../notify/server-teams";
+import { teamsForInstanceAlerts } from "../notify/server-teams";
 import { decideAutoUpdate, type AutoUpdateStep } from "./decide";
 import { currentSlot } from "./window";
 
-const TICK_MS = 5 * 60_000;
+const MINUTE_MS = 60_000;
+const TICK_MINUTES = 5;
 const FIRST_TICK_MS = 2 * 60_000;
 
 interface SchedulerState {
@@ -51,12 +52,16 @@ const STATE_KEY = Symbol.for("deplo.auto-updates.scheduler");
 const g = globalThis as unknown as { [STATE_KEY]?: SchedulerState };
 const state: SchedulerState = (g[STATE_KEY] ??= {
   started: false,
-  owner: `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`,
+  owner: leaseOwner(),
   ticking: false,
 });
 
 /** Work a restart of Deplo would break, named for the log. Queued deploys survive a restart. */
 export async function workInProgress(): Promise<string | null> {
+  // Neither has a row that says so: cut short, both leave the data wiped or stopped halfway.
+  if (hasPendingLockLike(/^restore:/)) return "A restore was running";
+  if (hasPendingLockLike(/^db_/)) return "A database was being changed";
+  if (hasPendingLockLike(/^app-lifecycle:/)) return "An app was being changed";
   const db = getDb();
   const probes: [string, () => Promise<unknown[]>][] = [
     [
@@ -75,15 +80,6 @@ export async function workInProgress(): Promise<string | null> {
           .select({ id: backupRuns.id })
           .from(backupRuns)
           .where(eq(backupRuns.status, "running"))
-          .limit(1),
-    ],
-    [
-      "A database was being restored",
-      () =>
-        db
-          .select({ id: databases.id })
-          .from(databases)
-          .where(eq(databases.status, "restoring"))
           .limit(1),
     ],
     [
@@ -173,12 +169,12 @@ function announcement(e: UpdateLogEntry) {
   };
 }
 
-export async function announceAutomaticUpdates(): Promise<void> {
+async function announceAutomaticUpdates(): Promise<void> {
   const pending = await unannouncedAutomatic();
   if (pending.length === 0) return;
-  const teams = await allTeamIds();
+  const teams = await teamsForInstanceAlerts();
   for (const e of pending) {
-    if (teams.length > 0) await dispatchToTeams(teams, announcement(e));
+    await dispatchToTeams(teams, announcement(e));
     await markAnnounced(e.id);
   }
 }
@@ -196,19 +192,24 @@ export async function runAutoUpdateTick(
     await settleUnfinishedUpdates(now.getTime());
     await announceAutomaticUpdates();
 
-    const plan = await autoUpdatePlan(await getUpdateInfo(BACKGROUND_READ));
-    const { settings, info } = plan;
-    const inSlot = currentSlot(now, settings.hour, plan.timezone) !== null;
+    const { prerelease } = await readAutoUpdateSettings();
+    const plan = await autoUpdatePlan(
+      await getUpdateInfo(prerelease ? PRERELEASE_READ : BACKGROUND_READ),
+    );
+    const { settings, info, target } = plan;
+    const inSlot =
+      plan.asap || currentSlot(now, settings.hour, plan.timezone) !== null;
     const step = decideAutoUpdate({
       now,
       hour: settings.hour,
       timezone: plan.timezone,
       active: settings.enabled && plan.blockedBy === null,
+      asap: plan.asap,
       postponedUntil: settings.postponedUntil,
-      next: info.next,
+      next: target.version,
       nextPublishedAt: info.nextPublishedAt,
       securityFix: info.securityFix !== null,
-      manualUpdate: info.manualUpdate,
+      manualUpdate: target.manualUpdate,
       log: plan.log,
       busy: inSlot ? await workInProgress() : null,
     });
@@ -224,12 +225,14 @@ export async function runAutoUpdateTick(
       });
     if (step.kind === "hold") await announceAutomaticUpdates();
     if (step.kind === "install")
-      await startDeploUpdate({ trigger: "automatic", actor: null }).catch(
-        async (e) => {
-          console.error("[deplo] automatic update could not start:", e);
-          await announceAutomaticUpdates();
-        },
-      );
+      await startDeploUpdate({
+        trigger: "automatic",
+        actor: null,
+        commit: target.commit,
+      }).catch(async (e) => {
+        console.error("[deplo] automatic update could not start:", e);
+        await announceAutomaticUpdates();
+      });
     return step;
   } catch (e) {
     console.error("[deplo] automatic updates tick failed:", e);
@@ -239,10 +242,25 @@ export async function runAutoUpdateTick(
   }
 }
 
+/** Every five minutes, or every one while developer mode's commits install themselves. */
+export async function tickDue(minute: number): Promise<boolean> {
+  if (minute % TICK_MINUTES === 0) return true;
+  const [mode, settings] = await Promise.all([
+    developerMode(),
+    readAutoUpdateSettings(),
+  ]);
+  return mode.enabled && settings.enabled && settings.prerelease;
+}
+
 export function startAutoUpdateScheduler(): void {
   if (state.started) return;
   state.started = true;
-  const timer = setInterval(() => void runAutoUpdateTick(), TICK_MS);
+  let minute = 0;
+  const timer = setInterval(() => {
+    void tickDue(++minute)
+      .catch(() => false)
+      .then((due) => (due ? runAutoUpdateTick() : null));
+  }, MINUTE_MS);
   timer.unref?.();
   setTimeout(() => void runAutoUpdateTick(), FIRST_TICK_MS).unref?.();
 }

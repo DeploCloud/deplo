@@ -1,12 +1,13 @@
 import "server-only";
 
-import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, isAbsolute } from "node:path";
 
 import { checkPackage } from "@deplocloud/sdk/package";
 
 import { dataDir } from "../data-dir";
 import { newId } from "../ids";
+import { checkProfilePackage } from "./signing-keys";
 
 // The package as uploaded, kept beside its unpacked files: a Deplo move carries this one file.
 export const PACKAGE_FILE = "package.depx";
@@ -36,10 +37,13 @@ export async function unpackInto(
   zip: Uint8Array,
   contents: ReadonlyMap<string, Uint8Array>,
 ): Promise<void> {
-  const tmp = join(dirname(target), `.${newId("tmp")}`);
+  const tmp = join(
+    /* turbopackIgnore: true */ dirname(target),
+    `.${newId("tmp")}`,
+  );
   try {
     for (const [path, bytes] of contents) {
-      const file = join(tmp, path);
+      const file = join(/* turbopackIgnore: true */ tmp, path);
       const rel = relative(tmp, file);
       // checkPackage already refused these; this keeps a write outside `tmp` impossible.
       if (!rel || rel.startsWith("..") || isAbsolute(rel))
@@ -68,25 +72,40 @@ export async function unpackInto(
   if (had) await rm(old, { recursive: true, force: true }).catch(() => {});
 }
 
-/** A Deplo move puts an installation's files back from its package; one already whole is left alone. */
+/** A Deplo move puts an installation's files back from its package; the `profile`'s one only with a signature this build trusts. */
 export async function restoreInstallationFiles(
   id: string,
   zip: Uint8Array,
+  profile?: { devKey: string | null },
 ): Promise<void> {
   const dir = installationDir(id);
+  const broken = (why: string) =>
+    new Error(`The extension package did not come across whole: ${why}`);
   // Compat was checked where it was installed: it is the same release on both sides of a move.
   const checked = checkPackage(zip, { deploVersion: null });
-  if (!checked.ok)
-    throw new Error(
-      `The extension package did not come across whole: ${checked.message}`,
-    );
+  if (!checked.ok) throw broken(checked.message);
+  if (profile) {
+    const signed = checkProfilePackage(zip, profile.devKey, null);
+    if ("error" in signed) throw broken(signed.error);
+  }
   await mkdir(extensionsDir(), { recursive: true });
   await unpackInto(dir, zip, checked.contents);
 }
 
-export async function installationFilesPresent(id: string): Promise<boolean> {
-  return stat(join(installationDir(id), PACKAGE_FILE)).then(
-    () => true,
+/** Whether the installation's files are there, and of this version: a move given up may have left older ones. */
+export async function installationFilesPresent(
+  id: string,
+  version: string,
+): Promise<boolean> {
+  return readFile(join(installationDir(id), "manifest.json")).then(
+    (raw) => JSON.parse(new TextDecoder().decode(raw)).version === version,
     () => false,
   );
 }
+
+/** Whether the installation's files came from exactly this package. */
+export const installedFrom = (id: string, zip: Uint8Array): Promise<boolean> =>
+  readFile(join(installationDir(id), PACKAGE_FILE)).then(
+    (kept) => kept.equals(zip),
+    () => false,
+  );

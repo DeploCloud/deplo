@@ -17,11 +17,13 @@ import { isDeploHostServer } from "@/lib/deploy/domains";
 import { listApps } from "@/lib/data/apps/listing";
 import { listAllEnvironmentsForTeam } from "@/lib/data/environments";
 import {
+  requireActiveTeamId,
   canExposePorts,
   hasCapability,
   isInstanceAdmin,
   reachesWholeTeam,
 } from "@/lib/membership";
+import { capsServerChoice } from "@/lib/data/team-lifecycle/ceiling";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
@@ -32,6 +34,7 @@ import {
 import { StorageTabs } from "@/components/storage/storage-tabs";
 import { Badge } from "@/components/ui/badge";
 import { CreateDatabase } from "@/components/storage/create-database";
+import { dedicatedIpHint } from "@/lib/data/quotas/quota";
 import { instanceAdminNames } from "@/lib/data/members/instance-admins";
 import { DatabasesGrid } from "@/components/storage/databases-grid";
 import { CreateDestination } from "@/components/storage/create-destination";
@@ -100,6 +103,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     canControlDatabases,
     canDeleteDatabases,
     canMoveDatabases,
+    canRevealSecrets,
     canCreateDatabase,
     canManageDestinations,
     canManageBackups,
@@ -107,6 +111,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     mayUseCustomPath,
     serverChoices,
     environments,
+    deploPicks,
   ] = await Promise.all([
     listDatabases().then((rows) => withLogoSrc("database", rows)),
     listDestinations(),
@@ -118,6 +123,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     hasCapability("control_databases"),
     hasCapability("delete_databases"),
     hasCapability("move_databases"),
+    hasCapability("reveal_secrets"),
     hasCapability("create_databases"),
     hasCapability("manage_backup_destinations"),
     hasCapability("manage_backups"),
@@ -125,8 +131,13 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     isInstanceAdmin(),
     listServerChoices(),
     listAllEnvironmentsForTeam(),
+    requireActiveTeamId().then(capsServerChoice),
   ]);
 
+  const needsDedicatedIp = await dedicatedIpHint(
+    await requireActiveTeamId(),
+    mayExposePorts,
+  );
   const provisioned = new Set(
     servers.filter((s) => s.agent?.certFingerprint).map((s) => s.id),
   );
@@ -237,10 +248,12 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                   action={
                     canCreateDatabase ? (
                       <CreateDatabase
+                        serverChoice={!deploPicks}
                         servers={dbServers}
                         environments={dbEnvironments}
                         canCreate={canCreateDatabase}
                         canExposePorts={mayExposePorts}
+                        needsDedicatedIp={needsDedicatedIp}
                         autoOpen={autoOpenDatabase}
                         noServerHint={noServerHint}
                         size="sm"
@@ -251,7 +264,6 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
               }
             >
               <DatabasesGrid
-                key={[...databases.map((d) => d.id)].sort().join(",")}
                 databases={databases.map((d) => ({
                   ...d,
                   securityUpdates: dbSecurity.get(d.id),
@@ -261,15 +273,17 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
                 canConfigure={canManageDatabases}
                 canMove={canMoveDatabases}
                 canReorder={canManageDatabases}
-                canReveal={canManageDatabases}
+                canReveal={canRevealSecrets}
                 canControl={canControlDatabases}
                 canDelete={canDeleteDatabases}
                 createButton={
                   <CreateDatabase
+                    serverChoice={!deploPicks}
                     servers={dbServers}
                     environments={dbEnvironments}
                     canCreate={canCreateDatabase}
                     canExposePorts={mayExposePorts}
+                    needsDedicatedIp={needsDedicatedIp}
                     autoOpen={autoOpenDatabase}
                     noServerHint={noServerHint}
                   />

@@ -28,7 +28,7 @@ export function fitting(
   return widths.length;
 }
 
-/** Items on one row; the ones that do not fit fold into a +N chip that shows them on hover. */
+/** Items on one row; the ones that do not fit fold into a +N chip that shows them on hover or focus. */
 export function OneRow({
   items,
   className,
@@ -81,7 +81,11 @@ export function OneRow({
             </span>
           }
         >
-          <Badge variant="muted" className="tabular-nums">
+          <Badge
+            tabIndex={0}
+            variant="muted"
+            className="tabular-nums focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          >
             +{hidden.length}
           </Badge>
         </SimpleTooltip>

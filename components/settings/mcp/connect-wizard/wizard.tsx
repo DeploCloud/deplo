@@ -3,7 +3,11 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
-import { setSearchParam, useInitialParam, useUrlStep } from "@/lib/wizard-step";
+import {
+  setSearchParam,
+  useInitialParam,
+  useUrlStep,
+} from "@/lib/ui/wizard-step";
 import { toast } from "sonner";
 import { WizardStepper } from "@/components/shared/wizard-stepper";
 import type { ScopeSelection } from "@/components/settings/tokens/scope-picker/selection";
@@ -36,7 +40,7 @@ export function ConnectWizard({
   teamName,
   publicUrl,
   tree,
-  connectionCount,
+  connectedIds,
 }: {
   mcpEnabled: boolean;
   canConnect: boolean;
@@ -44,7 +48,7 @@ export function ConnectWizard({
   teamName: string;
   publicUrl: string;
   tree: ScopeTreeTeam[];
-  connectionCount: number;
+  connectedIds: string[];
 }) {
   const router = useRouter();
   const host = publicUrl.replace(/\/+$/, "") || "https://your-deplo-host";
@@ -62,7 +66,7 @@ export function ConnectWizard({
       url={url}
       https={https}
       tree={tree}
-      connectionCount={connectionCount}
+      connectedIds={connectedIds}
       onRestart={() => {
         setSearchParam("step", null);
         setSearchParam("agent", null);
@@ -82,7 +86,7 @@ function WizardRun({
   url,
   https,
   tree,
-  connectionCount,
+  connectedIds,
   onRestart,
   onRefresh,
 }: {
@@ -93,7 +97,7 @@ function WizardRun({
   url: string;
   https: boolean;
   tree: ScopeTreeTeam[];
-  connectionCount: number;
+  connectedIds: string[];
   onRestart: () => void;
   onRefresh: () => void;
 }) {
@@ -138,7 +142,7 @@ function WizardRun({
   const [connected, setConnected] = React.useState(false);
   const [attempt, setAttempt] = React.useState(0);
   const [round, setRound] = React.useState(0);
-  const [baseline] = React.useState(connectionCount);
+  const [known] = React.useState(connectedIds);
 
   const agent = agentId ? AGENTS.find((a) => a.id === agentId)! : null;
   const web = agent?.kind === "web";
@@ -147,7 +151,7 @@ function WizardRun({
   usePoll(
     async (signal) => {
       if (!agent) return false;
-      const hit = await probe(agent.kind, tokenId, baseline, signal);
+      const hit = await probe(agent.kind, tokenId, known, signal);
       if (signal.aborted) return;
       if (!hit) {
         setAttempt((n) => n + 1);
@@ -166,7 +170,7 @@ function WizardRun({
         attempt < POLL_LIMIT &&
         (step === "connect" || step === "done"),
       immediate: false,
-      key: `${agent?.id}:${tokenId}:${baseline}:${round}`,
+      key: `${agent?.id}:${tokenId}:${round}`,
     },
   );
 
@@ -325,7 +329,7 @@ function WizardRun({
           <ConnectGraphic
             state={scene}
             agent={agent}
-            className="h-auto w-64 xl:w-full"
+            className={GRAPHIC_SIZE}
           />
           {connected && <ConfettiBurst className="top-28" />}
         </>
@@ -441,13 +445,17 @@ function WizardFrame({
 }) {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_clamp(24rem,30vw,36rem)] xl:gap-12">
-      <div className="relative order-first flex justify-center pt-2 xl:sticky xl:top-24 xl:order-last xl:self-start xl:pt-16">
+      <div className="relative order-first flex justify-center pt-2 xl:sticky xl:top-24 xl:order-last xl:self-center">
         {graphic}
       </div>
       <div className="relative z-10 min-w-0">{children}</div>
     </div>
   );
 }
+
+// Placed by hand at each breakpoint: from xl it is wider than its column and leans left.
+const GRAPHIC_SIZE =
+  "h-auto w-72 xl:w-100.75 xl:-translate-x-1 xl:translate-y-15.75 2xl:w-125.5 2xl:-translate-x-6.25 2xl:translate-y-6.25 3xl:w-155.25 3xl:translate-y-0";
 
 const SKELETON_STEPS: StepId[] = ["agent", "connect", "done"];
 
@@ -456,9 +464,7 @@ export function ConnectWizardSkeleton() {
   const t = useTranslations("mcp.steps");
   return (
     <WizardFrame
-      graphic={
-        <ConnectGraphic state="idle" className="h-auto w-64 xl:w-full" />
-      }
+      graphic={<ConnectGraphic state="idle" className={GRAPHIC_SIZE} />}
     >
       <div inert className="max-w-xl min-w-0 space-y-6">
         <WizardStepper

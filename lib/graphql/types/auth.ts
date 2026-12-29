@@ -24,6 +24,7 @@ import {
   getRegistrationLinkInfo,
   getRegistrationLinkAssignments,
 } from "@/lib/data/members/registration-redeem";
+import { activate } from "@/lib/data/account-links/activation";
 import { normalizeUsername, USERNAME_MAX, USERNAME_MIN } from "@/lib/username";
 import { assertValidUsername } from "@/lib/auth/credential-rules";
 import {
@@ -37,6 +38,7 @@ import {
   clearLoginLimits,
   loginAccountLimits,
   rateLimit,
+  refundRateLimit,
   tooManyAttempts,
 } from "@/lib/security";
 import { clientAddressKey } from "@/lib/http/client-address";
@@ -174,6 +176,11 @@ const registerSchema = z.object({
   teamImage: z.string().max(MAX_AVATAR_STRING_LEN).nullish(),
 });
 
+const setupRefused = (res: { error?: unknown; field?: string }) =>
+  new GraphQLError(safeMessage(res.error), {
+    extensions: res.field ? { field: res.field } : undefined,
+  });
+
 builder.mutationFields((t) => ({
   login: t.field({
     type: AuthPayloadRef,
@@ -227,7 +234,11 @@ builder.mutationFields((t) => ({
           windowMs: 60 * 60_000,
         },
       ]);
-      if (limited) throw limited;
+      if (limited) {
+        // The limit stops the guessing before the alert's own count is reached.
+        void noteFailedLogin(who);
+        throw limited;
+      }
       const res = await verifyTwoFactorCode(
         code,
         args.recoveryCode ? "backup" : "totp",
@@ -236,6 +247,7 @@ builder.mutationFields((t) => ({
         void noteFailedLogin(who);
         throw res.error;
       }
+      await refundRateLimit(await clientKey("2fa"));
       return { viewer: await getCurrentUser() };
     },
   }),
@@ -267,6 +279,7 @@ builder.mutationFields((t) => ({
       if (limited) throw limited;
       const res = await verifyPasskeyLogin(response);
       if (!res.ok) throw res.error ?? userError("auth.signIn.passkeyFailed");
+      await refundRateLimit(await clientKey("passkey-verify"));
       return { viewer: await getCurrentUser() };
     },
   }),
@@ -291,10 +304,7 @@ builder.mutationFields((t) => ({
       ]);
       if (limited) throw limited;
       const res = await completeSetup(parsed.data);
-      if (!res.ok)
-        throw new GraphQLError(safeMessage(res.error), {
-          extensions: res.field ? { field: res.field } : undefined,
-        });
+      if (!res.ok) throw setupRefused(res);
       return { viewer: await getCurrentUser() };
     },
   }),
@@ -319,10 +329,7 @@ builder.mutationFields((t) => ({
       ]);
       if (limited) throw limited;
       const res = await finishSetup(parsed.data);
-      if (!res.ok)
-        throw new GraphQLError(safeMessage(res.error), {
-          extensions: res.field ? { field: res.field } : undefined,
-        });
+      if (!res.ok) throw setupRefused(res);
       return { viewer: await getCurrentUser() };
     },
   }),
@@ -405,6 +412,28 @@ builder.mutationFields((t) => ({
         parsed.data.password,
         activeTeamId,
       );
+      return { viewer: await getCurrentUser() };
+    },
+  }),
+  activateAccount: t.field({
+    type: AuthPayloadRef,
+    description:
+      "Choose the first password of an account through its single-use activation link. Signs in.",
+    args: {
+      token: t.arg.string({ required: true }),
+      password: t.arg.string({ required: true }),
+    },
+    resolve: async (_r, { token, password }) => {
+      const limited = await checkLimits([
+        { key: await clientKey("activate:ip"), limit: 10, windowMs: 60_000 },
+        {
+          key: `activate:token:${token.slice(0, 12)}`,
+          limit: 8,
+          windowMs: 60_000,
+        },
+      ]);
+      if (limited) throw userError("auth.tooManyAttempts.shortly");
+      await activate(token, password);
       return { viewer: await getCurrentUser() };
     },
   }),

@@ -1,12 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
-import { Spinner } from "@/components/ui/spinner";
+import { clientText } from "@/lib/i18n/client-text";
 
 // What a screen shows while something takes time: its steps with the current one marked, and a countdown
 // where the wait has a known length. Both update by themselves.
@@ -20,48 +18,6 @@ export function useNow(on = true): number {
     return () => window.clearInterval(id);
   }, [on]);
   return now;
-}
-
-export type LiveStep = { label: string; state: "done" | "current" | "todo" };
-
-/** A short row of steps: done ones ticked, the current one spinning, the rest waiting. */
-export function LiveSteps({
-  steps,
-  className,
-}: {
-  steps: LiveStep[];
-  className?: string;
-}) {
-  const t = useTranslations("shared.live");
-  return (
-    <ol
-      className={cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs",
-        className,
-      )}
-      aria-label={t("progress")}
-    >
-      {steps.map((s) => (
-        <li
-          key={s.label}
-          aria-current={s.state === "current" ? "step" : undefined}
-          className={cn(
-            "flex items-center gap-1",
-            s.state === "todo" ? "text-muted-foreground" : "text-foreground",
-          )}
-        >
-          {s.state === "done" ? (
-            <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-          ) : s.state === "current" ? (
-            <Spinner className="size-3.5" />
-          ) : (
-            <span className="size-3.5 rounded-full border border-border" />
-          )}
-          {s.label}
-        </li>
-      ))}
-    </ol>
-  );
 }
 
 const clock = (ms: number) => {
@@ -90,10 +46,8 @@ export function useRetryAt(): [
   return [left, note];
 }
 
-export const tryAgainIn = (left: string) => `Try again in ${left}`;
-
 export const githubWaitLine = (left: string) =>
-  `GitHub's hourly limit is used up. ${tryAgainIn(left)}.`;
+  clientText("githubHourlyLimit", { time: left });
 
 /** A wait of known length: a bar that fills, and the time left as m:ss. */
 export function Countdown({

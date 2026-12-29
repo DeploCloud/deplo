@@ -67,7 +67,11 @@ export function SharedWithChips({
             ))}
             {rest.length > 0 && (
               <SimpleTooltip content={rest.map((c) => c.name).join(", ")}>
-                <Badge variant="muted" className="text-[10px] font-normal">
+                <Badge
+                  tabIndex={0}
+                  variant="muted"
+                  className="text-[10px] font-normal focus-visible:ring-2 focus-visible:ring-ring"
+                >
                   +{rest.length}
                 </Badge>
               </SimpleTooltip>

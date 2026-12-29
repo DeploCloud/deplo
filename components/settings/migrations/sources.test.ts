@@ -52,7 +52,7 @@ test("before a source is picked, the illustration names no product", () => {
   assert.ok(blank.includes(SOURCE_ART.panel.paths[0].d));
   assert.equal(blank.includes(SOURCE_ART.dokploy.paths[0].d), false);
   assert.equal(blank.includes(SOURCE_ART.coolify.paths[0].d), false);
-  assert.doesNotMatch(blank, /data-iso="swap"|Dokploy|Coolify/);
+  assert.doesNotMatch(blank, /data-move="swap"|Dokploy|Coolify/);
 });
 
 test("inside Other panels, the illustration offers both marks until the scan names one", () => {
@@ -60,11 +60,11 @@ test("inside Other panels, the illustration offers both marks until the scan nam
   assert.ok(guessing.includes(SOURCE_ART.dokploy.paths[0].d));
   assert.ok(guessing.includes(SOURCE_ART.coolify.paths[0].d));
 
-  const swaps = guessing.match(/data-iso="swap"/g) ?? [];
+  const swaps = guessing.match(/data-move="swap"/g) ?? [];
   assert.equal(swaps.length, 2);
   assert.match(
     guessing,
-    new RegExp(`data-iso="swap" data-iso-delay="-${SWAP_HALF_MS / 1000}"`),
+    new RegExp(`data-move="swap" data-move-delay="-${SWAP_HALF_MS / 1000}"`),
   );
 
   assert.match(guessing, /A Dokploy or a Coolify server/);
@@ -142,7 +142,7 @@ test("a Deplo is only shown once the address turns out to be one", () => {
   const blank = html({ state: "connect", kind: "unknown" });
   assert.equal(blank.includes(MARK_PATH), true, "Deplo's own machine, right");
   assert.equal(
-    (blank.match(/data-iso="swap"/g) ?? []).length,
+    (blank.match(/data-move="swap"/g) ?? []).length,
     PICKABLE_KINDS.length,
     "the guessing swap stays Dokploy and Coolify",
   );

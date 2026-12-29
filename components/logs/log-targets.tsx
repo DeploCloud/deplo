@@ -82,7 +82,7 @@ function TreeRowContent({ row }: { row: LogTreeRow }) {
   );
 }
 
-export function LogTreePicker({
+function LogTreePicker({
   rows,
   value,
   onChange,
@@ -155,15 +155,15 @@ export function LogChooser({
     <div
       aria-busy={loading || undefined}
       className={cn(
-        "flex min-h-0 flex-1 flex-col items-center overflow-y-auto p-6 pb-24",
+        "flex min-h-0 flex-1 flex-col items-center overflow-y-auto p-6",
         // From the top, so the picker's list has room to open downward under the art.
-        hasTargets ? "justify-start pt-10 sm:pt-14" : "justify-center",
+        hasTargets && "justify-start pt-10 pb-24 sm:pt-14",
       )}
     >
       {hasTargets ? (
         <div className="w-full max-w-md">
           <div className="flex flex-col items-center text-center">
-            <LogsGraphic grid className="size-auto w-72" />
+            <LogsGraphic className="h-auto w-140 max-w-[calc(100vw-3rem)]" />
             <h1 className={cn("mt-8", titleClass.page)}>{t("chooserTitle")}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {t("chooserDescription")}
@@ -190,6 +190,7 @@ export function LogChooser({
         </div>
       ) : (
         <EmptyState
+          className="w-full flex-1"
           graphic={<LogSourcesEmptyArt />}
           title={t("emptyTitle")}
           docs="logs.where"

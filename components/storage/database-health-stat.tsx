@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Activity, TriangleAlert } from "lucide-react";
 import { StatusDot } from "@/components/shared/status-badge";

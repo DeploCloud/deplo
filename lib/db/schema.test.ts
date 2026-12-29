@@ -40,6 +40,21 @@ const PRE_EXISTING = [
 const CONTROL_PLANE = [
   "users",
   "teams",
+  "team_ceilings",
+  "team_quotas",
+  "team_traffic",
+  "team_server_usage",
+  "team_workload_usage",
+  "workload_server_usage",
+  "workload_traffic",
+  "server_ip_addresses",
+  "server_ip_subnets",
+  "ip_assignments",
+  "ip_ports_left",
+  "workload_transfers",
+  "server_reach_probes",
+  "team_ceiling_capabilities",
+  "suspension_running",
   "folders",
   "folder_grants",
   "projects",
@@ -59,6 +74,7 @@ const CONTROL_PLANE = [
   "team_role_scope_apps",
   "invites",
   "invite_capabilities",
+  "account_links",
   "registration_links",
   "registration_link_teams",
   "registration_link_team_capabilities",
@@ -115,6 +131,7 @@ const CONTROL_PLANE = [
   "backup_destination",
   "backups",
   "backup_runs",
+  "pending_backup_sweeps",
   "cron_jobs",
   "cron_job_env",
   "cron_runs",
@@ -127,7 +144,11 @@ const CONTROL_PLANE = [
   "activities",
   "extension_installations",
   "extension_runs",
+  "extension_settings",
+  "extension_badges",
+  "extension_destinations",
   "extension_decisions",
+  "extension_user_grants",
   "activity_params",
   "notification_channels",
   "notification_alerts",
@@ -308,7 +329,8 @@ test("schema: the previous stable release still reads and writes this database",
     nullable: string;
     def: string | null;
   }>(
-    `select table_name t, column_name c, is_nullable nullable, column_default def
+    `select table_name t, column_name c, is_nullable nullable,
+            coalesce(column_default, nullif(is_identity, 'NO')) def
      from information_schema.columns where table_schema = 'public'`,
   );
   const now = new Map(r.rows.map((x) => [`${x.t}.${x.c}`, x]));
@@ -345,4 +367,12 @@ test("schema: a column nothing reads any more is dropped", async () => {
     .filter((x) => tables.has(x.t) && !known.has(`${x.t}.${x.c}`))
     .map((x) => `${x.t}.${x.c}`);
   assert.deepEqual(leftover, [], "add a migration with DROP COLUMN IF EXISTS");
+});
+
+test("no index is NULLS LAST: ORDER BY ... DESC could not read it", async () => {
+  // Leave `.desc()` off an index; Postgres reads an ascending one backwards.
+  const { rows } = await pg.query<{ indexname: string }>(
+    "select indexname from pg_indexes where schemaname = 'public' and indexdef like '%NULLS LAST%'",
+  );
+  assert.deepEqual(rows, []);
 });

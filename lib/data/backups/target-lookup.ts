@@ -1,15 +1,16 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, type SQL } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
   backupDestination as destinationTable,
 } from "../../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { assembleBackup } from "../backup-rows";
+import { nowIso } from "../../ids";
+import { assembleBackup } from "./rows";
 import { loadAppGraph } from "../app-graph-load";
 import { listServersForTeam } from "../servers/roster";
 import type { Backup, BackupRun, BackupTargetKind } from "../../types/backup";
@@ -45,6 +46,17 @@ export async function databaseServerId(
     .where(and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)))
     .limit(1);
   return rows[0]?.serverId ?? null;
+}
+
+export async function teamBackupRun(runId: string, teamId: string) {
+  const [row] = await getDb()
+    .select()
+    .from(backupRunsTable)
+    .where(
+      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
+    )
+    .limit(1);
+  return row;
 }
 
 export async function destinationExists(
@@ -117,6 +129,38 @@ export function runTargetWhere(kind: BackupTargetKind, targetId: string) {
     eq(backupRunsTable.targetKind, kind),
     eq(backupRunsTable.targetId, targetId),
   )!;
+}
+
+/** Ungated: written in the transaction that hands an App or a database to `teamId`, which may have had it before. */
+export async function relinkBackupRuns(
+  tx: DbTx,
+  kind: BackupTargetKind,
+  targetId: string,
+  teamId: string,
+): Promise<void> {
+  await tx
+    .update(backupRunsTable)
+    .set({
+      ...(kind === "app" ? { appId: targetId } : { databaseId: targetId }),
+      orphanedAt: null,
+    })
+    .where(
+      and(eq(backupRunsTable.teamId, teamId), runTargetWhere(kind, targetId)),
+    );
+}
+
+/** Deletes schedules. Without its schedule a run would count as a manual one, and the next manual backup would prune it. */
+export async function deleteSchedules(tx: DbTx, which: SQL): Promise<void> {
+  await tx
+    .update(backupRunsTable)
+    .set({ scheduleGoneAt: nowIso() })
+    .where(
+      inArray(
+        backupRunsTable.backupId,
+        tx.select({ id: backupsTable.id }).from(backupsTable).where(which),
+      ),
+    );
+  await tx.delete(backupsTable).where(which);
 }
 
 // Destination credentials go to this server, so it must be one the team may use, and one that answers.

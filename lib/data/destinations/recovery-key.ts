@@ -13,6 +13,7 @@ import { withServerName } from "./dto";
 import { loadDestination } from "./listing";
 import type { BackupDestination } from "../../types/backup";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function revealRecoveryKey(id: string): Promise<{
   name: string;
@@ -36,7 +37,7 @@ export async function revealRecoveryKey(id: string): Promise<{
     .where(and(eq(destTable.id, id), eq(destTable.teamId, teamId)));
   await recordActivity(
     "s3",
-    `Downloaded the recovery key for backup destination ${d.name}`,
+    activityText("destinations.recoveryKey", { name: d.name }),
     actor,
     null,
     teamId,

@@ -18,7 +18,7 @@ import {
 } from "../../db/schema/control-plane/security-updates";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { seedApp, seedServer, SERVER_1 } from "../app-graph-test-helpers";
-import { setFolderGrant } from "../folder-access";
+import { setFolderGrant } from "../folders/access";
 import { seedIdentity, TEAM_A, TEAM_B } from "../identity-test-helpers";
 import { ignoreSecurityUpdate, unignoreSecurityUpdate } from "./ignore";
 import { appSecurityCounts, appSecurityUpdates } from "./read";
@@ -158,6 +158,17 @@ test("stop ignoring brings it back and is recorded", async () => {
     msgs.includes("Stopped ignoring the openssl security update in prj_web"),
     msgs.join(" | "),
   );
+});
+
+test("the team an app moved to can stop ignoring what the team before ignored", async () => {
+  const target = { appId: "prj_web", vulnIds: VULNS };
+  await as(OWNER, TEAM_A, () => ignoreSecurityUpdate(target));
+  await db
+    .update(appsTable)
+    .set({ teamId: TEAM_B })
+    .where(eq(appsTable.id, "prj_web"));
+  await as(STRANGER, TEAM_B, () => unignoreSecurityUpdate(target));
+  assert.equal((await db.select().from(securityIgnores)).length, 0);
 });
 
 test("a member without the Capability and another team are refused", async () => {

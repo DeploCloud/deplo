@@ -37,10 +37,13 @@
       "instance": "Plateforme",
       "more": "Plus",
       "backToOverview": "Retour à la vue d'ensemble",
+      "backToSettings": "Retour aux paramètres",
       "backToApp": "Retour à l'App",
       "backToStorage": "Retour au stockage",
       "backToDatabase": "Retour à la base de données",
-      "extensions": "Extensions"
+      "extensions": "Extensions",
+      "teams": "Équipes",
+      "networkLogs": "Logs réseau"
     },
     "tab": {
       "overview": "Aperçu",
@@ -86,6 +89,7 @@
       "connection": "Exposition, serveur et mot de passe",
       "dbAdvanced": "Console, tâches cron, image et zone de danger",
       "toOverview": "Revenir à la vue d'ensemble",
+      "toSettings": "Retour aux paramètres",
       "teamGeneral": "Détails et apparence de l'équipe",
       "members": "Les personnes de cette équipe",
       "roles": "Ce qu'un membre peut faire dans cette équipe",
@@ -101,7 +105,10 @@
       "certificates": "Vos propres certificats, installés là où leurs domaines sont servis",
       "users": "Administration des utilisateurs de l'instance",
       "instance": "Cette instance : son adresse, ses mises à jour, son image de marque et ses migrations",
-      "extensions": "Pages des extensions installées ici"
+      "extensionSettings": "Les extensions de cette instance et leurs paramètres",
+      "teams": "Toutes les équipes de cette instance : suspendez, fermez ou limitez-en une",
+      "teamResources": "Ce que votre équipe peut utiliser et ce qu'elle utilise",
+      "networkLogs": "À qui est l'App qui s'est connectée ou a servi une visite, pour les signalements d'abus"
     },
     "section": {
       "team": "Équipe",
@@ -169,6 +176,7 @@
     "twoFactorOff": "2FA désactivée",
     "thisApp": "Cette App",
     "thisDatabase": "Cette base de données",
+    "thisExtension": "Cette extension",
     "members": "{count, plural, one {# membre} other {# membres}}",
     "createTeam": "Créer une équipe",
     "workspace": "Espace de travail",
@@ -177,13 +185,13 @@
   "phone": {
     "install": "Installer {brand}",
     "installHint": "Ouvrez-le depuis votre écran d'accueil, comme une application mobile",
-    "alertsOn": "Les alertes de {team} arriveront sur ce téléphone",
+    "alertsOn": "Les alertes de {team} arriveront sur cet appareil",
     "forTeam": "Pour {team}",
     "installFirst": "Installez d'abord {brand} pour recevoir les alertes ici",
     "unsupported": "Ce navigateur ne peut pas afficher les alertes",
     "askAdmin": "Demandez à un admin d'activer les alertes sur téléphone",
     "turnedOff": "Désactivées dans les paramètres des notifications",
-    "notifications": "Notifications sur ce téléphone",
+    "notifications": "Notifications sur cet appareil",
     "iosDescription": "Il s'ouvre en plein écran, et <strong>les alertes peuvent arriver sur ce téléphone</strong>.",
     "iosShare": "Touchez <icon></icon> Partager dans la barre d'outils de Safari",
     "iosAdd": "Touchez <icon></icon> Sur l'écran d'accueil",
@@ -202,11 +210,6 @@
       "title": "Activer l'authentification à deux facteurs",
       "description": "Un code de votre téléphone en plus de votre mot de passe : un mot de passe volé ne suffit plus.",
       "cta": "Configurer"
-    },
-    "automaticUpdates": {
-      "title": "{product} se met désormais à jour tout seul",
-      "description": "Les nouvelles versions stables s'installent la nuit, quand rien ne tourne. Vous choisissez quand, ou vous le désactivez.",
-      "cta": "Voir quand"
     },
     "securityFix": {
       "title": "Correctif de sécurité de {product}",
@@ -230,7 +233,6 @@
     "fixes": "{product} {version} corrige une faille de sécurité",
     "available": "{product} {version} est disponible",
     "securityFix": "Correctif de sécurité",
-    "youHave": "{label} - vous avez la v{current}",
     "buildingCommit": "Build du commit {commit}",
     "updatingTo": "Mise à jour vers la v{version}",
     "restarting": "Les Apps en ligne continuent de tourner. Le tableau de bord est injoignable pendant le redémarrage de {product}."
@@ -250,12 +252,10 @@
   },
   "connection": {
     "paused": "La navigation et les actions sont en pause tant que le serveur est injoignable.",
-    "pausedHint": "Vous pouvez rester sur cette page - elle se recharge d'elle-même dès le retour du serveur.",
+    "pausedHint": "Vous pouvez rester sur cette page - elle reprend d'elle-même dès le retour du serveur.",
     "restored": "De nouveau en ligne",
     "lost": "Connexion perdue",
-    "reloadingNote": "· rechargement",
     "pausedNote": "· actions en pause",
-    "reloading": "Rechargement",
     "checking": "Vérification",
     "retry": "Réessayer maintenant"
   },

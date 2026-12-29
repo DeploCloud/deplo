@@ -23,10 +23,10 @@ import {
   MoveRefusedError,
   isExpired,
   latestSourceMove,
-  peerOf,
   recordForEveryTeam,
   type SourceMoveRow,
 } from "./source-row";
+import { activityText } from "../../i18n/activity-text";
 
 // The old Deplo's side of a Deplo move (ADR-0035), as an instance admin sees it.
 export interface SourceMoveStatus {
@@ -84,14 +84,14 @@ export async function createMoveCode(): Promise<{
       updatedAt: now,
     });
   });
-  await recordForEveryTeam("Created a code to move this Deplo", startedBy);
+  await recordForEveryTeam(activityText("move.codeCreated"), startedBy);
   return { code, expiresAt };
 }
 
 function cancelledMessage(row: Pick<SourceMoveRow, "state" | "peerUrl">) {
   return row.state === "armed"
-    ? "Cancelled the code to move this Deplo"
-    : `Cancelled copying this Deplo to ${peerOf(row)}`;
+    ? activityText("move.codeCancelled")
+    : activityText("move.copyCancelled", { peer: row.peerUrl ?? "none" });
 }
 
 // Starts every workload the copy paused. A code that never copied is forgotten; one that did stays on record, code-less.

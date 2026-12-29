@@ -1,5 +1,9 @@
 import "server-only";
 
+import { eq } from "drizzle-orm";
+
+import { getDb } from "../../db/client";
+import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
 import { actorName } from "../../auth/current-user";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
@@ -34,6 +38,15 @@ export async function reloadApp(
   return result;
 }
 
+async function hasDeployed(appId: string): Promise<boolean> {
+  const rows = await getDb()
+    .select({ id: deploymentsTable.id })
+    .from(deploymentsTable)
+    .where(eq(deploymentsTable.appId, appId))
+    .limit(1);
+  return rows.length > 0;
+}
+
 export async function redeploy(
   appId: string,
   fromDeploymentId?: string | null,
@@ -54,7 +67,9 @@ export async function redeploy(
     creator: actor,
     commitMessage: opts.pullBase
       ? "Rebuild on a fresh base image"
-      : REDEPLOY_MESSAGE[source],
+      : (await hasDeployed(appId))
+        ? REDEPLOY_MESSAGE[source]
+        : "Initial deployment",
     branch: from?.branch || undefined,
     pullBase: opts.pullBase ?? false,
   });

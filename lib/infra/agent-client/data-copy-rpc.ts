@@ -60,7 +60,7 @@ export function dataCopyRpc(
         return Promise.resolve(new Map<string, number>());
       return new Promise<Map<string, number>>((resolve, reject) => {
         client.volumeUsage(
-          { volumeNames, setAsideOf: [] },
+          { volumeNames },
           new Metadata(),
           { deadline: new Date(Date.now() + VOLUME_USAGE_TIMEOUT_MS) },
           (err, resp) =>
@@ -79,7 +79,7 @@ export function dataCopyRpc(
       return new Promise<{ bytes: number; largest: number }>(
         (resolve, reject) => {
           client.volumeUsage(
-            { volumeNames, setAsideOf: [] },
+            { volumeNames },
             new Metadata(),
             { deadline: new Date(Date.now() + VOLUME_USAGE_TIMEOUT_MS) },
             (err, resp) =>
@@ -127,7 +127,7 @@ export function dataCopyRpc(
         );
         pumpClientStream<VolumeChunk>(
           call,
-          { header: { volumeName, wipeFirst, asideOf: "" } },
+          { header: { volumeName, wipeFirst } },
           chunks,
           (data) => ({ data }),
           (e) => reject(toAgentError(e)),

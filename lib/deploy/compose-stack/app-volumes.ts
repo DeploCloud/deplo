@@ -3,8 +3,13 @@ import "server-only";
 import type { MountPropagation } from "../../types/container";
 import { isUnnamedEntry } from "../../apps/unnamed-volumes";
 import { mountOptions } from "../../apps/volume-model";
-import { hostVolumeName } from "../../utils";
-import { isReservedSharedName } from "../compose-lint/networks";
+import { hostVolumeName, volumeKey } from "../../utils";
+import { isReservedSharedName } from "../compose-lint/reserved-names";
+import {
+  NON_BIND_TYPES,
+  isEscapingSource,
+  isHostBindSource,
+} from "../compose-lint/volumes";
 import { composeServiceReplicas } from "../replicas";
 import { userError } from "../../i18n/user-error";
 import type { App, ComposeDoc, ComposeStackInput } from "./types";
@@ -55,8 +60,12 @@ function mergeVolumes(svc: App, mounts: StackMount[]): void {
   ];
 }
 
+// Every path compose would resolve in the app's files comes out absolute: the server agent checks those for planted links.
 function rewriteMountSource(source: string, filesDir: string): string {
-  if (source.includes("..")) return source;
+  if (isEscapingSource(source)) return source;
+  // `.env` is the file Deplo writes there; `.data` has always landed in `data`, where its data is.
+  if (source === ".env" || source.startsWith(".."))
+    return `${filesDir}/${source}`;
   const m = source.match(/^\.\/?(.*)$/);
   if (!m) return source;
   const rel = m[1].replace(/^\/+/, "").replace(/\/+$/, "");
@@ -93,7 +102,14 @@ export function rewriteAppVolumes(svc: App, filesDir: string): void {
     if (v && typeof v === "object") {
       const rec = v as Record<string, unknown>;
       if (typeof rec.source === "string") {
-        rec.source = rewriteMountSource(rec.source, filesDir);
+        const { source } = rec;
+        const bare =
+          !NON_BIND_TYPES.has(String(rec.type).trim()) &&
+          !/^\./.test(source) &&
+          !isHostBindSource(source);
+        rec.source = bare
+          ? `${filesDir}/${source}`
+          : rewriteMountSource(source, filesDir);
       }
     }
     return v;
@@ -166,8 +182,9 @@ export function injectAppVolumes(
       }
       source = `${input.filesDir}/${(v.projectPath ?? "").replace(/^\.\/+/, "")}`;
     } else {
-      let key = v.name;
-      for (let n = 2; takenKeys.has(key); n++) key = `${v.name}-${n}`;
+      const name = volumeKey(input.deployKey, v.name);
+      let key = name;
+      for (let n = 2; takenKeys.has(key); n++) key = `${name}-${n}`;
       takenKeys.add(key);
       topLevel[key] = { name: hostVolumeName(input.deployKey, v.name) };
       source = key;

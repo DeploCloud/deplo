@@ -4,7 +4,7 @@ import net from "node:net";
 import type { Duplex } from "node:stream";
 import type { WebSocket } from "ws";
 
-export interface LinkBridge {
+interface LinkBridge {
   /** The channel's target. */
   address: string;
   /** Cuts the channel's side at once: every call on it fails as unreachable. */

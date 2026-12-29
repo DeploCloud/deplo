@@ -5,7 +5,7 @@ import { build } from "esbuild";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-// The Extension Host's child, as one file with quickjs.wasm beside it: the image has no tsx.
+// The Extension Host's child, as one file with its QuickJS files beside it: the image has no tsx.
 await build({
   absWorkingDir: root,
   entryPoints: ["lib/extensions/host/vm-process.ts"],
@@ -17,7 +17,6 @@ await build({
   logLevel: "info",
 });
 mkdirSync(`${root}dist`, { recursive: true });
-copyFileSync(
-  createRequire(import.meta.url).resolve("quickjs-wasi/quickjs.wasm"),
-  `${root}dist/quickjs.wasm`,
-);
+const { resolve } = createRequire(import.meta.url);
+for (const file of ["quickjs.wasm", "crypto.so", "encoding.so"])
+  copyFileSync(resolve(`quickjs-wasi/${file}`), `${root}dist/${file}`);

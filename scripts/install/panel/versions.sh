@@ -63,6 +63,7 @@ installed_version() {
 # An update never moves backwards: a canary panel is ahead of the newest stable.
 resolve_version() {
   local tag current
+  VERSION_UNKNOWN=false
   [ "${DEPLO_SKIP_NET_CHECKS:-0}" = 1 ] && return 0
   if canary_channel; then
     tag="$(curl -fsS --max-time 5 'https://api.github.com/repos/DeploCloud/deplo/releases?per_page=20' \
@@ -74,7 +75,7 @@ resolve_version() {
       | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n1 || true)"
   fi
   # The git tag carries a `v`, the image tag does not.
-  case "$tag" in v[0-9]* | [0-9]*) DEPLO_VERSION="${tag#v}" ;; esac
+  case "$tag" in v[0-9]* | [0-9]*) DEPLO_VERSION="${tag#v}" ;; *) VERSION_UNKNOWN=true ;; esac
   current="$(installed_version)"
   if [ "$MODE" = update ] && [ -n "$current" ] \
     && { [ "$DEPLO_VERSION" = latest ] || semver_lt "$DEPLO_VERSION" "$current"; }; then
@@ -156,10 +157,10 @@ route_through_stops() {
     # KEEP IN SYNC with both reasons in `decideUpdate` (lib/data/update-stops/decision.ts).
     if [ -n "$current" ] && ! semver_lt "$current" "$stop"; then
       if [ "$current" = "$stop" ] || release_is_stop "$current"; then
-        warn "Deplo v$goal becomes available once v$current has finished getting ready."
+        err "Deplo v$goal becomes available once v$current has finished getting ready."
         note "Settings > Deplo > Updates shows what it is still waiting on."
       else
-        warn "Deplo v$goal has to come after v$stop, which this instance skipped."
+        err "Deplo v$goal has to come after v$stop, which this instance skipped."
       fi
       UI_ERR_SEEN=1
       exit 1

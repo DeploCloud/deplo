@@ -20,12 +20,12 @@ import { userError } from "../i18n/user-error";
 const UA = "Deplo";
 const STATE_KIND = "github-user";
 
-export function githubCallbackUrl(publicBase: string): string {
+function githubCallbackUrl(publicBase: string): string {
   return `${publicBase.replace(/\/+$/, "")}/api/github/callback`;
 }
 
 export function userAuthorizeUrl(opts: {
-  app: Pick<GithubApp, "id" | "clientId">;
+  app: Pick<GithubApp, "id" | "teamId" | "clientId">;
   userId: string;
   returnTo: string | null;
   publicBase: string;
@@ -35,6 +35,7 @@ export function userAuthorizeUrl(opts: {
       k: STATE_KIND,
       u: opts.userId,
       a: opts.app.id,
+      t: opts.app.teamId,
       r: safeReturnPath(opts.returnTo),
     }),
   );
@@ -49,7 +50,7 @@ export function userAuthorizeUrl(opts: {
 export function readUserAuthorizeState(
   token: string | null | undefined,
   userId: string,
-): { appId: string; returnTo: string | null } | null {
+): { appId: string; teamId: string; returnTo: string | null } | null {
   const data = verifyState(token ?? undefined);
   if (!data?.startsWith("{")) return null;
   try {
@@ -57,11 +58,21 @@ export function readUserAuthorizeState(
       k?: string;
       u?: string;
       a?: string;
+      t?: string;
       r?: string | null;
     };
-    if (parsed.k !== STATE_KIND || parsed.u !== userId || !parsed.a)
+    if (
+      parsed.k !== STATE_KIND ||
+      parsed.u !== userId ||
+      !parsed.a ||
+      !parsed.t
+    )
       return null;
-    return { appId: parsed.a, returnTo: safeReturnPath(parsed.r) };
+    return {
+      appId: parsed.a,
+      teamId: parsed.t,
+      returnTo: safeReturnPath(parsed.r),
+    };
   } catch {
     return null;
   }
@@ -173,7 +184,7 @@ export async function completeUserAuthorize(
   return login;
 }
 
-export interface GithubUserSignIn {
+interface GithubUserSignIn {
   login: string;
   token: string;
 }

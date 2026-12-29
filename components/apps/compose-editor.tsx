@@ -24,10 +24,8 @@ import {
   completionKeymap,
   type CompletionSource,
 } from "@codemirror/autocomplete";
-import {
-  lintCompose,
-  type LintDiagnostic,
-} from "@/lib/deploy/compose-lint/lint";
+import type { LintDiagnostic } from "@/lib/deploy/compose-lint/diagnostics";
+import { lintCompose } from "@/lib/deploy/compose-lint/lint";
 import { imageCompletionSource } from "@/components/apps/compose-image-complete";
 import {
   deploSyntaxHighlighting,
@@ -35,6 +33,7 @@ import {
   EDITOR_MAX_HEIGHT,
   yamlExtensions,
 } from "@/components/apps/editor-theme";
+import { useBrand } from "@/components/brand/brand-provider";
 import { useFormats } from "@/lib/i18n/format";
 
 function toCmDiagnostic(
@@ -56,21 +55,23 @@ function toCmDiagnostic(
   };
 }
 
-const composeLinter = linter(
-  (view) => {
-    const source = view.state.doc.toString();
-    const diags = lintCompose(source);
-    return diags
-      .map((d) => toCmDiagnostic(view, d))
-      .filter((d): d is Diagnostic => d !== null);
-  },
-  { delay: 250 },
-);
+const composeLinter = (brand: string) =>
+  linter(
+    (view) => {
+      const source = view.state.doc.toString();
+      const diags = lintCompose(source, brand);
+      return diags
+        .map((d) => toCmDiagnostic(view, d))
+        .filter((d): d is Diagnostic => d !== null);
+    },
+    { delay: 250 },
+  );
 
-export interface ComposeEditorProps {
+interface ComposeEditorProps {
   value: string;
   onChange: (value: string) => void;
   onDiagnostics?: (diagnostics: LintDiagnostic[]) => void;
+  readOnly?: boolean;
   placeholder?: string;
   minHeight?: number;
   maxHeight?: string;
@@ -80,6 +81,7 @@ export function ComposeEditor({
   value,
   onChange,
   onDiagnostics,
+  readOnly = false,
   placeholder = 'services:\n  app:\n    image: nginx:1.27\n    ports:\n      - "8080:80"',
   minHeight = 360,
   maxHeight = EDITOR_MAX_HEIGHT,
@@ -95,6 +97,7 @@ export function ComposeEditor({
 
   const [heightComp] = React.useState(() => new Compartment());
   const f = useFormats();
+  const brand = useBrand().name;
   const official = useTranslations("app.image")("official");
 
   React.useEffect(() => {
@@ -104,7 +107,7 @@ export function ComposeEditor({
       if (update.docChanged) {
         const next = update.state.doc.toString();
         onChangeRef.current(next);
-        onDiagnosticsRef.current?.(lintCompose(next));
+        onDiagnosticsRef.current?.(lintCompose(next, brand));
       }
     });
 
@@ -128,7 +131,7 @@ export function ComposeEditor({
           icons: false,
           activateOnTyping: true,
         }),
-        composeLinter,
+        composeLinter(brand),
         lintGutter(),
         keymap.of([
           ...completionKeymap,
@@ -144,26 +147,29 @@ export function ComposeEditor({
         ),
         deploTheme,
         EditorView.lineWrapping,
+        EditorState.readOnly.of(readOnly),
+        EditorView.editable.of(!readOnly),
         updateListener,
       ],
     });
 
     const view = new EditorView({ state, parent: hostRef.current });
     viewRef.current = view;
-    onDiagnosticsRef.current?.(lintCompose(value));
+    onDiagnosticsRef.current?.(lintCompose(value, brand));
 
     return () => {
       view.destroy();
       viewRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [readOnly]);
 
   React.useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     const current = view.state.doc.toString();
-    if (current !== value) {
+    // The editor holds LF only: a CRLF file would read as edited on open.
+    if (current !== value.replace(/\r\n?/g, "\n")) {
       view.dispatch({
         changes: { from: 0, to: current.length, insert: value },
       });

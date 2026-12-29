@@ -5,6 +5,7 @@ import { getDb, type DbTx, type DrizzleClient } from "../db/client";
 import { account as accountTable } from "../db/schema/auth";
 import { hashPassword, verifyPassword } from "../crypto";
 import { newId } from "../ids";
+import { userError } from "../i18n/user-error";
 
 export async function insertCredentialAccount(
   db: DrizzleClient | DbTx,
@@ -20,11 +21,11 @@ export async function insertCredentialAccount(
   });
 }
 
-export async function verifyUserPassword(
+async function storedPassword(
+  db: DrizzleClient | DbTx,
   userId: string,
-  password: string,
-): Promise<boolean> {
-  const rows = await getDb()
+): Promise<string | null> {
+  const rows = await db
     .select({ password: accountTable.password })
     .from(accountTable)
     .where(
@@ -34,8 +35,23 @@ export async function verifyUserPassword(
       ),
     )
     .limit(1);
-  const stored = rows[0]?.password;
-  if (!stored) return false;
+  return rows[0]?.password ?? null;
+}
+
+/** False for someone created without one, until their activation link is used. */
+export async function userHasPassword(
+  userId: string,
+  tx?: DbTx,
+): Promise<boolean> {
+  return Boolean(await storedPassword(tx ?? getDb(), userId));
+}
+
+export async function verifyUserPassword(
+  userId: string,
+  password: string,
+): Promise<boolean> {
+  const stored = await storedPassword(getDb(), userId);
+  if (!stored) throw userError("account.passwordMissing");
   return await verifyPassword(password, stored);
 }
 

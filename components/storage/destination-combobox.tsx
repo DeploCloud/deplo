@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Combobox } from "@/components/shared/combobox";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { probeDestinations } from "@/lib/destination-probe";
+import { probeDestinations } from "@/lib/backups/destination-probe";
 import type { DestinationStatus } from "@/lib/types/backup";
 import type { DestinationOption } from "@/lib/data/destinations/dto";
 import { Spinner } from "@/components/ui/spinner";
@@ -21,7 +21,6 @@ export function DestinationCombobox({
   value,
   onChange,
   id,
-  disabled,
   sameDiskServerId,
   sameDiskNoun = "app",
   canProbe = false,
@@ -30,7 +29,6 @@ export function DestinationCombobox({
   value: string;
   onChange: (id: string) => void;
   id?: string;
-  disabled?: boolean;
   sameDiskServerId?: string | null;
   sameDiskNoun?: "app" | "database";
   canProbe?: boolean;
@@ -77,7 +75,6 @@ export function DestinationCombobox({
       placeholder={t("placeholder")}
       searchPlaceholder={t("search")}
       emptyLabel={(hasItems) => (hasItems ? t("noMatch") : t("empty"))}
-      disabled={disabled}
       busy={probing}
       onOpen={probe}
       renderOption={(d) => {

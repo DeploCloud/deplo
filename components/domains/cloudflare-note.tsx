@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { CloudflareIcon } from "@/components/shared/brand-icons";
+import { CloudflareIcon } from "@/components/shared/service-icons";
 import { CopyButton } from "@/components/shared/copy-button";
 
 export function CloudflareNote({ serverIp }: { serverIp?: string | null }) {

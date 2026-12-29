@@ -17,12 +17,22 @@ import { setMigrationMachineAddress } from "@/lib/data/migration-import/source-m
 import { startMigrationRun } from "@/lib/data/migration-runner/start";
 import { requestStopMigrationRun } from "@/lib/data/migration-runner/stop";
 
+const runTarget = (t: typeof RunTargetInput.$inferInput) => ({
+  projectId: t.projectId,
+  projectName: t.projectName,
+  serviceId: t.serviceId,
+  serverId: t.serverId ?? null,
+  buildServerId: t.buildServerId ?? null,
+  exposedPort: t.exposedPort,
+  exposedPortSet: t.exposedPort !== undefined,
+});
+
 builder.mutationFields((t) => ({
   startMigration: t.field({
     type: "String",
     authScopes: { capability: "create_projects" },
     description:
-      "Experimental: Start a migration and hand it to the control plane. Returns the run id as soon as the plan is DURABLE, not when the migration is done: the loop lives here now, under the identity of whoever started it, so the tab can be closed, reloaded or replaced and the run does not notice. The panel's token is stored encrypted for the length of the run and wiped the moment it leaves `running` - a deliberate reversal of never storing it, made because the alternative is a migration that cannot survive a page reload.",
+      "Beta: Start a migration and hand it to the control plane. Returns the run id as soon as the plan is DURABLE, not when the migration is done: the loop lives here now, under the identity of whoever started it, so the tab can be closed, reloaded or replaced and the run does not notice. The panel's token is stored encrypted for the length of the run and wiped the moment it leaves `running` - a deliberate reversal of never storing it, made because the alternative is a migration that cannot survive a page reload.",
     args: {
       input: t.arg({ type: ConnectInputRef, required: true }),
       orgName: t.arg.string({ required: false }),
@@ -56,15 +66,7 @@ builder.mutationFields((t) => ({
         orgName: orgName ?? null,
         keepSources: keepSources ?? false,
         liveCopy: liveCopy ?? false,
-        targets: targets.map((t2) => ({
-          projectId: t2.projectId,
-          projectName: t2.projectName,
-          serviceId: t2.serviceId,
-          serverId: t2.serverId ?? null,
-          buildServerId: t2.buildServerId ?? null,
-          exposedPort: t2.exposedPort,
-          exposedPortSet: t2.exposedPort !== undefined,
-        })),
+        targets: targets.map(runTarget),
         servers: (servers ?? []).map((x) => ({ from: x.from, to: x.to })),
         queued: (queued ?? []).map((q) => ({
           apiKey: q.apiKey,
@@ -72,15 +74,7 @@ builder.mutationFields((t) => ({
           teamId: q.teamId ?? null,
           newTeamName: q.newTeamName ?? null,
           newTeamImage: q.newTeamImage ?? null,
-          targets: q.targets.map((t2) => ({
-            projectId: t2.projectId,
-            projectName: t2.projectName,
-            serviceId: t2.serviceId,
-            serverId: t2.serverId ?? null,
-            buildServerId: t2.buildServerId ?? null,
-            exposedPort: t2.exposedPort,
-            exposedPortSet: t2.exposedPort !== undefined,
-          })),
+          targets: q.targets.map(runTarget),
           servers: (q.servers ?? []).map((x) => ({ from: x.from, to: x.to })),
         })),
       }),
@@ -89,7 +83,7 @@ builder.mutationFields((t) => ({
     nullable: true,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Point Deplo at where a machine of this panel really is, and remember it for the next attempt. Its server agent links in, so the address is saved without Deplo contacting the machine. Returns null. The source server row is removed at the end of every migration, which is why this is remembered against the SOURCE rather than against that row.",
+      "Beta: Point Deplo at where a machine of this panel really is, and remember it for the next attempt. Its server agent links in, so the address is saved without Deplo contacting the machine. Returns null. The source server row is removed at the end of every migration, which is why this is remembered against the SOURCE rather than against that row.",
     args: {
       url: t.arg.string({ required: true }),
       sourceId: t.arg.id({
@@ -114,7 +108,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "create_projects" },
     description:
-      "Experimental: Close a run somebody stopped part-way, WITHOUT finishing it - the migration sources keep their agents, because re-running is how a stopped migration is resumed.",
+      "Beta: Close a run somebody stopped part-way, WITHOUT finishing it - the migration sources keep their agents, because re-running is how a stopped migration is resumed.",
     args: { runId: t.arg.id({ required: true }) },
     resolve: async (_r, { runId }) => {
       await requestStopMigrationRun(runId);
@@ -125,7 +119,7 @@ builder.mutationFields((t) => ({
     type: RevertResultRef,
     authScopes: { capability: "create_projects" },
     description:
-      "Experimental: Remove everything this run CREATED in Deplo - apps, databases, and the projects it made. Anything it merely reused is left alone, and the source is not restarted. Each delete keeps its own capability gate, so what the actor may not remove comes back in `failed`.",
+      "Beta: Remove everything this run CREATED in Deplo - apps, databases, and the projects it made. Anything it merely reused is left alone, and the source is not restarted. Each delete keeps its own capability gate, so what the actor may not remove comes back in `failed`.",
     args: { runId: t.arg.id({ required: true }) },
     resolve: (_r, { runId }) => revertMigration(runId),
   }),
@@ -133,7 +127,7 @@ builder.mutationFields((t) => ({
     type: "Int",
     authScopes: { capability: "create_projects" },
     description:
-      "Experimental: Point a migration at another team: the machines Deplo installed its server agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.",
+      "Beta: Point a migration at another team: the machines Deplo installed its server agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.",
     args: { fromTeamId: t.arg.id({ required: true }) },
     resolve: (_r, { fromTeamId }) => handOverMigrationSources(fromTeamId),
   }),
@@ -143,14 +137,14 @@ builder.mutationFields((t) => ({
       $any: { instanceAdmin: true, capability: "create_projects" },
     },
     description:
-      "Experimental: Leaving the wizard behind: take Deplo's agent back off the machines it registered to read, exactly the way finishing does. No-op while a run is in flight (it owns those agents) and after one whose volume copy failed (the bytes are still over there). Returns how many sources it is removing.",
+      "Beta: Leaving the wizard behind: take Deplo's agent back off the machines it registered to read, exactly the way finishing does. No-op while a run is in flight (it owns those agents) and after one whose volume copy failed (the bytes are still over there). Returns how many sources it is removing.",
     resolve: () => abandonMigration(),
   }),
   dismissMigrationReport: t.field({
     type: "Boolean",
     authScopes: { capability: "create_projects" },
     description:
-      'Experimental: "I am done looking at this run": the migration wizard stops opening on it and shows an empty connect form again. Pressing Finish on the report is what sends it.',
+      'Beta: "I am done looking at this run": the migration wizard stops opening on it and shows an empty connect form again. Pressing Finish on the report is what sends it.',
     args: { runId: t.arg.id({ required: true }) },
     resolve: async (_r, { runId }) => {
       await dismissMigrationReport(runId);
@@ -161,7 +155,7 @@ builder.mutationFields((t) => ({
     type: "Boolean",
     authScopes: { capability: "create_projects" },
     description:
-      "Experimental: Close the run and settle its totals. Idempotent - a finished run is left alone.",
+      "Beta: Close the run and settle its totals. Idempotent - a finished run is left alone.",
     args: { runId: t.arg.id({ required: true }) },
     resolve: async (_r, { runId }) => {
       await finishMigration(runId);

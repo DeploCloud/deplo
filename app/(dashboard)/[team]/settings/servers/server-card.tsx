@@ -18,6 +18,8 @@ import { BrandMark } from "@/components/brand/brand-logo";
 import type { ListView } from "@/components/shared/view-toggle";
 import { ServerUseBadge } from "@/components/servers/server-role-badge";
 import type { ServerFilterFields } from "@/components/servers/servers-toolbar";
+import { useSlots } from "@/components/extensions/slot-context";
+import { SlotBadge, SlotLines } from "@/components/extensions/slot-chips";
 import { cn } from "@/lib/utils";
 import { OneRow, type RowItem } from "@/components/shared/one-row";
 import { AGENT_VERSION, type AgentReach } from "@/lib/version";
@@ -52,9 +54,11 @@ export type ServerCardData = ServerFilterFields & {
   apps: number;
   /** Its disk is past 90% used: how full, and what takes it; empty otherwise. */
   diskWarning?: string;
+  /** Hosting: Deplo refuses it, since it cannot keep customers' container users apart. */
+  usersWarning?: string;
 };
 
-export function ServerStatus({ server }: { server: ServerCardData }) {
+function ServerStatus({ server }: { server: ServerCardData }) {
   return (
     <ServerHealthChip
       serverId={server.id}
@@ -205,13 +209,16 @@ export function ServerCard({
     <div className="min-w-0 flex-1">
       <span className="flex items-center gap-1.5 font-medium">
         <span className="truncate">{server.name}</span>
-        {server.diskWarning && (
-          <SimpleTooltip content={server.diskWarning}>
-            <TriangleAlert
-              className="pointer-events-auto relative z-10 size-3.5 shrink-0 text-[var(--warning)]"
-              aria-label={server.diskWarning}
-            />
-          </SimpleTooltip>
+        {[server.diskWarning, server.usersWarning].map(
+          (warning) =>
+            warning && (
+              <SimpleTooltip key={warning} content={warning}>
+                <TriangleAlert
+                  className="pointer-events-auto relative z-10 size-3.5 shrink-0 text-[var(--warning)]"
+                  aria-label={warning}
+                />
+              </SimpleTooltip>
+            ),
         )}
       </span>
       <p className="mt-1 truncate text-xs text-muted-foreground">
@@ -240,6 +247,10 @@ export function ServerCard({
     ] as (Note | false | null | undefined | "")[]
   ).filter((n): n is Note => Boolean(n));
   const badges = useServerBadgeItems(server);
+  const lines = useSlots("server.line", server.id).map((s) => ({
+    key: s.installationId,
+    node: <SlotBadge badge={s.badge} />,
+  }));
 
   const card =
     view === "list" ? (
@@ -249,7 +260,7 @@ export function ServerCard({
           {tile}
           {identity}
           <OneRow
-            items={badges}
+            items={[...badges, ...lines]}
             className="hidden flex-1 lg:flex [&>*]:pointer-events-auto"
           />
         </div>
@@ -269,6 +280,7 @@ export function ServerCard({
           <div className="space-y-2 rounded-xl border border-border bg-surface p-3">
             <OneRow items={badges} className="[&>*]:pointer-events-auto" />
             <StatusLine server={server} notes={notes} />
+            <SlotLines slot="server.line" id={server.id} max={2} />
           </div>
         </div>
       </Card>

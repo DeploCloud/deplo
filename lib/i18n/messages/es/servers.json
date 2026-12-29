@@ -141,7 +141,9 @@
     "unencryptedLabel": "Entiendo que este servidor se instala por una conexión sin cifrar",
     "unencryptedHint": "Este {brand} está en una dirección http, así que cualquiera entre el servidor y {brand} puede cambiar el instalador o quedarse con su token. En una red no fiable, dale antes a {brand} un dominio con HTTPS.",
     "submit": "Añadir servidor",
-    "registered": "{name} registrado - ejecuta en él el comando de instalación"
+    "registered": "{name} registrado - ejecuta en él el comando de instalación",
+    "sharedUserIdsLabel": "Este servidor no puede mantener separados los usuarios de los contenedores de los clientes",
+    "sharedUserIdsHint": "Solo para un contenedor pequeño o una máquina virtual que no puede dar usuarios propios a cada contenedor. Allí las Apps de los clientes quedan menos separadas."
   },
   "readiness": {
     "verdicts": {
@@ -240,7 +242,9 @@
     "manage": "Gestionar {name}",
     "connectedFrom": "Conectado desde <mono>{address}</mono>",
     "removing": "{brand} está quitando su agente del servidor de esta máquina.",
-    "removeFailed": "{brand} no pudo quitar su agente: {error}"
+    "removeFailed": "{brand} no pudo quitar su agente: {error}",
+    "sharedUserIds": "{name} no puede mantener separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Añádelo de nuevo y acéptalo en Avanzado, o instálalo en una máquina virtual.",
+    "agentTooOld": "El agente del servidor {name} es demasiado antiguo para decir si mantiene separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Actualízalo primero."
   },
   "detail": {
     "pageTitle": "{name} · Servidores",
@@ -252,7 +256,8 @@
       "volumes": "{count, plural, one {# volumen} other {# volúmenes}}",
       "both": "{containers} y {volumes}",
       "untouched": "Sus Apps conservan {what} sin tocar, para que decidas tú:"
-    }
+    },
+    "sharedUserIds": "Usuarios no separados"
   },
   "rename": {
     "done": "Servidor renombrado",
@@ -273,7 +278,8 @@
     "overview": "Resumen",
     "apps": "Apps",
     "settings": "Configuración",
-    "noTeam": "Sin equipo"
+    "noTeam": "Sin equipo",
+    "network": "Red"
   },
   "actions": {
     "checkReadiness": "Comprobar si está listo",
@@ -438,5 +444,44 @@
       "dockerDataTip": "Dónde se guardan las imágenes y los volúmenes. En un servidor con un disco de datos aparte no es el sistema de archivos principal.",
       "clock": "Reloj"
     }
+  },
+  "network": {
+    "addressesTitle": "Direcciones",
+    "addressesDescription": "Las direcciones en las que responde este servidor. Da una dedicada a un equipo: sus Apps publican puertos y salen a internet desde ella.",
+    "noAddresses": "Este servidor aún no ha indicado ninguna dirección.",
+    "heldBy": "Del equipo {team}",
+    "heldByApp": "Del equipo {team}, para {app}",
+    "free": "Libre",
+    "notOnServer": "Aún no está en este servidor",
+    "kindLabel": "Uso",
+    "kind": {
+      "shared": "Compartida",
+      "dedicated": "Dedicada",
+      "none": "Sin configurar"
+    },
+    "give": "Dar a un equipo",
+    "giveTitle": "Dar {address} a un equipo",
+    "giveDescription": "Desde su próximo deploy, las Apps del equipo publican sus puertos en ella y salen a internet desde ella.",
+    "teamLabel": "Equipo",
+    "given": "{address} ahora pertenece al equipo.",
+    "takeBack": "Recuperar",
+    "takeBackTitle": "¿Recuperar {address}?",
+    "takeBackDescription": "Las Apps de {team} vuelven a la dirección compartida del servidor. Los puertos publicados en {address} dejan de responder.",
+    "addLabel": "Dirección que añadir",
+    "add": "Añadir",
+    "historyTitle": "Quién tuvo una dirección",
+    "noHistory": "Aún no se ha dado ninguna dirección a un equipo. Este historial se guarda 24 meses.",
+    "heldSince": "Desde {from}",
+    "heldFromTo": "Del {from} al {to}",
+    "checkTitle": "Qué alcanzan las Apps de los clientes",
+    "checkDescription": "Cargando la última comprobación.",
+    "notChecked": "Aún sin comprobar.",
+    "findings": "Comprobado {when}: {count, plural, one {# cosa responde} other {# cosas responden}} aunque las Apps de los clientes no deberían alcanzarlas.",
+    "noFindings": "Comprobado {when}: las Apps de los clientes no alcanzan nada que no deban.",
+    "checkAgain": "Comprobar de nuevo",
+    "reachable": "Alcanzable",
+    "closed": "Cerrado",
+    "passed": "{count, plural, one {# comprobación superada} other {# comprobaciones superadas}}",
+    "freeUsual": "Libre. El servidor sale por ella"
   }
 }

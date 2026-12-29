@@ -4,6 +4,7 @@ import { cache } from "@/lib/request-cache";
 import { and, count, eq } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../../db/client";
+import { recordWorkloadTransfer } from "../workload-transfers";
 import { teamAvatarUrl } from "../../avatar";
 import { activities as activitiesTable } from "../../db/schema/control-plane/activity";
 import {
@@ -13,13 +14,17 @@ import {
 import { cronJobs as cronJobsTable } from "../../db/schema/control-plane/crons";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { teamDatabaseOrder } from "../../db/schema/control-plane/display-order";
-import { teams as teamsTable } from "../../db/schema/control-plane/identity";
+import {
+  suspensionRunning,
+  teams as teamsTable,
+} from "../../db/schema/control-plane/identity";
 import { environments as environmentsTable } from "../../db/schema/control-plane/projects";
 import { getCurrentUser } from "../../auth/current-user";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { databaseUsesInTeam } from "../database-usage";
+import { deleteSchedules, relinkBackupRuns } from "../backups/target-lookup";
+import { databaseUsesInTeam } from "./usage";
 import { withKeyedLock } from "../keyed-mutex";
 import {
   CLASH_SUBJECT,
@@ -31,10 +36,13 @@ import {
   requireTransferDestination,
   serverAccess,
   transferCandidates,
-} from "../team-transfer-targets";
+} from "../teams/transfer-targets";
+import { heldByTeamOn, stopIfStillOn, waitFor } from "../ip-pool/foreign";
 import { reapplyDatabaseNetwork } from "./environment-move";
 import { requireDatabase } from "./rows";
+import { databasePortAddress, rehostPublicDatabase } from "./stack";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export interface DatabaseTransferTarget {
   id: string;
@@ -57,7 +65,7 @@ export interface DatabaseTransferInfo {
 
 export const databaseTransferInfo = cache(
   async (id: string): Promise<DatabaseTransferInfo> => {
-    const { userId, teamId } = await requireCapability("move_databases");
+    const { userId, teamId } = await requirePersonCapability("move_databases");
     const cur = await requireDatabase(id, teamId);
     const db = getDb();
 
@@ -122,7 +130,7 @@ export const databaseTransferInfo = cache(
   },
 );
 
-export interface DatabaseTransferPlan {
+interface DatabaseTransferPlan {
   id: string;
   assertFree: () => Promise<void>;
   write: (tx: DbTx) => Promise<void>;
@@ -148,7 +156,7 @@ export async function planDatabaseTransfer(
   id: string,
   destTeamId: string,
 ): Promise<DatabaseTransferPlan> {
-  const { userId, teamId } = await requireCapability("move_databases");
+  const { userId, teamId } = await requirePersonCapability("move_databases");
   const userName = (await getCurrentUser())?.name ?? "Someone";
   const cur = await requireDatabase(id, teamId);
   if (cur.status === "provisioning")
@@ -162,6 +170,13 @@ export async function planDatabaseTransfer(
     serverId: cur.serverId,
   });
   const db = getDb();
+  const address = await databasePortAddress(cur);
+  const left =
+    cur.exposedPublicly && cur.status === "running"
+      ? (await heldByTeamOn(teamId, [cur.serverId])).filter(
+          (h) => h.address === address,
+        )
+      : [];
   const assertNameFree = async () => {
     const taken = await db
       .select({ id: databasesTable.id })
@@ -200,23 +215,39 @@ export async function planDatabaseTransfer(
       await assertNameFree();
     },
     write: async (tx) => {
-      await assertServerAccessibleTx(tx, cur.serverId, destTeamId);
       const moved = await tx
         .update(databasesTable)
         .set({ teamId: destTeamId, environmentId: null })
         .where(
           and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)),
         )
-        .returning({ id: databasesTable.id });
-      if (moved.length === 0) throw userError("notFound");
+        .returning({ serverId: databasesTable.serverId });
+      if (!moved[0]) throw userError("notFound");
+      // Not the one it was planned on: a move may have ended while this waited for the lock.
+      await assertServerAccessibleTx(tx, moved[0].serverId, destTeamId);
+      await recordWorkloadTransfer(tx, {
+        kind: "database",
+        workloadId: id,
+        fromTeamId: teamId,
+        toTeamId: destTeamId,
+      });
+      await waitFor("database", id, left, tx);
+      await tx
+        .update(suspensionRunning)
+        .set({ teamId: destTeamId })
+        .where(
+          and(
+            eq(suspensionRunning.kind, "database"),
+            eq(suspensionRunning.id, id),
+          ),
+        );
       await tx
         .delete(teamDatabaseOrder)
         .where(eq(teamDatabaseOrder.databaseId, id));
-      await tx
-        .delete(backupsTable)
-        .where(
-          and(eq(backupsTable.databaseId, id), eq(backupsTable.teamId, teamId)),
-        );
+      await deleteSchedules(
+        tx,
+        and(eq(backupsTable.databaseId, id), eq(backupsTable.teamId, teamId))!,
+      );
       await tx
         .delete(cronJobsTable)
         .where(
@@ -234,6 +265,7 @@ export async function planDatabaseTransfer(
             eq(backupRunsTable.teamId, teamId),
           ),
         );
+      await relinkBackupRuns(tx, "database", id, destTeamId);
       await tx
         .update(activitiesTable)
         .set({ databaseId: null })
@@ -241,17 +273,25 @@ export async function planDatabaseTransfer(
     },
     finish: async () => {
       await reapplyDatabaseNetwork([id]);
+      await stopIfStillOn("database", id, left);
+      await rehostPublicDatabase(id);
       publishDatabaseChanged(id);
       await recordActivity(
         "database",
-        `Transferred database ${cur.name} to ${destTeam.name}`,
+        activityText("databases.transferred", {
+          database: cur.name,
+          team: destTeam.name,
+        }),
         userName,
         null,
         teamId,
       );
       await recordActivity(
         "database",
-        `Received database ${cur.name} from ${sourceTeam?.name ?? "another team"}`,
+        activityText("databases.received", {
+          database: cur.name,
+          team: sourceTeam?.name ?? "another team",
+        }),
         userName,
         null,
         destTeamId,

@@ -1,18 +1,29 @@
 import "server-only";
 
-import { hostname } from "node:os";
-import { randomBytes } from "node:crypto";
-
-import { and, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  notExists,
+  sql,
+} from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { backups as backupsTable } from "../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
-import { assembleBackup } from "../data/backup-rows";
+import { teams as teamsTable } from "../db/schema/control-plane/identity";
+import { assembleBackup } from "../data/backups/rows";
 import type { Backup } from "../types/backup";
-import { sweepOrphanedBackupArtifacts } from "../data/backups/orphan-sweep";
+import {
+  reconcileInFlightBackupRuns,
+  sweepOrphanedBackupArtifacts,
+} from "../data/backups/orphan-sweep";
 import { runScheduledBackup } from "../data/backups/run-now";
+import { drainBackupSweeps } from "../data/teams/backup-sweeps";
 import {
   cronMatchesInZone,
   dedupeKeyFor,
@@ -20,22 +31,20 @@ import {
 } from "../crons/cron-tz";
 import {
   acquireLease,
+  leaseOwner,
   releaseLease,
   BACKUP_SCHEDULER_LEASE,
   LEASE_STALE_MS,
 } from "../scheduler/lease";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
+import { messageOf } from "../utils";
 
 const TICK_MS = 60_000;
 
 const ORPHAN_SWEEP_EVERY_MS = 24 * 60 * 60_000;
 // ponytail: "quieter" is a fixed 15 min off the scheduled minute's burst; read the server's load if that falls short.
 const PAUSE_RETRY_MS = 15 * 60_000;
-
-function makeOwner(): string {
-  return `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
-}
 
 interface SchedulerState {
   started: boolean;
@@ -54,7 +63,7 @@ const g = globalThis as unknown as { [STATE_KEY]?: SchedulerState };
 const state: SchedulerState = (g[STATE_KEY] ??= {
   started: false,
   timer: null,
-  owner: makeOwner(),
+  owner: leaseOwner(),
   lastFired: new Map(),
   ticking: false,
   lastTickAt: null,
@@ -67,28 +76,58 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
   if (await instanceFrozen()) return;
   if (state.ticking) return;
   state.ticking = true;
-  let failed = false;
+  let answered = true;
   try {
     // Paused after a Deplo move: the tick still moves lastTickAt on, so turning it on replays nothing.
     if (await schedulesPaused()) return;
     const held = await acquireLease(BACKUP_SCHEDULER_LEASE, state.owner, now);
-    if (!held) return;
+    if (!held) {
+      answered = false;
+      return;
+    }
+    await reconcileInFlightBackupRuns();
 
     const minutes: Date[] = [];
-    if (state.lastTickAt) {
-      const floor = Math.max(
-        state.lastTickAt.getTime() + TICK_MS,
-        now.getTime() - LEASE_STALE_MS,
-      );
-      for (let t = floor; t < now.getTime(); t += TICK_MS) {
-        minutes.push(new Date(t));
-      }
+    // No last tick is a restart: a nightly backup whose minute fell in it still runs.
+    const floor = Math.max(
+      (state.lastTickAt?.getTime() ?? 0) + TICK_MS,
+      now.getTime() - LEASE_STALE_MS,
+    );
+    for (let t = floor; t < now.getTime(); t += TICK_MS) {
+      minutes.push(new Date(t));
     }
     minutes.push(now);
     const enabledRows = await getDb()
       .select()
       .from(backupsTable)
-      .where(eq(backupsTable.enabled, true));
+      .where(
+        and(
+          eq(backupsTable.enabled, true),
+          // A suspended team's or App's schedules wait for its reactivation.
+          notExists(
+            getDb()
+              .select({ one: sql`1` })
+              .from(teamsTable)
+              .where(
+                and(
+                  eq(teamsTable.id, backupsTable.teamId),
+                  isNotNull(teamsTable.suspendedAt),
+                ),
+              ),
+          ),
+          notExists(
+            getDb()
+              .select({ one: sql`1` })
+              .from(appsTable)
+              .where(
+                and(
+                  eq(appsTable.id, backupsTable.appId),
+                  isNotNull(appsTable.suspendedAt),
+                ),
+              ),
+          ),
+        ),
+      );
     const enabled = new Map(enabledRows.map((r) => [r.id, assembleBackup(r)]));
     const due: { backup: Backup; firedFor: string }[] = [];
     for (const b of enabled.values()) {
@@ -101,11 +140,18 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
       } catch (e) {
         console.warn(
           `[backups] schedule ${b.id} has an unusable timezone ${b.timezone}: ` +
-            `${e instanceof Error ? e.message : String(e)}`,
+            `${messageOf(e)}`,
         );
         continue;
       }
       if (!fireAt) continue;
+      // A minute already past: it ran before the restart, or on the instance that held the lease.
+      if (
+        fireAt !== now &&
+        Date.parse(b.lastRunAt ?? b.createdAt) >=
+          Math.floor(fireAt.getTime() / TICK_MS) * TICK_MS
+      )
+        continue;
       const firedFor = dedupeKeyFor(b.schedule, fireAt, b.timezone || "UTC");
       if (state.lastFired.get(b.id)?.key === firedFor) continue;
       due.push({ backup: b, firedFor });
@@ -135,19 +181,18 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
     if (now.getTime() - state.lastOrphanSweepAt > ORPHAN_SWEEP_EVERY_MS) {
       state.lastOrphanSweepAt = now.getTime();
       try {
+        await drainBackupSweeps();
         await sweepOrphanedBackupArtifacts();
       } catch (e) {
-        console.warn(
-          `[backups] orphan sweep failed: ${e instanceof Error ? e.message : String(e)}`,
-        );
+        console.warn(`[backups] orphan sweep failed: ${messageOf(e)}`);
       }
     }
   } catch (e) {
-    failed = true;
+    answered = false;
     throw e;
   } finally {
-    // A failed tick leaves its minutes for the next one, or a blip at 03:00 skips the nightly backup.
-    if (!failed) state.lastTickAt = now;
+    // A tick that failed or held no lease leaves its minutes for the next one, or a blip at 03:00 skips the nightly backup.
+    if (answered) state.lastTickAt = now;
     state.ticking = false;
   }
 }
@@ -206,17 +251,14 @@ async function runLane(
         secondTry: retry !== undefined,
         ...(retry ? { queuedAt: new Date(retry).toISOString() } : {}),
       })
-      .where(eq(backupsTable.id, b.id));
+      // Turned off while it ran: nothing is left waiting for the day it is turned on again.
+      .where(and(eq(backupsTable.id, b.id), eq(backupsTable.enabled, true)));
   } catch (e) {
-    console.warn(
-      `[backups] scheduled backup ${b.id} errored: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.warn(`[backups] scheduled backup ${b.id} errored: ${messageOf(e)}`);
   } finally {
     state.lanes.delete(lane);
     await drainQueue(now).catch((e) =>
-      console.warn(
-        `[backups] queue drain failed: ${e instanceof Error ? e.message : String(e)}`,
-      ),
+      console.warn(`[backups] queue drain failed: ${messageOf(e)}`),
     );
   }
 }

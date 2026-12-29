@@ -14,6 +14,7 @@ import assert from "node:assert/strict";
 
 import { runWithIdentity } from "../../auth/request-context";
 import type { TestDb } from "../../db/test-harness";
+import { migrationRunTargets as targetsTable } from "../../db/schema/control-plane/migration";
 import { SERVER_1 } from "../app-graph-test-helpers";
 import { TEAM_B, USER_1 } from "../identity-test-helpers";
 import { moveMigrationServiceData } from "./move";
@@ -193,6 +194,9 @@ test("a destination lost after the source stopped starts the source again", asyn
 test("a host directory left behind for want of admin still blocks the deploy", async () => {
   await seedMigrationHostServer();
   await db.execute(
+    "update servers set import_only = true where id = 'srv_migration_host'",
+  );
+  await db.execute(
     `update users set is_instance_admin = false where id = '${USER_1}'`,
   );
   const runId = await openRun();
@@ -212,4 +216,67 @@ test("a host directory left behind for want of admin still blocks the deploy", a
     "select data_copy_error from apps where id = 'prj_web'",
   );
   assert.match(String(app.rows[0].data_copy_error), /\/etc\/dokploy\/x/);
+});
+
+async function stoppedByRun(runId: string): Promise<boolean> {
+  const r = await db.execute(
+    `select stopped_at from migration_run_targets where run_id = '${runId}'`,
+  );
+  return r.rows[0]?.stopped_at != null;
+}
+
+async function seedWebTarget(runId: string, stoppedAt: string | null) {
+  await db.insert(targetsTable).values({
+    id: "dtgt_web",
+    runId,
+    projectId: "dok-prj-blink",
+    projectName: "Blink",
+    serviceId: "dok-app-web",
+    stoppedAt,
+    stoppedKind: stoppedAt ? "application" : null,
+  });
+}
+
+const moveWeb = (runId: string) =>
+  asOwner(() =>
+    moveMigrationServiceData({
+      ...CONNECT,
+      runId,
+      sourceKind: "application",
+      sourceId: "dok-app-web",
+    }),
+  );
+
+test("a source an earlier pass stopped starts again when the resumed copy fails", async () => {
+  await seedMigrationHostServer();
+  const runId = await openRun();
+  await seedWebTarget(runId, "2026-01-01T00:00:00.000Z");
+  state.sourceRunning = false;
+  state.targetStopRefusal = "the stack is busy";
+
+  const res = await moveWeb(runId);
+
+  assert.equal(res.failed, 1);
+  assert.ok(state.calls.includes("application.start"), state.calls.join(" "));
+});
+
+test("a source that was already stopped is not one the run owes a start", async () => {
+  await seedMigrationHostServer();
+  const runId = await openRun();
+  await seedWebTarget(runId, null);
+  state.sourceRunning = false;
+
+  await moveWeb(runId);
+
+  assert.equal(await stoppedByRun(runId), false);
+});
+
+test("a source is recorded as stopped before the stop is asked", async () => {
+  await seedMigrationHostServer();
+  const runId = await openRun();
+  await seedWebTarget(runId, null);
+
+  await moveWeb(runId);
+
+  assert.equal(await stoppedByRun(runId), true);
 });

@@ -1,7 +1,6 @@
 {
   "page": {
-    "description": "Connect your AI agents to {brand}, with a connection only you control. It reaches every team that allows it.",
-    "what": "The MCP connect flow"
+    "description": "Connect your AI agents to {brand}, with a connection only you control. It reaches every team that allows it."
   },
   "agents": {
     "claude-web": {
@@ -112,7 +111,7 @@
     "checkAgain": "Check again",
     "waiting": "Waiting for {agent} to call {brand}",
     "webNote": "{brand} then asks you to sign in and choose what it may do. Nothing is shared until you approve it.",
-    "httpsOnly": "{agent} can only reach an address served over https. Set one under Settings → General.",
+    "httpsOnly": "{agent} can only reach an address served over https. Set one under Settings → Platform.",
     "docs": "{agent} documentation",
     "notHeard": "{brand} has not heard from {agent} yet. Start it, or ask it to list its tools."
   },

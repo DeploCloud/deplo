@@ -121,3 +121,21 @@ test("remapBuildInput tolerates null/undefined input", () => {
   assert.deepEqual(remapBuildInput(undefined), {});
   assert.deepEqual(remapBuildInput(null), {});
 });
+
+test("a null for a setting that holds no null puts back its default", () => {
+  assert.deepEqual(
+    remapBuildInput({
+      rootDir: null,
+      port: null,
+      buildCache: null,
+      runtimeVersion: null,
+      installCommand: null,
+    }),
+    {
+      rootDirectory: "./",
+      buildCache: true,
+      runtimeVersion: "",
+      installCommand: null,
+    },
+  );
+});

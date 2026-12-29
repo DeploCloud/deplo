@@ -26,6 +26,12 @@ const SAME_ENGLISH = [
   "folders.appMoved",
   "deploy.loopStopped",
   "deploy.loopStoppedDatabase",
+  "apps.restartLoopOn",
+  "databases.restartLoopOn",
+  "apps.restartLoopOff",
+  "databases.restartLoopOff",
+  "apps.dataLossAccepted",
+  "databases.dataLossAccepted",
 ];
 
 describe("activity-match", () => {

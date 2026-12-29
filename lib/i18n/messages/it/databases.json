@@ -98,6 +98,7 @@
     "portProblem": "Scegli una porta tra {min} e {max}, oppure fai clic su Genera.",
     "noChangePermission": "Non hai il permesso di modificare questo database",
     "noPublishPermission": "Non hai il permesso di pubblicare porte",
+    "needsDedicatedIp": "Un database pubblico richiede un indirizzo tutto tuo, e i tuoi database usano quello condiviso del server.",
     "hostPort": "Porta del server",
     "hostPortInfo": "La porta a cui si collegano i client. Usa una porta non privilegiata libera ({min}-{max}), oppure fai clic su Genera.",
     "exposePublicly": "Esponi pubblicamente",
@@ -194,8 +195,9 @@
     "newPasswordInfo": "Lascia vuoto per generare una password robusta. Niente virgolette, spazi o caratteri da URL.",
     "newPassword": "Nuova password (facoltativa)",
     "newPasswordPlaceholder": "Lascia vuoto per generarla in automatico",
-    "newConnection": "Nuova stringa di connessione - la vedi una volta sola, copiala ora.",
-    "rotating": "Cambio in corso"
+    "newConnection": "Nuova stringa di connessione",
+    "rotateConfirmTitle": "Cambiare la password di {name}?",
+    "rotateConfirmBody": "La vecchia password smette subito di funzionare. Le App collegate ricevono la nuova quando ne rifai il deploy; tutto il resto che la usa ha bisogno della nuova stringa di connessione."
   },
   "connectedApps": {
     "title": "App collegate",

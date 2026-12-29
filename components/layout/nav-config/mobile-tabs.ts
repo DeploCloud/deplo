@@ -4,7 +4,7 @@ import type { NavItem } from "./nav-item";
 
 export type MobileTabId = "home" | "deployments" | "storage" | "more";
 
-export interface MobileTab extends Pick<NavItem, "icon"> {
+interface MobileTab extends Pick<NavItem, "icon"> {
   id: MobileTabId;
   // A short shell.nav.tab key: a bottom-bar slot is narrower than a sidebar row.
   label: "overview" | "deployments" | "storage" | "more";
@@ -26,7 +26,7 @@ export const MOBILE_TABS: MobileTab[] = [
 ];
 
 const MORE_SECTIONS =
-  /^\/(logs|variables|templates|activity|monitoring|settings)(\/|$)/;
+  /^\/(logs|variables|app-store|extensions|activity|monitoring|settings)(\/|$)/;
 
 // An App or a Project drill-in lives under Overview; the sections only More opens light More.
 export function activeMobileTab(pathname: string): MobileTabId {

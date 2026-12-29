@@ -8,10 +8,12 @@ import {
   requireActiveTeamId,
 } from "../../membership";
 import type { DatabaseType } from "../../types/database";
-import { appPlacement, connectDatabase } from "../database-links";
+import { appPlacement } from "./link-placement";
+import { connectDatabase } from "./links";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import { getServerById } from "../servers/roster";
 import { createDatabase } from "./provision";
+import { dedicatedIpHint } from "../quotas/quota";
 import type { DatabaseDTO } from "./rows";
 import { errorParam, userError } from "../../i18n/user-error";
 
@@ -26,6 +28,7 @@ export interface AppNewDatabase {
   place: string;
   environment: string | null;
   canExposePorts: boolean;
+  needsDedicatedIp: { upgradeUrl: string | null } | null;
 }
 
 async function mayCreateFor(appId: string): Promise<boolean> {
@@ -42,16 +45,22 @@ export async function appNewDatabase(
   appId: string,
 ): Promise<AppNewDatabase | null> {
   if (!(await mayCreateFor(appId))) return null;
-  const app = await appPlacement(appId, await requireActiveTeamId());
+  const teamId = await requireActiveTeamId();
+  const app = await appPlacement(appId, teamId);
   if (!app) return null;
   const place = (await getServerById(app.serverId))?.name;
+  const mayExpose = await canExposePorts({ serverId: app.serverId, id: "" });
   return {
     appName: app.name,
     appLogo: logoSrc("app", appId, app.logo),
     serverId: app.serverId,
     place: place ?? "its server",
     environment: app.place,
-    canExposePorts: await canExposePorts(),
+    canExposePorts: mayExpose,
+    needsDedicatedIp: await dedicatedIpHint(teamId, mayExpose, {
+      serverId: app.serverId,
+      id: "",
+    }),
   };
 }
 
@@ -76,11 +85,10 @@ export async function createDatabaseForApp(input: {
   if (!(await reachesWholeTeam())) throw userError("databases.partOfTeam");
   const app = await appPlacement(appId, await requireActiveTeamId());
   if (!app) throw userError("apps.notFound");
-  const db = await createDatabase({
-    ...fields,
-    serverId: app.serverId,
-    environmentId: app.environmentId,
-  });
+  const db = await createDatabase(
+    { ...fields, serverId: app.serverId, environmentId: app.environmentId },
+    { besideApp: true },
+  );
   try {
     await connectDatabase({ appId, databaseId: db.id, key });
   } catch (e) {

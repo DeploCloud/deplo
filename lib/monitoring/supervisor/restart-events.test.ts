@@ -14,7 +14,6 @@ import {
 import { setAppRestartWhenUnresponsive } from "../../data/apps/settings";
 import { saveNotificationChannel } from "../../data/notifications";
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
-import { commitOutcome } from "../../deploy/build/deployment-state";
 import { __resetCooldowns } from "../../notify/cooldown";
 import { __settleAlertsForTest } from "../../notify/dispatch";
 import {
@@ -34,6 +33,7 @@ import {
   streamingServer,
   waitFor,
 } from "./supervisor-test-helpers";
+import { commitOutcome } from "../../deploy/build/deploy-outcome";
 
 const h = setupSupervisor();
 let capture: FetchCapture | null = null;

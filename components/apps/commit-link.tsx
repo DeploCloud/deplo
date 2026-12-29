@@ -12,16 +12,14 @@ export function CommitLink({
   url,
   signature,
   className,
-  length = 7,
 }: {
   sha: string;
   url: string | null;
   signature?: CommitSignature | null;
   className?: string;
-  length?: number;
 }) {
   const t = useTranslations("deployments.commit");
-  const short = (sha ?? "").slice(0, length);
+  const short = (sha ?? "").slice(0, 7);
   const badge = short && signature ? <SignatureBadge of={signature} /> : null;
   if (!url || !short) {
     return (

@@ -16,15 +16,18 @@ import { getActiveTeamId, reachableCapabilities } from "../membership";
 import { upsertEnv, listEnv } from "../data/env";
 import { addBasicAuthUser } from "../data/basic-auth";
 import { saveSharedVar } from "../data/shared-vars/authoring";
-import { revealDeployHook } from "../data/deploy-hook";
+import { revealDeployHook } from "../data/deployments/deploy-hook";
 import {
   seedIdentity,
   TRUNCATE_IDENTITY,
   TEAM_A,
   USER_1,
 } from "../data/identity-test-helpers";
+import { getAppBySlug, listApps } from "../data/apps/listing";
+import { listDeployments } from "../data/deployments/deployment-queries";
 import {
   seedApp,
+  seedDeployment,
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "../data/app-graph-test-helpers";
@@ -248,4 +251,40 @@ test("an env secret has no reveal at all - every capability still gets the mask"
   );
   assert.equal(after.masked, true);
   assert.notEqual(after.value, ENV_SECRET);
+});
+
+test("a credential in the repository address is read only by who configures the App", async () => {
+  await seedApp(db, {
+    id: "prj_repo",
+    slug: "repo",
+    repo: {
+      provider: "git",
+      url: "https://zzz-git-token@git.example.com/acme/app.git",
+      repo: "acme/app",
+      branch: "main",
+    },
+  });
+  await seedDeployment(db, { id: "dep_repo", appId: "prj_repo" });
+  await setCaps(["view_logs"]);
+  const docs = [
+    `{ app(slug: "repo") { repo { url } } }`,
+    `{ apps { repo { url } } }`,
+    ...everyQueryDocument().map((d) => d.doc),
+  ];
+  for (const doc of docs)
+    assert.ok(!(await readAs(USER_M, doc)).includes("zzz-git-token"), doc);
+  const inPages = await runWithIdentity(
+    { userId: USER_M, teamId: TEAM_A },
+    async () =>
+      JSON.stringify([
+        await getAppBySlug("repo"),
+        await listApps(),
+        await listDeployments({ appId: "prj_repo" }),
+      ]),
+  );
+  assert.ok(inPages.includes("git.example.com"));
+  assert.ok(!inPages.includes("zzz-git-token"));
+  await setCaps(["configure_apps"]);
+  const configured = await readAs(USER_M, docs[0]);
+  assert.ok(configured.includes("zzz-git-token"), configured);
 });

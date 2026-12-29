@@ -56,7 +56,7 @@ function useDebounced<T>(value: T, ms: number): T {
   return debounced;
 }
 
-export interface ImageInputProps {
+interface ImageInputProps {
   value: string;
   onChange: (value: string) => void;
   onPort?: (port: number | null) => void;
@@ -102,6 +102,7 @@ export function ImageInput({
     async function run() {
       if (!raw) {
         setSuggestions([]);
+        setLoading(false);
         return;
       }
       setLoading(true);
@@ -116,12 +117,20 @@ export function ImageInput({
           );
           const json = await res.json();
           const tags: TagSuggestion[] = json.tags ?? [];
+          const shown = tags.slice(0, 50);
           setSuggestions(
-            tags.slice(0, 50).map((t) => ({
+            shown.map((t) => ({
               kind: "tag",
               value: `${namePart}:${t.name}`,
               data: t,
             })),
+          );
+          // The tag as typed, when it exists: Enter must not swap it for its neighbour.
+          setHighlight(
+            Math.max(
+              0,
+              shown.findIndex((t) => t.name === tagPart),
+            ),
           );
         } else {
           const res = await fetch(
@@ -133,11 +142,12 @@ export function ImageInput({
           setSuggestions(
             names.map((n) => ({ kind: "name", value: n.name, data: n })),
           );
+          setHighlight(0);
         }
-        setHighlight(0);
       } catch {
       } finally {
-        setLoading(false);
+        // An aborted search leaves the spinner to the one that replaced it.
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
     run();
@@ -205,6 +215,8 @@ export function ImageInput({
       e.preventDefault();
       setHighlight((h) => (h - 1 + suggestions.length) % suggestions.length);
     } else if (e.key === "Enter") {
+      // The list still answers an older text.
+      if (loading || value !== debouncedValue) return;
       e.preventDefault();
       choose(suggestions[highlight]);
     } else if (e.key === "Escape") {
@@ -213,7 +225,15 @@ export function ImageInput({
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div
+      ref={containerRef}
+      className="relative"
+      onBlur={(e) => {
+        // Tab to the next field; a click has its own listener, and dragging the list's scrollbar must not close it.
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          setOpen(false);
+      }}
+    >
       <Container className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         id={id}

@@ -16,7 +16,7 @@ import {
   destinationRemovalImpact,
   deleteDestination,
 } from "../destinations/removal";
-import { deleteTeam } from "../team-delete";
+import { deleteTeam } from "../teams/delete";
 import { asUser1, seedBase } from "./backups-test-helpers";
 import { deleteAllBackupArtifacts, deleteBackupRun } from "./artifact-delete";
 import { sweepOrphanedBackupArtifacts } from "./orphan-sweep";
@@ -172,6 +172,41 @@ test("each schedule prunes only its own runs, never another's or a manual one", 
 
   assert.deepEqual(deletes, [{ key: key("h_1"), prefix: false }]);
   assert.deepEqual(await runIds(), ["d_1", "h_2", "m_1"]);
+});
+
+test("a schedule that changed destination still prunes what it left at the first", async () => {
+  await seedDestination(db, { id: "s3_2" });
+  await seedBackup(db, {
+    id: "bk_hourly",
+    destinationId: "s3_2",
+    databaseId: "db_1",
+  });
+  await seed("h_1", "2026-02-01T01:00:00.000Z", false, {
+    backupId: "bk_hourly",
+  });
+  await seed("h_2", "2026-02-01T02:00:00.000Z", false, {
+    backupId: "bk_hourly",
+    destinationId: "s3_2",
+  });
+
+  await pruneRetention(
+    TEAM_A,
+    {
+      serverId: SERVER_1,
+      kind: "database",
+      targetId: "db_1",
+      databaseId: "db_1",
+      appId: null,
+      dbType: "postgres",
+      label: "main",
+    },
+    "s3_2",
+    "bk_hourly",
+    1,
+  );
+
+  assert.deepEqual(deletes, [{ key: key("h_1"), prefix: false }]);
+  assert.deepEqual(await runIds(), ["h_2"]);
 });
 
 test("deleting a copied run removes its row and leaves its file", async () => {

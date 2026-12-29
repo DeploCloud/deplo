@@ -1,10 +1,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
-  Activity,
   ArrowLeft,
-  Braces,
-  CircleCheck,
   Clock,
   ExternalLink,
   GitBranch,
@@ -12,17 +9,14 @@ import {
   GitPullRequest,
   Globe,
   Hammer,
-  Logs,
   Rocket,
   Server,
-  SquareTerminal,
-  TriangleAlert,
 } from "lucide-react";
 import Link from "@/components/ui/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Bone } from "@/components/ui/skeleton";
-import { StatusBadge, StatusDot } from "@/components/shared/status-badge";
+import { StatusDot } from "@/components/shared/status-badge";
 import { DeploymentCreator } from "@/components/apps/deployment-creator";
 import { CommitLink } from "@/components/apps/commit-link";
 import { FrameworkBadge } from "@/components/apps/framework-badge";
@@ -36,15 +30,11 @@ import type { Deployment } from "@/lib/types/deployment";
 import type { DomainStatus } from "@/lib/types/domain";
 import { cn } from "@/lib/utils";
 import { useFormats } from "@/lib/i18n/format";
+import { type DeploymentDomain, DomainAlert } from "./deployment-domains";
+import { SHORTCUTS } from "./deployment-shortcuts";
 
 const row = "flex min-w-0 items-center gap-1.5";
 const icon = "size-3.5 shrink-0 text-muted-foreground";
-
-export type DeploymentDomain = {
-  host: string;
-  url: string;
-  status: DomainStatus | null;
-};
 
 // A preview's host carries no status; a domain behind Cloudflare or a proxy is a working one.
 export const domainServes = (status: DomainStatus | null) =>
@@ -70,6 +60,7 @@ function Cell({
 export function DeploymentDetailsCard({
   slug,
   deployment: d,
+  environmentName,
   cover,
   source,
   prUrl,
@@ -83,6 +74,8 @@ export function DeploymentDetailsCard({
     canRollback: boolean;
     rollbackRebuilds: boolean;
   };
+  /** The App's own Environment, when it lives in a Project. */
+  environmentName: string | null;
   cover: React.ReactNode;
   source: AppSourceDescriptor;
   prUrl: string | null;
@@ -109,12 +102,14 @@ export function DeploymentDetailsCard({
               can={canRollbackApps}
             />
           )}
-          <Button variant="outline" size="sm" asChild>
-            <a href={d.url} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="size-4" />
-              <CompactLabel>{t("visit")}</CompactLabel>
-            </a>
-          </Button>
+          {d.url && (
+            <Button variant="outline" size="sm" asChild>
+              <a href={d.url} target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="size-4" />
+                <CompactLabel>{t("visit")}</CompactLabel>
+              </a>
+            </Button>
+          )}
         </>
       }
     >
@@ -129,7 +124,10 @@ export function DeploymentDetailsCard({
                 creatorUrl={creatorUrl}
                 className="font-medium"
               />
-              <span className="shrink-0 text-muted-foreground">
+              <span
+                className="shrink-0 text-muted-foreground"
+                suppressHydrationWarning
+              >
                 {f.timeAgoShort(d.createdAt)}
               </span>
             </span>
@@ -163,7 +161,7 @@ export function DeploymentDetailsCard({
               <Rocket className={icon} />
               <span className="font-medium">
                 {d.environment === "production"
-                  ? t("production")
+                  ? (environmentName ?? t("production"))
                   : t("preview")}
               </span>
             </span>
@@ -347,7 +345,8 @@ export function DeploymentSummary({
   buildServerName,
 }: {
   framework: string | null;
-  method: string;
+  /** Null when nothing was built: the app runs a ready-made image. */
+  method: string | null;
   serverName: string | null;
   buildServerName: string | null;
 }) {
@@ -359,12 +358,14 @@ export function DeploymentSummary({
           <FrameworkBadge id={framework} className="font-medium" />
         </Cell>
       )}
-      <Cell label={t("builtWith")}>
-        <span className={row}>
-          <Hammer className={icon} />
-          <span className="font-medium">{method}</span>
-        </span>
-      </Cell>
+      {method && (
+        <Cell label={t("builtWith")}>
+          <span className={row}>
+            <Hammer className={icon} />
+            <span className="font-medium">{method}</span>
+          </span>
+        </Cell>
+      )}
       {serverName && (
         <Cell label={t("runsOn")}>
           <span className={row}>
@@ -385,139 +386,4 @@ export function DeploymentSummary({
   );
 }
 
-function DomainAlert({ status }: { status: DomainStatus | null }) {
-  return (
-    <TriangleAlert
-      className={cn(
-        "size-4 shrink-0",
-        status === "pending" ? "text-[var(--warning)]" : "text-destructive",
-      )}
-    />
-  );
-}
-
-export function DeploymentDomainsMeta({
-  domains,
-}: {
-  domains: DeploymentDomain[];
-}) {
-  const t = useTranslations("deployments.details");
-  const broken = domains.filter((d) => !domainServes(d.status));
-  if (broken.length === 0)
-    return (
-      <>
-        <span className="text-muted-foreground">
-          {t("domainCount", { count: domains.length })}
-        </span>
-        <CircleCheck className="size-5 shrink-0 fill-[var(--info)] text-background" />
-      </>
-    );
-  const worst = broken.find((d) => d.status !== "pending") ?? broken[0]!;
-  return (
-    <>
-      <span className="text-muted-foreground">
-        {t("needAttention", { count: broken.length })}
-      </span>
-      <DomainAlert status={worst.status} />
-    </>
-  );
-}
-
-export function DeploymentDomainList({
-  slug,
-  domains,
-  manageHref,
-}: {
-  slug: string;
-  domains: DeploymentDomain[];
-  manageHref: string;
-}) {
-  const t = useTranslations("deployments.details");
-  return (
-    <ul className="divide-y divide-border">
-      {domains.map((x) => {
-        const ok = domainServes(x.status);
-        const hint =
-          x.status === "pending" || x.status === "misconfigured"
-            ? t(`domainHint.${x.status}`)
-            : null;
-        return (
-          <li
-            key={x.host}
-            className="flex items-center gap-2 px-5 py-3 text-sm"
-          >
-            {ok ? (
-              <CircleCheck className="size-4 shrink-0 fill-[var(--success)] text-background" />
-            ) : (
-              <DomainAlert status={x.status} />
-            )}
-            <a
-              href={x.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="truncate font-medium hover:underline"
-            >
-              {x.host}
-            </a>
-            {!ok && hint && (
-              <span className="hidden truncate text-muted-foreground sm:inline">
-                {hint}
-              </span>
-            )}
-            <span className="ml-auto flex shrink-0 items-center gap-3">
-              {!ok && x.status && <StatusBadge status={x.status} />}
-              <Link
-                href={`/apps/${slug}${manageHref}`}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                {t("manage")}
-              </Link>
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-const SHORTCUTS = [
-  { key: "logs", Icon: Logs },
-  { key: "monitoring", Icon: Activity },
-  { key: "console", Icon: SquareTerminal },
-  { key: "environment", Icon: Braces },
-] as const;
-
 export type ShortcutKey = (typeof SHORTCUTS)[number]["key"];
-
-export function DeploymentShortcuts({
-  slug,
-  show,
-}: {
-  slug: string;
-  show: Record<ShortcutKey, boolean>;
-}) {
-  const t = useTranslations("deployments.shortcuts");
-  const items = SHORTCUTS.filter((s) => show[s.key]);
-  if (items.length === 0) return null;
-  return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
-      {items.map((s) => (
-        <Link
-          key={s.key}
-          href={`/apps/${slug}/${s.key}`}
-          className="group flex items-start gap-3 rounded-xl border border-border bg-card px-4 py-3.5 hover:bg-surface"
-        >
-          <s.Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
-          <span className="min-w-0">
-            <span className="block text-sm font-medium">
-              {t(`${s.key}.title`)}
-            </span>
-            <span className="mt-1 block truncate text-xs text-muted-foreground">
-              {t(`${s.key}.line`)}
-            </span>
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}

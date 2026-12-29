@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { hasCapability } from "@/lib/membership";
 import { getRole } from "@/lib/data/roles/role-list";
 import { extensionPermissionGroups } from "@/lib/data/roles/extension-grants";
@@ -25,7 +25,7 @@ export default async function NewRolePage(
   const [basedOn, tree, extensions] = await Promise.all([
     from ? getRole(from) : null,
     listTeamScopeTree(),
-    extensionPermissionGroups(),
+    getLocale().then(extensionPermissionGroups),
   ]);
 
   return (

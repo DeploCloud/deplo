@@ -4,6 +4,8 @@ import { getAppBySlug } from "@/lib/data/apps/listing";
 import { getLogsInfo } from "@/lib/data/console";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
+import { SlotButtons } from "@/components/extensions/slot-panel";
 import { LiveLogs } from "@/components/apps/live-logs";
 import { DEFAULT_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 import { AppLogsLockedArt } from "@/components/art/access";
@@ -40,17 +42,29 @@ export default async function AppLogsPage(
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <LiveLogs
-        appId={project.id}
-        title={{ label: project.name, href: `/apps/${project.slug}` }}
-        initialInstances={info?.instances ?? []}
-        initialStreamable={!!info?.streamable}
-        initialUnreachable={!!info?.unreachable}
-        initialSupportsTimeline={!!info?.supportsTimeline}
-        initialLogMaxDays={info?.logMaxDays ?? DEFAULT_LOG_RANGE_DAYS}
-        deploymentsHref={`/apps/${project.slug}/deployments`}
-        initialContainer={typeof container === "string" ? container : undefined}
-      />
+      <ExtensionSlots of={{ "app.logs": [project.id] }}>
+        <LiveLogs
+          toolbar={
+            <SlotButtons
+              slot="app.logs"
+              align="start"
+              id={project.id}
+              on={{ appId: project.id, name: project.name }}
+            />
+          }
+          appId={project.id}
+          title={{ label: project.name, href: `/apps/${project.slug}` }}
+          initialInstances={info?.instances ?? []}
+          initialStreamable={!!info?.streamable}
+          initialUnreachable={!!info?.unreachable}
+          initialSupportsTimeline={!!info?.supportsTimeline}
+          initialLogMaxDays={info?.logMaxDays ?? DEFAULT_LOG_RANGE_DAYS}
+          deploymentsHref={`/apps/${project.slug}/deployments`}
+          initialContainer={
+            typeof container === "string" ? container : undefined
+          }
+        />
+      </ExtensionSlots>
     </div>
   );
 }

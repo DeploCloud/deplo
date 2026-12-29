@@ -2,8 +2,7 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Connect the hosts your code lives on, for imports and auto-deploys.",
-      "outsideWhat": "Git connections"
+      "description": "Connect the hosts your code lives on, for imports and auto-deploys."
     },
     "connect": "Connect",
     "working": "{name} is working",
@@ -17,7 +16,7 @@
     "removeTitle": "Remove this connection?",
     "removeUsed": "{count, plural, one {<strong># app</strong> deploys through it.} other {<strong># apps</strong> deploy through it.}}",
     "removeUnused": "Private clones through it will fail until you reconnect.",
-    "removeConsequence": "They stop auto-deploying, and private clones fail until you reconnect.",
+    "removeConsequence": "They stop auto-deploying, and private clones fail until you pick the repository again in each app.",
     "removed": "Connection removed",
     "manage": "Manage",
     "installations": "{count, plural, one {# installation} other {# installations}}",
@@ -54,6 +53,11 @@
       "createOne": "Create one",
       "privateTitle": "This git server is on my own network",
       "privateHint": "Allows a private address like 10.0.0.5 or a hostname that resolves to one. Off by default so a mistyped address cannot reach inside your network."
+    },
+    "callback": {
+      "connected": "GitHub App connected",
+      "error": "GitHub connection failed. Please try again.",
+      "state_error": "The GitHub connection expired. Try again."
     }
   },
   "registries": {
@@ -98,21 +102,18 @@
   "notifications": {
     "title": "Notifications",
     "description": "Pick a channel, then pick what it should tell you about.",
-    "outsideWhat": "The team's notification channels",
     "addChannel": "Add channel",
     "saved": "Channel saved",
     "added": "Channel added",
     "testSent": "Test alert sent",
-    "emptyTitle": "No channels yet",
-    "emptyDescription": "Add a channel, then pick what it should tell you about.",
-    "alertChannels": "Alert channels",
-    "alertChannelsInfo": "Where alerts go. Each channel carries its own list of what it is told about.",
-    "onCount": "{count} on",
     "turnOn": "Turn {name} on",
     "turnOff": "Turn {name} off",
-    "addTitle": "Add a channel",
-    "addDescription": "Pick where these alerts should go. You can add the same one more than once.",
-    "moreChannels": "More channels",
+    "edit": "Edit",
+    "add": "Add {name}",
+    "suggested": "Suggested",
+    "allAlerts": "All alerts",
+    "defaultAlerts": "Default alerts",
+    "pushTarget": "Phones and browsers",
     "name": "Name",
     "sending": "Sending",
     "sendTest": "Send a test",
@@ -167,62 +168,40 @@
       "chatId": "Chat id"
     },
     "illustration": {
-      "art": "Alerts from three channels landing on a phone",
-      "caption": "{brand} tells you what happened, on the channels you pick, wherever you are.",
-      "deployFailed": "api failed to deploy",
-      "deployFailedBody": "The build log has the error.",
-      "diskFull": "eu-main-1 disk at 92%",
-      "diskFullBody": "Deploys fail when it fills.",
-      "backedUp": "Backed up quotedb",
-      "backedUpBody": "412 MB uploaded."
+      "art": "A bell sending alerts to every channel that is on"
     }
   },
   "alerts": {
     "hint": "Everything {brand} can tell you about. Tick what is worth interrupting you for - the rest stays in Activity.",
     "title": "Alerts",
     "resetDefaults": "Reset to defaults",
-    "selectAll": "Select all",
-    "unselectAll": "Unselect all",
-    "search": "Search alerts",
-    "clearSearch": "Clear the search",
-    "noMatch": "No alert matches your search.",
-    "matches": "{count, plural, one {# alert matches “{query}”.} other {# alerts match “{query}”.}}",
     "categories": {
       "deployments": {
-        "label": "Deployments",
-        "description": "Shipping code to your apps."
+        "label": "Deployments"
       },
       "apps": {
-        "label": "Apps",
-        "description": "How your running apps behave."
+        "label": "Apps"
       },
       "crons": {
-        "label": "Cron jobs",
-        "description": "Scheduled commands running inside your apps."
+        "label": "Cron jobs"
       },
       "databases": {
-        "label": "Databases",
-        "description": "Managed databases on your servers."
+        "label": "Databases"
       },
       "backups": {
-        "label": "Backups & restore",
-        "description": "Backups and the restores that use them."
+        "label": "Backups & restore"
       },
       "servers": {
-        "label": "Servers",
-        "description": "The servers {brand} runs your apps on."
+        "label": "Servers"
       },
       "instance": {
-        "label": "This {brand} instance",
-        "description": "The panel itself, not the apps it runs."
+        "label": "This {brand} instance"
       },
       "security": {
-        "label": "Security & team",
-        "description": "Who can reach this team and what they can do."
+        "label": "Security & team"
       },
       "domains": {
-        "label": "Domains & TLS",
-        "description": "Where your apps answer and the certificates they use."
+        "label": "Domains & TLS"
       }
     },
     "catalog": {
@@ -257,6 +236,10 @@
       "app_out_of_memory": {
         "label": "App ran out of memory",
         "description": "An app used all the memory it may use and was killed."
+      },
+      "team_usage_high": {
+        "label": "Team space almost used",
+        "description": "Your team has used 80% of the space it was given."
       },
       "database_ready": {
         "label": "Database ready",
@@ -346,6 +329,14 @@
         "label": "Leftovers after a delete",
         "description": "{brand} could not remove what was still running, or the backups, of something you deleted."
       },
+      "start_given_up": {
+        "label": "Not started again after a suspension",
+        "description": "An App or a database kept failing to start for 24 hours after its suspension was lifted, and {brand} stopped trying."
+      },
+      "ip_ports_not_moved": {
+        "label": "Ports left on a released address",
+        "description": "{brand} took back a dedicated address but could not move some ports off it. Nobody gets the address until they move."
+      },
       "deplo_update_available": {
         "label": "{brand} update available",
         "description": "A newer version of {brand} can be installed."
@@ -361,6 +352,14 @@
       "deplo_auto_update_stopped": {
         "label": "Automatic update stopped",
         "description": "An automatic update did not take, or a new version has to be installed by hand."
+      },
+      "extension_paused": {
+        "label": "Extension paused",
+        "description": "An extension kept failing, so {brand} paused it for a while."
+      },
+      "extension_log_full": {
+        "label": "Extension log full",
+        "description": "The extensions' decision log is over its 1 GB cap and only important rows are left."
       },
       "member_joined": {
         "label": "Member joined",

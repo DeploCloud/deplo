@@ -19,7 +19,7 @@ import {
   shortId,
   tintedCardStyle,
 } from "./utils";
-import { FOLDER_COLORS } from "./folder-colors";
+import { FOLDER_COLORS } from "./apps/folder-colors";
 
 test("isHexColor accepts 3/6-digit hex (with or without #, any case), rejects junk", () => {
   for (const ok of ["#fff", "fff", "#3b82f6", "3B82F6", "  #abc  "]) {
@@ -196,15 +196,20 @@ test("safeReturnPath keeps in-app paths and refuses anything that leaves the app
   }
 });
 
-test("formatClockTime pads UTC and only shows millis when asked", () => {
+test("formatClockTime follows the reader's clock and only shows millis when asked", (t) => {
   const ts = "2026-08-27T19:39:04.007Z";
-  assert.equal(formatClockTime(ts), "19:39:04");
-  assert.equal(formatClockTime(ts, true), "19:39:04.007");
-  assert.equal(
-    formatClockTime("2026-01-02T00:00:00.000Z", true),
-    "00:00:00.000",
-  );
-  assert.equal(formatClockTime("not a date"), "");
+  const utc = { local: false };
+  assert.equal(formatClockTime(ts, utc), "19:39:04");
+  assert.equal(formatClockTime(ts, { ...utc, millis: true }), "19:39:04.007");
+  assert.equal(formatClockTime("not a date", { local: true }), "");
+  const zone = process.env.TZ;
+  t.after(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+  process.env.TZ = "Europe/Rome";
+  assert.equal(formatClockTime(ts, { local: true }), "21:39:04");
+  assert.equal(formatClockTime(ts, utc), "19:39:04");
 });
 
 test("joinNames reads like a sentence at every length", () => {
@@ -288,6 +293,10 @@ test("repoWebUrl points at the repository, repoCommitUrl at one commit", () => {
   assert.equal(repoWebUrl(ssh), null);
   assert.equal(repoCommitUrl(ssh, "abc123"), null);
   assert.equal(repoWebUrl(null), null);
+  assert.equal(
+    repoWebUrl({ provider: "git", url: "https://tok@git.acme.com/a/b.git" }),
+    "https://git.acme.com/a/b",
+  );
   assert.equal(repoCommitUrl(gitlab, "  "), null);
 });
 

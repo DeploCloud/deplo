@@ -152,12 +152,12 @@ test("a server with IPv4 never has its DNS touched for NAT64", async () => {
   assert.equal(out.trim(), "done");
 });
 
-test("Docker is left alone unless this install serves on IPv6", async () => {
+test("Docker is left alone unless this install serves on IPv6, the route kept anyway", async () => {
   const block = ipv6Block(await read("install.sh"));
   const out = await bash(
-    `set -euo pipefail\nexec 9>/dev/null\n${block}\nIP_FAMILY=ipv4\ndocker() { echo DOCKER "$@"; }\nconfigure_docker_ipv6\nensure_networks_ipv6\necho "[$(ipv6_net_flag)]"`,
+    `set -euo pipefail\nexec 9>/dev/null\n${block}\nIP_FAMILY=ipv4\ndocker() { echo DOCKER "$@"; }\nkeep_ra_route() { echo RA; }\nconfigure_docker_ipv6\nensure_networks_ipv6\necho "[$(ipv6_net_flag)]"`,
   );
-  assert.equal(out.trim(), "[]");
+  assert.equal(out.trim(), "RA\n[]");
 });
 
 async function withStubs(stubs: Record<string, string>) {

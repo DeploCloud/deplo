@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -11,7 +11,7 @@ import {
   reachesWholeTeam,
 } from "@/lib/membership";
 import { listMembers } from "@/lib/data/members/roster";
-import { getMemberAccess } from "@/lib/data/user-access";
+import { getMemberAccess } from "@/lib/data/users/access-read";
 import { listRoles } from "@/lib/data/roles/role-list";
 import { extensionPermissionGroups } from "@/lib/data/roles/extension-grants";
 import { listTeamScopeTree } from "@/lib/data/tokens/scope-tree";
@@ -24,7 +24,7 @@ import { ScopedActivitySkeleton } from "@/components/activity/scoped-activity-sk
 import {
   toAppLinks,
   toDatabaseLinks,
-} from "@/components/activity/activity-timeline";
+} from "@/components/activity/activity-item";
 import { MemberDetailTabs } from "./member-detail-tabs";
 
 export async function generateMetadata(
@@ -56,7 +56,7 @@ export default async function MemberPage(
       listRoles(),
       listTeamScopeTree(),
       isInstanceAdmin(),
-      extensionPermissionGroups(),
+      getLocale().then(extensionPermissionGroups),
     ]);
   const member = members.find((m) => m.userId === id);
   if (!member || !access) notFound();

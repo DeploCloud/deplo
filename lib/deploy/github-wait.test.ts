@@ -92,6 +92,23 @@ test("a used-up budget puts the deploy back in the queue until it resets", async
   assert.equal(app.status, "queued");
 });
 
+test("a held-up deploy gives way to a newer one already queued", async () => {
+  await seedDeployment(db, {
+    id: "d_rollback",
+    appId: "app_w",
+    serverId: "srv_w",
+    status: "queued",
+  });
+  const held = await waitForGithub(
+    "d_w",
+    target,
+    new GithubLimitedError(inTenMinutes(), appBucket("ga1")),
+  );
+  assert.equal(held, true);
+  assert.equal((await row()).status, "canceled");
+  assert.equal((await row("d_rollback")).status, "queued");
+});
+
 test("a refused clone waits longer each time, and gives up after five", async () => {
   for (const minutes of [1, 5, 15, 30, 60]) {
     assert.equal(

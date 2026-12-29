@@ -1,15 +1,19 @@
-import { extensionAsset, PAGE_CSP } from "@/lib/data/extension-pages";
+import { extensionAsset, PAGE_CSP } from "@/lib/data/extensions/pages";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // No session on purpose: the sandboxed frame has an opaque origin, so its requests carry no cookie.
 export async function GET(
-  _request: Request,
+  request: Request,
   ctx: RouteContext<"/api/extensions/[id]/ui/[[...path]]">,
 ) {
   const { id, path = [] } = await ctx.params;
-  const asset = await extensionAsset(id, path);
+  const asset = await extensionAsset(
+    id,
+    path,
+    new URL(request.url).searchParams.get("mode") === "dark",
+  );
   if (!asset)
     return new Response(null, {
       status: 404,

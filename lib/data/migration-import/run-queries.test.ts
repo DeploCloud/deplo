@@ -1,9 +1,13 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { graphql } from "graphql";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { runWithIdentity } from "../../auth/request-context";
+import { getCurrentUser } from "../../auth/current-user";
+import { reachableCapabilities } from "../../membership";
+import { schema } from "../../graphql/schema";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { revertMigration, stopMigration } from "./revert";
 import { beginMigration, finishMigration } from "./run-lifecycle";
@@ -61,6 +65,29 @@ test("the wizard opens on the run you left, until you close its report", async (
     null,
     "the wizard must be startable again once the report is closed",
   );
+});
+
+test("the log reads every line, the project and the environment too", async () => {
+  const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await importProject(runId, "dok-prj-blink");
+  const read = await asOwner(async () =>
+    graphql({
+      schema,
+      source: `query($id: ID!) { migrationRun(id: $id) { items { targetKind outcome } } }`,
+      variableValues: { id: runId },
+      contextValue: {
+        viewer: await getCurrentUser(),
+        teamId: TEAM_A,
+        capabilities: await reachableCapabilities(),
+        via: "cookie",
+        identity: null,
+      },
+    }),
+  );
+  assert.equal(read.errors, undefined, JSON.stringify(read.errors));
+  const kinds = JSON.stringify(read.data);
+  for (const kind of ["project", "environment", "app"])
+    assert.match(kinds, new RegExp(`"targetKind":"${kind}"`));
 });
 
 test("a teammate opens on the run in flight, but not on somebody else's report", async () => {

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { and, eq, sql } from "drizzle-orm";
+import { instanceProfile } from "../hosting/profile";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -10,6 +11,7 @@ import {
   teams as teamsTable,
   users as usersTable,
 } from "../../db/schema/control-plane/identity";
+import { ipAssignments } from "../../db/schema/control-plane/network";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { isDeploHostServer } from "../../deploy/domains";
 import {
@@ -36,7 +38,8 @@ import {
   type MoveCaller,
 } from "./source-auth";
 import { resumeAllPauses } from "./source-pauses";
-import { peerOf, recordForEveryTeam } from "./source-row";
+import { recordForEveryTeam } from "./source-row";
+import { activityText } from "../../i18n/activity-text";
 
 async function probeAgent(
   serverId: string,
@@ -68,12 +71,24 @@ export async function moveHello(caller: MoveCaller): Promise<MoveHello> {
     protocol: MOVE_PROTOCOL,
     version: DEPLO_VERSION,
     schema: schemaTag(),
+    profile: await instanceProfile(),
     instance: instanceFingerprint(),
     panelUrl: publicBaseUrl(),
     state: row.state as SourceMoveState,
     counts: { teams, users, apps, databases, servers },
     servers: await serverSummaries(),
+    dedicatedIpTeams: await dedicatedIpTeams(),
   };
+}
+
+async function dedicatedIpTeams(): Promise<string[]> {
+  const rows = await getDb()
+    .selectDistinct({ id: teamsTable.id, name: teamsTable.name })
+    .from(ipAssignments)
+    .innerJoin(teamsTable, eq(teamsTable.id, ipAssignments.teamId))
+    .where(isNull(ipAssignments.releasedAt))
+    .orderBy(asc(teamsTable.name));
+  return rows.map((r) => r.name);
 }
 
 async function countByServer(
@@ -167,7 +182,7 @@ export async function moveDump(
     .returning({ id: deploMoves.id });
   if (started)
     await recordForEveryTeam(
-      `Copying this Deplo to ${peerOf(row)}`,
+      activityText("move.copying", { peer: row.peerUrl ?? "none" }),
       row.startedBy,
     );
   return dumpLines();
@@ -189,7 +204,7 @@ export async function moveFinish(
     .returning({ id: deploMoves.id });
   if (done)
     await recordForEveryTeam(
-      `Copied this Deplo to ${peerOf(row)}`,
+      activityText("move.copied", { peer: row.peerUrl ?? "none" }),
       row.startedBy,
     );
   return { state: "done" };

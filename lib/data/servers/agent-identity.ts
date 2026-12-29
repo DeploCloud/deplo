@@ -11,12 +11,13 @@ import { parseHostAddress } from "../../host-address";
 import { nowIso } from "../../ids";
 import { isLoopbackIp } from "../../deploy/domains";
 import { dispatchServerAlert } from "../../notify/dispatch";
-import { serverAddresses } from "./addresses";
+import { replacementFor, serverAddresses } from "./addresses";
 import { getServerById } from "./roster";
+import { brandName } from "../../branding/current";
 
 // A server is known by its agent's key, never by its address (ADR-0050).
 
-export type IdentityKind = "current" | "next" | "retired";
+type IdentityKind = "current" | "next" | "retired";
 
 export interface ClaimedIdentity {
   serverId: string;
@@ -165,7 +166,7 @@ export async function promoteNextCert(
   });
 }
 
-export type CopySign = "both-answer" | "missed-rotation";
+type CopySign = "both-answer" | "missed-rotation";
 
 let sendAlert = dispatchServerAlert;
 
@@ -179,10 +180,11 @@ export function identityCopied(
   server: { serverId: string; name: string },
   sign: CopySign,
 ): void {
+  const brand = brandName();
   const seen =
     sign === "both-answer"
-      ? "Both connected to Deplo at once, and Deplo kept the one that was connected first."
-      : "One of them connected with a key this server gave up when Deplo last renewed it, and Deplo refused it.";
+      ? `Both connected to ${brand} at once, and ${brand} kept the one that was connected first.`
+      : `One of them connected with a key this server gave up when ${brand} last renewed it, and ${brand} refused it.`;
   console.warn(
     `[deplo] two machines are using the identity of ${server.name} (${server.serverId}): ${sign}`,
   );
@@ -191,7 +193,7 @@ export function identityCopied(
     dedupe: { id: `identity:${server.serverId}`, state: sign },
     title: `Two machines are using the identity of ${server.name}`,
     body:
-      `${seen} This usually means a virtual machine was copied with Deplo's agent inside. ` +
+      `${seen} This usually means a virtual machine was copied with ${brand}'s agent inside. ` +
       "On the copy, run the install command of a new server: it gives that machine its own identity.",
     path: `/settings/servers/${server.serverId}`,
   });
@@ -230,6 +232,16 @@ export async function recordLinkOrigin(
           : {}),
       })
       .where(eq(serversTable.id, serverId));
+    // Not awaited: its Apps are reached over the very link this is admitting.
+    if ([server.ip, server.host].some((a) => replacementFor(a, own)))
+      void import("./address-family")
+        .then((m) => m.followServerAddress(serverId, own))
+        .catch((e) =>
+          console.error(
+            `[deplo] could not move ${serverId} to its new address:`,
+            e,
+          ),
+        );
   } catch (e) {
     console.error(
       `[deplo] could not record where ${serverId} connects from:`,

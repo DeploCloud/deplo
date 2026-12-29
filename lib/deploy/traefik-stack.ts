@@ -9,6 +9,7 @@ import {
 } from "yaml";
 
 import { LINK_PATH, LINK_PORT } from "../infra/agent-link/protocol";
+import { servesOwnCertificate } from "./domains";
 import { HOST_GATEWAY_ENTRY, throughHostGateway } from "./host-gateway";
 import {
   CERT_CONFIG,
@@ -30,8 +31,11 @@ import { userError } from "../i18n/user-error";
 
 export { TRAEFIK_CONTAINER };
 
-/** Every server's Traefik: install scripts write it, and a stack behind it on the same line is moved up when its server links. */
-export const TRAEFIK_IMAGE = "traefik:v3.7.20";
+/** Every server's Traefik: install scripts write it, and a stack behind it, on its line or an earlier one of Deplo's, is moved up when its server links. */
+export const TRAEFIK_IMAGE = "traefik:v3.8.3";
+
+/** Release lines earlier versions of Deplo installed: a stack on one was never picked by hand. */
+const EARLIER_LINES = ["v3.7"];
 
 const TRAEFIK_TAG = /^traefik:(v\d+\.\d+)(?:\.(\d+))?$/;
 
@@ -43,8 +47,10 @@ export function withTraefikImage(currentYaml: string): string | null {
   if (!isScalar(image)) return null;
   const pin = TRAEFIK_IMAGE.match(TRAEFIK_TAG)!;
   const m = String(image.value).match(TRAEFIK_TAG);
-  if (!m || m[1] !== pin[1]) return null;
-  if (m[2] !== undefined && Number(m[2]) >= Number(pin[2])) return null;
+  if (!m) return null;
+  if (m[1] === pin[1]) {
+    if (m[2] !== undefined && Number(m[2]) >= Number(pin[2])) return null;
+  } else if (!EARLIER_LINES.includes(m[1])) return null;
   image.value = TRAEFIK_IMAGE;
   withRedirectFallback(doc, service);
   return dump(doc);
@@ -75,6 +81,19 @@ export function withEcdsaKeys(currentYaml: string): string | null {
     ...command,
     ...missing.map((r) => `--certificatesresolvers.${r}.acme.keytype=EC256`),
   ]);
+  return dump(doc);
+}
+
+// A 301 is remembered by the browser: one seen while an app served over plain HTTP was down kept it on https for good.
+/** The stack whose redirect to https is temporary, or null when it has none or already says which it is. */
+export function withTemporaryRedirect(currentYaml: string): string | null {
+  const doc = parseCompose(currentYaml);
+  const service = traefikService(doc);
+  const command = listOf(service.get("command", true));
+  const prefix = redirectionPrefix(command);
+  if (!prefix || command.some((c) => c.startsWith(`${prefix}.permanent=`)))
+    return null;
+  setList(doc, service, "command", [...command, `${prefix}.permanent=false`]);
   return dump(doc);
 }
 
@@ -185,7 +204,6 @@ const PANEL_FALLBACK_ROUTER = "deplo-panel-fallback";
 export type PanelRoute = {
   domain: string;
   fallbackDomain: string | null;
-  https: boolean;
   certResolver: string | null;
   target: string;
 };
@@ -207,7 +225,10 @@ const OFFLINE_PRIORITY = 1;
 
 export const DEFAULT_PANEL_TARGET = "http://deplo:3000";
 
-export function panelRoute(currentYaml: string): PanelRoute | null {
+// https is only ever read: a version before 1.0 could leave the panel on plain http.
+export function panelRoute(
+  currentYaml: string,
+): (PanelRoute & { https: boolean }) | null {
   let content: unknown;
   try {
     content = parseCompose(currentYaml).getIn([
@@ -243,13 +264,15 @@ export function panelRoute(currentYaml: string): PanelRoute | null {
 
   const domain = ruleHost(router.rule);
   if (!domain) return null;
-  const resolver = router.tls?.certResolver;
+  const fallback = http?.routers?.[PANEL_FALLBACK_ROUTER] as
+    { rule?: unknown; tls?: { certResolver?: unknown } } | undefined;
+  // A panel on its own certificate names no resolver, but its backup address may still order one.
+  const resolver =
+    router.tls?.certResolver ??
+    (servesOwnCertificate(domain) ? fallback?.tls?.certResolver : null);
   return {
     domain,
-    fallbackDomain: ruleHost(
-      (http?.routers?.[PANEL_FALLBACK_ROUTER] as { rule?: unknown } | undefined)
-        ?.rule,
-    ),
+    fallbackDomain: ruleHost(fallback?.rule),
     https: router.tls !== undefined && router.tls !== null,
     certResolver: typeof resolver === "string" && resolver ? resolver : null,
     target,
@@ -294,7 +317,7 @@ export function withPanelRoute(
     panelFile(
       currentContent,
       { ...route, domain, fallbackDomain, target },
-      route.https && !redirectsToHttps(listOf(service.get("command", true))),
+      !redirectsToHttps(listOf(service.get("command", true))),
     ),
   );
   setHostGateway(doc, service, throughHostGateway(target));
@@ -342,12 +365,13 @@ function panelFile(
 ): string {
   const router = (host: string) => ({
     rule: `Host(\`${host}\`)`,
-    entryPoints: [route.https ? "websecure" : "web"],
+    entryPoints: ["websecure"],
     service: PANEL_ROUTER,
     priority: PANEL_PRIORITY,
-    ...(route.https
-      ? { tls: route.certResolver ? { certResolver: route.certResolver } : {} }
-      : {}),
+    tls:
+      route.certResolver && !servesOwnCertificate(host)
+        ? { certResolver: route.certResolver }
+        : {},
   });
   const linkRouter = (host: string) => ({
     ...router(host),
@@ -477,13 +501,17 @@ export function linkTarget(panelTarget: string): string {
   }
 }
 
-function withRedirectFallback(doc: Stack, service: YAMLMap): void {
-  const command = listOf(service.get("command", true));
+function redirectionPrefix(command: string[]): string | null {
   const redirection = command.find((c) =>
     /^--entrypoints\.[^.]+\.http\.redirections\.entrypoint\.to=/.test(c),
   );
-  if (!redirection) return;
-  const prefix = redirection.slice(0, redirection.indexOf(".to="));
+  return redirection ? redirection.slice(0, redirection.indexOf(".to=")) : null;
+}
+
+function withRedirectFallback(doc: Stack, service: YAMLMap): void {
+  const command = listOf(service.get("command", true));
+  const prefix = redirectionPrefix(command);
+  if (!prefix) return;
   const priorityFlag = `${prefix}.priority=`;
   if (command.some((c) => c.startsWith(priorityFlag))) return;
   setList(doc, service, "command", [

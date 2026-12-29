@@ -41,6 +41,7 @@ else
     mkdir -p "$TRAEFIK_DIR/acme"
     touch "$TRAEFIK_DIR/acme/acme.json"
     chmod 600 "$TRAEFIK_DIR/acme/acme.json"
+    [ "${HOSTING:-0}" = 1 ] && hosting_traefik_blocks "$TRAEFIK_DIR"
     # ACME is HTTP-01, same as the panel's host: it issues certificates for apps deployed
     # here whose domains resolve to this host. The acme dir persists them.
     traefik_compose "$TRAEFIK_DIR/acme" | sed '/^$/d' > "$TRAEFIK_DIR/docker-compose.yml"

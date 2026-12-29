@@ -350,3 +350,23 @@ test("a scoped token can't create a team (LIVE-03)", async () => {
   );
   assert.equal(rows.length, 0);
 });
+
+test("a token creates a team only with manage_team", async () => {
+  await asToken(false, null, () =>
+    assert.rejects(() => createTeam({ name: "Elsewhere" }), /permission/),
+  );
+  // An empty name stops it right past the gate.
+  await runWithIdentity(
+    {
+      userId: USER_1,
+      teamId: TEAM_A,
+      token: {
+        id: "tok_actor",
+        capabilities: ["view", "manage_team"],
+        instanceAdmin: false,
+        scope: null,
+      },
+    },
+    () => assert.rejects(() => createTeam({ name: "" }), /name/),
+  );
+});

@@ -1,7 +1,11 @@
 import prettyBytes from "pretty-bytes";
 
 import { clientText, pageLocale } from "@/lib/i18n/client-text";
-import { MAX_UPLOAD_BYTES, ACCEPT_RE } from "@/lib/deploy/upload-shared";
+import {
+  MAX_UPLOAD_BYTES,
+  ACCEPT_RE,
+  uploadNameHeader,
+} from "@/lib/deploy/upload-shared";
 import {
   isServerDisconnected,
   reportServerUnreachable,
@@ -35,7 +39,7 @@ export function uploadArchive(
 
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `/api/apps/${appId}/upload`);
-    xhr.setRequestHeader("X-Upload-Filename", file.name);
+    xhr.setRequestHeader("X-Upload-Filename", uploadNameHeader(file.name));
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
 
     if (onProgress) {

@@ -1,15 +1,14 @@
 import "server-only";
 
 import { blocker, isBlocking, noteText, type Note } from "../../migration/note";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import {
   migrationRunDbHosts as dbHostsTable,
-  migrationRunTargets as targetsTable,
+  migrationRunItems as itemsTable,
 } from "../../db/schema/control-plane/migration";
-import { nowIso } from "../../ids";
 import { requireActiveTeamId } from "../../membership";
 import { sourceClient } from "../../migration/source";
 import type { SourceCredential } from "../../migration/source";
@@ -17,14 +16,45 @@ import type { SourceDbKind } from "../../migration/model";
 import type { SourceDatabase } from "../../migration/model";
 import { mapResources } from "../../migration/map/app-settings";
 import { mapDatabase } from "../../migration/map/databases";
+import { databaseHostClash, hostNameClaims } from "../host-name-claims";
+import { databaseSlug } from "../databases/validate";
 import { setDatabaseMounts } from "../databases/mounts";
 import { createDatabase } from "../databases/provision";
 import { generateAvailableDbPort } from "../databases/server-ports";
+import {
+  forgetSourceStopped,
+  recordSourceStopped,
+} from "../migration-data/source-cutover";
 import { importCrons } from "./cron-import";
 import type { Report } from "./run-report";
 import type { SourceService } from "./source-tree";
 import { landSourceBackups, type LandedDestinations } from "./source-backups";
 import { pausedNote } from "./live-copy-schedules";
+
+/** The database an earlier import made of this very service here: it may have had to take another name. */
+export async function importedDatabase(
+  teamId: string,
+  sourceId: string,
+  environmentId: string | null,
+): Promise<{ id: string } | undefined> {
+  const [row] = await getDb()
+    .select({ id: databasesTable.id })
+    .from(itemsTable)
+    .innerJoin(databasesTable, eq(databasesTable.id, itemsTable.targetId))
+    .where(
+      and(
+        eq(itemsTable.sourceId, sourceId),
+        eq(itemsTable.targetKind, "database"),
+        eq(itemsTable.outcome, "created"),
+        eq(databasesTable.teamId, teamId),
+        environmentId
+          ? eq(databasesTable.environmentId, environmentId)
+          : isNull(databasesTable.environmentId),
+      ),
+    )
+    .limit(1);
+  return row;
+}
 
 export async function importDatabaseService(
   c: SourceCredential,
@@ -78,12 +108,16 @@ export async function importDatabaseService(
         )
     )[0];
   const clash = await taken(spec.name);
-  if (clash && clash.environmentId === opts.environmentId) {
+  const here =
+    clash?.environmentId === opts.environmentId
+      ? clash
+      : await importedDatabase(teamId, svc.id, opts.environmentId);
+  if (here) {
     const extra: Note[] = [];
     const schedules = await landSourceBackups(
       row.backups,
       opts.destinations,
-      { kind: "database", id: clash.id, name: spec.name },
+      { kind: "database", id: here.id, name: spec.name },
       extra,
       row.backupRuns,
       paused,
@@ -96,7 +130,7 @@ export async function importDatabaseService(
       sourceName: name,
       outcome: "skipped",
       targetKind: "database",
-      targetId: clash.id,
+      targetId: here.id,
       message: [
         "A database with this name is already in this environment, so it is the one that is kept - its data is copied again in this same import.",
         ...extra.filter((n) => !isBlocking(n)).map(noteText),
@@ -106,12 +140,20 @@ export async function importDatabaseService(
       svc.kind,
       name,
       extra.filter(isBlocking),
-      { kind: "database", id: clash.id },
+      { kind: "database", id: here.id },
       svc.id,
     );
     return;
   }
-  if (clash) {
+  const claims = await hostNameClaims();
+  // Another team's database counts too: on one server both would be one stack. No server yet means any.
+  const hostTaken = (candidate: string) =>
+    (serverId ? [serverId] : ["", ...claims.databases.map((d) => d.serverId)])
+      .map((id) => ({ id, name: "" }))
+      .some((on) =>
+        databaseHostClash(`db-${databaseSlug(candidate)}`, on, claims),
+      );
+  if (clash || hostTaken(spec.name)) {
     const suffix =
       (opts.projectName ?? "")
         .toLowerCase()
@@ -119,9 +161,12 @@ export async function importDatabaseService(
         .replace(/^-+|-+$/g, "") || "2";
     const base = `${spec.name.trim()}-${suffix}`;
     let candidate = base;
-    for (let n = 2; await taken(candidate); n++) candidate = `${base}-${n}`;
+    for (let n = 2; (await taken(candidate)) || hostTaken(candidate); n++)
+      candidate = `${base}-${n}`;
     notes.push(
-      `This team already has a database called ${spec.name}, so this one is ${candidate}.`,
+      clash
+        ? `This team already has a database called ${spec.name}, so this one is ${candidate}.`
+        : `The name ${spec.name} is already taken on this server, so this database is ${candidate}.`,
     );
     spec.name = candidate;
   }
@@ -187,24 +232,17 @@ export async function importDatabaseService(
     }
   }
 
+  let stoppedThere = false;
   if (
     !created &&
     publishPort != null &&
     opts.sourceIsTargetHost &&
     !opts.liveCopy
   ) {
+    stoppedThere = true;
     try {
+      if (report.id) await recordSourceStopped(report.id, svc.id, svc.kind);
       await sourceClient(c).stopService(svc.kind, svc.id);
-      if (report.id)
-        await getDb()
-          .update(targetsTable)
-          .set({ stoppedKind: svc.kind, stoppedAt: nowIso() })
-          .where(
-            and(
-              eq(targetsTable.runId, report.id),
-              eq(targetsTable.serviceId, svc.id),
-            ),
-          );
       created = await attempt({ ...withPassword, ...withPort });
     } catch {}
   }
@@ -225,16 +263,55 @@ export async function importDatabaseService(
     }
   }
   if (!created) {
+    let message = firstError || "Could not create the database.";
+    if (stoppedThere)
+      try {
+        await sourceClient(c).startService(svc.kind, svc.id);
+        if (report.id) await forgetSourceStopped(report.id, svc.id);
+      } catch {
+        message += ` ${name} is still stopped on {panel}: start it there.`;
+      }
     await report.add({
       sourceKind: svc.kind,
       sourceId: svc.id,
       sourceName: name,
       outcome: "failed",
       targetKind: "database",
-      message: firstError || "Could not create the database.",
+      message,
     });
     return;
   }
+
+  // Before its settings: a restart in between must still find it, and undo it.
+  await report.add({
+    sourceKind: svc.kind,
+    sourceId: svc.id,
+    sourceName: name,
+    outcome: "created",
+    targetKind: "database",
+    targetId: created.id,
+  });
+
+  for (const from of [row.appName, svc.id])
+    if (from?.trim()) {
+      opts.dbHosts.set(from.trim(), created.host);
+      if (report.id)
+        await getDb()
+          .insert(dbHostsTable)
+          .values({
+            runId: report.id,
+            sourceHost: from.trim(),
+            targetHost: created.host,
+            environmentId: opts.environmentId,
+          })
+          .onConflictDoUpdate({
+            target: [dbHostsTable.runId, dbHostsTable.sourceHost],
+            set: {
+              targetHost: created.host,
+              environmentId: opts.environmentId,
+            },
+          });
+    }
 
   if (spec.command) {
     try {
@@ -300,38 +377,9 @@ export async function importDatabaseService(
       `Published on ${publishPort} instead of ${sourcePort} - update the connection strings that name the old port.`,
     );
 
-  await report.add({
-    sourceKind: svc.kind,
-    sourceId: svc.id,
-    sourceName: name,
-    outcome: "created",
-    targetKind: "database",
-    targetId: created.id,
-  });
-
   notes.push(
     `Empty until the data copy runs, a moment from now in this same import. It answers as "${created.host}", not "${row.appName}", so update the connection strings.`,
   );
-  for (const from of [row.appName, svc.id])
-    if (from?.trim()) {
-      opts.dbHosts.set(from.trim(), created.host);
-      if (report.id)
-        await getDb()
-          .insert(dbHostsTable)
-          .values({
-            runId: report.id,
-            sourceHost: from.trim(),
-            targetHost: created.host,
-            environmentId: opts.environmentId,
-          })
-          .onConflictDoUpdate({
-            target: [dbHostsTable.runId, dbHostsTable.sourceHost],
-            set: {
-              targetHost: created.host,
-              environmentId: opts.environmentId,
-            },
-          });
-    }
   await report.notes(
     svc.kind,
     name,

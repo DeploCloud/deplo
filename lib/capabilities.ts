@@ -1,7 +1,7 @@
 import type { Capability } from "./types/identity";
 import { ALL_CAPABILITIES } from "./types/identity";
 
-export interface CapabilityMeta {
+interface CapabilityMeta {
   label: string;
   description: string;
   keywords?: string;
@@ -285,7 +285,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   },
 };
 
-export type CapabilityCategoryKey =
+type CapabilityCategoryKey =
   | "apps"
   | "app-config"
   | "organization"
@@ -394,6 +394,33 @@ export const CAPABILITY_CATEGORIES: {
   },
 ];
 
+// HOST-14: one App to use and configure, never to change its nature, limits or server.
+export const SINGLE_APP_CEILING: readonly Capability[] = [
+  "view",
+  "deploy_apps",
+  "rollback_apps",
+  "control_apps",
+  "manage_domains",
+  "manage_basic_auth",
+  "manage_env",
+  "reveal_secrets",
+  "manage_backups",
+  "restore_backups",
+  "delete_backups",
+  "view_logs",
+  "view_metrics",
+  "manage_monitoring",
+  "view_activity",
+  "manage_members",
+  "manage_roles",
+  "manage_team",
+  "manage_notifications",
+];
+
+export const MANAGED_CEILING: readonly Capability[] = ALL_CAPABILITIES.filter(
+  (c) => c !== "delete_team",
+);
+
 export const LEGACY_CAPABILITY_EXPANSION: Record<string, Capability[]> = {
   view: ["view", "view_logs", "view_metrics", "view_activity"],
   deploy: [
@@ -440,7 +467,7 @@ export const LEGACY_CAPABILITY_EXPANSION: Record<string, Capability[]> = {
   manage_s3: ["manage_backup_destinations"],
 };
 
-export const LEGACY_CAPABILITY_NAMES = Object.keys(LEGACY_CAPABILITY_EXPANSION);
+const LEGACY_CAPABILITY_NAMES = Object.keys(LEGACY_CAPABILITY_EXPANSION);
 
 export const RETIRED_CAPABILITY_NAMES = LEGACY_CAPABILITY_NAMES.filter(
   (n) => !(ALL_CAPABILITIES as string[]).includes(n),
@@ -463,13 +490,4 @@ export function capabilitySearchText(cap: Capability): string {
   return `${cap} ${meta.label} ${meta.description} ${meta.keywords ?? ""}`
     .toLowerCase()
     .replace(/_/g, " ");
-}
-
-export function searchCapabilities(query: string): Capability[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return [...ALL_CAPABILITIES];
-  return ALL_CAPABILITIES.filter((c) => {
-    const text = capabilitySearchText(c);
-    return terms.every((t) => text.includes(t));
-  });
 }

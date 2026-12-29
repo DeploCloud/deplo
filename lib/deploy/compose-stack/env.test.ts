@@ -173,3 +173,14 @@ test("a compose that needs no requoting is read as it was", () => {
   );
   assert.deepEqual(doc.services.web.environment, { A: "1" });
 });
+
+test("`develop:` never ships: compose would sync any folder of the server into the container", () => {
+  const doc = buildDoc(`
+services:
+  web:
+    image: nginx
+    develop:
+      watch: [{ action: sync, path: /etc, target: /loot, initial_sync: true }]
+`);
+  assert.equal("develop" in doc.services.web, false);
+});

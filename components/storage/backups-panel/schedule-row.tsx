@@ -17,6 +17,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";
 import { Bone } from "@/components/ui/skeleton";
 import { StatusDot } from "@/components/shared/status-badge";
+import { useDialogTarget } from "@/components/shared/use-dialog-target";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { ScheduleLabel } from "@/components/shared/schedule-picker";
 import { useOptimisticRow } from "@/components/shared/optimistic-list";
@@ -92,7 +93,7 @@ export function ScheduleRow({
   const [pending, startTransition] = React.useTransition();
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const { hide, restore } = useOptimisticRow(schedule.id);
-  const [editOpen, setEditOpen] = React.useState(false);
+  const edit = useDialogTarget<true>();
   const [running, setRunning] = React.useState(false);
   const isRunning = running || schedule.lastStatus === "running";
 
@@ -144,7 +145,10 @@ export function ScheduleRow({
             {t("lastStatus.never")}
           </span>
         ) : (
-          <span className="flex items-center gap-1.5 text-xs">
+          <span
+            className="flex items-center gap-1.5 text-xs"
+            suppressHydrationWarning
+          >
             <StatusDot status={schedule.lastStatus} />
             {schedule.lastRunAt ? f.timeAgo(schedule.lastRunAt) : ""}
           </span>
@@ -195,7 +199,7 @@ export function ScheduleRow({
             >
               <DropdownMenuItem
                 disabled={!canManage}
-                onSelect={() => setEditOpen(true)}
+                onSelect={() => edit.show(true)}
               >
                 <Pencil className="size-4" />
                 {t("actions.edit")}
@@ -220,13 +224,13 @@ export function ScheduleRow({
           </DropdownMenuContent>
         </DropdownMenu>
         <EditScheduleDialog
-          key={editOpen ? "edit-open" : "edit-closed"}
+          key={edit.key}
           schedule={schedule}
           target={target}
           destinations={destinations}
           canTestDestinations={canTestDestinations}
-          open={editOpen}
-          onOpenChange={setEditOpen}
+          open={edit.open}
+          onOpenChange={edit.onOpenChange}
         />
         <ConfirmAction
           open={confirmOpen}

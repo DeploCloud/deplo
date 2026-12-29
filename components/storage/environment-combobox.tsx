@@ -17,7 +17,7 @@ export interface EnvironmentOption {
 
 export const NO_ENVIRONMENT = "none";
 
-export type Row =
+type Row =
   | { kind: "none"; key: string; search: string }
   | {
       kind: "project";
@@ -91,13 +91,11 @@ export function EnvironmentCombobox({
   value,
   onChange,
   environments,
-  id,
   disabled,
 }: {
   value: string;
   onChange: (value: string) => void;
   environments: EnvironmentOption[];
-  id?: string;
   disabled?: boolean;
 }) {
   const t = useTranslations("databases.environment");
@@ -105,7 +103,6 @@ export function EnvironmentCombobox({
 
   return (
     <Combobox<Row>
-      id={id}
       items={rows}
       value={value}
       onChange={onChange}

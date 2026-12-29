@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
 import { MoreHorizontal, GitBranch, TriangleAlert } from "lucide-react";
-import { GitHubIcon } from "@/components/shared/brand-icons";
+import { GitProviderIcon } from "@/components/shared/brand-icons";
 import { describeAppSource } from "@/components/apps/app-source";
 import { Card } from "@/components/ui/card";
 import { Bone } from "@/components/ui/skeleton";
@@ -14,21 +14,22 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { AppLogo } from "@/components/shared/project-logo";
 import { AppStatusIndicator } from "@/components/apps/app-status-dot/status-renderer";
 import { AppCardMenu } from "@/components/apps/app-card-menu";
+import { SuspendedBadge } from "@/components/teams/suspended-badge";
 import type { OverviewAppStateView } from "./apps-grid/overview-state";
 import {
   RenameInput,
   useInlineRename,
 } from "@/components/shared/inline-rename";
 import { RENAME_APP } from "@/components/apps/app-title";
-import { DeleteWithArtifacts } from "@/components/shared/delete-with-artifacts";
-import { usesComposeStack, cn, repoCredentialMissing } from "@/lib/utils";
-import { gqlAction } from "@/lib/graphql-client";
+import { DeleteAppDialog } from "@/components/apps/delete-app-dialog";
+import { cn, repoCredentialMissing } from "@/lib/utils";
+import { SlotChips } from "@/components/extensions/slot-chips";
 import type { AppSummary } from "@/lib/data/apps/summary";
 import { SecurityShield } from "@/components/security-updates/security-shield";
 import { useFormats } from "@/lib/i18n/format";
 import { HOVER_REVEAL } from "@/components/motion/hover-reveal";
 import { Pulse } from "@/components/motion/pulse";
-import type { FolderRef } from "./apps-grid/grid-contract";
+import type { FolderRef, ProjectRef } from "./apps-grid/grid-contract";
 
 function cardStatus(project: AppSummary, liveState?: OverviewAppStateView) {
   return {
@@ -48,13 +49,9 @@ function LiveCardStatusDot({
 }) {
   const t = useTranslations("shared.status");
   const { status, neverDeployed } = cardStatus(project, liveState);
-  const statusLabel = neverDeployed
-    ? t("notDeployed")
-    : status === "idle"
-      ? t("idle")
-      : status === "active"
-        ? t("active")
-        : status.charAt(0).toUpperCase() + status.slice(1);
+  // DEP-279: a grey dot reads as "stopped"; a suspended App says why.
+  if (project.readOnly) return <SuspendedBadge label={t("suspended")} />;
+  const statusLabel = t(neverDeployed ? "notDeployed" : status);
   return (
     <span title={statusLabel} className="inline-flex items-center">
       <AppStatusIndicator
@@ -76,6 +73,7 @@ export function AppCard({
   dragHandle,
   dragActive = false,
   folders,
+  projects,
   canMoveApps = false,
   environments,
   onDeleted,
@@ -88,6 +86,7 @@ export function AppCard({
   dragHandle?: React.ReactNode;
   dragActive?: boolean;
   folders?: FolderRef[];
+  projects?: ProjectRef[];
   canMoveApps?: boolean;
   environments?: { id: string; name: string }[];
   onDeleted?: () => void;
@@ -131,6 +130,7 @@ export function AppCard({
           status={status}
           neverDeployed={neverDeployed}
           folders={folders}
+          projects={projects}
           canMoveApps={canMoveApps}
           environments={environments}
           onRename={rename.start}
@@ -144,23 +144,11 @@ export function AppCard({
 
   const confirm = (
     <>
-      <DeleteWithArtifacts
+      <DeleteAppDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        targetName={project.name}
-        title={t("deleteTitle")}
-        description={t.rich("deleteBody", {
-          name: project.name,
-          strong: (c) => <strong>{c}</strong>,
-        })}
-        consequence={t("deleteConsequence")}
-        confirmLabel={t("deleteConfirm")}
-        successMessage={t("deleted")}
-        deleteMutation={() =>
-          gqlAction(`mutation($id: ID!) { deleteApp(id: $id) }`, {
-            id: project.id,
-          })
-        }
+        appId={project.id}
+        name={project.name}
         onDeleted={() => {
           onDeleted?.();
           router.refresh();
@@ -172,7 +160,17 @@ export function AppCard({
   const title = rename.editing ? (
     <RenameInput rename={rename} label={t("nameLabel")} />
   ) : (
-    <span className="block truncate font-medium">{rename.name}</span>
+    <span className="flex items-center gap-2">
+      <span className="truncate font-medium">{rename.name}</span>
+      {/* An app that is dragged or on its way to another server has nothing to open. */}
+      {!dragActive && (
+        <SlotChips
+          slot="app.badge"
+          id={project.id}
+          on={{ appId: project.id }}
+        />
+      )}
+    </span>
   );
 
   const overlayLink = (
@@ -203,13 +201,16 @@ export function AppCard({
     </a>
   ) : (
     <p className="mt-1 truncate text-xs text-muted-foreground">
-      {usesComposeStack(project) ? t("composeApp") : t("application")}
+      {project.composeStack ? t("composeApp") : t("application")}
     </p>
   );
 
   const identity = project.repo ? (
     <>
-      <GitHubIcon className="size-3.5 shrink-0" />
+      <GitProviderIcon
+        provider={project.repo.provider}
+        className="size-3.5 shrink-0"
+      />
       <span className="min-w-0 truncate">{project.repo.repo}</span>
       {repoCredentialMissing(project) && (
         <SimpleTooltip content={t("noGithubApp")}>
@@ -237,7 +238,7 @@ export function AppCard({
 
           {dep ? (
             <div className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">
-              <span className="whitespace-nowrap">
+              <span className="whitespace-nowrap" suppressHydrationWarning>
                 {f.timeAgoShort(dep.createdAt)}
               </span>
               {project.repo && (
@@ -294,7 +295,7 @@ export function AppCard({
                 </span>
               </div>
               <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="shrink-0">
+                <span className="shrink-0" suppressHydrationWarning>
                   {f.timeAgoShort(dep.createdAt)}
                 </span>
                 {project.repo ? (

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { serverNow } from "@/lib/http/server-clock";
 import { CircleStop, Logs } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -103,7 +104,7 @@ export function MovingPanel({
               ? t("notStarted")
               : [
                   progress.total > 0 &&
-                    t("project", {
+                    t("step", {
                       at: Math.min(progress.done + 1, progress.total),
                       of: progress.total,
                     }),
@@ -151,10 +152,10 @@ export function MovingPanel({
 }
 
 function useNow(active: boolean): number {
-  const [now, setNow] = React.useState(() => Date.now());
+  const [now, setNow] = React.useState(serverNow);
   React.useEffect(() => {
     if (!active) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    const timer = setInterval(() => setNow(serverNow()), 1000);
     return () => clearInterval(timer);
   }, [active]);
   return now;

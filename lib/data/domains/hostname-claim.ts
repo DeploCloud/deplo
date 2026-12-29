@@ -1,20 +1,23 @@
 import "server-only";
 
-import { and, eq, isNotNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNotNull, ne, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { domains as domainsTable } from "../../db/schema/control-plane/domains";
+import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { newId } from "../../ids";
 import { userError } from "../../i18n/user-error";
 import { requireActiveTeamId } from "../../membership";
 import {
+  domainScheme,
   isPanelFallbackHost,
   wildcardDomain,
   randomWord,
   wildcardEmbeddedIp,
 } from "../../deploy/domains";
 import { publicBaseUrl } from "../../public-url";
+import type { CertProvider } from "../../types/domain";
 import { generatedDomainZone } from "../instance-settings/generated-zone";
 import { assertCertificateGranted } from "../certificates/coverage";
 
@@ -88,7 +91,7 @@ async function foreignPreviewBases(
   ];
 }
 
-export function isPanelHost(name: string): boolean {
+function isPanelHost(name: string): boolean {
   let own: string | null = null;
   try {
     const url = publicBaseUrl();
@@ -97,7 +100,7 @@ export function isPanelHost(name: string): boolean {
   return name === own || isPanelFallbackHost(name);
 }
 
-export function assertNotPanelHost(name: string): void {
+function assertNotPanelHost(name: string): void {
   if (isPanelHost(name))
     throw userError("domains.claim.panelAddress", { name });
 }
@@ -197,22 +200,65 @@ export async function uniqueAutoDomainName(
   );
 }
 
-/** Does any app here answer for this hostname? Unscoped on purpose: the caller is the public page a stopped app is served with. */
-export async function hostnameIsServedHere(raw: string): Promise<boolean> {
+/** Where an app here answers for this hostname, or null. Unscoped on purpose: the caller is the public page a stopped app is served with. */
+export async function hostnameServedAt(raw: string): Promise<string | null> {
   const host = normalizePreferredHost(raw).replace(/:\d+$/, "");
-  if (!host) return false;
-  if (isPanelHost(host)) return true;
+  if (!host) return null;
+  if (isPanelHost(host)) return `https://${host}`;
   const claimed = await getDb()
-    .select({ id: domainsTable.id })
+    .select({
+      certProvider: domainsTable.certProvider,
+      proxied: domainsTable.proxied,
+      tunnel: domainsTable.tunnel,
+    })
     .from(domainsTable)
     .where(sql`lower(${domainsTable.name}) = ${host}`)
     .limit(1);
-  if (claimed.length > 0) return true;
+  if (claimed[0]) {
+    const { certProvider, proxied, tunnel } = claimed[0];
+    const scheme = domainScheme({
+      certProvider: (certProvider ?? undefined) as CertProvider | undefined,
+      proxied: proxied || tunnel,
+    });
+    return `${scheme}://${host}`;
+  }
   // A preview host never enters `domains`: it is built straight into a router under the app's base.
   const base = sql`lower(trim(${appsTable.previewBaseDomain}))`;
   const preview = await getDb()
     .select({ id: appsTable.id })
     .from(appsTable)
+    .where(
+      and(
+        isNotNull(appsTable.previewBaseDomain),
+        sql`${base} <> ''`,
+        sql`(${host} = ${base} or right(${host}, length(${base}) + 1) = '.' || ${base})`,
+      ),
+    )
+    .limit(1);
+  return preview.length > 0 ? `https://${host}` : null;
+}
+
+/** DEP-279: the address belongs to a suspended App or an App of a suspended team, so the fallback is the neutral page. */
+export async function hostnameIsSuspended(raw: string): Promise<boolean> {
+  const host = normalizePreferredHost(raw).replace(/:\d+$/, "");
+  if (!host) return false;
+  const suspended = and(
+    eq(teamsTable.id, appsTable.teamId),
+    or(isNotNull(teamsTable.suspendedAt), isNotNull(appsTable.suspendedAt)),
+  );
+  const claimed = await getDb()
+    .select({ id: domainsTable.id })
+    .from(domainsTable)
+    .innerJoin(appsTable, eq(appsTable.id, domainsTable.appId))
+    .innerJoin(teamsTable, suspended)
+    .where(sql`lower(${domainsTable.name}) = ${host}`)
+    .limit(1);
+  if (claimed.length > 0) return true;
+  const base = sql`lower(trim(${appsTable.previewBaseDomain}))`;
+  const preview = await getDb()
+    .select({ id: appsTable.id })
+    .from(appsTable)
+    .innerJoin(teamsTable, suspended)
     .where(
       and(
         isNotNull(appsTable.previewBaseDomain),

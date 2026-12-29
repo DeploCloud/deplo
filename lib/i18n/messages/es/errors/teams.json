@@ -28,7 +28,10 @@
   "delete": {
     "notActive": "El equipo que quieres eliminar ya no es el equipo activo - recarga e inténtalo de nuevo",
     "forbidden": "No tienes permiso para eliminar este equipo - solo pueden hacerlo su propietario principal, con permiso para eliminar el equipo, o un administrador de la instancia",
-    "onlyTeam": "No puedes eliminar tu único equipo - crea otro equipo primero"
+    "onlyTeam": "No puedes eliminar tu único equipo - crea otro equipo primero",
+    "onlyTeamHosting": "No puedes eliminar tu único equipo. Pide a tu proveedor que lo cierre.",
+    "lastApp": "No quedaría ninguna App en este equipo, así que el equipo se eliminaría con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad. Deja una App en el equipo o confirma que el equipo se puede eliminar.",
+    "lastAppHosting": "No quedaría ninguna App en este equipo, así que el equipo se eliminaría con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo perderían su cuenta. Deja una App en el equipo o confirma que el equipo se puede eliminar."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Esa App ya está en este equipo} other {Esa base de datos ya está en este equipo}}",
@@ -36,5 +39,50 @@
     "noPermission": "{noun, select, app {No tienes permiso para gestionar Apps en ese equipo} other {No tienes permiso para gestionar bases de datos en ese equipo}}",
     "serverClosed": "{noun, select, app {{team} no puede usar el servidor en el que se ejecuta esta App ({server}). Un administrador de la instancia puede darle acceso a ese equipo en Configuración → Servidores.} other {{team} no puede usar el servidor en el que se ejecuta esta base de datos ({server}). Un administrador de la instancia puede darle acceso a ese equipo en Configuración → Servidores.}}"
   },
-  "scopedToken": "Este token de API tiene un alcance limitado, así que no puede crear un equipo."
+  "scopedToken": "Este token de API tiene un alcance limitado, así que no puede crear un equipo.",
+  "fromProvider": "Aquí los equipos los crea tu proveedor. Pídeselo si necesitas otro.",
+  "smtpNotBlocked": "Este {brand} no bloquea el puerto 25, así que no hay nada que abrir o cerrar.",
+  "hostingOnly": "Solo un {brand} de hosting puede definirlo.",
+  "notSuspended": "Este equipo no está suspendido.",
+  "suspended": {
+    "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus backups aún se pueden descargar.",
+    "payUrlInvalid": "El enlace de pago debe ser una dirección https:// completa.",
+    "payUrlTooLong": "El enlace de pago puede tener como máximo {max} caracteres."
+  },
+  "closing": {
+    "cancelFirst": "Este equipo se está cerrando. Cancela el cierre antes de reactivarlo.",
+    "onlyTeam": "Este cierre te dejaría sin equipo. Crea primero otro equipo y vuelve a intentarlo.",
+    "adminOnlyTeam": "Este cierre dejaría a un administrador de la instancia sin equipo. Crea primero otro equipo para esa persona y vuelve a intentarlo."
+  },
+  "ceiling": {
+    "unknown": "“{capability}” no es un permiso",
+    "serverChoice": "En el plan de este equipo, los servidores se eligen por ti, así que aquí no se pueden elegir ni cambiar.",
+    "serverDestination": "En el plan de este equipo, las copias de seguridad no pueden guardarse en el disco de un servidor. Usa un destino S3."
+  },
+  "quota": {
+    "outOfRange": "{field} debe estar entre {min} y {max}",
+    "priority": "La prioridad debe ser baja, normal o alta.",
+    "upgradeUrlInvalid": "El enlace para ampliar debe ser una dirección https:// completa de 2048 caracteres como máximo.",
+    "overcommitRange": "Elige un número de 1 a {max}.",
+    "field": {
+      "cpuMillis": "CPU (núcleos)",
+      "memoryMb": "Memoria (GiB)",
+      "pids": "Procesos",
+      "diskGb": "Disco (GiB)",
+      "bandwidthMbit": "Ancho de banda (Mbit/s)",
+      "maxApps": "Apps",
+      "maxDatabases": "Bases de datos",
+      "backupGb": "Espacio para copias (GiB)"
+    },
+    "noRoom": "El plan de este equipo no cabe: {servers}.",
+    "room": {
+      "noSpecs": "{server} aún no ha informado de su tamaño",
+      "memory": "a {server} no le queda suficiente memoria",
+      "disk": "a {server} no le queda suficiente espacio en disco",
+      "cpu": "a {server} no le queda suficiente CPU",
+      "sharedUserIds": "{server} no puede mantener separados los usuarios de los contenedores de los clientes",
+      "agentTooOld": "el agente del servidor {server} es demasiado antiguo",
+      "unavailable": "{server} no se puede usar en este momento"
+    }
+  }
 }

@@ -99,8 +99,12 @@ export function RecentDeployments({
                       signature={d.commitSignature}
                       className="font-mono"
                     />
-                    <GitBranch className="size-3" />
-                    {d.branch}
+                    {d.branch && (
+                      <>
+                        <GitBranch className="size-3" />
+                        {d.branch}
+                      </>
+                    )}
                     <DeploymentTags
                       prNumber={d.prNumber}
                       rollbackOf={d.rollbackOf}
@@ -118,7 +122,10 @@ export function RecentDeployments({
                 </span>
                 <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
                   <StatusBadge status={d.status} />
-                  <span className="text-xs text-muted-foreground">
+                  <span
+                    className="text-xs text-muted-foreground"
+                    suppressHydrationWarning
+                  >
                     {f.timeAgoShort(d.createdAt)}
                   </span>
                 </div>

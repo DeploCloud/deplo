@@ -1,44 +1,24 @@
 import * as React from "react";
 
 import { FieldLabel } from "@/components/ui/info-tip";
-import { cn } from "@/lib/utils";
 import type { DocsTopic } from "@/lib/docs";
 
 export function SettingRow({
   label,
-  icon: Icon,
   info,
   docs,
   htmlFor,
-  align = "center",
-  className,
   children,
 }: {
   label: React.ReactNode;
-  icon?: React.ComponentType<{ className?: string }>;
   info?: React.ReactNode;
   docs?: DocsTopic;
   htmlFor?: string;
-  align?: "center" | "start";
-  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-2 rounded-xl border border-border p-3",
-        "sm:flex-row sm:justify-between sm:gap-4",
-        align === "center" ? "sm:items-center" : "sm:items-start",
-        className,
-      )}
-    >
-      <FieldLabel
-        htmlFor={htmlFor}
-        info={info}
-        docs={docs}
-        className={align === "start" ? "sm:pt-2" : undefined}
-      >
-        {Icon && <Icon aria-hidden className="size-3.5 shrink-0 opacity-50" />}
+    <div className="flex flex-col gap-2 rounded-xl border border-border p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <FieldLabel htmlFor={htmlFor} info={info} docs={docs}>
         {label}
       </FieldLabel>
       <div className="flex w-full min-w-0 justify-end sm:basis-72">

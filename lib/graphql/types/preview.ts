@@ -1,21 +1,26 @@
 import { builder } from "../builder";
 import {
   approvePreview,
-  deletePreviewEnvVar,
   deployPullRequest,
   destroyPreview,
   listAppPreviews,
   listOpenPullRequestsForApp,
-  listPreviewEnvVars,
   redeployPreview,
   setAppPreviewSettings,
-  setPreviewEnvVar,
   type AppPreviewDTO,
   type AppPreviewsView,
-  type PreviewEnvVarDTO,
 } from "@/lib/data/previews";
-import type { GithubPullRequestSummary } from "@/lib/github/app";
+import {
+  deletePreviewEnvVar,
+  listPreviewEnvVars,
+  setPreviewEnvVar,
+  type PreviewEnvVarDTO,
+} from "@/lib/data/previews/env-vars";
+import type { GithubPullRequestSummary } from "@/lib/github/pull-requests";
 import { EnvVarTypeEnum } from "./env";
+
+const SEEN_SHA =
+  "The commit that was looked at. When a fork's pull request has moved past it, nothing is approved.";
 
 const AppPreviewStatusEnum = builder.enumType("AppPreviewStatus", {
   values: [
@@ -36,50 +41,51 @@ const ForkPolicyEnum = builder.enumType("PreviewForkPolicy", {
   values: ["deny", "approve", "allow"] as const,
 });
 
-export const AppPreviewRef = builder
-  .objectRef<AppPreviewDTO>("AppPreview")
-  .implement({
-    description:
-      "An ephemeral deploy of one App for one open pull request, running as its " +
-      "own stack `deplo-<slug>__pr-<n>` with its own URL. Not an App and not an " +
-      "Environment.",
-    fields: (t) => ({
-      id: t.exposeID("id", { nullable: false }),
-      appId: t.exposeID("appId"),
-      prNumber: t.exposeInt("prNumber"),
-      title: t.exposeString("title"),
-      author: t.exposeString("author"),
-      pullRequestUrl: t.exposeString("pullRequestUrl"),
-      headBranch: t.exposeString("headBranch"),
-      baseBranch: t.exposeString("baseBranch"),
-      headRepo: t.exposeString("headRepo"),
-      isFork: t.exposeBoolean("isFork", {
-        description:
-          "The head lives in a repository the operator does not control, so its " +
-          "code is untrusted and it never receives secret-typed variables.",
-      }),
-      approved: t.exposeBoolean("approved", {
-        description:
-          "A fork's pull request only builds once a member with `deploy` approves it.",
-      }),
-      approvedSha: t.exposeString("approvedSha", { nullable: true }),
-      status: t.field({
-        type: AppPreviewStatusEnum,
-        description:
-          "blocked | queued | building | active | error | idle | evicted | offline. " +
-          "`offline`: its server stopped; the next push or a redeploy places it again.",
-        resolve: (x) => x.status,
-      }),
-      url: t.exposeString("url"),
-      host: t.exposeString("host"),
-      closed: t.exposeBoolean("closed"),
-      latestDeploymentId: t.exposeID("latestDeploymentId", { nullable: true }),
-      createdAt: t.exposeString("createdAt"),
-      updatedAt: t.exposeString("updatedAt"),
+const AppPreviewRef = builder.objectRef<AppPreviewDTO>("AppPreview").implement({
+  description:
+    "An ephemeral deploy of one App for one open pull request, running as its " +
+    "own stack `deplo-<slug>__pr-<n>` with its own URL. Not an App and not an " +
+    "Environment.",
+  fields: (t) => ({
+    id: t.exposeID("id", { nullable: false }),
+    appId: t.exposeID("appId"),
+    prNumber: t.exposeInt("prNumber"),
+    title: t.exposeString("title"),
+    author: t.exposeString("author"),
+    pullRequestUrl: t.exposeString("pullRequestUrl"),
+    headBranch: t.exposeString("headBranch"),
+    baseBranch: t.exposeString("baseBranch"),
+    headRepo: t.exposeString("headRepo"),
+    headSha: t.exposeString("headSha", {
+      description: "The newest commit Deplo knows of on the pull request.",
     }),
-  });
+    isFork: t.exposeBoolean("isFork", {
+      description:
+        "The head lives in a repository the operator does not control, so its " +
+        "code is untrusted: it gets none of the app's variables, only plain preview overrides.",
+    }),
+    approved: t.exposeBoolean("approved", {
+      description:
+        "A fork's pull request only builds once a member with `deploy` approves it.",
+    }),
+    approvedSha: t.exposeString("approvedSha", { nullable: true }),
+    status: t.field({
+      type: AppPreviewStatusEnum,
+      description:
+        "blocked | queued | building | active | error | idle | evicted | offline. " +
+        "`offline`: its server stopped; the next push or a redeploy places it again.",
+      resolve: (x) => x.status,
+    }),
+    url: t.exposeString("url"),
+    host: t.exposeString("host"),
+    closed: t.exposeBoolean("closed"),
+    latestDeploymentId: t.exposeID("latestDeploymentId", { nullable: true }),
+    createdAt: t.exposeString("createdAt"),
+    updatedAt: t.exposeString("updatedAt"),
+  }),
+});
 
-export const AppPreviewsViewRef = builder
+const AppPreviewsViewRef = builder
   .objectRef<AppPreviewsView>("AppPreviewsView")
   .implement({
     description:
@@ -121,7 +127,7 @@ export const AppPreviewsViewRef = builder
     }),
   });
 
-export const GithubPullRequestRef = builder
+const GithubPullRequestRef = builder
   .objectRef<GithubPullRequestSummary>("GithubPullRequest")
   .implement({
     description: "An open pull request on the app's repository.",
@@ -129,6 +135,7 @@ export const GithubPullRequestRef = builder
       number: t.exposeInt("number"),
       title: t.exposeString("title"),
       headRef: t.exposeString("headRef"),
+      headSha: t.exposeString("headSha"),
       baseRef: t.exposeString("baseRef"),
       fromFork: t.exposeBoolean("fromFork"),
       draft: t.exposeBoolean("draft"),
@@ -138,7 +145,7 @@ export const GithubPullRequestRef = builder
     }),
   });
 
-export const PreviewEnvVarRef = builder
+const PreviewEnvVarRef = builder
   .objectRef<PreviewEnvVarDTO>("PreviewEnvVar")
   .implement({
     description:
@@ -261,9 +268,10 @@ builder.mutationFields((t) => ({
     args: {
       appId: t.arg.id({ required: true }),
       prNumber: t.arg.int({ required: true }),
+      headSha: t.arg.string({ description: SEEN_SHA }),
     },
-    resolve: (_r, { appId, prNumber }) =>
-      deployPullRequest(String(appId), prNumber),
+    resolve: (_r, { appId, prNumber, headSha }) =>
+      deployPullRequest(String(appId), prNumber, headSha),
   }),
   redeployPreview: t.field({
     type: AppPreviewRef,
@@ -276,10 +284,13 @@ builder.mutationFields((t) => ({
     type: AppPreviewRef,
     authScopes: deployScope,
     description:
-      "Unblock a fork's pull request and build it. Approval is per pull request, " +
-      "so later commits on it build automatically.",
-    args: { id: t.arg.id({ required: true }) },
-    resolve: (_r, { id }) => approvePreview(String(id)),
+      "Unblock a fork's pull request and build it. Approval is per commit: the " +
+      "next push waits for a new one.",
+    args: {
+      id: t.arg.id({ required: true }),
+      headSha: t.arg.string({ description: SEEN_SHA }),
+    },
+    resolve: (_r, { id, headSha }) => approvePreview(String(id), headSha),
   }),
   destroyPreview: t.field({
     type: "Boolean",

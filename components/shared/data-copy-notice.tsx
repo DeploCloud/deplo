@@ -33,6 +33,7 @@ export function DataCopyNotice({
   name,
   error,
   canAccept,
+  canRecopy,
   move = false,
 }: {
   kind: "app" | "database";
@@ -40,6 +41,7 @@ export function DataCopyNotice({
   name: string;
   error: string;
   canAccept: boolean;
+  canRecopy: boolean;
   move?: boolean;
 }) {
   const t = useTranslations("shared.dataCopy");
@@ -64,7 +66,7 @@ export function DataCopyNotice({
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
-        {!move && (
+        {!move && canRecopy && (
           <Button
             size="sm"
             variant="outline"

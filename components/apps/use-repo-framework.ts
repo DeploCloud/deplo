@@ -12,7 +12,7 @@ export interface RecognizedFramework {
   staticOutput: string | null;
 }
 
-export interface RepoCommands {
+interface RepoCommands {
   buildCommand: string | null;
   startCommand: string | null;
 }
@@ -30,7 +30,7 @@ interface RepoRead {
 
 const SETTLE_MS = 400;
 
-export interface RepoFrameworkInput {
+interface RepoFrameworkInput {
   repo: string | null;
   url?: string | null;
   branch?: string | null;

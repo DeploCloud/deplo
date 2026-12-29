@@ -8,22 +8,26 @@ import {
   listActivityActors,
   localizeActivity,
 } from "@/lib/data/activity";
+import { listActivityExtensions } from "@/lib/data/activity/runs";
 import { listApps } from "@/lib/data/apps/listing";
 import { listDatabases } from "@/lib/data/databases/rows";
 import { listFolders } from "@/lib/data/folders";
 import { listProjects } from "@/lib/data/projects/read";
+import { LivePulse } from "@/components/layout/team-pulse";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ActivityFilters } from "@/components/activity/activity-filters";
 import { ActivityFeed } from "@/components/activity/activity-feed";
+import { ActivityViews } from "@/components/activity/activity-views";
 import {
   ActivitySummary,
   type SummaryCount,
 } from "@/components/activity/activity-summary";
 import {
+  namesBySlug,
   toActivityItem,
   toAppLinks,
   toDatabaseLinks,
-} from "@/components/activity/activity-timeline";
+} from "@/components/activity/activity-item";
 import { ACTIVITY_TYPES } from "@/lib/activity-types";
 import {
   ACTIVITY_PAGE_SIZE,
@@ -33,10 +37,12 @@ import {
   activityWindow,
   hasActivityFilters,
   parseActivityParams,
+  runsOf,
 } from "@/lib/activity-filter";
-import { reachesWholeTeam } from "@/lib/membership";
+import { isInstanceAdmin, reachesWholeTeam } from "@/lib/membership";
 import type { FacetOption } from "@/components/env/env-filters/types";
 import { ActivityNoMatchArt, ActivityNoneArt } from "@/components/art/team";
+import { zeroed } from "@/components/activity/scoped-activity";
 
 export async function generateMetadata() {
   const t = await getTranslations("monitoring.activity");
@@ -54,9 +60,14 @@ export default async function ActivityPage(
     actorUserIds: params.actorUserIds,
     types: params.types,
     resourceIds: params.resourceIds,
+    extensions: params.extensions,
+    instance: params.instance,
+    runs: runsOf(params),
+    lang: locale,
     ...activityWindow(params),
   };
-  const counted = { ...filter, ...activityCountWindow(params) };
+  const runs = params.view === "extensions";
+  const counted = { ...filter, runs: false, ...activityCountWindow(params) };
 
   const [
     activities,
@@ -67,6 +78,8 @@ export default async function ActivityPage(
     teamWide,
     typeCounts,
     actorCounts,
+    extensions,
+    instanceFilter,
   ] = await Promise.all([
     listActivity(ACTIVITY_PAGE_SIZE, filter),
     listActivityActors(),
@@ -74,8 +87,10 @@ export default async function ActivityPage(
     listFolders(),
     listProjects(),
     reachesWholeTeam(),
-    activityCountsByType({ ...counted, types: [] }),
-    activityCountsByActor({ ...counted, actorUserIds: [] }),
+    runs ? [] : activityCountsByType({ ...counted, types: [] }),
+    runs ? [] : activityCountsByActor({ ...counted, actorUserIds: [] }),
+    listActivityExtensions(locale),
+    isInstanceAdmin(),
   ]);
   const databases = teamWide
     ? withLogoSrc("database", await listDatabases())
@@ -92,14 +107,25 @@ export default async function ActivityPage(
     <ActivityFilters
       params={params}
       actors={actorOptions(actors)}
-      apps={apps}
-      folders={folders}
-      projects={projects}
-      databases={databases}
-      actorCounts={zeroed(
-        actors.map((a) => a.value),
-        byActor,
-      )}
+      apps={apps.map(({ id, name, logo }) => ({ id, name, logo }))}
+      folders={folders.map(({ id, name }) => ({ id, name }))}
+      projects={projects.map(({ id, name }) => ({ id, name }))}
+      databases={databases.map(({ id, name, logo, type }) => ({
+        id,
+        name,
+        logo,
+        type,
+      }))}
+      extensions={extensions}
+      instanceFilter={instanceFilter}
+      actorCounts={
+        runs
+          ? undefined
+          : zeroed(
+              actors.map((a) => a.value),
+              byActor,
+            )
+      }
       typeCounts={zeroed(
         ACTIVITY_TYPES.map((type) => type.value),
         byType,
@@ -111,12 +137,16 @@ export default async function ActivityPage(
   if (activities.length === 0)
     return (
       <>
+        <LivePulse kind="extension" />
+        <ActivityViews params={params} extensions={extensions} />
         {filtered && filters("bar")}
         <EmptyState
           graphic={filtered ? <ActivityNoMatchArt /> : <ActivityNoneArt />}
           docs="team.activity"
           title={filtered ? t("noMatchTitle") : t("noneTitle")}
-          description={filtered ? t("noMatch") : t("none")}
+          description={
+            filtered ? t("noMatch") : runs ? t("noneRuns") : t("none")
+          }
         />
       </>
     );
@@ -145,11 +175,11 @@ export default async function ActivityPage(
     />
   );
 
-  return (
+  const list = (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
       <aside className="h-fit space-y-4 sm:sticky sm:top-14 sm:z-20 lg:top-20 lg:col-start-2 lg:row-start-1">
         {filters("rail")}
-        {summary("hidden lg:block")}
+        {!runs && summary("hidden lg:block")}
       </aside>
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         <ActivityFeed
@@ -163,26 +193,31 @@ export default async function ActivityPage(
             actorUserIds: nonEmpty(params.actorUserIds),
             types: nonEmpty(params.types),
             resourceIds: nonEmpty(params.resourceIds),
+            extensions: nonEmpty(params.extensions),
+            instance: params.instance,
+            runs,
             from: filter.from ?? null,
             to: filter.to ?? null,
           }}
           pageSize={ACTIVITY_PAGE_SIZE}
+          extensionNames={namesBySlug(extensions)}
         />
       </div>
-      {summary("lg:hidden")}
+      {!runs && summary("lg:hidden")}
     </div>
+  );
+
+  return (
+    <>
+      <LivePulse kind="extension" />
+      <ActivityViews params={params} extensions={extensions} />
+      {list}
+    </>
   );
 }
 
 function nonEmpty(values: string[]): string[] | null {
   return values.length ? values : null;
-}
-
-function zeroed(
-  values: string[],
-  counts: Record<string, number>,
-): Record<string, number> {
-  return Object.fromEntries(values.map((v) => [v, counts[v] ?? 0]));
 }
 
 function actorOptions(

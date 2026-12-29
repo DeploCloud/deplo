@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useRouter } from "@/lib/nav";
-import { servicesOf } from "@/lib/deploy/compose-lint/document";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import {
@@ -10,19 +9,18 @@ import {
   Trash2,
   ExternalLink,
   RefreshCw,
-  Network,
   Pencil,
   TriangleAlert,
 } from "lucide-react";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Bone } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { AnimatedHeight } from "@/components/shared/animated-height";
 import { RowActions } from "@/components/shared/row-actions";
 import { cn } from "@/lib/utils";
-import { domainRoutingWarning } from "@/lib/domain-issues";
-import { dnsRecordsFor } from "@/lib/host-address";
+import { domainRoutingWarning } from "@/lib/domains/domain-issues";
+import { DnsRecordHint } from "./dns-record-hint";
 import { DomainNameField } from "./domain-name-field";
 import {
   Dialog,
@@ -33,29 +31,28 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { CopyButton } from "@/components/shared/copy-button";
-import { CloudflareIcon } from "@/components/shared/brand-icons";
 import { ConfirmAction } from "@/components/shared/confirm-action";
+import { DomainConfigFields } from "@/components/domains/domain-config-fields";
 import {
-  DomainConfigFields,
   initialDomainConfig,
   resolveDomainConfig,
   type DomainConfigState,
-} from "@/components/domains/domain-config-fields";
+} from "@/components/domains/domain-config";
 import {
   OptimisticList,
   useOptimisticRow,
 } from "@/components/shared/optimistic-list";
 import { gqlAction } from "@/lib/graphql-client";
 import { useAppCan } from "@/components/apps/app-capabilities";
-import { deriveWwwRedirect } from "@/lib/www-redirect";
+import { deriveWwwRedirect } from "@/lib/domains/www-redirect";
 import type { Domain } from "@/lib/types/domain";
-import type { StrayRecord } from "@/lib/deploy/cloudflare";
+import type { DomainDnsHints } from "@/lib/data/domains/dns-check";
 import { DocsLink } from "@/components/ui/docs-link";
 import { DomainBadges } from "./domain-badges";
 import { AutoDnsField } from "./auto-dns-field";
-import { coveringZone } from "@/lib/dns-zone";
+import { coveringZone } from "@/lib/domains/dns-zone";
 import { Spinner } from "@/components/ui/spinner";
+import { SlotChips } from "@/components/extensions/slot-chips";
 
 type Row = Domain & {
   serviceName: string;
@@ -71,53 +68,33 @@ export const DOMAIN_SORT = {
 };
 
 // Keyed here, not in the page: keys don't survive the RSC boundary, so a row could never hide.
-const ROW =
+export const ROW =
   "max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:px-3 max-md:py-3 max-md:[&>td]:p-0";
 
 export function DomainRows({
   domains,
-  strays = {},
   siblings = domains,
   ...rest
 }: {
   domains: Row[];
-  strays?: Record<string, StrayRecord>;
-} & Omit<React.ComponentProps<typeof DomainRow>, "domain" | "stray">) {
+} & Omit<React.ComponentProps<typeof DomainRow>, "domain">) {
   return (
     <OptimisticList>
       {domains.map((d) => (
-        <DomainRow
-          key={d.id}
-          domain={d}
-          siblings={siblings}
-          stray={strays[d.id] ?? null}
-          {...rest}
-        />
+        <DomainRow key={d.id} domain={d} siblings={siblings} {...rest} />
       ))}
     </OptimisticList>
   );
 }
 
-function AddressChip({ value }: { value: string }) {
-  return (
-    <>
-      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground">
-        {value}
-      </code>
-      <CopyButton value={value} className="size-6" />
-    </>
-  );
-}
-
-export function DomainRow({
+function DomainRow({
   domain,
-  compose,
+  services,
   isCompose,
   showContainer,
   serverIp,
-  serverIpv6,
+  hints,
   suggestedDomain,
-  stray,
   siblings = [],
   autoDnsZones = [],
 }: {
@@ -125,13 +102,13 @@ export function DomainRow({
   /** Domains connected for automatic DNS that the viewer may use in this team. */
   autoDnsZones?: string[];
   siblings?: { name: string; redirectTo?: string | null }[];
-  compose?: string | null;
+  /** The compose file's services, empty for any other App. */
+  services: string[];
   isCompose: boolean;
   showContainer: boolean;
   serverIp?: string | null;
-  serverIpv6?: string | null;
+  hints: Promise<DomainDnsHints>;
   suggestedDomain?: string;
-  stray?: StrayRecord | null;
 }) {
   const t = useTranslations("domains.row");
   const tc = useTranslations("domains.config.errors");
@@ -140,12 +117,6 @@ export function DomainRow({
   const b = (c: React.ReactNode) => (
     <span className="font-medium text-foreground">{c}</span>
   );
-  const mono = (c: React.ReactNode) => (
-    <span className="font-mono text-foreground">{c}</span>
-  );
-  const records = dnsRecordsFor(serverIp, serverIpv6);
-  const strayTarget =
-    records.find((r) => r.type === stray?.type)?.value ?? null;
   const router = useRouter();
   const canManage = useAppCan("manage_domains");
   const [pending, startTransition] = React.useTransition();
@@ -153,10 +124,6 @@ export function DomainRow({
   const { hide, restore } = useOptimisticRow(domain.id);
   const [editOpen, setEditOpen] = React.useState(false);
   const [verifying, setVerifying] = React.useState(false);
-  const services = React.useMemo(
-    () => Object.keys(servicesOf(compose ?? null) ?? {}),
-    [compose],
-  );
 
   const service = (domain.service ?? "").trim();
   const container = service || `deplo-${domain.appSlug}`;
@@ -350,11 +317,20 @@ export function DomainRow({
             effectiveProvider={effectiveProvider}
             cloudflare={cloudflare}
           />
+          <SlotChips
+            slot="domain.badge"
+            id={domain.id}
+            on={{ appId: domain.appId }}
+            max={2}
+          />
         </div>
         {!proxied &&
           (domain.status === "misconfigured" ||
             domain.status === "pending") && (
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+            <AnimatedHeight
+              scroll={false}
+              className="flex flex-wrap items-center gap-x-1.5 gap-y-1 pt-1.5 text-xs text-muted-foreground"
+            >
               <TriangleAlert className="size-3.5 shrink-0 text-[var(--warning,#d97706)]" />
               {domain.ssl && (
                 <span className="order-last">{t("keepsAnswering")}</span>
@@ -364,60 +340,23 @@ export function DomainRow({
                 label={t("whatToDo")}
                 className="order-last"
               />
-              {stray ? (
-                <>
-                  <span>
-                    {t.rich("stray", {
-                      type: stray.type,
-                      address: stray.address,
-                      b,
-                      mono,
-                    })}{" "}
-                    {strayTarget ? t("strayPointAt") : t("strayRemove")}
-                  </span>
-                  {strayTarget && (
-                    <>
-                      <AddressChip value={strayTarget} />
-                      <span>{t("strayOrRemove")}</span>
-                    </>
-                  )}
-                </>
-              ) : records.length > 0 ? (
-                <>
-                  <span>
-                    {domain.status === "pending"
-                      ? t("notResolving")
-                      : t("notPointing")}{" "}
-                    {t.rich("addRecord", {
-                      type: records[0].type,
-                      name: domain.name,
-                      b,
-                      mono,
-                    })}
-                  </span>
-                  <AddressChip value={records[0].value} />
-                  {records[1] && (
-                    <>
-                      <span>
-                        {t.rich("andRecord", { type: records[1].type, b })}
-                      </span>
-                      <AddressChip value={records[1].value} />
-                    </>
-                  )}
-                  <span>{t("theServer")}</span>
-                </>
-              ) : (
-                <span>
-                  {domain.status === "pending"
-                    ? t("notResolving")
-                    : t("notPointing")}{" "}
-                  {t.rich("pointA", { b })}
-                </span>
-              )}
+              <React.Suspense
+                fallback={
+                  <Bone className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                    <DnsRecordHint domain={domain} serverIp={serverIp} />
+                  </Bone>
+                }
+              >
+                <DnsRecordHint
+                  domain={domain}
+                  serverIp={serverIp}
+                  hints={hints}
+                />
+              </React.Suspense>
               {domain.status === "misconfigured" && (
                 <span>{t.rich("orBehindProxy", { b })}</span>
               )}
-            </div>
+            </AnimatedHeight>
           )}
       </TableCell>
       {showContainer && (
@@ -628,72 +567,6 @@ export function DomainRow({
             </form>
           </DialogContent>
         </Dialog>
-      </TableCell>
-    </TableRow>
-  );
-}
-
-// A primary domain's row while the tab loads, shaped like the common case: a port, a provider
-// chip and a status still being checked.
-export function DomainRowSkeleton() {
-  const t = useTranslations("domains.row");
-  const tb = useTranslations("domains.badges");
-  const noOpActions = [
-    { label: t("edit"), icon: Pencil, disabled: true },
-    { label: t("remove"), icon: Trash2, destructive: true, disabled: true },
-  ];
-  return (
-    <TableRow className={ROW}>
-      <TableCell className="max-md:basis-full">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 font-medium">
-            <Bone>web-app.example.com</Bone>
-            <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
-          </span>
-          <Bone box>
-            <Badge variant="secondary" className="gap-1">
-              <Star className="size-3" />
-              {tb("primary")}
-            </Badge>
-          </Bone>
-          <Bone box>
-            <Badge variant="outline" className="gap-1 font-mono">
-              <Network className="size-3" />
-              :3000
-            </Badge>
-          </Bone>
-          <Bone box>
-            <Badge variant="outline" className="gap-1">
-              <CloudflareIcon className="size-3" />
-              Cloudflare
-            </Badge>
-          </Bone>
-        </div>
-      </TableCell>
-      <TableCell>
-        <span className="flex items-center gap-1">
-          <Bone box>
-            <StatusBadge status="cloudflare" />
-          </Bone>
-          <Bone box>
-            <Button variant="ghost" size="icon-sm" disabled>
-              <RefreshCw className="size-3.5" />
-            </Button>
-          </Bone>
-        </span>
-      </TableCell>
-      <TableCell className="text-right max-md:ml-auto">
-        <RowActions title={t("skeletonTitle")} actions={noOpActions}>
-          <div className="flex items-center justify-end gap-1">
-            {[Trash2, Pencil].map((Icon, i) => (
-              <Bone box key={i}>
-                <Button variant="ghost" size="icon-sm" disabled>
-                  <Icon className="size-4" />
-                </Button>
-              </Bone>
-            ))}
-          </div>
-        </RowActions>
       </TableCell>
     </TableRow>
   );

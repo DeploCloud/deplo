@@ -15,7 +15,7 @@ import {
   setupRoleScope,
 } from "../data/role-scope/role-scope-test-helpers";
 import { removeMember } from "../data/members/removal";
-import { removeUserFromTeam } from "../data/user-access";
+import { removeUserFromTeam } from "../data/users/team-membership";
 import { saveNotificationChannel } from "../data/notifications";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import {
@@ -27,8 +27,9 @@ import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
 } from "../data/servers/addresses";
+import { __setRetryDelaysForTest } from "./dispatch";
 import type { NotificationChannelInput } from "../types/notification";
-import { savePushSubscription, sendWebPushTo } from "./web-push";
+import { pushPayload, savePushSubscription, sendWebPushTo } from "./web-push";
 
 const h = setupRoleScope();
 
@@ -125,13 +126,33 @@ test("a DNS alert about an app a scoped member reaches is pushed to them", async
     errors.mock.calls.some((c) =>
       String(c.arguments[1]).includes("not set up"),
     );
+  __setRetryDelaysForTest([]);
   try {
     await sweepDomainDns();
     for (let i = 0; i < 100 && !pushed(); i++)
       await new Promise((r) => setTimeout(r, 20));
     assert.ok(pushed(), "the drift alert never reached the member's browser");
   } finally {
+    __setRetryDelaysForTest([1_000, 5_000]);
     __resetDnsResolve4ForTest();
     __resetAgentAddressesForTest();
   }
+});
+
+test("a push payload fits what a push service takes, whatever it is written in", () => {
+  const url = "https://deplo.acme.com/alpha/apps/api";
+  for (const unit of ["a", "界", '"', "\n", "👨‍👩‍👧", "🇮🇹"]) {
+    const long = { title: unit.repeat(2_000), body: unit.repeat(9_000), url };
+    const payload = pushPayload(long);
+    const size = Buffer.byteLength(payload);
+    assert.ok(size <= 3_900 && size > 3_850, `${unit}: ${size}`);
+    const read = JSON.parse(payload) as typeof long;
+    assert.equal(read.url, url);
+    for (const text of [read.title, read.body]) {
+      assert.ok(text.endsWith("…"));
+      assert.equal(text.slice(0, -1).replaceAll(unit, ""), "", "a whole unit");
+    }
+  }
+  const short = { title: "t", body: "b", url: null };
+  assert.deepEqual(JSON.parse(pushPayload(short)), short);
 });

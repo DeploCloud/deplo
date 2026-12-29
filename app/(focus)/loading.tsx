@@ -11,7 +11,7 @@ import {
 import {
   PlacementMeta,
   SourceStep,
-} from "@/components/apps/new-app-wizard/new-app-wizard";
+} from "@/components/apps/new-app-wizard/source-step";
 import { Bone } from "@/components/ui/skeleton";
 import {
   placementFromSearchParams,

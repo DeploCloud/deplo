@@ -182,7 +182,9 @@ export async function extractArchive(
         log,
         { timeout: 300_000 },
       );
-      if (code !== 0) throw new Error(`unzip failed (exit ${code})`);
+      // 1 is a warning over files it did extract: a zip packed on Windows names them with backslashes.
+      if (code !== 0 && code !== 1)
+        throw new Error(`unzip failed (exit ${code})`);
       await assertTreeWithinBudget(destDir);
     } else {
       log(`tar -x ${archive.filename}`);
@@ -335,7 +337,7 @@ async function assertTreeWithinBudget(dir: string): Promise<void> {
   }
 }
 
-export async function rejectSymlinks(dir: string): Promise<void> {
+async function rejectSymlinks(dir: string): Promise<void> {
   const stack = [dir];
   while (stack.length) {
     const current = stack.pop()!;
@@ -364,5 +366,3 @@ async function collapseSingleRoot(dir: string): Promise<string> {
   }
   return dir;
 }
-
-export { safeBuildDir } from "./path-safety";

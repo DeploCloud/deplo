@@ -7,12 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
-import { Switch } from "@/components/ui/switch";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { RevealInput } from "@/components/ui/password-field";
 import { Combobox } from "@/components/shared/combobox";
 import { AdvancedSection } from "@/components/apps/wizard/advanced-section";
@@ -22,6 +16,7 @@ import type { DatabaseType } from "@/lib/types/database";
 import { CREATABLE_DB_TYPES as TYPES, ENGINE_CREDS } from "./db-engines";
 import { DatabaseLogo } from "./database-logo";
 import { DbVersionInput } from "./db-version-input";
+import { ExposureSwitch, type NeedsDedicatedIp } from "./database-exposure";
 
 // The fields every "create a database" dialog shares: name, engine, credentials and public access.
 // `suggestName` fills the name and keeps it in step with the engine until someone types over it.
@@ -132,7 +127,7 @@ export function useDatabaseFields(
   };
 }
 
-export type DatabaseFields = ReturnType<typeof useDatabaseFields>;
+type DatabaseFields = ReturnType<typeof useDatabaseFields>;
 
 export function DatabaseNameAndEngine({ f }: { f: DatabaseFields }) {
   const t = useTranslations("databases.fields");
@@ -192,10 +187,13 @@ export function DatabaseAdvanced({
   f,
   serverId,
   canExposePorts,
+  needsDedicatedIp,
 }: {
   f: DatabaseFields;
-  serverId: string;
+  /** Null when Deplo picks the server, "" when there is none. */
+  serverId: string | null;
   canExposePorts: boolean;
+  needsDedicatedIp?: NeedsDedicatedIp;
 }) {
   const t = useTranslations("databases.fields");
   const custom = !!(f.username.trim() || f.dbName.trim() || f.password);
@@ -214,6 +212,7 @@ export function DatabaseAdvanced({
         f={f}
         serverId={serverId}
         canExposePorts={canExposePorts}
+        needsDedicatedIp={needsDedicatedIp}
       />
     </AdvancedSection>
   );
@@ -293,10 +292,12 @@ function DatabaseExpose({
   f,
   serverId,
   canExposePorts,
+  needsDedicatedIp,
 }: {
   f: DatabaseFields;
-  serverId: string;
+  serverId: string | null;
   canExposePorts: boolean;
+  needsDedicatedIp?: NeedsDedicatedIp;
 }) {
   const t = useTranslations("databases.fields");
   const te = useTranslations("databases.exposure");
@@ -305,7 +306,7 @@ function DatabaseExpose({
   const [generating, startGenerating] = React.useTransition();
 
   function generatePort() {
-    if (!serverId) return;
+    if (serverId === "") return;
     startGenerating(async () => {
       const res = await gqlAction<{ generateAvailableDbPort: number }, number>(
         `mutation($serverId: ID) { generateAvailableDbPort(serverId: $serverId) }`,
@@ -326,18 +327,13 @@ function DatabaseExpose({
             {te("exposeHint")}
           </p>
         </div>
-        {canExposePorts ? (
-          <Switch checked={f.exposed} onCheckedChange={f.setExposed} />
-        ) : (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span tabIndex={0}>
-                <Switch checked={false} disabled />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{te("noPublishPermission")}</TooltipContent>
-          </Tooltip>
-        )}
+        <ExposureSwitch
+          checked={f.exposed}
+          onCheckedChange={f.setExposed}
+          canExposePorts={canExposePorts}
+          canConfigure
+          needsDedicatedIp={needsDedicatedIp}
+        />
       </div>
       {f.exposed && (
         <div className="space-y-1.5">
@@ -361,7 +357,7 @@ function DatabaseExpose({
               type="button"
               variant="outline"
               onClick={generatePort}
-              disabled={generating || !serverId}
+              disabled={generating || serverId === ""}
             >
               {generating ? ta("finding") : ta("generate")}
             </Button>

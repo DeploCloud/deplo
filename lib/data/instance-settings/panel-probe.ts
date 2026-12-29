@@ -79,6 +79,8 @@ function getTolerant(
           body += chunk;
         });
         res.on("end", () => resolve({ status, body }));
+        // Without it a cut answer ends nothing, and the caller waits for ever.
+        res.on("error", reject);
       },
     );
     req.on("error", reject);

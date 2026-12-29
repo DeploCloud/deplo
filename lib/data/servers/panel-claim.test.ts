@@ -110,7 +110,7 @@ test("a server another Deplo ran sets the rest aside, and orders from Let's Encr
   ]);
 
   await claimServer("srv_eu1");
-  assert.deepEqual(host.claims, [{ clusterIds: [], clusterHost: false }]);
+  assert.deepEqual(host.claims, [{}]);
   assert.equal(host.applied, 0, "the proxy waits for the agent to come back");
   assert.equal(leftByAnotherDeplo("srv_eu1"), null);
 

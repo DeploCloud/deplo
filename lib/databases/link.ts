@@ -43,7 +43,7 @@ interface Side extends Placement {
 
 type Exposure = { exposedPublicly: boolean; exposedPort: number | null };
 
-export type ReachIssue =
+type ReachIssue =
   | { id: "otherTeam"; db: string }
   | { id: "otherServer"; db: string; app: string }
   | {

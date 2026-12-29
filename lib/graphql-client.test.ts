@@ -1,13 +1,20 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 
-import { gql, gqlAction, GraphQLRequestError } from "./graphql-client";
+import {
+  gql,
+  gqlAction,
+  gqlSubscribe,
+  GraphQLRequestError,
+} from "./graphql-client";
+import { serverNow } from "./http/server-clock";
 import { clientText } from "./i18n/client-text";
 import {
   ServerUnreachableError,
   __resetServerConnectionForTests,
   checkServerConnection,
   getServerConnectionSnapshot,
+  resumeServerConnection,
 } from "./server-connection";
 
 const HTML_ERROR_PAGE =
@@ -42,6 +49,21 @@ beforeEach(async () => {
 afterEach(async () => {
   await __resetServerConnectionForTests();
   globalThis.fetch = realFetch;
+});
+
+test("an answer teaches the browser the panel's clock", async () => {
+  const at = Date.now() - 5 * 60_000;
+  stubFetch(
+    () =>
+      new Response('{"data":{}}', {
+        headers: {
+          "content-type": "application/json",
+          date: new Date(at).toUTCString(),
+        },
+      }),
+  );
+  await gql("{ ok }");
+  assert.ok(Math.abs(serverNow() - at) < 2_000);
 });
 
 test("a proxy's HTML error page never surfaces as a JSON parse error", async () => {
@@ -157,4 +179,48 @@ test("a successful query is untouched", async () => {
   stubFetch(() => jsonResponse({ data: { me: { id: "usr_1" } } }));
   const data = await gql<{ me: { id: string } }>("{ me { id } }");
   assert.deepEqual(data, { me: { id: "usr_1" } });
+});
+
+const next = (n: number) =>
+  `event: next\ndata: ${JSON.stringify({ data: { n } })}\n\n`;
+
+/** Reads a subscription until it has had `count` values, or 3 s pass. */
+async function readLive(count: number): Promise<number[]> {
+  const seen: number[] = [];
+  const stop = gqlSubscribe<{ n: number }>(
+    "subscription { n }",
+    undefined,
+    (data) => seen.push(data.n),
+  );
+  const until = Date.now() + 3_000;
+  while (seen.length < count && Date.now() < until)
+    await new Promise((r) => setTimeout(r, 20));
+  stop();
+  return seen;
+}
+
+test("a stream the server cut short is opened again", async () => {
+  let opened = 0;
+  stubFetch(() => new Response(next(++opened)));
+  assert.deepEqual(await readLive(2), [1, 2]);
+});
+
+test("a stream the server completed stays closed", async () => {
+  let opened = 0;
+  stubFetch(() => new Response(`${next(++opened)}event: complete\n\n`));
+  assert.deepEqual(await readLive(2), [1]);
+});
+
+test("a tab that stays open after an outage works again", async () => {
+  stubFetch(() => jsonResponse({ data: { ok: true } }));
+  await checkServerConnection();
+  await assert.rejects(() => gql("{ ok }"), ServerUnreachableError);
+
+  stubFetch(() => new Response(next(1)));
+  const live = readLive(1);
+  resumeServerConnection();
+  assert.deepEqual(await live, [1], "live data comes back too");
+
+  stubFetch(() => jsonResponse({ data: { ok: true } }));
+  assert.deepEqual(await gql("{ ok }"), { ok: true });
 });

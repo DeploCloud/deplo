@@ -22,6 +22,7 @@ import { docsUrl } from "@/lib/docs";
 import { useBrand } from "@/components/brand/brand-provider";
 import { gqlAction } from "@/lib/graphql-client";
 import { DISCORD_URL } from "@/lib/links";
+import { cn } from "@/lib/utils";
 
 const SHOW_MS = 4000;
 
@@ -34,9 +35,11 @@ const SEEN = /* GraphQL */ `
 export function WelcomeCelebration({
   show,
   takeoverOf = null,
+  hasTwoFactor,
 }: {
   show: boolean;
   takeoverOf?: string | null;
+  hasTwoFactor: boolean;
 }) {
   const t = useTranslations("shared.welcome");
   const locale = useLocale();
@@ -79,7 +82,9 @@ export function WelcomeCelebration({
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div
+              className={cn("grid gap-3", !hasTwoFactor && "sm:grid-cols-2")}
+            >
               <a
                 href={DISCORD_URL}
                 target="_blank"
@@ -95,19 +100,21 @@ export function WelcomeCelebration({
                   {t("discordHint")}
                 </span>
               </a>
-              <Link
-                href="/settings/security"
-                onClick={() => setOpen(false)}
-                className="flex flex-col gap-2 rounded-xl border border-border p-4 transition-colors hover:bg-accent"
-              >
-                <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
-                  <ShieldCheck className="size-5 text-foreground" />
-                </span>
-                <span className="text-sm font-medium">{t("twoFactor")}</span>
-                <span className="text-xs text-muted-foreground">
-                  {t("twoFactorHint")}
-                </span>
-              </Link>
+              {!hasTwoFactor && (
+                <Link
+                  href="/settings/security"
+                  onClick={() => setOpen(false)}
+                  className="flex flex-col gap-2 rounded-xl border border-border p-4 transition-colors hover:bg-accent"
+                >
+                  <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
+                    <ShieldCheck className="size-5 text-foreground" />
+                  </span>
+                  <span className="text-sm font-medium">{t("twoFactor")}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {t("twoFactorHint")}
+                  </span>
+                </Link>
+              )}
             </div>
             {docsLinks && (
               <a

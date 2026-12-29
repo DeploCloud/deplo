@@ -83,7 +83,7 @@ exec 9>/dev/null
 MODE=${host.mode ?? "update"}; DEPLO_DIR=${dir}; DEPLO_VERSION=${host.version}
 ORIG_ARGS=(--yes --plain); UI_ERR_SEEN=0; DB="${db}"
 ${host.env ?? ""}
-warn() { echo "warn: $1"; }; note() { echo "note: $1"; }
+warn() { echo "warn: $1"; }; err() { echo "warn: $1"; }; note() { echo "note: $1"; }
 state_get() { case "$1" in version) printf '%s' "${host.installed}" ;; esac; }
 docker() {
   [ "$DB" = down ] && return 1

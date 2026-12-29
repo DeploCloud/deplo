@@ -81,7 +81,7 @@ test("every team-wide read refuses a scoped member, in their own words", async (
   const { listDatabases } = await import("../databases/rows");
   const { listSharedVars } = await import("../shared-vars/team-view");
   const { getTeam } = await import("../teams");
-  const { listGithubApps } = await import("../github");
+  const { listGithubApps } = await import("../git/github");
   const { listDestinations } = await import("../destinations/listing");
   const { listNotificationChannels } = await import("../notifications");
 

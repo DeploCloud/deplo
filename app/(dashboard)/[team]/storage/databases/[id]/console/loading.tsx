@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "@/lib/nav";
-import { ConsolePaneSkeleton } from "@/components/console/console-pane";
+import { ConsolePaneSkeleton } from "@/components/console/console-pane-skeleton";
 
 export default function Loading() {
   const { id } = useParams<{ id: string }>();

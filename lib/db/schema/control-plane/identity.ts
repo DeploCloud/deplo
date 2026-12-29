@@ -6,10 +6,12 @@ import {
   primaryKey,
   uniqueIndex,
   index,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 import { isoTimestamptz } from "../columns";
+import { apps } from "./apps";
 
 export const users = pgTable(
   "users",
@@ -66,9 +68,64 @@ export const teams = pgTable(
     mcpEnabled: boolean("mcp_enabled").notNull().default(true),
     backupDefaultSeededAt: isoTimestamptz("backup_default_seeded_at"),
     image: text("image"),
+    // DEP-279: a suspended team is read-only and stopped; a closing one is deleted after terminate_after.
+    suspendedAt: isoTimestamptz("suspended_at"),
+    suspendedReason: text("suspended_reason"),
+    // Where a suspended team's members go to pay; given by whoever suspended it.
+    suspendedPayUrl: text("suspended_pay_url"),
+    terminateAfter: isoTimestamptz("terminate_after"),
+    // When that closure was decided: one from before this Deplo was copied is held (ADR-0035).
+    closingSince: isoTimestamptz("closing_since"),
+    // Set by whoever provisions the team for its Apps alone: it goes with its last App.
+    deleteWhenEmpty: boolean("delete_when_empty").notNull().default(false),
+    // Its Apps may send mail on port 25, which a hosting server closes to everyone.
+    smtpOpen: boolean("smtp_open").notNull().default(false),
     createdAt: isoTimestamptz("created_at").notNull(),
   },
   (t) => [uniqueIndex("teams_slug_uq").on(t.slug)],
+);
+
+// DEP-278: the row exists = the team has a ceiling, and no member holds a capability outside it.
+export const teamCeilings = pgTable("team_ceilings", {
+  teamId: text("team_id")
+    .primaryKey()
+    .references(() => teams.id, { onDelete: "cascade" }),
+  updatedAt: isoTimestamptz("updated_at").notNull(),
+});
+
+export const teamCeilingCapabilities = pgTable(
+  "team_ceiling_capabilities",
+  {
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teamCeilings.teamId, { onDelete: "cascade" }),
+    capability: text("capability").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.teamId, t.capability] })],
+);
+
+// DEP-279: what was running when the team or App was suspended, so reactivation starts only that.
+export const suspensionRunning = pgTable(
+  "suspension_running",
+  {
+    kind: text("kind").notNull(),
+    id: text("id").notNull(),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade" }),
+    // The suspended App this row belongs to; null is the team's own suspension.
+    appId: text("app_id").references((): AnyPgColumn => apps.id, {
+      onDelete: "cascade",
+    }),
+    // Set while the server did not stop it; the lifecycle sweep tries again.
+    stopError: text("stop_error"),
+    // Since when its server answers and the start a reactivation owes fails.
+    startFailedAt: isoTimestamptz("start_failed_at"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.kind, t.id] }),
+    index("suspension_running_team_idx").on(t.teamId),
+  ],
 );
 
 export const invites = pgTable(

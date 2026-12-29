@@ -6,7 +6,7 @@ import {
   accessSweep,
   makeRoom,
   type LiveSessionOwner,
-} from "../live-session-guard";
+} from "../attach/live-session-guard";
 
 export interface LogsSession extends LiveSessionOwner {
   id: string;
@@ -33,7 +33,7 @@ function armIdleReaper(s: LogsSession) {
   }, IDLE_MS);
 }
 
-function evict(s: LogsSession, error?: string) {
+function evict(s: LogsSession, error: string) {
   s.onExit?.(error);
   destroy(s.id);
 }
@@ -49,7 +49,7 @@ export function open(
   cleanup?: () => void,
 ): LogsSession {
   try {
-    makeRoom(sessions, owner, (s) => evict(s));
+    makeRoom(sessions, owner, (s) => evict(s, "replaced"));
   } catch (e) {
     // A refused session still owns the stream and the agent connection it was handed.
     handle.close();

@@ -11,11 +11,21 @@ import {
   backupRuns,
   backups as backupsTable,
 } from "../../db/schema/control-plane/backups";
-import { appVolumes } from "../../db/schema/control-plane/apps";
+import { apps, appVolumes } from "../../db/schema/control-plane/apps";
 import { activities } from "../../db/schema/control-plane/activity";
 import { seedBackup, seedRun } from "../backup-test-helpers";
 import { asUser1, seedBase } from "./backups-test-helpers";
-import { runAppBackup, runBackup, runDatabaseBackup } from "./run-now";
+import {
+  runAppBackup,
+  runBackup,
+  runDatabaseBackup,
+  runScheduledBackup,
+} from "./run-now";
+import { assembleBackup } from "./rows";
+import { withKeyedLock } from "../keyed-mutex";
+import { saveNotificationChannel } from "../notifications";
+import { captureFetch } from "../../notify/fetch-capture-test-helpers";
+import { __settleAlertsForTest } from "../../notify/dispatch";
 import { buildTar } from "../../infra/tar-test-helpers";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
@@ -146,8 +156,8 @@ test("an empty archive never takes a good backup's retention slot", async () => 
     startedAt: "2026-11-24T00:00:00.000Z",
   });
   agent({ running: true, archive: EMPTY, deleted: [] });
-  // Ad hoc runs keep 50; a full count of good ones is what an empty run would push one out of.
-  for (let i = 0; i < 49; i++)
+  // Ad hoc runs keep 50: with the next good run these are full, and an empty one counted would push one out.
+  for (let i = 0; i < 48; i++)
     await seedRun(db, {
       id: `brun_${i}`,
       destinationId: "s3_1",
@@ -156,21 +166,31 @@ test("an empty archive never takes a good backup's retention slot", async () => 
       startedAt: new Date(Date.UTC(2026, 10, 25, 0, i)).toISOString(),
     });
   await asUser1(() => runAppBackup("prj_1", "s3_1").catch(() => {}));
-  // The next good run prunes, counting what the empty one left as kept.
   agent({ running: true, archive: FULL, deleted: [] });
   await asUser1(() => runAppBackup("prj_1", "s3_1"));
-  const good = await db
-    .select()
-    .from(backupRuns)
-    .where(eq(backupRuns.id, "brun_good"));
-  assert.equal(good.length, 1);
+  const good = () =>
+    db.select().from(backupRuns).where(eq(backupRuns.id, "brun_good"));
+  assert.equal((await good()).length, 1);
+
+  await asUser1(() => runAppBackup("prj_1", "s3_1"));
+  assert.equal((await good()).length, 0, "one more takes the oldest's place");
+  assert.equal((await db.select().from(backupRuns)).length, 50);
 });
 
-test("an archive that holds the App's data is kept", async () => {
-  agent({ running: true, archive: FULL });
-  await asUser1(() => runAppBackup("prj_1", "s3_1"));
-  const [run] = await db.select().from(backupRuns);
-  assert.equal(run!.status, "success");
+test("an archive that holds the App's data is kept, in a volume or in its stack's own ./ folder", async () => {
+  const folderOnly = buildTar([
+    ["source/data/memos.db", "rows"],
+    ["files/.env", "A=1\n"],
+  ]);
+  for (const archive of [FULL, folderOnly]) {
+    agent({ running: true, archive });
+    await asUser1(() => runAppBackup("prj_1", "s3_1"));
+  }
+  const runs = await db.select().from(backupRuns);
+  assert.deepEqual(
+    runs.map((r) => r.status),
+    ["success", "success"],
+  );
 });
 
 test("a running App whose data holds no file yet is skipped, said once, with no run and no failure", async () => {
@@ -232,4 +252,81 @@ test("a database that does not run on its server is skipped, said once, and leav
     .select({ databaseId: activities.databaseId })
     .from(activities);
   assert.deepEqual(rows, [{ databaseId: "db_1" }]);
+});
+
+// Hourly over a backup that takes hours, or a crashed App: one alert, not one an hour. A stopped App stays a silent skip.
+test("a scheduled backup missed for another one, a restore or a crash alerts once", async () => {
+  agent({ running: true, archive: FULL });
+  await asUser1(() =>
+    saveNotificationChannel(null, {
+      kind: "webhook",
+      name: "",
+      enabled: true,
+      url: "https://team/hook",
+      target: "",
+      emailFrom: "",
+      emailProvider: "resend",
+      smtpHost: "",
+      smtpPort: 587,
+      smtpUser: "",
+      alerts: ["backup_failed"],
+    }),
+  );
+  await seedBackup(db, {
+    id: "bkp_h",
+    targetKind: "app",
+    appId: "prj_1",
+    destinationId: "s3_1",
+  });
+  await seedRun(db, {
+    id: "run_long",
+    targetKind: "app",
+    appId: "prj_1",
+    destinationId: "s3_1",
+    status: "running",
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
+  });
+  const schedule = assembleBackup(
+    (
+      await db.select().from(backupsTable).where(eq(backupsTable.id, "bkp_h"))
+    )[0]!,
+  );
+  const capture = captureFetch();
+  const bodies = () => capture.calls.map((c) => JSON.stringify(c));
+  try {
+    await runScheduledBackup(schedule);
+    await runScheduledBackup(schedule);
+    await __settleAlertsForTest();
+    assert.equal(capture.calls.length, 1, bodies().join("\n"));
+    assert.match(bodies()[0]!, /Another backup of it was still running/);
+
+    await db.delete(backupRuns);
+    await withKeyedLock("restore:prj_1", () => runScheduledBackup(schedule));
+    await __settleAlertsForTest();
+    assert.equal(capture.calls.length, 2);
+    assert.match(bodies()[1]!, /A restore of it was running/);
+
+    agent({ running: false, archive: FULL });
+    await db.update(apps).set({ status: "idle" });
+    await runScheduledBackup(schedule);
+    await __settleAlertsForTest();
+    assert.equal(capture.calls.length, 2, "a stopped App is a deliberate skip");
+
+    await db.update(apps).set({ status: "active" });
+    await runScheduledBackup(schedule);
+    await runScheduledBackup(schedule);
+    await __settleAlertsForTest();
+    assert.equal(capture.calls.length, 3, "a down one alerts, once");
+    assert.match(bodies()[2]!, /It was not running at its time/);
+
+    agent({ running: true, archive: FULL });
+    await runScheduledBackup(schedule);
+    agent({ running: false, archive: FULL });
+    await runScheduledBackup(schedule);
+    await __settleAlertsForTest();
+    assert.equal(capture.calls.length, 4, "and again once it had recovered");
+  } finally {
+    capture.restore();
+  }
 });

@@ -9,6 +9,7 @@ import { DocsLink } from "@/components/ui/docs-link";
 import { BrandLogo, BrandMark, PoweredBy } from "./brand-logo";
 import { BrandProvider, DEFAULT_PUBLIC_BRAND } from "./brand-provider";
 import { BrandLinks } from "./brand-links";
+import { PlatformIcon } from "./platform-icon";
 import {
   brandingChanges,
   type BrandingDraft,
@@ -36,6 +37,19 @@ test("a name of its own replaces the wordmark and the mark, never with Deplo", (
   assert.match(logo, />Acme Cloud</);
   assert.doesNotMatch(logo, /Deplo/);
   assert.match(draw(createElement(BrandMark), { name: "acme" }), />A</);
+});
+
+test("Platform wears Deplo's mark until the instance has a brand of its own", () => {
+  const icon = (over?: Partial<PublicBrand>) =>
+    draw(createElement(PlatformIcon, { className: "size-4" }), over);
+  assert.match(icon(), /viewBox="0 0 25 26"/);
+  for (const over of [
+    { whiteLabeled: true },
+    { logoLight: "/l" },
+    { logoDark: "/d" },
+    { icon: "/i" },
+  ])
+    assert.match(icon(over), /lucide-layers/);
 });
 
 test("a dark logo shows only in the dark theme, the light one only in the light", () => {

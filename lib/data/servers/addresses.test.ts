@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
+  serverAddressChoices,
   serverAddresses,
+  serverDnsAddresses,
   serverWildcardIp,
 } from "./addresses";
 import {
@@ -56,11 +58,13 @@ test("a literal address is its own family; IPv6 is not known complete without th
     v4: ["198.51.100.1"],
     v6: [],
     v6Known: false,
+    usual: [],
   });
   assert.deepEqual(await serverAddresses(at("2001:0db8::1")), {
     v4: [],
     v6: ["2001:db8::1"],
     v6Known: false,
+    usual: [],
   });
 });
 
@@ -69,16 +73,18 @@ test("a server added by name has its name's A and AAAA records, never the panel'
     v4: ["198.51.100.7"],
     v6: ["2001:db8::7"],
     v6Known: false,
+    usual: [],
   });
   assert.deepEqual((await serverAddresses(at("gone.example"))).v4, []);
 });
 
 test("an agent that reports its addresses makes the IPv6 list complete, even when empty", async () => {
-  __setAgentAddressesForTest(async () => ["198.51.100.1", "2001:db8::42"]);
+  __setAgentAddressesForTest(async () => ["198.51.100.9", "2001:db8::42"]);
   assert.deepEqual(await serverAddresses(at("198.51.100.1", true)), {
-    v4: ["198.51.100.1"],
+    v4: ["198.51.100.1", "198.51.100.9"],
     v6: ["2001:db8::42"],
     v6Known: true,
+    usual: ["198.51.100.9", "2001:db8::42"],
   });
   __setAgentAddressesForTest(async () => []);
   assert.equal((await serverAddresses(at("198.51.100.1", true))).v6Known, true);
@@ -188,4 +194,72 @@ test("an IPv6-only server's deplo-clat IPv4 never names it", async () => {
   __setAgentAddressesForTest(async () => ["192.0.0.1", "2001:db8::9"]);
   assert.deepEqual((await serverAddresses(at("2001:db8::9", true))).v4, []);
   assert.equal(await serverWildcardIp(at("2001:db8::9", true)), "2001:db8::9");
+});
+
+const routed = (ip: string, connectedFrom: string, withAgent = false) => ({
+  ...at(ip, withAgent),
+  connectedFrom,
+  behindRouter: true,
+});
+
+test("behind a router, DNS and generated names use its address when the server has no public one", async () => {
+  assert.deepEqual(
+    (await serverDnsAddresses(routed("10.0.0.5", "198.51.100.20"))).v4,
+    ["198.51.100.20", "10.0.0.5"],
+  );
+  assert.equal(
+    await serverWildcardIp(routed("", "198.51.100.20")),
+    "198.51.100.20",
+  );
+  assert.deepEqual(
+    (await serverAddresses(routed("10.0.0.5", "198.51.100.20"))).v4,
+    ["10.0.0.5"],
+    "it is not one of the server's own",
+  );
+
+  __setAgentAddressesForTest(async () => ["203.0.113.7"]);
+  assert.deepEqual(
+    (await serverDnsAddresses(routed("10.0.0.5", "198.51.100.20", true))).v4,
+    ["203.0.113.7", "10.0.0.5"],
+    "a public address of its own wins",
+  );
+});
+
+test("a private or carrier-grade address it connects from is never a DNS target", async () => {
+  for (const from of ["10.9.9.9", "192.168.1.1", "100.64.0.9", "192.0.0.1"]) {
+    assert.deepEqual((await serverDnsAddresses(routed("", from))).v4, []);
+    assert.equal(await serverWildcardIp(routed("", from)), null);
+  }
+  assert.deepEqual((await serverDnsAddresses(routed("", "fd00::9"))).v6, []);
+});
+
+test("a server on Deplo's own network is named by the private address both sides see", async () => {
+  __setAgentAddressesForTest(async () => [], ["10.0.0.5"]);
+  assert.equal(
+    await serverWildcardIp(routed("", "10.0.0.5", true)),
+    "10.0.0.5",
+  );
+  assert.deepEqual(await serverAddressChoices(routed("", "10.0.0.5", true)), {
+    ipv4: "10.0.0.5",
+    ipv6: null,
+    inUse: "10.0.0.5",
+  });
+  assert.deepEqual(
+    (await serverDnsAddresses(routed("", "10.0.0.5", true))).v4,
+    [],
+    "public DNS never points there",
+  );
+  assert.equal(
+    await serverWildcardIp(routed("", "10.0.0.1", true)),
+    null,
+    "a router's private address is not the server's",
+  );
+});
+
+test("the address an admin typed is the first DNS target, the server's own stay right", async () => {
+  const typed = { ...at("203.0.113.5"), preferredAddress: "198.51.100.30" };
+  assert.deepEqual((await serverDnsAddresses(typed)).v4, [
+    "198.51.100.30",
+    "203.0.113.5",
+  ]);
 });

@@ -2213,6 +2213,230 @@
       "when": 1797775945775,
       "tag": "0326_extension_update_runs",
       "breakpoints": true
+    },
+    {
+      "idx": 327,
+      "version": "7",
+      "when": 1797952220628,
+      "tag": "0327_extension_authors",
+      "breakpoints": true
+    },
+    {
+      "idx": 328,
+      "version": "7",
+      "when": 1797953464374,
+      "tag": "0328_rollback_keep_one",
+      "breakpoints": true
+    },
+    {
+      "idx": 329,
+      "version": "7",
+      "when": 1797953820631,
+      "tag": "0329_extension_run_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 330,
+      "version": "7",
+      "when": 1797953909865,
+      "tag": "0330_extension_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 331,
+      "version": "7",
+      "when": 1797954658121,
+      "tag": "0331_extension_badges",
+      "breakpoints": true
+    },
+    {
+      "idx": 332,
+      "version": "7",
+      "when": 1798106570974,
+      "tag": "0332_extension_log_superficial",
+      "breakpoints": true
+    },
+    {
+      "idx": 333,
+      "version": "7",
+      "when": 1798110193895,
+      "tag": "0333_extension_user_grants",
+      "breakpoints": true
+    },
+    {
+      "idx": 334,
+      "version": "7",
+      "when": 1798164434123,
+      "tag": "0334_known_malcolm_colcord",
+      "breakpoints": true
+    },
+    {
+      "idx": 335,
+      "version": "7",
+      "when": 1798196400479,
+      "tag": "0335_team_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 336,
+      "version": "7",
+      "when": 1798211000460,
+      "tag": "0336_app_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 337,
+      "version": "7",
+      "when": 1798215720280,
+      "tag": "0337_team_quotas",
+      "breakpoints": true
+    },
+    {
+      "idx": 338,
+      "version": "7",
+      "when": 1798216850542,
+      "tag": "0338_fair_bastion",
+      "breakpoints": true
+    },
+    {
+      "idx": 339,
+      "version": "7",
+      "when": 1798231726438,
+      "tag": "0339_ip_pool",
+      "breakpoints": true
+    },
+    {
+      "idx": 340,
+      "version": "7",
+      "when": 1798237372405,
+      "tag": "0340_usable_order_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 341,
+      "version": "7",
+      "when": 1798239643106,
+      "tag": "0341_server_setup",
+      "breakpoints": true
+    },
+    {
+      "idx": 342,
+      "version": "7",
+      "when": 1798240733539,
+      "tag": "0342_account_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 343,
+      "version": "7",
+      "when": 1798242567465,
+      "tag": "0343_closing_since",
+      "breakpoints": true
+    },
+    {
+      "idx": 344,
+      "version": "7",
+      "when": 1798243588942,
+      "tag": "0344_start_failed_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 345,
+      "version": "7",
+      "when": 1798243880873,
+      "tag": "0345_ip_ports_left",
+      "breakpoints": true
+    },
+    {
+      "idx": 346,
+      "version": "7",
+      "when": 1798243908902,
+      "tag": "0346_workload_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 347,
+      "version": "7",
+      "when": 1798243946350,
+      "tag": "0347_extension_origin",
+      "breakpoints": true
+    },
+    {
+      "idx": 348,
+      "version": "7",
+      "when": 1798243958937,
+      "tag": "0348_extension_destinations",
+      "breakpoints": true
+    },
+    {
+      "idx": 349,
+      "version": "7",
+      "when": 1798244728228,
+      "tag": "0349_workload_transfers",
+      "breakpoints": true
+    },
+    {
+      "idx": 350,
+      "version": "7",
+      "when": 1798246487664,
+      "tag": "0350_ip_release_open",
+      "breakpoints": true
+    },
+    {
+      "idx": 351,
+      "version": "7",
+      "when": 1798291192404,
+      "tag": "0351_reserved_team_slugs",
+      "breakpoints": true
+    },
+    {
+      "idx": 352,
+      "version": "7",
+      "when": 1798294375359,
+      "tag": "0352_repo_github_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 353,
+      "version": "7",
+      "when": 1798303474344,
+      "tag": "0353_ip_subnets",
+      "breakpoints": true
+    },
+    {
+      "idx": 354,
+      "version": "7",
+      "when": 1798384221577,
+      "tag": "0354_backup_schedule_gone",
+      "breakpoints": true
+    },
+    {
+      "idx": 355,
+      "version": "7",
+      "when": 1798393577816,
+      "tag": "0355_v1_round_two",
+      "breakpoints": true
+    },
+    {
+      "idx": 356,
+      "version": "7",
+      "when": 1798415649651,
+      "tag": "0356_auto_updates_prerelease",
+      "breakpoints": true
+    },
+    {
+      "idx": 357,
+      "version": "7",
+      "when": 1798417545214,
+      "tag": "0357_extension_slots",
+      "breakpoints": true
+    },
+    {
+      "idx": 358,
+      "version": "7",
+      "when": 1798417899712,
+      "tag": "0358_activity_run",
+      "breakpoints": true
     }
   ]
 }

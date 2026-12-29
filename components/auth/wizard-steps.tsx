@@ -37,7 +37,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 const NAME_MAX = 16;
 
-export type AccountDraft = {
+type AccountDraft = {
   image: string | null;
   name: string;
   handle: string;
@@ -47,7 +47,7 @@ export type AccountDraft = {
   confirm: string;
 };
 
-export type TeamDraft = { name: string; image: string | null };
+type TeamDraft = { name: string; image: string | null };
 
 const EMPTY_ACCOUNT: AccountDraft = {
   image: null,
@@ -79,7 +79,7 @@ export function draftHandle(d: AccountDraft): string {
   return d.handleEdited ? d.handle : normalizeUsername(d.name);
 }
 
-export function accountReady(d: AccountDraft): boolean {
+function accountReady(d: AccountDraft): boolean {
   return (
     d.name.trim() !== "" &&
     d.email.includes("@") &&
@@ -185,7 +185,8 @@ export function AccountStep({
   const tc = useTranslations("common");
   const handle = draftHandle(draft);
   const pictureChoice = avatarChoiceFromValue(draft.image);
-  const bad = handle ? validateUsername(handle) : null;
+  // A name with no Latin letter makes no username: say so instead of a Continue that never lights up.
+  const bad = handle || draft.name.trim() ? validateUsername(handle) : null;
   const handleError = draft.handleEdited ? bad : null;
   const nameError = draft.handleEdited ? null : bad;
   const mismatch =
@@ -206,7 +207,6 @@ export function AccountStep({
       <Stagger>
         <div className="flex justify-center">
           <AvatarPicker
-            quiet
             label={t("addPicture")}
             hasImage={Boolean(draft.image)}
             sources={{
@@ -378,7 +378,6 @@ export function TeamStep({
       <Stagger>
         <div className="flex justify-center">
           <AvatarPicker
-            quiet
             label={t("addTeamPicture")}
             hasImage={Boolean(draft.image)}
             sources={{

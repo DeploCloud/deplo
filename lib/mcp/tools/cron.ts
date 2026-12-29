@@ -66,7 +66,7 @@ export const CRON: McpToolDef[] = [
     name: "create_cron_job",
     title: "Create a cron job",
     description:
-      "Schedule a command inside an app's or a database's container. The schedule is standard cron syntax.",
+      "Schedule a command inside an app's or a database's container. The schedule is standard cron syntax. Jobs run only while cron is on for that app or database, and it starts off: set_cron_enabled turns it on.",
     group: "Cron",
     requires: "manage_crons",
     input: z.object({

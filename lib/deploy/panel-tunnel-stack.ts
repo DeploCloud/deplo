@@ -11,7 +11,7 @@ export const TUNNEL_SERVICE = "deplo-tunnel";
 export const CLOUDFLARED_IMAGE = "cloudflare/cloudflared:2026.9.3";
 const TOKEN_ENV = "TUNNEL_TOKEN";
 // KEEP IN SYNC with the agent's lateLabel (internal/server/start_after_ready.go).
-export const START_AFTER_READY_LABEL = "deplo.start-after-ready";
+const START_AFTER_READY_LABEL = "deplo.start-after-ready";
 // The platform's network: the panel and its proxy, and no tenant (ADR-0028).
 const PLATFORM_NETWORK = "deplo";
 

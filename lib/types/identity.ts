@@ -136,26 +136,12 @@ export interface Membership {
   teamId: ID;
   role: Role;
   capabilities: Capability[];
+  // Held, but left out by the team's ceiling: inert, yet still theirs to grant.
+  outsidePlan?: Capability[];
   createdAt: string;
 }
 
-export type InviteStatus = "pending" | "accepted" | "revoked";
-
-export interface Invite {
-  id: ID;
-  teamId: ID;
-  email: string;
-  role: Role;
-  capabilities: Capability[];
-  tokenHash: string;
-  status: InviteStatus;
-  invitedBy: string;
-  expiresAt: string;
-  createdAt: string;
-  acceptedAt: string | null;
-}
-
-export type RegistrationLinkStatus = "pending" | "used" | "revoked";
+type RegistrationLinkStatus = "pending" | "used" | "revoked";
 
 export interface RegistrationLink {
   id: ID;
@@ -168,21 +154,12 @@ export interface RegistrationLink {
   usedAt: string | null;
 }
 
-export interface ApiToken {
-  id: ID;
-  teamId: ID;
-  userId: ID;
-  name: string;
-  tokenHash: string;
-  prefix: string;
-  lastUsedAt: string | null;
-  createdAt: string;
-}
-
 export interface VarAuthor {
   id: ID;
   name: string;
   username: string;
   avatarColor: string;
   avatarUrl: string | null;
+  // The extension that wrote it, by slug: for this person, or alone and then it is the author.
+  extension?: string | null;
 }

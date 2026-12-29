@@ -7,7 +7,7 @@ import {
   type CloneDestination,
   type CloneDestinations,
   type ClonedRepository,
-} from "@/lib/data/clone-repository";
+} from "@/lib/data/git/clone-repository";
 
 // https://deplo.build/docs/guides/deploy/deploy-button
 const CloneDestinationRef = builder

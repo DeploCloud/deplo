@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { Combobox } from "@/components/shared/combobox";
@@ -23,14 +22,12 @@ export function TargetCombobox({
   onChange,
   kind,
   id,
-  disabled,
 }: {
   targets: BackupTargetOption[];
   value: string;
   onChange: (id: string) => void;
   kind: "app" | "database";
   id?: string;
-  disabled?: boolean;
 }) {
   const tr = useTranslations("backups.targetPicker");
   const mark = (t: BackupTargetOption) =>
@@ -60,7 +57,6 @@ export function TargetCombobox({
       emptyLabel={(hasItems) =>
         hasItems ? tr("noMatch", { kind }) : tr("empty", { kind })
       }
-      disabled={disabled}
       renderLeading={mark}
       renderOption={(t) => (
         <span className="flex min-w-0 items-center gap-2">

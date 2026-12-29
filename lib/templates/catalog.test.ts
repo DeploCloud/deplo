@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { getCatalogTemplate, getStorefront, listCatalog } from "./catalog";
 import { templatesApiBase } from "./api-base";
 
-const HELD = ["catalog.en", "catalog.it", "storefront"].map((n) =>
-  Symbol.for(`deplo.templates.${n}`),
+const HELD = ["catalog.en", "catalog.it", "catalog.pt-BR", "storefront"].map(
+  (n) => Symbol.for(`deplo.templates.${n}`),
 );
 const STALE = 5 * 60_000;
 const realFetch = globalThis.fetch;
@@ -18,7 +18,7 @@ let names: string[] = [];
 let down = false;
 let storefront: unknown = null;
 
-const template = (slug: string) => ({
+const template = (slug: string, folder = "") => ({
   name: slug,
   slug,
   logo: `/images/${slug}/logo.webp`,
@@ -41,7 +41,7 @@ const template = (slug: string) => ({
       createdAt: "2026-01-01T00:00:00.000Z",
       logo: null,
       accent: null,
-      images: [`/images/${slug}/default/1.webp`],
+      images: [`/images/${slug}/default/${folder}1.webp`],
       ...(slug === "keyed" && {
         inputs: [{ env: "API_KEY", label: "API key", help: "Your key." }],
       }),
@@ -58,8 +58,9 @@ function answer(url: URL): unknown {
   if (url.pathname !== "/templates")
     return template(url.pathname.split("/").pop()!);
   const total = names.length;
+  const locale = url.searchParams.get("locale");
   return {
-    data: names.map(template),
+    data: names.map((slug) => template(slug, locale ? `${locale}/` : "")),
     pagination: { page: 1, limit: 100, total, totalPages: 1 },
   };
 }
@@ -119,6 +120,16 @@ test("an old catalog is answered at once and refreshed behind the reader", async
   assert.deepEqual(await slugs(), ["one"]);
   await refreshed();
   assert.deepEqual(await slugs(), ["one", "two"]);
+});
+
+test("an app with translated screenshots stays in the catalog", async () => {
+  for (const locale of ["it", "pt-BR"]) {
+    const [listed] = await listCatalog(locale);
+    assert.equal(
+      listed?.variants[0].images[0],
+      `${templatesApiBase()}/images/one/default/${locale}/1.webp`,
+    );
+  }
 });
 
 test("a catalog service that goes down leaves the last catalog standing", async () => {

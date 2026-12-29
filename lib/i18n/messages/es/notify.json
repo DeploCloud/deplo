@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Evento",
     "alerts": "Alertas",
+    "open": "Abrir en {brand}",
     "test": {
       "title": "Alerta de prueba de {brand}",
       "body": "Este canal está bien configurado."
@@ -94,6 +95,10 @@
   },
   "backups": {
     "failed": "Falló la copia de seguridad de {label}",
+    "missed": {
+      "title": "Copia de seguridad programada de {label} omitida",
+      "body": "A su hora {why, select, down {no estaba en ejecución, así que no se guardó nada. Cuando vuelva a estar en ejecución, la siguiente se hará según lo previsto.} restore {había una restauración en curso. La siguiente se hará según lo previsto.} other {había otra copia de seguridad en curso. La siguiente se hará según lo previsto.}}"
+    },
     "done": {
       "title": "Copia de seguridad de {label} completada",
       "body": "{size} subidos."
@@ -103,13 +108,15 @@
       "body": "{brand} se reinició mientras se ejecutaban. Están marcadas como fallidas."
     },
     "restoreFailed": "Falló la restauración de {label}",
+    "restoreInterrupted": "El panel se reinició antes de que terminara la restauración. Vuelve a restaurar.",
     "restored": {
       "title": "Restauración de {label} completada",
       "body": "Los datos vuelven a estar en su sitio."
     },
     "leftover": {
       "title": "Copias de seguridad sobrantes",
-      "body": "No se pudieron quitar de {destination} las copias de seguridad de un equipo eliminado: {error}. Borra a mano lo que queda en {prefix}."
+      "body": "No se pudieron quitar de {destination} las copias de seguridad de un equipo eliminado: {error}. Borra a mano lo que queda en {prefix}.",
+      "appBody": "No se pudieron quitar de {destination} las copias de seguridad de una App eliminada: {error}. Borra a mano lo que queda en {prefix}."
     }
   },
   "servers": {
@@ -147,7 +154,15 @@
       "body": "Ahora al {value}%."
     },
     "cleanupFailed": "Falló la limpieza en {name}",
-    "leftovers": "Restos tras una eliminación"
+    "leftovers": "Restos tras una eliminación",
+    "startGivenUp": {
+      "title": "{name} no volvió a iniciarse",
+      "body": "{brand} intentó durante 24 horas iniciar {name} de {team} en {server} después de levantarse su suspensión, y dejó de intentarlo. Seguirá sin funcionar hasta que alguien lo inicie. Último error: {reason}"
+    },
+    "portsNotMoved": {
+      "title": "Puertos aún en {address}",
+      "body": "{brand} retiró {address} en {server}, pero no pudo mover todos los puertos. No se entrega a nadie hasta que esas Apps y bases de datos hagan otro deploy o se inicien de nuevo, o se eliminen."
+    }
   },
   "domains": {
     "drift": {
@@ -221,13 +236,41 @@
       "title": "Aquí no se sirve nada",
       "body": "Ninguna App de este {brand} responde a esta dirección. Si es tuya, añádela como dominio a tu App.",
       "neutral": "Ninguna App de aquí responde a esta dirección. Si es tuya, añádela como dominio a tu App."
-    }
+    },
+    "unavailable": "Este servicio no está disponible temporalmente."
   },
   "instanceEmail": {
     "poweredBy": "Con la tecnología de {product}",
     "test": {
       "subject": "Correo de prueba de {brand}",
       "body": "Esta es una prueba de {brand}. Si la estás leyendo, su configuración de correo funciona."
+    },
+    "activation": {
+      "subject": "Elige tu contraseña para {brand}",
+      "body": "Hola, {name}:\n\nTu cuenta en {brand} está lista. Abre este enlace para elegir una contraseña e iniciar sesión:\n\n{url}\n\nEl enlace dura 7 días y solo funciona una vez. Si deja de funcionar, pide uno nuevo."
+    }
+  },
+  "extensions": {
+    "paused": {
+      "title": "La extensión {name} está en pausa",
+      "body": "Seguía fallando, así que {brand} dejó de ejecutarla. Más tarde lo vuelve a intentar sola, o puedes volver a activarla ahora."
+    },
+    "logFull": {
+      "title": "El registro de extensiones supera 1 GB",
+      "body": "Solo quedan decisiones importantes y {brand} nunca las borra, así que sigue creciendo. Las extensiones siguen funcionando."
+    }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "A tu equipo le queda poco espacio en disco",
+      "body": "Ha usado al menos el 80% del espacio en disco de su plan. Elimina lo que ya no necesites o pide un plan más grande."
+    },
+    "backup": {
+      "title": "A tu equipo le queda poco espacio para copias de seguridad",
+      "body": "Ha usado al menos el 80% del espacio para copias de seguridad de su plan. Elimina las copias que ya no necesites o pide un plan más grande."
+    },
+    "limit": {
+      "body": "Ha usado al menos el 80% de su límite de disco. Elimina lo que ya no necesites o pide más espacio a un administrador."
     }
   }
 }

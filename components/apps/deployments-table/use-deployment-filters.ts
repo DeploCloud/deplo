@@ -6,8 +6,6 @@ import { STATUS_ORDER } from "./deployment-status";
 import type { DeploymentRow } from "./deployment-row";
 import type { DeploymentStatus } from "@/lib/types/deployment";
 
-export const ALL = "__all__";
-
 export const PAGE_SIZE = 25;
 
 const DAY = 86_400_000;
@@ -59,7 +57,7 @@ export function searchHaystack(d: DeploymentRow): string {
 
 type SortDir = "newest" | "oldest";
 
-export type DeploymentFacet = "server" | "app" | "status" | "date";
+type DeploymentFacet = "server" | "app" | "status" | "date";
 type Picked = Record<DeploymentFacet, string[]>;
 const NONE: Picked = { server: [], app: [], status: [], date: [] };
 

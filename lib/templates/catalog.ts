@@ -28,7 +28,7 @@ function apiUrl(path: string): string {
   return `${templatesApiBase()}${path}`;
 }
 
-export function templateAssetUrl(path: string): string {
+function templateAssetUrl(path: string): string {
   return apiUrl(templateAssetPathSchema.parse(path));
 }
 
@@ -108,7 +108,11 @@ async function fetchJson<T>(
   return schema.parse(await response.json());
 }
 
-async function fetchText(path: string, slug: string): Promise<string> {
+/** One of a variant's files, as the template service has it. */
+export async function templateFile(
+  path: string,
+  slug: string,
+): Promise<string> {
   const response = await get(
     templateAssetUrl(path),
     "text/plain",
@@ -120,10 +124,7 @@ async function fetchText(path: string, slug: string): Promise<string> {
   return response.text();
 }
 
-export async function getTemplates(
-  query: TemplateListQuery = {},
-  locale?: string,
-) {
+async function getTemplates(query: TemplateListQuery = {}, locale?: string) {
   const parsed = templateListQuerySchema.parse(query);
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(parsed))
@@ -233,13 +234,13 @@ export async function getTemplateVariant(
   if (!selected) return null;
 
   const [compose, config] = await Promise.all([
-    fetchText(selected.files.compose, template.data),
-    fetchText(selected.files.config, template.data),
+    templateFile(selected.files.compose, template.data),
+    templateFile(selected.files.config, template.data),
   ]);
   return { ...family, variant: selected, compose, config };
 }
 
-export async function templateImageBytes(url: string): Promise<Buffer | null> {
+async function templateImageBytes(url: string): Promise<Buffer | null> {
   try {
     const response = await get(url, "image/webp", IMAGE_TTL);
     if (!response.ok) return null;

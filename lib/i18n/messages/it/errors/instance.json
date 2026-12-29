@@ -23,7 +23,6 @@
   },
   "panelAddress": {
     "notAddress": "\"{raw}\" non è un indirizzo. Usa un dominio come deplo.example.com",
-    "scheme": "L'indirizzo del pannello deve iniziare con https:// o http://",
     "credentials": "L'indirizzo del pannello non può contenere un nome utente o una password",
     "path": "L'indirizzo del pannello è un host, senza un percorso dopo",
     "ip": "L'indirizzo del pannello è un nome di dominio, non un indirizzo IP. {brand} ne genera uno per te se non ne hai.",
@@ -51,7 +50,8 @@
   },
   "autoUpdates": {
     "hour": "Scegli un'ora tra 00:00 e 23:00.",
-    "nothingToPostpone": "Non c'è nessun aggiornamento da rimandare."
+    "nothingToPostpone": "Non c'è nessun aggiornamento da rimandare.",
+    "prereleaseLocked": "Scegli prima il canale Canary: solo lì le versioni canary e i commit si installano in automatico."
   },
   "branding": {
     "nameTooLong": "Il nome può avere al massimo {max} caratteri",
@@ -81,7 +81,23 @@
     "dataNotFound": "Quei dati sono già stati eliminati o appartengono a un'estensione installata.",
     "notNewer": "È installata {name} {installed}, e la {version} non è più recente. Per tornare a una versione precedente, prima disinstallala: i suoi dati restano.",
     "updateStorageChanged": "{name} {version} cancellerebbe o cambierebbe dati che la versione installata tiene: {changes}. Un aggiornamento può solo aggiungere dati.",
-    "updatedMeanwhile": "Qualcuno ha già aggiornato {name} alla {version}. Ricarica la pagina, poi carica di nuovo il file."
+    "updatedMeanwhile": "Qualcuno ha già aggiornato {name} alla {version}. Ricarica la pagina, poi carica di nuovo il file.",
+    "developerOnly": "Le estensioni si possono caricare solo in modalità sviluppatore. Un amministratore dell'istanza la attiva in Impostazioni → Piattaforma.",
+    "profileOnly": "{name} è pensata per i provider di hosting ed è già dentro {brand}: non si può caricare.",
+    "profileOwned": "{name} fa parte di questo {brand} per hosting: si aggiorna insieme a lui e non si può sostituire né disinstallare.",
+    "slugReserved": "Lo slug {slug} è dell'estensione inclusa in questo {brand} per hosting. Dai alla tua un altro slug nel suo manifest.",
+    "settingRequired": "Compila {label}: l'estensione ne ha bisogno.",
+    "settingUnknown": "Questa estensione non ha questa impostazione.",
+    "settingTooLong": "{label} può avere al massimo {max} caratteri.",
+    "destinationsFull": "Un'estensione può avere al massimo {max} indirizzi approvati. Prima rimuovine uno.",
+    "noPermission": "Non hai il permesso di farlo.",
+    "paused": "L'estensione è in pausa dopo errori ripetuti. Riprova più tardi.",
+    "busy": "L'estensione ha troppo da fare in questo momento. Riprova tra poco.",
+    "off": "L'estensione è spenta o non è più installata.",
+    "betaInUse": "Prima disinstalla tutte le estensioni: hanno bisogno che resti attiva.",
+    "betaProfile": "L'estensione per hosting fa parte di questa istanza e ha bisogno che resti attiva."
   },
-  "experimentalOff": "{label} è una funzione sperimentale, ma le funzioni sperimentali sono disattivate. Un amministratore dell'istanza può attivarle in Impostazioni → Piattaforma."
+  "betaOff": "{label} è una funzione beta, ed è disattivata. Un amministratore dell'istanza può attivarla in Impostazioni → Piattaforma.",
+  "networkLogDays": "Conserva i log di rete per un numero intero di giorni, almeno 1.",
+  "betaUnknown": "Questa funzione beta non esiste."
 }

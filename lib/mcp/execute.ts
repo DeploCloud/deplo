@@ -35,7 +35,7 @@ function documentFor(query: string): DocumentNode {
   return doc;
 }
 
-export interface ToolExecution {
+interface ToolExecution {
   data: unknown;
   error?: string;
 }
@@ -75,6 +75,7 @@ const IRREGULAR = [
   "finishDeploMoveWithoutSource",
   "skipDeploMoveWorkload",
   "startPasskeyRegistration",
+  "activateAccount",
   "passkeyChallenge",
   "login",
   "verifyPasskeyLogin",

@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AnimatedHeight } from "@/components/shared/animated-height";
+import type { SourceKind } from "@/components/settings/migrations/sources";
 import { Label } from "@/components/ui/label";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { Spinner } from "@/components/ui/spinner";
@@ -74,7 +75,7 @@ const MOVE = /* GraphQL */ `
 interface Source {
   runId: string;
   sourceUrl: string;
-  platform: string;
+  platform: SourceKind;
   sourceKind: string;
   sourceId: string;
   sourceName: string;
@@ -109,6 +110,7 @@ export function RecopyDataDialog({
 }) {
   const t = useTranslations("shared.recopy");
   const tc = useTranslations("common");
+  const tSource = useTranslations("migrations.source");
   const router = useRouter();
   const [source, setSource] = React.useState<Source | null | undefined>(
     undefined,
@@ -124,20 +126,26 @@ export function RecopyDataDialog({
     void gql<{ dataRecopySource: Source | null }>(SOURCE, { kind, id })
       .then((d) => alive && setSource(d.dataRecopySource))
       .catch((e: Error) => {
-        if (alive) {
-          setSource(null);
-          toast.error(e.message);
-        }
+        if (!alive) return;
+        toast.error(e.message);
+        onOpenChange(false);
       });
     return () => {
       alive = false;
     };
-  }, [open, kind, id]);
+  }, [open, onOpenChange, kind, id]);
 
-  const panel = source?.platform === "coolify" ? "Coolify" : "Dokploy";
+  const panel = tSource(`${source?.platform ?? "unknown"}.name`);
   const connect = source
     ? { url: source.sourceUrl, apiKey, kind: source.platform }
     : null;
+
+  function close() {
+    onOpenChange(false);
+    setApiKey("");
+    setPlan(null);
+    setSource(undefined);
+  }
 
   function readPlan(e: React.FormEvent) {
     e.preventDefault();
@@ -184,23 +192,13 @@ export function RecopyDataDialog({
       const { moved = 0, failed = 0 } = res.data ?? {};
       if (failed > 0) toast.error(t("failed", { count: failed }));
       else toast.success(t("copied", { count: moved, name }));
-      onOpenChange(false);
+      close();
       router.refresh();
     })();
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
-        onOpenChange(o);
-        if (!o) {
-          setApiKey("");
-          setPlan(null);
-          setSource(undefined);
-        }
-      }}
-    >
+    <Dialog open={open} onOpenChange={(o) => (o ? onOpenChange(o) : close())}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
@@ -240,7 +238,7 @@ export function RecopyDataDialog({
                 </p>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => onOpenChange(false)}>
+                <Button variant="outline" onClick={close}>
                   {tc("cancel")}
                 </Button>
                 <Button type="submit" disabled={!apiKey.trim() || loading}>

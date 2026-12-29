@@ -19,7 +19,6 @@ export function EnvFilters<T extends FilterableVar>({
   facets,
   counts,
   actions,
-  className,
   noun = "variables",
   keySortLabel,
 }: {
@@ -28,7 +27,6 @@ export function EnvFilters<T extends FilterableVar>({
   facets: EnvFacet<T>[];
   counts?: Record<string, Record<string, number>>;
   actions?: React.ReactNode;
-  className?: string;
   noun?: "variables" | "credentials";
   keySortLabel?: string;
 }) {
@@ -68,7 +66,6 @@ export function EnvFilters<T extends FilterableVar>({
         </Select>
       }
       action={actions}
-      className={className}
     />
   );
 }

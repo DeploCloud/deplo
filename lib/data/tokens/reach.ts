@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
+import { heldWithinBounds } from "../team-lifecycle/bounds";
 import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
@@ -35,6 +36,10 @@ async function tokenHoldersIn(teamId: string): Promise<Set<string>> {
       and(
         eq(membershipsTable.teamId, teamId),
         eq(membershipCapabilitiesTable.capability, "manage_tokens"),
+        heldWithinBounds(
+          membershipsTable.teamId,
+          membershipCapabilitiesTable.capability,
+        ),
       ),
     );
   return new Set(rows.map((r) => r.userId));

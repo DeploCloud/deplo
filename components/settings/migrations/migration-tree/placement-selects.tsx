@@ -22,16 +22,12 @@ export function RunSelect({
   servers,
   value,
   onChange,
-  placeholder,
-  className,
   label,
 }: {
   id?: string;
   servers: ServerChoice[];
   value: string | undefined;
   onChange: (serverId: string) => void;
-  placeholder?: string;
-  className?: string;
   label?: string;
 }) {
   const t = useTranslations("migrations.tree");
@@ -40,9 +36,9 @@ export function RunSelect({
       <SelectTrigger
         id={id}
         aria-label={label}
-        className={cn("h-8 w-full [&_[data-hint]]:hidden", className)}
+        className="h-8 w-full [&_[data-hint]]:hidden"
       >
-        <SelectValue placeholder={placeholder ?? t("chooseServer")} />
+        <SelectValue placeholder={t("chooseServer")} />
       </SelectTrigger>
       <SelectContent>
         {servers.map((s) => (

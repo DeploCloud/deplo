@@ -2,6 +2,7 @@ import "server-only";
 
 import { gateMutationsWhileFrozen } from "../data/deplo-move/freeze";
 import { builder } from "./builder";
+import { suspensionFirst } from "./suspension-first";
 
 // A type module reaches the schema only by being imported here; there is no other registration.
 import "./types/account";
@@ -25,7 +26,7 @@ import "./types/domain";
 import "./types/enums";
 import "./types/env";
 import "./types/environment";
-import "./types/experimental-features";
+import "./types/beta-features";
 import "./types/extensions";
 import "./types/folder";
 import "./types/git";
@@ -45,6 +46,7 @@ import "./types/migration/queries";
 import "./types/migration/run-mutations";
 import "./types/migration/run-types";
 import "./types/monitoring";
+import "./types/network";
 import "./types/notifications";
 import "./types/passkey";
 import "./types/preview";
@@ -75,6 +77,8 @@ import "./types/session";
 import "./types/shared-env";
 import "./types/takeover";
 import "./types/team";
+import "./types/team-lifecycle";
+import "./types/quotas";
 import "./types/templates";
 import "./types/token";
 import "./types/two-factor";
@@ -83,4 +87,6 @@ import "./types/user-access";
 import "./types/viewer";
 
 // ADR-0035: every mutation refuses while a Deplo move runs, except the few it allows.
-export const schema = gateMutationsWhileFrozen(builder.toSchema());
+export const schema = gateMutationsWhileFrozen(
+  suspensionFirst(builder.toSchema()),
+);

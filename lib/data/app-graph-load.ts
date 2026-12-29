@@ -115,31 +115,26 @@ export async function loadAppGraph(
   return p ?? null;
 }
 
-export async function loadAppGraphBySlug(
-  slug: string,
-  db: DbReader = getDb(),
-): Promise<App | null> {
-  const rows = await db.select().from(apps).where(eq(apps.slug, slug)).limit(1);
+export async function loadAppGraphBySlug(slug: string): Promise<App | null> {
+  const rows = await getDb()
+    .select()
+    .from(apps)
+    .where(eq(apps.slug, slug))
+    .limit(1);
   if (rows.length === 0) return null;
-  const [p] = await assembleApps(db, rows);
+  const [p] = await assembleApps(getDb(), rows);
   return p ?? null;
 }
 
-export async function loadAppsByTeam(
-  teamId: string,
-  db: DbReader = getDb(),
-): Promise<App[]> {
-  const rows = await db.select().from(apps).where(eq(apps.teamId, teamId));
-  return assembleApps(db, rows);
+export async function loadAppsByTeam(teamId: string): Promise<App[]> {
+  const rows = await getDb().select().from(apps).where(eq(apps.teamId, teamId));
+  return assembleApps(getDb(), rows);
 }
 
-export async function loadAppsByIds(
-  ids: string[],
-  db: DbReader = getDb(),
-): Promise<App[]> {
+export async function loadAppsByIds(ids: string[]): Promise<App[]> {
   if (ids.length === 0) return [];
-  const rows = await db.select().from(apps).where(inArray(apps.id, ids));
-  return assembleApps(db, rows);
+  const rows = await getDb().select().from(apps).where(inArray(apps.id, ids));
+  return assembleApps(getDb(), rows);
 }
 
 export interface SummaryPreload {
@@ -147,10 +142,7 @@ export interface SummaryPreload {
   domainCounts: Map<string, number>;
 }
 
-export async function preloadSummaries(
-  proj: App[],
-  db: DbReader = getDb(),
-): Promise<SummaryPreload> {
+export async function preloadSummaries(proj: App[]): Promise<SummaryPreload> {
   const latestIds = proj
     .map((p) => p.latestDeploymentId)
     .filter((id): id is string => id != null);
@@ -158,10 +150,13 @@ export async function preloadSummaries(
 
   const [latestRows, domainRows] = await Promise.all([
     latestIds.length
-      ? db.select().from(deployments).where(inArray(deployments.id, latestIds))
+      ? getDb()
+          .select()
+          .from(deployments)
+          .where(inArray(deployments.id, latestIds))
       : Promise.resolve([]),
     appIds.length
-      ? db
+      ? getDb()
           .select({
             appId: domains.appId,
             n: sql<number>`count(*)`.mapWith(Number),
@@ -182,11 +177,8 @@ export async function preloadSummaries(
   return { latestDeployments, domainCounts };
 }
 
-export async function loadDeployment(
-  id: string,
-  db: DbReader = getDb(),
-): Promise<Deployment | null> {
-  const rows = await db
+export async function loadDeployment(id: string): Promise<Deployment | null> {
+  const rows = await getDb()
     .select()
     .from(deployments)
     .where(eq(deployments.id, id))
@@ -196,15 +188,12 @@ export async function loadDeployment(
 
 export async function loadDeploymentsForApp(
   appId: string,
-  opts: { limit?: number } = {},
-  db: DbReader = getDb(),
 ): Promise<Deployment[]> {
-  const q = db
+  const rows = await getDb()
     .select()
     .from(deployments)
     .where(eq(deployments.appId, appId))
     .orderBy(desc(deployments.createdAt), desc(deployments.seq));
-  const rows = await (opts.limit != null ? q.limit(opts.limit) : q);
   return rows.map(assembleDeployment);
 }
 
@@ -245,16 +234,13 @@ export async function loadDomainsForApp(
   return assembleDomains(db, rows);
 }
 
-export async function loadDomain(
-  id: string,
-  db: DbReader = getDb(),
-): Promise<Domain | null> {
-  const rows = await db
+export async function loadDomain(id: string): Promise<Domain | null> {
+  const rows = await getDb()
     .select()
     .from(domains)
     .where(eq(domains.id, id))
     .limit(1);
-  const [d] = await assembleDomains(db, rows);
+  const [d] = await assembleDomains(getDb(), rows);
   return d ?? null;
 }
 
@@ -269,16 +255,13 @@ export async function insertDomain(
   if (cors.length > 0) await db.insert(domainCorsOrigins).values(cors);
 }
 
-export async function loadDomainsForApps(
-  appIds: string[],
-  db: DbReader = getDb(),
-): Promise<Domain[]> {
+export async function loadDomainsForApps(appIds: string[]): Promise<Domain[]> {
   if (appIds.length === 0) return [];
-  const rows = await db
+  const rows = await getDb()
     .select()
     .from(domains)
     .where(inArray(domains.appId, appIds));
-  return assembleDomains(db, rows);
+  return assembleDomains(getDb(), rows);
 }
 
 async function assembleEnvVars(
@@ -308,28 +291,22 @@ export async function loadEnvVarsForApp(
   return assembleEnvVars(db, rows);
 }
 
-export async function loadEnvVarsForApps(
-  appIds: string[],
-  db: DbReader = getDb(),
-): Promise<EnvVar[]> {
+export async function loadEnvVarsForApps(appIds: string[]): Promise<EnvVar[]> {
   if (appIds.length === 0) return [];
-  const rows = await db
+  const rows = await getDb()
     .select()
     .from(envVars)
     .where(inArray(envVars.appId, appIds));
-  return assembleEnvVars(db, rows);
+  return assembleEnvVars(getDb(), rows);
 }
 
-export async function loadEnvVar(
-  id: string,
-  db: DbReader = getDb(),
-): Promise<EnvVar | null> {
-  const rows = await db
+export async function loadEnvVar(id: string): Promise<EnvVar | null> {
+  const rows = await getDb()
     .select()
     .from(envVars)
     .where(eq(envVars.id, id))
     .limit(1);
-  const [e] = await assembleEnvVars(db, rows);
+  const [e] = await assembleEnvVars(getDb(), rows);
   return e ?? null;
 }
 
@@ -360,18 +337,16 @@ export function appScopeWhere(): SQL | undefined {
 export async function loadTeamApp(
   appId: string,
   teamId: string,
-  db: DbReader = getDb(),
 ): Promise<App | null> {
-  const p = await loadAppGraph(appId, db);
+  const p = await loadAppGraph(appId);
   return p && p.teamId === teamId && inAppScope(p) ? p : null;
 }
 
 export async function appSourceInTeam(
   appId: string,
   teamId: string,
-  db: DbReader = getDb(),
 ): Promise<DeploySource | null> {
-  const rows = await db
+  const rows = await getDb()
     .select({ source: apps.source })
     .from(apps)
     .where(and(eq(apps.id, appId), eq(apps.teamId, teamId), appScopeWhere()))
@@ -382,9 +357,8 @@ export async function appSourceInTeam(
 export async function appInTeam(
   appId: string,
   teamId: string,
-  db: DbReader = getDb(),
 ): Promise<boolean> {
-  const rows = await db
+  const rows = await getDb()
     .select({ id: apps.id })
     .from(apps)
     .where(and(eq(apps.id, appId), eq(apps.teamId, teamId), appScopeWhere()))

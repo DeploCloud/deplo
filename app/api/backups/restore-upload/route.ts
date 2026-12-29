@@ -4,6 +4,7 @@ import { serverErrorText } from "@/lib/infra/server-health";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { prepareUploadRestore } from "@/lib/data/backups/upload-restore";
+import { inTeamOf } from "@/lib/data/teams/resource-team";
 import { statusForBackupError } from "@/lib/backups/http-status";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import { safeMessage } from "@/lib/graphql/mask-error";
@@ -33,12 +34,15 @@ export const POST = withRequestLocale(async function POST(
 
   let restore: Awaited<ReturnType<typeof prepareUploadRestore>>;
   try {
-    restore = await prepareUploadRestore({
+    const upload: Parameters<typeof prepareUploadRestore>[0] = {
       kind: appId ? "app" : "database",
       targetId: (appId ?? databaseId)!,
       recoveryKey: request.headers.get("x-recovery-key") ?? "",
       body: request.body,
-    });
+    };
+    restore = await inTeamOf(upload.kind, upload.targetId, () =>
+      prepareUploadRestore(upload),
+    );
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return Response.json(
@@ -81,8 +85,6 @@ export const POST = withRequestLocale(async function POST(
       }
     },
     cancel() {
-      void events.return(undefined);
-      // A generator abandoned before its first next() runs no finally, so cleanup needs this too.
       void restore.abandon();
     },
   });

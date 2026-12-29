@@ -4,7 +4,7 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { sourceClient } from "../../migration/source";
 import type { SourceCredential } from "../../migration/source";
-import { sourceAgentReachable } from "../agent-reach";
+import { sourceAgentReachable } from "../servers/agent-reach";
 import { getServerById } from "../servers/roster";
 import { isDeploVolumeName } from "../../migration/map/volume-discovery";
 import {
@@ -18,7 +18,7 @@ export interface DataSource {
   exportHostPath(path: string, allowFile?: boolean): AsyncIterable<Buffer>;
 }
 
-export interface SourceDataHost {
+interface SourceDataHost {
   // The server row the bytes come from; null when the source panel hands them over itself (ADR-0034).
   serverId: string | null;
   hostsNothing: boolean;

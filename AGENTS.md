@@ -10,7 +10,7 @@ on the deeper docs it links (this file points; it does not restate them).
 - **Maintainers keep the other half of this brief private** (decisions, glossary, runbooks). When
   `../deplo-internal/agents/brief.md` exists beside this checkout, read it before writing code.
 
-**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 130 tables, 165 MCP
+**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 156 tables, 165 MCP
 tools, 43 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
 before you rely on it, and fix the line here when it has moved:
 
@@ -108,7 +108,7 @@ route `UI → GraphQL → lib/data/* → connectAgent(serverId) → agent`.
   would dial the app's host for an artifact living elsewhere. Bytes for a cross-host store
   relay THROUGH the control plane (agents are a star, they cannot dial each other), as
   **ciphertext**: the age wrap happens in the SOURCE agent's pipeline next to gzip, so nothing
-  here ever holds plaintext. `lib/data/backup-transport.ts` owns all three shapes.
+  here ever holds plaintext. `lib/data/backups/transport.ts` owns all three shapes.
 - Compose is rendered control-plane-side as **opaque YAML** and shipped to the agent:
   `renderCompose` (single-image) / `buildComposeStack` (multi) / `traefikRouterLabels` (the only
   Traefik label grammar) / `portFor` (ADR-0001, the only port reader). **Never port routing /
@@ -158,7 +158,8 @@ file**; widening an allowlist there is a decision to state in the commit, never 
   funnel. `app/(auth)/` - login. `app/(legacy)/<section>/[[...rest]]` - one stub per pre-team
   address, redirected into the team that owns the resource (`lib/legacy-redirect.ts`).
   `app/(scripts)/` - the install and uninstall scripts the panel serves. Flat, a fixed list:
-  `api/`, `.well-known/`, `/setup`, `/register/*`, `/oauth/*`, `/welcome`, `/takeover`, `/moving`.
+  `api/`, `.well-known/`, `/setup`, `/register/*`, `/activate/*`, `/oauth/*`, `/welcome`,
+  `/takeover`, `/moving`.
 - `app/api/graphql/route.ts`: the single API endpoint. Other `app/api/*/route.ts` are the REST exceptions (below).
 - **`lib/<domain>/`**: every new module goes in the domain folder it belongs to (or a new one
   named for the domain). The loose `lib/*.ts` files predate the rule and are a ratchet
@@ -169,6 +170,10 @@ file**; widening an allowlist there is a decision to state in the commit, never 
     `lib/agent/*`: mTLS PKI + generated ts-proto stubs.
   - `lib/db/*`: Drizzle client + `schema/` (`control-plane`, `auth`, `scheduler`, `columns`).
   - `lib/templates/*`: the template catalog client · `lib/instrumentation/` - what boot runs.
+- **The Hosting extension has its own repo**, [`DeploCloud/extension-hosting`](https://github.com/DeploCloud/extension-hosting).
+  Its release is the devDependency `@deplocloud/extension-hosting`, which `scripts/build-hosting-package.mjs`
+  signs into the image: to ship a new one, raise the version in that URL. Everything it shows or sells
+  stays out of a standard Deplo: gate it on `isHostingProfile()` (`useHosting()` in the UI).
 - `components/`: UI: `ui/` (shadcn primitives), `layout/`, feature folders.
 - **Tests sit beside the module they test** (`foo.ts` + `foo.test.ts`). `tests/` is only for a
   guard that reads the whole tree (copy caps, font weight, the lockfile, this layout).
@@ -210,7 +215,7 @@ file**; widening an allowlist there is a decision to state in the commit, never 
   journal), `db:migrate` (prod). Migrations **auto-apply at boot** via the `instrumentation.ts`
   hook (`lib/db/migrate.ts` → Drizzle migrator, idempotent, re-throws on failure); `db:migrate`
   stays available to apply them out-of-band.
-- **CI is `.github/workflows/ci.yml`** - tests, `tsc --noEmit` and `bun audit
+- **CI is `.github/workflows/ci.yml`** - tests (split over runners with `bun run test --shard=1/6`), `tsc --noEmit` and `bun audit
 --audit-level=high` on every push to any branch and every PR, plus a weekly audit run so a
   newly-published advisory turns the repo red on its own. **Lint is `lint.yml`**, never skipped:
   a commit green on it and on `ci.yml` is one developer mode offers as an update. The tests job must keep `DEPLO_DATABASE_URL` **unset** (the
@@ -270,7 +275,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   release's snapshot; a removed or renamed name, a new required argument or a narrowed enum fails
   it until `lib/api-contract/breaks.ts` names the change and why, which the release notes print
   under Breaking. From 1.0 a break needs a major: deprecate first (2 minors, 90 days).
-  A surface still in Beta starts its description with `Experimental:` and is outside the promise.
+  A surface still in Beta starts its description with `Beta:` and is outside the promise.
   A REST route another version calls (a server agent, another Deplo, a stored install command)
   is kept for the whole major too: https://deplo.build/docs/api-reference/rest names them.
 - Validation = **Pothos arg requiredness** + hand-rolled cleaners (`cleanName`,
@@ -295,6 +300,10 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   - **A signature or a URL token, never a cookie**: `github/webhook` (HMAC over the body),
     `git/webhook/[token]` (the URL token names the provider - sniffing headers would let the
     caller pick the verification rule), `agent/bootstrap` (one-shot enrollment token),
+    `login-link/[token]` (single use, 2 minutes: opens a customer's session, never one of staff),
+    `extensions/[id]/hooks/[hook]/[[...rest]]` (an extension's incoming webhook: the address carries
+    the secret, derived from `DEPLO_SECRET` in `lib/extensions/webhooks.ts`; a `public` one, only of
+    the extension that ships with the profile, goes by slug and its worker checks the caller's key),
     `takeover` (Bearer `DEPLO_HOST_BOOTSTRAP_TOKEN`, dialed by the host's takeover unit),
     `deplo-move/[step]` (Bearer move code, bound to the new Deplo that first used it - ADR-0035).
   - **Better Auth's own surface**: `auth/[...all]`, mounted whole and gated shut (see below).
@@ -373,7 +382,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   stack is user-written YAML shipped to the agent almost verbatim, so `privileged`, `cap_add`,
   `devices`, `pid|ipc|uts: host`, `userns_mode`, an unconfining `security_opt`, `cgroup_parent`
   and `device_cgroup_rules` reach the host exactly like a bind mount of `/` does.
-  `composeNeedsHostPrivileges` (lib/deploy/compose-lint/host-privileges.ts) is the detector, and both
+  `composeHostPrivilegeKeys` (lib/deploy/compose-lint/host-privileges.ts) is the detector, and both
   compose write paths (`createApp`, `updateAppSource`) put it behind the same grant as
   `composeHasHostBindMount`. Adding a compose key that escapes the sandbox means adding it to
   that list, and HARDENING is never gated (`no-new-privileges`, `cap_drop`, `read_only`), because
@@ -409,8 +418,8 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   holding a RESERVED name - left off rather than refusing a render, since `postgres` is an
   ordinary name for a stack's own database, and the stack then keeps a private `default`
   so it is not split in two. A ROUTED service is wired regardless, or its domain answers
-  nothing. **`composeNamesOnNetwork` is what a clash guard must ask** - not
-  `composeClaimedNames`, which counts services the renderer never puts on the network and
+  nothing. **`composeNamesOnNetwork` is what a clash guard must ask** - never
+  every name the YAML claims, which counts services the renderer never puts on the network and
   refused moves naming a container that is not there.
   **The reserved-name list is what Traefik still resolves by DNS.** It sits on every tenant
   network and dials `tcp://docker-socket-proxy:2375` and `http://deplo:3000`, so those names
@@ -480,14 +489,15 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 ## Persistence, secrets, auth
 
 - **Postgres is the only control-plane store** (`lib/db/pg.ts`, one bounded pool). There is **no
-  JSON/document store** - the old `deplo_state` JSONB was fully normalized into 130 tables (117
+  JSON/document store** - the old `deplo_state` JSONB was fully normalized into 156 tables (143
   under `schema/control-plane/`, plus 12 Better Auth and 1 scheduler); **never add a JSONB
   column** (nested → child table, list → ordered/junction table). The `jsonb` columns in
   `schema/auth.ts` are Better Auth's own and are not a precedent. `*_at` columns use
   the `isoTimestamptz` custom type, never plain `timestamp` (Better Auth tables aside).
 - **`DEPLO_SECRET` derives every key** via `deriveKey(purpose)`: `secrets` (AES-256-GCM), `session`
   (HMAC), `state` (CSRF), `agent-mtls-ca` (CA seed), `better-auth`, `extension-context` (the
-  Extension Context Token, `lib/extensions/context-token.ts`). Rotating it is destructive -
+  Extension Context Token, `lib/extensions/context-token.ts`), `extension-webhook` (the secret in a
+  webhook address, `lib/extensions/webhooks.ts`). Rotating it is destructive -
   all `*_enc` become undecryptable, all sessions invalid, every agent cert re-mints. No key
   versioning.
 - **Three decrypt entry points, and picking the wrong one is silent.** `decryptSecret` is
@@ -502,8 +512,9 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   env values AND the basic-auth htpasswd label, which rides a Traefik label rather than
   `environment:`.
 - **Every env layer carries its `plain`/`secret` type, and the type is REQUIRED**
-  (`EnvEntryType` in `lib/deploy/env-resolve.ts`). A preview of a FORK drops every secret-typed
-  value, because the pull request's code is a stranger's; the filter reads `type`, so a
+  (`EnvEntryType` in `lib/deploy/env-resolve.ts`). A preview of a FORK inherits none of the
+  app's values and drops every secret-typed preview override, because the pull request's code is a
+  stranger's; the filter reads `type`, so a
   loader that did not project the column would pass secrets through it. Requiredness is the
   guard: a new loader that forgets does not compile.
 - **Passwords are `scrypt$<N>$<r>$<p>$<salt>$<hash>`, async, with the cost as a stored parameter.**
@@ -669,6 +680,11 @@ no URL prefix; copy lives in `lib/i18n/messages/<locale>/<area>.json`, and Engli
   **A docs page is wired into the UI in the same task, without asking.** Every relevant tooltip
   (`docs=` on `InfoTip` / `FieldLabel`) and description (an inline `<DocsLink>`) gets a "Learn
   more" to its section: a topic in `lib/docs.ts`, then `scripts/check-docs-links.mts` green.
+- **A new feature takes extensions into account.** Classify it in the same commit: a new Capability
+  gets an action in `lib/extensions/catalog.ts` or is never granted to an extension, a new alert
+  key gets its event (or `null`) in `EVENT_OF` (`lib/extensions/events.ts`), and a data action an
+  extension reaches works with nobody on the request (ADR-0053). The names live in
+  `@deplocloud/sdk` too, and the tests beside those two files fail on anything left out.
 - **Commits = Conventional Commits with a scope**: `type(scope): imperative lowercase summary`
   (`feat(apps): redeploy a stack from the app page`). **Title 50 characters or fewer, no trailing
   period.** Body only when the why does not fit the title, 2-3 lines at most.

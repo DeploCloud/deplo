@@ -32,10 +32,10 @@ export interface ImportItemDTO {
   blocking: boolean;
 }
 
-export type ImportOutcome =
+type ImportOutcome =
   "created" | "skipped" | "failed" | "manual" | "unsupported";
 
-export interface ImportEntry {
+interface ImportEntry {
   path?: string;
   sourceKind: string;
   sourceName: string;

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { reorderBlock } from "@/lib/reorder-block";
+import { reorderBlock } from "@/lib/ui/reorder-block";
 import { gqlAction } from "@/lib/graphql-client";
 import type { GridArrangement } from "./grid-arrangement";
 import type { AppsGridProps } from "./grid-contract";
@@ -14,11 +14,11 @@ const REORDER_FOLDERS = `mutation($ids: [ID!]!) { reorderFolders(folderIds: $ids
 const REORDER_PROJECT_CONTAINERS = `mutation($ids: [ID!]!) { reorderProjects(projectIds: $ids) }`;
 const MOVE_TO_FOLDER = `mutation($appId: ID!, $folderId: ID) { moveAppToFolder(id: $appId, folderId: $folderId) }`;
 const MOVE_SERVICE_TO_PROJECT = `mutation($appId: ID!, $projectId: ID) { moveAppToProject(id: $appId, projectId: $projectId) }`;
-const DELETE_FOLDER = `mutation($id: ID!, $deleteApps: Boolean) { deleteFolder(id: $id, deleteApps: $deleteApps) }`;
-const DELETE_PROJECT = `mutation($id: ID!, $deleteApps: Boolean) { deleteProject(id: $id, deleteApps: $deleteApps) }`;
+const DELETE_FOLDER = `mutation($id: ID!, $deleteApps: Boolean, $deleteEmptyTeam: Boolean) { deleteFolder(id: $id, deleteApps: $deleteApps, deleteEmptyTeam: $deleteEmptyTeam) }`;
+const DELETE_PROJECT = `mutation($id: ID!, $deleteApps: Boolean, $deleteEmptyTeam: Boolean) { deleteProject(id: $id, deleteApps: $deleteApps, deleteEmptyTeam: $deleteEmptyTeam) }`;
 const MOVE_FOLDER = `mutation($id: ID!, $parentId: ID) { moveFolder(id: $id, parentId: $parentId) }`;
 const BULK_MOVE = `mutation($ids: [ID!]!, $folderId: ID) { moveAppsToFolder(appIds: $ids, folderId: $folderId) }`;
-const BULK_DELETE = `mutation($ids: [ID!]!) { deleteApps(ids: $ids) }`;
+const BULK_DELETE = `mutation($ids: [ID!]!, $deleteEmptyTeam: Boolean) { deleteApps(ids: $ids, deleteEmptyTeam: $deleteEmptyTeam) }`;
 
 export function useGridMutations({
   arrangement,
@@ -71,32 +71,47 @@ export function useGridMutations({
 
   async function moveSelectionInto(folderId: string) {
     const ids = selectedAppIds;
-    if (ids.length) await gqlAction(BULK_MOVE, { ids, folderId });
+    if (ids.length) {
+      const res = await gqlAction(BULK_MOVE, { ids, folderId });
+      if (!res.ok) return void toast.error(res.error);
+    }
     clearSelection();
   }
 
   async function moveSelectionIntoProject(projectId: string) {
-    await Promise.all(
+    const results = await Promise.all(
       selectedAppIds.map((appId) =>
         gqlAction(MOVE_SERVICE_TO_PROJECT, { appId, projectId }),
       ),
     );
+    const failed = results.find((r) => !r.ok);
+    if (failed) toast.error(failed.error);
     clearSelection();
   }
 
-  async function bulkDelete() {
+  async function bulkDelete(deleteEmptyTeam: boolean) {
     const appIds = selectedAppIds;
     const folderIds = selectedFolderIds;
     const projectIds = selectedProjectIds;
     const all = [...appIds, ...folderIds, ...projectIds];
     onDeleted(all);
     const results = await Promise.all([
-      ...(appIds.length ? [gqlAction(BULK_DELETE, { ids: appIds })] : []),
+      ...(appIds.length
+        ? [gqlAction(BULK_DELETE, { ids: appIds, deleteEmptyTeam })]
+        : []),
       ...folderIds.map((id) =>
-        gqlAction(DELETE_FOLDER, { id, deleteApps: bulkDeleteApps }),
+        gqlAction(DELETE_FOLDER, {
+          id,
+          deleteApps: bulkDeleteApps,
+          deleteEmptyTeam,
+        }),
       ),
       ...projectIds.map((id) =>
-        gqlAction(DELETE_PROJECT, { id, deleteApps: bulkDeleteApps }),
+        gqlAction(DELETE_PROJECT, {
+          id,
+          deleteApps: bulkDeleteApps,
+          deleteEmptyTeam,
+        }),
       ),
     ]);
     router.refresh();

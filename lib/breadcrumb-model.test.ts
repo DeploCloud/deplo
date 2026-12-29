@@ -537,3 +537,25 @@ test("plain /storage is still not an apps-tree location", () => {
     null,
   );
 });
+
+test("every section is named by its nav key, so it reads in the viewer's language", () => {
+  const name = (path: string) => last(svc(path)!).name;
+  assert.equal(name("/apps/web/monitoring"), "monitoring");
+  assert.equal(name("/apps/web/cron-jobs"), "cronJobs");
+  assert.equal(name("/apps/web/pull-requests"), "pullRequests");
+  const db = buildBreadcrumb(
+    dbAt("/storage/databases/db_1/cron-jobs"),
+    graph(),
+    ALL_CAPS,
+    NO_FLAGS,
+  )!;
+  assert.equal(last(db).name, "cronJobs");
+});
+
+test("what is shared without its folder is listed at the top", () => {
+  const g = graph();
+  g.folders = g.folders.filter((f) => f.id !== "A");
+  const top = overview(null, null, "grid", g)![0].items;
+  assert.ok(top.some((i) => i.id === "B" && i.kind === "folder"));
+  assert.ok(top.some((i) => i.id === "s3" && i.kind === "app"));
+});

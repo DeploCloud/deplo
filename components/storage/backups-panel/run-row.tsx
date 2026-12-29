@@ -9,7 +9,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { StatusDot, statusLabel } from "@/components/shared/status-badge";
 import { DocsLink } from "@/components/ui/docs-link";
 import type { BackupRun } from "@/lib/types/backup";
-import { heldParts } from "@/lib/backup-hold";
+import { heldParts } from "@/lib/backups/backup-hold";
 import type { BackupTarget } from "./target";
 import { RunMenu } from "./run-menu";
 import {
@@ -17,6 +17,7 @@ import {
   DeleteRunDialog,
   RestoreRunDialog,
 } from "./run-dialogs";
+import { ReaderTime } from "@/components/shared/reader-time";
 import { useFormats } from "@/lib/i18n/format";
 import { Spinner } from "@/components/ui/spinner";
 import { Pulse } from "@/components/motion/pulse";
@@ -116,7 +117,7 @@ export function RunRow({
           ) : (
             <StatusDot status={run.status} />
           )}
-          <span className="text-sm font-medium">
+          <span className="text-sm font-medium" suppressHydrationWarning>
             {running ? t("lastStatus.running") : f.timeAgo(run.startedAt)}
           </span>
           {!running && !ok && (
@@ -132,11 +133,9 @@ export function RunRow({
             />
           )}
         </div>
-        <p
-          className="mt-1 text-xs text-muted-foreground"
-          suppressHydrationWarning
-        >
-          {f.dateTime(run.startedAt)} · {destinationName}
+        <p className="mt-1 text-xs text-muted-foreground">
+          <ReaderTime>{f.dateTime(run.startedAt)}</ReaderTime> ·{" "}
+          {destinationName}
           {ok && held && <span> · {t("run.held", held)}</span>}
           {ok && !run.sha256 && (
             <SimpleTooltip content={t("run.notChecksummedTip")}>

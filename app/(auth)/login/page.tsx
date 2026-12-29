@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
 import { gql } from "@/lib/graphql-client";
+import { loginLinkError } from "@/components/shared/login-link-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RevealInput } from "@/components/ui/password-field";
@@ -18,9 +19,9 @@ import {
   getPasskeyAssertion,
   passkeyError,
   passkeysSupported,
-} from "@/lib/passkey-client";
+} from "@/lib/auth/passkey-client";
 import { DocsLink } from "@/components/ui/docs-link";
-import { safeNext } from "@/lib/team-path";
+import { afterSignIn } from "@/lib/team-path";
 import { Spinner } from "@/components/ui/spinner";
 
 const LOGIN = /* GraphQL */ `
@@ -64,22 +65,22 @@ export default function LoginPage() {
   const t = useTranslations("auth.login");
   const tc = useTranslations("common");
   const tp = useTranslations("security.passkeyError");
-  const next = useSearchParams().get("next");
-  const [error, setError] = useState<string | null>(null);
+  const params = useSearchParams();
+  // From a login link that opened no session: the step still owed, or why it was refused.
+  const link = params.get("link");
+  const [error, setError] = useState<string | null>(() => {
+    const refused = loginLinkError(link);
+    return refused && t(`link.${refused}`);
+  });
   const [pending, startTransition] = useTransition();
-  const { step, leaving, go } = useStepSwap<"password" | "code">("password");
+  const { step, leaving, go } = useStepSwap<"password" | "code" | "passkey">(
+    link === "code" || link === "passkey" ? link : "password",
+  );
   const [useRecovery, setUseRecovery] = useState(false);
   const [code, setCode] = useState("");
 
   function done() {
-    const sp = new URLSearchParams(window.location.search);
-    if (sp.has("client_id") && sp.has("sig")) {
-      if (sp.get("prompt") === "login") sp.delete("prompt");
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- an API route, not a page
-      window.location.assign(`/api/auth/oauth2/authorize?${sp}`);
-      return;
-    }
-    window.location.assign(safeNext(next));
+    window.location.assign(afterSignIn(window.location.search));
   }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -143,6 +144,13 @@ export default function LoginPage() {
 
   function switchCodeKind() {
     setUseRecovery((v) => !v);
+    setCode("");
+    setError(null);
+  }
+
+  function backToPassword() {
+    go("password", "back");
+    setUseRecovery(false);
     setCode("");
     setError(null);
   }
@@ -239,17 +247,38 @@ export default function LoginPage() {
               <button
                 type="button"
                 className="text-muted-foreground hover:text-foreground"
-                onClick={() => {
-                  go("password", "back");
-                  setUseRecovery(false);
-                  setCode("");
-                  setError(null);
-                }}
+                onClick={backToPassword}
               >
                 {tc("back")}
               </button>
             </div>
           </form>
+        </Stagger>
+      ) : step === "passkey" ? (
+        <Stagger>
+          {title(t("passkeyStep.title"), t("passkeyStep.hint"))}
+          {banner}
+          <Button
+            className="w-full"
+            onClick={signInWithPasskey}
+            disabled={pending}
+          >
+            {pending ? (
+              <Spinner className="size-4" />
+            ) : (
+              <Fingerprint className="size-4" />
+            )}
+            {t("passkey")}
+          </Button>
+          <div className="mt-4 flex justify-end text-sm">
+            <button
+              type="button"
+              className="text-muted-foreground hover:text-foreground"
+              onClick={backToPassword}
+            >
+              {tc("back")}
+            </button>
+          </div>
         </Stagger>
       ) : (
         <Stagger>

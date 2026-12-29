@@ -13,6 +13,7 @@ import {
   CommandList,
   CommandPrimitive,
 } from "@/components/ui/command";
+import { leavePage } from "@/components/apps/unsaved-changes-guard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EXPAND } from "@/components/motion/presets";
 import type { Entry } from "@/lib/command-palette/entries";
@@ -21,6 +22,7 @@ import { useBrand } from "@/components/brand/brand-provider";
 import { PaletteKbd } from "../palette-kbd";
 import { closePalette } from "../palette-open";
 import { useRecents } from "../use-recents";
+import { ExtensionRows, useExtensionRows } from "./extension-rows";
 import type { CommandPaletteProps } from "./palette-dialog";
 import { EntryRow, HitRow, groupBy } from "./palette-rows";
 import type { Hit } from "./search-hits";
@@ -70,6 +72,7 @@ export function PaletteBody({
   const {
     typing,
     matched,
+    loose,
     ownedMatched,
     hiddenPages,
     otherTeamPages,
@@ -96,8 +99,10 @@ export function PaletteBody({
   // Every href already names its team, so going there is all a switch needs.
   function go(id: string, label: string, href: string) {
     closePalette();
-    remember({ id, label, href });
-    router.push(href);
+    leavePage(() => {
+      remember({ id, label, href });
+      router.push(href);
+    });
   }
 
   function runEntry(entry: Entry) {
@@ -114,11 +119,14 @@ export function PaletteBody({
     go(hit.id, away ? `${hit.team!.name} / ${hit.label}` : hit.label, hit.href);
   }
 
+  const extensions = useExtensionRows(query);
   const showRecents = !query && recents.length > 0;
   const showDocs = typing;
   const nothing =
     otherTeamPages.length === 0 &&
+    extensions.length === 0 &&
     matched.length === 0 &&
+    loose.length === 0 &&
     ownedMatched.length === 0 &&
     here.length === 0 &&
     elsewhere.length === 0;
@@ -128,6 +136,8 @@ export function PaletteBody({
       ...(showRecents ? recents.map((r) => `recent:${r.id}`) : []),
       ...matched.map((e) => e.id),
       ...here.map((h) => h.id),
+      ...extensions.map((e) => e.id),
+      ...loose.map((e) => e.id),
       ...ownedMatched.map((e) => e.id),
       ...(hiddenPages > 0 ? [MORE_PAGES_ROW] : []),
       ...elsewhere.map((h) => h.id),
@@ -139,6 +149,8 @@ export function PaletteBody({
       recents,
       matched,
       here,
+      extensions,
+      loose,
       ownedMatched,
       hiddenPages,
       elsewhere,
@@ -234,6 +246,20 @@ export function PaletteBody({
           <CommandGroup key={group} heading={group}>
             {rows.map((hit) => (
               <HitRow key={hit.id} hit={hit} onChoose={openHit} />
+            ))}
+          </CommandGroup>
+        ))}
+
+        <ExtensionRows
+          heading={t("nav.label.extensions")}
+          rows={extensions}
+          onOpen={go}
+        />
+
+        {groupBy(loose).map(([group, entries]) => (
+          <CommandGroup key={`loose:${group}`} heading={group}>
+            {entries.map((entry) => (
+              <EntryRow key={entry.id} entry={entry} onChoose={runEntry} />
             ))}
           </CommandGroup>
         ))}

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
@@ -13,9 +13,11 @@ import {
   stopContainer,
 } from "../../deploy/build/stack-lifecycle";
 import { appSourceInTeam, loadAppGraph } from "../app-graph-load";
+import { hasPendingLock } from "../keyed-mutex";
 import { requireAppCapability } from "../node-access";
 import { assertDataCopyIntact } from "../data-copy";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
+import { forgetRow } from "../team-lifecycle/running";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import { publishAppChanged } from "../../graphql/pubsub";
@@ -37,6 +39,26 @@ export async function setAppStatus(
   publishAppChanged(id);
 }
 
+/** A refused Stop or Start changed nothing: the App says again what it said, unless something else wrote since. */
+async function putStatusBack(
+  id: string,
+  during: "stopping" | "starting",
+  before: AppStatus,
+): Promise<void> {
+  // Two clicks at once, or a panel that stopped halfway, leave no steady state to go back to.
+  const status =
+    before === "stopping" || before === "starting"
+      ? during === "stopping"
+        ? "active"
+        : "idle"
+      : before;
+  await getDb()
+    .update(appsTable)
+    .set({ status, updatedAt: nowIso() })
+    .where(and(eq(appsTable.id, id), eq(appsTable.status, during)));
+  publishAppChanged(id);
+}
+
 export async function stopApp(id: string): Promise<void> {
   const { membership } = await requireAppCapability(id, "control_apps");
   const actor = await actorName();
@@ -44,7 +66,11 @@ export async function stopApp(id: string): Promise<void> {
   if (!project || project.teamId !== membership.teamId)
     throw userError("apps.notFound");
   await assertNotPausedForMove("app", id);
+  // The copy starts it again when it ends, so the stop would be undone without a word.
+  if (project.migrateFromServerId && hasPendingLock(`app-lifecycle:${id}`))
+    throw userError("apps.lifecycle.moving", { app: project.name });
 
+  await forgetRow({ kind: "app", id });
   await setAppStatus(id, "stopping");
   await recordActivity(
     "app",
@@ -55,7 +81,7 @@ export async function stopApp(id: string): Promise<void> {
   try {
     await stopContainer(project.slug);
   } catch (e) {
-    await setAppStatus(id, "active");
+    await putStatusBack(id, "stopping", project.status);
     throw userError("apps.lifecycle.notStopped", {
       app: project.name,
       error: errMsg(e),
@@ -85,11 +111,9 @@ export async function startApp(id: string): Promise<void> {
     .where(eq(appsTable.id, id));
   await setAppStatus(id, "starting");
   try {
-    // compose start starts what it FINDS, on the network it was created with, so a moved stack must be re-rendered.
-    if ((await rerouteApp(id)) !== "rerouted")
-      await startContainer(project.slug);
+    await startAppStack(id, project.slug);
   } catch (e) {
-    await setAppStatus(id, "idle");
+    await putStatusBack(id, "starting", project.status);
     throw userError("apps.lifecycle.notStarted", {
       app: project.name,
       error: errMsg(e),
@@ -102,6 +126,14 @@ export async function startApp(id: string): Promise<void> {
     actor,
     id,
   );
+}
+
+/** Ungated: what Start does to an App's stack, for a caller that resolved the App through its own gate. */
+export async function startAppStack(id: string, slug: string): Promise<void> {
+  // compose start starts what it FINDS, on the network it was created with, so a moved stack must be re-rendered.
+  await rerouteApp(id, { start: true });
+  // A re-render brings up only the services it changed: the others start here.
+  await startContainer(slug);
 }
 
 const REBUILD_MESSAGE: Record<DeploySource, string> = {

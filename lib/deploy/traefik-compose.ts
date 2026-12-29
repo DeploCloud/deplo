@@ -18,17 +18,17 @@ export const CERT_CONFIG = "deplo-certificates";
 
 export const PANEL_CONFIG = "deplo-panel";
 
-export const DEFAULT_CERT_CONFIG = "deplo-default-cert";
+const DEFAULT_CERT_CONFIG = "deplo-default-cert";
 
-export const OUR_CONFIGS = [CERT_CONFIG, PANEL_CONFIG, DEFAULT_CERT_CONFIG];
+const OUR_CONFIGS = [CERT_CONFIG, PANEL_CONFIG, DEFAULT_CERT_CONFIG];
 
-export const DEPLO_DYNAMIC_DIR = "/deplo-dynamic";
+const DEPLO_DYNAMIC_DIR = "/deplo-dynamic";
 
-export const FILE_DIRECTORY_FLAG = "--providers.file.directory=";
+const FILE_DIRECTORY_FLAG = "--providers.file.directory=";
 
-export const FILE_WATCH_FLAG = "--providers.file.watch=true";
+const FILE_WATCH_FLAG = "--providers.file.watch=true";
 
-export type ConfigPurpose = "certificate" | "panelRoute";
+type ConfigPurpose = "certificate" | "panelRoute";
 
 export function mountDeploConfig(
   doc: Stack,
@@ -89,7 +89,7 @@ export function dropFileProvider(
   );
 }
 
-export function fileProviderDir(
+function fileProviderDir(
   command: string[],
   purpose: ConfigPurpose,
 ): string | null {
@@ -99,10 +99,7 @@ export function fileProviderDir(
   return found ? found.slice(FILE_DIRECTORY_FLAG.length) : null;
 }
 
-export function readOnlyMountOver(
-  service: YAMLMap,
-  dir: string,
-): string | null {
+function readOnlyMountOver(service: YAMLMap, dir: string): string | null {
   const mounts = service.get("volumes", true);
   if (!isSeq(mounts)) return null;
   for (const entry of mounts.items) {
@@ -140,7 +137,7 @@ export function dropOurConfig(
   }
 }
 
-export function configSource(entry: unknown): string {
+function configSource(entry: unknown): string {
   if (isScalar(entry)) return String(entry.value);
   if (isMap(entry)) return String(entry.get("source") ?? "");
   return "";
@@ -158,7 +155,7 @@ export function parseCompose(text: string): Stack {
   return doc;
 }
 
-export function traefikServiceNode(doc: Stack): YAMLMap | null {
+function traefikServiceNode(doc: Stack): YAMLMap | null {
   const services = doc.get("services", true);
   if (!isMap(services)) return null;
 

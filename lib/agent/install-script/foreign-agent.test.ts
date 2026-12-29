@@ -68,6 +68,35 @@ test("two Deplos on IPv6 addresses are told apart past the first colon", async (
   );
 });
 
+test("a re-run finishes an agent that never enrolled, and keeps one that did", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-agent-enroll-"));
+  try {
+    const binary = join(dir, "deplo-agent");
+    const cert = join(dir, "agent.crt");
+    await writeFile(binary, "", { mode: 0o755 });
+    const fn = (await shellFn("install.sh", "enroll_this_host"))
+      .replace("/usr/local/bin/deplo-agent", binary)
+      .replace("/var/lib/deplo-agent/agent.crt", cert);
+    const rerun = () =>
+      bash(`set -euo pipefail; exec 9>/dev/null
+ok() { echo "ok: $1"; }; step() { echo "step: $1"; }; note() { :; }
+spin_start() { echo "spin: $1"; }; spin_ok() { :; }; spin_err() { :; }
+trace_on() { :; }; trace_off() { :; }; curl() { printf 500; }
+agent_is_ours() { return 0; }
+MODE=update; AGENT_BOOTSTRAP_URL=http://127.0.0.1:3000
+${fn}
+enroll_this_host || true`);
+    assert.match(await rerun(), /^step: Enrolling [^]*spin: Installing/);
+    await writeFile(cert, "x");
+    assert.equal(
+      await rerun(),
+      "ok: Server agent already installed on this host\n",
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("the update knows this host's own agent when it was enrolled at an IPv6 address", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-agent-env-"));
   try {

@@ -2,12 +2,13 @@
 # The panel's own blocks come in TRAEFIK_*, empty on a server; no ACME_EMAIL, no contact.
 # container_name is how the agent knows OUR proxy: without it the panel's settings go read-only.
 traefik_compose() {
-# traefik:v3.7, not v3.3: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
+# Pinned, and never v3.3 or older: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
 cat <<YAML
 services:
   traefik:
-    image: traefik:v3.7.20
+    image: traefik:v3.8.3
     container_name: deplo-traefik
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local
@@ -22,9 +23,13 @@ services:
       - --providers.docker.exposedbydefault=false
       - --providers.docker.network=deplo
 ${TRAEFIK_FILE_PROVIDER:-}
+${TRAEFIK_ACCESS_LOG:-}
       - --entrypoints.web.address=:80
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      # Temporary: a browser remembers a 301, and one it met while an app served
+      # over plain HTTP was down would keep it on an https nothing answers.
+      - --entrypoints.web.http.redirections.entrypoint.permanent=false
       # Pinned BELOW the routes on :80. A Traefik entrypoint redirection is a
       # router of its own at a priority nothing can outrank (measured: a route at
       # MaxInt32 still gets the 301), so without this every plain-HTTP route on
@@ -51,6 +56,7 @@ ${ACME_EMAIL:+      - --certificatesresolvers.letsencrypt.acme.email=$ACME_EMAIL
       - "${PROXY_BIND:-}${HTTPS_PORT:-443}:443"
     volumes:
       - $1:/acme
+${TRAEFIK_ACCESS_LOG_MOUNT:-}
 ${TRAEFIK_CERT_MOUNT:-}
     networks:
       - deplo
@@ -63,7 +69,8 @@ ${TRAEFIK_CONFIG_MOUNT:-}
   # This filter is the actual boundary - GET-only (POST=0), and only the four
   # endpoints the docker provider reads.
   deplo-socket-proxy:
-    image: tecnativa/docker-socket-proxy:v0.5.0
+    image: tecnativa/docker-socket-proxy:3.4@sha256:4b1720d61e834edd1045a6ea10ed1695d86a61b9e84ea4a4fd07069298cc8fd2
+${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:
       driver: local

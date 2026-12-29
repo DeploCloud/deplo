@@ -3,22 +3,15 @@ import { CopyButton } from "./copy-button";
 
 export function CodeBlock({
   code,
-  className,
   language,
   filename,
 }: {
   code: string;
-  className?: string;
   language?: string;
   filename?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "group relative overflow-hidden rounded-lg border border-border bg-[#0a0a0a] dark:bg-[#0a0a0a]",
-        className,
-      )}
-    >
+    <div className="group relative overflow-hidden rounded-lg border border-border bg-[#0a0a0a] dark:bg-[#0a0a0a]">
       {(filename || language) && (
         <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
           <span className="font-mono text-xs text-muted-foreground">

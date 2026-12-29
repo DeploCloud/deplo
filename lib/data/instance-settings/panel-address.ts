@@ -1,7 +1,7 @@
 import "server-only";
 
 import { requireInstanceAdmin } from "../../membership";
-import { isDeploHostServer } from "../../deploy/domains";
+import { isDeploHostServer, isIpv4 } from "../../deploy/domains";
 import { classifyDnsRecords, type DnsTargets } from "../../deploy/cloudflare";
 import { resolveHostIpv4, resolveHostIpv6 } from "../domains/dns-resolve";
 import { isIpLiteral } from "../../host-address";
@@ -15,23 +15,24 @@ const HOST_RE = /^[a-z0-9.-]+(:\d{1,5})?$/i;
 
 export function normalizePanelUrl(input: string): string {
   const raw = input.trim();
-  const candidate = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  // The panel is only ever served over https, whatever was pasted.
+  const candidate = `https://${raw.replace(/^https?:\/\//i, "")}`;
   let parsed: URL;
   try {
     parsed = new URL(candidate);
   } catch {
     throw userError("instance.panelAddress.notAddress", { raw });
   }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:")
-    throw userError("instance.panelAddress.scheme");
   if (parsed.username || parsed.password)
     throw userError("instance.panelAddress.credentials");
   if (parsed.pathname !== "/" && parsed.pathname !== "")
     throw userError("instance.panelAddress.path");
-  if (isIpLiteral(parsed.hostname)) throw userError("instance.panelAddress.ip");
+  // An IPv4 is served on the proxy's own certificate; no route takes an IPv6.
+  if (isIpLiteral(parsed.hostname) && !isIpv4(parsed.hostname))
+    throw userError("instance.panelAddress.ip");
   if (!HOST_RE.test(parsed.host))
     throw userError("instance.panelAddress.hostname", { host: parsed.host });
-  return `${parsed.protocol}//${parsed.host}`;
+  return `https://${parsed.host}`;
 }
 
 export function hostOf(url: string): string {
@@ -64,7 +65,7 @@ export function noRouteReason(
   return routable ? null : translateError(locale, "instance.panel.notRouted");
 }
 
-export type PanelDnsStatus =
+type PanelDnsStatus =
   "valid" | "cloudflare" | "misconfigured" | "pending" | "unknown";
 
 export interface PanelDns {
@@ -74,12 +75,16 @@ export interface PanelDns {
   ipv6: string | null;
 }
 
-export async function checkPanelDns(): Promise<PanelDns> {
+/** Where the panel's address points, or `address` before the panel moves there. */
+export async function checkPanelDns(
+  address?: string | null,
+): Promise<PanelDns> {
   await requireInstanceAdmin();
   const settings = await getInstanceSettings();
   let host = "";
   try {
-    host = new URL(settings.panelUrl).hostname;
+    const url = address ? normalizePanelUrl(address) : settings.panelUrl;
+    host = new URL(url).hostname;
   } catch {
     host = "";
   }

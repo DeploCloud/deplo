@@ -2,7 +2,7 @@
 
 import { clientText } from "@/lib/i18n/client-text";
 
-export type ServerConnectionState = "connected" | "disconnected";
+type ServerConnectionState = "connected" | "disconnected";
 
 export class ServerUnreachableError extends Error {
   constructor(message: string = clientText("serverUnreachable")) {
@@ -39,6 +39,8 @@ async function ping(): Promise<boolean> {
     const res = await fetch("/api/health", {
       cache: "no-store",
       credentials: "same-origin",
+      // An answer from another address is not this panel back: a takeover moves it while this page is open.
+      redirect: "error",
       signal: AbortSignal.timeout(PING_TIMEOUT_MS),
     });
     return res.ok;
@@ -47,9 +49,27 @@ async function ping(): Promise<boolean> {
   }
 }
 
+let leaving = false;
+
+/** This panel is being removed on purpose: losing it is the end of the job, not something to reconnect to. */
+export function expectServerToLeave(): void {
+  leaving = true;
+}
+
+export function isServerLeaving(): boolean {
+  return leaving;
+}
+
 function markDisconnected(): void {
   if (state === "disconnected") return;
   state = "disconnected";
+  for (const listener of listeners) listener();
+}
+
+/** The panel is back and this tab was not reloaded (unsaved changes kept it open): let it work again. */
+export function resumeServerConnection(): void {
+  if (state === "connected") return;
+  state = "connected";
   for (const listener of listeners) listener();
 }
 
@@ -89,5 +109,6 @@ export async function __resetServerConnectionForTests(): Promise<void> {
   state = "connected";
   inFlightCheck = null;
   recheckAfterInFlight = false;
+  leaving = false;
   listeners.clear();
 }

@@ -3,6 +3,8 @@ import "server-only";
 import { StringDecoder } from "node:string_decoder";
 
 const MAX_QUEUED_CHUNKS = 1024;
+// Cloudflare, as proxy or tunnel, cuts a response nothing was sent on for 100 s.
+const KEEP_ALIVE_MS = 25_000;
 
 interface StreamedSession {
   id: string;
@@ -20,7 +22,12 @@ export function sessionEventStream<S extends StreamedSession>(
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       let unsubscribe: () => void = () => {};
+      const keepAlive = setInterval(() => {
+        if ((controller.desiredSize ?? 0) > 0)
+          controller.enqueue(encoder.encode(": keep-alive\n\n"));
+      }, KEEP_ALIVE_MS);
       const closeStream = () => {
+        clearInterval(keepAlive);
         unsubscribe();
         try {
           controller.close();
@@ -49,6 +56,7 @@ export function sessionEventStream<S extends StreamedSession>(
       });
 
       session.onExit = (error) => {
+        clearInterval(keepAlive);
         try {
           if (error) send("failure", error);
           send("exit", "");

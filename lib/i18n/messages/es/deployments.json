@@ -48,9 +48,9 @@
     "notDeployed": "Sin deploy",
     "approve": {
       "title": "¿Hacer deploy del código de este fork?",
-      "description": "La pull request #{number} viene de <strong>{repo}</strong>, un repositorio que no controlas.",
+      "description": "La pull request #{number} viene de <strong>{repo}</strong>, un repositorio que no controlas. Estás aprobando el commit <code>{sha}</code>.",
       "aFork": "un fork",
-      "consequence": "Al aprobar, ese código se ejecuta en tu servidor y los nuevos commits hacen deploy solos. Las variables secretas nunca se dan a la vista previa de un fork.",
+      "consequence": "Al aprobar, ese código se ejecuta en tu servidor. Un commit nuevo vuelve a esperar tu aprobación. La vista previa de un fork no recibe las variables de la App, solo sus sustituciones de vista previa no secretas.",
       "confirm": "Aprobar y hacer deploy"
     },
     "openTip": "Abre esta vista previa en una pestaña nueva",
@@ -263,6 +263,7 @@
     "consequence": "Las Apps en ejecución no cambian, pero no se puede deshacer.",
     "delete": "Eliminar",
     "deleteAllTitle": "{count, plural, one {¿Eliminar # deploy terminado?} other {¿Eliminar # deploys terminados?}}",
+    "deleteAllAtLeast": "{count, plural, one {¿Eliminar al menos # deploy terminado?} other {¿Eliminar al menos # deploys terminados?}}",
     "deleteAllDescription": "Se quita cada deploy terminado de <strong>{scope}</strong>, con sus logs del build. Los builds en curso se quedan.",
     "deleteAll": "Eliminar todos",
     "stopAllTitle": "{count, plural, one {¿Detener # build en curso?} other {¿Detener # builds en curso?}}",
@@ -271,7 +272,9 @@
   },
   "row": {
     "migrating": "Esta App todavía se está migrando",
+    "suspended": "Esta App está suspendida",
     "cancelFirst": "Cancela este build antes de poder eliminarlo",
+    "running": "La App ejecuta esta versión, así que no se puede eliminar",
     "select": "Seleccionar para eliminar",
     "selectLabel": "Seleccionar el deploy {sha}",
     "openLogs": "Abre los logs del build de este deploy",

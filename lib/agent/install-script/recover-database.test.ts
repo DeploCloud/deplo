@@ -6,6 +6,7 @@ import {
   mkdir,
   readFile,
   readdir,
+  rename,
   writeFile,
   chmod,
 } from "node:fs/promises";
@@ -29,7 +30,7 @@ async function host() {
     `services:\n  postgres:\n    image: postgres:16-alpine\n  deplo:\n    image: ${NEW}\n`,
   );
   await writeFile(join(dir, ".env"), "");
-  await writeFile(join(dir, ".install-state"), `image=${NEW}\n`);
+  await writeFile(join(dir, ".install-state"), `image=${NEW}\nversion=0.9.0\n`);
   const dump = join(dir, "backups", "pre-update-20261201-000000.sql.gz");
   await writeFile(dump, gzipSync("-- the copy before the update\n"));
   await writeFile(dump.replace(/\.sql\.gz$/, ".image"), `${OLD}\n`);
@@ -54,9 +55,9 @@ esac
 STATE_FILE=${dir}/.install-state; INSTALLER_URL=https://deplo.build/install.sh
 ${cli}
 write_deplo_cli`);
-  const run = (answer: string) => {
+  const run = (answer: string, ...copy: string[]) => {
     try {
-      execFileSync(join(dir, "deplo"), ["recover", "database"], {
+      execFileSync(join(dir, "deplo"), ["recover", "database", ...copy], {
         input: `${answer}\n`,
         env: { ...process.env, PATH: `${bin}:/usr/bin:/bin` },
         stdio: ["pipe", "pipe", "pipe"],
@@ -97,9 +98,61 @@ test("a restore saves the database now, puts back the copy and its version", asy
   const compose = await h.read("docker-compose.yml");
   assert.match(compose, /image: postgres:16-alpine/);
   assert.match(compose, /image: ghcr.io\/deplocloud\/deplo:0\.8\.4/);
-  assert.equal(await h.read(".install-state"), `image=${OLD}\n`);
+  // The next update starts from this version: a stale one sends it past the stops it needs.
+  assert.equal(await h.read(".install-state"), `image=${OLD}\nversion=0.8.4\n`);
   const kept = (await readdir(join(h.dir, "backups"))).filter((f) =>
-    f.startsWith("before-restore-"),
+    /^before-restore-.*\.sql\.gz$/.test(f),
   );
   assert.equal(kept.length, 1);
+});
+
+test("undoing a restore puts back the version the database had", async () => {
+  const h = await host();
+  assert.equal(h.run("restore"), 0);
+  const backups = join(h.dir, "backups");
+  const kept = (await readdir(backups)).filter((f) =>
+    f.startsWith("before-restore-"),
+  );
+  for (const f of kept)
+    await rename(
+      join(backups, f),
+      join(backups, f.replace(/before-restore-[\d-]+/, "before-restore-1")),
+    );
+  assert.equal(h.run("restore", join(backups, "before-restore-1.sql.gz")), 0);
+  assert.match(
+    await h.read("docker-compose.yml"),
+    /image: ghcr.io\/deplocloud\/deplo:0\.9\.0/,
+    "a newer database under the older version is not the way back",
+  );
+});
+
+test("an update cut while it copies the database leaves the last whole copy the newest", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-dump-"));
+  const backups = join(dir, "backups");
+  await mkdir(backups);
+  await writeFile(join(backups, "pre-update-20261201-000000.sql.gz"), "whole");
+  const script = await readFile(join(process.cwd(), "install.sh"), "utf8");
+  const part = script.slice(
+    script.indexOf('PREV_IMAGE=""\nDUMP_PATH=""\n'),
+    script.indexOf("# Compose-substituted vars are escaped"),
+  );
+  await bash(`( set -Eeuo pipefail
+exec 9>/dev/null
+MODE=update; DEPLO_DIR=${dir}; BACKUP_DIR=${backups}
+state_get() { echo ${OLD}; }; spin_start() { :; }; spin_ok() { :; }; spin_warn() { :; }
+docker() {
+  case "$1" in
+    ps) echo deplo-postgres-1 ;;
+    exec) echo "-- half a copy"; sleep 0.2; kill -9 $BASHPID ;;
+  esac
+}
+gzip() { cat; kill -9 "$SELF"; }
+SELF=$BASHPID
+${part}
+) 2>/dev/null || true
+`);
+  assert.deepEqual(
+    (await readdir(backups)).filter((f) => f.endsWith(".sql.gz")),
+    ["pre-update-20261201-000000.sql.gz"],
+  );
 });

@@ -10,6 +10,7 @@ import { SourceKind } from "../../agent/gen/index.deplo.agent.v1";
 import { deriveKey } from "../../crypto";
 import { getDb } from "../../db/client";
 import { deployments } from "../../db/schema/control-plane/deployments";
+import { redactCloneUrl } from "../../git/clone-url";
 
 export const REUSE_IMAGE_CAPABILITY = "deploy.reuse-image";
 
@@ -23,7 +24,7 @@ export function buildFingerprint(req: DeployRequest): string {
         dockerfile: req.dockerfile ?? null,
         buildSpec: req.buildSpec ?? null,
         git: g && {
-          url: withoutCredentials(g.url),
+          url: redactCloneUrl(g.url),
           branch: g.branch,
           subdir: g.subdir,
           submodules: g.submodules,
@@ -76,17 +77,6 @@ export async function offerBuiltImage(
     .limit(1);
   if (!hit?.imageRef || !hit.commitSha) return;
   return { imageRef: hit.imageRef, commitSha: hit.commitSha };
-}
-
-function withoutCredentials(url: string): string {
-  try {
-    const u = new URL(url);
-    u.username = "";
-    u.password = "";
-    return u.toString();
-  } catch {
-    return url;
-  }
 }
 
 function stableJson(v: unknown): string {

@@ -1,0 +1,63 @@
+import type { LogLevel } from "../types/deployment";
+
+export const LEVEL_LABEL: Record<LogLevel, string> = {
+  command: "CMD",
+  info: "INFO",
+  warn: "WARN",
+  error: "ERROR",
+  debug: "DEBUG",
+  success: "SUCCESS",
+};
+
+export const LEVEL_BADGE_CLASS: Record<LogLevel, string> = {
+  command: "bg-zinc-700/40 text-zinc-100",
+  info: "bg-zinc-700/30 text-zinc-300",
+  warn: "bg-warning/15 text-warning",
+  error: "bg-destructive/15 text-destructive",
+  debug: "bg-zinc-800/60 text-muted-foreground",
+  success: "bg-success/15 text-success",
+};
+
+export const LEVEL_BAR_CLASS: Record<LogLevel, string> = {
+  command: "bg-zinc-600",
+  info: "bg-transparent",
+  warn: "bg-[var(--warning)]",
+  error: "bg-destructive",
+  debug: "bg-zinc-700",
+  success: "bg-success",
+};
+
+export const LEVEL_ROW_CLASS: Record<LogLevel, string> = {
+  command: "bg-zinc-400/[0.05] hover:bg-zinc-400/[0.09]",
+  info: "hover:bg-white/[0.04]",
+  warn: "bg-[var(--warning)]/[0.08] hover:bg-[var(--warning)]/[0.14]",
+  error: "bg-destructive/[0.08] hover:bg-destructive/[0.14]",
+  debug: "bg-zinc-400/[0.05] hover:bg-zinc-400/[0.09]",
+  success: "bg-success/[0.07] hover:bg-success/[0.13]",
+};
+
+export const LEVEL_TEXT_CLASS: Record<LogLevel, string> = {
+  command: "font-semibold text-white",
+  info: "text-zinc-300",
+  warn: "text-[var(--warning)]",
+  error: "text-destructive",
+  debug: "text-muted-foreground",
+  success: "text-[var(--success)]",
+};
+
+export const LEVEL_MENU_CLASS: Record<LogLevel, string> = {
+  command: "text-foreground",
+  info: "text-foreground",
+  warn: "text-warning",
+  error: "text-destructive",
+  debug: "text-muted-foreground",
+  success: "text-success",
+};
+
+const LABEL_WIDTH = Math.max(
+  ...Object.values(LEVEL_LABEL).map((l) => l.length),
+);
+
+export function levelLabelPadded(level: LogLevel): string {
+  return (LEVEL_LABEL[level] ?? level.toUpperCase()).padEnd(LABEL_WIDTH);
+}

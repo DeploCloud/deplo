@@ -33,10 +33,12 @@ TRAEFIK_DIR="$AGENT_DATA/traefik"
 STACKS_DIR="/data/stacks"
 
 # Containers Deplo names explicitly (they carry no deplo.managed label, so the
-# label sweep below would miss them): the reverse proxy and the legacy SSH
-# gateway pair (dev mode was removed from Deplo; hosts provisioned before the
-# removal may still carry the two gateway containers, so the sweep stays).
-NAMED_CONTAINERS=(deplo-traefik deplo-dns-cache deplo-ssh-gateway deplo-ssh-gateway-proxy)
+# label sweep below would miss them): the reverse proxy, the page it shows for a
+# suspended team (SUSPENDED_PAGE_SERVICE in lib/deploy/suspended-page-stack.ts)
+# and the legacy SSH gateway pair (dev mode was removed from Deplo; hosts
+# provisioned before the removal may still carry the two gateway containers, so
+# the sweep stays).
+NAMED_CONTAINERS=(deplo-traefik deplo-suspended deplo-dns-cache deplo-ssh-gateway deplo-ssh-gateway-proxy)
 
 # The control plane's own containers, named by compose from the directory it
 # lives in: /opt/deplo -> project `deplo`, /opt/deplo/traefik -> project `traefik`.
@@ -405,20 +407,31 @@ run() {
 HAVE_DOCKER=false
 command -v docker >/dev/null 2>&1 && HAVE_DOCKER=true
 
-# A volume is Deplo's by its compose project (deplo-<slug>, read off the containers it
-# labelled and the stacks the agent keeps) or by a name the agent gave it (deplo-<slug>-*,
-# deplo-<slug>_*), never by a prefix alone. $1 adds the panel's own volume by name.
-deplo_volumes() {
-  local projects
-  projects="$({
+# The compose projects Deplo runs here (deplo-<slug>): read off the containers it labelled
+# and the stacks the agent keeps.
+deplo_projects() {
+  {
     docker ps -a --filter label=deplo.managed=true --format '{{.Label "com.docker.compose.project"}}'
     for f in "$STACKS_DIR"/*.yml; do [ ! -f "$f" ] || printf 'deplo-%s\n' "$(basename "$f" .yml)"; done
-  } 2>/dev/null | grep -E '^deplo-.' | sort -u | tr '\n' ' ' || true)"
+  } 2>/dev/null | grep -E '^deplo-.' | sort -u | tr '\n' ' ' || true
+}
+
+# A volume is Deplo's by its compose project or by a name the agent gave it (deplo-<slug>-*,
+# deplo-<slug>_*, a builder's cache), never by a prefix alone. $1 adds the panel's own volume by name.
+deplo_volumes() {
   docker volume ls --format '{{.Name}} {{.Label "com.docker.compose.project"}}' 2>/dev/null |
-    awk -v own="$projects" -v cp="${1:-}" '
+    awk -v own="$(deplo_projects)" -v cp="${1:-}" '
       BEGIN { n = split(own, p, " "); for (i = 1; i <= n; i++) is[p[i]] = 1 }
-      $1 == cp || ($2 in is) { print $1; next }
+      $1 == cp || ($2 in is) || $1 == "deplo.builder" || $1 ~ /^deplo-builder-team_[0-9a-f]+$/ { print $1; next }
       { for (k in is) if (index($1, k "-") == 1 || index($1, k "_") == 1) { print $1; next } }' || true
+}
+
+# The network of each team, environment and preview, and the ones a stack of Deplo's declares.
+deplo_networks() {
+  docker network ls --format '{{.Name}} {{.Label "com.docker.compose.project"}}' 2>/dev/null |
+    awk -v own="$(deplo_projects)" '
+      BEGIN { n = split(own, p, " "); for (i = 1; i <= n; i++) is[p[i]] = 1 }
+      ($2 in is) || $1 ~ /^deplo-(env-environ_|team-team_)[0-9a-f]+$/ || $1 ~ /^deplo-preview-.+__pr-[0-9]+$/ { print $1 }' || true
 }
 
 if [ "$AGENT_ONLY" = true ]; then
@@ -453,13 +466,15 @@ if [ "$INV_AGENT" = true ]; then ok "Deplo server agent" "$AGENT_DATA"; else ski
 MANAGED_N=0
 VOL_N=0
 VOLS=""
+NETS=""
 if [ "$HAVE_DOCKER" = true ]; then
   MANAGED_N="$(docker ps -aq --filter label=deplo.managed=true 2>/dev/null | wc -l | tr -d ' ' || true)"
-  # Read now: the containers naming the stacks are gone by the purge. `compose down -v`
+  # Read now, while the containers still name the stacks. `compose down -v`
   # takes the panel's own volume, so it is named here only when its compose file is gone.
   CP_VOLUME=""
   [ "$AGENT_ONLY" = true ] || [ -f "$CP_COMPOSE" ] || CP_VOLUME="deplo_deplo-postgres"
   VOLS="$(deplo_volumes "$CP_VOLUME")"
+  NETS="$(deplo_networks)"
   VOL_N="$(printf '%s' "$VOLS" | grep -c . || true)"
   if [ "${MANAGED_N:-0}" -gt 0 ]; then ok "$MANAGED_N container(s) Deplo deployed here"; else skip "No containers Deplo deployed here"; fi
   if [ "${VOL_N:-0}" -gt 0 ]; then ok "$VOL_N Deplo volume(s)" "your apps' and databases' data"; fi
@@ -567,6 +582,37 @@ else
   skip "No agent binary at $AGENT_BIN"
 fi
 
+# The agent's firewall outlives it: left behind, it keeps limiting and refusing containers' traffic.
+remove_agent_network_rules() {
+  local t tables=""
+  if command -v nft >/dev/null 2>&1; then
+    for t in deplo_bw deplo_egress deplo_hostguard; do
+      nft list table inet "$t" >/dev/null 2>&1 && tables="$tables $t"
+    done
+  fi
+  [ -n "$tables" ] || return 0
+  step "Removing the agent's firewall rules"
+  for t in $tables; do run nft delete table inet "$t"; done
+  applied "Firewall rules removed"
+}
+remove_agent_network_rules
+
+# A dedicated address comes back at every boot, also once another server has it.
+ADDRESS_UNIT=/etc/systemd/system/deplo-addresses.service
+remove_bound_addresses() {
+  local addr dev
+  [ -f "$ADDRESS_UNIT" ] || return 0
+  step "Giving back the dedicated addresses"
+  while read -r addr dev; do
+    run ip addr del "$addr" dev "$dev"
+  done < <(sed -n 's/^ExecStart=.* addr replace \([^ ]*\) dev \([^ ]*\).*/\1 \2/p' "$ADDRESS_UNIT")
+  run systemctl disable --now deplo-addresses
+  run rm -f "$ADDRESS_UNIT"
+  run systemctl daemon-reload
+  applied "Dedicated addresses removed"
+}
+remove_bound_addresses
+
 # Only an IPv6-only server has these: its IPv4 through NAT64, and the DNS64 resolvers.
 if [ -f /etc/systemd/system/deplo-clat.service ]; then
   step "Removing deplo-clat (IPv4 through NAT64)"
@@ -575,7 +621,7 @@ if [ -f /etc/systemd/system/deplo-clat.service ]; then
   run systemctl daemon-reload
   applied "deplo-clat removed"
 fi
-# The local DNS cache: its container, the address interface + unit, the forward dir.
+# The local DNS cache installs before 1.0.0 had: its container, the address interface + unit, the forward dir.
 # resolv.conf is put back by the .deplo-bak restore just below.
 if [ -f /etc/systemd/system/deplo-dns-iface.service ] \
   || docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx deplo-dns-cache; then
@@ -661,6 +707,14 @@ if [ "$HAVE_DOCKER" = true ]; then
     fi
   done
 
+  # What the server agent builds in. Their caches are volumes, so those wait for --purge-data.
+  BUILDERS="$({ docker ps -aq --filter label=deplo.builder; docker ps -aq --filter label=deplo.team-builder; } 2>/dev/null || true)"
+  if [ -n "$BUILDERS" ]; then
+    step "Removing $(printf '%s\n' "$BUILDERS" | wc -l | tr -d ' ') build container(s)"
+    # shellcheck disable=SC2086
+    run docker rm -f $BUILDERS
+  fi
+
   # Every stack Deplo deploys - apps, databases, plus legacy dev containers from
   # before dev mode was removed - carries deplo.managed=true (lib/deploy/build.ts).
   # One label sweep gets all of them, and cannot touch a container Deplo did not create.
@@ -682,6 +736,11 @@ if [ "$HAVE_DOCKER" = true ]; then
       run docker network rm "$n"
     fi
   done
+  if [ -n "$NETS" ]; then
+    step "Removing $(printf '%s\n' "$NETS" | wc -l | tr -d ' ') network(s) of its teams and apps"
+    # shellcheck disable=SC2086
+    run docker network rm $NETS
+  fi
   applied "Deplo containers and networks removed"
 else
   skip "Docker is not installed - no containers or networks to remove"
@@ -696,6 +755,7 @@ phase "Agent state"
 # it. Called out explicitly because Let's Encrypt rate-limits re-issuance. On the
 # control-plane host $AGENT_DATA/traefik is a SYMLINK into /opt/deplo, so this
 # removes the link and never the certificates behind it.
+run rm -f /etc/sysctl.d/60-deplo-inotify.conf
 if [ -d "$AGENT_DATA" ]; then
   step "Removing $AGENT_DATA (mTLS certs + Traefik's acme.json)"
   run rm -rf "$AGENT_DATA"
@@ -733,6 +793,11 @@ if [ "$PURGE" = true ]; then
   fi
   step "Removing the stacks and dev directories"
   run rm -rf "$STACKS_DIR" /data/dev
+  # The agent's tools and scratch files, by name: a folder holding anything else stays.
+  step "Removing the agent's tools and scratch files"
+  run rm -rf /data/build-policy.json /data/running-stacks.json /data/tools/{railpack,syft}-* /data/build-tmp/deplo-* \
+    /data/inventory/deplo-inventory-* /data/backup-copies/copy-* /data/backup-holds
+  run rmdir --ignore-fail-on-non-empty /data/tools /data/build-tmp /data/inventory /data/backup-copies
   if [ "$AGENT_ONLY" != true ] && [ -d "$DEPLO_DIR" ]; then
     step "Removing $DEPLO_DIR (.env with DEPLO_SECRET, the panel's data, acme.json)"
     run rm -rf "$DEPLO_DIR"
@@ -770,7 +835,9 @@ else
   card_open "Dry run finished - nothing was changed"
 fi
 card_kv "Kept" "Docker Engine, and every container Deplo did not label"
-card_kv "Kept" "/etc/docker/daemon.json (original: daemon.json.deplo-bak)"
+DAEMON_WAS=""
+[ -f /etc/docker/daemon.json.deplo-bak ] && DAEMON_WAS=" (original: daemon.json.deplo-bak)"
+card_kv "Kept" "/etc/docker/daemon.json$DAEMON_WAS"
 if [ "$PURGE" != true ]; then
   if [ "$AGENT_ONLY" = true ]; then
     card_kv "Kept" "every deplo-* volume and image - your apps' and databases' DATA"

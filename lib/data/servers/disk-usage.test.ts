@@ -30,6 +30,7 @@ before(async () => {
     ],
   });
   await seedServer(db);
+  await seedServer(db, "srv_empty");
   await seedDatabase(db, { id: "db_main", name: "main" });
   __setAgentConnectorForTest(
     async () =>
@@ -89,4 +90,15 @@ test("an old measurement answers at once while a newer one runs", async () => {
   assert.equal(fresh?.workloads[0]?.bytes, 4096);
   assert.equal(fresh?.refreshing, false);
   assert.equal(measured, 2);
+});
+
+test("a server with no volume answers an empty list, without asking its agent", async () => {
+  const before = measured;
+  const usage = await runWithIdentity(
+    { userId: "u_alpha", teamId: TEAM_A },
+    () => getServerDiskUsage("srv_empty"),
+  );
+  assert.deepEqual(usage?.workloads, []);
+  assert.ok(usage?.measuredAt);
+  assert.equal(measured, before);
 });

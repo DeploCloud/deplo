@@ -46,10 +46,11 @@ import {
 } from "./target-connect";
 import { copyCommitted, moveStatus, type MoveStatus } from "./target-status";
 import { leaveOutHere } from "./workload-copy";
+import { activityText, namedTarget } from "../../i18n/activity-text";
 
 // The new Deplo's side of a Deplo move (ADR-0035).
 
-export interface MoveServerMapEntry {
+interface MoveServerMapEntry {
   from: string;
   to: string | null;
 }
@@ -129,6 +130,9 @@ export async function retryMove(id: string): Promise<MoveStatus> {
   if (row.state === "connected") throw userError("move.notStarted");
   if (activeMoveRun()) throw userError("move.anotherRunning");
   const committed = copyCommitted(row);
+  // The copy starts by emptying this Deplo, which may be in use since the move failed.
+  if (!committed && (await emptinessProblem()))
+    throw userError("move.retryNotEmpty");
   if (committed)
     await getDb()
       .update(deploMoveWorkloads)
@@ -195,27 +199,27 @@ async function tearDownDeployed(
   };
 }
 
-// Once the copy lands, the old Deplo's people may already work here: only one of its instance admins wipes it.
-async function requireAdminOnceCopied(row: TargetMoveRow): Promise<void> {
-  const copied =
+// Once people may work here, copied or set up by hand, only an instance admin cancels.
+async function requireAdminOnceInUse(row: TargetMoveRow): Promise<void> {
+  const inUse =
     copyCommitted(row) ||
     (row.state !== "connected" && (await emptinessProblem()) !== null);
-  if (copied) await requireInstanceAdmin();
+  if (inUse) await requireInstanceAdmin();
 }
 
-// Any time before the move is done: the old Deplo starts what it paused, this one goes back to setup.
+// Any time before the move is done: the old Deplo starts what it paused, and a copied Deplo goes back to setup.
 export async function cancelMove(id: string): Promise<MoveStatus> {
   let row = await targetMoveRow(id);
   if (!row) throw userError("move.noSuchMove");
   if (row.state === "cancelled") return (await moveStatus(id))!;
   if (row.state === "done") throw userError("move.finishedNoCancel");
-  await requireAdminOnceCopied(row);
+  await requireAdminOnceInUse(row);
   const running = activeMoveRun();
   if (running && running !== id) throw userError("move.anotherRunning");
   if (running) {
     await stopMoveRun(id);
     row = (await targetMoveRow(id))!;
-    await requireAdminOnceCopied(row);
+    await requireAdminOnceInUse(row);
   }
 
   let note = "";
@@ -227,9 +231,8 @@ export async function cancelMove(id: string): Promise<MoveStatus> {
       note =
         "The old Deplo could not be told: cancel the move there too. Anything paused there starts again on its own.";
   }
-  const copied =
-    row.state !== "connected" &&
-    (copyCommitted(row) || (await emptinessProblem()) !== null);
+  // Never "it is not empty": what was made here by hand after a failed copy is not the move's to delete.
+  const copied = copyCommitted(row);
   if (copied) {
     const tearDown = await tearDownDeployed(await moveWorkloadRows(id));
     await getDb().transaction((tx) => wipeForMove(tx));
@@ -313,7 +316,10 @@ export async function skipMoveWorkload(
   const user = await getCurrentUser();
   await recordActivity(
     kind,
-    `Left ${skipped.name} out of the copy from ${row.peerUrl ?? "the old Deplo"}`,
+    activityText("move.leftOut", {
+      ...namedTarget(kind, skipped.name),
+      peer: row.peerUrl ?? "none",
+    }),
     user?.name || user?.username || "An instance admin",
     kind === "app" ? workloadId : null,
     teamId,

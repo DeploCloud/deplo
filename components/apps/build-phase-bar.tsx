@@ -8,8 +8,9 @@ import { motion } from "motion/react";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { Ping } from "@/components/motion/loops";
-import { buildPhases } from "@/lib/build-phases";
-import { isDeploymentLive } from "@/lib/deployment-status";
+import { useHydrated } from "@/components/shared/use-hydrated";
+import { buildPhases } from "@/lib/apps/build-phases";
+import { isDeploymentLive } from "@/lib/apps/deployment-status";
 import { cn, formatBuildDuration, formatClockTime } from "@/lib/utils";
 import type { DeploymentStatus, LogLine } from "@/lib/types/deployment";
 
@@ -28,6 +29,7 @@ export function BuildPhaseBar({
   buildDurationMs: number | null;
 }) {
   const t = useTranslations("deployments.phases");
+  const hydrated = useHydrated();
   const running =
     buildDurationMs == null && startedAt != null && isDeploymentLive(status);
 
@@ -54,10 +56,10 @@ export function BuildPhaseBar({
         const last = i === phases.length - 1;
         const opening = painted > 0 && i >= painted;
         const time = formatBuildDuration(phase.ms);
-        const clock = formatClockTime(
-          new Date(phase.startMs).toISOString(),
-          true,
-        );
+        const clock = formatClockTime(new Date(phase.startMs).toISOString(), {
+          local: hydrated,
+          millis: true,
+        });
         const label = t(phase.key);
         const grow = Math.max(phase.ms, 1);
         return (

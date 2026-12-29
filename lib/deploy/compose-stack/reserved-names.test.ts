@@ -200,3 +200,28 @@ test("a hostname inherited through extends is kept off the shared network like a
     "the child joined the network under a reserved name",
   );
 });
+
+test("a reserved name reaches the shared network neither by a variable nor by extends", () => {
+  assert.throws(
+    () =>
+      networksOf(
+        'services:\n  deplo:\n    image: alpine\n    networks: ["${NET:-deplo}"]\n',
+      ),
+    /answers to/,
+  );
+  // compose merges the base's networks into the service that extends it.
+  const doc = networksOf(
+    "services:\n  base:\n    image: alpine\n  deplo:\n    extends: base\n  web:\n    extends: {service: base}\n",
+  );
+  assert.deepEqual(doc.services.base.networks, ["default"]);
+  assert.deepEqual(doc.services.deplo.networks, ["default"]);
+  assert.deepEqual(doc.services.web.networks, ["default", "deplo"]);
+  assert.throws(
+    () =>
+      networksOf(
+        "services:\n  base:\n    image: alpine\n  deplo:\n    extends: base\n",
+        { domainRoutes: [route("a.example.com", "base", 80)] },
+      ),
+    /answers to/,
+  );
+});

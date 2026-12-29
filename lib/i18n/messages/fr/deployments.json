@@ -48,9 +48,9 @@
     "notDeployed": "Aucun deploy",
     "approve": {
       "title": "Faire le deploy du code de ce fork ?",
-      "description": "La pull request #{number} vient de <strong>{repo}</strong>, un dépôt que vous ne contrôlez pas.",
+      "description": "La pull request #{number} vient de <strong>{repo}</strong>, un dépôt que vous ne contrôlez pas. Vous approuvez le commit <code>{sha}</code>.",
       "aFork": "un fork",
-      "consequence": "Approuver exécute ce code sur votre serveur, et les nouveaux commits partent en deploy automatiquement. Les variables secrètes ne sont jamais données à l'aperçu d'un fork.",
+      "consequence": "Approuver exécute ce code sur votre serveur. Un nouveau commit attend de nouveau votre approbation. L'aperçu d'un fork ne reçoit aucune variable de l'App, seulement ses surcharges d'aperçu non secrètes.",
       "confirm": "Approuver et faire le deploy"
     },
     "openTip": "Ouvrir cet aperçu dans un nouvel onglet",
@@ -263,6 +263,7 @@
     "consequence": "Les Apps en cours ne sont pas touchées, mais c'est irréversible.",
     "delete": "Supprimer",
     "deleteAllTitle": "{count, plural, one {Supprimer # deploy terminé ?} other {Supprimer # deploys terminés ?}}",
+    "deleteAllAtLeast": "{count, plural, one {Supprimer au moins # deploy terminé ?} other {Supprimer au moins # deploys terminés ?}}",
     "deleteAllDescription": "Chaque deploy terminé pour <strong>{scope}</strong> est retiré, avec ses logs du build. Les builds en cours restent.",
     "deleteAll": "Tout supprimer",
     "stopAllTitle": "{count, plural, one {Arrêter # build en cours ?} other {Arrêter # builds en cours ?}}",
@@ -271,7 +272,9 @@
   },
   "row": {
     "migrating": "Une migration est encore en cours pour cette App",
+    "suspended": "Cette App est suspendue",
     "cancelFirst": "Annulez ce build avant de pouvoir le supprimer",
+    "running": "L'App exécute cette version, elle ne peut pas être supprimée",
     "select": "Sélectionner pour suppression",
     "selectLabel": "Sélectionner le deploy {sha}",
     "openLogs": "Ouvrir les logs du build de ce deploy",

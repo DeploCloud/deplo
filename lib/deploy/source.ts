@@ -10,7 +10,7 @@ export type SourcePlan =
   | { kind: "upload"; upload: UploadArchive }
   | { kind: "none" };
 
-export interface SourcePlanApp {
+interface SourcePlanApp {
   source: string;
   dockerImage?: string | null;
   repo?: GitRepo | null;

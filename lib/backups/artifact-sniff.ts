@@ -11,7 +11,7 @@ const TAR_MAGIC = "ustar";
 
 const UNPACKED_LIMIT = 4096;
 
-export interface SniffedArtifact {
+interface SniffedArtifact {
   encrypted: boolean;
 }
 

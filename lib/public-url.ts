@@ -2,6 +2,8 @@ import "server-only";
 
 import { headers } from "next/headers";
 
+import { isIpLiteral } from "./host-address";
+
 const HOST_RE = /^([a-z0-9.-]+|\[[0-9a-f:.]+\])(:\d{1,5})?$/i;
 export const PUBLIC_URL_PLACEHOLDER = "https://your-deplo-host";
 
@@ -51,6 +53,8 @@ export function passkeyRelyingParty(): { rpId: string; origin: string } | null {
     return null;
   }
   if (url.protocol !== "https:" && !isLoopbackHost(url.host)) return null;
+  // Browsers bind a passkey to a domain, never to an address.
+  if (isIpLiteral(url.hostname) && !isLoopbackHost(url.host)) return null;
   return { rpId: url.hostname, origin: url.origin };
 }
 

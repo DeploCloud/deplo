@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Evento",
     "alerts": "Avvisi",
+    "open": "Apri in {brand}",
     "test": {
       "title": "Avviso di prova di {brand}",
       "body": "Questo canale è configurato correttamente."
@@ -94,6 +95,10 @@
   },
   "backups": {
     "failed": "Backup di {label} non riuscito",
+    "missed": {
+      "title": "Backup pianificato di {label} saltato",
+      "body": "Al suo orario {why, select, down {non era in esecuzione, quindi non è stato salvato nulla. Quando è di nuovo in esecuzione, il prossimo parte come previsto.} restore {era in corso un ripristino. Il prossimo parte come previsto.} other {era ancora in corso un altro backup. Il prossimo parte come previsto.}}"
+    },
     "done": {
       "title": "Backup di {label} completato",
       "body": "{size} caricati."
@@ -103,13 +108,15 @@
       "body": "{brand} si è riavviato mentre erano in corso. Sono segnati come non riusciti."
     },
     "restoreFailed": "Ripristino di {label} non riuscito",
+    "restoreInterrupted": "Il pannello si è riavviato prima della fine del ripristino. Ripeti il ripristino.",
     "restored": {
       "title": "Ripristino di {label} completato",
       "body": "I dati sono di nuovo al loro posto."
     },
     "leftover": {
       "title": "Backup rimasti",
-      "body": "Impossibile rimuovere da {destination} i backup di un team eliminato: {error}. Elimina a mano quello che resta in {prefix}."
+      "body": "Impossibile rimuovere da {destination} i backup di un team eliminato: {error}. Elimina a mano quello che resta in {prefix}.",
+      "appBody": "Impossibile rimuovere da {destination} i backup di un'App eliminata: {error}. Elimina a mano quello che resta in {prefix}."
     }
   },
   "servers": {
@@ -147,7 +154,15 @@
       "body": "Ora al {value}%."
     },
     "cleanupFailed": "Pulizia non riuscita su {name}",
-    "leftovers": "Resti dopo un'eliminazione"
+    "leftovers": "Resti dopo un'eliminazione",
+    "startGivenUp": {
+      "title": "{name} non è ripartito",
+      "body": "{brand} ha provato per 24 ore ad avviare {name} di {team} su {server} dopo la fine della sospensione, e ha smesso. Resta fermo finché qualcuno non lo avvia. Ultimo errore: {reason}"
+    },
+    "portsNotMoved": {
+      "title": "Porte ancora su {address}",
+      "body": "{brand} ha ripreso {address} su {server}, ma non è riuscito a spostare tutte le porte. Non va a nessuno finché quelle App e quei database non fanno di nuovo un deploy o un avvio, o vengono eliminati."
+    }
   },
   "domains": {
     "drift": {
@@ -221,13 +236,41 @@
       "title": "Qui non c'è niente",
       "body": "Nessuna App su questo {brand} risponde a questo indirizzo. Se è tuo, aggiungilo come dominio alla tua App.",
       "neutral": "Nessuna App qui risponde a questo indirizzo. Se è tuo, aggiungilo come dominio alla tua App."
-    }
+    },
+    "unavailable": "Questo servizio è temporaneamente non disponibile."
   },
   "instanceEmail": {
     "poweredBy": "Powered by {product}",
     "test": {
       "subject": "Email di prova da {brand}",
       "body": "Questa è una prova da {brand}. Se la stai leggendo, le impostazioni email funzionano."
+    },
+    "activation": {
+      "subject": "Scegli la tua password per {brand}",
+      "body": "Ciao {name},\n\nIl tuo account su {brand} è pronto. Apri questo link per scegliere una password e accedere:\n\n{url}\n\nIl link dura 7 giorni e funziona una sola volta. Se smette di funzionare, chiedine uno nuovo."
+    }
+  },
+  "extensions": {
+    "paused": {
+      "title": "L'estensione {name} è in pausa",
+      "body": "Continuava a fallire, quindi {brand} ha smesso di eseguirla. Più tardi riprova da sola, oppure puoi riattivarla subito."
+    },
+    "logFull": {
+      "title": "Il log delle estensioni supera 1 GB",
+      "body": "Ci restano solo decisioni importanti e {brand} non le cancella mai, quindi continua a crescere. Le estensioni continuano a funzionare."
+    }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "Il tuo team sta finendo lo spazio su disco",
+      "body": "Ha usato almeno l'80% dello spazio su disco del suo piano. Elimina ciò che non ti serve più, oppure chiedi un piano più grande."
+    },
+    "backup": {
+      "title": "Il tuo team sta finendo lo spazio per i backup",
+      "body": "Ha usato almeno l'80% dello spazio per i backup del suo piano. Elimina i backup che non ti servono più, oppure chiedi un piano più grande."
+    },
+    "limit": {
+      "body": "Ha usato almeno l'80% del suo limite di disco. Elimina ciò che non ti serve più, oppure chiedi più spazio a un amministratore."
     }
   }
 }

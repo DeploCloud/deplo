@@ -31,8 +31,8 @@ import {
   type RepoSelection,
 } from "@/components/apps/repo-browser";
 import { GitProviderMark } from "@/components/shared/brand-icons";
-import { ConnectGitProviderDialog } from "@/components/settings/git-connect-dialog";
-import type { GitConnectionDTO } from "@/lib/data/git-connections";
+import { ConnectGitProviderDialog } from "@/components/settings/git/git-connect-dialog";
+import type { GitConnectionDTO } from "@/lib/data/git/connections";
 import type { GitProviderChoice } from "@/lib/types/git";
 
 export interface GitSourceValue {
@@ -66,7 +66,6 @@ export function GitSourcePicker({
   isInstanceAdmin,
   initial,
   onChange,
-  manageHref = "/settings/git",
 }: {
   connections: GitConnectionDTO[];
   providers: GitProviderChoice[];
@@ -78,7 +77,6 @@ export function GitSourcePicker({
     branch?: string;
   };
   onChange: (value: GitSourceValue) => void;
-  manageHref?: string;
 }) {
   const t = useTranslations("newApp");
   const router = useRouter();
@@ -263,7 +261,7 @@ export function GitSourcePicker({
               className="gap-2"
               onSelect={() =>
                 router.push(
-                  `${manageHref}?next=${encodeURIComponent(
+                  `/settings/git?next=${encodeURIComponent(
                     window.location.pathname + window.location.search,
                   )}`,
                 )

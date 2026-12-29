@@ -98,6 +98,7 @@
     "portProblem": "Pick a port between {min} and {max}, or click Generate.",
     "noChangePermission": "You don't have permission to change this database",
     "noPublishPermission": "You don't have permission to publish ports",
+    "needsDedicatedIp": "A public database needs an address of your own, and your databases use the server's shared one.",
     "hostPort": "Host port",
     "hostPortInfo": "Port clients connect to. Use a free unprivileged port ({min}-{max}), or click Generate.",
     "exposePublicly": "Expose publicly",
@@ -194,8 +195,9 @@
     "newPasswordInfo": "Leave empty to auto-generate a strong password. No quotes, spaces, or URL characters.",
     "newPassword": "New password (optional)",
     "newPasswordPlaceholder": "Leave empty to auto-generate",
-    "newConnection": "New connection string - shown once, copy it now.",
-    "rotating": "Rotating"
+    "newConnection": "New connection string",
+    "rotateConfirmTitle": "Rotate the password of {name}?",
+    "rotateConfirmBody": "The old password stops working right away. Connected apps get the new one when you redeploy them; anything else that uses it needs the new connection string."
   },
   "connectedApps": {
     "title": "Connected apps",

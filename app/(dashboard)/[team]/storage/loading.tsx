@@ -16,10 +16,8 @@ import {
   useCardsSlide,
   useSkeletonSlide,
 } from "@/components/shared/cards-slide";
-import {
-  DatabasesToolbar,
-  gridClass,
-} from "@/components/storage/databases-grid";
+import { DatabasesToolbar } from "@/components/storage/databases-toolbar";
+import { gridClass } from "@/components/storage/databases-grid";
 import { DatabaseCardSkeleton } from "@/components/storage/database-card";
 import { MARQUEE_BOX } from "@/components/shared/card-selection";
 

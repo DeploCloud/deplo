@@ -12,14 +12,10 @@ export function DbVersionInput({
   engine,
   value,
   onChange,
-  id,
-  className,
 }: {
   engine: DatabaseType;
   value: string;
   onChange: (value: string) => void;
-  id?: string;
-  className?: string;
 }) {
   const t = useTranslations("appSettings");
   const load = React.useCallback(async (): Promise<VersionItem[]> => {
@@ -45,8 +41,6 @@ export function DbVersionInput({
       onChange={onChange}
       load={load}
       placeholder={t("example", { value: "18" })}
-      id={id}
-      className={className}
     />
   );
 }

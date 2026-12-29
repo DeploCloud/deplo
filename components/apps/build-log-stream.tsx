@@ -21,6 +21,7 @@ import {
   useLogFilters,
   BUILD_LEVELS,
 } from "@/components/logs/log-filters";
+import { CapabilityTip, useAppCan } from "@/components/apps/app-capabilities";
 import { BuildPhaseBar } from "@/components/apps/build-phase-bar";
 import { Ping } from "@/components/motion/loops";
 import { useCooldown } from "@/components/shared/live-state";
@@ -29,9 +30,10 @@ import {
   isDeploymentLive,
   waitOf,
   type DeployWait,
-} from "@/lib/deployment-status";
-import { stripAnsi } from "@/lib/ansi";
-import { levelLabelPadded } from "@/lib/log-levels";
+} from "@/lib/apps/deployment-status";
+import { stripAnsi } from "@/lib/logs/ansi";
+import { levelLabelPadded } from "@/lib/logs/log-levels";
+import { useHydrated } from "@/components/shared/use-hydrated";
 import { formatClockTime } from "@/lib/utils";
 import type {
   DeploymentStatus,
@@ -95,6 +97,7 @@ export function BuildLogStream({
   levelFilter?: { levels: LogLevel[] };
 }) {
   const t = useTranslations("deployments.buildLog");
+  const hydrated = useHydrated();
   const ts = useTranslations("shared");
   const [logs, setLogs] = React.useState<LogLine[]>([]);
   const [status, setStatus] = React.useState<DeploymentStatus>(initialStatus);
@@ -112,6 +115,7 @@ export function BuildLogStream({
   const programmaticScroll = React.useRef(false);
 
   const live = isDeploymentLive(status);
+  const canStop = useAppCan("deploy_apps");
 
   const router = useRouter();
   const [stopping, startStop] = React.useTransition();
@@ -207,7 +211,7 @@ export function BuildLogStream({
       shown
         .map(
           (l) =>
-            `[${formatClockTime(l.ts)}] ${levelLabelPadded(l.level)} ${stripAnsi(l.text)}`,
+            `[${formatClockTime(l.ts, { local: true })}] ${levelLabelPadded(l.level)} ${stripAnsi(l.text)}`,
         )
         .join("\n"),
     [shown],
@@ -256,16 +260,18 @@ export function BuildLogStream({
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {live && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={stopBuild}
-                disabled={stopping}
-                className="h-9 border-destructive/40 text-destructive hover:bg-destructive-wash-strong hover:text-destructive"
-              >
-                <Ban />
-                {stopping ? ts("status.stopping") : t("stop")}
-              </Button>
+              <CapabilityTip cap="deploy_apps">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={stopBuild}
+                  disabled={stopping || !canStop}
+                  className="h-9 border-destructive/40 text-destructive hover:bg-destructive-wash-strong hover:text-destructive"
+                >
+                  <Ban />
+                  {stopping ? ts("status.stopping") : t("stop")}
+                </Button>
+              </CapabilityTip>
             )}
             <CopyButton value={logText} label={t("copy")} className="h-9" />
             <DownloadButton
@@ -287,7 +293,7 @@ export function BuildLogStream({
               key={hidden + i}
               level={l.level}
               text={l.text}
-              time={formatClockTime(l.ts)}
+              time={formatClockTime(l.ts, { local: hydrated })}
               highlight={filters.highlight}
             />
           ))}

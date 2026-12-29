@@ -48,9 +48,9 @@
     "notDeployed": "Nessun deploy",
     "approve": {
       "title": "Fare il deploy del codice di questo fork?",
-      "description": "La pull request #{number} arriva da <strong>{repo}</strong>, un repository che non controlli.",
+      "description": "La pull request #{number} arriva da <strong>{repo}</strong>, un repository che non controlli. Stai approvando il commit <code>{sha}</code>.",
       "aFork": "un fork",
-      "consequence": "Approvando esegui quel codice sul tuo server, e i nuovi commit vanno in deploy da soli. Le variabili segrete non vengono mai date all'anteprima di un fork.",
+      "consequence": "Approvando esegui quel codice sul tuo server. Un nuovo commit aspetta di nuovo la tua approvazione. L'anteprima di un fork non riceve le variabili dell'App, solo gli override delle anteprime non segreti.",
       "confirm": "Approva e fai il deploy"
     },
     "openTip": "Apri questa anteprima in una nuova scheda",
@@ -263,6 +263,7 @@
     "consequence": "Le App in esecuzione non cambiano, ma non si può annullare.",
     "delete": "Elimina",
     "deleteAllTitle": "{count, plural, one {Eliminare # deploy finito?} other {Eliminare # deploy finiti?}}",
+    "deleteAllAtLeast": "{count, plural, one {Eliminare almeno # deploy finito?} other {Eliminare almeno # deploy finiti?}}",
     "deleteAllDescription": "Ogni deploy finito per <strong>{scope}</strong> viene rimosso, con i suoi log della build. Le build in corso restano.",
     "deleteAll": "Elimina tutti",
     "stopAllTitle": "{count, plural, one {Fermare # build in corso?} other {Fermare # build in corso?}}",
@@ -271,7 +272,9 @@
   },
   "row": {
     "migrating": "Questa App è ancora in fase di migrazione",
+    "suspended": "Questa App è sospesa",
     "cancelFirst": "Annulla questa build prima di poterla eliminare",
+    "running": "L'App esegue questa versione, quindi non si può eliminare",
     "select": "Seleziona per l'eliminazione",
     "selectLabel": "Seleziona il deploy {sha}",
     "openLogs": "Apri i log della build di questo deploy",

@@ -7,18 +7,19 @@ import {
   isInstanceAdmin,
   requireActiveTeamId,
 } from "@/lib/membership";
+import { capsServerChoice } from "@/lib/data/team-lifecycle/ceiling";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { NewAppWizard } from "@/components/apps/new-app-wizard/new-app-wizard";
 import { FocusFrame } from "@/components/apps/new-app-wizard/focus-frame";
-import { getTemplateBlueprint } from "@/lib/templates-blueprint";
+import { getTemplateBlueprint } from "@/lib/templates/blueprint";
 import {
   listBuildServerChoices,
   listServerChoices,
 } from "@/lib/data/servers/roster";
-import { listGithubInstallations } from "@/lib/data/github";
-import { listGitConnections } from "@/lib/data/git-connections";
-import { listNewRepos } from "@/lib/data/new-repos";
+import { listGithubInstallations } from "@/lib/data/git/github";
+import { listGitConnections } from "@/lib/data/git/connections";
+import { listNewRepos } from "@/lib/data/git/new-repos";
 import { WizardCard } from "@/components/apps/wizard/wizard-card";
 import { NewRepoList } from "@/components/apps/new-repo-list";
 import { gitProviderChoices } from "@/lib/git/provider-choices";
@@ -36,12 +37,14 @@ import {
   templateLogoDataUri,
 } from "@/lib/templates/catalog";
 import { loadComposeFromUrl } from "@/lib/templates/from-url";
+import { runWithLocale } from "@/lib/i18n/request-locale";
+import { composeFacts } from "@/lib/deploy/compose-lint/facts";
 import {
   cloneHostLabel,
   parseCloneSource,
   suggestedRepoName,
 } from "@/lib/git/clone-source";
-import { listCloneDestinations } from "@/lib/data/clone-repository";
+import { listCloneDestinations } from "@/lib/data/git/clone-repository";
 import { instanceAdminNames } from "@/lib/data/members/instance-admins";
 import type { WizardClone } from "@/components/apps/new-app-wizard/types";
 import { docsUrl } from "@/lib/docs";
@@ -177,7 +180,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
 
   const imported =
     !template && !cloneSource && composeParam
-      ? await loadComposeFromUrl(composeParam)
+      ? await runWithLocale(locale, () => loadComposeFromUrl(composeParam))
       : null;
   if (imported && !imported.ok)
     return (
@@ -229,6 +232,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     sharedVars,
     instanceAdmin,
     cloneTargets,
+    deploPicks,
   ] = await Promise.all([
     listServerChoices(),
     listBuildServerChoices(),
@@ -242,6 +246,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
           unreachable: [],
         }))
       : null,
+    requireActiveTeamId().then(capsServerChoice),
   ]);
   const adminNames =
     servers.length === 0 && !instanceAdmin ? await instanceAdminNames() : [];
@@ -267,6 +272,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     <FocusFrame exitHref={exitHref} narrow={Boolean(spec || clone)}>
       <NewAppWizard
         servers={servers}
+        serverChoice={!deploPicks}
         buildServers={buildServers}
         sharedVars={sharedVars.map((v) => ({
           id: v.id,
@@ -293,6 +299,9 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
                 logo,
                 veil,
                 compose: blueprint?.compose ?? "",
+                facts: blueprint?.compose
+                  ? composeFacts(blueprint.compose)
+                  : undefined,
                 env: blueprint?.env ?? [],
                 expose: blueprint?.expose ?? null,
                 exposes: blueprint?.exposes ?? [],
@@ -318,6 +327,7 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
                   ],
                   logo,
                   compose: blueprint.compose,
+                  facts: composeFacts(blueprint.compose),
                   env: blueprint.env,
                   expose: blueprint.expose,
                   exposes: blueprint.exposes,

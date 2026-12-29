@@ -22,7 +22,7 @@ const SHOWN = 3;
 
 type ProblemKind = "offline" | "disk" | "memory" | "cpu";
 
-export interface FleetProblem {
+interface FleetProblem {
   id: string;
   kind: ProblemKind;
   text: string;

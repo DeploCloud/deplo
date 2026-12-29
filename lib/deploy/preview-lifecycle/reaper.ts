@@ -9,9 +9,16 @@ import { PREVIEW_TTL_DAYS_DEFAULT } from "./settings";
 import { SLOTLESS } from "./slots";
 import { teardownPreviewStack } from "./stack-teardown";
 
+// Rows that keep failing would hold the first places of every batch: each one starts after the last row of the one before.
+const startingAfter = (id: string) => [
+  sql`${appPreviewsTable.id} <= ${id}`,
+  appPreviewsTable.id,
+];
+
 export async function previewsDueForReaping(
   now: Date,
   limit: number,
+  retryAfter = "",
 ): Promise<{
   retry: { id: string; deployKey: string; tornDownAt: string | null }[];
   expired: { id: string; prNumber: number }[];
@@ -30,11 +37,15 @@ export async function previewsDueForReaping(
           eq(appPreviewsTable.state, "closed"),
           and(
             inArray(appPreviewsTable.status, [...SLOTLESS]),
-            isNotNull(appPreviewsTable.latestDeploymentId),
+            or(
+              isNotNull(appPreviewsTable.latestDeploymentId),
+              isNotNull(appPreviewsTable.serverId),
+            ),
           ),
         ),
       ),
     )
+    .orderBy(...startingAfter(retryAfter))
     .limit(limit);
 
   const expired = await getDb()
@@ -75,7 +86,7 @@ export async function retryPreviewTeardown(
   return teardownPreviewStack(p);
 }
 
-export const PREVIEW_CLOSED_RETENTION_DAYS = 7;
+const PREVIEW_CLOSED_RETENTION_DAYS = 7;
 
 export async function pruneClosedPreviews(
   now: Date,
@@ -107,7 +118,10 @@ export async function pruneClosedPreviews(
   return stale.length;
 }
 
-export async function openPreviewsForStateCheck(limit: number): Promise<
+export async function openPreviewsForStateCheck(
+  limit: number,
+  after = "",
+): Promise<
   {
     id: string;
     appId: string;
@@ -133,6 +147,6 @@ export async function openPreviewsForStateCheck(limit: number): Promise<
         ne(appsTable.repoRepo, ""),
       ),
     )
-    .orderBy(appPreviewsTable.updatedAt)
+    .orderBy(...startingAfter(after))
     .limit(limit);
 }

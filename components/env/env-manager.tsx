@@ -28,12 +28,14 @@ import {
   rowKey,
   type EnvRow,
 } from "@/components/env/env-manager-rows";
-import { EnvVarDialog } from "@/components/env/env-var-dialog";
+import { onDemand } from "@/components/shared/on-demand";
 import { EnvAddButton, type AddKind } from "@/components/env/env-add-button";
 import { EnvDraftRows } from "@/components/env/env-drafts";
+import { useDialogTarget } from "@/components/shared/use-dialog-target";
 import {
   hasContent,
   newDraft,
+  unsavedDrafts,
   type Draft,
   type KnownVar,
 } from "@/components/env/env-drafts-model";
@@ -51,7 +53,7 @@ import {
 import { useEnvFilters } from "@/components/env/env-filters/use-env-filters";
 import { gqlAction } from "@/lib/graphql-client";
 import type { EnvVarDTO } from "@/lib/types/env";
-import type { EnvExampleKeyDTO } from "@/lib/data/env-example";
+import type { EnvExampleKeyDTO } from "@/lib/data/env/example";
 import type { AppSharedVarDTO } from "@/lib/data/shared-vars/app-view";
 import type { SharedVarDTO } from "@/lib/data/shared-vars/team-view";
 import type { TeamEnvironment } from "@/lib/data/environments";
@@ -60,6 +62,10 @@ import type {
   ProjectRef,
 } from "@/components/env/shared-var-wizard/types";
 import { NoEnvVarsArt, NoMatchingEnvVarsArt } from "@/components/art/data";
+
+const EnvVarDialog = onDemand(() =>
+  import("@/components/env/env-var-dialog").then((m) => m.EnvVarDialog),
+);
 
 export function EnvManager({
   appId,
@@ -88,12 +94,13 @@ export function EnvManager({
 }) {
   const t = useTranslations("env");
   const savedToast = useSavedToast();
-  const [editing, setEditing] = React.useState<EnvVarDTO | null>(null);
-  const [addOpen, setAddOpen] = React.useState(false);
+  const dialog = useDialogTarget<{
+    editing: EnvVarDTO | null;
+    tab?: AddKind;
+  }>();
   const [deleteId, setDeleteId] = React.useState<string | null>(null);
   const [opened, setOpened] = React.useState<ReadonlySet<string>>(new Set());
   const [drafts, setDrafts] = React.useState<Draft[]>([]);
-  const [addTab, setAddTab] = React.useState<AddKind | undefined>();
   const router = useRouter();
 
   const known = React.useMemo<KnownVar[]>(
@@ -166,7 +173,8 @@ export function EnvManager({
       if (!res.ok) toast.error(res.error);
       return false;
     }
-    setDrafts([]);
+    // What was typed while it saved, or has no name yet, is not saved: it stays.
+    setDrafts((prev) => unsavedDrafts(prev, list));
     const { added, skippedSecrets, autoLinked } = res.data;
     // The bar says Saved; a toast only for what it can't say.
     if (skippedSecrets > 0 || autoLinked.length > 0)
@@ -276,14 +284,11 @@ export function EnvManager({
 
   const addButton = (size: "sm" | "default") => (
     <EnvAddButton
+      appId={appId}
       size={size}
       disabled={loading}
       onAdd={addDraft}
-      onMore={(kind) => {
-        setEditing(null);
-        setAddTab(kind);
-        setAddOpen(true);
-      }}
+      onMore={(tab) => dialog.show({ editing: null, tab })}
     />
   );
 
@@ -292,7 +297,7 @@ export function EnvManager({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-medium">{t("page.title")}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
             {t("manager.description")}
           </p>
         </div>
@@ -370,11 +375,7 @@ export function EnvManager({
                   row={row}
                   open={opened.has(rowKey(row))}
                   onToggle={() => toggleOpen(rowKey(row))}
-                  onEdit={() => {
-                    setEditing(row);
-                    setAddTab(undefined);
-                    setAddOpen(true);
-                  }}
+                  onEdit={() => dialog.show({ editing: row })}
                   onDelete={() => setDeleteId(row.id)}
                 />
               ) : (
@@ -396,12 +397,12 @@ export function EnvManager({
       </EnvBulkSelection>
 
       <EnvVarDialog
-        key={`${editing?.id ?? "new"}:${addTab ?? ""}`}
-        tab={addTab}
-        open={addOpen}
-        onOpenChange={setAddOpen}
+        key={dialog.key}
+        tab={dialog.target?.tab}
+        open={dialog.open}
+        onOpenChange={dialog.onOpenChange}
         appId={appId}
-        editing={editing}
+        editing={dialog.target?.editing ?? null}
         existingKeys={vars.filter((v) => v.type === "plain").map((v) => v.key)}
         appKeys={vars.map((v) => v.key)}
         sharedVars={sharedVars}

@@ -7,7 +7,9 @@
     "unknown": "Rol de servidor \"{role}\" desconocido. Elige \"everything\", \"build\" o \"storage\".",
     "importOnly": "{server} se instaló solo para importar desde otra plataforma. Vuelve a ejecutar el comando de instalación en el host para usarlo como un servidor normal.",
     "importByWizard": "Un origen de migración lo crea el asistente de importación, que instala el agente en el host de la otra plataforma por ti.",
-    "storageOnly": "Este servidor se instaló solo para guardar copias de seguridad y no puede ejecutar Apps. Vuelve a ejecutar el comando de instalación en el host para cambiarlo."
+    "storageOnly": "Este servidor se instaló solo para guardar copias de seguridad y no puede ejecutar Apps. Vuelve a ejecutar el comando de instalación en el host para cambiarlo.",
+    "previews": "Estas Apps ejecutan sus vistas previas en este servidor: {names}{more, plural, =0 {} one { y otra más} other { y # más}}. Asígnales antes otro servidor para las vistas previas.",
+    "builds": "Estas Apps se compilan en este servidor: {names}{more, plural, =0 {} one { y otra más} other { y # más}}. Asígnales antes otro servidor de compilación."
   },
   "backupsOnlyBuild": "{server} solo guarda copias de seguridad - no puede compilar.",
   "migrationSource": "{server} es un origen de migración - {brand} solo lee de él, no lo gestiona.",
@@ -93,5 +95,38 @@
     "timedOut": "Este servidor no respondió a tiempo - puede estar sobrecargado o ser inalcanzable.",
     "offline": "Este servidor está sin conexión. Comprueba que la máquina está encendida y conectada a internet."
   },
-  "readinessMigrationSource": "{server} es un origen de migración - ahí no se hace deploy de nada, así que no hay preparación que comprobar."
+  "readinessMigrationSource": "{server} es un origen de migración - ahí no se hace deploy de nada, así que no hay preparación que comprobar.",
+  "hosting": {
+    "sharedUserIds": "{server} no puede mantener separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Añádelo de nuevo y acéptalo en Avanzado, o instálalo en una máquina virtual.",
+    "agentTooOld": "El agente del servidor {server} es demasiado antiguo para decir si mantiene separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Actualízalo primero.",
+    "unavailable": "{server} no se puede usar en este momento. Elige otro servidor o pregunta a tu proveedor.",
+    "auditTooOld": "Este agente del servidor es demasiado antiguo para comprobar qué alcanzan las Apps de los clientes. Actualízalo primero."
+  },
+  "ipPool": {
+    "agentTooOld": "Este agente del servidor es demasiado antiguo para las direcciones dedicadas. Actualízalo primero.",
+    "dockerTooOld": "Docker en este servidor es demasiado antiguo para que el tráfico de un equipo salga de su propia dirección. Necesita la versión 28 o posterior.",
+    "notAnAddress": "{address} no es una dirección IP.",
+    "kindInvalid": "Elige compartida o dedicada.",
+    "held": "Un equipo tiene {address}. Libérala primero.",
+    "bindFailed": "{server} no pudo tomar {address}. Comprueba que la dirección llega a él.",
+    "notDedicated": "{address} no es una dirección dedicada de este servidor. Márcala primero como dedicada.",
+    "taken": "{address} ya pertenece a un equipo.",
+    "portsLeftOn": "{address} aún no se puede asignar: los puertos de {names} siguen en ella. Se libera cuando hagan otro deploy o se inicien de nuevo, o se quiten de este servidor.",
+    "appElsewhere": "Esa App no está en este equipo, o no está en este servidor.",
+    "notAssigned": "Esa dirección ya no está asignada.",
+    "usual": "{address} no puede ser de un solo equipo: {server} sale por ella, igual que todos los equipos sin una dirección propia.",
+    "notASubnet": "{cidr} no es una subred. Escríbela como 203.0.113.0/29, de /16 a /32, o como 2001:db8::/64, de /32 a /128.",
+    "subnetOverlaps": "{cidr} se solapa con {other}, que está en {server}.",
+    "subnetInUse": "{count, plural, one {# dirección} other {# direcciones}} de {cidr} en uso. Recupéralas primero.",
+    "subnetFull": "Este equipo ya usa {max} direcciones en este servidor, el máximo posible.",
+    "notYours": "{address} no está en una subred de este equipo, o se dejó fuera de ella.",
+    "wholeTeamOnly": "Solo quien ve todo el equipo puede darle una dirección. Elige una App."
+  },
+  "networkLogs": {
+    "hostingOnly": "Solo un {brand} de hosting guarda logs de red.",
+    "host": "{host} no es un dominio. Escríbelo sin https:// ni ruta.",
+    "time": "Escribe una fecha y una hora válidas.",
+    "window": "Busca de 1 minuto a 24 horas antes y después.",
+    "port": "Un puerto es un número del 1 al 65535."
+  }
 }

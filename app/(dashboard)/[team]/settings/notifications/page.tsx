@@ -5,7 +5,9 @@ import {
   getWebPushPublicKey,
   listNotificationChannels,
 } from "@/lib/data/notifications";
+import { getTeamIdentity } from "@/lib/data/teams";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
+import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { NotificationsPanel } from "@/components/settings/notifications-panel";
 import { NotificationsLockedArt } from "@/components/art/access";
 
@@ -25,19 +27,22 @@ export default async function SettingsNotificationsPage() {
         graphic={<NotificationsLockedArt />}
         title={t("title")}
         description={t("description")}
-        what={t("outsideWhat")}
       />
     );
-  const [channels, vapidPublicKey] = await Promise.all([
+  const [channels, vapidPublicKey, team] = await Promise.all([
     listNotificationChannels(),
     getWebPushPublicKey(),
+    getTeamIdentity(),
   ]);
 
   return (
-    <NotificationsPanel
-      initial={channels}
-      vapidPublicKey={vapidPublicKey}
-      canManage={canManage}
-    />
+    <ExtensionSlots of={{ "notifications.add": [] }}>
+      <NotificationsPanel
+        initial={channels}
+        vapidPublicKey={vapidPublicKey}
+        canManage={canManage}
+        team={team}
+      />
+    </ExtensionSlots>
   );
 }

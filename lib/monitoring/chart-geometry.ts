@@ -32,28 +32,3 @@ export function downsample<T>(pts: readonly T[], n: number): T[] {
   out.push(pts[pts.length - 1]);
   return out;
 }
-
-export function gaugeFraction(value: number, full: number): number {
-  if (!Number.isFinite(value) || !Number.isFinite(full) || full <= 0) return 0;
-  return clamp(value / full, 0, 1);
-}
-
-function onCircle(cx: number, cy: number, r: number, deg: number): XY {
-  const rad = ((deg - 90) * Math.PI) / 180;
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
-}
-
-export function arcPath(
-  cx: number,
-  cy: number,
-  r: number,
-  startDeg: number,
-  endDeg: number,
-): string {
-  const sweep = endDeg - startDeg;
-  if (sweep <= 0) return "";
-  const a = onCircle(cx, cy, r, startDeg);
-  const b = onCircle(cx, cy, r, Math.min(endDeg, startDeg + 359.99));
-  const large = sweep > 180 ? 1 : 0;
-  return `M${a.x.toFixed(2)},${a.y.toFixed(2)}A${r},${r} 0 ${large} 1 ${b.x.toFixed(2)},${b.y.toFixed(2)}`;
-}

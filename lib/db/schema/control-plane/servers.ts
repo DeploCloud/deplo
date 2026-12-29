@@ -36,7 +36,7 @@ export const servers = pgTable(
     agentNextCertPem: text("agent_next_cert_pem"),
     // The server the installer enrolled for the machine Deplo runs on: known by identity, never by address.
     deploHost: boolean("deplo_host").notNull().default(false),
-    // Where its agent link last came from, as the panel's proxy saw it: shown, never trusted.
+    // Where its agent link last came from, as the panel's proxy saw it: never an identity, a DNS target only as the last resort.
     connectedFrom: text("connected_from"),
     // That address is none of its own (the agent's reported ones or its stored one): it is behind a router.
     behindRouter: boolean("behind_router").notNull().default(false),
@@ -65,6 +65,10 @@ export const servers = pgTable(
     // When Deplo first read the certificates already on its proxy into its own list; null = not yet.
     certificatesImportedAt: isoTimestamptz("certificates_imported_at"),
     importOnly: boolean("import_only").notNull().default(false),
+    // Hosting: accepted without userns-remap, so its containers share user ids.
+    acceptSharedUserIds: boolean("accept_shared_user_ids")
+      .notNull()
+      .default(false),
     uninstallNextAt: isoTimestamptz("uninstall_next_at"),
     uninstallAttempts: integer("uninstall_attempts").notNull().default(0),
     uninstallError: text("uninstall_error").notNull().default(""),

@@ -12,17 +12,18 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { Badge } from "@/components/ui/badge";
+import { leavePage } from "@/components/apps/unsaved-changes-guard";
 import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
 import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
+import { useCanCreateTeam } from "@/components/teams/team-plan";
 import { useFlatPathname, useRouter } from "@/lib/nav";
-import { teamSwitchDestination } from "@/lib/team-switch";
+import { teamSwitchDestination } from "@/lib/ui/team-switch";
 import { withTeam } from "@/lib/team-path";
 import { NAV } from "./nav-config/main-nav";
 import { MOBILE_TABS } from "./nav-config/mobile-tabs";
 import { canSee } from "./nav-config/nav-item";
-import { SETTINGS_NAV } from "./nav-config/settings-nav";
 import { useNavSections } from "./use-nav-sections";
-import { useExtensionNav } from "./extension-pages";
+import { useExtensionNav, useInstanceArea } from "./extension-pages";
 import {
   Card,
   Label,
@@ -38,16 +39,7 @@ import type { TeamIdentity, TeamSummary } from "@/lib/types/team";
 
 const IN_PILL = new Set(MOBILE_TABS.map((t) => t.href));
 
-// Everything the pill has no room for: account, teams, the other sections and settings.
-export function MobileMorePanel({
-  user,
-  team,
-  teams,
-  capabilities,
-  isAdmin,
-  hasSecondFactor,
-  onClose,
-}: {
+interface MorePanelProps {
   user: PublicUser;
   team: TeamIdentity;
   teams: TeamSummary[];
@@ -55,7 +47,25 @@ export function MobileMorePanel({
   isAdmin: boolean;
   hasSecondFactor: boolean;
   onClose: () => void;
-}) {
+}
+
+// Everything the pill has no room for: account, teams, the other sections and settings.
+export function MobileMorePanel({
+  open,
+  ...props
+}: MorePanelProps & { open: boolean }) {
+  return open ? <Panel {...props} /> : null;
+}
+
+function Panel({
+  user,
+  team,
+  teams,
+  capabilities,
+  isAdmin,
+  hasSecondFactor,
+  onClose,
+}: MorePanelProps) {
   const t = useTranslations("shell.more");
   const nav = useTranslations("shell.nav");
   const pathname = useFlatPathname();
@@ -63,7 +73,9 @@ export function MobileMorePanel({
   const [createOpen, setCreateOpen] = React.useState(false);
   const caps = new Set(capabilities);
   const here = useNavSections(capabilities, isAdmin);
-  const extensionPages = useExtensionNav();
+  const extensions = useExtensionNav(pathname);
+  const instance = useInstanceArea(pathname);
+  const canCreateTeam = useCanCreateTeam();
   const inService = here.menu === "service" || here.menu === "service-settings";
 
   React.useEffect(() => {
@@ -80,15 +92,18 @@ export function MobileMorePanel({
 
   function switchTo(target: TeamSummary) {
     if (target.id === team.id) return onClose();
-    router.replace(withTeam(teamSwitchDestination(pathname), target.slug));
+    const dest = withTeam(teamSwitchDestination(pathname), target.slug);
+    leavePage(() => router.replace(dest));
   }
 
-  const workspace = NAV.flatMap((s) => s.items).filter(
-    (i) => !IN_PILL.has(i.href) && canSee(i, caps, isAdmin),
-  );
-  const settings = SETTINGS_NAV.filter(
-    (s) => !s.backLink && s.title !== "account",
-  )
+  const workspace = [
+    ...NAV.flatMap((s) => s.items).filter(
+      (i) => !IN_PILL.has(i.href) && canSee(i, caps, isAdmin),
+    ),
+    ...extensions.entries,
+  ];
+  const settings = instance.settings
+    .filter((s) => !s.backLink && s.title !== "account")
     .map((s) => ({
       key: s.title,
       title:
@@ -107,6 +122,14 @@ export function MobileMorePanel({
       <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-tight">
         {nav("label.more")}
       </h1>
+
+      {instance.entries.length > 0 && (
+        <Card className="mt-4">
+          {instance.entries.map((i) => (
+            <NavRow key={i.href} item={i} onClick={onClose} />
+          ))}
+        </Card>
+      )}
 
       <Card className="mt-4">
         <Row href="/settings/account" onClick={onClose}>
@@ -141,9 +164,15 @@ export function MobileMorePanel({
         </Row>
       </Card>
 
-      {inService && (
+      {(inService || extensions.open) && (
         <>
-          <Label>{here.appSlug ? t("thisApp") : t("thisDatabase")}</Label>
+          <Label>
+            {extensions.open
+              ? t("thisExtension")
+              : here.appSlug
+                ? t("thisApp")
+                : t("thisDatabase")}
+          </Label>
           <Card>
             {here.sections
               .filter((sec) => !sec.backLink)
@@ -171,10 +200,12 @@ export function MobileMorePanel({
             {other.id === team.id && <Check className="size-5 shrink-0" />}
           </Row>
         ))}
-        <Row onClick={() => setCreateOpen(true)}>
-          <RowIcon icon={Plus} />
-          <Text title={t("createTeam")} />
-        </Row>
+        {canCreateTeam && (
+          <Row onClick={() => setCreateOpen(true)}>
+            <RowIcon icon={Plus} />
+            <Text title={t("createTeam")} />
+          </Row>
+        )}
       </Card>
 
       {workspace.length > 0 && (
@@ -189,21 +220,12 @@ export function MobileMorePanel({
                 className="flex h-14 items-center gap-2.5 rounded-lg border border-border bg-card px-3.5 font-medium"
               >
                 <i.icon className="size-[19px] shrink-0 text-muted-foreground" />
-                <span className="truncate">{nav(`label.${i.label}`)}</span>
+                <span className="truncate">
+                  {i.text ?? nav(`label.${i.label}`)}
+                </span>
               </Link>
             ))}
           </div>
-        </>
-      )}
-
-      {extensionPages.length > 0 && (
-        <>
-          <Label>{nav("label.extensions")}</Label>
-          <Card>
-            {extensionPages.map((i) => (
-              <NavRow key={i.href} item={i} onClick={onClose} />
-            ))}
-          </Card>
         </>
       )}
 
@@ -227,7 +249,9 @@ export function MobileMorePanel({
         />
       </Card>
 
-      <CreateTeamDialog open={createOpen} onOpenChange={setCreateOpen} />
+      {canCreateTeam && (
+        <CreateTeamDialog open={createOpen} onOpenChange={setCreateOpen} />
+      )}
     </nav>
   );
 }

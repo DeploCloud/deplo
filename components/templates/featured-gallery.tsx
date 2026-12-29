@@ -9,7 +9,7 @@ import type { StoreTemplate } from "@/components/templates/store-template";
 import { templateHref, type OverviewPlacement } from "@/lib/overview-links";
 import { cn } from "@/lib/utils";
 
-export interface Feature {
+interface Feature {
   template: StoreTemplate;
   headline: string;
   image: string;

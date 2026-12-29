@@ -16,7 +16,7 @@ import { userError } from "../../i18n/user-error";
 type Preview = typeof appPreviewsTable.$inferSelect;
 
 /** The entry that removes a preview's stack from the server it is on, now or once that server answers. */
-export function previewTeardown(
+function previewTeardown(
   p: Pick<Preview, "id" | "deployKey" | "prNumber">,
   app: Pick<App, "name" | "teamId">,
   serverId: string,

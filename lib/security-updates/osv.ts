@@ -1,6 +1,7 @@
 import { cvss3Tenths } from "./cvss";
 import type { OsvQuery } from "./ecosystem";
 import { rangesOf, type AffectedRange } from "./versions";
+import { messageOf } from "../utils";
 
 const OSV_API = "https://api.osv.dev/v1";
 const BATCH = 1000;
@@ -13,7 +14,7 @@ export interface OsvHit {
 }
 
 // One affected package of one OSV record: what security_findings are built from.
-export interface OsvAffectedRow {
+interface OsvAffectedRow {
   vulnId: string;
   ecosystem: string;
   name: string;
@@ -60,9 +61,7 @@ async function osvFetch(path: string, init: RequestInit, timeoutMs: number) {
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (e) {
-    throw new OsvUnavailableError(
-      `OSV.dev did not answer: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    throw new OsvUnavailableError(`OSV.dev did not answer: ${messageOf(e)}`);
   }
   return res;
 }
@@ -120,7 +119,7 @@ export async function osvVuln(id: string): Promise<OsvRecord | null> {
   return (await res.json()) as OsvRecord;
 }
 
-export function severityOfTenths(tenths: number): Severity | null {
+function severityOfTenths(tenths: number): Severity | null {
   if (tenths >= 90) return "critical";
   if (tenths >= 70) return "high";
   if (tenths >= 40) return "medium";
@@ -154,7 +153,7 @@ function recordConditional(lists: (OsvSeverity[] | undefined)[]) {
   return said.length ? said.every(Boolean) : null;
 }
 
-export interface RecordSeverity {
+interface RecordSeverity {
   severity: Severity | null;
   cvssTenths: number | null;
   conditional: boolean | null;

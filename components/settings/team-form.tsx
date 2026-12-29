@@ -19,7 +19,7 @@ import {
 import { avatarSeedFromName } from "@/lib/apps/avatar-shared";
 import { gqlAction } from "@/lib/graphql-client";
 
-export function TeamForm({
+function TeamForm({
   name: initialName,
   avatarUrl,
   canManage = true,
@@ -64,7 +64,6 @@ export function TeamForm({
             <AvatarPicker
               label={t("changePicture")}
               hasImage={Boolean(avatar.url)}
-              quiet
               sources={{
                 team: true,
                 choice: avatar.choice,

@@ -140,3 +140,16 @@ test("an unreadable file is withheld whole", () => {
   assert.ok(!out.includes("s3cret"));
   assert.equal(yaml.load(out), null);
 });
+
+test("the query of a URL is masked, a router's regex is not", () => {
+  const out = redactComposeForDisplay(`services:
+  web:
+    build:
+      context: https://git.example.com/app.tgz?private_token=s3cretQUERY&x=1#main
+    labels:
+      traefik.http.middlewares.r.redirectregex.regex: ^https?://(?:www\\.)?(.+)
+`);
+  assert.ok(!out.includes("s3cret"));
+  assert.ok(out.includes(`https://git.example.com/app.tgz?${MASKED}#main`));
+  assert.ok(out.includes("^https?://(?:www\\.)?(.+)"));
+});

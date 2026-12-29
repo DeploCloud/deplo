@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
 
 import { __setExtractLimitsForTest, extractArchive } from "./upload";
+import { uploadNameFromHeader, uploadNameHeader } from "./upload-shared";
 
 // One deflated entry per file; `declared` lies about the inflated size like a crafted upload can.
 function makeZip(files: { name: string; data: Buffer; declared?: number }[]) {
@@ -140,6 +141,21 @@ describe("extractArchive", () => {
     );
   });
 
+  test("a zip packed on Windows extracts, though unzip warns about it", async () => {
+    const zip = await archiveAt(
+      "windows.zip",
+      makeZip([
+        { name: "site\\index.html", data: Buffer.from("<h1>win</h1>") },
+        { name: "site\\app.js", data: Buffer.from("console.log(1)") },
+      ]),
+    );
+    const root = await (await extract(zip)).run;
+    assert.equal(
+      await readFile(join(root, "index.html"), "utf8"),
+      "<h1>win</h1>",
+    );
+  });
+
   test("a tar that stops reading at its end marker still extracts", async () => {
     const prev = __setExtractLimitsForTest({ bytes: 4 * 1024 * 1024 });
     try {
@@ -163,4 +179,12 @@ describe("extractArchive", () => {
       __setExtractLimitsForTest(prev);
     }
   });
+});
+
+test("an archive's name reaches the server whatever letters it holds", () => {
+  for (const name of ["app.zip", "caffe\u0300.zip", "项目 100%.tar.gz"]) {
+    const h = new Headers({ "X-Upload-Filename": uploadNameHeader(name) });
+    assert.equal(uploadNameFromHeader(h.get("x-upload-filename")), name);
+  }
+  assert.equal(uploadNameFromHeader("50%.zip"), "50%.zip", "sent as it is");
 });

@@ -4,11 +4,11 @@ import type { Messages } from "@/lib/i18n/catalog";
 import type { FixKind } from "@/lib/security-updates/fix-kind";
 
 // securityUpdates.fix, from useTranslations or createTranslator.
-export type FixWords = ReturnType<
+type FixWords = ReturnType<
   typeof createTranslator<Messages, "securityUpdates.fix">
 >;
 
-export interface FixLineInput {
+interface FixLineInput {
   fix: FixKind;
   ecosystem: string;
   packageName: string;

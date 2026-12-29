@@ -6,16 +6,18 @@ import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { AnimatedHeight } from "@/components/shared/animated-height";
 import { CopyButton } from "@/components/shared/copy-button";
 import { CloudflareNote } from "@/components/domains/cloudflare-note";
-import { CloudflareIcon } from "@/components/shared/brand-icons";
+import { CloudflareIcon } from "@/components/shared/service-icons";
 import { PanelAddressDialog } from "@/components/settings/panel-address-dialog";
 import {
   useConfirmGate,
   useSavedDraft,
 } from "@/components/shared/save-bar/save-bar";
-import type { PanelHttps } from "./panel-http-card";
-import { SettingItem } from "./setting-item";
+import type { PanelHttps } from "./use-panel-https";
+import { TileRow } from "./general-parts";
+import { usePanelMoved } from "./use-panel-moved";
 import { gqlAction } from "@/lib/graphql-client";
 import { dnsRecordsFor } from "@/lib/host-address";
 import { cn } from "@/lib/utils";
@@ -23,7 +25,9 @@ import type { PanelDns } from "@/lib/data/instance-settings/panel-address";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { Spinner } from "@/components/ui/spinner";
 
-export const hostPart = (url: string) => url.replace(/^https?:\/\//i, "");
+// Trimmed: a pasted space made the same address look like a change to confirm.
+export const hostPart = (url: string) =>
+  url.trim().replace(/^https?:\/\//i, "");
 
 export function PanelAddressItem({
   settings,
@@ -45,6 +49,7 @@ export function PanelAddressItem({
     : "http";
   const tunneled = settings.panelTunnelHostname !== null;
   const confirm = useConfirmGate();
+  const moved = usePanelMoved();
   const toUrl = (value: string) =>
     value.trim() ? `${scheme}://${value.trim()}` : "";
   const draft = useSavedDraft(hostPart(current), {
@@ -52,35 +57,49 @@ export function PanelAddressItem({
     problem: (v) => (v.trim() ? null : t("required")),
     save: async (v) => {
       if (!(await confirm.ask())) return null;
+      const url = toUrl(v);
       const res = await gqlAction(
         `mutation SetPanelUrl($url: String) { setPanelUrl(url: $url) { panelUrl } }`,
-        { url: toUrl(v) },
+        { url },
       );
-      if (res.ok) void checkDns();
-      return res;
+      // The old address may never answer again, so a lost answer is not waited for here.
+      if (!res.ok && !res.lost) return res;
+      moved(url);
+      return { ok: true };
     },
   });
   const target = toUrl(draft.value);
   const dirty = draft.dirty && target !== current;
 
   const [dns, setDns] = React.useState<PanelDns | null>(null);
-  const checkDns = React.useCallback(async () => {
-    const res = await gqlAction<{ panelDns: PanelDns }, PanelDns | null>(
-      `mutation PanelDns { panelDns { status host resolved ipv6 } }`,
-      undefined,
-      (d) => d.panelDns,
-    );
-    if (!res.ok || !res.data) return;
-    setDns(res.data);
-    onDns(res.data);
-  }, [onDns]);
-
+  // What is typed is checked as it is typed: a name that points elsewhere is one the panel would not open on.
   React.useEffect(() => {
-    if (!tunneled) void checkDns();
-  }, [checkDns, tunneled]);
+    if (tunneled || !target) return;
+    let stale = false;
+    const check = async () => {
+      setDns(null);
+      const res = await gqlAction<{ panelDns: PanelDns }, PanelDns | null>(
+        `mutation PanelDns($address: String) { panelDns(address: $address) { status host resolved ipv6 } }`,
+        { address: target },
+        (d) => d.panelDns,
+      );
+      if (stale) return;
+      // Unanswered is unknown, not still checking: it would spin for good.
+      const read = res.ok ? res.data : null;
+      setDns(read ?? { status: "unknown", host: "", resolved: [], ipv6: null });
+      if (read && !dirty) onDns(read);
+    };
+    const timer = setTimeout(() => void check(), dirty ? 500 : 0);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [target, dirty, onDns, tunneled]);
+  const elsewhere =
+    dirty && (dns?.status === "pending" || dns?.status === "misconfigured");
 
   return (
-    <SettingItem
+    <TileRow
       icon={Globe}
       title={ta("address")}
       htmlFor="panel-url"
@@ -96,8 +115,8 @@ export function PanelAddressItem({
         )
       }
     >
-      <div id="panel-url-row" className="relative w-full max-w-sm">
-        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center font-mono text-sm text-muted-foreground select-none">
+      <div id="panel-url-row" className="relative mb-2 w-full">
+        <span className="pointer-events-none absolute inset-y-0 start-3 flex items-center font-mono text-sm text-muted-foreground select-none">
           {scheme}://
         </span>
         <Input
@@ -110,15 +129,17 @@ export function PanelAddressItem({
           disabled={tunneled}
           className={`w-full font-mono text-sm ${
             scheme === "https"
-              ? "pl-[calc(0.75rem_+_8ch)]"
-              : "pl-[calc(0.75rem_+_7ch)]"
+              ? "ps-[calc(0.75rem_+_8ch)]"
+              : "ps-[calc(0.75rem_+_7ch)]"
           }`}
         />
       </div>
       {tunneled ? (
         <TunnelNote />
       ) : (
-        <PanelDnsBlock dns={dns} serverIp={settings.deploHostIp} />
+        <AnimatedHeight scroll={false}>
+          <PanelDnsBlock dns={dns} serverIp={settings.deploHostIp} />
+        </AnimatedHeight>
       )}
       <PanelAddressDialog
         open={confirm.open}
@@ -126,12 +147,23 @@ export function PanelAddressItem({
         url={dirty ? target : ""}
         title={ta("moveTo", { url: target })}
         confirmLabel={ta("changeAddress")}
+        notes={[
+          ...(elsewhere
+            ? [
+                {
+                  severity: "critical" as const,
+                  text: t("notHereYet", { host: draft.value.trim() }),
+                },
+              ]
+            : []),
+          { severity: "minor", text: ta("proxyRestarts") },
+        ]}
         onConfirm={async () => {
           confirm.confirm();
           return { ok: true };
         }}
       />
-    </SettingItem>
+    </TileRow>
   );
 }
 
@@ -194,7 +226,7 @@ function PanelDnsBlock({
         {off ? t("resolvesElsewhere") : t("notResolving")}
       </p>
       {off && dns.resolved.length > 0 && (
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
           {t.rich("answersWith", {
             ips: dns.resolved.join(", "),
             mono: (c) => <span className="font-mono">{c}</span>,

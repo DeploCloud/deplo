@@ -11,6 +11,9 @@ import {
 
 import type { NavSection } from "./nav-item";
 
+/** The nav's word for whoever may read a whole server's load: the shell only, never a check. */
+export const SERVER_LOAD_NAV = "server_load";
+
 export const NAV: NavSection[] = [
   {
     items: [
@@ -74,6 +77,7 @@ export const NAV: NavSection[] = [
         icon: Activity,
         tooltip: "monitoring",
         requires: "view_metrics",
+        requiresAny: [SERVER_LOAD_NAV],
       },
     ],
   },

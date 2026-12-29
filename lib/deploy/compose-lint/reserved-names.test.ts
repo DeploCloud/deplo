@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  composeClaimedNames,
   composeClaimsReservedName,
   inheritExtendedHostnames,
 } from "./networks";
@@ -61,15 +60,6 @@ networks:
   );
 });
 
-test("composeClaimedNames lists service names AND hostnames, lowercased", () => {
-  assert.deepEqual(
-    composeClaimedNames(
-      "services:\n  Api:\n    image: alpine\n    hostname: DB-Main\n  worker:\n    image: alpine\n",
-    ).sort(),
-    ["api", "db-main", "worker"],
-  );
-});
-
 test("inheritExtendedHostnames follows a same-file extends chain and stops on a cycle", () => {
   const services: Record<string, Record<string, unknown>> = {
     a: { image: "x", hostname: "deplo" },
@@ -84,4 +74,13 @@ test("inheritExtendedHostnames follows a same-file extends chain and stops on a 
   assert.equal(services.c.hostname, "deplo");
   assert.equal(services.d.hostname, undefined);
   assert.equal(services.e.hostname, undefined);
+});
+
+test("composeClaimsReservedName: a network inherited through a same-file extends is a join", () => {
+  assert.equal(
+    composeClaimsReservedName(
+      `services:\n  base:\n    image: x\n    networks: [deplo]\n  traefik:\n    extends: {service: base}\n    networks: [own]\nnetworks:\n  own: {}`,
+    ),
+    "traefik",
+  );
 });

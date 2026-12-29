@@ -1,8 +1,12 @@
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import Link from "@/components/ui/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { isInstanceAdmin, requireActiveTeamId } from "@/lib/membership";
+import {
+  isInstanceAdmin,
+  reachesWholeTeam,
+  requireActiveTeamId,
+} from "@/lib/membership";
 import { getToken } from "@/lib/data/tokens/listing";
 import { listScopeTree } from "@/lib/data/tokens/scope-tree";
 
@@ -29,7 +33,8 @@ export async function generateMetadata(
 export default async function TokenPage(
   props: PageProps<"/[team]/settings/tokens/[id]">,
 ) {
-  const { id } = await props.params;
+  const { id, team } = await props.params;
+  if (!(await reachesWholeTeam())) redirect(`/${team}/settings/tokens`);
   const [token, canGrantInstanceAdmin, tree, activeTeamId] = await Promise.all([
     getToken(id),
     isInstanceAdmin(),

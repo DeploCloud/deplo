@@ -7,6 +7,7 @@ import { closePreview } from "../../deploy/preview-lifecycle/close";
 import { deployPreviewRow } from "../../deploy/preview-lifecycle/deploy";
 import { openOrSyncPreview } from "../../deploy/preview-lifecycle/open-sync";
 import {
+  openPreviewsForStateCheck,
   previewsDueForReaping,
   pruneClosedPreviews,
   retryPreviewTeardown,
@@ -45,6 +46,27 @@ test("a close that could not reach the host stays queued for the reaper", async 
   assert.deepEqual(
     due.retry.map((r) => r.id),
     [res.previewId],
+  );
+});
+
+test("previews that keep failing do not hold every batch", async () => {
+  await seedPreviewApp(h.db, "prj_1", { slug: "blog", maxActive: 9 });
+  for (const number of [1, 2, 3])
+    await openOrSyncPreview("prj_1", { ...PR, number }, { actor: "o" });
+  const batches = async (next: (after: string) => Promise<string[]>) => {
+    const first = await next("");
+    const second = await next(first.at(-1)!);
+    assert.equal(new Set([...first, ...second]).size, 3);
+    assert.equal(second[1], first[0], "and it comes round again");
+  };
+  await batches(async (after) =>
+    (await openPreviewsForStateCheck(2, after)).map((p) => p.id),
+  );
+  await h.db
+    .update(appPreviewsTable)
+    .set({ state: "closed", closedAt: new Date().toISOString() });
+  await batches(async (after) =>
+    (await previewsDueForReaping(new Date(), 2, after)).retry.map((p) => p.id),
   );
 });
 

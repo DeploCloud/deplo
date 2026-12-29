@@ -1,7 +1,7 @@
 import { checkImageExists, listAllTags } from "../registry/client";
 import { parseImageRef } from "../registry/image-ref";
 
-export type RegistryState =
+type RegistryState =
   | {
       status: "ok";
       digest: string;

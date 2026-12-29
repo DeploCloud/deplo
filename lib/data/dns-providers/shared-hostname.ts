@@ -31,15 +31,13 @@ export async function hostnameOwner(
   return row ?? null;
 }
 
-/** Another App's domain on this hostname that already holds its record: a new path rides on it. */
-export async function recordOfAnotherApp(
-  name: string,
-  appId: string,
-): Promise<{
+/** The record a domain on this hostname already holds: a new path rides on it. */
+export async function recordOnHostname(name: string): Promise<{
   providerId: string;
   zoneId: string;
   recordId: string;
   tunnelId: string | null;
+  address: string | null;
 } | null> {
   const [row] = await getDb()
     .select({
@@ -47,10 +45,11 @@ export async function recordOfAnotherApp(
       zoneId: domainDnsRecords.zoneId,
       recordId: domainDnsRecords.recordId,
       tunnelId: domainDnsRecords.tunnelId,
+      address: domainDnsRecords.address,
     })
     .from(domainDnsRecords)
     .innerJoin(domains, eq(domains.id, domainDnsRecords.domainId))
-    .where(and(eq(domains.name, name), ne(domains.appId, appId)))
+    .where(eq(domains.name, name))
     .limit(1);
   return row ?? null;
 }
@@ -58,14 +57,20 @@ export async function recordOfAnotherApp(
 /** What a record Deplo may replace points at: a server of this Deplo, or one of its tunnels. */
 export async function deploRecordTargets(): Promise<Set<string>> {
   const [hosts, serverTunnels] = await Promise.all([
-    getDb().select({ ip: servers.ip, host: servers.host }).from(servers),
+    getDb()
+      .select({
+        ip: servers.ip,
+        host: servers.host,
+        typed: servers.preferredAddress,
+      })
+      .from(servers),
     getDb()
       .select({ tunnelId: dnsProviderTunnels.tunnelId })
       .from(dnsProviderTunnels),
   ]);
   return new Set(
     [
-      ...hosts.flatMap((h) => [h.ip, h.host]),
+      ...hosts.flatMap((h) => [h.ip, h.host, h.typed]),
       ...serverTunnels.map((t) => `${t.tunnelId}${TUNNEL_TARGET_SUFFIX}`),
     ]
       .filter(Boolean)
@@ -93,6 +98,7 @@ export async function alignSharedRecords(
       zoneId: domainDnsRecords.zoneId,
       recordId: domainDnsRecords.recordId,
       tunnelId: domainDnsRecords.tunnelId,
+      address: domainDnsRecords.address,
     })
     .from(domains)
     .innerJoin(domainDnsRecords, eq(domainDnsRecords.domainId, domains.id))
@@ -103,6 +109,7 @@ export async function alignSharedRecords(
       id: domains.id,
       appId: domains.appId,
       tunnel: domains.tunnel,
+      proxied: domains.proxied,
       recordId: domainDnsRecords.recordId,
       tunnelId: domainDnsRecords.tunnelId,
       created: domainDnsRecords.created,
@@ -123,30 +130,35 @@ export async function alignSharedRecords(
           zoneId: owner.zoneId,
           recordId: owner.recordId,
           tunnelId: owner.tunnelId,
+          address: owner.address,
           created: d.recordId === owner.recordId && d.created === true,
         })
         .where(eq(domainDnsRecords.domainId, d.id));
     }
-    if ((d.tunnel === true) === (owner.tunnel === true)) continue;
+    const sameTunnel = (d.tunnel === true) === (owner.tunnel === true);
+    if (sameTunnel && (d.proxied === true) === (owner.proxied === true))
+      continue;
     await getDb()
       .update(domains)
       .set(
-        owner.tunnel
-          ? {
-              tunnel: true,
-              proxied: true,
-              ssl: true,
-              certProvider: "cloudflare",
-              entrypoint: null,
-            }
-          : {
-              tunnel: null,
-              proxied: owner.proxied,
-              ssl: owner.ssl,
-              status: owner.status,
-              certProvider: owner.certProvider,
-              entrypoint: null,
-            },
+        sameTunnel
+          ? { proxied: owner.proxied }
+          : owner.tunnel
+            ? {
+                tunnel: true,
+                proxied: true,
+                ssl: true,
+                certProvider: "cloudflare",
+                entrypoint: null,
+              }
+            : {
+                tunnel: null,
+                proxied: owner.proxied,
+                ssl: owner.ssl,
+                status: owner.status,
+                certProvider: owner.certProvider,
+                entrypoint: null,
+              },
       )
       .where(eq(domains.id, d.id));
     rerouteApps.add(d.appId);

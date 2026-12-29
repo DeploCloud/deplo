@@ -5,11 +5,10 @@ import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/lib/result";
 import { Pulse } from "@/components/motion/pulse";
 
-export type PendingCreate = {
+type PendingCreate = {
   id: string;
   label: string;
   note: string;
@@ -21,6 +20,7 @@ const ARRIVAL_TIMEOUT_MS = 15_000;
 type CreateOptions<T> = {
   success?: string;
   onSuccess?: (data: T | undefined) => void;
+  /** Not called when the create went in and only a later step failed. */
   onError?: (error: string) => void;
 };
 
@@ -71,7 +71,7 @@ export function PendingCreateProvider({
           setPending((p) => p.filter((x) => x.id !== id));
           toast.error(res.error);
           router.refresh();
-          opts?.onError?.(res.error);
+          if (!res.saved) opts?.onError?.(res.error);
           return;
         }
         if (opts?.success) toast.success(opts.success);
@@ -120,31 +120,25 @@ export function PendingList({
   children: React.ReactNode;
 }) {
   const { pending } = usePendingCreate();
-  if (empty && pending.length === 0) return <>{emptyState}</>;
+  const showEmpty = empty && pending.length === 0;
+  // One place in the tree either way: moved, the dialog inside it would lose what was typed.
   return (
     <>
-      {children}
-      {empty && <div className="hidden">{emptyState}</div>}
+      {!showEmpty && children}
+      {empty && (
+        <div className={showEmpty ? "contents" : "hidden"}>{emptyState}</div>
+      )}
     </>
   );
 }
 
-export function PendingCards({
-  lines = 2,
-  className,
-}: {
-  lines?: number;
-  className?: string;
-}) {
+export function PendingCards({ lines = 2 }: { lines?: number }) {
   const { pending } = usePendingCreate();
   return (
     <>
       {pending.map((item) => (
         <Pulse key={item.id}>
-          <Card
-            aria-busy
-            className={cn("border-dashed bg-card select-none", className)}
-          >
+          <Card aria-busy className="border-dashed bg-card select-none">
             <CardContent className="space-y-4 p-5">
               <div className="flex items-center gap-3">
                 <div className="size-10 shrink-0 rounded-lg border border-dashed border-border bg-secondary" />

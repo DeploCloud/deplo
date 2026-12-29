@@ -7,6 +7,11 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { gql, gqlAction } from "@/lib/graphql-client";
+import {
+  expectServerToLeave,
+  getServerConnectionSnapshot,
+  subscribeServerConnection,
+} from "@/lib/server-connection";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { poll } from "@/components/shared/use-poll";
@@ -17,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { StepShell } from "@/components/settings/migrations/step-shell";
 import type { TakeoverMode } from "@/components/settings/migrations/steps";
 import { Spinner } from "@/components/ui/spinner";
+import { panelFollower } from "./follow-panel";
 
 const STATUS = /* GraphQL */ `
   query TakeoverStatus {
@@ -72,10 +78,9 @@ export type TakeoverState =
 
 const POLL_MS = 3000;
 const SLOW_MS = 60_000;
-const DEAD_MS = 90_000;
 const CERT_GRACE_MS = 180_000;
 
-export function takeoverLandingUrl(finalUrl: string, platformLabel: string) {
+function takeoverLandingUrl(finalUrl: string, platformLabel: string) {
   return `${finalUrl}/?welcome=1&takeover=${encodeURIComponent(platformLabel)}`;
 }
 
@@ -309,7 +314,7 @@ function TakeoverWaiting({
     let live = true;
     const started = Date.now();
     let removedAt: number | null = null;
-    let deadSince: number | null = null;
+    let follow: ReturnType<typeof panelFollower> | null = null;
     const tick = async (signal: AbortSignal) => {
       try {
         const d = await gql<{ takeover: { state: TakeoverState } | null }>(
@@ -318,22 +323,19 @@ function TakeoverWaiting({
           signal,
         );
         if (!live) return;
-        deadSince = null;
+        follow = null;
         const s = d.takeover?.state;
         if (s === "removed") removedAt ??= Date.now();
         else if (s && s !== state) router.refresh();
       } catch {
-        deadSince ??= Date.now();
+        follow ??= panelFollower(Date.now());
       }
       if (!live) return;
       if (removedAt != null && onFinalOrigin(finalUrl)) {
         window.location.replace(takeoverLandingUrl(finalUrl, platformLabel));
         return;
       }
-      const since = removedAt ?? deadSince;
-      const leave =
-        since != null && (removedAt != null || Date.now() - since > DEAD_MS);
-      if (leave && !onFinalOrigin(finalUrl)) {
+      if ((removedAt != null || follow) && !onFinalOrigin(finalUrl)) {
         const target =
           removedAt != null
             ? takeoverLandingUrl(finalUrl, platformLabel)
@@ -345,12 +347,11 @@ function TakeoverWaiting({
           .then((r) => r.ok)
           .catch(() => false);
         if (!live) return;
-        if (
-          answers ||
-          (removedAt != null && Date.now() - since > CERT_GRACE_MS)
-        )
-          window.location.replace(target);
-        return;
+        const leave =
+          removedAt != null
+            ? answers || Date.now() - removedAt > CERT_GRACE_MS
+            : follow?.(answers, Date.now());
+        if (leave) return window.location.replace(target);
       }
       if (live && Date.now() - started > SLOW_MS) setSlow(true);
     };
@@ -392,12 +393,20 @@ function TakeoverWaiting({
 
 export function TakeoverCancel({
   platformLabel,
+  platformPort,
   tokenLabel,
 }: {
   platformLabel: string;
+  platformPort: number;
   tokenLabel: string;
 }) {
   const t = useTranslations("takeover.cancel");
+  const gone =
+    React.useSyncExternalStore(
+      subscribeServerConnection,
+      getServerConnectionSnapshot,
+      () => "connected" as const,
+    ) === "disconnected";
   const [cancelKey, setCancelKey] = React.useState("");
   const [cancelling, setCancelling] = React.useState(false);
 
@@ -405,11 +414,29 @@ export function TakeoverCancel({
     return (
       <div className="fixed inset-0 z-50 grid place-items-center bg-background px-4">
         <div className="w-full max-w-xl">
-          <Working
-            spinner
-            title={t("leavingTitle")}
-            body={t("leavingBody", { platform: platformLabel })}
-          />
+          {gone ? (
+            <StepShell
+              hero
+              title={t("goneTitle")}
+              lead={t("goneBody", { platform: platformLabel })}
+            >
+              <div className="flex justify-center">
+                <Button asChild>
+                  <a
+                    href={`http://${window.location.hostname}:${platformPort}`}
+                  >
+                    {t("goneOpen", { platform: platformLabel })}
+                  </a>
+                </Button>
+              </div>
+            </StepShell>
+          ) : (
+            <Working
+              spinner
+              title={t("leavingTitle")}
+              body={t("leavingBody", { platform: platformLabel })}
+            />
+          )}
         </div>
       </div>
     );
@@ -458,6 +485,7 @@ export function TakeoverCancel({
             { restarted: number; left: string[] }
           >(CANCEL, { apiKey: cancelKey || null }, (d) => d.cancelTakeover);
           if (res.ok) {
+            expectServerToLeave();
             setCancelling(true);
             const left = res.data?.left ?? [];
             if (left.length > 0)

@@ -21,8 +21,9 @@ import { assertNotMigrationSource, requireAdminServer } from "./roster";
 import { unlinkedServerError } from "./panel-address";
 import { parseHostAddress } from "../../host-address";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
-export interface UpdateServerAddressInput {
+interface UpdateServerAddressInput {
   id: string;
   address: string;
   keepHost?: boolean;
@@ -56,7 +57,7 @@ export async function updateServerAddress(
     await rehostServerDomains(server.id, fromIp, toIp);
   await recordActivity(
     "server",
-    `Changed server ${server.name} address to ${address}`,
+    activityText("servers.addressChanged", { server: server.name, address }),
     user.name,
     null,
     teamId,
@@ -91,7 +92,7 @@ export async function retryServerAgentUpdate(
     });
   const existing = await getAgentUpdate(id);
   if (!existing?.attempts) throw userError("servers.agent.updatingOnItsOwn");
-  const row = await claimAgentUpdate(id, true);
+  const row = await claimAgentUpdate(id, true, release.version);
   if (!row) throw userError("servers.agent.updateRunning");
   void attemptAgentUpdate(server, row, user.name);
   return toAgentUpdateDTO(row);

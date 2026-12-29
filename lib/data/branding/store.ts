@@ -51,7 +51,7 @@ export interface InstanceBranding extends PublicBrand {
   poweredBy: boolean;
 }
 
-export interface BrandingInput {
+interface BrandingInput {
   name?: string | null;
   logoLight?: string | null;
   logoDark?: string | null;
@@ -127,12 +127,6 @@ export const getPublicBrand = cache(async (): Promise<PublicBrand> => {
 });
 
 export async function getInstanceBranding(): Promise<InstanceBranding> {
-  await requireInstanceAdmin();
-  return brandingOf(await readRow());
-}
-
-/** The brand as the instance settings read it; any instance admin sees it. */
-export async function brandingForSettings(): Promise<InstanceBranding> {
   await requireInstanceAdmin();
   return brandingOf(await readRow());
 }

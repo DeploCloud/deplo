@@ -6,9 +6,10 @@ import { useRouter } from "@/lib/nav";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { ViewToggle, type ListView } from "@/components/shared/view-toggle";
+import { overviewSearchHref } from "@/lib/overview-links";
 import { useOverviewView } from "./overview-view";
 
-export type AppView = ListView;
+type AppView = ListView;
 
 export function AppSearch({
   initialQuery,
@@ -17,6 +18,7 @@ export function AppSearch({
   initialProject = "",
   initialEnv = "",
   initialNeeds = "",
+  loading = false,
   environmentSwitcher,
 }: {
   initialQuery: string;
@@ -26,27 +28,32 @@ export function AppSearch({
   initialEnv?: string;
   // An Overview filter that rides along with the search ("security").
   initialNeeds?: string;
+  // In a skeleton: it must not rewrite the address the page is still opening.
+  loading?: boolean;
   environmentSwitcher?: React.ReactNode;
 }) {
   const t = useTranslations("overview.search");
   const router = useRouter();
   const [q, setQ] = React.useState(initialQuery);
+  // A query this box did not send came with a link (Overview, Back): the box follows it.
+  const [sent, setSent] = React.useState(initialQuery);
+  const [shown, setShown] = React.useState(initialQuery);
+  if (initialQuery !== shown) {
+    setShown(initialQuery);
+    if (initialQuery !== sent.trim().toLowerCase()) setQ(initialQuery);
+  }
   const { view, setView } = useOverviewView(initialView);
 
   const buildHref = React.useCallback(
-    (nextQ: string, nextView: AppView) => {
-      const params = new URLSearchParams();
-      if (nextQ.trim()) params.set("q", nextQ.trim());
-      else if (initialFolder) params.set("folder", initialFolder);
-      else if (initialProject) {
-        params.set("project", initialProject);
-        if (initialEnv) params.set("env", initialEnv);
-      }
-      if (initialNeeds) params.set("needs", initialNeeds);
-      if (nextView === "list") params.set("view", "list");
-      const qs = params.toString();
-      return qs ? `/?${qs}` : "/";
-    },
+    (query: string, view: AppView) =>
+      overviewSearchHref(
+        {
+          folderId: initialFolder,
+          projectId: initialProject,
+          environmentId: initialEnv,
+        },
+        { query, needs: initialNeeds, view },
+      ),
     [initialFolder, initialProject, initialEnv, initialNeeds],
   );
 
@@ -55,8 +62,15 @@ export function AppSearch({
   React.useEffect(() => {
     viewRef.current = view;
   }, [view]);
+  const openedRef = React.useRef(false);
   React.useEffect(() => {
+    if (loading) return;
+    const opening = !openedRef.current;
+    openedRef.current = true;
+    if (opening && buildHref(q, viewRef.current) === `/${location.search}`)
+      return;
     const id = setTimeout(() => {
+      setSent(q);
       router.replace(buildHref(q, viewRef.current));
     }, 250);
     return () => clearTimeout(id);
@@ -65,6 +79,7 @@ export function AppSearch({
 
   function selectView(next: AppView) {
     setView(next);
+    setSent(q);
     router.replace(buildHref(q, next));
   }
 

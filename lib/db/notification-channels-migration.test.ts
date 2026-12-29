@@ -21,6 +21,16 @@ async function applyFile(file: string): Promise<void> {
   const sql = readFileSync(path.join(MIG_DIR, file), "utf8");
   if (file.startsWith("0175_"))
     await pg.exec("ALTER TABLE users DROP COLUMN can_configure_traefik");
+  if (file.startsWith("0335_"))
+    await pg.exec(
+      "ALTER TABLE teams DROP COLUMN suspended_at, DROP COLUMN suspended_reason, DROP COLUMN suspended_pay_url, DROP COLUMN terminate_after",
+    );
+  if (file.startsWith("0336_"))
+    await pg.exec("ALTER TABLE teams DROP COLUMN delete_when_empty");
+  if (file.startsWith("0341_"))
+    await pg.exec("ALTER TABLE teams DROP COLUMN smtp_open");
+  if (file.startsWith("0343_"))
+    await pg.exec("ALTER TABLE teams DROP COLUMN closing_since");
   for (const chunk of sql.split("--> statement-breakpoint")) {
     const s = chunk.trim();
     if (s) await pg.exec(s);
@@ -50,6 +60,9 @@ before(async () => {
 
   await pg.exec(
     "ALTER TABLE users ADD COLUMN can_configure_traefik boolean NOT NULL DEFAULT false",
+  );
+  await pg.exec(
+    "ALTER TABLE teams ADD COLUMN suspended_at timestamptz, ADD COLUMN suspended_reason text, ADD COLUMN suspended_pay_url text, ADD COLUMN terminate_after timestamptz, ADD COLUMN closing_since timestamptz, ADD COLUMN delete_when_empty boolean NOT NULL DEFAULT false, ADD COLUMN smtp_open boolean NOT NULL DEFAULT false",
   );
   await pg.exec("ALTER TABLE users ADD COLUMN locale text");
   await seedIdentity(db);

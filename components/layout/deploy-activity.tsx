@@ -33,21 +33,26 @@ export function DeployActivityProvider({
   const [count, setCount] = React.useState(0);
   const pulse = useTeamPulse();
 
-  React.useEffect(
-    () =>
-      gqlSubscribe<Pulse>(
-        SHELL_PULSE_SUBSCRIPTION,
-        undefined,
-        (data) => {
-          const p = data.shellPulse;
-          if (!p) return;
-          setCount(p.activeDeployments ?? 0);
-          if (p.changed) pulse?.receive(p.changed, p.changedBy);
-        },
-        () => setCount(0),
-      ),
-    [pulse],
-  );
+  React.useEffect(() => {
+    let cut = false;
+    return gqlSubscribe<Pulse>(
+      SHELL_PULSE_SUBSCRIPTION,
+      undefined,
+      (data) => {
+        // Nothing replays what changed while the stream was down.
+        if (cut) pulse?.request();
+        cut = false;
+        const p = data.shellPulse;
+        if (!p) return;
+        setCount(p.activeDeployments ?? 0);
+        if (p.changed) pulse?.receive(p.changed, p.changedBy);
+      },
+      () => {
+        cut = true;
+        setCount(0);
+      },
+    );
+  }, [pulse]);
 
   return (
     <DeployActivityContext.Provider value={count}>

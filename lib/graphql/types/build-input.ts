@@ -9,6 +9,13 @@ const SETTING_KEYS = [
   "staticSinglePageApp",
 ];
 
+const FRESH = {
+  includeFilesOutsideRoot: true,
+  skipUnchangedDeployments: false,
+  buildCache: true,
+  runtimeVersion: "",
+};
+
 export function remapBuildInput(build: unknown): Record<string, unknown> {
   const { settings, rootDir, outputDir, buildMethod, ...rest } = (build ??
     {}) as Record<string, unknown>;
@@ -19,7 +26,11 @@ export function remapBuildInput(build: unknown): Record<string, unknown> {
     out.methodSettings = Object.fromEntries(
       Object.entries(settings).filter(([k]) => SETTING_KEYS.includes(k)),
     );
-  if (rootDir !== undefined) out.rootDirectory = rootDir;
+  // These columns hold no null: it puts back what a new App has.
+  for (const [key, fresh] of Object.entries(FRESH))
+    if (out[key] === null) out[key] = fresh;
+  if (out.port === null) delete out.port;
+  if (rootDir !== undefined) out.rootDirectory = rootDir ?? "./";
   if (outputDir !== undefined) out.outputDirectory = outputDir;
   return out;
 }

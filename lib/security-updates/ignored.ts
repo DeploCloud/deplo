@@ -5,7 +5,7 @@ import { and, gt, inArray, or } from "drizzle-orm";
 import { getDb } from "../db/client";
 import { securityIgnores } from "../db/schema/control-plane/security-updates";
 
-export type IgnoreRow = typeof securityIgnores.$inferSelect;
+type IgnoreRow = typeof securityIgnores.$inferSelect;
 
 export const ignoreKey = (subjectId: string, vulnId: string) =>
   `${subjectId}\0${vulnId}`;

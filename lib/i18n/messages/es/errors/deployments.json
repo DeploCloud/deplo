@@ -1,6 +1,7 @@
 {
   "notFound": "Deploy no encontrado",
   "previewRebuild": "Un deploy de vista previa se vuelve a hacer desde su vista previa",
+  "runsNow": "Esta es la versión que ejecuta la App, así que se queda en el historial. Haz otro deploy para eliminarla.",
   "rollback": {
     "noImage": "Esta App no compila una imagen que {brand} pueda volver a ejecutar, así que no tiene nada a lo que volver. Solo puede hacerlo una App que hace deploy desde un repositorio o un archivo subido.",
     "productionOnly": "Solo se puede volver a un deploy de producción - la vista previa de una pull request se elimina con su pull request.",
@@ -31,6 +32,7 @@
     "prNotOpen": "La pull request #{number} no está abierta en {repo}",
     "closed": "Esta pull request está cerrada, así que su vista previa no se vuelve a compilar",
     "approveFork": "Aprueba esta pull request de un fork antes de compilarla",
+    "moved": "Han llegado commits nuevos a esta pull request desde que la abriste. Míralos y vuelve a aprobarla.",
     "baseDomainInvalid": "\"{domain}\" no es un nombre de host. Usa algo como preview.example.com, y apunta un registro DNS comodín a este servidor.",
     "limitRange": "Mantén el límite de vistas previas entre 1 y 50",
     "idleRange": "Mantén el límite de inactividad entre 1 y 365 días",

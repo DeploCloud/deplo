@@ -18,7 +18,7 @@ import { TemplateGallery } from "@/components/templates/template-gallery";
 import { RailHeader } from "@/components/templates/template-rail";
 import { TrademarkNote } from "@/components/templates/trademark-note";
 import { VariantPicker } from "@/components/templates/variant-picker";
-import { hasCapability } from "@/lib/membership";
+import { hasCapabilityAnywhere } from "@/lib/membership";
 import { formats } from "@/lib/i18n/format";
 import { resolveOverviewPlacement } from "@/lib/data/placement";
 import {
@@ -59,7 +59,7 @@ export default async function TemplatePage(
 
   const [placement, canDeploy, template] = await Promise.all([
     resolveOverviewPlacement(placementFromSearchParams(searchParams)),
-    hasCapability("create_apps"),
+    hasCapabilityAnywhere("create_apps"),
     getCatalogTemplate(slug, locale).catch(() => null),
   ]);
   const tr = await getTranslations("templates");

@@ -99,7 +99,7 @@
   },
   "outsideAccess": {
     "title": "Fuera de tu acceso",
-    "description": "Tu rol solo alcanza una parte de este equipo. {what} pertenece al equipo entero."
+    "description": "Tu rol solo alcanza una parte de este equipo. Esta página es para los roles que lo alcanzan entero."
   },
   "recopy": {
     "nothingLeft": "{panel} ya no tiene nada de {name}, así que no hay nada que copiar.",
@@ -203,7 +203,8 @@
     "consequence": "{name} no estará disponible durante la copia. Si la copia falla, se queda en {server}.",
     "moveTo": "Mover a",
     "pick": "Elige un servidor",
-    "neighbours": "Deja de llegar a {names} por nombre: {count, plural, one {se queda} other {se quedan}} en {server}."
+    "neighbours": "Deja de llegar a {names} por nombre: {count, plural, one {se queda} other {se quedan}} en {server}.",
+    "usedBy": "{names} {count, plural, one {deja} other {dejan}} de llegar a ella por nombre: {count, plural, one {se queda} other {se quedan}} en {server}."
   },
   "serverRole": {
     "host": "Servidor de {brand}",
@@ -259,7 +260,8 @@
     "idle": "Detenida",
     "stopped": "Detenida",
     "canceled": "Cancelado",
-    "notDeployed": "Sin deploy"
+    "notDeployed": "Sin deploy",
+    "suspended": "Suspendida"
   },
   "appStatus": {
     "unreachable": "El servidor de esta App no responde a {brand}, así que la App cuenta como sin conexión. La página Servidores muestra por qué.",

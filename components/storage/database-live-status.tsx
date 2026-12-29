@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { gqlSubscribe } from "@/lib/graphql-client";
+import { useRouter } from "@/lib/nav";
 import type { DatabaseStatus } from "@/lib/types/database";
 
 export type LiveDatabase = {
@@ -95,6 +96,7 @@ export function DatabaseLiveStatusProvider({
   initial: LiveDatabase;
   children: React.ReactNode;
 }) {
+  const router = useRouter();
   const list = React.useContext(LiveDatabaseListContext);
   const inList = list !== null;
   const [own, setLive] = React.useState<LiveDatabase>(initial);
@@ -118,6 +120,13 @@ export function DatabaseLiveStatusProvider({
     );
     return unsubscribe;
   }, [initial.id, inList]);
+
+  // What the page read from a database that was not up (its containers, its size) is only there now.
+  const cameUp =
+    !inList && live.status === "running" && initial.status !== "running";
+  React.useEffect(() => {
+    if (cameUp) router.refresh();
+  }, [cameUp, router]);
 
   return (
     <LiveDatabaseContext.Provider value={live}>

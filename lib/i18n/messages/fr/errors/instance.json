@@ -23,7 +23,6 @@
   },
   "panelAddress": {
     "notAddress": "« {raw} » n'est pas une adresse. Utilisez un domaine comme deplo.example.com",
-    "scheme": "L'adresse du panneau doit commencer par https:// ou http://",
     "credentials": "L'adresse du panneau ne peut pas contenir de nom d'utilisateur ni de mot de passe",
     "path": "L'adresse du panneau est un hôte, sans chemin après",
     "ip": "L'adresse du panneau est un nom de domaine, pas une adresse IP. {brand} en génère un pour vous si vous n'en avez pas.",
@@ -51,7 +50,8 @@
   },
   "autoUpdates": {
     "hour": "Choisissez une heure entre 00:00 et 23:00.",
-    "nothingToPostpone": "Il n'y a aucune mise à jour à reporter."
+    "nothingToPostpone": "Il n'y a aucune mise à jour à reporter.",
+    "prereleaseLocked": "Choisissez d'abord le canal Canary : ce n'est que là que les versions canary et les commits s'installent automatiquement."
   },
   "branding": {
     "nameTooLong": "Le nom peut contenir au plus {max} caractères",
@@ -81,7 +81,23 @@
     "dataNotFound": "Ces données ont déjà été supprimées ou appartiennent à une extension installée.",
     "notNewer": "{name} {installed} est installée, et la {version} n'est pas plus récente. Pour revenir à une version précédente, désinstallez-la d'abord : ses données sont conservées.",
     "updateStorageChanged": "{name} {version} supprimerait ou modifierait des données que garde la version installée : {changes}. Une mise à jour ne peut qu'ajouter des données.",
-    "updatedMeanwhile": "Quelqu'un a déjà mis à jour {name} vers la {version}. Rechargez la page, puis téléversez de nouveau le fichier."
+    "updatedMeanwhile": "Quelqu'un a déjà mis à jour {name} vers la {version}. Rechargez la page, puis téléversez de nouveau le fichier.",
+    "developerOnly": "Les extensions ne peuvent être téléversées qu'en mode développeur. Un administrateur de l'instance l'active dans Paramètres → Plateforme.",
+    "profileOnly": "{name} est conçue pour les hébergeurs et fournie avec {brand} : elle ne peut pas être téléversée.",
+    "profileOwned": "{name} fait partie de ce {brand} d'hébergement : elle se met à jour avec lui et ne peut être ni remplacée ni désinstallée.",
+    "slugReserved": "Le slug {slug} est celui de l'extension fournie avec ce {brand} d'hébergement. Donnez un autre slug à la vôtre dans son manifeste.",
+    "settingRequired": "Remplissez {label} : l'extension en a besoin.",
+    "settingUnknown": "Cette extension n'a pas ce paramètre.",
+    "settingTooLong": "{label} peut contenir au maximum {max} caractères.",
+    "destinationsFull": "Une extension peut avoir au plus {max} adresses approuvées. Retirez-en une d'abord.",
+    "noPermission": "Vous n'avez pas l'autorisation de faire cela.",
+    "paused": "L'extension est en pause après des erreurs répétées. Réessayez plus tard.",
+    "busy": "L'extension a trop de travail en ce moment. Réessayez dans un instant.",
+    "off": "L'extension est désactivée ou n'est plus installée.",
+    "betaInUse": "Désinstallez d'abord toutes les extensions : elles en ont besoin.",
+    "betaProfile": "L'extension d'hébergement fait partie de cette instance et en a besoin."
   },
-  "experimentalOff": "{label} est une fonctionnalité expérimentale, et les fonctionnalités expérimentales sont désactivées. Un administrateur de l'instance les active dans Paramètres → Plateforme."
+  "betaOff": "{label} est une fonctionnalité bêta, et elle est désactivée. Un administrateur de l'instance l'active dans Paramètres → Plateforme.",
+  "networkLogDays": "Gardez les logs réseau un nombre entier de jours, au moins 1.",
+  "betaUnknown": "Cette fonctionnalité bêta n'existe pas."
 }

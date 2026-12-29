@@ -3,6 +3,7 @@
     "author": "{brand} · {category}",
     "event": "Evento",
     "alerts": "Alertas",
+    "open": "Abrir no {brand}",
     "test": {
       "title": "Alerta de teste do {brand}",
       "body": "Este canal está configurado corretamente."
@@ -94,6 +95,10 @@
   },
   "backups": {
     "failed": "O backup de {label} falhou",
+    "missed": {
+      "title": "Backup agendado de {label} perdido",
+      "body": "No horário dele, {why, select, down {não havia nada em execução, então nada foi salvo. Inicie de novo e o próximo roda como planejado.} restore {havia uma restauração em andamento. O próximo roda como planejado.} other {outro backup ainda estava em andamento. O próximo roda como planejado.}}"
+    },
     "done": {
       "title": "Backup de {label} concluído",
       "body": "{size} enviados."
@@ -103,13 +108,15 @@
       "body": "O {brand} reiniciou enquanto eles rodavam. Eles estão marcados como falhos."
     },
     "restoreFailed": "A restauração de {label} falhou",
+    "restoreInterrupted": "O painel reiniciou antes do fim da restauração. Restaure de novo.",
     "restored": {
       "title": "Restauração de {label} concluída",
       "body": "Os dados estão de volta no lugar."
     },
     "leftover": {
       "title": "Backups restantes",
-      "body": "Não foi possível remover de {destination} os backups de uma equipe excluída: {error}. Exclua manualmente o que sobrou em {prefix}."
+      "body": "Não foi possível remover de {destination} os backups de uma equipe excluída: {error}. Exclua manualmente o que sobrou em {prefix}.",
+      "appBody": "Não foi possível remover de {destination} os backups de uma App excluída: {error}. Exclua manualmente o que sobrou em {prefix}."
     }
   },
   "servers": {
@@ -147,7 +154,15 @@
       "body": "Agora em {value}%."
     },
     "cleanupFailed": "A limpeza falhou em {name}",
-    "leftovers": "Restos depois de uma exclusão"
+    "leftovers": "Restos depois de uma exclusão",
+    "startGivenUp": {
+      "title": "{name} não iniciou de novo",
+      "body": "O {brand} tentou por 24 horas iniciar {name} de {team} em {server} depois do fim da suspensão, e parou de tentar. Continua parado até que alguém o inicie. Último erro: {reason}"
+    },
+    "portsNotMoved": {
+      "title": "Portas ainda em {address}",
+      "body": "O {brand} retirou {address} em {server}, mas não conseguiu mover todas as portas. Ele não vai para ninguém até que essas Apps e bancos de dados façam um novo deploy, sejam iniciados de novo ou excluídos."
+    }
   },
   "domains": {
     "drift": {
@@ -221,13 +236,41 @@
       "title": "Nada é servido aqui",
       "body": "Nenhuma App neste {brand} responde por este endereço. Se ele for seu, adicione-o como domínio à sua App.",
       "neutral": "Nenhuma App aqui responde por este endereço. Se ele for seu, adicione-o como domínio à sua App."
-    }
+    },
+    "unavailable": "Este serviço está temporariamente indisponível."
   },
   "instanceEmail": {
     "poweredBy": "Com tecnologia {product}",
     "test": {
       "subject": "E-mail de teste de {brand}",
       "body": "Este é um teste de {brand}. Se você está lendo, as configurações de e-mail funcionam."
+    },
+    "activation": {
+      "subject": "Escolha sua senha para {brand}",
+      "body": "Olá, {name}!\n\nSua conta em {brand} está pronta. Abra este link para escolher uma senha e entrar:\n\n{url}\n\nO link dura 7 dias e funciona só uma vez. Se ele parar de funcionar, peça um novo."
+    }
+  },
+  "extensions": {
+    "paused": {
+      "title": "A extensão {name} está pausada",
+      "body": "Ela continuava falhando, então o {brand} parou de executá-la. Mais tarde ela tenta de novo sozinha, ou você pode reativá-la agora."
+    },
+    "logFull": {
+      "title": "O registro de extensões passou de 1 GB",
+      "body": "Só restam decisões importantes, e o {brand} nunca as apaga, então ele continua crescendo. As extensões continuam funcionando."
+    }
+  },
+  "teamUsage": {
+    "disk": {
+      "title": "Sua equipe está ficando sem espaço em disco",
+      "body": "Ela usou pelo menos 80% do espaço em disco do plano. Exclua o que não precisa mais ou peça um plano maior."
+    },
+    "backup": {
+      "title": "Sua equipe está ficando sem espaço de backup",
+      "body": "Ela usou pelo menos 80% do espaço de backup do plano. Exclua os backups de que não precisa mais ou peça um plano maior."
+    },
+    "limit": {
+      "body": "Ela usou pelo menos 80% do limite de disco. Exclua o que não precisa mais ou peça mais espaço a um administrador."
     }
   }
 }

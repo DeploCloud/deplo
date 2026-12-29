@@ -8,7 +8,7 @@ import { useDragScroll } from "@/components/ui/drag-scroll";
 import { fadeMask, useEdgeFade } from "@/components/ui/scroll-fade";
 import { cn } from "@/lib/utils";
 
-export interface ChipCategory {
+interface ChipCategory {
   slug: string;
   name: string;
   icon: string;

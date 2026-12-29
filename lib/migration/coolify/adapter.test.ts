@@ -1,16 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import {
-  coolifyClient,
-  stopDeadlineMs,
-  __resetCoolifyIndexForTest,
-} from "./adapter";
-import { __resetCoolifyRateLimitForTest } from "./client";
+import { coolifyClient } from "./adapter";
 import {
   __resetMigrationFetchForTest,
   __setMigrationFetchForTest,
 } from "../transport";
+import { __resetCoolifyRateLimitForTest } from "./request";
+import { stopDeadlineMs } from "./service-runtime";
+import { __resetCoolifyIndexForTest } from "./resource-index";
 
 const cred = {
   kind: "coolify" as const,

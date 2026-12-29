@@ -40,12 +40,14 @@ const hello = async () => ({
 });
 
 let storeChecks = 0;
-function fleet(free: number, total: number) {
+function fleet(free: number, total: number, slow = false) {
   const source = {
     hello,
     close() {},
-    volumeUsage: async (names: string[]) =>
-      new Map(names.map((n) => [n, GiB] as [string, number])),
+    volumeUsage: async (names: string[]) => {
+      if (slow) throw new Error("measuring took too long");
+      return new Map(names.map((n) => [n, GiB] as [string, number]));
+    },
   } as unknown as AgentConnection;
   const sink = {
     hello,
@@ -99,6 +101,11 @@ test("a backup that would leave less than a tenth of the destination's disk free
 test("a backup that fits with a tenth of the disk to spare starts", async () => {
   fleet(5 * GiB, 14 * GiB);
   assert.equal(await roomForBackup(creds("server"), app, "prj_b2g"), null);
+});
+
+test("a volume too slow to measure does not stop its backup", async () => {
+  fleet(12 * GiB, 100 * GiB, true);
+  assert.equal(await roomForBackup(creds("server"), app, "prj_1"), null);
 });
 
 test("a bucket has no disk to fill", async () => {

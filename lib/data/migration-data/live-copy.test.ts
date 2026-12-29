@@ -14,7 +14,10 @@ import assert from "node:assert/strict";
 import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
-import { migrationRunItems as itemsTable } from "../../db/schema/control-plane/migration";
+import {
+  migrationRunItems as itemsTable,
+  migrationRuns as runsTable,
+} from "../../db/schema/control-plane/migration";
 import { SERVER_1 } from "../app-graph-test-helpers";
 import { __setMigrationFetchForTest } from "../../migration/transport";
 import { __resetDeploExportsForTest } from "../../migration/deplo/client";
@@ -210,6 +213,11 @@ test("a dump that does not restore fails the copy and stops nothing over there",
   assert.equal(res.failed, 1);
   assert.equal(panel.asked.includes("stop:src_db"), false);
   assert.match(res.notes.join(" "), /could not read input file/);
+  const [run] = await getDb()
+    .select({ failed: runsTable.failed })
+    .from(runsTable)
+    .where(eq(runsTable.id, runId));
+  assert.equal(run.failed, 1, "the last page must not say all is well");
 });
 
 test("an old Deplo that cannot dump says so and stops nothing", async () => {

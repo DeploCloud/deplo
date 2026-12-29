@@ -10,7 +10,7 @@ import {
 } from "../../db/schema/control-plane/access-control";
 import { newId, nowIso } from "../../ids";
 import { recordActivity } from "../activity";
-import { requireCapability } from "../../membership";
+import { requirePersonCapability } from "../../membership";
 import { type Capability } from "../../types/identity";
 import {
   actorName,
@@ -22,18 +22,27 @@ import {
 } from "./role-guards";
 import {
   assertTeamAdminCoverage,
+  effectiveRoleCapabilities,
   lockTeamMemberships,
   syncMembersOfRole,
   withinActor,
 } from "./member-capabilities";
 import { ensureTeamRoles } from "./builtin-roles";
 import {
+  assertLiftWithinActor,
   capabilityRow,
   writeRoleExtensionPermissions,
 } from "./extension-grants";
 import { type TeamRoleDTO } from "./role-list";
-import { resolveRoleScope, writeRoleScope, type RoleScopeInput } from "./scope";
+import {
+  loadRoleScopes,
+  reachesFurther,
+  resolveRoleScope,
+  writeRoleScope,
+  type RoleScopeInput,
+} from "./scope";
 import { userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export async function createRole(input: {
   name: string;
@@ -44,7 +53,7 @@ export async function createRole(input: {
   scope?: RoleScopeInput | null;
 }): Promise<TeamRoleDTO> {
   const { teamId, userId, membership } =
-    await requireCapability("manage_roles");
+    await requirePersonCapability("manage_roles");
   const name = cleanRoleName(input.name);
   const description = cleanDescription(input.description);
   const capabilities = withinActor(input.capabilities, membership);
@@ -80,7 +89,7 @@ export async function createRole(input: {
   });
   await recordActivity(
     "member",
-    `Created the ${name} role`,
+    activityText("roles.created", { name }),
     await actorName(),
     null,
     teamId,
@@ -111,10 +120,13 @@ export async function updateRole(input: {
   scope?: RoleScopeInput | null;
 }): Promise<void> {
   const { teamId, userId, membership } =
-    await requireCapability("manage_roles");
+    await requirePersonCapability("manage_roles");
   const name = cleanRoleName(input.name);
-  const description = cleanDescription(input.description);
   const current = await roleInTeam(getDb(), teamId, input.id);
+  const description =
+    input.description === undefined
+      ? current.description
+      : cleanDescription(input.description);
   const capabilities =
     input.capabilities === undefined
       ? undefined
@@ -131,7 +143,7 @@ export async function updateRole(input: {
     if (role.builtinKey === "owner")
       throw userError("members.roles.ownerLocked");
     await assertNameFree(tx, teamId, name, role.id);
-    await lockTeamMemberships(tx, teamId);
+    const administered = await lockTeamMemberships(tx, teamId);
     const scoped = scope === undefined ? role.scoped : scope !== null;
     await tx
       .update(teamRolesTable)
@@ -139,6 +151,7 @@ export async function updateRole(input: {
       .where(
         and(eq(teamRolesTable.id, role.id), eq(teamRolesTable.teamId, teamId)),
       );
+    const reachBefore = (await loadRoleScopes(tx, [role.id])).get(role.id);
     if (scope !== undefined) await writeRoleScope(tx, role.id, scope);
     const authored =
       capabilities ??
@@ -150,6 +163,8 @@ export async function updateRole(input: {
       ).map((r) => r.capability as Capability);
     // Un-scoping hands holders the whole authored set, so it is bounded like every other widening.
     if (role.scoped && !scoped) withinActor(authored, membership);
+    if (role.scoped && scope && reachesFurther(scope, reachBefore))
+      withinActor(effectiveRoleCapabilities(authored, true), membership);
     if (capabilities !== undefined) {
       await tx
         .delete(teamRoleCapabilitiesTable)
@@ -167,13 +182,15 @@ export async function updateRole(input: {
         input.extensionPermissions,
         { userId, teamId },
       );
+    if (role.scoped && !scoped)
+      await assertLiftWithinActor(tx, role.id, membership);
     await syncMembersOfRole(tx, teamId, role.id, authored, scoped);
     // After the sync: scoping a role clamps its team-wide capabilities away, so a reach change can lose the last administrator.
-    await assertTeamAdminCoverage(tx, teamId);
+    await assertTeamAdminCoverage(tx, teamId, administered);
   });
   await recordActivity(
     "member",
-    `Updated the ${name} role`,
+    activityText("roles.updated", { name }),
     await actorName(),
     null,
     teamId,
@@ -182,7 +199,7 @@ export async function updateRole(input: {
 }
 
 export async function deleteRole(id: string): Promise<void> {
-  const { teamId } = await requireCapability("manage_roles");
+  const { teamId } = await requirePersonCapability("manage_roles");
   let name = "";
   await getDb().transaction(async (tx) => {
     const role = await roleInTeam(tx, teamId, id);
@@ -209,7 +226,7 @@ export async function deleteRole(id: string): Promise<void> {
   });
   await recordActivity(
     "member",
-    `Deleted the ${name} role`,
+    activityText("roles.deleted", { name }),
     await actorName(),
     null,
     teamId,

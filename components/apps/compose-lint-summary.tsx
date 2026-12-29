@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type {
   LintDiagnostic,
   LintSeverity,
-} from "@/lib/deploy/compose-lint/lint";
+} from "@/lib/deploy/compose-lint/diagnostics";
 
 const META: Record<
   LintSeverity,

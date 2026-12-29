@@ -1,17 +1,14 @@
 import "server-only";
 
-import { getDb } from "../../db/client";
-import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { actorName } from "../../auth/current-user";
-import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { isValidPreviewBaseDomain } from "../../deploy/domains";
-import { WILDCARD_SUFFIXES } from "../../wildcard-dns";
+import { WILDCARD_SUFFIXES } from "../../domains/wildcard-dns";
 import { activityText } from "../../i18n/activity-text";
+import { saveInstanceSettings } from "./save";
 import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
 import {
-  SETTINGS_ID,
   getInstanceSettings,
   loadSettings,
   type InstanceSettings,
@@ -42,14 +39,7 @@ export async function setGeneratedDomainZone(
   const teamId = await requireActiveTeamId();
   const actor = await actorName();
   const zone = normalizeGeneratedZone(raw);
-  const now = nowIso();
-  await getDb()
-    .insert(instanceSettings)
-    .values({ id: SETTINGS_ID, generatedDomainZone: zone, updatedAt: now })
-    .onConflictDoUpdate({
-      target: instanceSettings.id,
-      set: { generatedDomainZone: zone, updatedAt: now },
-    });
+  await saveInstanceSettings({ generatedDomainZone: zone });
   await recordActivity(
     "instance",
     zone

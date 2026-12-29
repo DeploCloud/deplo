@@ -45,6 +45,9 @@
     "confirm": "Remove {brand}",
     "partial": "Started {restarted} again. These would not start: {left}",
     "leavingTitle": "Taking {brand} back off this machine",
-    "leavingBody": "{platform} keeps everything. {brand} is uninstalling itself now."
+    "leavingBody": "{platform} keeps everything. {brand} is uninstalling itself now.",
+    "goneTitle": "{brand} is off this machine",
+    "goneBody": "{platform} runs it again, with everything it had. You can close this page.",
+    "goneOpen": "Open {platform}"
   }
 }

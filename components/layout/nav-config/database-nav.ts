@@ -56,12 +56,14 @@ export function databaseNav(
           href: `${base}/logs`,
           icon: Logs,
           tooltip: "runtimeLogs",
+          requires: "view_logs",
         },
         {
           label: "monitoring",
           href: `${base}/monitoring`,
           icon: Activity,
           tooltip: "liveUsage",
+          requires: "view_metrics",
         },
         ...itemIf(f.consoleAcknowledged || onConsole, {
           label: "console",

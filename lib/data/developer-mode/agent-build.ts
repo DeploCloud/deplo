@@ -26,6 +26,7 @@ import { recordActivity } from "../activity";
 import { listDevBuilds } from "./builds";
 import { githubRequest, RAW } from "../../github/limit";
 import { developerMode } from "./settings";
+import { activityText } from "../../i18n/activity-text";
 
 const run = promisify(execFile);
 const GO = "/usr/local/go/bin/go";
@@ -77,13 +78,22 @@ export async function fleetAgentRelease(): Promise<AgentRelease | null> {
     if (why !== SHORT_OF_MEMORY)
       await recordActivity(
         "server",
-        `Could not build the server agent from ${mode.branch}: ${why}`,
+        activityText("servers.agentBuildFailed", {
+          branch: mode.branch,
+          error: why,
+        }),
         "Deplo",
       ).catch(() => {});
     setTimeout(() => (state.pending = null), RETRY_MS).unref?.();
   });
   if (!state.built) return null;
   return state.built.release ?? resolveAgentRelease();
+}
+
+/** The version every server should end on; null while a build of developer mode does not know it yet. */
+export function fleetAgentTarget(): string | null {
+  if (!state.devBuild) return AGENT_VERSION;
+  return state.built && (state.built.release?.version ?? AGENT_VERSION);
 }
 
 /** The version the fleet should run, as `fleetAgentRelease` decides it; the pin until a build is ready. */

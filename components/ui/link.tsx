@@ -23,9 +23,15 @@ export default function Link({
   onFocus,
   onBlur,
   onTouchStart,
+  outsideTeam,
   ...rest
-}: Omit<React.ComponentProps<typeof NextLink>, "href"> & { href: Href }) {
-  const slug = useTeamSlug();
+}: Omit<React.ComponentProps<typeof NextLink>, "href"> & {
+  href: Href;
+  // The instance area's /extensions/... lives in no team, though the segment is a team's too.
+  outsideTeam?: boolean;
+}) {
+  const active = useTeamSlug();
+  const slug = outsideTeam ? null : active;
   const [intent, setIntent] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   React.useEffect(() => () => clearTimeout(timer.current), []);

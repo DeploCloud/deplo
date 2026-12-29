@@ -1,6 +1,7 @@
 import {
   Server,
   Users,
+  UsersRound,
   Building2,
   User,
   Package,
@@ -12,13 +13,23 @@ import {
   Bot,
   FileLock2,
   SlidersHorizontal,
-  Layers,
+  Puzzle,
+  Gauge,
+  FileSearch,
 } from "lucide-react";
+
+import { PlatformIcon } from "@/components/brand/platform-icon";
+import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 
 import { backSection, type NavSection } from "./nav-item";
 
+/** The nav's word for a hosting Deplo: the shell only, never a check. */
+export const HOSTING_NAV = "hosting";
+/** The nav's word for a team with a Resources page: something limits it, or it holds addresses. */
+export const RESOURCES_NAV = "team_resources";
+
 export const SETTINGS_NAV: NavSection[] = [
-  backSection("backToOverview", "/", "toOverview", true),
+  backSection("backToOverview", "/", "toOverview"),
   {
     title: "team",
     items: [
@@ -40,6 +51,13 @@ export const SETTINGS_NAV: NavSection[] = [
         href: "/settings/roles",
         icon: ShieldCheck,
         tooltip: "roles",
+      },
+      {
+        label: "resources",
+        href: "/settings/resources",
+        icon: Gauge,
+        tooltip: "teamResources",
+        requires: RESOURCES_NAV,
       },
       {
         label: "notifications",
@@ -124,9 +142,31 @@ export const SETTINGS_NAV: NavSection[] = [
         requiresAdmin: true,
       },
       {
+        label: "teams",
+        href: "/settings/teams",
+        icon: UsersRound,
+        tooltip: "teams",
+        requiresAdmin: true,
+      },
+      {
+        label: "networkLogs",
+        href: "/settings/network-logs",
+        icon: FileSearch,
+        tooltip: "networkLogs",
+        requires: HOSTING_NAV,
+        requiresAdmin: true,
+      },
+      {
+        label: "extensions",
+        href: "/settings/extensions",
+        icon: Puzzle,
+        tooltip: "extensionSettings",
+        requires: EXTENSION_SETTINGS_NAV,
+      },
+      {
         label: "instance",
         href: "/settings/platform",
-        icon: Layers,
+        icon: PlatformIcon,
         tooltip: "instance",
         requiresAdmin: true,
       },

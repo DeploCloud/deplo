@@ -6,22 +6,22 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { FacetMenu } from "@/components/env/env-filters/facet-menu";
 import type { EnvFacet } from "@/components/env/env-filters/types";
-import { stripAnsi } from "@/lib/ansi";
-import { LEVEL_MENU_CLASS } from "@/lib/log-levels";
+import { stripAnsi } from "@/lib/logs/ansi";
+import { LEVEL_MENU_CLASS } from "@/lib/logs/log-levels";
 import { cn } from "@/lib/utils";
 import type { LogLevel } from "@/lib/types/deployment";
 
-export interface FilterableLogLine {
+interface FilterableLogLine {
   level: LogLevel;
   text: string;
 }
 
-export interface LogFilterState {
+interface LogFilterState {
   q: string;
   levels: string[];
 }
 
-export const EMPTY_LOG_FILTERS: LogFilterState = { q: "", levels: [] };
+const EMPTY_LOG_FILTERS: LogFilterState = { q: "", levels: [] };
 
 export const RUNTIME_LEVELS: LogLevel[] = [
   "error",
@@ -138,16 +138,14 @@ export function LogLevelFilter({
   values,
   counts,
   onChange,
-  className,
 }: {
   facet: EnvFacet<FilterableLogLine>;
   values: string[];
   counts?: Record<string, number>;
   onChange: (values: string[]) => void;
-  className?: string;
 }) {
   return (
-    <div className={cn("flex w-36 shrink-0 items-center", className)}>
+    <div className="flex w-36 shrink-0 items-center">
       <FacetMenu
         facet={facet}
         values={values}

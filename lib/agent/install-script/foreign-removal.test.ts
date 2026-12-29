@@ -76,6 +76,8 @@ ${fns}
 echo "ids=$(foreign_ids | wc -l)"
 foreign_stop
 echo "recorded=$(state_get foreign_restart | wc -w)"
+# The machine rebooted before the ports moved: the worker takes over from the top.
+foreign_stop
 foreign_start
 for n in ${BEFORE.map(([n]) => n).join(" ")}; do
   printf '%s:%s:%s\\n' "$n" "$(cat ${state}/$n.pol)" "$(cat ${state}/$n.run)"
@@ -172,7 +174,7 @@ unset HOME
 TAKEOVER=${c.platform}; FOREIGN_LABEL=${c.label}; exec 9>/dev/null
 blank() { :; }; phase() { :; }; step() { :; }; note() { :; }
 spin_start() { :; }; spin_ok() { :; }; sleep() { :; }
-state_set() { :; }; takeover_post() { :; }
+state_set() { :; }; takeover_post() { :; }; foreign_units_remove() { echo "units removed" >> ${log}; }
 ${fns.replaceAll("${HOME:-/root}", dir)}
 platform_dir() { printf '%s' "${platform}"; }
 foreign_remove`,
@@ -188,6 +190,7 @@ foreign_remove`,
         calls.includes(want),
         `missing "${want}": ${calls.join(" | ")}`,
       );
+    assert.equal(calls.includes("units removed"), c.platform === "dokploy");
     assert.ok(
       !calls.some((x) => x.includes("prune")),
       "the removal must never prune the daemon",
@@ -228,5 +231,20 @@ remove_platform_dir "${platform}" "${platform}/files/my app"`);
     "./files",
     "./files/my app",
     "./files/my app/data",
+  ]);
+});
+
+test("the timer that looks after the old proxy goes with it", async () => {
+  const said = await bash(`set -euo pipefail
+exec 9>/dev/null
+systemctl() { echo "systemctl $*" >&3; }; rm() { echo "rm $*" >&3; }
+exec 3>&1
+${await shellFn("install.sh", "foreign_units_remove")}
+foreign_units_remove`);
+  assert.deepEqual(said.trim().split("\n"), [
+    "systemctl disable --now dokploy-traefik.timer dokploy-traefik.service",
+    "rm -f /etc/systemd/system/dokploy-traefik.timer",
+    "rm -f /etc/systemd/system/dokploy-traefik.service",
+    "systemctl daemon-reload",
   ]);
 });

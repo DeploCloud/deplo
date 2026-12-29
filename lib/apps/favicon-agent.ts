@@ -1,8 +1,5 @@
 import "server-only";
 
-import { Readable } from "node:stream";
-import { createGunzip } from "node:zlib";
-
 import {
   composeServicePort,
   detectDefaultApp,
@@ -13,7 +10,7 @@ import type {
   AgentProbeHttpResult,
 } from "../infra/agent-client/connection";
 import { AgentUnreachableError } from "../infra/agent-client/errors";
-import { readTarEntry } from "../infra/tar-stream";
+import { gunzip, readTarEntry } from "../infra/tar-stream";
 import {
   iconCandidates,
   imageMimeFor,
@@ -38,14 +35,14 @@ const HTTP_PROBE_CAPABILITY = "http-probe";
 const MAX_HTML_BYTES = 256 * 1024;
 const MAX_REDIRECTS = 2;
 
-export interface FaviconFileLister {
+interface FaviconFileLister {
   listFiles(
     slug: string,
     path: string,
   ): Promise<{ path: string; name: string; kind: string; size: number }[]>;
 }
 
-export interface FaviconFileReader {
+interface FaviconFileReader {
   readFile(
     slug: string,
     path: string,
@@ -91,19 +88,6 @@ export async function collectAgentFaviconCandidates(
   return found;
 }
 
-async function* gunzip(
-  chunks: AsyncIterable<Buffer>,
-): AsyncGenerator<Uint8Array, void, unknown> {
-  const source = Readable.from(chunks);
-  const inflated = source.pipe(createGunzip());
-  try {
-    for await (const chunk of inflated) yield chunk as Uint8Array;
-  } finally {
-    inflated.destroy();
-    source.destroy();
-  }
-}
-
 export async function readFilesDirBytes(
   conn: FaviconFileReader,
   slug: string,
@@ -125,7 +109,7 @@ export async function readFilesDirBytes(
   });
 }
 
-export interface DetectedFaviconBytes {
+interface DetectedFaviconBytes {
   path: string;
   bytes: Buffer;
   mime?: string;
@@ -169,7 +153,7 @@ export interface IconProbeRoute {
   stripPrefix: boolean;
 }
 
-export interface FaviconHttpProber {
+interface FaviconHttpProber {
   hello(): Promise<{ capabilities: string[] }>;
   probeHttp(req: {
     appId: string;

@@ -20,22 +20,7 @@
       "passkey": "Passwort und ein Passkey.",
       "weak": "Wer es herausfindet, kann sich als du anmelden."
     },
-    "title": "Kontoschutz",
-    "info": "Was dieses Konto über dich beweisen kann: ein Passwort, das du kennst, ein Code von deinem Handy und ein Passkey, den nur dein Gerät erzeugen kann.",
-    "next": {
-      "twoFactor": {
-        "label": "Zwei-Faktor-Authentifizierung aktivieren",
-        "hint": "Ein Code von deinem Handy, zusätzlich zum Passwort."
-      },
-      "passkey": {
-        "label": "Passkey hinzufügen",
-        "hint": "Melde dich mit Fingerabdruck, Gesicht oder Geräte-PIN an."
-      },
-      "devices": {
-        "label": "Angemeldete Geräte prüfen",
-        "hint": "Melde alles ab, was du nicht wiedererkennst."
-      }
-    }
+    "info": "Was dieses Konto über dich beweisen kann: ein Passwort, das du kennst, ein Code von deinem Handy und ein Passkey, den nur dein Gerät erzeugen kann."
   },
   "password": {
     "mismatch": "Die neuen Passwörter stimmen nicht überein",
@@ -49,7 +34,8 @@
     "new": "Neues Passwort",
     "confirm": "Neues Passwort bestätigen",
     "confirmPlaceholder": "Noch einmal eingeben",
-    "change": "Passwort ändern"
+    "change": "Passwort ändern",
+    "hint": "Das, mit dem du dich anmeldest."
   },
   "twoFactor": {
     "currentPassword": "Aktuelles Passwort",
@@ -57,8 +43,6 @@
     "title": "Zwei-Faktor-Authentifizierung",
     "info": "Ein Code von deinem Handy, zusätzlich zum Passwort. Wer dein Passwort kennt, kann sich trotzdem nicht anmelden.",
     "on": "Aktiv",
-    "off": "Aus",
-    "app": "Authenticator-App",
     "enabledHint": "Bei der Anmeldung wird ein Code aus deiner Authenticator-App abgefragt.",
     "passkeyCarrying": "Dein Passkey ist schon dein zweiter Faktor. Eine Authenticator-App ist eine Reserve.",
     "passkeyIdle": "Dein Passkey zählt als zweiter Faktor, aber diese Sitzung wurde mit deinem Passwort angemeldet.",
@@ -124,14 +108,13 @@
       "securityKey": "Sicherheitsschlüssel"
     },
     "blocked": {
-      "noAddress": "Lege die Adresse dieser Instanz unter Einstellungen -> {brand} fest, bevor du einen Passkey hinzufügst.",
+      "noAddress": "Lege die Adresse dieser Instanz unter Einstellungen → Plattform fest, bevor du einen Passkey hinzufügst.",
       "noHttps": "Passkeys brauchen https. Dieses Panel antwortet unter {url}.",
       "passkeySession": "Melde dich mit deinem Passkey an, um einen weiteren hinzuzufügen."
     },
     "add": "Passkey hinzufügen",
     "title": "Passkeys",
     "info": "Melde dich mit Fingerabdruck, Gesicht oder Geräte-PIN statt mit einem Passwort an, und es zählt als dein zweiter Faktor.",
-    "emptyTitle": "Noch keine Passkeys",
     "emptyDescription": "Füge einen hinzu, und dieses Gerät meldet dich ohne Passwort an.",
     "elsewhereHint": "Für eine andere Adresse dieses Panels registriert, daher bietet dieser Browser ihn nicht an. Entferne ihn.",
     "elsewhere": "Hier nicht nutzbar",
@@ -150,7 +133,8 @@
     "renamed": "Passkey umbenannt",
     "removeTitle": "Passkey entfernen?",
     "removeDescription": "{name} meldet dich nicht mehr an. Der Passkey bleibt auf dem Gerät, bis du ihn auch dort löschst.",
-    "removed": "Passkey entfernt"
+    "removed": "Passkey entfernt",
+    "registered": "{count, plural, one {# registriert} other {# registriert}}"
   },
   "passkeyError": {
     "wrongPlaceUrl": "Passkeys funktionieren nur unter {url}. Öffne das Panel dort und versuch es noch einmal.",
@@ -163,7 +147,7 @@
     "failed": "Das hat nicht geklappt. Versuch es noch einmal."
   },
   "art": {
-    "shield": "Ein Schild aus drei Platten, {count} davon geschlossen",
+    "steps": "Passwort, Handy und Passkey vor einem Schild, {count} von drei eingerichtet",
     "phone": "Ein Handy mit einem sechsstelligen Code und seinem Countdown"
   },
   "devices": {
@@ -194,6 +178,7 @@
   "lock": {
     "title": "Zwei-Faktor-Authentifizierung erforderlich",
     "description": "{team} verlangt von jedem Mitglied einen zweiten Faktor. Füge einen hinzu, um fortzufahren.",
+    "staffDescription": "Diese Instanz hostet Kunden, daher brauchen ihre Admins die Zwei-Faktor-Authentifizierung. Aktiviere sie, um fortzufahren.",
     "turnOn": "Zwei-Faktor-Authentifizierung aktivieren",
     "usePasskey": "Melde dich ab und mit deinem Passkey wieder an.",
     "addPasskey": "Oder <link>füge einen Passkey hinzu</link> - der zählt auch.",

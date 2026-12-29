@@ -4,9 +4,10 @@ import {
   isDeploHostServer,
   isLoopbackIp,
   runsInContainer,
+  servesOwnCertificate,
 } from "../../deploy/domains";
 import { LINK_PORT } from "../../infra/agent-link/protocol";
-import { PUBLIC_URL_PLACEHOLDER } from "../../public-url";
+import { publicBaseUrl, PUBLIC_URL_PLACEHOLDER } from "../../public-url";
 import { instancePublicBaseUrl } from "../instance-settings/settings-store";
 import { userError, type UserError } from "../../i18n/user-error";
 
@@ -16,6 +17,16 @@ type ServerAddress = { deploHost?: boolean };
 export async function bootstrapBaseUrl(server: ServerAddress): Promise<string> {
   if (!isDeploHostServer(server)) return instancePublicBaseUrl();
   return `http://127.0.0.1:${panelHostPort()}`;
+}
+
+/**
+ * Where a server's agent downloads its update from; null when it can't be Deplo: an IP address or a temporary
+ * address on a private network has no trusted certificate, so an agent refuses it.
+ */
+export function agentDownloadBase(server: ServerAddress): string | null {
+  if (isDeploHostServer(server)) return `http://127.0.0.1:${panelHostPort()}`;
+  const base = publicBaseUrl();
+  return base && servesOwnCertificate(new URL(base).hostname) ? null : base;
 }
 
 /** The port the panel answers on at its own machine's loopback. */

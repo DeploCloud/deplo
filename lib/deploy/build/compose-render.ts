@@ -12,7 +12,7 @@ import type {
   ResourceLimits,
 } from "../../types/container";
 import type { DeploymentEnvironment } from "../../types/deployment";
-import { hostVolumeName } from "../../utils";
+import { hostVolumeName, volumeKey } from "../../utils";
 import { escapeComposeDollars } from "../compose-stack/compose-read";
 import { stackFilesDir } from "../deploy-key";
 import { certResolver } from "../domains";
@@ -36,8 +36,13 @@ import { serverSupports } from "../../infra/agent-client/preflight";
 import { defaultLogging, renderResourceLimitsYaml } from "../resources";
 import { traefikRouterLabels } from "../routing";
 import { appEnv, type PreviewEnvContext } from "./deploy-env";
+import {
+  appAddresses,
+  portHost,
+  portsNeedAddress,
+} from "../../data/ip-pool/binding";
 
-export type RenderComposeOptions = Parameters<typeof renderCompose>[0];
+type RenderComposeOptions = Parameters<typeof renderCompose>[0];
 
 export function renderOverlapStacks(opts: RenderComposeOptions): {
   live: string;
@@ -76,6 +81,8 @@ function overlapHealthCheck(
 
 export function renderCompose(opts: {
   traefikLabels?: TraefikLabel[];
+  /** Hosting: a name that belongs to another App or team stops the render. */
+  ownNamesOnly?: boolean;
   // The compose service and container, when it is not `name` (the stand-in of an overlap deploy).
   serviceName?: string;
   aliases?: string[];
@@ -149,7 +156,11 @@ export function renderCompose(opts: {
     !labels.some((label) => label.startsWith("traefik.docker.network="))
   )
     labels.push(`traefik.docker.network=${opts.network}`);
-  const labelsYaml = overlayTraefikLabels(labels, opts.traefikLabels ?? [])
+  const labelsYaml = overlayTraefikLabels(
+    labels,
+    opts.traefikLabels ?? [],
+    opts.ownNamesOnly,
+  )
     .map((l) => `      - ${JSON.stringify(l)}`)
     .join("\n");
   const envYaml = Object.keys(env).length
@@ -168,7 +179,7 @@ export function renderCompose(opts: {
           ? v.hostPath
           : v.type === "app"
             ? `${filesDir}/${v.projectPath}`
-            : v.name;
+            : volumeKey(deployKey, v.name);
       return `${source}:${v.mountPath}${mountOptions(v)}`;
     }),
     ...(runsAgentProbe(opts.healthCheckKeys) ? [agentProbeMount()] : []),
@@ -186,7 +197,8 @@ export function renderCompose(opts: {
     ? "\nvolumes:\n" +
       namedVols
         .map(
-          (v) => `  ${v.name}:\n    name: ${hostVolumeName(deployKey, v.name)}`,
+          (v) =>
+            `  ${volumeKey(deployKey, v.name)}:\n    name: ${hostVolumeName(deployKey, v.name)}`,
         )
         .join("\n") +
       "\n"
@@ -226,10 +238,30 @@ networks:
 ${topVolsYaml}`;
 }
 
-export function portMappings(ports: App["ports"]): string[] {
+export function portMappings(
+  ports: App["ports"],
+  address?: string | null,
+): string[] {
+  const on = address ? `${portHost(address)}:` : "";
   return (ports ?? []).map(
-    (p) => `${p.published}:${p.target}${p.protocol === "udp" ? "/udp" : ""}`,
+    (p) =>
+      `${on}${p.published}:${p.target}${p.protocol === "udp" ? "/udp" : ""}`,
   );
+}
+
+/** Ports as rendered, moved onto the App's address now: off every address when it holds none and needs one. */
+export function rebindPortMappings(
+  rendered: string[],
+  address: string | null,
+  needsAddress: boolean,
+): string[] {
+  if (!address && needsAddress) return [];
+  const on = address ? `${portHost(address)}:` : "";
+  return rendered.map((p) => {
+    const [, ports] =
+      /^(?:\[[^\]]+\]|[^:[\]]+):(\d+:\d+(?:\/udp)?)$/.exec(p) ?? [];
+    return ports ? `${on}${ports}` : address ? `${on}${p}` : p;
+  });
 }
 
 export async function renderDeployStack(opts: {
@@ -260,6 +292,14 @@ export async function renderDeployStack(opts: {
   const basicAuthUsers = await basicAuthUsersValue(project.id);
   const network = deployNetwork(project, preview ? deployKey : null);
   const ports = preview ? [] : (project.ports ?? []);
+  const portAddress = ports.length
+    ? ((await appAddresses(project))[0] ?? null)
+    : null;
+  // A port with no address of the team's may be closed, and stays saved (decision 2026-12-26).
+  const published =
+    portAddress || ports.length === 0 || !(await portsNeedAddress(project))
+      ? portMappings(ports, portAddress)
+      : [];
   const replicas = preview ? 1 : project.replicas;
   if (replicasRefusal(project, preview ? 1 : project.replicas))
     throw userError("apps.replicas.keepsData");
@@ -278,7 +318,7 @@ export async function renderDeployStack(opts: {
     // A prebuilt image is deployed as-is: injecting PORT would override the address its author baked in.
     injectPort: project.source !== "docker-image",
     volumes: project.volumes ?? [],
-    ports: portMappings(ports),
+    ports: published,
     resources: project.resources,
     healthCheck: project.healthCheck,
     agentProbe: await serverSupports(opts.serverId, PROBE_CAPABILITY),

@@ -15,8 +15,10 @@ import {
 import { recordActivity } from "./activity";
 import { decryptSecretOrThrow, encryptSecret } from "../crypto";
 import { checkRegistryCredential } from "../registry/client";
+import { registryHost } from "../registry/image-ref";
 import type { RegistryType } from "../types/integration";
 import { userError } from "../i18n/user-error";
+import { activityText } from "../i18n/activity-text";
 
 export interface RegistryDTO {
   id: string;
@@ -27,7 +29,7 @@ export interface RegistryDTO {
   createdAt: string;
 }
 
-export const REGISTRY_HOSTS: Record<RegistryType, string> = {
+const REGISTRY_HOSTS: Record<RegistryType, string> = {
   ghcr: "ghcr.io",
   dockerhub: "docker.io",
   gitlab: "registry.gitlab.com",
@@ -42,16 +44,13 @@ const DOCKER_HUB_ALIASES = new Set([
 ]);
 
 export function dockerConfigKey(registryUrl: string): string {
-  const host = registryUrl
-    .trim()
-    .replace(/^https?:\/\//, "")
-    .replace(/\/+$/, "");
+  const host = registryHost(registryUrl);
   return DOCKER_HUB_ALIASES.has(host.toLowerCase())
     ? DOCKER_HUB_AUTH_KEY
     : host;
 }
 
-export interface RegistryAuthEntry {
+interface RegistryAuthEntry {
   host: string;
   username: string;
   password: string;
@@ -154,7 +153,7 @@ export async function addRegistry(input: {
     });
   await recordActivity(
     "integration",
-    `Added registry ${name}`,
+    activityText("integrations.registryAdded", { name }),
     actor,
     null,
     membership.teamId,
@@ -186,7 +185,7 @@ export async function deleteRegistry(id: string): Promise<void> {
     );
   await recordActivity(
     "integration",
-    `Removed registry ${r.name}`,
+    activityText("integrations.registryRemoved", { name: r.name }),
     actor,
     null,
     membership.teamId,

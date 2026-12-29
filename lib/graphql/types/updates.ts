@@ -5,6 +5,8 @@ import {
   strandedByPanelUpdate,
   type StrandedServer,
 } from "@/lib/data/servers/stranded-servers";
+import { extensionsStoppedByUpdate } from "@/lib/extensions/compat";
+import { StrandedExtensionRef } from "./extensions";
 import {
   fleetAgentStatus,
   type FleetAgentStatus,
@@ -13,6 +15,7 @@ import {
   lastRefusedUpdate,
   type RefusedUpdate,
 } from "@/lib/data/update-stops/refused";
+import { UPDATE_STEPS } from "@/lib/data/update-stops/step";
 import {
   applyDeploUpdate,
   listDeploReleases,
@@ -35,15 +38,15 @@ import {
   runningDeploUpdate,
   type RunningDeploUpdate,
   type UpdateLogEntry,
-} from "@/lib/data/update-log";
+} from "@/lib/data/updates/log";
 import {
   adoptAutoUpdateTimezone,
   postponeAutoUpdate,
   readAutoUpdateStatus,
   setAutoUpdates,
   type AutoUpdateStatus,
-} from "@/lib/data/auto-updates";
-import { setCanaryReleases } from "@/lib/data/release-channel";
+} from "@/lib/data/updates/auto";
+import { setCanaryReleases } from "@/lib/data/updates/release-channel";
 import { bareVersion } from "@/lib/version";
 
 const StrandedServerRef = builder
@@ -76,6 +79,12 @@ const UpdateStopRef = builder
     }),
   });
 
+const UpdateStepEnum = builder.enumType("DeploUpdateStep", {
+  description:
+    "What an update of Deplo is doing. A release goes check, backup, download, restart, start; developer mode's commit goes build, check, backup, restart, start.",
+  values: UPDATE_STEPS,
+});
+
 const RefusedUpdateRef = builder
   .objectRef<RefusedUpdate>("RefusedUpdate")
   .implement({
@@ -95,6 +104,13 @@ const RefusedUpdateRef = builder
         nullable: true,
         description: "When the installer rolled it back (ISO 8601, UTC).",
       }),
+      step: t.field({
+        type: UpdateStepEnum,
+        nullable: true,
+        description:
+          "The step it stopped at. Null when the installer did not say.",
+        resolve: (r) => r.step,
+      }),
     }),
   });
 
@@ -106,7 +122,10 @@ const AutoUpdateBlockEnum = builder.enumType("AutoUpdateBlock", {
       description:
         "DEPLO_AUTO_UPDATE=off on this install: whoever runs it manages updates.",
     },
-    canary: { description: "Canary versions install only by hand." },
+    canary: {
+      description:
+        "Canary versions and developer mode's commits install only by hand, until an admin takes the risk with `setAutoUpdates(prerelease:)`.",
+    },
     host: {
       description:
         "The machine Deplo runs on is not one of its servers, so it cannot update itself.",
@@ -129,7 +148,7 @@ const AutoUpdateStatusRef = builder
   .objectRef<AutoUpdateStatus>("AutoUpdateStatus")
   .implement({
     description:
-      "Deplo installs new stable versions by itself, at night, when nothing is running.",
+      "Deplo installs new stable versions by itself, at night, when nothing is running. With `prerelease`, canary versions and commits too, as soon as they are out.",
     fields: (t) => ({
       enabled: t.exposeBoolean("enabled", {
         description: "The admin's switch. On by default.",
@@ -138,6 +157,10 @@ const AutoUpdateStatusRef = builder
         type: AutoUpdateBlockEnum,
         nullable: true,
         resolve: (s) => s.blockedBy,
+      }),
+      prerelease: t.exposeBoolean("prerelease", {
+        description:
+          "An admin took the risk: on the canary channel, canary versions and developer mode's commits install as soon as nothing is running, day or night.",
       }),
       hour: t.exposeInt("hour", {
         description:
@@ -151,11 +174,12 @@ const AutoUpdateStatusRef = builder
       installsAt: t.exposeString("installsAt", {
         nullable: true,
         description:
-          "When `UpdateInfo.next` installs itself (ISO 8601). Null with nothing waiting, or with a version an admin has to install.",
+          "When `UpdateInfo.next`, or `UpdateInfo.dev` with `prerelease`, installs itself (ISO 8601). Null with nothing waiting, or with a version an admin has to install.",
       }),
       nextCheckAt: t.exposeString("nextCheckAt", {
         nullable: true,
-        description: "The next hourly check (ISO 8601).",
+        description:
+          "The next hourly check (ISO 8601). Null with `prerelease`, which has no schedule.",
       }),
       heldReason: t.exposeString("heldReason", {
         nullable: true,
@@ -197,6 +221,10 @@ const DeveloperModeRef = builder
       "Developer mode: Updates also offers the newest commits of a branch that pass lint and CI.",
     fields: (t) => ({
       enabled: t.exposeBoolean("enabled"),
+      unlocked: t.exposeBoolean("unlocked", {
+        description:
+          "It was turned on since the instance left the stable channel, whether or not it is on now.",
+      }),
       branch: t.exposeString("branch"),
     }),
   });
@@ -257,7 +285,7 @@ const UpdateInfoRef = builder.objectRef<UpdateInfo>("UpdateInfo").implement({
       type: DevUpdateRef,
       nullable: true,
       description:
-        "Developer mode's newest commit past this build, when it is newer than `next`. Only `updateDeplo(commit:)` installs it.",
+        "Developer mode's newest commit past this build, when it is newer than `next`. `updateDeplo(commit:)` installs it.",
       resolve: (info) => info.dev,
     }),
     devBranch: t.exposeString("devBranch", {
@@ -276,6 +304,14 @@ const UpdateInfoRef = builder.objectRef<UpdateInfo>("UpdateInfo").implement({
         "Offline servers whose agent is older than the minimum the `next` Deplo supports. They cannot update while offline, so they stay unusable until they come back and their agent updates. Empty when there is no update or the release does not say.",
       resolve: (info) =>
         info.next ? strandedByPanelUpdate(bareVersion(info.next)) : [],
+    }),
+    strandedExtensions: t.field({
+      type: [StrandedExtensionRef],
+      authScopes: { instanceAdmin: true },
+      description:
+        "Working extensions the `next` Deplo cannot run: they stop after the update and keep their data. They never hold it back. Empty when there is no update.",
+      resolve: (info) =>
+        info.next ? extensionsStoppedByUpdate(bareVersion(info.next)) : [],
     }),
     automatic: t.field({
       type: AutoUpdateStatusRef,
@@ -489,6 +525,11 @@ const RunningUpdateRef = builder
         description:
           "Running well past the time it takes, so Update is offered again.",
       }),
+      step: t.field({ type: UpdateStepEnum, resolve: (r) => r.step }),
+      elapsedSeconds: t.exposeInt("elapsedSeconds"),
+      typicalSeconds: t.exposeInt("typicalSeconds", {
+        description: "How long the last updates of this kind took here.",
+      }),
     }),
   });
 
@@ -531,7 +572,7 @@ builder.queryFields((t) => ({
     resolve: () => listDeploReleases(),
   }),
   developerMode: t.field({
-    description: "Experimental: developer mode and the branch it follows.",
+    description: "Beta: developer mode and the branch it follows.",
     type: DeveloperModeRef,
     authScopes: { instanceAdmin: true },
     resolve: () => readDeveloperMode(),
@@ -567,7 +608,7 @@ builder.mutationFields((t) => ({
     type: DeveloperModeRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: Turn developer mode on or off. On needs Canary releases on.",
+      "Beta: Turn developer mode on or off. On needs Canary releases on.",
     args: { enabled: t.arg.boolean({ required: true }) },
     resolve: (_r, { enabled }) => setDeveloperMode(enabled),
   }),
@@ -575,7 +616,7 @@ builder.mutationFields((t) => ({
     type: DeveloperModeRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Experimental: The branch whose commits developer mode offers. It has to exist on GitHub.",
+      "Beta: The branch whose commits developer mode offers. It has to exist on GitHub.",
     args: { branch: t.arg.string({ required: true }) },
     resolve: (_r, { branch }) => setDeveloperModeBranch(branch),
   }),
@@ -586,6 +627,10 @@ builder.mutationFields((t) => ({
       "Turn the automatic updates on or off, or move their three hourly checks. Omitted arguments keep their value; an empty `timezone` follows the machine's own again.",
     args: {
       enabled: t.arg.boolean(),
+      prerelease: t.arg.boolean({
+        description:
+          "Install canary versions and developer mode's commits automatically too. At your own risk: one can break the existing configuration. True needs the canary channel; back on stable it goes off.",
+      }),
       hour: t.arg.int({ description: "0-23, the first check." }),
       timezone: t.arg.string({
         description: 'An IANA zone, like "Europe/Rome".',

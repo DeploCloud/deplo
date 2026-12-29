@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { hasCapability } from "@/lib/membership";
 import { getRole } from "@/lib/data/roles/role-list";
 import { extensionPermissionGroups } from "@/lib/data/roles/extension-grants";
@@ -29,7 +29,7 @@ export default async function RolePage(
     getRole(id),
     hasCapability("manage_roles"),
     listTeamScopeTree(),
-    extensionPermissionGroups(),
+    getLocale().then(extensionPermissionGroups),
   ]);
   if (!role) notFound();
 

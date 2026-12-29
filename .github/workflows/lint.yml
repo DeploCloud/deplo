@@ -25,8 +25,18 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - run: bun run lint
-      # The pre-commit hook formats what is staged, so this only ever fires for a
-      # commit made with --no-verify or from a checkout that never ran `bun
-      # install`. It is the backstop, not the mechanism.
-      - run: bun run format:check
+      - run: bun run lint --concurrency="$(nproc)"
+
+  # The pre-commit hook formats what is staged, so this only ever fires for a commit
+  # made with --no-verify or from a checkout that never ran `bun install`.
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # `bun run format:check` over the same files, one process per core.
+      - run: git ls-files -z | xargs -0 -P "$(nproc)" -n 200 node_modules/.bin/prettier --check --ignore-unknown

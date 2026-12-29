@@ -37,7 +37,7 @@ export function assembleBuild(
   };
 }
 
-export function assembleMethodSettings(
+function assembleMethodSettings(
   ms: AppBuildMethodSettingsRow | null,
 ): BuildMethodSettings {
   const out: BuildMethodSettings = {};
@@ -72,9 +72,7 @@ export function buildToRow(appId: string, b: BuildConfig): AppBuildInsert {
 }
 
 // The agent re-checks it against the checkout; refusing an escape here names the field.
-export function cleanComposeFile(
-  raw: string | null | undefined,
-): string | null {
+function cleanComposeFile(raw: string | null | undefined): string | null {
   const v = (raw ?? "").trim().replace(/^\.\/+/, "");
   if (!v) return null;
   const parts = v.split("/");

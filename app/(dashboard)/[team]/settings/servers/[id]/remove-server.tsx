@@ -16,9 +16,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { CommandLine } from "@/components/shared/code-block";
 import { SettingItem } from "@/components/settings/deplo-settings-panel/setting-item";
+import { showRemovedServer } from "@/components/servers/removed-server-dialog";
 import { gqlAction } from "@/lib/graphql-client";
 import type { ServerSummary } from "./server-detail-tabs";
 import { DocsLink } from "@/components/ui/docs-link";
@@ -30,7 +29,7 @@ import {
 } from "./removal-blockers";
 import { Spinner } from "@/components/ui/spinner";
 
-/** The remove confirmation and, once removed, the uninstall command. */
+/** The remove confirmation; once removed, the servers list shows the uninstall command. */
 export function RemoveServerFlow({
   server,
   open,
@@ -41,10 +40,8 @@ export function RemoveServerFlow({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("servers.remove");
-  const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
-  const [uninstall, setUninstall] = React.useState<string | null>(null);
 
   function remove() {
     startTransition(async () => {
@@ -65,67 +62,25 @@ export function RemoveServerFlow({
       toast.success(t("removed", { name: server.name }));
       if (res.data.removeServer.warning)
         toast.warning(res.data.removeServer.warning);
-      setUninstall(res.data.removeServer.uninstallCommand);
+      showRemovedServer({
+        name: server.name,
+        command: res.data.removeServer.uninstallCommand,
+      });
+      router.push("/settings/servers");
     });
   }
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent>
-          <RemoveServerBody
-            server={server}
-            pending={pending}
-            onCancel={() => onOpenChange(false)}
-            onRemove={remove}
-          />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={uninstall !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setUninstall(null);
-            router.push("/settings/servers");
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("finishTitle", { name: server.name })}</DialogTitle>
-            <DialogDescription>
-              {t.rich("finishDescription", {
-                strong: (c) => <strong>{c}</strong>,
-              })}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <Label>{t("uninstallLabel")}</Label>
-            {uninstall ? <CommandLine command={uninstall} /> : null}
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t.rich("uninstallNote", {
-                proxy: "deplo-traefik",
-                flag: "--purge-data",
-                code: (c) => <code>{c}</code>,
-                strong: (c) => <strong className="text-foreground">{c}</strong>,
-              })}{" "}
-              <DocsLink topic="servers.remove" />
-            </p>
-          </div>
-          <DialogFooter>
-            <Button
-              onClick={() => {
-                setUninstall(null);
-                router.push("/settings/servers");
-              }}
-            >
-              {tc("done")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <RemoveServerBody
+          server={server}
+          pending={pending}
+          onCancel={() => onOpenChange(false)}
+          onRemove={remove}
+        />
+      </DialogContent>
+    </Dialog>
   );
 }
 

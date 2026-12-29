@@ -26,18 +26,6 @@ export function composeMountPaths(
   return out;
 }
 
-export function composeServices(compose: string | null | undefined): string[] {
-  try {
-    const doc = yaml.load(compose ?? "") as { services?: unknown } | null;
-    const services = doc?.services;
-    if (!services || typeof services !== "object" || Array.isArray(services))
-      return [];
-    return Object.keys(services as Record<string, unknown>);
-  } catch {
-    return [];
-  }
-}
-
 export function composeServiceExposingPort(
   compose: string | null | undefined,
 ): string | null {

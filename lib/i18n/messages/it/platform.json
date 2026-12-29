@@ -3,26 +3,19 @@
     "updates": "Aggiornamenti",
     "general": "Generali",
     "migrations": "Migrazioni",
-    "branding": "Marchio",
-    "extensions": "Estensioni"
+    "branding": "Marchio"
   },
   "header": {
     "about": "Informazioni"
   },
-  "general": {
-    "instance": "Istanza"
-  },
   "access": {
-    "title": "Accesso al pannello",
     "address": "Indirizzo",
     "backupAddress": "Indirizzo di riserva",
-    "https": "HTTPS",
     "tunnel": "Cloudflare Tunnel",
     "changeAddress": "Cambia indirizzo",
     "moveTo": "Spostare il pannello su {url}?",
     "serveAt": "Servire il pannello su {url}?",
     "proxyRestarts": "Il proxy si riavvia: i siti su questo server non rispondono per qualche secondo",
-    "pointsHere": "Punta a questo server",
     "notPointingHere": "Non punta a questo server"
   },
   "address": {
@@ -39,6 +32,10 @@
     "pointsHere": "punta a questo server",
     "resolvesElsewhere": "Si risolve altrove",
     "notResolving": "Non si risolve ancora",
+    "notHereYet": "{host} non punta ancora a questo server, quindi il pannello lì non si aprirà",
+    "moved": "Il pannello si sposta su {host}",
+    "movedHint": "Aprilo lì tra qualche secondo e accedi di nuovo.",
+    "openMoved": "Apri",
     "answersWith": "Risponde con <mono>{ips}</mono>",
     "type": "Tipo",
     "name": "Nome",
@@ -48,42 +45,26 @@
     "info": "L'indirizzo generato che risponde quando il tuo dominio non lo fa. Senza, recuperare un pannello col dominio rotto richiede un comando sul server, via SSH.",
     "noServer": "Aggiungi questo server in Impostazioni, Server e {brand} ne genera uno.",
     "ownAddress": "Ora è l'indirizzo del pannello stesso. Prima dagli un dominio.",
-    "routesNowhere": "Non porta da nessuna parte. Il tuo dominio è l'unica via per il pannello.",
-    "resolvesHere": "Si risolve a questo server, quindi risponde senza DNS da configurare.",
-    "copy": "Copia l'indirizzo di riserva",
-    "reveal": "Mostra l'indirizzo di riserva",
-    "hide": "Nascondi l'indirizzo di riserva",
     "confirmTitle": "Disattivare l'indirizzo di riserva?",
     "confirmBody": "Il pannello risponde su <strong>{host} e da nessun'altra parte</strong>.",
     "consequence": "Se quel dominio, il suo DNS o il suo certificato si rompono, per rientrare serve un comando sul server, via SSH.",
     "confirm": "Disattivalo"
   },
   "https": {
-    "info": "Disattivato, il pannello usa http semplice, per una rete interna dove non si può emettere un certificato. Le password viaggiano in chiaro.",
-    "selfSigned": "Autofirmato",
-    "turnOff": "Disattiva HTTPS",
-    "turnOn": "Attiva HTTPS",
-    "noteUnencrypted": "Chi accede invia la password senza cifratura, e la responsabilità è tua",
-    "noteReachable": "L'indirizzo deve raggiungere questo server da internet perché il certificato venga emesso",
     "unencrypted": "Chi accede invia la password senza cifratura.",
-    "untrusted": "Il browser non riconosce questo certificato. Dai al pannello un tuo indirizzo qui sopra per averne uno valido.",
-    "letsEncrypt": "Let's Encrypt emette il certificato e lo rinnova da solo."
+    "untrusted": "Il browser non riconosce il certificato. Con un tuo indirizzo ne avrai uno valido."
   },
   "tunnel": {
     "info": "Cloudflare porta il traffico del pannello su una connessione aperta da questo server, così il pannello funziona dietro un router di casa o d'ufficio.",
-    "notConnected": "Non connesso",
     "unchanged": "L'indirizzo resta, e Cloudflare inizia a portarne il traffico.",
     "turnOff": "Disattiva il tunnel",
     "turnOn": "Attiva il tunnel",
     "moved": "Il pannello si è spostato su {url}",
-    "served": "Ora Cloudflare serve il pannello su {url}",
     "noteOffReach": "Questo indirizzo deve raggiungere questo server da internet, altrimenti il pannello resta sul tunnel",
     "noteOffDeletes": "{brand} elimina il tunnel e il suo record DNS in Cloudflare",
     "noteOnCreates": "{brand} crea il tunnel in Cloudflare e ci fa puntare {host}",
     "theAddress": "l'indirizzo",
-    "idle": "Raggiungi il pannello tramite Cloudflare, senza porte da aprire su questo server.",
     "unknown": "Cloudflare non ha detto come sta il tunnel.",
-    "healthy": "Cloudflare serve {host}, certificato incluso.",
     "down": "Il tunnel non è connesso. Controlla che questo server raggiunga internet.",
     "setup": {
       "titleChange": "Cambia l'indirizzo del tunnel",
@@ -120,7 +101,6 @@
     "getBackIn": "Puoi sempre rientrare da <mono>{url}</mono>",
     "rows": {
       "passkeys": "{passkeys, plural, one {# passkey} other {# passkey}} su {people, plural, one {# account} other {# account}} smettono di funzionare - ognuno ne registra una nuova",
-      "losesHttps": "I browser che hanno caricato questo pannello in https rifiuteranno qui l'http semplice per mesi",
       "deployHooks": "{count, plural, one {# deploy hook mantiene} other {# deploy hook mantengono}} il vecchio indirizzo - ricopia ogni URL dalle impostazioni dell'App",
       "inviteLinks": "{count, plural, one {# link di invito punta} other {# link di invito puntano}} al vecchio indirizzo - copiali e inviali di nuovo",
       "push": "{count, plural, one {# iscrizione alle notifiche si ferma} other {# iscrizioni alle notifiche si fermano}} - ognuno le riattiva",
@@ -130,7 +110,6 @@
     }
   },
   "updates": {
-    "art": "Una linea del tempo delle versioni di {product}, con evidenziata quella di questa istanza",
     "safeInfo": "{product} salva prima una copia del suo database, mantiene ogni impostazione e rimette la vecchia versione se la nuova fallisce.",
     "commitTarget": "il commit {sha}",
     "confirmTitle": "Aggiornare {product} a {target}?",
@@ -139,18 +118,17 @@
     "confirmRelease": "La macchina su cui gira {product} scarica la nuova versione e riavvia il pannello. Ci vuole circa un <strong>minuto</strong>.",
     "confirmConsequence": "Il pannello non è raggiungibile durante il riavvio. App, siti e database continuano a funzionare.",
     "update": "Aggiorna",
-    "autoOn": "Aggiornamenti automatici attivi",
-    "autoOff": "Aggiornamenti automatici disattivati",
-    "channelLine": "Canale {channel}",
     "tryAgainIn": "Riprova tra {time}",
     "checking": "Controllo",
-    "checkNow": "Controlla ora",
-    "checkedJustNow": "Controllato proprio ora",
-    "checkedAgo": "Controllato {ago}",
     "whatChanged": "Cosa è cambiato",
     "updateLog": "Registro aggiornamenti",
     "stranded": "<strong>{name}</strong> è offline e resterà inutilizzabile finché il suo agente del server non si aggiorna.",
     "strandedOn": "<strong>{name}</strong> è offline con l'agente del server v{version} e resterà inutilizzabile finché non si aggiorna.",
+    "strandedExtension": {
+      "min": "<strong>{name}</strong> si fermerà: serve {product} {version} o successivo. I suoi dati restano.",
+      "max": "<strong>{name}</strong> si fermerà: funziona fino a {product} {version}. I suoi dati restano.",
+      "api": "<strong>{name}</strong> si fermerà: usa la versione {version} dell'API delle estensioni. I suoi dati restano."
+    },
     "refused": "L'aggiornamento a {product} {version} non si è installato",
     "refusedAny": "Un aggiornamento non si è installato",
     "readFirst": "Prima di aggiornare a {version}",
@@ -162,27 +140,52 @@
       "startedBy": "L'ha avviato {actor}.",
       "automatic": "Un aggiornamento automatico.",
       "reloads": "Questa pagina si ricarica da sola quando {product} torna.",
-      "building": "Build del commit {commit}",
-      "updatingTo": "Aggiornamento alla v{version}",
+      "step": {
+        "build": "Build della nuova versione.",
+        "check": "Controllo del server.",
+        "backup": "Salvataggio di una copia del database di {product}.",
+        "download": "Download della nuova versione.",
+        "restart": "Riavvio di {product}. Le tue App continuano a funzionare.",
+        "start": "Avvio della nuova versione."
+      },
       "couldNotUpdate": "{product} non è riuscito ad aggiornarsi",
       "couldNotCheck": "Impossibile controllare gli aggiornamenti",
       "historyFailed": "La cronologia delle versioni non si è caricata.",
-      "commitAvailable": "Il commit {sha} è disponibile",
-      "available": "{product} {version} è disponibile",
       "youreOn": "Sei alla {version}.",
       "commitBlocked": "Il commit {sha} non si può ancora installare",
       "gettingReady": "Preparazione al prossimo aggiornamento",
       "cantInstall": "{product} {version} non si può ancora installare",
+      "devOff": "Attiva la modalità sviluppatore per ricevere i nuovi commit",
+      "devOffLine": "Metti il canale su Canary in Generali, poi fai clic dieci volte sulla versione in Informazioni su {product}. Oppure aspetta la prossima versione.",
       "needsAttention": "Un server richiede attenzione",
       "updatingServers": "Aggiornamento dei tuoi server",
       "serversOn": "Server all'ultima versione: {done} su {total, plural, other {#}}.",
-      "onCanary": "Sei su una versione canary",
-      "onCanaryLine": "v{version}. La prossima versione stabile comparirà qui.",
-      "upToDate": "{product} è aggiornato",
-      "devNone": "Sei alla {version}. Nessun commit di {branch} ha ancora superato tutti i controlli.",
-      "devNewest": "Sei alla {version}, il commit più recente di {branch} che ha superato tutti i controlli.",
-      "devNewer": "Sei alla {version}, più recente di ogni commit di {branch} che ha superato tutti i controlli."
-    }
+      "devNone": "Ancora niente da installare su {branch}.",
+      "devNewest": "Il più recente su {branch}.",
+      "devNewer": "Più avanti di {branch}.",
+      "label": {
+        "ok": "Aggiornato",
+        "new": "Nuova versione",
+        "commit": "Nuovo commit",
+        "updating": "Aggiornamento in corso",
+        "checking": "Controllo"
+      },
+      "commit": "Commit {sha}",
+      "rc": "Release candidate {n}",
+      "canary": "Canary {n}",
+      "takes": "Ci vuole circa un minuto e le tue App continuano a funzionare.",
+      "nextStable": "La prossima versione stabile comparirà qui."
+    },
+    "secondsLeft": "{count, plural, one {Circa # secondo} other {Circa # secondi}} alla fine",
+    "minutesLeft": "{count, plural, one {Circa # minuto} other {Circa # minuti}} alla fine",
+    "updateNow": "Aggiorna ora",
+    "readNotes": "Leggi le note",
+    "whatsNew": "Novità",
+    "seeAll": "Vedi tutto",
+    "history": "Cronologia delle versioni",
+    "historyDescription": "Cosa è cambiato in ogni versione di {product}.",
+    "versions": "{count, plural, one {# versione} other {# versioni}}",
+    "installedAgo": "Installata {ago}"
   },
   "changelog": {
     "unreadable": "Impossibile leggere la cronologia delle versioni",
@@ -193,7 +196,6 @@
     "available": "Aggiornamento disponibile",
     "canary": "Canary",
     "dev": "Dev",
-    "older": "Mostra le versioni precedenti",
     "noNotes": "Questa versione è uscita senza note.",
     "openOnGithub": "Apri su GitHub",
     "contributors": "Contributori",
@@ -206,10 +208,6 @@
     "loading": "Caricamento del registro aggiornamenti",
     "empty": "Ancora nessun aggiornamento",
     "emptyBody": "Ogni aggiornamento di {product} compare qui, con chi l'ha avviato e com'è andato.",
-    "when": "Quando",
-    "what": "Cosa è successo",
-    "version": "Versione",
-    "byColumn": "Da",
     "by": {
       "automatic": "Automatico",
       "installer": "Installer",
@@ -225,11 +223,11 @@
       "held": "{version} richiede il tuo intervento"
     },
     "today": "Oggi",
-    "yesterday": "Ieri"
+    "yesterday": "Ieri",
+    "from": "Da {version}"
   },
   "prefs": {
-    "channel": "Canale",
-    "channelInfo": "Le versioni canary escono prima che una versione sia segnata come stabile. Non si installano mai in automatico.",
+    "channel": "Canale degli aggiornamenti",
     "channelName": {
       "stable": "Stabile",
       "canary": "Canary",
@@ -247,7 +245,7 @@
     "branch": {
       "title": "Branch",
       "required": "Indica un branch.",
-      "info": "Questo server fa da solo la build di ogni commit, con fino a 5 GB di memoria. Gli aggiornamenti automatici non ne installano mai uno.",
+      "info": "Questo server fa da solo la build di ogni commit, con fino a 5 GB di memoria.",
       "description": "Il branch del repository di {product} da cui arrivano i commit."
     }
   },
@@ -267,7 +265,15 @@
       "installs": "{version} si installa da sola {when} ({timezone}).",
       "postponed": "Rimandato {times, plural, one {una volta} other {# volte}}, l'ultima da {name}.",
       "nextCheck": "Prossimo controllo {when} ({timezone}).",
-      "on": "Attivi."
+      "on": "Attivi.",
+      "prerelease": "Le nuove versioni si installano appena escono, se non c'è niente in corso."
+    },
+    "force": {
+      "title": "Attivare comunque gli aggiornamenti automatici?",
+      "body": "Le versioni canary, e i commit in modalità sviluppatore, <strong>si installano da soli appena escono</strong>, di giorno e di notte.",
+      "consequence": "A tuo rischio e pericolo: una versione può rompere le configurazioni esistenti, il pannello o un agente del server. Sconsigliato.",
+      "confirm": "Accetta il rischio e attiva",
+      "done": "Aggiornamenti automatici attivati"
     },
     "schedule": {
       "title": "Quando {product} si aggiorna",
@@ -299,10 +305,8 @@
     "developerMode": "Modalità sviluppatore attivata",
     "title": "Informazioni su {product}",
     "description": "{product} è <strong>open source</strong>, come il software su cui è costruito.",
-    "version": "Versione",
     "commit": "Commit",
     "unknown": "Sconosciuto",
-    "license": "Licenza",
     "source": "Codice sorgente",
     "licenses": "Licenze open source",
     "failed": "L'elenco delle licenze non si è caricato",
@@ -321,19 +325,18 @@
     "noFile": "Questo pacchetto non include un file di licenza; la licenza è nel suo sorgente."
   },
   "facts": {
-    "title": "Questa istanza",
-    "version": "Versione",
-    "commit": "Commit",
-    "address": "Indirizzo",
     "runsOn": "Gira su",
     "agent": "Agente del server",
-    "unknown": "sconosciuto",
-    "notAdded": "Non aggiunta come server"
+    "notAdded": "Non aggiunta come server",
+    "profile": "Profilo",
+    "profiles": {
+      "standard": "Standard",
+      "hosting": "Hosting"
+    }
   },
   "owner": {
     "title": "Proprietario dell'istanza",
     "info": "Il proprietario è l'unico account che nessun altro amministratore può declassare, sospendere o eliminare. Solo lui può cedere l'istanza a qualcun altro.",
-    "belongsTo": "Questa istanza appartiene a <owner>{name}</owner>.",
     "nobody": "Questa istanza non ha ancora un proprietario.",
     "noOther": "Non c'è un altro amministratore dell'istanza a cui cederla. Prima rendi qualcuno amministratore in Utenti.",
     "transfer": "Trasferisci",
@@ -351,33 +354,36 @@
     "code": "Codice dalla tua app di autenticazione",
     "pickError": "Scegli un amministratore dell'istanza."
   },
-  "logs": {
-    "title": "Intervallo di ricerca dei log",
-    "info": "Un limite a ciò che si può chiedere, non a ciò che un server conserva. I log ruotano in base alla dimensione, quindi un intervallo più vecchio può tornare vuoto.",
-    "description": "Quanto indietro può arrivare l'intervallo di tempo in una pagina di log.",
-    "unit": "{count, plural, one {giorno} other {giorni}}"
-  },
-  "history": {
-    "summary": "{count, plural, one {# deploy} other {# deploy}} per App · {period} di Attività",
-    "years": "{count, plural, one {# anno} other {# anni}}",
-    "days": "{count, plural, one {# giorno} other {# giorni}}",
+  "retention": {
+    "title": "Per quanto conservare",
+    "days": "{count, plural, one {giorno} other {giorni}}",
+    "perApp": "per App",
+    "logs": {
+      "title": "Log",
+      "info": "Quanto indietro può arrivare una pagina di log. I log ruotano in base alla dimensione, quindi un intervallo più vecchio può tornare vuoto."
+    },
     "deployments": {
-      "title": "Deploy conservati",
-      "info": "I più vecchi vengono rimossi insieme ai log di build dalla pulizia periodica.",
-      "description": "Quanti deploy passati di ogni App restano, con i loro log di build. Quello attivo e quelli a cui puoi tornare restano sempre.",
-      "unit": "per App"
+      "title": "Deploy",
+      "info": "Quelli passati di ogni App, con i loro log di build. Quello attivo e quelli a cui puoi tornare restano sempre."
     },
     "activity": {
-      "title": "Attività conservata",
-      "info": "Le voci più vecchie vengono rimosse dalla pulizia periodica.",
-      "description": "Quanto resta una voce di Attività, in ogni team.",
-      "unit": "giorni"
-    }
+      "title": "Attività",
+      "info": "Quanto resta una voce, in ogni team."
+    },
+    "connections": {
+      "title": "Connessioni",
+      "info": "Gli indirizzi a cui si collegano le App, fino a 10 GB su ogni server."
+    },
+    "access": {
+      "title": "Visite",
+      "info": "Chi ha visitato le App, fino a 10 GB su ogni server."
+    },
+    "notApplied": "Non ancora cambiato su {servers}: ognuno lo prende al prossimo collegamento."
   },
   "usage": {
-    "title": "Statistiche d'uso anonime",
+    "title": "Statistiche d'uso",
     "info": "Disattivarle blocca il prossimo report e cancella l'id dell'istanza, così riattivarle avvia uno storico non collegabile al precedente.",
-    "description": "Un report al giorno con versioni, conteggi e funzioni attive, e niente che identifichi questa istanza.",
+    "description": "Un report anonimo al giorno con versioni, conteggi e funzioni attive, e niente che identifichi questa istanza.",
     "forcedOff": "Disattivate dall'installazione",
     "lastSent": "Ultimo invio: {when}",
     "never": "Mai",
@@ -392,24 +398,16 @@
     },
     "recipient": "Le statistiche di utilizzo anonime vanno a {product}, il software su cui gira questa piattaforma."
   },
-  "securityUpdates": {
-    "title": "Aggiornamenti di sicurezza",
-    "info": "{brand} invia a OSV.dev nome e versione di ogni pacchetto usato dalle tue App, niente che identifichi le tue App o questo {brand}.",
-    "failing": "Impossibile raggiungere OSV.dev dal {since}.",
-    "checked": "Controlla ogni App e database. Ultimo controllo {ago}.",
-    "notChecked": "Controlla ogni App e database. Non ancora controllato."
-  },
-  "experiments": {
-    "title": "Funzioni sperimentali",
-    "description": "Funzioni ancora in prova, per ogni team.",
-    "descriptionNone": "Funzioni ancora in prova, per ogni team. Nessuna al momento.",
-    "notInUse": "Non in uso.",
-    "confirmTitle": "Disattivare le funzioni sperimentali?",
-    "inUse": "{label}: {usage}.",
-    "confirm": "Disattivale"
+  "betaFeatures": {
+    "features": {
+      "extensions": {
+        "label": "Estensioni",
+        "description": "Installa pacchetti che aggiungono funzioni al pannello."
+      }
+    }
   },
   "teamAgents": {
-    "art": "Diversi agenti AI che raggiungono {brand} da un'unica porta",
+    "art": "Più agenti AI che raggiungono {brand} attraverso un solo interruttore",
     "title": "Agenti AI",
     "info": "Se disattivato, nessun membro può raggiungere questo team da un agente, e gli agenti già connessi smettono di funzionare qui.",
     "allow": "Consenti agenti AI",
@@ -442,7 +440,7 @@
     "description": "Mostra nella Panoramica i repository creati negli ultimi 7 giorni, pronti per il deploy."
   },
   "branding": {
-    "identity": "Nome e immagini",
+    "identity": "Identità",
     "links": "Link",
     "email": "Email",
     "name": {
@@ -450,11 +448,11 @@
       "description": "Nei titoli delle pagine, nelle email e in ogni messaggio. Vuoto resta {product}."
     },
     "logoLight": {
-      "title": "Logo su sfondo chiaro",
+      "title": "Logo chiaro",
       "description": "La barra laterale e il login nel tema chiaro, e le email."
     },
     "logoDark": {
-      "title": "Logo su sfondo scuro",
+      "title": "Logo scuro",
       "description": "La barra laterale e il login nel tema scuro. Se manca, si vede quello chiaro."
     },
     "icon": {
@@ -463,23 +461,18 @@
     },
     "supportUrl": {
       "title": "Assistenza",
-      "description": "Dove chiedere aiuto, dal login e dal menu dell'account.",
       "placeholder": "https://support.example.com"
     },
     "privacyUrl": {
       "title": "Informativa sulla privacy",
-      "description": "Collegata dal login e dal menu dell'account.",
       "placeholder": "https://example.com/privacy"
     },
     "termsUrl": {
       "title": "Termini di servizio",
-      "description": "Collegati dal login e dal menu dell'account.",
       "placeholder": "https://example.com/terms"
     },
     "senderName": {
-      "title": "Nome del mittente",
-      "description": "Il nome da cui arrivano le email dell'istanza. Vuoto usa il nome qui sopra.",
-      "placeholder": "Acme Cloud"
+      "title": "Nome del mittente"
     },
     "senderAddress": {
       "title": "Indirizzo del mittente",
@@ -488,7 +481,6 @@
     },
     "signature": {
       "title": "Firma",
-      "description": "In fondo a ogni email dell'istanza. Un testo solo, uguale in tutte le lingue.",
       "placeholder": "Il team di Acme Cloud"
     },
     "poweredBy": {
@@ -524,17 +516,24 @@
     "testSent": "Email di prova inviata a {email}"
   },
   "extensions": {
-    "title": "Estensioni installate",
-    "upload": "Carica estensione",
     "uploadShort": "Carica",
     "emptyTitle": "Nessuna estensione installata",
     "emptyDescription": "Le estensioni aggiungono funzioni al pannello. Carica un pacchetto .depx, o trascinalo su questa pagina.",
+    "emptyNoUploads": "Le estensioni aggiungono funzioni al pannello. Per ora non ce ne sono per questo {brand}.",
     "loadFailed": "Impossibile caricare le estensioni",
-    "by": "{version} di {author}",
     "unverified": "Non verificata",
     "unverifiedHint": "Non firmata dal marketplace: è stata caricata a mano.",
+    "profile": "Parte di questo {brand} per hosting",
+    "profileHint": "Si aggiorna insieme a {brand} e non si può disinstallare.",
+    "developmentKey": "Chiave di sviluppo",
+    "developmentKeyHint": "Firmata con la chiave di una build di prova, non di una release.",
     "incompatible": "Incompatibile",
-    "incompatibleHint": "Questa versione di {brand} non può eseguirla.",
+    "incompatibleHint": "Questa versione di {brand} non può eseguirla",
+    "incompatibleBody": {
+      "min": "Serve {brand} {version} o successivo. Il suo codice e le sue pagine sono spenti e i dati restano. Aggiorna {brand} per riaverla.",
+      "max": "Funziona fino a {brand} {version}. Il suo codice e le sue pagine sono spenti e i dati restano. Carica una sua versione più recente, oppure disinstallala.",
+      "api": "Usa la versione {version} dell'API delle estensioni, che {brand} non ha più. Il suo codice e le sue pagine sono spenti e i dati restano. Carica una sua versione più recente, oppure disinstallala."
+    },
     "uninstall": "Disinstalla",
     "uninstallTitle": "Disinstallare {name}?",
     "uninstallBody": "{name} viene rimossa da {brand} e i suoi file vengono eliminati.",
@@ -586,7 +585,8 @@
       "destinations": "Dove si collega",
       "noDestinations": "Non si collega a niente fuori da {brand}.",
       "showDetails": "Mostra dettagli",
-      "hideDetails": "Nascondi dettagli"
+      "hideDetails": "Nascondi dettagli",
+      "webhooks": "Chi può chiamarla da fuori"
     },
     "worker": {
       "running": "In esecuzione",
@@ -599,13 +599,13 @@
       "resumed": "{name} è di nuovo attiva"
     },
     "removedData": {
-      "title": "Dati delle estensioni rimosse",
       "meta": "{size} · rimossa {when}",
       "delete": "Elimina",
       "deleteTitle": "Eliminare i dati di {name}?",
       "deleteBody": "Tutto quello che {name} ha salvato viene eliminato per sempre. Se la reinstalli, riparte da zero.",
       "deleteConfirm": "Elimina i dati",
-      "deleted": "Dati di {name} eliminati"
+      "deleted": "Dati di {name} eliminati",
+      "summary": "Dati di {count, plural, one {# estensione rimossa} other {# estensioni rimosse}} · {size}"
     },
     "plain": {
       "appsRead": "Legge le tue App",
@@ -625,7 +625,6 @@
       "basicAuth": "Mette una password sulle tue App",
       "envRead": "Legge i nomi delle tue variabili, con i valori nascosti",
       "envWrite": "Cambia ed elimina le tue variabili",
-      "secretsReveal": "Legge in chiaro i valori nascosti",
       "databasesRead": "Legge i tuoi database",
       "databasesCreate": "Crea database",
       "databasesConfigure": "Cambia le impostazioni dei database",
@@ -643,7 +642,7 @@
       "environments": "Gestisce gli Environment dei Project",
       "logs": "Legge i log",
       "metrics": "Legge le metriche",
-      "monitoring": "Accende e spegne lo storico delle metriche",
+      "monitoring": "Accende e spegne lo storico delle metriche, per tutti i team",
       "activity": "Legge il registro attività",
       "teamRead": "Legge il tuo team e i suoi membri",
       "notifications": "Gestisce le notifiche",
@@ -656,7 +655,7 @@
       "fetch": "Chiama {host}",
       "fetchConfigurable": "Chiama l'indirizzo impostato in “{setting}”",
       "events": "Viene avvisata quando succede {event}",
-      "slot": "Si aggiunge in {slot}",
+      "slot": "Mostra nel pannello · {place}",
       "unknown": "{name}"
     },
     "update": {
@@ -673,6 +672,9 @@
       "changed": "Cosa cambia",
       "removed": "Cosa toglie",
       "takenFromAll": "Tolto da ogni ruolo e membro",
+      "quota": "Può tenere fino a {after} MB di dati, prima {before} MB",
+      "settingsTitle": "Servono le sue impostazioni",
+      "settingsBody": "Dopo l'aggiornamento compila {labels} nelle sue impostazioni. Fino ad allora può non funzionare.",
       "wasLabel": "Prima “{label}”",
       "before": "Prima:",
       "now": "Ora:",
@@ -686,7 +688,74 @@
         "index": "Ricerche più veloci in “{table}”"
       },
       "confirm": "Aggiorna",
-      "done": "{name} aggiornata alla {version}"
+      "done": "{name} aggiornata alla {version}",
+      "webhook": "Può essere chiamata da fuori: “{label}”"
+    },
+    "settings": {
+      "menu": "Impostazioni",
+      "description": "Un valore per tutta l'istanza. Le vedono solo gli amministratori dell'istanza e le persone scelte da loro.",
+      "optional": "(facoltativo)",
+      "stored": "Salvato. Scrivine uno nuovo per sostituirlo",
+      "remove": "Rimuovi",
+      "removed": "Rimosso quando salvi",
+      "keep": "Tienilo",
+      "allowPrivate": "Consenti un indirizzo privato",
+      "allowPrivateInfo": "Per un server nella tua rete. L'indirizzo e i servizi di {brand} restano chiusi.",
+      "missingTitle": "Aspetta le sue impostazioni",
+      "missingBody": "Compila {labels} per farla funzionare.",
+      "open": "Apri le impostazioni",
+      "webhookInfo": "Incollalo nel servizio che la chiama. Chi ha questo indirizzo può farlo.",
+      "webhookCopy": "Copia l'indirizzo",
+      "webhookShow": "Mostra l'indirizzo",
+      "webhookHide": "Nascondi l'indirizzo",
+      "webhookPublic": "Chiunque può chiamarlo: la chiave la controlla l'estensione.",
+      "approved": "Indirizzi che {name} può contattare",
+      "approvedNone": "Nessuno per ora. Si aggiungono dalle pagine di {name}.",
+      "approvedInfo": "{brand} lascia che l'estensione mandi richieste anche a questi. Si approvano dalle sue pagine.",
+      "approvedPrivate": "Indirizzo privato"
+    },
+    "webhookSync": "Risponde a chi lo chiama",
+    "detail": {
+      "tabs": {
+        "overview": "Panoramica",
+        "activity": "Attività"
+      },
+      "open": "Apri",
+      "found": {
+        "title": "Dove la trovi",
+        "team": "“{title}” nel menu del team",
+        "instance": "“{title}” nelle Impostazioni, sotto Sistema",
+        "schedule": "Lavora da sola · {when}",
+        "none": "Non aggiunge niente al pannello."
+      },
+      "edit": "Modifica",
+      "notSet": "Non impostato",
+      "data": {
+        "title": "Dati",
+        "used": "Spazio usato",
+        "of": "{used} di {max}",
+        "none": "Non conserva dati propri."
+      },
+      "activityEmpty": "Qui compare quello che {name} fa in questo team. Il resto è sotto “{filter}”."
+    },
+    "by": "{version} di {author}",
+    "places": {
+      "app_badge": "Un'etichetta accanto al nome di ogni App",
+      "app_sidebar": "Una riga nella pagina di ogni App",
+      "app_page": "Una voce nel menu di ogni App",
+      "app_settings": "Una voce nelle impostazioni di ogni App",
+      "app_monitoring": "Un grafico nel Monitoraggio di ogni App",
+      "app_domains": "Un pulsante sopra i domini di ogni App",
+      "app_variables": "Voci nel menu che aggiunge una variabile",
+      "app_logs": "Un pulsante sopra i log di ogni App",
+      "domain_badge": "Un'etichetta accanto a ogni dominio",
+      "deployment_badge": "Un'etichetta accanto a ogni deploy",
+      "deployment_details": "Una riga nella pagina di ogni deploy",
+      "database_details": "Una riga nella pagina di ogni database",
+      "server_line": "Una riga nella card di ogni server",
+      "overview_add": "Voci nel menu Aggiungi della Panoramica",
+      "notifications_add": "Un canale nelle Notifiche",
+      "search": "Voci nella ricerca"
     }
   }
 }

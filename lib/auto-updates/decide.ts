@@ -1,15 +1,18 @@
-import type { UpdateLogEntry } from "../data/update-log";
+import type { UpdateLogEntry } from "../data/updates/log";
 import { versionTag } from "../version";
 import { currentSlot, describeAt, nextSlotAt, windowEndAfter } from "./window";
 
-export const SOAK_MS = 24 * 3_600_000;
-export const MAX_FAILED_NIGHTS = 3;
+const SOAK_MS = 24 * 3_600_000;
+const MAX_FAILED_NIGHTS = 3;
+const RETRY_MS = 3_600_000;
 
 export interface AutoUpdateInput {
   now: Date;
   hour: number;
   timezone: string;
   active: boolean;
+  // Canaries and commits: no night window, no day of waiting, no postponing.
+  asap: boolean;
   postponedUntil: string | null;
   next: string | null;
   nextPublishedAt: string | null;
@@ -33,7 +36,13 @@ const FAILED = new Set(["failed", "rolled_back"]);
 /** One tick's answer: nothing, a row for the log, or the update to start. */
 export function decideAutoUpdate(i: AutoUpdateInput): AutoUpdateStep {
   if (!i.active || !i.next) return WAIT;
-  const slot = currentSlot(i.now, i.hour, i.timezone);
+  const slot = i.asap
+    ? {
+        start: i.now,
+        windowStart: new Date(i.now.getTime() - RETRY_MS),
+        last: false,
+      }
+    : currentSlot(i.now, i.hour, i.timezone);
   if (!slot) return WAIT;
   const version = versionTag(i.next);
   const since = (at: Date) => (e: UpdateLogEntry) =>
@@ -43,6 +52,8 @@ export function decideAutoUpdate(i: AutoUpdateInput): AutoUpdateStep {
     return WAIT;
   const mine = i.log.filter((e) => e.toVersion === version);
   if (mine.some((e) => e.outcome === "held")) return WAIT;
+  // Already installed once: a release and a commit would otherwise replace each other forever.
+  if (i.asap && mine.some((e) => e.outcome === "updated")) return WAIT;
 
   if (i.manualUpdate) return { kind: "hold", version, reason: i.manualUpdate };
   const failed = mine.filter((e) => FAILED.has(e.outcome));
@@ -51,8 +62,10 @@ export function decideAutoUpdate(i: AutoUpdateInput): AutoUpdateStep {
     return {
       kind: "hold",
       version,
-      reason: `It did not take on ${MAX_FAILED_NIGHTS} nights, so Deplo waits for a newer version. Click Update to try it again.`,
+      reason: `It did not take ${MAX_FAILED_NIGHTS} times, so Deplo waits for a newer version. Click Update to try it again.`,
     };
+
+  if (i.asap) return i.busy ? WAIT : { kind: "install", version };
 
   if (i.postponedUntil && Date.parse(i.postponedUntil) > i.now.getTime())
     return WAIT;
@@ -80,6 +93,13 @@ export function installsAt(i: Omit<AutoUpdateInput, "busy">): Date | null {
   if (mine.filter((e) => FAILED.has(e.outcome)).length >= MAX_FAILED_NIGHTS)
     return null;
   let from = i.now.getTime();
+  if (i.asap) {
+    if (mine.some((e) => e.outcome === "updated")) return null;
+    const failed = mine
+      .filter((e) => FAILED.has(e.outcome))
+      .map((e) => Date.parse(e.at) + RETRY_MS);
+    return new Date(Math.max(from, ...failed));
+  }
   if (i.postponedUntil) from = Math.max(from, Date.parse(i.postponedUntil));
   const published = i.nextPublishedAt ? Date.parse(i.nextPublishedAt) : NaN;
   if (!i.securityFix && Number.isFinite(published))

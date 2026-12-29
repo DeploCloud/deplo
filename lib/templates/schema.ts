@@ -81,6 +81,10 @@ const apiAccentSchema = z
   .nullable()
   .catch(null);
 
+// A translated screenshot sits in its language's folder: /images/n8n/default/pt-BR/1.webp.
+const SCREENSHOT =
+  /^\/images\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?[1-9]\d*\.webp$/;
+
 export const apiTemplateVariantSchema = z.object({
   name: z.string().min(2).max(80),
   shortDescription: z.string().min(20).max(240),
@@ -100,13 +104,7 @@ export const apiTemplateVariantSchema = z.object({
     )
     .nullable(),
   accent: apiAccentSchema,
-  images: z.array(
-    z
-      .string()
-      .regex(
-        /^\/images\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*\/[1-9]\d*\.webp$/,
-      ),
-  ),
+  images: z.array(z.string().regex(SCREENSHOT)),
   files: apiTemplateVariantFilesSchema,
 });
 
@@ -181,10 +179,11 @@ export const storefrontSchema = z.object({
 
 export const templateAssetPathSchema = z.union([
   z.string().regex(STORY_IMAGE),
+  z.string().regex(SCREENSHOT),
   z
     .string()
     .regex(
-      /^\/images\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:logo|[a-z0-9]+(?:-[a-z0-9]+)*\/logo|[a-z0-9]+(?:-[a-z0-9]+)*\/[1-9]\d*)\.webp$/,
+      /^\/images\/[a-z0-9]+(?:-[a-z0-9]+)*\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?logo\.webp$/,
     ),
   z
     .string()

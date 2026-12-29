@@ -7,13 +7,13 @@ import {
   membersWithoutTwoFactor,
 } from "@/lib/data/teams";
 import { listMembers } from "@/lib/data/members/roster";
-import { getMcpSettings } from "@/lib/data/mcp-settings";
-import { countTeamMcpAgents } from "@/lib/data/mcp-clients";
+import { getMcpSettings } from "@/lib/data/mcp/settings";
+import { countTeamMcpAgents } from "@/lib/data/mcp/clients";
 import {
   dnsProviderTeamChoices,
   listMyDnsProviders,
 } from "@/lib/data/dns-providers/store";
-import { canDeleteTeam } from "@/lib/data/team-delete";
+import { canDeleteTeam } from "@/lib/data/teams/delete";
 import { PageHeader } from "@/components/shared/page-header";
 import { TeamCard } from "@/components/settings/team-form";
 import { TeamSecurityCard } from "@/components/settings/team-security-card";

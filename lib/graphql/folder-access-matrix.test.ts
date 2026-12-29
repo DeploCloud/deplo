@@ -230,6 +230,7 @@ function docsFor(kind: "query" | "mutation") {
           "logout",
           "completeSetup",
           "registerThroughLink",
+          "activateAccount",
           "verifyTwoFactorLogin",
           "deleteTeam",
           "deleteUser",

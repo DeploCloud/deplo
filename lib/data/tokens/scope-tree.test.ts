@@ -1,0 +1,789 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import {
+  memberships as membershipsTable,
+  membershipCapabilities as membershipCapabilitiesTable,
+} from "../../db/schema/control-plane/access-control";
+import { apiTokenTeams } from "../../db/schema/control-plane/api-tokens";
+import { domains as domainsTable } from "../../db/schema/control-plane/domains";
+import {
+  folders as foldersTable,
+  projects as projectsTable,
+} from "../../db/schema/control-plane/projects";
+import { runWithIdentity, type TokenGrant } from "../../auth/request-context";
+import {
+  seedIdentity,
+  TRUNCATE_IDENTITY,
+  TEAM_A,
+  TEAM_B,
+  USER_1,
+} from "../identity-test-helpers";
+import {
+  seedApp,
+  seedDeployment,
+  seedServer,
+  TRUNCATE_PROJECT_GRAPH,
+} from "../app-graph-test-helpers";
+import { ALL_CAPABILITIES, type Capability } from "../../types/identity";
+import { capabilitiesForRole } from "../../membership-shared";
+
+import { listApps } from "../apps/listing";
+import {
+  getDeployment,
+  listDeployments,
+} from "../deployments/deployment-queries";
+import { listDomains } from "../domains/crud";
+import { listProjects } from "../projects/read";
+import { listFolders } from "../folders";
+import { listMembers } from "../members/roster";
+import { membershipFor } from "../../membership";
+import { authenticateToken } from "./authenticate";
+import { TeamUnavailableError } from "../../team-path";
+import { listTokens } from "./listing";
+import { createToken } from "./mint";
+import { listScopeTree } from "./scope-tree";
+
+let db: TestDb;
+let pg: PGlite;
+
+const T0 = "2026-01-01T00:00:00.000Z";
+const PRC_IN = "prc_in";
+
+const grant = (over: Partial<TokenGrant> = {}): TokenGrant => ({
+  id: "tok_test",
+  capabilities: [...ALL_CAPABILITIES],
+  scope: null,
+  instanceAdmin: false,
+  ...over,
+});
+
+const as = <T>(
+  teamId: string,
+  fn: () => Promise<T>,
+  over?: Partial<TokenGrant>,
+): Promise<T> =>
+  runWithIdentity({ userId: USER_1, teamId, token: grant(over) }, fn);
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+});
+
+after(async () => {
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  await pg.exec(TRUNCATE_PROJECT_GRAPH);
+  await pg.exec(TRUNCATE_IDENTITY);
+  await pg.exec(
+    `truncate table projects, folders, api_tokens restart identity cascade;`,
+  );
+  await seedIdentity(db);
+  await db.insert(membershipsTable).values({
+    id: "mem_user_1_b",
+    userId: USER_1,
+    teamId: TEAM_B,
+    role: "owner",
+    createdAt: T0,
+  });
+  await db.insert(membershipCapabilitiesTable).values(
+    capabilitiesForRole("owner").map((c) => ({
+      membershipId: "mem_user_1_b",
+      capability: c,
+    })),
+  );
+  await seedServer(db);
+  await db.insert(projectsTable).values({
+    id: PRC_IN,
+    teamId: TEAM_A,
+    name: "In",
+    slug: "in",
+    createdAt: T0,
+    updatedAt: T0,
+  });
+  await seedApp(db, { id: "prj_in", slug: "in-app", projectId: PRC_IN });
+  await seedApp(db, { id: "prj_sibling", slug: "sibling", projectId: PRC_IN });
+  await seedApp(db, { id: "prj_top", slug: "top-app" });
+  await seedApp(db, { id: "prj_b", slug: "b-app", teamId: TEAM_B });
+});
+
+const appScope = (appIds: string[], appProjectIds: string[] = []) => ({
+  scope: {
+    teamIds: [TEAM_A],
+    wholeTeamIds: [],
+    projectIds: [],
+    folderIds: [],
+    appIds,
+    appProjectIds,
+  },
+});
+
+test("a token given ONE app sees that app and nothing else in the team", async () => {
+  const ids = await as(
+    TEAM_A,
+    async () => (await listApps()).map((a) => a.id),
+    appScope(["prj_in"], [PRC_IN]),
+  );
+  assert.deepEqual(ids, ["prj_in"], "not its sibling in the same project");
+});
+
+test("a token given ONE top-level app reaches it, even with no project anywhere", async () => {
+  const ids = await as(
+    TEAM_A,
+    async () => (await listApps()).map((a) => a.id),
+    appScope(["prj_top"]),
+  );
+  assert.deepEqual(ids, ["prj_top"]);
+});
+
+test("an app-scoped token can still see the project its app lives in", async () => {
+  await as(
+    TEAM_A,
+    async () => {
+      assert.deepEqual(
+        (await listProjects()).map((p) => p.id),
+        [PRC_IN],
+      );
+    },
+    appScope(["prj_in"], [PRC_IN]),
+  );
+  await as(
+    TEAM_A,
+    async () => assert.deepEqual(await listProjects(), []),
+    appScope(["prj_top"]),
+  );
+});
+
+test("naming a single app is depth: the team-wide capabilities go", async () => {
+  await as(
+    TEAM_A,
+    async () => {
+      const m = await membershipFor(USER_1, TEAM_A);
+      assert.equal(m!.capabilities.includes("deploy_apps"), true);
+      assert.equal(m!.capabilities.includes("manage_members"), false);
+      await assert.rejects(() => listMembers(), /limited to specific projects/);
+    },
+    appScope(["prj_in"], [PRC_IN]),
+  );
+});
+
+test("holding a WHOLE team is breadth: nothing inside it is restricted", async () => {
+  const whole = {
+    scope: {
+      teamIds: [TEAM_A, TEAM_B],
+      wholeTeamIds: [TEAM_A, TEAM_B],
+      projectIds: [],
+      folderIds: [],
+      appIds: [],
+      appProjectIds: [],
+    },
+  };
+  await as(
+    TEAM_A,
+    async () => {
+      const ids = (await listApps()).map((a) => a.id);
+      assert.deepEqual(ids.sort(), ["prj_in", "prj_sibling", "prj_top"]);
+      const m = await membershipFor(USER_1, TEAM_A);
+      assert.equal(m!.capabilities.includes("manage_members"), true);
+      assert.ok(Array.isArray(await listMembers()));
+    },
+    whole,
+  );
+  await as(
+    TEAM_B,
+    async () =>
+      assert.deepEqual(
+        (await listApps()).map((a) => a.id),
+        ["prj_b"],
+      ),
+    whole,
+  );
+});
+
+test("a token narrowed in one team is unrestricted in another it holds wholly", async () => {
+  const mixed = {
+    scope: {
+      teamIds: [TEAM_A, TEAM_B],
+      wholeTeamIds: [TEAM_B],
+      projectIds: [PRC_IN],
+      folderIds: [],
+      appIds: [],
+      appProjectIds: [],
+    },
+  };
+  await as(
+    TEAM_A,
+    async () => {
+      assert.deepEqual((await listApps()).map((a) => a.id).sort(), [
+        "prj_in",
+        "prj_sibling",
+      ]);
+      await assert.rejects(() => listMembers(), /limited to specific projects/);
+    },
+    mixed,
+  );
+  await as(
+    TEAM_B,
+    async () => {
+      assert.deepEqual(
+        (await listApps()).map((a) => a.id),
+        ["prj_b"],
+      );
+      assert.ok(Array.isArray(await listMembers()));
+    },
+    mixed,
+  );
+});
+
+const asUser1 = <T>(fn: () => Promise<T>): Promise<T> =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+
+test("a multi-team token resolves to the hinted team, and defaults deterministically", async () => {
+  const raw = await asUser1(
+    async () =>
+      (
+        await createToken({
+          name: "Both",
+          capabilities: ["deploy_apps"] as Capability[],
+          teamIds: [TEAM_A, TEAM_B],
+        })
+      ).raw,
+  );
+
+  assert.equal((await authenticateToken(raw))?.teamId, TEAM_A);
+  assert.equal((await authenticateToken(raw, TEAM_B))?.teamId, TEAM_B);
+  assert.equal((await authenticateToken(raw, "beta"))?.teamId, TEAM_B);
+  await assert.rejects(
+    authenticateToken(raw, "team_nope"),
+    TeamUnavailableError,
+  );
+
+  const identity = await authenticateToken(raw, TEAM_B);
+  assert.deepEqual(identity?.token?.scope?.wholeTeamIds.sort(), [
+    TEAM_A,
+    TEAM_B,
+  ]);
+});
+
+test("losing a membership narrows the token to the teams that are left", async () => {
+  const raw = await asUser1(
+    async () =>
+      (
+        await createToken({
+          name: "Both",
+          capabilities: ["deploy_apps"] as Capability[],
+          teamIds: [TEAM_A, TEAM_B],
+        })
+      ).raw,
+  );
+  await pg.exec(`delete from memberships where id = 'mem_user_1_b';`);
+  await assert.rejects(authenticateToken(raw, TEAM_B), TeamUnavailableError);
+  assert.equal((await authenticateToken(raw))?.teamId, TEAM_A);
+  await pg.exec(`delete from memberships where user_id = '${USER_1}';`);
+  assert.equal(await authenticateToken(raw), null);
+});
+
+test("a token is listed in every team it can reach, not only where it was made", async () => {
+  const id = await asUser1(
+    async () =>
+      (
+        await createToken({
+          name: "Both",
+          capabilities: ["deploy_apps"] as Capability[],
+          teamIds: [TEAM_A, TEAM_B],
+        })
+      ).token.id,
+  );
+  const inB = await runWithIdentity({ userId: USER_1, teamId: TEAM_B }, () =>
+    listTokens(),
+  );
+  assert.deepEqual(
+    inB.map((t) => t.id),
+    [id],
+  );
+});
+
+test("a foreign team can't be put in a scope", async () => {
+  await pg.exec(`delete from memberships where id = 'mem_user_1_b';`);
+  await asUser1(async () => {
+    await assert.rejects(
+      () => createToken({ name: "Reach", teamIds: [TEAM_B] }),
+      /can't use API tokens in one of those teams/,
+    );
+  });
+});
+
+async function seedFolders() {
+  await db.insert(foldersTable).values([
+    {
+      id: "fld_root",
+      teamId: TEAM_A,
+      name: "Root",
+      projectId: PRC_IN,
+      createdAt: T0,
+      updatedAt: T0,
+    },
+    {
+      id: "fld_child",
+      teamId: TEAM_A,
+      name: "Child",
+      parentId: "fld_root",
+      createdAt: T0,
+      updatedAt: T0,
+    },
+    {
+      id: "fld_loose",
+      teamId: TEAM_A,
+      name: "Loose",
+      createdAt: T0,
+      updatedAt: T0,
+    },
+  ]);
+  await seedApp(db, { id: "prj_root", slug: "root-app", folderId: "fld_root" });
+  await seedApp(db, {
+    id: "prj_child",
+    slug: "child-app",
+    folderId: "fld_child",
+  });
+  await seedApp(db, {
+    id: "prj_loose_f",
+    slug: "loose-app",
+    folderId: "fld_loose",
+  });
+}
+
+async function underToken<T>(
+  input: Parameters<typeof createToken>[0],
+  fn: () => Promise<T>,
+): Promise<T> {
+  const raw = await asUser1(async () => (await createToken(input)).raw);
+  const identity = await authenticateToken(raw);
+  assert.ok(identity, "the token resolves");
+  return runWithIdentity(identity!, fn);
+}
+
+test("a folder scope reaches its whole subtree, resolved live", async () => {
+  await seedFolders();
+  await underToken(
+    {
+      name: "Root folder",
+      capabilities: ["deploy_apps"],
+      folderIds: ["fld_root"],
+    },
+    async () => {
+      assert.deepEqual(
+        (await listApps()).map((a) => a.id).sort(),
+        ["prj_child", "prj_root"],
+        "the nested folder's app comes with the parent",
+      );
+      assert.deepEqual((await listFolders()).map((f) => f.id).sort(), [
+        "fld_child",
+        "fld_root",
+      ]);
+    },
+  );
+});
+
+test("a project scope covers the folders filed under it, not just its own apps", async () => {
+  await seedFolders();
+  await underToken(
+    {
+      name: "Whole project",
+      capabilities: ["deploy_apps"],
+      projectIds: [PRC_IN],
+    },
+    async () => {
+      assert.deepEqual(
+        (await listApps()).map((a) => a.id).sort(),
+        ["prj_child", "prj_in", "prj_root", "prj_sibling"],
+        "its direct apps AND everything in its folders",
+      );
+      assert.deepEqual(
+        (await listProjects()).map((p) => p.id),
+        [PRC_IN],
+      );
+    },
+  );
+});
+
+test("a top-level folder is reachable, and reaches nothing outside itself", async () => {
+  await seedFolders();
+  await underToken(
+    {
+      name: "Loose folder",
+      capabilities: ["deploy_apps"],
+      folderIds: ["fld_loose"],
+    },
+    async () => {
+      assert.deepEqual(
+        (await listApps()).map((a) => a.id),
+        ["prj_loose_f"],
+      );
+      assert.deepEqual(
+        (await listFolders()).map((f) => f.id),
+        ["fld_loose"],
+      );
+      assert.deepEqual(await listProjects(), []);
+    },
+  );
+});
+
+test("moving a folder re-scopes the token on the next request, with nothing stored", async () => {
+  await seedFolders();
+  const raw = await asUser1(
+    async () =>
+      (
+        await createToken({
+          name: "Root folder",
+          capabilities: ["deploy_apps"],
+          folderIds: ["fld_root"],
+        })
+      ).raw,
+  );
+  const before = await runWithIdentity(
+    (await authenticateToken(raw))!,
+    async () => (await listApps()).map((a) => a.id).sort(),
+  );
+  assert.deepEqual(before, ["prj_child", "prj_root"]);
+
+  await pg.exec(`update folders set parent_id = null where id = 'fld_child';`);
+  const after = await runWithIdentity(
+    (await authenticateToken(raw))!,
+    async () => (await listApps()).map((a) => a.id).sort(),
+  );
+  assert.deepEqual(after, ["prj_root"]);
+});
+
+test("the scope tree nests folders instead of dumping their apps at the top level", async () => {
+  await seedFolders();
+  const tree = await asUser1(() => listScopeTree());
+  const teamA = tree.find((t) => t.id === TEAM_A)!;
+
+  assert.deepEqual(
+    teamA.looseApps.map((a) => a.id),
+    ["prj_top"],
+  );
+
+  const project = teamA.projects.find((p) => p.id === PRC_IN)!;
+  assert.deepEqual(project.apps.map((a) => a.id).sort(), [
+    "prj_in",
+    "prj_sibling",
+  ]);
+  assert.deepEqual(
+    project.folders.map((f) => f.id),
+    ["fld_root"],
+  );
+  assert.deepEqual(
+    project.folders[0]!.apps.map((a) => a.id),
+    ["prj_root"],
+  );
+  assert.deepEqual(
+    project.folders[0]!.folders.map((f) => f.id),
+    ["fld_child"],
+  );
+  assert.deepEqual(
+    project.folders[0]!.folders[0]!.apps.map((a) => a.id),
+    ["prj_child"],
+  );
+
+  assert.deepEqual(
+    teamA.folders.map((f) => f.id),
+    ["fld_loose"],
+  );
+});
+
+test("a folder in a team you don't belong to can't be put in a scope", async () => {
+  await db.insert(foldersTable).values({
+    id: "fld_other",
+    teamId: TEAM_B,
+    name: "Other",
+    createdAt: T0,
+    updatedAt: T0,
+  });
+  await pg.exec(`delete from memberships where id = 'mem_user_1_b';`);
+  await asUser1(async () => {
+    await assert.rejects(
+      () => createToken({ name: "Reach", folderIds: ["fld_other"] }),
+      /isn't in a team you can use API tokens in/,
+    );
+  });
+});
+
+async function seedPrivateFolder(): Promise<void> {
+  await db.insert(foldersTable).values({
+    id: "fld_private",
+    teamId: TEAM_A,
+    name: "Private",
+    parentId: null,
+    color: null,
+    ownerUserId: USER_1,
+    createdAt: T0,
+    updatedAt: T0,
+  });
+  await seedApp(db, {
+    id: "prj_private",
+    slug: "private-app",
+    folderId: "fld_private",
+  });
+  await seedDeployment(db, { id: "dep_private", appId: "prj_private" });
+  await db.insert(domainsTable).values({
+    id: "dom_private",
+    appId: "prj_private",
+    name: "private.example.io",
+    status: "active",
+    isPrimary: true,
+    redirectTo: null,
+    ssl: true,
+    source: null,
+    port: null,
+    entrypoint: null,
+    certProvider: "none",
+    pathPrefix: null,
+    stripPrefix: null,
+    service: null,
+    createdAt: T0,
+  });
+  await db.insert(membershipsTable).values({
+    id: "mem_outsider",
+    userId: "u_outsider",
+    teamId: TEAM_A,
+    role: "member",
+    createdAt: T0,
+  });
+  await db.insert(membershipCapabilitiesTable).values(
+    (["view", "manage_tokens", "deploy_apps"] as Capability[]).map((c) => ({
+      membershipId: "mem_outsider",
+      capability: c,
+    })),
+  );
+}
+
+const asOutsider = <T>(fn: () => Promise<T>): Promise<T> =>
+  runWithIdentity({ userId: "u_outsider", teamId: TEAM_A }, fn);
+
+test("the scope picker never offers a folder its author can't see", async () => {
+  await db
+    .insert((await import("../../db/schema/control-plane/identity")).users)
+    .values({
+      id: "u_outsider",
+      email: "outsider@example.io",
+      username: "u_outsider",
+      name: "u_outsider",
+      role: "member",
+      isInstanceAdmin: false,
+      avatarColor: "#abc",
+      createdAt: T0,
+      updatedAt: T0,
+    });
+  await seedPrivateFolder();
+
+  await asOutsider(async () => {
+    assert.equal((await listFolders()).length, 0);
+    assert.ok(!(await listApps()).some((a) => a.id === "prj_private"));
+
+    const teamA = (await listScopeTree()).find((t) => t.id === TEAM_A)!;
+    assert.deepEqual(
+      teamA.folders.map((f) => f.id),
+      [],
+      "a private folder must not be listed by name in the picker",
+    );
+    assert.ok(
+      !teamA.looseApps.some((a) => a.id === "prj_private"),
+      "nor its app anywhere in the tree",
+    );
+  });
+
+  const mine = (await asUser1(() => listScopeTree())).find(
+    (t) => t.id === TEAM_A,
+  )!;
+  assert.deepEqual(
+    mine.folders.map((f) => f.id),
+    ["fld_private"],
+  );
+});
+
+test("a token ticked onto a folder its author can't see reads nothing", async () => {
+  await db
+    .insert((await import("../../db/schema/control-plane/identity")).users)
+    .values({
+      id: "u_outsider",
+      email: "outsider@example.io",
+      username: "u_outsider",
+      name: "u_outsider",
+      role: "member",
+      isInstanceAdmin: false,
+      avatarColor: "#abc",
+      createdAt: T0,
+      updatedAt: T0,
+    });
+  await seedPrivateFolder();
+
+  const raw = await asOutsider(
+    async () =>
+      (
+        await createToken({
+          name: "peek",
+          capabilities: ["view", "deploy_apps"],
+          folderIds: ["fld_private"],
+        })
+      ).raw,
+  );
+  const identity = await authenticateToken(raw);
+  assert.ok(identity);
+  await runWithIdentity(identity!, async () => {
+    assert.deepEqual(
+      (await listApps()).map((a) => a.id),
+      [],
+      "the folder's app stays invisible - a token is never more than its author",
+    );
+    assert.deepEqual(
+      (await listFolders()).map((f) => f.id),
+      [],
+    );
+    assert.deepEqual(
+      (await listDeployments()).map((d) => d.id),
+      [],
+      "nor its deployments, which carry the app's name, slug and commit",
+    );
+    assert.equal(
+      await getDeployment("dep_private"),
+      null,
+      "nor one asked for by id",
+    );
+    assert.deepEqual(
+      (await listDomains()).map((d) => d.id),
+      [],
+      "nor its domains, which carry its hostname",
+    );
+  });
+
+  const ownerRaw = await asUser1(
+    async () =>
+      (
+        await createToken({
+          name: "mine",
+          capabilities: ["view", "deploy_apps"],
+          folderIds: ["fld_private"],
+        })
+      ).raw,
+  );
+  const ownerIdentity = await authenticateToken(ownerRaw);
+  await runWithIdentity(ownerIdentity!, async () => {
+    assert.deepEqual(
+      (await listApps()).map((a) => a.id),
+      ["prj_private"],
+    );
+    assert.deepEqual(
+      (await listFolders()).map((f) => f.id),
+      ["fld_private"],
+    );
+    assert.deepEqual(
+      (await listDeployments()).map((d) => d.id),
+      ["dep_private"],
+    );
+    assert.deepEqual(
+      (await listDomains()).map((d) => d.id),
+      ["dom_private"],
+    );
+  });
+});
+
+test("a folder-scoped token creates apps in its own folder, and nowhere else", async () => {
+  await seedFolders();
+  const { createApp } = await import("../apps/create");
+  const newApp = (
+    name: string,
+    where: { folderId?: string; projectId?: string },
+  ) => createApp({ name, source: "upload" as const, repo: null, ...where });
+
+  await underToken(
+    {
+      name: "Folder CI",
+      capabilities: ["create_apps"],
+      folderIds: ["fld_root"],
+    },
+    async () => {
+      const made = await newApp("in-folder", { folderId: "fld_root" });
+      assert.equal(made.folderId, "fld_root");
+
+      const nested = await newApp("in-child", { folderId: "fld_child" });
+      assert.equal(nested.folderId, "fld_child");
+      await assert.rejects(
+        () => newApp("outside", { folderId: "fld_loose" }),
+        /not found/i,
+        "a folder outside the scope is not a destination",
+      );
+      await assert.rejects(
+        () => newApp("top", {}),
+        /not found/i,
+        "nor the team top level, which no narrowed scope covers",
+      );
+    },
+  );
+});
+
+test("the whole team and one app inside it is refused, not merged", async () => {
+  await assert.rejects(
+    () =>
+      asUser1(() =>
+        createToken({
+          name: "Both",
+          capabilities: ["deploy_apps"],
+          teamIds: [TEAM_A],
+          appIds: ["prj_in"],
+        }),
+      ),
+    /not both/,
+    "the API must not accept a shape whose two halves disagree",
+  );
+
+  const ok = await asUser1(() =>
+    createToken({
+      name: "Two teams",
+      capabilities: ["deploy_apps"],
+      teamIds: [TEAM_A],
+      appIds: ["prj_b"],
+    }),
+  );
+  assert.ok(ok.raw);
+});
+
+test("a token minted before that refusal reads as narrowed, never as the whole team", async () => {
+  const raw = await asUser1(
+    async () =>
+      (
+        await createToken({
+          name: "Legacy both",
+          capabilities: ["deploy_apps", "manage_members"],
+          appIds: ["prj_in"],
+        })
+      ).raw,
+  );
+  const tokenId = (await asUser1(() => listTokens()))[0]!.id;
+  await db.insert(apiTokenTeams).values({ tokenId, teamId: TEAM_A });
+
+  const identity = await authenticateToken(raw);
+  assert.ok(identity);
+  assert.deepEqual(
+    identity!.token?.scope?.wholeTeamIds,
+    [],
+    "the app it names is the narrower tick, and the narrower tick wins",
+  );
+  assert.deepEqual(identity!.token?.scope?.teamIds, [TEAM_A]);
+
+  await runWithIdentity(identity!, async () => {
+    assert.deepEqual(
+      (await listApps()).map((a) => a.id),
+      ["prj_in"],
+      "it still reaches only the app it names",
+    );
+    await assert.rejects(() => listMembers(), /limited to specific projects/);
+  });
+});

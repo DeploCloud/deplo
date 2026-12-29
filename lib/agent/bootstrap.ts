@@ -16,7 +16,7 @@ import { userError } from "../i18n/user-error";
 
 const BOOTSTRAP_TTL_MS = 60 * 60_000;
 
-export interface MintedBootstrap {
+interface MintedBootstrap {
   rawToken: string;
   stored: { tokenHash: string; expiresAt: string; usedAt: null };
 }
@@ -45,6 +45,8 @@ export function installCommand(opts: {
   storageOnly?: boolean;
   buildOnly?: boolean;
   importOnly?: boolean;
+  /** A hosting Deplo's server: the installer keeps container users apart (DEP-287). */
+  hosting?: boolean;
   /** The same server again: the installer replaces the agent it finds instead of stopping at it. */
   reinstall?: boolean;
 }): string {
@@ -57,6 +59,7 @@ export function installCommand(opts: {
     storageOnly,
     buildOnly,
     importOnly,
+    hosting,
     reinstall,
   } = opts;
   const fp = fingerprint ? ` '${fingerprint}'` : "";
@@ -68,11 +71,11 @@ export function installCommand(opts: {
       : buildOnly
         ? "DEPLO_BUILD_ONLY=1 "
         : "";
-  const env = `${role}${reinstall ? "DEPLO_REINSTALL=1 " : ""}`;
+  const env = `${role}${hosting && !importOnly ? "DEPLO_HOSTING=1 " : ""}${reinstall ? "DEPLO_REINSTALL=1 " : ""}`;
   // Download then run, never curl | bash (a failed fetch exits 0 silently); --output, not -o, which ad blockers strip.
   // Into the home folder, not a fixed /tmp name another local user could plant or already own.
   // The token goes in on stdin (`-`): sudo's argv is readable by every local user for the whole install.
-  return `curl ${curlFlags(insecure, pin)} '${baseUrl}/install-agent.sh' --output ~/deplo-agent-install.sh && echo '${rawToken}' | sudo ${env}bash ~/deplo-agent-install.sh - '${baseUrl}'${fp}`;
+  return `curl ${curlFlags(insecure, pin)} '${baseUrl}/install-agent.sh' --output ~/deplo-agent-install.sh && echo '${rawToken}' | ${AS_ROOT} ${env && `env ${env}`}bash ~/deplo-agent-install.sh - '${baseUrl}'${fp}`;
 }
 
 export function uninstallCommand(opts: {
@@ -80,8 +83,11 @@ export function uninstallCommand(opts: {
   insecure?: boolean;
   pin?: string;
 }): string {
-  return `curl ${curlFlags(opts.insecure, opts.pin)} '${opts.baseUrl}/uninstall.sh' --output ~/deplo-uninstall.sh && sudo bash ~/deplo-uninstall.sh --yes --agent-only`;
+  return `curl ${curlFlags(opts.insecure, opts.pin)} '${opts.baseUrl}/uninstall.sh' --output ~/deplo-uninstall.sh && ${AS_ROOT} bash ~/deplo-uninstall.sh --yes --agent-only`;
 }
+
+// A minimal server logs in as root and has no sudo.
+const AS_ROOT = "$(command -v sudo)";
 
 // -k skips only the CA check: curl still refuses any key but the one Deplo read off its own address.
 function curlFlags(insecure?: boolean, pin?: string): string {
@@ -116,7 +122,7 @@ export function assertPinnableFingerprint(url: URL, fingerprint: string): void {
   });
 }
 
-export type ControlPlaneCert = {
+type ControlPlaneCert = {
   fingerprint: string;
   insecure: boolean;
   // curl's --pinnedpubkey form: base64 sha256 of the certificate's public key.
@@ -166,7 +172,7 @@ function readCert(url: URL): Promise<ControlPlaneCert> {
   });
 }
 
-export type BootstrapRejection =
+type BootstrapRejection =
   "unknown-token" | "expired-token" | "already-used" | "bad-csr";
 
 export class BootstrapError extends Error {

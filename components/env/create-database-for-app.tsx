@@ -38,6 +38,7 @@ export interface AppNewDatabase {
   place: string;
   environment: string | null;
   canExposePorts: boolean;
+  needsDedicatedIp: { upgradeUrl: string | null } | null;
 }
 
 const slugOf = (s: string) =>
@@ -76,6 +77,8 @@ export function CreateDatabaseForApp({
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // The dialog sits inside the connect form: its submit would connect the picked database too.
+    e.stopPropagation();
     startTransition(async () => {
       const input = f.values(true);
       const res = await gqlAction(
@@ -170,6 +173,7 @@ export function CreateDatabaseForApp({
               f={f}
               serverId={target.serverId}
               canExposePorts={target.canExposePorts}
+              needsDedicatedIp={target.needsDedicatedIp}
             />
           </AnimatedHeight>
           <DialogFooter>

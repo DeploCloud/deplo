@@ -47,11 +47,20 @@ const nextConfig: NextConfig = {
     DEPLO_DEV_BUILD: process.env.DEPLO_DEV_BUILD ?? "",
   },
   // A developer-mode build follows lint alone and has to fit the host's memory.
-  typescript: { ignoreBuildErrors: process.env.DEPLO_DEV_BUILD === "1" },
+  typescript: {
+    ignoreBuildErrors:
+      process.env.DEPLO_DEV_BUILD === "1" ||
+      process.env.DEPLO_TYPES_CHECKED === "1",
+  },
   experimental: {
     // A page seen in the last 2 minutes reopens with no request; every router.refresh() clears it.
     staleTimes: { dynamic: 120 },
     ...(process.env.DEPLO_DEV_BUILD === "1" && { cpus: 1 }),
+    // An image build starts clean, so it would write a cache nothing reads. Never a BuildKit cache
+    // mount: every build on the host shares it, an app's own Dockerfile included.
+    turbopackFileSystemCacheForBuild:
+      process.env.DEPLO_DEV_BUILD !== "1" &&
+      process.env.DEPLO_TYPES_CHECKED !== "1",
   },
   serverExternalPackages: [
     "pg",
@@ -63,6 +72,14 @@ const nextConfig: NextConfig = {
     "undici",
   ],
   outputFileTracingIncludes: {
+    // What the panel reads from its own folder at run time.
+    "/*": [
+      "./lib/db/migrations/*.sql",
+      "./lib/db/migrations/meta/_journal.json",
+      "./install-agent.sh",
+      "./uninstall.sh",
+      "./LICENSE",
+    ],
     // Either arch's musl build: the image is built for amd64 and arm64, each on its own runner.
     "/[team]/app-store": [
       "./node_modules/@img/sharp-linuxmusl-*/**",
@@ -83,6 +100,14 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        // An extension's page has an opaque origin, so its fonts are CORS requests.
+        source: "/extension-ui/:file(.+\\.woff2)",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "public, max-age=604800" },
+        ],
       },
     ];
   },

@@ -1,4 +1,4 @@
-import { DeploymentsSkeleton } from "@/components/apps/app-tab-skeletons";
+import { DeploymentsSkeleton } from "@/components/apps/tab-skeletons/deployments";
 
 export default function Loading() {
   return <DeploymentsSkeleton />;

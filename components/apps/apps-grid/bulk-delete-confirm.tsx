@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { DeleteAppsOption } from "@/components/apps/delete-apps-option";
+import { useTeamGoesText } from "@/components/apps/team-goes";
 import type { ActionResult } from "@/lib/result";
 
 type BulkWords = ReturnType<typeof useTranslations<"overview.bulkDelete">>;
@@ -42,6 +43,7 @@ export function BulkDeleteConfirm({
   deleteApps,
   onDeleteAppsChange,
   hasNestedApps,
+  teamGoes,
   onConfirm,
 }: {
   open: boolean;
@@ -53,9 +55,11 @@ export function BulkDeleteConfirm({
   deleteApps: boolean;
   onDeleteAppsChange: (value: boolean) => void;
   hasNestedApps: boolean;
+  teamGoes: boolean;
   onConfirm: () => Promise<ActionResult<unknown>>;
 }) {
   const t = useTranslations("overview.bulkDelete");
+  const teamGoesText = useTeamGoesText();
   return (
     <ConfirmAction
       open={open}
@@ -68,6 +72,11 @@ export function BulkDeleteConfirm({
         projectCount,
         deleteApps,
       )}
+      consequence={
+        teamGoes
+          ? teamGoesText(selectionCount > 1 || appCount === 0)
+          : undefined
+      }
       confirmLabel={t("confirm")}
       successMessage={t("deleted")}
       optimistic

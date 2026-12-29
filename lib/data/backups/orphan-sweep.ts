@@ -9,12 +9,14 @@ import {
 } from "../../db/schema/control-plane/backups";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { publishAppChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
+import { activityText } from "../../i18n/activity-text";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { BACKUP_RUN_MAX_MS } from "../../infra/agent-client/deadlines";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
-import { deleteManyFromDestination } from "../backup-transport";
+import { deleteManyFromDestination } from "./transport";
 import { ownsArtifact } from "./copied-runs";
 import { anyBackupCapableServer } from "./target-lookup";
 import { formatBytes } from "./format-bytes";
@@ -127,7 +129,10 @@ export async function sweepOrphanedBackupArtifacts(): Promise<number> {
     const bytes = gone.reduce((n, r) => n + r.sizeBytes, 0);
     await recordActivity(
       "backup",
-      `Deleted ${gone.length === 1 ? "a backup" : `${gone.length} backups`} (${formatBytes(bytes)}) of an App or database no longer in this team`,
+      activityText("backups.orphansDeleted", {
+        count: gone.length,
+        size: formatBytes(bytes),
+      }),
       "Deplo",
       null,
       teamId,
@@ -143,8 +148,13 @@ export async function sweepOrphanedBackupArtifacts(): Promise<number> {
 // DERIVED from the agent RPC deadline: two independent numbers once declared a live run dead.
 const RUN_ORPHAN_AFTER_MS = BACKUP_RUN_MAX_MS;
 
-export async function reconcileInFlightBackupRuns(): Promise<number> {
-  const cutoffIso = new Date(Date.now() - RUN_ORPHAN_AFTER_MS).toISOString();
+/** `atBoot`: a backup lives in the panel's own process too, so none older than this one has anybody behind it. */
+export async function reconcileInFlightBackupRuns(
+  atBoot = false,
+): Promise<number> {
+  const cutoffIso = new Date(
+    Date.now() - (atBoot ? 0 : RUN_ORPHAN_AFTER_MS),
+  ).toISOString();
   const finishedAt = nowIso();
   const reconciled = await getDb().transaction(async (tx) => {
     const flipped = await tx
@@ -198,8 +208,42 @@ export async function reconcileInFlightBackupRuns(): Promise<number> {
         path: "/storage",
       });
     console.warn(
-      `[deplo] reconciled ${reconciled.length} interrupted backup run(s) to failed on startup`,
+      `[deplo] reconciled ${reconciled.length} interrupted backup run(s) to failed`,
     );
   }
   return reconciled.length;
+}
+
+/** At boot: a restore lives in the panel's own process, so one still marked running has nobody behind it. */
+export async function reconcileInterruptedRestores(): Promise<number> {
+  const cut = await getDb()
+    .update(appsTable)
+    .set({ status: "error", updatedAt: nowIso() })
+    .where(eq(appsTable.status, "restoring"))
+    .returning({
+      id: appsTable.id,
+      name: appsTable.name,
+      teamId: appsTable.teamId,
+    });
+  for (const app of cut) {
+    publishAppChanged(app.id);
+    await recordActivity(
+      "backup",
+      activityText("backups.restoreInterrupted", { name: app.name }),
+      "Deplo",
+      app.id,
+      app.teamId,
+    );
+    dispatchAlert({
+      teamId: app.teamId,
+      key: "restore_failed",
+      ...localized((t) => ({
+        title: t("backups.restoreFailed", { label: app.name }),
+        body: t("backups.restoreInterrupted"),
+      })),
+      path: "/storage",
+      appId: app.id,
+    });
+  }
+  return cut.length;
 }

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { canSee } from "@/components/layout/nav-config/nav-item";
 import {
   countOwnedPages,
+  isNamedBy,
   matchEntries,
   matchOwnedPages,
   ownedPageEntries,
@@ -45,10 +46,14 @@ export function useEntryMatches({
     [t, caps, isAdmin],
   );
 
-  const matched = React.useMemo(
-    () => matchEntries(catalogue, query),
-    [catalogue, query],
-  );
+  // A page found only by a keyword comes after the apps and databases the query names.
+  const [matched, loose] = React.useMemo(() => {
+    const all = matchEntries(catalogue, query);
+    return [
+      all.filter((e) => isNamedBy(e, query)),
+      all.filter((e) => !isNamedBy(e, query)),
+    ];
+  }, [catalogue, query]);
 
   const typing = Boolean(foldQuery(query));
   const owned = React.useMemo(
@@ -93,6 +98,7 @@ export function useEntryMatches({
   return {
     typing,
     matched,
+    loose,
     ownedMatched,
     hiddenPages,
     otherTeamPages,

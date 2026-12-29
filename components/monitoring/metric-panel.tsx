@@ -17,6 +17,7 @@ import { ScrollFade } from "@/components/ui/scroll-fade";
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 import { Bone } from "@/components/ui/skeleton";
 import type { ServerMetrics } from "@/lib/data/monitoring";
+import { ReaderTime } from "@/components/shared/reader-time";
 import { cn } from "@/lib/utils";
 import type { ReadingWords } from "./container-readings";
 import { fmtClock } from "./dashboard-parts";
@@ -59,33 +60,31 @@ export const METRIC_SERIES: Record<
 const pct = (v: number) => `${Math.round(v)}%`;
 export const rate = (f: Formats, v: number) => `${f.size(v)}/s`;
 
-export function metricValue(m: Metric, s: ServerMetrics): number {
+function metricValue(m: Metric, s: ServerMetrics): number {
   if (m === "cpu") return s.cpu;
   if (m === "memory") return s.memPct;
   if (m === "disk") return s.diskPct;
   return s.netRx + s.netTx;
 }
 
-export function formatMetric(f: Formats, m: Metric, v: number): string {
+function formatMetric(f: Formats, m: Metric, v: number): string {
   return m === "network" ? rate(f, v) : pct(v);
 }
 
-export function MetricIcon({
+function MetricIcon({
   metric,
   plain,
-  className,
 }: {
   metric: Metric;
   /** The glyph alone in the metric colour, for a spot too small for the tile. */
   plain?: boolean;
-  className?: string;
 }) {
   const { icon: Icon, color } = METRICS[metric];
   if (plain)
     return (
       <Icon
         aria-hidden
-        className={cn("size-3.5 shrink-0", className)}
+        className="size-3.5 shrink-0"
         style={{ color }}
         strokeWidth={2.25}
       />
@@ -93,10 +92,7 @@ export function MetricIcon({
   return (
     <span
       aria-hidden
-      className={cn(
-        "grid size-6 shrink-0 place-items-center rounded-md text-white",
-        className,
-      )}
+      className="grid size-6 shrink-0 place-items-center rounded-md text-white"
       style={{ background: color }}
     >
       <Icon className="size-3.5" strokeWidth={2.25} />
@@ -376,7 +372,7 @@ export function MetricDetail({
                 </dd>
                 {s.sub && (
                   <dd className="mt-1.5 text-xs text-muted-foreground tabular-nums">
-                    {s.sub}
+                    <ReaderTime>{s.sub}</ReaderTime>
                   </dd>
                 )}
               </div>

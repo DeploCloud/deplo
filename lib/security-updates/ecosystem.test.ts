@@ -20,6 +20,9 @@ test("parsePurl: type, namespace, name, version and qualifiers", () => {
   });
   assert.equal(parsePurl("not-a-purl"), null);
   assert.equal(parsePurl("pkg:npm"), null);
+  // An image can carry an SBOM of its own: one bad name must not stop every image's check.
+  assert.equal(parsePurl("pkg:npm/half%@1.0.0"), null);
+  assert.equal(parsePurl("pkg:npm/a@1.0.0?distro=%zz"), null);
 });
 
 test("osvQueryFor: Debian queries the SOURCE package of the image's release", () => {

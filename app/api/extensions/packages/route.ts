@@ -3,13 +3,14 @@ import { LIMITS } from "@deplocloud/sdk/package";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
-import { requireExperimentalFeature } from "@/lib/data/experimental-features/settings";
-import { stageExtensionPackage } from "@/lib/data/extension-packages";
+import {
+  requireExtensionUploads,
+  stageExtensionPackage,
+} from "@/lib/data/extensions/packages";
 import { safeMessage } from "@/lib/graphql/mask-error";
 import { readBytesCapped } from "@/lib/http/body-cap";
 import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";
 import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
-import { requireInstanceAdmin } from "@/lib/membership";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,9 +29,8 @@ export const POST = withRequestLocale(async function POST(
   if (!(await getCurrentUser())) return errorResponse("auth.unauthorized", 401);
 
   try {
-    // Before reading a byte; stageExtensionPackage checks both again.
-    await requireInstanceAdmin();
-    await requireExperimentalFeature("extensions");
+    // Before reading a byte; stageExtensionPackage checks it again.
+    await requireExtensionUploads();
   } catch (err) {
     return Response.json({ error: safeMessage(err) }, { status: 403 });
   }

@@ -1,27 +1,21 @@
 import yaml from "../../yaml";
 
-import { INFRA_NETWORK, PLATFORM_NETWORKS, isTenantNetwork } from "../network";
+import { brandName } from "../../branding/current";
 import {
+  INFRA_NETWORK,
+  PLATFORM_NETWORKS,
+  isTenantNetwork,
+  isTenantNetworkName,
+} from "../network";
+import {
+  asRecord,
   composeTruthy,
   interpolates,
   isInterpolated,
   loadComposeDoc,
   servicesOf,
 } from "./document";
-
-// Names Traefik still resolves by DNS on every tenant network - a claimed `deplo` collects its cookies.
-export const RESERVED_SHARED_NETWORK_NAMES = new Set([
-  "deplo",
-  "postgres",
-  "traefik",
-  "deplo-traefik",
-  "deplo-socket-proxy",
-  "docker-socket-proxy",
-]);
-
-export function isReservedSharedName(name: string): boolean {
-  return RESERVED_SHARED_NETWORK_NAMES.has(name.trim().toLowerCase());
-}
+import { isReservedSharedName } from "./reserved-names";
 
 export function serviceClaimedNames(name: string, svc: unknown): string[] {
   const out = [name];
@@ -33,48 +27,38 @@ export function serviceClaimedNames(name: string, svc: unknown): string[] {
   return out;
 }
 
-// compose merges a same-file `extends` first, so an inherited hostname claims a name exactly like a written one.
-export function inheritExtendedHostnames(
+/** The services of the same file one extends, nearest first: compose merges them into it. */
+export function extendedServices(
   services: Record<string, unknown>,
-): void {
-  const rec = (v: unknown) =>
-    v && typeof v === "object" && !Array.isArray(v)
-      ? (v as Record<string, unknown>)
-      : null;
-  const hostOf = (name: string, seen: Set<string>): unknown => {
-    const svc = rec(services[name]);
-    if (!svc || seen.has(name)) return undefined;
-    seen.add(name);
-    if (svc.hostname != null) return svc.hostname;
-    const ext = svc.extends;
+  name: string,
+): string[] {
+  const seen = new Set([name]);
+  for (let at = name; ;) {
+    const ext = asRecord(services[at])?.extends;
     const base =
       typeof ext === "string"
         ? ext
-        : rec(ext)?.file == null
-          ? rec(ext)?.service
+        : asRecord(ext)?.file == null
+          ? asRecord(ext)?.service
           : null;
-    return typeof base === "string" ? hostOf(base, seen) : undefined;
-  };
-  for (const [name, raw] of Object.entries(services)) {
-    const svc = rec(raw);
-    if (!svc || svc.hostname != null || svc.extends == null) continue;
-    const host = hostOf(name, new Set());
-    if (host != null) svc.hostname = host;
+    if (typeof base !== "string" || !asRecord(services[base]) || seen.has(base))
+      return [...seen].slice(1);
+    seen.add((at = base));
   }
 }
 
-export function composeClaimedNames(composeYaml: string): string[] {
-  const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(
-    composeYaml,
-  );
-  const services = doc?.services;
-  if (!services || typeof services !== "object" || Array.isArray(services))
-    return [];
-  const out = new Set<string>();
-  for (const [name, svc] of Object.entries(services))
-    for (const claimed of serviceClaimedNames(name, svc))
-      out.add(claimed.toLowerCase());
-  return [...out];
+// An inherited hostname claims a name exactly like a written one.
+export function inheritExtendedHostnames(
+  services: Record<string, unknown>,
+): void {
+  for (const [name, raw] of Object.entries(services)) {
+    const svc = asRecord(raw);
+    if (!svc || svc.hostname != null || svc.extends == null) continue;
+    const host = extendedServices(services, name)
+      .map((base) => asRecord(services[base])!.hostname)
+      .find((h) => h != null);
+    if (host != null) svc.hostname = host;
+  }
 }
 
 export function composeServiceReservedClaim(
@@ -140,6 +124,24 @@ export function sharedNetworkKeys(doc: { networks?: unknown }): Set<string> {
   return keys;
 }
 
+/** The first network of a stack that Docker would name like another tenant's, or null. */
+export function composeTakesTenantNetwork(
+  doc: { networks?: unknown } | null,
+  stack: string,
+): string | null {
+  const declared = doc?.networks;
+  if (!declared || typeof declared !== "object" || Array.isArray(declared))
+    return null;
+  return (
+    Object.entries(declared as Record<string, unknown>).find(
+      ([key, raw]) =>
+        key !== INFRA_NETWORK &&
+        resolvedNetworkName(key, raw) === null &&
+        isTenantNetworkName(`${stack}_${key}`),
+    )?.[0] ?? null
+  );
+}
+
 function joinsSharedNetwork(
   svc: Record<string, unknown>,
   shared: Set<string>,
@@ -168,7 +170,11 @@ export function composeClaimsReservedName(composeYaml: string): string | null {
   inheritExtendedHostnames(services);
   for (const [name, raw] of Object.entries(services)) {
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
-    if (!joinsSharedNetwork(raw as Record<string, unknown>, shared)) continue;
+    // It joins what the services it extends join, too.
+    const joins = [name, ...extendedServices(services, name)].some((n) =>
+      joinsSharedNetwork(services[n] as Record<string, unknown>, shared),
+    );
+    if (!joins) continue;
     const claim = serviceReservedClaim(name, raw);
     if (claim) return claim;
   }
@@ -189,7 +195,7 @@ export function composeInterpolatedHostname(
 
 export function interpolatedHostnameMessage(service: string): string {
   return (
-    `\`hostname\` on service \`${service}\` is filled in from a variable, so Deplo ` +
+    `\`hostname\` on service \`${service}\` is filled in from a variable, so ${brandName()} ` +
     `cannot tell which name that container answers to on its network. Write the ` +
     `value in the compose file.`
   );
@@ -211,10 +217,29 @@ function foreignNetworkKeys(networks: Record<string, unknown>): string[] {
         typeof n.driver_opts === "object" &&
         Object.keys(n.driver_opts as object).length > 0) ||
       (typeof n.driver === "string" &&
-        /^(macvlan|ipvlan|host)$/i.test(n.driver.trim()));
+        (/^(macvlan|ipvlan|host)$/i.test(n.driver.trim()) ||
+          interpolates(n.driver))) ||
+      takesPublicRange(n.ipam);
     if (pinned) out.push(key);
   }
   return out;
+}
+
+// The server routes a network's subnet to its bridge, so a public range takes that traffic from everyone on it.
+function takesPublicRange(ipam: unknown): boolean {
+  const config = asRecord(ipam)?.config;
+  return (Array.isArray(config) ? config : []).some((c) => {
+    const subnet = asRecord(c)?.subnet;
+    if (subnet == null) return false;
+    const [address, prefix] = String(subnet).trim().split("/");
+    const bits = Number(prefix);
+    return !(
+      (/^10\./.test(address) && bits >= 8) ||
+      (/^172\.(1[6-9]|2\d|3[01])\./.test(address) && bits >= 12) ||
+      (/^192\.168\./.test(address) && bits >= 16) ||
+      (/^f[cd][0-9a-f]{2}:/i.test(address) && bits >= 8)
+    );
+  });
 }
 
 export function composeJoinsForeignNetwork(composeYaml: string): boolean {
@@ -230,6 +255,8 @@ export function composeJoinsForeignNetwork(composeYaml: string): boolean {
       : {};
   const foreign = new Set(foreignNetworkKeys(declared));
   if (foreign.size === 0) return false;
+  // The render joins every service to `default` once one is kept off the Environment's network.
+  if (foreign.has("default")) return true;
   const services = doc?.services;
   if (!services || typeof services !== "object") return false;
   for (const raw of Object.values(services)) {

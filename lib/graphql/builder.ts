@@ -4,6 +4,7 @@ import { GraphQLError } from "graphql";
 import { JSONResolver } from "graphql-scalars";
 import type { GraphQLContext } from "./context";
 import type { Capability } from "@/lib/types/identity";
+import { suspendedRefusal } from "./suspension-first";
 
 export const builder = new SchemaBuilder<{
   Context: GraphQLContext;
@@ -27,7 +28,8 @@ export const builder = new SchemaBuilder<{
         !!ctx.viewer?.isInstanceAdmin &&
         (!ctx.identity?.token || ctx.identity.token.instanceAdmin),
     }),
-    unauthorizedError: (_parent, ctx, _info, result) =>
+    unauthorizedError: (_parent, ctx, info, result) =>
+      suspendedRefusal(ctx, info, result.failure) ??
       new GraphQLError(result.message, {
         extensions: { code: ctx.viewer ? "FORBIDDEN" : "UNAUTHENTICATED" },
       }),

@@ -4,7 +4,7 @@ import { FileText, Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import type { LintDiagnostic } from "@/lib/deploy/compose-lint/lint";
+import type { LintDiagnostic } from "@/lib/deploy/compose-lint/diagnostics";
 
 export function ComposeSummary({
   services,

@@ -1,14 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useFormatter, useTranslations } from "next-intl";
-import Link from "@/components/ui/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
-import { useUrlStep } from "@/lib/wizard-step";
+import { useUrlStep } from "@/lib/ui/wizard-step";
 import { toast } from "sonner";
-
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/shared/empty-state";
 
 import type { GithubSelection } from "@/components/apps/github-repo-picker";
 import type { GitSourceValue } from "@/components/apps/git-source-picker";
@@ -17,32 +13,19 @@ import {
   type GitDeployOptionsValue,
 } from "@/components/apps/git-deploy-options";
 import { ArchiveDropZone } from "@/components/apps/archive-drop-zone";
-import {
-  WizardCard,
-  WizardStage,
-  useStepSwap,
-} from "@/components/apps/wizard/wizard-card";
-import { SourceTiles } from "@/components/apps/wizard/source-tiles";
+import { WizardStage, useStepSwap } from "@/components/apps/wizard/wizard-card";
 import { templatesHref } from "@/lib/overview-links";
-import { ComposeDialog } from "@/components/apps/wizard/compose-dialog";
-import {
-  EnvDraftDialog,
-  type DraftEnvRow,
-  type LinkableSharedVar,
+import type {
+  DraftEnvRow,
+  LinkableSharedVar,
 } from "@/components/apps/wizard/env-draft-dialog";
+import { onDemand } from "@/components/shared/on-demand";
 import {
   NameClashDialog,
   type NameClash,
 } from "@/components/apps/wizard/name-clash-dialog";
 
-import {
-  lintCompose,
-  type LintDiagnostic,
-} from "@/lib/deploy/compose-lint/lint";
-import {
-  composeServiceNames,
-  composeRouteCandidates,
-} from "@/lib/deploy/compose-lint/routing";
+import type { ComposeFacts } from "@/lib/deploy/compose-lint/facts";
 import { validateComposeUpArgs } from "@/lib/deploy/compose-args";
 import {
   clearPendingArchive,
@@ -55,8 +38,8 @@ import {
   withoutInputs,
 } from "@/lib/templates/inputs";
 import type { GitProviderChoice } from "@/lib/types/git";
-import type { GitConnectionDTO } from "@/lib/data/git-connections";
-import type { GithubInstallationDTO } from "@/lib/data/github";
+import type { GitConnectionDTO } from "@/lib/data/git/connections";
+import type { GithubInstallationDTO } from "@/lib/data/git/github";
 
 import { buildConfigFor } from "@/lib/frameworks";
 
@@ -68,14 +51,18 @@ import {
 } from "./clone-fields";
 import { ConfigureStep } from "./configure-step";
 import {
+  buildClonedAppInput,
   buildCreateAppInput,
   checkComposeNameClashes,
   cloneProject,
   submitCreatedApp,
+  withImagePort,
   type ClonedRepo,
 } from "./create-app";
 import { AppNameField, DetailsStep } from "./details-step";
+import { NoServerState } from "./no-server-state";
 import { SourceFields } from "./source-fields";
+import { PlacementMeta, SourceStep } from "./source-step";
 import { TemplateInputs } from "./template-inputs";
 import {
   nameFromArchive,
@@ -93,10 +80,23 @@ import type {
   WizardServer,
   WizardTemplate,
 } from "./types";
-import { NewAppNoServerArt } from "@/components/art/apps";
+
+const ComposeDialog = onDemand(() =>
+  import("@/components/apps/wizard/compose-dialog").then(
+    (m) => m.ComposeDialog,
+  ),
+);
+const EnvDraftDialog = onDemand(() =>
+  import("@/components/apps/wizard/env-draft-dialog").then(
+    (m) => m.EnvDraftDialog,
+  ),
+);
+
+const NO_COMPOSE: ComposeFacts = { services: [], routes: [], diagnostics: [] };
 
 export function NewAppWizard({
   servers,
+  serverChoice,
   buildServers,
   sharedVars,
   template,
@@ -117,6 +117,8 @@ export function NewAppWizard({
   backHref,
 }: {
   servers: WizardServer[];
+  /** False when Deplo picks the server: nothing is asked and none is sent. */
+  serverChoice: boolean;
   buildServers: WizardBuildServer[];
   sharedVars: LinkableSharedVar[];
   template?: WizardTemplate;
@@ -140,7 +142,6 @@ export function NewAppWizard({
 }) {
   const t = useTranslations("newApp");
   const tw = useTranslations("newApp.wizard");
-  const format = useFormatter();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const isTemplate = Boolean(template);
@@ -201,9 +202,8 @@ export function NewAppWizard({
   const [dockerImage, setDockerImage] = React.useState("");
   const [uploadFile, setUploadFile] = React.useState<File | null>(dropped);
   const [compose, setCompose] = React.useState(template?.compose ?? "");
-  const [composeDiags, setComposeDiags] = React.useState<LintDiagnostic[]>(
-    () => (template?.compose ? lintCompose(template.compose) : []),
-  );
+  const [facts, setFacts] = React.useState(template?.facts ?? NO_COMPOSE);
+  const { services: composeServices, diagnostics: composeDiags } = facts;
   const [extraRouted, setExtraRouted] = React.useState<string[]>([]);
   const [cloneTarget, setCloneTarget] = React.useState<CloneTarget>(() => ({
     destinationKey:
@@ -223,7 +223,9 @@ export function NewAppWizard({
   const [nameTouched, setNameTouched] = React.useState(
     Boolean(presetName ?? template?.name),
   );
-  const [serverId, setServerId] = React.useState(servers[0]?.id ?? "");
+  const [serverId, setServerId] = React.useState(
+    serverChoice ? (servers[0]?.id ?? "") : "",
+  );
   const [buildServerId, setBuildServerId] = React.useState<string | null>(null);
   const [autoDeploy, setAutoDeploy] = React.useState(true);
   const [gitOptions, setGitOptions] = React.useState<GitDeployOptionsValue>(
@@ -259,6 +261,7 @@ export function NewAppWizard({
     prefilledBuild,
     prefilledStart,
     setImagePort,
+    portKnown,
   } = useBuildConfig({
     source,
     buildsImage,
@@ -284,22 +287,14 @@ export function NewAppWizard({
     if (value.repo) suggestName(nameFromRepo(value.repo));
   }
 
-  function onComposeSaved(next: string, diagnostics: LintDiagnostic[]) {
+  function onComposeSaved(next: string, saved: ComposeFacts) {
     setCompose(next);
-    setComposeDiags(diagnostics);
+    setFacts(saved);
     setExtraRouted([]);
-    suggestName(composeServiceNames(next)[0] ?? "");
+    suggestName(saved.services[0] ?? "");
   }
 
-  const composeServices = React.useMemo(
-    () => (compose.trim() ? composeServiceNames(compose) : []),
-    [compose],
-  );
-  const routeCandidates = React.useMemo(
-    () =>
-      compose.trim() && !isTemplate ? composeRouteCandidates(compose) : [],
-    [compose, isTemplate],
-  );
+  const routeCandidates = isTemplate ? NO_COMPOSE.routes : facts.routes;
   const primaryService = routeCandidates.find((c) => c.isPrimary) ?? null;
   const composeArgsProblem = composeUpArgs.trim()
     ? validateComposeUpArgs(composeUpArgs.trim())
@@ -357,6 +352,7 @@ export function NewAppWizard({
     const input = buildCreateAppInput({
       name,
       serverId,
+      serverChoice,
       buildServerId,
       source,
       isTemplate,
@@ -398,7 +394,11 @@ export function NewAppWizard({
           return;
         }
       }
-      await submitCreatedApp(input, { router, source, uploadFile, t });
+      const ready =
+        source === "docker-image" && !useCompose && !portKnown
+          ? await withImagePort(input)
+          : input;
+      await submitCreatedApp(ready, { router, source, uploadFile, t });
     });
   }
 
@@ -423,57 +423,25 @@ export function NewAppWizard({
         repo = res.data;
         setCloned(repo);
       }
-      const isGithub = repo.provider === "github";
-      const input = buildCreateAppInput({
+      const input = buildClonedAppInput({
+        repo,
         name,
         serverId,
+        serverChoice,
         buildServerId,
-        source: isGithub ? "github" : "git",
-        isTemplate: false,
-        useCompose: false,
-        templateCompose: false,
-        compose: "",
-        composeDiags: [],
-        composeUpArgs: "",
-        composeArgsProblem: null,
-        ghSelection: isGithub
-          ? {
-              installationId: repo.installationId!,
-              fullName: repo.fullName,
-              branch: repo.branch,
-            }
-          : null,
-        gitValue: {
-          provider: repo.provider as GitSourceValue["provider"],
-          url: repo.url,
-          repo: repo.fullName,
-          branch: repo.branch,
-          connectionId: repo.connectionId,
-        },
-        dockerImage: "",
         gitOptions,
-        buildsImage: true,
-        build: {
-          ...build,
-          startCommand: build.startCommand || repo.startCommand,
-          // 3000 is the untouched default; a port someone typed stays.
-          port: repo.port && build.port === 3000 ? repo.port : build.port,
-        },
+        build,
         envRows,
         sharedIds,
-        usesGit: true,
         autoDeploy,
         shouldDeploy: startDeployment,
-        primaryService: null,
-        routeCandidates: [],
-        extraRouted: [],
         placement,
         t,
       });
       if (!input) return;
       await submitCreatedApp(input, {
         router,
-        source: isGithub ? "github" : "git",
+        source: repo.provider === "github" ? "github" : "git",
         uploadFile: null,
         t,
       });
@@ -485,6 +453,7 @@ export function NewAppWizard({
   const advanced = (
     <WizardAdvanced
       servers={servers}
+      serverChoice={serverChoice}
       serverId={serverId}
       setServerId={setServerId}
       buildServers={buildServers}
@@ -522,29 +491,7 @@ export function NewAppWizard({
   );
 
   const noServer = servers.length === 0 && (
-    <EmptyState
-      graphic={<NewAppNoServerArt />}
-      title={tw("noServerTitle")}
-      docs="servers.add"
-      description={
-        isInstanceAdmin
-          ? tw("noServerAdmin")
-          : adminNames.length > 0
-            ? tw("noServerMemberNamed", {
-                names: format.list(adminNames.slice(0, 3), {
-                  type: "disjunction",
-                }),
-              })
-            : tw("noServerMember")
-      }
-      action={
-        isInstanceAdmin && (
-          <Button asChild>
-            <Link href="/settings/servers">{tw("addServer")}</Link>
-          </Button>
-        )
-      }
-    />
+    <NoServerState isInstanceAdmin={isInstanceAdmin} adminNames={adminNames} />
   );
 
   return (
@@ -603,7 +550,7 @@ export function NewAppWizard({
                   isTemplate={isTemplate}
                   installations={installations}
                   setSource={setSource}
-                  ghPreset={ghPreset}
+                  ghSelection={ghSelection}
                   setGhSelection={setGhSelection}
                   suggestName={suggestName}
                   connections={connections}
@@ -667,13 +614,15 @@ export function NewAppWizard({
         )}
       </WizardStage>
 
-      <ComposeDialog
-        open={composeOpen}
-        onOpenChange={setComposeOpen}
-        value={compose}
-        onSave={onComposeSaved}
-        title={isTemplate ? templateTitle(template!) : "Docker Compose"}
-      />
+      {useCompose && (
+        <ComposeDialog
+          open={composeOpen}
+          onOpenChange={setComposeOpen}
+          value={compose}
+          onSave={onComposeSaved}
+          title={isTemplate ? templateTitle(template!) : "Docker Compose"}
+        />
+      )}
       <NameClashDialog
         clashes={clash?.clashes ?? []}
         open={clash !== null}
@@ -703,43 +652,5 @@ export function NewAppWizard({
         }}
       />
     </>
-  );
-}
-
-export function SourceStep({
-  meta,
-  value,
-  onSelect,
-  templatesHref,
-}: {
-  meta: React.ReactNode;
-  value: DeploySource | null;
-  onSelect: (source: DeploySource) => void;
-  templatesHref: string;
-}) {
-  const t = useTranslations("newApp");
-  return (
-    <WizardCard
-      title={t("title")}
-      description={t("wizard.sourceDescription")}
-      meta={meta}
-    >
-      <SourceTiles
-        value={value}
-        onSelect={onSelect}
-        templatesHref={templatesHref}
-      />
-    </WizardCard>
-  );
-}
-
-export function PlacementMeta({ label }: { label: React.ReactNode }) {
-  const t = useTranslations("newApp.wizard");
-  return (
-    <p className="text-xs text-muted-foreground">
-      {t.rich("creatingIn", {
-        place: () => <span className="text-foreground">{label}</span>,
-      })}
-    </p>
   );
 }

@@ -20,26 +20,26 @@ export interface RepoSummary {
   createdAt: string;
 }
 
-export interface GitAccount {
+interface GitAccount {
   login: string;
   avatarUrl: string;
   expiresAt: string | null;
   scopes: string[] | null;
 }
 
-export interface WebhookRef {
+interface WebhookRef {
   id: string;
   url: string;
 }
 
-export interface ParsedPush {
+interface ParsedPush {
   event: GitPushEvent;
   repoFullName: string;
   commitMessage: string;
   author: string;
 }
 
-export type VerifyResult = "ok" | "bad";
+type VerifyResult = "ok" | "bad";
 
 export interface GitProviderApi {
   whoami(c: GitCredential): Promise<GitAccount>;

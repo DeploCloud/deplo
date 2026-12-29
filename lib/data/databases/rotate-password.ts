@@ -7,7 +7,7 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { markLinkedAppsPending } from "../database-links";
+import { markLinkedAppsPending } from "./links";
 import { encryptSecret, decryptSecretOrThrow, randomToken } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
 import {
@@ -22,11 +22,12 @@ import { assertPasswordNotPwned } from "../../pwned-password";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { assertPasswordSafe } from "./validate";
 import { requireDatabase } from "./rows";
-import { renderDatabaseStackYaml, rerouteRequest } from "./stack";
+import { databaseEndpoint, renderDatabaseStack, rerouteRequest } from "./stack";
 import { resolveTeamServer } from "./server-ports";
 import type { Database } from "../../types/database";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";
 import { translateError, userError } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 // postgres/mysql/mariadb/mongodb keep users INSIDE the data volume; redis/clickhouse rotate on re-render.
 export function rotationExecCommand(
@@ -43,11 +44,11 @@ export function rotationExecCommand(
     case "mysql":
     case "mariadb": {
       const stmts = [
-        `ALTER USER IF EXISTS 'root'@'%' IDENTIFIED BY ${sqlQuote(newPassword)};`,
-        `ALTER USER IF EXISTS 'root'@'localhost' IDENTIFIED BY ${sqlQuote(newPassword)};`,
+        `ALTER USER IF EXISTS 'root'@'%' IDENTIFIED BY ${mysqlQuote(newPassword)};`,
+        `ALTER USER IF EXISTS 'root'@'localhost' IDENTIFIED BY ${mysqlQuote(newPassword)};`,
         ...(db.username !== "root"
           ? [
-              `ALTER USER IF EXISTS '${db.username}'@'%' IDENTIFIED BY ${sqlQuote(newPassword)};`,
+              `ALTER USER IF EXISTS '${db.username}'@'%' IDENTIFIED BY ${mysqlQuote(newPassword)};`,
             ]
           : []),
         "FLUSH PRIVILEGES;",
@@ -75,6 +76,11 @@ function shellQuote(value: string): string {
 
 function sqlQuote(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
+}
+
+// MySQL and MariaDB read a backslash in a string as an escape; PostgreSQL does not.
+function mysqlQuote(value: string): string {
+  return sqlQuote(value.replace(/\\/g, "\\\\"));
 }
 
 function jsQuote(value: string): string {
@@ -146,8 +152,9 @@ export async function rotateDatabasePassword(
       type: cur.type,
       username: cur.username,
       password: newPassword,
-      host: server ? server.host : cur.host,
-      port: exposedHostPort ?? cur.port,
+      ...(server
+        ? await databaseEndpoint(cur, server)
+        : { host: cur.host, port: cur.port }),
       dbName: cur.dbName,
     });
     await getDb()
@@ -159,7 +166,7 @@ export async function rotateDatabasePassword(
       ...cur,
       connectionStringEnc: encryptSecret(newConn),
     };
-    const yaml = renderDatabaseStackYaml(updated, newPassword);
+    const yaml = await renderDatabaseStack(updated, newPassword);
     const conn = await connectAgent(cur.serverId);
     try {
       const res = await conn.reroute(rerouteRequest(cur, yaml));
@@ -176,7 +183,7 @@ export async function rotateDatabasePassword(
   });
   await recordActivity(
     "database",
-    `Rotated the password of ${name}`,
+    activityText("databases.passwordRotated", { database: name }),
     actor,
     null,
     teamId,

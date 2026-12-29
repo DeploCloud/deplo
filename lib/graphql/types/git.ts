@@ -8,9 +8,9 @@ import {
   testGitConnection,
   updateGitConnection,
   type GitConnectionDTO,
-} from "@/lib/data/git-connections";
+} from "@/lib/data/git/connections";
 import { assertUser } from "@/lib/auth/current-user";
-import { setSuggestNewRepos } from "@/lib/data/new-repos";
+import { setSuggestNewRepos } from "@/lib/data/git/new-repos";
 import { PROVIDERS, tokenHelpUrl } from "@/lib/git/providers/registry";
 import type { RepoSummary } from "@/lib/git/providers/types";
 import { tokenScopesLine } from "@/lib/git/provider-access";
@@ -114,7 +114,7 @@ builder.queryFields((t) => ({
     type: [GitProviderRef],
     authScopes: { loggedIn: true },
     description:
-      "Experimental: Git hosts other than GitHub that Deplo can connect to. Static catalogue.",
+      "Beta: Git hosts other than GitHub that Deplo can connect to. Static catalogue.",
     resolve: () =>
       (Object.keys(PROVIDERS) as GitProviderId[]).map((id) => ({
         id,
@@ -128,8 +128,7 @@ builder.queryFields((t) => ({
   gitConnections: t.field({
     type: [GitConnectionRef],
     authScopes: { loggedIn: true },
-    description:
-      "Experimental: The active team's git connections, newest first.",
+    description: "Beta: The active team's git connections, newest first.",
     resolve: () => listGitConnections(),
   }),
   gitRepos: t.field({
@@ -217,7 +216,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t connect a Git provider with your role in this team. Ask a team admin for the Manage Git connections permission.",
     description:
-      "Experimental: Store credentials for a git host, after proving the token works against it.",
+      "Beta: Store credentials for a git host, after proving the token works against it.",
     args: {
       input: t.arg({ type: ConnectGitProviderInputRef, required: true }),
     },
@@ -236,7 +235,7 @@ builder.mutationFields((t) => ({
     authScopes: { capability: "manage_git" },
     unauthorizedError: () =>
       "You can’t edit this Git connection with your role in this team. Ask a team admin for the Manage Git connections permission.",
-    description: "Experimental: Rename a git connection or rotate its token.",
+    description: "Beta: Rename a git connection or rotate its token.",
     args: {
       id: t.arg.id({ required: true }),
       input: t.arg({ type: UpdateGitConnectionInputRef, required: true }),
@@ -249,7 +248,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t test this Git connection with your role in this team. Ask a team admin for the Manage Git connections permission.",
     description:
-      "Experimental: Ask the provider who the stored token belongs to and record the answer.",
+      "Beta: Ask the provider who the stored token belongs to and record the answer.",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => testGitConnection(id),
   }),
@@ -259,7 +258,7 @@ builder.mutationFields((t) => ({
     unauthorizedError: () =>
       "You can’t remove this Git connection with your role in this team. Ask a team admin for the Manage Git connections permission.",
     description:
-      "Experimental: Disconnect a git provider. Returns how many apps were unlinked (their auto-deploy is turned off).",
+      "Beta: Disconnect a git provider. Returns how many apps were unlinked (their auto-deploy is turned off).",
     args: { id: t.arg.id({ required: true }) },
     resolve: (_r, { id }) => removeGitConnection(id),
   }),

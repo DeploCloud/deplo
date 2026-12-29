@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
@@ -9,10 +9,12 @@ import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { instancePublicBaseUrl } from "../instance-settings/settings-store";
 import { recordActivity } from "../activity";
+import { deleteServerTunnels, serverTunnels } from "../dns-providers/tunnels";
+import { closeAssignmentsOn } from "../ip-pool/pool";
 import { pendingTeardownsForServer } from "../teardown-queue";
 import { controlPlaneCert, uninstallCommand } from "../../agent/bootstrap";
 import { dropAgentChannel } from "../../infra/agent-client/channel-pool";
-import { getServerById, serverRole } from "./roster";
+import { getServerById, serverRole, type ServerRole } from "./roster";
 import { blockingRows } from "./removal-blockers";
 import { dropDestination, removalImpactIn } from "../destinations/removal";
 import { currentLocale } from "../../i18n/request-locale";
@@ -22,6 +24,7 @@ import {
   userError,
   type UserError,
 } from "../../i18n/user-error";
+import { activityText } from "../../i18n/activity-text";
 
 export interface ServerRemoval {
   uninstallCommand: string;
@@ -43,7 +46,8 @@ export async function agentUninstallCommand(): Promise<string> {
   return hostUninstallCommand();
 }
 
-function nameList(names: string[], max = 5) {
+function nameList(names: string[]) {
+  const max = 5;
   return {
     names: names.slice(0, max).join(", "),
     more: Math.max(0, names.length - max),
@@ -78,6 +82,32 @@ export async function assertNoWorkloads(id: string): Promise<void> {
   if (why) throw why;
 }
 
+/** Refuses a role, or no server at all (null), that would leave the Apps that build or preview there without one. */
+export async function assertRoleSuitsUsers(
+  id: string,
+  role: ServerRole | null,
+): Promise<void> {
+  const users = await getDb()
+    .select({
+      slug: appsTable.slug,
+      previews: eq(appsTable.previewServerId, id).mapWith(Boolean),
+      builds: eq(appsTable.buildServerId, id).mapWith(Boolean),
+    })
+    .from(appsTable)
+    .where(
+      or(eq(appsTable.previewServerId, id), eq(appsTable.buildServerId, id)),
+    )
+    .orderBy(appsTable.slug);
+  const slugs = (use: "previews" | "builds") =>
+    users.filter((a) => a[use]).map((a) => a.slug);
+  const previews = role === "everything" ? [] : slugs("previews");
+  if (previews.length > 0)
+    throw userError("servers.role.previews", nameList(previews));
+  const builds = role === "storage" || role === null ? slugs("builds") : [];
+  if (builds.length > 0)
+    throw userError("servers.role.builds", nameList(builds));
+}
+
 /** Refuses while something still holds the server; a backup destination left empty is removed with it. */
 async function clearForRemoval(id: string, actorName: string): Promise<void> {
   const b = await blockingRows(id);
@@ -92,6 +122,7 @@ async function clearForRemoval(id: string, actorName: string): Promise<void> {
     destinations: b.destinations.filter((d) => !empty.includes(d)),
   });
   if (why) throw why;
+  await assertRoleSuitsUsers(id, null);
   for (const d of empty) await dropDestination(d.teamId, d.id, actorName);
 }
 
@@ -122,6 +153,7 @@ async function removeServerRow(
     .where(eq(appsTable.migrateFromServerId, id));
 
   const abandoned = await pendingTeardownsForServer(id);
+  const tunnels = await serverTunnels(id);
 
   const pinned = server.agent?.certFingerprint ?? "";
   await getDb()
@@ -130,7 +162,10 @@ async function removeServerRow(
     .where(eq(serversTable.id, id));
 
   try {
-    await getDb().delete(serversTable).where(eq(serversTable.id, id));
+    await getDb().transaction(async (tx) => {
+      await tx.delete(serversTable).where(eq(serversTable.id, id));
+      await closeAssignmentsOn(id, actorName, tx);
+    });
   } catch (e) {
     await getDb()
       .update(serversTable)
@@ -142,9 +177,10 @@ async function removeServerRow(
     });
   }
   dropAgentChannel(id);
+  await deleteServerTunnels(tunnels);
   await recordActivity(
     "server",
-    `Removed server ${server.name}`,
+    activityText("servers.removed", { server: server.name }),
     user.name,
     null,
     teamId,
@@ -152,8 +188,10 @@ async function removeServerRow(
   if (abandoned > 0)
     await recordActivity(
       "server",
-      `${abandoned} pending teardown${abandoned === 1 ? "" : "s"} on ${server.name} ` +
-        `${abandoned === 1 ? "was" : "were"} dropped with the server.`,
+      activityText("servers.teardownsDropped", {
+        count: abandoned,
+        server: server.name,
+      }),
       user.name,
       null,
       teamId,
@@ -214,7 +252,10 @@ export async function uninstallMigrationSource(
       const removed = await selfUninstallServerAgent(id, deadlineMs);
       await recordActivity(
         "server",
-        `Uninstalled the agent from ${server.name} (${removed.join(", ") || "nothing found"})`,
+        activityText("servers.agentUninstalled", {
+          server: server.name,
+          what: removed.join(", ") || "none",
+        }),
         actorName,
         null,
         teamId,

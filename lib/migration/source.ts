@@ -51,6 +51,8 @@ export interface ServiceRuntime {
   running: boolean;
   notes: string[];
   undetermined?: boolean;
+  // `running` is only a guess: the panel did not say either way.
+  runningUnknown?: boolean;
 }
 
 export interface RuntimeQuery {

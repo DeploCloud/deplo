@@ -35,6 +35,7 @@ const eslintConfig = defineConfig([
     // ADR-0053: only the Executor reaches lib/data, so no other step of a call can act.
     files: [
       "lib/extensions/judge.ts",
+      "lib/extensions/judge/*.ts",
       "lib/extensions/catalog.ts",
       "lib/extensions/host/*.ts",
     ],

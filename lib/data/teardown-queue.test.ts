@@ -20,9 +20,11 @@ import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { seedServer, seedApp, SERVER_1 } from "./app-graph-test-helpers";
 import { deleteApp } from "./apps/delete";
 import { removeServer } from "./servers/removal";
+import { withKeyedLock } from "./keyed-mutex";
 import {
   MAX_TEARDOWN_ATTEMPTS,
   __setTeardownDialForTest,
+  dropTeardown,
   drainTeardowns,
   enqueueTeardowns,
   nextTeardownAttempt,
@@ -70,6 +72,8 @@ function fakeAgent(opts: {
   containers?: string[];
   destroyOk?: boolean;
   after?: string[];
+  error?: string;
+  volumesLeft?: string[];
 }) {
   const calls = {
     destroy: 0,
@@ -85,7 +89,7 @@ function fakeAgent(opts: {
       calls.on.push(serverId);
       calls.reclaimed = reclaim ?? [];
       names = opts.after ?? [];
-      return { ok: opts.destroyOk ?? true, error: "" };
+      return { ok: opts.destroyOk ?? true, error: opts.error ?? "" };
     },
     listInstances: async () => {
       calls.list++;
@@ -109,6 +113,8 @@ function fakeAgent(opts: {
       calls.stop++;
       return { ok: true, error: "" };
     },
+    volumeUsage: async () =>
+      new Map((opts.volumesLeft ?? []).map((v) => [v, 1])),
     close: () => {},
   }));
   return calls;
@@ -307,6 +313,33 @@ test("a host with nothing of ours left is never asked to destroy anything", asyn
   assert.ok(
     (await messages()).some((m) => /Finished the teardown of blink/.test(m)),
   );
+});
+
+test("a stack its App is deploying again is not torn down", async () => {
+  const blink = {
+    serverId: SERVER_1,
+    deployKey: "blink",
+    projectLabel: "prj_1",
+    label: "blink",
+    teamId: TEAM_A,
+  };
+  await enqueueTeardowns([blink]);
+  const calls = fakeAgent({ containers: ["deplo-blink"] });
+  await withKeyedLock("app-lifecycle:prj_1", () => drainTeardowns(LATER()));
+  assert.equal(calls.list + calls.destroy, 0, "it waits for the deploy");
+  assert.equal((await queued()).length, 1, "and is still owed");
+
+  // Read as due, then dropped by a deploy of the same stack before its turn.
+  const other = { ...blink, deployKey: "blink__pr-1" };
+  await enqueueTeardowns([other]);
+  __setTeardownDialForTest(async () => {
+    calls.on.push("dialed");
+    await dropTeardown(SERVER_1, "blink");
+    await dropTeardown(SERVER_1, "blink__pr-1");
+    throw new Error("unreachable");
+  });
+  await drainTeardowns(LATER());
+  assert.deepEqual(calls.on, ["dialed"], "the second was no longer owed");
 });
 
 test("a container that survives the teardown keeps the row and is stopped", async () => {
@@ -528,6 +561,26 @@ const dataVolume = (appId: string) =>
     mountPath: "/data",
     readOnly: false,
   });
+
+test("a delete whose volumes would not go stays queued, though no container is left", async () => {
+  const stuck = fakeAgent({
+    containers: [],
+    destroyOk: false,
+    error: "volume is in use",
+    volumesLeft: ["deplo-blink-data"],
+  });
+  await asOwner(async () => {
+    await seedApp(db, { id: "prj_1", slug: "blink" });
+    await dataVolume("prj_1");
+    await deleteApp("prj_1");
+  });
+  assert.equal(stuck.destroy, 1);
+  assert.equal((await queued())[0]?.lastError, "volume is in use");
+
+  fakeAgent({ containers: [], destroyOk: false, error: "no such container" });
+  await drainTeardowns(LATER());
+  assert.equal((await queued()).length, 0, "nothing is left of it");
+});
 
 test("a delete waiting on a silent server removes its volumes once it answers", async () => {
   await db

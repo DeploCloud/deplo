@@ -91,18 +91,17 @@ export async function caCertPem(): Promise<string> {
   return (await getCa()).caPem;
 }
 
-export interface CertBundle {
+interface CertBundle {
   certPem: string;
   keyPem: string;
   caPem: string;
 }
 
-export type SanEntry =
-  { type: "dns"; value: string } | { type: "ip"; value: string };
+type SanEntry = { type: "dns"; value: string } | { type: "ip"; value: string };
 
 const LEAF_LIFETIME_MS = 365 * 24 * 3600_000;
 
-export interface Validity {
+interface Validity {
   notBefore: Date;
   notAfter: Date;
 }
@@ -208,7 +207,7 @@ export async function certFingerprint(certPem: string): Promise<string> {
   return Buffer.from(digest).toString("hex");
 }
 
-export function hostsToSans(hosts: string[]): SanEntry[] {
+function hostsToSans(hosts: string[]): SanEntry[] {
   const entries = hosts
     .map((h) => h.trim())
     .filter(Boolean)

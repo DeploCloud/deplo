@@ -91,6 +91,15 @@ test("the Hub is keyed the way the docker CLI looks it up", () => {
   for (const host of ["docker.io", "index.docker.io", "registry-1.docker.io"]) {
     assert.equal(dockerConfigKey(host), "https://index.docker.io/v1/", host);
   }
+  // Docker's own spelling of the Hub, and an address with a path: the login is the host's.
+  assert.equal(
+    dockerConfigKey("https://index.docker.io/v1/"),
+    "https://index.docker.io/v1/",
+  );
+  assert.equal(
+    dockerConfigKey("registry.gitlab.com/acme/web"),
+    "registry.gitlab.com",
+  );
   assert.equal(dockerConfigKey("ghcr.io"), "ghcr.io");
   assert.equal(
     dockerConfigKey(" https://harbor.acme.com/ "),

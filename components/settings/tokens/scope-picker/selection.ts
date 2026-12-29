@@ -3,13 +3,6 @@ import type {
   ScopeTreeTeam,
 } from "@/lib/data/tokens/scope-tree";
 
-export interface ScopeNode {
-  kind: "team" | "project" | "folder" | "app";
-  id: string;
-  name: string;
-  checked: boolean;
-}
-
 export interface ScopeSelection {
   teamIds: string[];
   projectIds: string[];
@@ -62,16 +55,25 @@ export function openForSelection(
     return false;
   };
   for (const team of tree) {
-    let touched = false;
     for (const p of team.projects) {
       const inside =
         p.apps.some((a) => picked.has(a.id)) ||
         p.folders.map(walkFolder).some(Boolean);
       if (inside) out.add(p.id);
-      if (picked.has(p.id) || inside) touched = true;
     }
     team.folders.forEach(walkFolder);
-    void touched;
   }
   return out;
+}
+
+export function sameSelection(a: ScopeSelection, b: ScopeSelection): boolean {
+  const same = (x: string[], y: string[]) =>
+    x.length === y.length && x.every((id) => y.includes(id));
+  return (
+    same(a.teamIds, b.teamIds) &&
+    same(a.projectIds, b.projectIds) &&
+    same(a.environmentIds ?? [], b.environmentIds ?? []) &&
+    same(a.folderIds, b.folderIds) &&
+    same(a.appIds, b.appIds)
+  );
 }

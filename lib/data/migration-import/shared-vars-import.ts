@@ -14,7 +14,7 @@ import type { Report } from "./run-report";
 // Keyed by level and name: a team's X and an environment's X are two variables.
 // varId null: a variable here holds another value, so apps keep the source's as their own.
 // created: this run made it, so only apps it brought over are linked to it.
-export interface SharedEntry {
+interface SharedEntry {
   varId: string | null;
   value: string;
   created?: boolean;

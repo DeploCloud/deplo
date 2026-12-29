@@ -153,7 +153,7 @@ test("preview-only variables land as the app's own preview variables", async () 
   const app = (await db.select().from(appsTable)).find(
     (a) => a.name === "blink-web",
   )!;
-  const { listPreviewEnvVars } = await import("../previews");
+  const { listPreviewEnvVars } = await import("../previews/env-vars");
   const vars = await asOwner(() => listPreviewEnvVars(app.id));
   assert.deepEqual(
     vars.map((v) => [v.key, v.type]),

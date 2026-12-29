@@ -100,11 +100,7 @@ export const migrationRuns = pgTable(
     sessionId: text("session_id"),
   },
   (t) => [
-    index("migration_runs_team_started_idx").on(
-      t.teamId,
-      t.startedAt.desc(),
-      t.seq.desc(),
-    ),
+    index("migration_runs_team_started_idx").on(t.teamId, t.startedAt, t.seq),
     index("migration_runs_session_idx").on(t.sessionId, t.seq),
   ],
 );

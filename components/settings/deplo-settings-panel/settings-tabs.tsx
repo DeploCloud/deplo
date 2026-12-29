@@ -3,13 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "@/lib/nav";
-import {
-  Cable,
-  CircleFadingArrowUp,
-  Globe,
-  Palette,
-  Puzzle,
-} from "lucide-react";
+import { Cable, CircleFadingArrowUp, Globe, Palette } from "lucide-react";
 
 import {
   Tabs,
@@ -19,43 +13,25 @@ import {
 } from "@/components/ui/tabs";
 import {
   DeploUpdatesTab,
-  UpdatesSkeleton,
   type FleetSummary,
-} from "@/components/settings/deplo-updates-tab";
+  type UpdatesData,
+} from "@/components/settings/updates/deplo-updates-tab";
+import { UpdatesLoading } from "@/components/settings/updates/updates-loading";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { BetaChip } from "@/components/shared/beta-chip";
-import {
-  InstanceFactsCard,
-  InstanceFactsSkeleton,
-  type DiagnosticHost,
-} from "@/components/settings/instance-facts-card";
-import { LogsRetentionCard } from "@/components/settings/logs-retention-card";
-import { GeneratedZoneRow } from "@/components/settings/generated-zone-row";
-import {
-  InstanceEmailRow,
-  type InstanceEmailDraft,
-} from "@/components/settings/instance-email-row";
-import { DefaultLanguageRow } from "@/components/settings/language-select";
-import { HistoryRetentionDrawer } from "@/components/settings/history-retention-drawer";
-import { UsageReportCard } from "@/components/settings/usage-report-card";
-import { SecurityUpdatesCard } from "@/components/settings/security-updates-card";
-import { ExperimentalFeaturesRow } from "@/components/settings/experimental-features-row";
-import type { SecurityUpdatesStatus } from "@/lib/data/security-updates/settings";
-import type { ExperimentalFeaturesState } from "@/lib/data/experimental-features/settings";
-import {
-  InstanceOwnerRow,
-  type OwnerCandidate,
-} from "@/components/settings/instance-owner-card";
+import type { InstanceEmailDraft } from "@/components/settings/instance-email-row";
+import type { BetaFeature } from "@/lib/data/beta-features/settings";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
-import { PanelAccessCard, PanelAccessSkeleton } from "./panel-access-card";
-import { SettingCard } from "./setting-item";
+import type { NetworkLogDays } from "@/lib/data/hosting/server-setup";
+import { leavePage } from "@/components/apps/unsaved-changes-guard";
+import { GeneralSkeleton, GeneralTab } from "./general-tab";
+import { UPDATE_PREFS_ID } from "@/components/settings/updates/update-prefs";
 import {
-  UPDATE_PREFS_ID,
-  UpdatePrefsCard,
-  UpdatePrefsSkeleton,
-} from "@/components/settings/update-prefs";
-import { DeploAboutDialog } from "@/components/settings/deplo-about-dialog";
+  DeploAboutDialog,
+  shownVersion,
+  type AboutFacts,
+} from "@/components/settings/deplo-about-dialog";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
   MigrationsTab,
@@ -68,45 +44,33 @@ import {
   BrandingTab,
   type BrandingDraft,
 } from "@/components/settings/branding/branding-tab";
-import { shownVersion } from "@/components/settings/deplo-about-dialog";
-import { ExtensionsTab } from "@/components/settings/extensions/extensions-tab";
-import { ExtensionsSkeleton } from "@/components/settings/extensions/extension-list";
 
 export function DeploSettingsPanel({
   settings,
-  viewerIsOwner,
-  viewerTwoFactorEnabled,
-  ownerCandidates,
-  ownerAvatarUrl,
   fleet,
-  hosts,
-  security,
+  updates,
+  canary,
   developerMode,
-  experimentalFeatures,
+  betaFeatures,
   migrations,
   branding,
   email,
-  extensionMaxBytes,
+  networkLogDays = null,
 }: {
+  /** Null outside a hosting Deplo, whose servers alone keep these logs. */
+  networkLogDays?: NetworkLogDays | null;
   branding: BrandingDraft | null;
-  extensionMaxBytes: number;
   email: InstanceEmailDraft;
   developerMode: DeveloperMode;
-  experimentalFeatures: ExperimentalFeaturesState;
+  betaFeatures: BetaFeature[];
   migrations: MigrationsTabData;
-  security: SecurityUpdatesStatus;
   settings: InstanceSettings;
-  viewerIsOwner: boolean;
-  viewerTwoFactorEnabled: boolean;
-  ownerCandidates: OwnerCandidate[];
-  ownerAvatarUrl: string | null;
   fleet: FleetSummary;
-  hosts: DiagnosticHost[];
+  updates: UpdatesData | null;
+  canary: boolean;
 }) {
-  const t = useTranslations("platform");
   const params = useSearchParams();
-  const extensions = experimentalFeatures.enabled;
-  const active = tabOf(params.get("tab"), { extensions });
+  const active = tabOf(params.get("tab"));
   // "move" opened Move this Deplo when Migrations was a page of its own.
   const [openOutbound] = React.useState(() => params.get("view") === "move");
   // Mounted on first visit, then kept: unmounting the wizard abandons a migration being set up.
@@ -131,8 +95,13 @@ export function DeploSettingsPanel({
   }
 
   return (
-    <Tabs value={active} onValueChange={selectTab} className="space-y-3">
-      <TabBar branding={branding != null} extensions={extensions} />
+    // The tab left behind unmounts, and its unsaved changes with it.
+    <Tabs
+      value={active}
+      onValueChange={(tab) => leavePage(() => selectTab(tab))}
+      className="space-y-3"
+    >
+      <TabBar branding={branding != null} />
 
       <TabsContent
         value="updates"
@@ -143,57 +112,20 @@ export function DeploSettingsPanel({
           active={active === "updates"}
           version={settings.version}
           fleet={fleet}
-          developerMode={developerMode}
-          onChangePrefs={() => selectTab("general", UPDATE_PREFS_ID)}
+          saved={updates}
+          onOpenGeneral={() => selectTab("general", UPDATE_PREFS_ID)}
         />
       </TabsContent>
 
       <TabsContent value="general">
-        <GeneralLayout
-          side={
-            <InstanceFactsCard
-              facts={{
-                version: settings.version,
-                panelUrl: settings.panelUrl,
-                panelUrlSource: t(`address.source.${settings.panelUrlSource}`),
-                deploHostName: settings.deploHostName,
-                expectedAgentVersion: fleet.expected,
-                hosts,
-              }}
-              owner={
-                <InstanceOwnerRow
-                  ownerName={settings.ownerName}
-                  ownerAvatarUrl={ownerAvatarUrl}
-                  viewerIsOwner={viewerIsOwner}
-                  viewerTwoFactorEnabled={viewerTwoFactorEnabled}
-                  candidates={ownerCandidates}
-                />
-              }
-            />
-          }
-        >
-          <PanelAccessCard settings={settings} />
-          <UpdatePrefsCard developer={developerMode} />
-          <SettingCard title={t("general.instance")}>
-            <DefaultLanguageRow locale={settings.defaultLocale} />
-            <GeneratedZoneRow zone={settings.generatedDomainZone} />
-            <InstanceEmailRow email={email} />
-            <LogsRetentionCard logMaxDays={settings.logMaxDays} />
-            <SecurityUpdatesCard status={security} />
-            <UsageReportCard
-              enabled={settings.usageReportsEnabled}
-              forcedOff={settings.usageReportsForcedOff}
-              lastSentAt={settings.usageReportLastSentAt}
-            />
-            <ExperimentalFeaturesRow
-              experimentalFeatures={experimentalFeatures}
-            />
-            <HistoryRetentionDrawer
-              deploymentsKept={settings.deploymentsKept}
-              activityKeepDays={settings.activityKeepDays}
-            />
-          </SettingCard>
-        </GeneralLayout>
+        <GeneralTab
+          settings={settings}
+          email={email}
+          canary={canary}
+          developer={developerMode}
+          betaFeatures={betaFeatures}
+          networkLogDays={networkLogDays}
+        />
       </TabsContent>
 
       {branding && (
@@ -211,38 +143,11 @@ export function DeploSettingsPanel({
           <MigrationsTab data={migrations} openOutbound={openOutbound} />
         </TabsContent>
       )}
-
-      {extensions && (
-        <TabsContent value="extensions">
-          <ExtensionsTab maxBytes={extensionMaxBytes} />
-        </TabsContent>
-      )}
     </Tabs>
   );
 }
 
-function GeneralLayout({
-  side,
-  children,
-}: {
-  side: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
-      <div className="min-w-0 space-y-4">{children}</div>
-      <div className="lg:sticky lg:top-20">{side}</div>
-    </div>
-  );
-}
-
-function TabBar({
-  branding,
-  extensions,
-}: {
-  branding: boolean;
-  extensions: boolean;
-}) {
+function TabBar({ branding }: { branding: boolean }) {
   const t = useTranslations("platform.tabs");
   return (
     <UnderlineTabsList>
@@ -265,13 +170,6 @@ function TabBar({
         {t("migrations")}
         <BetaChip />
       </UnderlineTabsTrigger>
-      {extensions && (
-        <UnderlineTabsTrigger value="extensions">
-          <Puzzle className="size-4" />
-          {t("extensions")}
-          <BetaChip />
-        </UnderlineTabsTrigger>
-      )}
     </UnderlineTabsList>
   );
 }
@@ -279,8 +177,11 @@ function TabBar({
 export function DeploSettingsHeader({
   version,
   developerMode,
+  facts,
 }: {
   version: string;
+  // Absent while the page loads: About then waits for them.
+  facts?: AboutFacts;
   // Absent while the page loads: the About version then counts no clicks.
   developerMode?: { canary: boolean; enabled: boolean };
 }) {
@@ -319,14 +220,14 @@ export function DeploSettingsHeader({
           <>
             <span className="font-mono">{shownVersion(version)}</span>
             {version.startsWith("0.") ? (
-              <Badge variant="secondary" className="ml-2 align-middle">
+              <Badge variant="secondary" className="ms-2 align-middle">
                 {tShared("beta")}
               </Badge>
             ) : null}
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="ml-1.5 cursor-pointer font-medium text-foreground underline underline-offset-2 hover:no-underline"
+              className="ms-1.5 cursor-pointer font-medium text-foreground underline underline-offset-2 hover:no-underline"
             >
               {t("about")}
             </button>
@@ -337,34 +238,28 @@ export function DeploSettingsHeader({
         open={open}
         onOpenChange={setOpen}
         developerMode={developerMode}
+        facts={facts}
       />
     </>
   );
 }
 
 export function DeploSettingsPanelSkeleton() {
-  // A skeleton cannot know the switch: a link to Extensions shows its tab.
-  const active = tabOf(useSearchParams().get("tab"), { extensions: true });
+  const active = tabOf(useSearchParams().get("tab"));
   return (
     <Tabs value={active} className="space-y-3">
-      <TabBar branding extensions={active === "extensions"} />
+      <TabBar branding />
       <TabsContent value="updates">
-        <UpdatesSkeleton />
+        <UpdatesLoading />
       </TabsContent>
       <TabsContent value="general">
-        <GeneralLayout side={<InstanceFactsSkeleton />}>
-          <PanelAccessSkeleton />
-          <UpdatePrefsSkeleton />
-        </GeneralLayout>
+        <GeneralSkeleton />
       </TabsContent>
       <TabsContent value="branding">
         <BrandingSkeleton />
       </TabsContent>
       <TabsContent value="migrations">
         <MigrationsTabSkeleton />
-      </TabsContent>
-      <TabsContent value="extensions">
-        <ExtensionsSkeleton />
       </TabsContent>
     </Tabs>
   );

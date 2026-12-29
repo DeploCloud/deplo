@@ -78,7 +78,7 @@
     "submodules": "submódulos",
     "rollbacksKept": "Rollbacks guardados",
     "rollbacksDescription": "Vuelve a uno de ellos al instante, sin volver a compilar.",
-    "rollbacksInfo": "Los más antiguos de un repositorio se vuelven a compilar desde su commit, lo que tarda unos minutos.",
+    "rollbacksInfo": "Los más antiguos de un repositorio se vuelven a compilar desde su commit, lo que tarda unos minutos. Mientras el disco del servidor esté casi lleno, solo se guarda 1.",
     "rollbackUnit": "{count, plural, one {rollback} other {rollbacks}}"
   },
   "screenshots": {
@@ -94,7 +94,7 @@
   "restartLoop": {
     "title": "Protección contra reinicios en bucle",
     "info": "Una App que falla y se reinicia sin parar quema la CPU del servidor y llena su disco de logs.",
-    "description": "Detiene la App tras 10 reinicios en 30 minutos."
+    "description": "Se detiene tras 10 reinicios en 30 minutos."
   },
   "restartUnresponsive": {
     "title": "Reiniciar cuando deja de responder",
@@ -214,9 +214,10 @@
     "duplicate": "Esta App publica {port} dos veces.",
     "add": "Añadir puerto",
     "title": "Puertos publicados",
-    "info": "Un puerto del servidor enlazado directamente a un puerto de la App. Sin certificado y sin proxy: usa un dominio siempre que la App hable HTTP.",
+    "info": "Un puerto del servidor enlazado directamente a la App: sin certificado ni proxy. Para HTTP usa un dominio. En una dirección IPv6, la App también debe escuchar en IPv6.",
     "description": "Accede a esta App en un puerto del servidor, para todo lo que no sea un sitio web.",
     "noPermission": "No tienes permiso para publicar puertos",
+    "needsDedicatedIp": "Los puertos necesitan una dirección propia, y tus Apps usan la compartida del servidor.",
     "hostPort": "Puerto del servidor",
     "protocol": "Protocolo"
   },
@@ -354,6 +355,8 @@
     "tokens": "{count, plural, one {# token de API} other {# tokens de API}}",
     "losingAccess": "{who} con acceso solo a esta App lo pierden.",
     "repositoryLost": "El deploy automático se detiene: vuelve a conectar el repositorio desde {team}.",
+    "dedicatedIpFreed": "{count, plural, one {Su IP dedicada {ips} se libera} other {Sus IP dedicadas {ips} se liberan}}: la App no {count, plural, one {la} other {las}} lleva consigo.",
+    "portsClose": "Sus puertos abiertos se cierran hasta que {team} tenga una IP dedicada en este servidor.",
     "restarts": "Se reinicia un momento.",
     "losesAccessTo": "Este equipo pierde el acceso a {names}.",
     "othersStopReaching": "{apps} {count, plural, one {dejará} other {dejarán}} de poder conectarse a {name}.",

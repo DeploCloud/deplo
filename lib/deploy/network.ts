@@ -32,6 +32,17 @@ export function isTenantNetwork(name: string): boolean {
   );
 }
 
+/** Exactly a name a tenant's network can have, which a stack's own (`<stack>_<key>`) must never take. */
+export function isTenantNetworkName(name: string): boolean {
+  return (
+    /^deplo-(team-team|env-environ)_/.test(name) ||
+    /^deplo-preview-.+__pr-\d+$/.test(name)
+  );
+}
+
+// With one of these a stack's own network can be named like a tenant's.
+export const NETWORK_SLUG = /^(team|env|preview)(-|$)/;
+
 export function deployNetwork(
   a: { environmentId?: string | null; teamId: string },
   previewDeployKey?: string | null,

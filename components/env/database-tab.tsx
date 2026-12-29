@@ -17,6 +17,7 @@ import {
   type AppNewDatabase,
 } from "@/components/env/create-database-for-app";
 import { DEFAULT_LINK_KEY, type DatabaseReach } from "@/lib/databases/link";
+import { LoadFailed } from "@/components/shared/load-failed";
 import type { DatabaseType } from "@/lib/types/database";
 import {
   EnvNoDatabasesArt,
@@ -50,9 +51,10 @@ export function DatabaseTab({
   const router = useRouter();
   const [options, setOptions] = React.useState<Option[] | null>(null);
   const [create, setCreate] = React.useState<AppNewDatabase | null>(null);
+  const [error, setError] = React.useState("");
 
   React.useEffect(() => {
-    if (!active || options) return;
+    if (!active || options || error) return;
     let alive = true;
     gql<{
       appDatabaseOptions: Option[];
@@ -67,6 +69,9 @@ export function DatabaseTab({
             place
             environment
             canExposePorts
+            needsDedicatedIp {
+              upgradeUrl
+            }
           }
           appDatabaseOptions(appId: $appId) {
             id
@@ -87,11 +92,11 @@ export function DatabaseTab({
         setCreate(d.appNewDatabase);
         setOptions(d.appDatabaseOptions);
       })
-      .catch(() => alive && setOptions([]));
+      .catch((e: Error) => alive && setError(e.message));
     return () => {
       alive = false;
     };
-  }, [appId, active, options]);
+  }, [appId, active, options, error]);
 
   const targets = options?.map((o): LinkTarget => ({
     id: o.id,
@@ -107,7 +112,7 @@ export function DatabaseTab({
 
   return (
     <DatabaseLinkForm
-      targets={targets ?? null}
+      targets={error ? [] : (targets ?? null)}
       noun="database"
       bodyClassName={PANEL_BODY_MAX}
       searchAction={
@@ -121,7 +126,9 @@ export function DatabaseTab({
         )
       }
       empty={
-        create ? (
+        error ? (
+          <LoadFailed error={error} onRetry={() => setError("")} />
+        ) : create ? (
           <EmptyState
             graphic={<EnvNoDatabasesArt />}
             title={t("emptyTitle")}

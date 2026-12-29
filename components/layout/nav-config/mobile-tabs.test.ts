@@ -12,6 +12,8 @@ test("each page lights the tab it belongs to", () => {
     ["/logs", "more"],
     ["/variables", "more"],
     ["/settings/members", "more"],
+    ["/app-store/ghost", "more"],
+    ["/extensions/hosting/plans", "more"],
     ["/deploymentsx", "home"],
   ];
   for (const [path, tab] of cases)

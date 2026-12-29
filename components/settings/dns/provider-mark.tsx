@@ -1,4 +1,4 @@
-import { CloudflareIcon } from "@/components/shared/brand-icons";
+import { CloudflareIcon } from "@/components/shared/service-icons";
 import { cloudflareTokenUrl } from "@/lib/cloudflare/token-url";
 import { cn } from "@/lib/utils";
 

@@ -4,14 +4,9 @@ export const MCP_RESOURCE_PATH = "/api/mcp";
 
 export const OAUTH_ACCESS_TOKEN_PREFIX = "dplo_at_";
 
-export const PROTECTED_RESOURCE_PATH = "/.well-known/oauth-protected-resource";
+const PROTECTED_RESOURCE_PATH = "/.well-known/oauth-protected-resource";
 
-export const AUTH_BASE_PATH = "/api/auth";
-
-export function oauthIssuer(): string | null {
-  const base = publicBaseUrl();
-  return base ? `${base}${AUTH_BASE_PATH}` : null;
-}
+const AUTH_BASE_PATH = "/api/auth";
 
 export function mcpResource(): string | null {
   const base = publicBaseUrl();
@@ -23,7 +18,7 @@ export function resourceMetadataUrl(): string | null {
   return base ? `${base}${PROTECTED_RESOURCE_PATH}${MCP_RESOURCE_PATH}` : null;
 }
 
-export interface ProtectedResourceMetadata {
+interface ProtectedResourceMetadata {
   resource: string;
   authorization_servers: string[];
   scopes_supported: string[];

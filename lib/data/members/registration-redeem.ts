@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { getDb, type DbTx } from "../../db/client";
 import {
   registrationLinks as registrationLinksTable,
@@ -15,7 +15,7 @@ import type { RegistrationMode } from "./registration-links";
 import type { Capability, Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
 
-export interface RegistrationLinkInfo {
+interface RegistrationLinkInfo {
   valid: boolean;
   mode: RegistrationMode;
   teams: { name: string; avatarUrl: string | null }[];
@@ -48,7 +48,12 @@ export async function getRegistrationLinkInfo(
     .select({ name: teamsTable.name, image: teamsTable.image })
     .from(registrationLinkTeamsTable)
     .innerJoin(teamsTable, eq(teamsTable.id, registrationLinkTeamsTable.teamId))
-    .where(eq(registrationLinkTeamsTable.linkId, link.id))
+    .where(
+      and(
+        eq(registrationLinkTeamsTable.linkId, link.id),
+        isNull(teamsTable.terminateAfter),
+      ),
+    )
     .orderBy(asc(teamsTable.name));
   const teams = teamRows.map((r) => ({
     name: r.name,

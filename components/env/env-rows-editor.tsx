@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EnvValueInput } from "@/components/env/env-value-input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { KEY_RE, NOTE_MAX, parseEnvFile } from "@/lib/env-file";
@@ -50,7 +51,7 @@ export function EnvRowsEditor({
   keyDisabled?: boolean;
   valueReadOnly?: boolean;
   notes?: boolean;
-  /** Write-only values: typed as passwords. */
+  /** Write-only values: drawn as dots, line breaks kept. */
   masked?: boolean;
   valuePlaceholder?: (row: EnvRow) => string;
   autoFocus?: boolean;
@@ -59,6 +60,9 @@ export function EnvRowsEditor({
   const tc = useTranslations("common");
   const invalid = invalidRows(rows);
   const [cut, setCut] = React.useState(0);
+
+  const valueHint = (r: EnvRow) =>
+    valuePlaceholder?.(r) ?? t("rowsEditor.valuePlaceholder");
 
   function setRow(i: number, patch: Partial<EnvRow>) {
     onChange(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
@@ -127,20 +131,20 @@ export function EnvRowsEditor({
                   bad && "text-destructive focus-visible:ring-destructive",
                 )}
               />
-              <Input
+              <EnvValueInput
                 value={r.value}
                 onChange={(e) => setRow(i, { value: e.target.value })}
-                placeholder={
-                  valuePlaceholder?.(r) ?? t("rowsEditor.valuePlaceholder")
-                }
-                type={masked ? "password" : undefined}
+                placeholder={valueHint(r)}
+                aria-label={t("fields.value")}
                 readOnly={valueReadOnly}
                 autoFocus={
                   autoFocus && i === 0 && keyDisabled && !valueReadOnly
                 }
+                autoComplete={masked ? "off" : undefined}
                 className={cn(
-                  "h-8 border-0 bg-transparent px-1.5 font-mono text-xs shadow-none focus-visible:ring-1 focus-visible:ring-offset-0",
+                  "border-0 bg-transparent px-1.5 text-xs shadow-none focus-visible:ring-1 focus-visible:ring-offset-0",
                   valueReadOnly && "text-muted-foreground",
+                  masked && "[-webkit-text-security:disc]",
                 )}
               />
               {!singleRow && (

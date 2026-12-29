@@ -54,10 +54,7 @@ export const backupDestination = pgTable(
     resolvedPath: text("resolved_path"),
   },
   (t) => [
-    index("backup_destination_team_created_idx").on(
-      t.teamId,
-      t.createdAt.desc(),
-    ),
+    index("backup_destination_team_created_idx").on(t.teamId, t.createdAt),
     index("backup_destination_last_test_server_idx").on(t.lastTestServerId),
     index("backup_destination_server_idx").on(t.serverId),
     check(
@@ -147,17 +144,15 @@ export const backupRuns = pgTable(
     heldMs: bigint("held_ms", { mode: "number" }),
     sha256: text("sha256"),
     orphanedAt: isoTimestamptz("orphaned_at"),
+    // When the schedule that made it was deleted: nothing prunes it any more, a person removes it.
+    scheduleGoneAt: isoTimestamptz("schedule_gone_at"),
     status: text("status").notNull(),
     error: text("error"),
     startedAt: isoTimestamptz("started_at").notNull(),
     finishedAt: isoTimestamptz("finished_at"),
   },
   (t) => [
-    index("backup_runs_team_started_idx").on(
-      t.teamId,
-      t.startedAt.desc(),
-      t.seq.desc(),
-    ),
+    index("backup_runs_team_started_idx").on(t.teamId, t.startedAt, t.seq),
     index("backup_runs_running_idx")
       .on(t.status)
       .where(sql`${t.status} = 'running'`),
@@ -171,3 +166,10 @@ export const backupRuns = pgTable(
       .where(sql`${t.appId} is null and ${t.databaseId} is null`),
   ],
 );
+
+// A deleted team's backups still to remove: its rows went with it, so the whole sweep is sealed in here.
+export const pendingBackupSweeps = pgTable("pending_backup_sweeps", {
+  id: text("id").primaryKey(),
+  sweepEnc: text("sweep_enc").notNull(),
+  createdAt: isoTimestamptz("created_at").notNull(),
+});

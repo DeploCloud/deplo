@@ -9,7 +9,7 @@ import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { seedApp, seedServer } from "../app-graph-test-helpers";
 import { seedDatabase } from "../backup-test-helpers";
 import { getShellLabel } from "./index";
-import { getDatabaseShellLabel } from "../database-console";
+import { getDatabaseShellLabel } from "../databases/console";
 
 let db: TestDb;
 let pg: PGlite;

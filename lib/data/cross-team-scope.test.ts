@@ -22,7 +22,7 @@ import {
   folderShareCandidates,
   listFolderGrants,
   setFolderGrant,
-} from "./folder-access";
+} from "./folders/access";
 
 let db: TestDb;
 let pg: PGlite;

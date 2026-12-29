@@ -20,10 +20,9 @@ import { newId, nowIso } from "../../ids";
 import { teamsWhereUserHolds } from "../../membership";
 import { recordActivity } from "../activity";
 import { restoreTunnelConnectors, stopProviderConnectors } from "./tunnels";
+import { activityText } from "../../i18n/activity-text";
 
-export type DnsProviderKind = "cloudflare";
-export const DNS_PROVIDERS: readonly DnsProviderKind[] = ["cloudflare"];
-
+type DnsProviderKind = "cloudflare";
 export interface DnsProviderTeam {
   id: string;
   name: string;
@@ -130,7 +129,7 @@ async function assertSignedIn(): Promise<
   return assertUser();
 }
 
-export function cleanZoneName(raw: string): string {
+function cleanZoneName(raw: string): string {
   const zone = raw
     .trim()
     .toLowerCase()
@@ -282,8 +281,10 @@ export async function saveDnsProvider(input: {
   for (const teamId of teamIds)
     await recordActivity(
       "integration",
-      `Connected ${zone.name} from Cloudflare for automatic DNS` +
-        (input.shared ? ", for everyone in this team" : ""),
+      activityText("domains.dnsConnected", {
+        domain: zone.name,
+        shared: input.shared ? "yes" : "no",
+      }),
       user.name,
       null,
       teamId,
@@ -343,21 +344,27 @@ export async function updateDnsProvider(input: {
   for (const teamId of touched) {
     const now = teamIds.includes(teamId);
     const was = kept.includes(teamId);
-    const message = !now
-      ? `Stopped automatic DNS for ${before.zoneName} in this team`
+    const key = !now
+      ? "domains.dnsStopped"
       : !was
-        ? `Turned on automatic DNS for ${before.zoneName} in this team`
+        ? "domains.dnsStarted"
         : before.shared !== input.shared
           ? input.shared
-            ? `Let everyone in this team use automatic DNS for ${before.zoneName}`
-            : `Made automatic DNS for ${before.zoneName} private to the person who connected it`
+            ? "domains.dnsShared"
+            : "domains.dnsPrivate"
           : null;
-    if (message)
-      await recordActivity("integration", message, user.name, null, teamId);
+    if (key)
+      await recordActivity(
+        "integration",
+        activityText(key, { domain: before.zoneName }),
+        user.name,
+        null,
+        teamId,
+      );
     if (token && now)
       await recordActivity(
         "integration",
-        `Changed the Cloudflare API token of ${before.zoneName}`,
+        activityText("domains.dnsToken", { domain: before.zoneName }),
         user.name,
         null,
         teamId,
@@ -387,8 +394,10 @@ export async function removeDnsProvider(id: string): Promise<string | null> {
   for (const t of before.teams)
     await recordActivity(
       "integration",
-      `Disconnected ${before.zoneName} from automatic DNS` +
-        (warning ? ` (${warning})` : ""),
+      activityText("domains.dnsDisconnected", {
+        domain: before.zoneName,
+        warning: warning || "none",
+      }),
       user.name,
       null,
       t.id,

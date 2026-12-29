@@ -49,8 +49,8 @@ export function publishDatabaseChanged(databaseId: string): void {
   emit("databaseChanged", databaseId, databaseId);
 }
 
-/** What changed: someone's action or a finished deploy, a backup run, a cron run. */
-export type TeamChangeKind = "activity" | "backup" | "cron";
+/** What changed: someone's action or a finished deploy, a backup run, a cron run, an extension's run. */
+export type TeamChangeKind = "activity" | "backup" | "cron" | "extension";
 
 /** Tells the team's open tabs their cached pages may be stale; they refresh on their own pace. */
 export function publishTeamChanged(

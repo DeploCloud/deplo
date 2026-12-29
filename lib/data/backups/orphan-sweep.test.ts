@@ -12,12 +12,14 @@ import {
 } from "../../db/schema/control-plane/backups";
 import { seedBackup, seedRun } from "../backup-test-helpers";
 import { seedBase } from "./backups-test-helpers";
+import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { activities } from "../../db/schema/control-plane/activity";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { BACKUP_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import {
   reconcileInFlightBackupRuns,
+  reconcileInterruptedRestores,
   sweepOrphanedBackupArtifacts,
 } from "./orphan-sweep";
 
@@ -93,6 +95,19 @@ test("reconcileInFlightBackupRuns flips stale running runs + stuck schedules to 
     await db.select().from(backupsTable).where(eq(backupsTable.id, "bkp_1"))
   )[0]!;
   assert.equal(b.lastStatus, "failed", "the stuck schedule settled");
+});
+
+test("at boot a run started a minute ago is over too, so the next backup is not refused", async () => {
+  await seedRun(db, {
+    id: "r_cut",
+    destinationId: "s3_1",
+    databaseId: "db_1",
+    status: "running",
+    startedAt: new Date(Date.now() - 60_000).toISOString(),
+    finishedAt: null,
+  });
+  assert.equal(await reconcileInFlightBackupRuns(), 0);
+  assert.equal(await reconcileInFlightBackupRuns(true), 1);
 });
 
 test("reconcileInFlightBackupRuns is idempotent / a no-op with nothing stale", async () => {
@@ -235,4 +250,26 @@ test("the sweep never touches a LIVE target, however old its runs", async () => 
     null,
     "a live app's artifacts are not the sweep's business",
   );
+});
+
+test("a restore the panel's restart cut stops saying it is restoring", async () => {
+  const status = async () =>
+    (
+      await db
+        .select({ status: appsTable.status })
+        .from(appsTable)
+        .where(eq(appsTable.id, "prj_1"))
+    )[0]!.status;
+  await db
+    .update(appsTable)
+    .set({ status: "restoring" })
+    .where(eq(appsTable.id, "prj_1"));
+  assert.equal(await reconcileInterruptedRestores(), 1);
+  assert.equal(await status(), "error");
+  const said = await db.select().from(activities);
+  assert.match(
+    said.at(-1)!.message,
+    /^Restore of .* failed: the panel restarted/,
+  );
+  assert.equal(await reconcileInterruptedRestores(), 0);
 });

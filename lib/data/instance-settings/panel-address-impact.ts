@@ -34,7 +34,6 @@ export type PanelAddressImpact = {
   currentUrl: string;
   hostChanges: boolean;
   schemeChanges: boolean;
-  losesHttps: boolean;
   panelFallbackUrl: string | null;
   passkeys: number;
   passkeyPeople: number;
@@ -60,7 +59,6 @@ export async function getPanelAddressImpact(
     currentUrl,
     hostChanges: hostOf(url) !== hostOf(currentUrl),
     schemeChanges: schemeOf(url) !== schemeOf(currentUrl),
-    losesHttps: schemeOf(currentUrl) === "https:" && schemeOf(url) === "http:",
     panelFallbackUrl: null,
     passkeys: 0,
     passkeyPeople: 0,
@@ -153,11 +151,6 @@ export async function getPanelAddressImpact(
     gitConnections: Number(gitConns[0]?.n ?? 0),
     githubApps: Number(ghApps[0]?.n ?? 0),
   };
-}
-
-export function passkeyLossSuffix(lost: number): string {
-  if (lost <= 0) return "";
-  return ` (${lost} passkey${lost === 1 ? "" : "s"} stopped working)`;
 }
 
 export async function passkeysBoundToThisAddress(): Promise<number> {

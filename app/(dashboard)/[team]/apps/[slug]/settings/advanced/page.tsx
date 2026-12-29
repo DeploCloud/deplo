@@ -5,11 +5,12 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Hammer, SlidersHorizontal, Sparkles } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
-import { deployHookUrlMasked } from "@/lib/data/deploy-hook";
+import { deployHookUrlMasked } from "@/lib/data/deployments/deploy-hook";
 import { listBuildServerChoices } from "@/lib/data/servers/roster";
 import { RESTART_CAPABILITY } from "@/lib/infra/agent-client/hello-capabilities";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { canExposePorts } from "@/lib/membership";
+import { dedicatedIpHint } from "@/lib/data/quotas/quota";
 import { listAppCronJobs } from "@/lib/data/crons/listing";
 import {
   RowsCard,
@@ -59,13 +60,18 @@ export default async function AppAdvancedSettingsPage(
   ] = await Promise.all([
     hasAppCapability(project.id, "open_app_console"),
     hasAppCapability(project.id, "manage_crons"),
-    canExposePorts(),
+    canExposePorts({ serverId: project.serverId, id: project.id }),
     listBuildServerChoices(),
     canConfigureTraefik(),
     hasAppCapability(project.id, "configure_apps"),
     serverLacks(project.serverId, RESTART_CAPABILITY),
   ]);
   const mayConfigureTraefik = traefikAllowed && canConfigure;
+  const needsDedicatedIp = await dedicatedIpHint(
+    project.teamId,
+    mayExposePorts,
+    { serverId: project.serverId, id: project.id },
+  );
 
   const isComposeStack = usesComposeStack(project);
   const buildsOwnImage = appBuildsItsOwnImage(project);
@@ -180,6 +186,7 @@ export default async function AppAdvancedSettingsPage(
               appId={project.id}
               ports={project.ports ?? []}
               canExposePorts={mayExposePorts}
+              needsDedicatedIp={needsDedicatedIp}
             />
           </CapabilityFieldset>
         )}
