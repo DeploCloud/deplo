@@ -1,8 +1,8 @@
 {
   "name": "deplo",
-  "version": "1.0.0-rc.9",
+  "version": "1.0.0-rc.10",
   "deplo": {
-    "agent": "1.0.0-rc.9",
+    "agent": "1.0.0-rc.10",
     "agentMin": "0.5.5",
     "updateStop": false,
     "requiresStop": "0.6.0",
