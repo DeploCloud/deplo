@@ -205,6 +205,22 @@ export async function deleteStoreCopies(appId: string): Promise<void> {
   if (gone.includes(false)) throw new Error("its server did not answer");
 }
 
+/** The copies of before the last update: only that one can be taken back. One a server keeps goes after its 7 days. */
+export async function deleteOlderCopies(last: StoreUpdateRow): Promise<void> {
+  const older = await getDb()
+    .select()
+    .from(appStoreUpdates)
+    .where(
+      and(
+        eq(appStoreUpdates.appId, last.appId),
+        ne(appStoreUpdates.id, last.id),
+        ne(appStoreUpdates.status, "running"),
+        holdsCopy,
+      ),
+    );
+  for (const u of older) await deleteCopy(u);
+}
+
 const KEPT_MS = 7 * 24 * 60 * 60_000;
 
 /** Deletes the copies older than 7 days; one whose data is still to be put back stays. */

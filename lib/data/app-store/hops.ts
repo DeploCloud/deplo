@@ -36,17 +36,33 @@ export async function nextIsMissing(at: Installed): Promise<boolean> {
   );
 }
 
-// Its steps, or its message, make a release one nobody may skip.
-const cannotBeSkipped = (r: StoreRelease) =>
-  !r.auto || r.steps.before.length > 0 || r.steps.after.length > 0;
+// One that failed here or was undone may be passed over, unless its steps or its message make it one nobody may skip.
+const passable = (r: StoreRelease, held: number | null) =>
+  held !== null &&
+  r.release <= held &&
+  r.auto &&
+  r.steps.before.length + r.steps.after.length === 0;
 
-/** The release the next update installs: the first that cannot be skipped, else the newest. */
-export function nextHop(above: readonly StoreRelease[]): StoreRelease | null {
-  return above.find(cannotBeSkipped) ?? above.at(-1) ?? null;
+/** The release the next update installs: the very next one, as only that step was tried before it was published. */
+export function nextHop(
+  above: readonly StoreRelease[],
+  heldRelease: number | null,
+): StoreRelease | null {
+  const past = above.find((r) => !passable(r, heldRelease));
+  return (past?.auto ? past : above[0]) ?? null;
 }
 
-export function matureAt(r: StoreRelease): number {
-  return Date.parse(r.publishedAt) + (r.security ? 0 : MATURITY_MS);
+/** From when Deplo may install the next release by itself: at once when it, or one after it, fixes a flaw. */
+export function matureAt(
+  next: StoreRelease,
+  above: readonly StoreRelease[],
+): number {
+  const from = above.indexOf(next);
+  const stop = above.findIndex((r, i) => i >= from && !r.auto);
+  const urgent = above
+    .slice(from, stop === -1 ? undefined : stop)
+    .some((r) => r.security);
+  return Date.parse(next.publishedAt) + (urgent ? 0 : MATURITY_MS);
 }
 
 /** The release Deplo may install by itself now, or null. */
@@ -55,11 +71,10 @@ export function nextAutomaticHop(
   heldRelease: number | null,
   now: number = Date.now(),
 ): StoreRelease | null {
-  const stop = above.findIndex(cannotBeSkipped);
-  const reachable = stop === -1 ? above : above.slice(0, stop + 1);
-  return (
-    reachable.findLast(
-      (r) => r.auto && r.release !== heldRelease && matureAt(r) <= now,
-    ) ?? null
-  );
+  const next = nextHop(above, heldRelease);
+  return next?.auto &&
+    next.release > (heldRelease ?? 0) &&
+    matureAt(next, above) <= now
+    ? next
+    : null;
 }

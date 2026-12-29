@@ -163,10 +163,12 @@ export async function getStoreApp(appId: string): Promise<StoreApp | null> {
 async function nextFor(install: StoreInstall): Promise<StoreAppNext | null> {
   // A silent App Store offers nothing; the page around it still loads.
   const above = await releasesAbove(install).catch(() => []);
-  const next = nextHop(above);
+  const next = nextHop(above, install.heldRelease);
   if (!next) return null;
   const byItself =
-    install.autoUpdate && next.auto && next.release !== install.heldRelease;
+    install.autoUpdate &&
+    next.auto &&
+    next.release > (install.heldRelease ?? 0);
   return {
     release: next.release,
     version: next.version,
@@ -174,7 +176,7 @@ async function nextFor(install: StoreInstall): Promise<StoreAppNext | null> {
     security: above.some((r) => r.security && r.release <= next.release),
     needsYou: !next.auto,
     message: next.message,
-    autoFrom: byItself ? new Date(matureAt(next)).toISOString() : null,
+    autoFrom: byItself ? new Date(matureAt(next, above)).toISOString() : null,
   };
 }
 

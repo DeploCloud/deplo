@@ -34,33 +34,45 @@ const rel = (
   ...over,
   steps: { before: steps ? [step] : [], after: [] },
 });
-const manual = (...above: StoreRelease[]) => nextHop(above)?.release ?? null;
+const manual = (above: StoreRelease[], held: number | null = null) =>
+  nextHop(above, held)?.release ?? null;
 const auto = (above: StoreRelease[], held: number | null = null) =>
   nextAutomaticHop(above, held, NOW)?.release ?? null;
 
-test("an update goes to the newest, but never past one with steps or a message", () => {
-  assert.equal(manual(), null);
-  assert.equal(manual(rel(2), rel(3), rel(4)), 4);
-  assert.equal(manual(rel(2), rel(3, { steps: true }), rel(4)), 3);
-  assert.equal(manual(rel(2), rel(3, { auto: false }), rel(4)), 3);
+test("an update is always the very next release, the only step tried before", () => {
+  assert.equal(manual([]), null);
+  assert.equal(manual([rel(2), rel(3), rel(4)]), 2);
+  assert.equal(manual([rel(2, { auto: false }), rel(3)]), 2);
 });
 
-test("by itself Deplo waits three days, unless it fixes a flaw", () => {
-  assert.equal(auto([rel(2), rel(3, { days: 1 })]), 2);
-  assert.equal(auto([rel(2, { days: 1 })]), null);
-  assert.equal(auto([rel(2, { days: 1, security: true })]), 2);
-  assert.equal(auto([rel(2, { days: 3 })]), 2);
+test("one that failed or was undone is passed over for a newer one", () => {
+  assert.equal(manual([rel(2), rel(3)], 2), 3);
+  assert.equal(manual([rel(2), rel(3), rel(4)], 3), 4);
+  assert.equal(manual([rel(2)], 2), 2, "by hand it can be tried again");
+  assert.equal(auto([rel(2)], 2), null);
+  assert.equal(auto([rel(2), rel(3)], 2), 3);
+  assert.equal(auto([rel(2), rel(3)], 3), null);
 });
 
-test("by itself Deplo never installs one that asks a person, or one it held back", () => {
+test("steps and messages are never passed over", () => {
+  assert.equal(manual([rel(2, { steps: true }), rel(3)], 2), 2);
+  assert.equal(auto([rel(2, { steps: true }), rel(3)], 2), null);
+  assert.equal(manual([rel(2, { auto: false }), rel(3)], 2), 2);
+  assert.equal(manual([rel(2), rel(3, { auto: false })], 2), 2);
+  assert.equal(auto([rel(2), rel(3, { auto: false })], 2), null);
   assert.equal(auto([rel(2, { auto: false }), rel(3)]), null);
-  assert.equal(auto([rel(2), rel(3, { auto: false }), rel(4)]), 2);
-  assert.equal(auto([rel(2)], 2), null, "it failed or was undone");
-  assert.equal(auto([rel(2), rel(3)], 2), 3, "a newer one is tried");
+});
+
+test("by itself Deplo waits three days, unless it or one after it fixes a flaw", () => {
+  assert.equal(auto([rel(2, { days: 1 })]), null);
+  assert.equal(auto([rel(2, { days: 3 })]), 2);
+  assert.equal(auto([rel(2, { days: 1, security: true })]), 2);
+  const flaw = rel(3, { days: 0, security: true });
+  assert.equal(auto([rel(2, { days: 1 }), flaw]), 2);
+  assert.equal(auto([rel(2, { days: 1, auto: false }), flaw]), null);
   assert.equal(
-    auto([rel(2, { steps: true }), rel(3)], 2),
+    auto([rel(2, { days: 1 }), rel(3, { auto: false }), flaw]),
     null,
-    "the steps of a held one are never skipped",
   );
 });
 

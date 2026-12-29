@@ -51,7 +51,13 @@ import {
   waitUntilAnswers,
   waitUntilUp,
 } from "./checks";
-import { deleteCopy, makeCopy, planCopy, restoreCopy } from "./copy";
+import {
+  deleteCopy,
+  deleteOlderCopies,
+  makeCopy,
+  planCopy,
+  restoreCopy,
+} from "./copy";
 import { runAsStoreUpdate } from "./guard";
 import { Hold, HoldLostError, takeOver } from "./hold";
 import {
@@ -193,7 +199,7 @@ async function begin(
   const above = await releasesAbove(install);
   const target = by.automatic
     ? nextAutomaticHop(above, install.heldRelease)
-    : nextHop(above);
+    : nextHop(above, install.heldRelease);
   // One that asks something of its owner is only ever started by them.
   if (following && !target?.auto) return null;
   if (!target) throw userError("apps.store.upToDate");
@@ -266,6 +272,7 @@ async function install(job: Job, by: UpdateBy): Promise<boolean> {
     await hold.release();
   }
   await catchUp(app.id);
+  await deleteOlderCopies(hold.update);
   await recordActivity(
     "app",
     activityText("apps.storeUpdated", {

@@ -571,7 +571,7 @@ test("two updates of one App never run together", async () => {
   assert.equal((await updates()).length, 1);
 });
 
-test("releases with steps are never jumped over, and one that asks waits for its owner", async () => {
+test("an update goes one release at a time, and one that asks waits for its owner", async () => {
   second({ after: [step("two")] });
   const plain = (n: number, over: Partial<TestRelease> = {}) =>
     catalog.put(n, {
@@ -586,22 +586,15 @@ test("releases with steps are never jumped over, and one that asks waits for its
   const hops = async () =>
     (await updates()).map((u) => `${u.fromRelease}>${u.toRelease}`);
   await update();
-  assert.deepEqual(await hops(), ["1>2"]);
+  assert.deepEqual(await hops(), ["1>2", "2>3", "3>4"]);
   assert.deepEqual(box.jobs, ["2: exec sh -lc 'two'"]);
-
-  await assert.rejects(
-    update(true).then(() => update(true)),
-    {
-      key: "apps.store.upToDate",
-    },
-  );
-  assert.deepEqual(await hops(), ["1>2", "2>4"]);
+  await assert.rejects(update(true), { key: "apps.store.upToDate" });
 
   await update();
-  assert.deepEqual(await hops(), ["1>2", "2>4", "4>5", "5>6"]);
+  assert.deepEqual((await hops()).slice(3), ["4>5", "5>6"]);
   assert.equal(box.version(), "6");
-  // Each one with a copy of its own.
-  assert.equal(box.copies.size, 4);
+  // Only the last one can be taken back, so only its copy is kept.
+  assert.equal(box.copies.size, 1);
 });
 
 test("an App something else works on is refused, and nothing is touched", async () => {
