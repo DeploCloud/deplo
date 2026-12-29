@@ -112,7 +112,7 @@ export function MigrationActivityProvider({
   );
 }
 
-export function useActiveMigration(): ActiveMigration | null {
+function useActiveMigration(): ActiveMigration | null {
   return React.useContext(MigrationActivityContext);
 }
 

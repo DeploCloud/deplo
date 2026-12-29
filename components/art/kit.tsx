@@ -8,11 +8,11 @@ import type { Messages } from "@/lib/i18n/catalog";
 import { cn } from "@/lib/utils";
 
 /** A point on the drawing: steps right, steps up from the ground. */
-export type P = [number, number];
+type P = [number, number];
 type Bounds = { x: number; y: number; w: number; h: number };
 
 /** One piece of a drawing. A higher layer hides the lines of the lower ones behind its `shape`. */
-export type Part = {
+type Part = {
   el: React.ReactNode;
   box: Bounds;
   shape?: React.ReactNode;
@@ -34,7 +34,7 @@ const pt = ([x, z]: P): [number, number] => [r2(x * STEP), r2(-z * STEP)];
 /** What a face shows: an icon, or a drawing in its own w by h px. */
 export type Paint = LucideIcon | ((w: number, h: number) => React.ReactNode);
 type Area = { x: number; y: number; w: number; h: number };
-export type Body = (a: Area) => React.ReactNode;
+type Body = (a: Area) => React.ReactNode;
 
 function iconIn(Icon: LucideIcon, a: Area, s = 0.62) {
   const g = r2(Math.min(a.w, a.h) * s);
@@ -542,7 +542,7 @@ const hash = (s: string) => {
 };
 
 /** An outline drawing from parts, ready to render; `label` is what a screen reader says. */
-export function draw(label: string, parts: Part[], className?: string) {
+function draw(label: string, parts: Part[], className?: string) {
   const [vx, vy, vw, vh] = fit(parts.map((p) => p.box));
   const id = `art-${hash(label)}`;
   const hiding = [0, 1].map((l) => parts.filter((p) => p.layer > l && p.shape));

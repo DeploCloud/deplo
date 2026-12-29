@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations, type createTranslator } from "next-intl";
 import { ArrowUpRight, Cable, Trash2 } from "lucide-react";
 

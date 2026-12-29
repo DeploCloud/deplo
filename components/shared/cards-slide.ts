@@ -3,7 +3,7 @@ import { animate, useReducedMotionConfig, type Transition } from "motion/react";
 
 import { EASE_OUT } from "@/components/motion/presets";
 
-export type SlideAt = { page: string; key: string; depth: number };
+type SlideAt = { page: string; key: string; depth: number };
 export type CardsSlide = "forward" | "back" | "swap";
 type Direction = Exclude<CardsSlide, "swap">;
 

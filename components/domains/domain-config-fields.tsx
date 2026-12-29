@@ -42,7 +42,7 @@ import type {
 } from "@/lib/types/domain";
 import { useFormats } from "@/lib/i18n/format";
 
-export const ENTRYPOINTS: { value: DomainEntrypoint; label: string }[] = [
+const ENTRYPOINTS: { value: DomainEntrypoint; label: string }[] = [
   { value: "websecure", label: "HTTPS - websecure (:443)" },
   { value: "web", label: "HTTP - web (:80)" },
 ];
@@ -50,7 +50,7 @@ export const ENTRYPOINTS: { value: DomainEntrypoint; label: string }[] = [
 const ENTRYPOINT_AUTO = "auto";
 
 // Labels live in domains.config.certProviders.
-export const CERT_PROVIDERS: CertProvider[] = [
+const CERT_PROVIDERS: CertProvider[] = [
   "none",
   "letsencrypt",
   "cloudflare",
@@ -121,7 +121,7 @@ export function initialDomainConfig(
   };
 }
 
-export function parseMiddlewares(text: string): string[] {
+function parseMiddlewares(text: string): string[] {
   return text
     .split(",")
     .map((m) => m.trim())
@@ -187,7 +187,7 @@ export function resolveDomainConfig(
   };
 }
 
-export function advancedSummary(
+function advancedSummary(
   state: DomainConfigState,
   t: DomainWords,
   hostname?: string,

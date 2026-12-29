@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { SelectionBar } from "@/components/shared/card-selection";
 
 /** What a bulk action needs to know about a server. */
-export interface BulkServer {
+interface BulkServer {
   id: string;
   name: string;
   ip: string;

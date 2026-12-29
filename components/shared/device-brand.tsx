@@ -3,7 +3,7 @@ import { Globe, Laptop, Terminal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-export interface DeviceBrand {
+interface DeviceBrand {
   label: string;
   bg: string;
   fg: string;

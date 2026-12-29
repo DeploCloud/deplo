@@ -19,7 +19,7 @@ import { closePalette } from "../palette-open";
 const SHOWN = 6;
 const NOWHERE: SlotOn = {};
 
-export interface ExtensionRow {
+interface ExtensionRow {
   id: string;
   label: string;
   extension: string;

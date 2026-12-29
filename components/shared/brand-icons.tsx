@@ -39,7 +39,7 @@ export function GitLabIcon({ className }: { className?: string }) {
   );
 }
 
-export function BitbucketIcon({ className }: { className?: string }) {
+function BitbucketIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -52,7 +52,7 @@ export function BitbucketIcon({ className }: { className?: string }) {
   );
 }
 
-export function GiteaIcon({ className }: { className?: string }) {
+function GiteaIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -65,7 +65,7 @@ export function GiteaIcon({ className }: { className?: string }) {
   );
 }
 
-export function GitIcon({ className }: { className?: string }) {
+function GitIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"

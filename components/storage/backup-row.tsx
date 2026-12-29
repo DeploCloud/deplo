@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-
 import { useTranslations } from "next-intl";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Switch } from "@/components/ui/switch";

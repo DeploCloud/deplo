@@ -37,7 +37,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 const NAME_MAX = 16;
 
-export type AccountDraft = {
+type AccountDraft = {
   image: string | null;
   name: string;
   handle: string;
@@ -47,7 +47,7 @@ export type AccountDraft = {
   confirm: string;
 };
 
-export type TeamDraft = { name: string; image: string | null };
+type TeamDraft = { name: string; image: string | null };
 
 const EMPTY_ACCOUNT: AccountDraft = {
   image: null,
@@ -79,7 +79,7 @@ export function draftHandle(d: AccountDraft): string {
   return d.handleEdited ? d.handle : normalizeUsername(d.name);
 }
 
-export function accountReady(d: AccountDraft): boolean {
+function accountReady(d: AccountDraft): boolean {
   return (
     d.name.trim() !== "" &&
     d.email.includes("@") &&

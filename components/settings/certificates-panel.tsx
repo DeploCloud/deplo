@@ -36,7 +36,7 @@ import { useFormats } from "@/lib/i18n/format";
 import { ExpandChevron } from "@/components/motion/expand-chevron";
 import { ReaderTime } from "@/components/shared/reader-time";
 
-export type CertificateRow = {
+type CertificateRow = {
   id: string;
   subject: string;
   domains: string[];

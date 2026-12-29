@@ -36,7 +36,7 @@ import { TeamPlaceholder } from "@/components/shared/user-avatar";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import type { ActionResult } from "@/lib/result";
 
-export type AvatarSources = {
+type AvatarSources = {
   choice: AvatarChoice;
   letters: string;
   team?: boolean;

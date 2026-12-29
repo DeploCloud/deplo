@@ -17,7 +17,7 @@ export interface EnvironmentOption {
 
 export const NO_ENVIRONMENT = "none";
 
-export type Row =
+type Row =
   | { kind: "none"; key: string; search: string }
   | {
       kind: "project";

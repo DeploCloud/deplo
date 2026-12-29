@@ -29,7 +29,7 @@ import { AutoDnsField } from "./auto-dns-field";
 import { coveringZone } from "@/lib/dns-zone";
 import { DocsLink } from "@/components/ui/docs-link";
 
-export interface AddDomainApp {
+interface AddDomainApp {
   id: string;
   name: string;
   /** The compose file's services, empty for any other App. */
@@ -37,7 +37,7 @@ export interface AddDomainApp {
   defaultPort?: number;
 }
 
-export interface AddDomainProps {
+interface AddDomainProps {
   project: AddDomainApp;
   suggestedDomain?: string;
   // Domains connected for automatic DNS that the viewer may use in this team.

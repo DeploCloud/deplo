@@ -9,7 +9,7 @@ import { ViewToggle, type ListView } from "@/components/shared/view-toggle";
 import { overviewSearchHref } from "@/lib/overview-links";
 import { useOverviewView } from "./overview-view";
 
-export type AppView = ListView;
+type AppView = ListView;
 
 export function AppSearch({
   initialQuery,

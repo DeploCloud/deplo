@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 const dangerButton =
   "self-start border-destructive/40 text-destructive hover:bg-destructive-wash-strong hover:text-destructive";
 
-export interface TransferCandidate {
+interface TransferCandidate {
   userId: string;
   username: string;
   name: string;

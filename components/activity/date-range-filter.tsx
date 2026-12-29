@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { CalendarDays, Check, ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { DateRange } from "react-day-picker";

@@ -23,7 +23,7 @@ import { cn, serverLabel } from "@/lib/utils";
 import { ServerRoleHint } from "@/components/shared/server-role-hint";
 import { useFormats } from "@/lib/i18n/format";
 
-export interface PickableServer {
+interface PickableServer {
   id: string;
   name: string;
   status: ServerStatus;

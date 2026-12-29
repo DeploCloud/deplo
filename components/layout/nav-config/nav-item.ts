@@ -7,8 +7,8 @@ import type { DatabaseType } from "@/lib/types/database";
 // Keys into shell.nav: the sidebar, the phone menus and the palette translate them.
 type Words = Messages["shell"]["nav"];
 export type NavLabel = keyof Words["label"];
-export type NavTip = keyof Words["tip"];
-export type NavSectionTitle = keyof Words["section"];
+type NavTip = keyof Words["tip"];
+type NavSectionTitle = keyof Words["section"];
 
 export interface NavItem {
   label: NavLabel;

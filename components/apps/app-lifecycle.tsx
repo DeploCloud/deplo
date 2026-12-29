@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
@@ -21,7 +20,7 @@ import type { AppStatus } from "@/lib/types/app";
 import { useAction } from "@/lib/use-graphql";
 import { Spinner } from "@/components/ui/spinner";
 
-export type AppLifecycleState =
+type AppLifecycleState =
   | "never-deployed"
   | "restoring"
   | "starting"

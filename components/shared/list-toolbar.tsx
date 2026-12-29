@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 export type { ListView };
 
-export interface ToolbarFacet {
+interface ToolbarFacet {
   id: string;
   label: string;
   icon?: React.ComponentType<{ className?: string }>;

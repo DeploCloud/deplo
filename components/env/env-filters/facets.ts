@@ -18,7 +18,7 @@ function authorLabel(author: VarAuthor): string {
   return author.name.trim() || author.username;
 }
 
-export function lastEditor(row: FilterableVar): VarAuthor | null {
+function lastEditor(row: FilterableVar): VarAuthor | null {
   return row.updatedBy ?? row.createdBy ?? null;
 }
 

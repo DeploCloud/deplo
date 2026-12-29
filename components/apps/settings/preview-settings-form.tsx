@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -42,7 +41,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { ConsequenceNote } from "@/components/shared/confirm-action";
 import { LoadingText } from "@/components/apps/settings/settings-loading";
 
-export interface PreviewSettingsFormProps {
+interface PreviewSettingsFormProps {
   appId: string;
   branch: string;
   enabled: boolean;

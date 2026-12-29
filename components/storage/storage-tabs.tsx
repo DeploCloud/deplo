@@ -14,7 +14,7 @@ import {
 import { usePathname } from "@/lib/nav";
 
 const TABS = ["databases", "destinations", "backups"] as const;
-export type StorageTabId = (typeof TABS)[number];
+type StorageTabId = (typeof TABS)[number];
 
 export function StorageTabs({
   defaultTab,

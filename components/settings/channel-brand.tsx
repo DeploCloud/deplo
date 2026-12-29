@@ -10,7 +10,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { NotificationChannel } from "@/lib/types/notification";
 
-export interface ChannelBrand {
+interface ChannelBrand {
   bg: string;
   fg: string;
   icon?: React.ComponentType<{ className?: string }>;

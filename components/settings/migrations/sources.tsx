@@ -136,7 +136,7 @@ interface SourceCopy {
 }
 
 // The words live in migrations.source.<kind>; the rest is the same in every language.
-export const SOURCE_COPY: Record<
+const SOURCE_COPY: Record<
   SourceKey,
   Pick<SourceCopy, "urlPlaceholder" | "unit" | "privatePort" | "docs">
 > = {

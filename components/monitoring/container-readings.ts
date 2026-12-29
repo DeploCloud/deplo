@@ -38,7 +38,7 @@ export interface Limits {
 }
 
 /** One sample as the dashboard reads it: shares of what the workload may use, and rates per second. */
-export interface Reading {
+interface Reading {
   ts: number;
   cpu: number;
   mem: number;
@@ -55,7 +55,7 @@ const cores = (t: ReadingWords, n: number) =>
 const copies = (s: ContainerSample) => Math.max(s.running, 1);
 
 /** The cores the workload may use now: its limit on every running copy, else the whole server. */
-export function allowedCores(s: ContainerSample, limits: Limits): number {
+function allowedCores(s: ContainerSample, limits: Limits): number {
   if (limits.cpuCores == null) return s.hostCores;
   const capped = limits.cpuCores * copies(s);
   return s.hostCores > 0 ? Math.min(capped, s.hostCores) : capped;

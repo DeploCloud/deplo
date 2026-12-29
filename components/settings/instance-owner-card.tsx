@@ -15,7 +15,7 @@ import { DisabledTip } from "@/components/ui/tooltip";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gqlAction } from "@/lib/graphql-client";
 
-export type OwnerCandidate = {
+type OwnerCandidate = {
   userId: string;
   username: string;
   avatarColor: string;

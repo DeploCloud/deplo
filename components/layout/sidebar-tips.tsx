@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useUpstreamUpdate } from "./update-state";
 
-export interface SidebarTip {
+interface SidebarTip {
   id: string;
   // Its title, description and cta in shell.tips.
   key: "twoFactor";
@@ -19,7 +19,7 @@ export interface SidebarTip {
   when: (ctx: SidebarTipContext) => boolean;
 }
 
-export type SidebarTipTone =
+type SidebarTipTone =
   "default" | "info" | "success" | "warning" | "destructive";
 
 const TONE: Record<SidebarTipTone, { card: string; icon: string }> = {
@@ -36,13 +36,13 @@ const TONE: Record<SidebarTipTone, { card: string; icon: string }> = {
   },
 };
 
-export interface SidebarTipContext {
+interface SidebarTipContext {
   hasSecondFactor: boolean;
   capabilities: string[];
   isAdmin: boolean;
 }
 
-export const SIDEBAR_TIPS: SidebarTip[] = [
+const SIDEBAR_TIPS: SidebarTip[] = [
   {
     id: "two-factor",
     key: "twoFactor",

@@ -38,7 +38,7 @@ export function EnvList({
   );
 }
 
-export type EnvRowTone = "pending" | "draft";
+type EnvRowTone = "pending" | "draft";
 
 export function EnvListRow({
   select,

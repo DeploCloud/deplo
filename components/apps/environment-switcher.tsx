@@ -40,7 +40,7 @@ import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
 
-export interface EnvironmentOption {
+interface EnvironmentOption {
   id: string;
   name: string;
   isDefault: boolean;

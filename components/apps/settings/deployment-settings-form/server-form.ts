@@ -11,7 +11,7 @@ import {
   type SourceKeyInput,
 } from "./source-key";
 
-export type SettingsForm = SourceKeyInput & {
+type SettingsForm = SourceKeyInput & {
   build: BuildConfig;
   frameworkOverride: string | null;
   gitOptions: GitDeployOptionsValue;

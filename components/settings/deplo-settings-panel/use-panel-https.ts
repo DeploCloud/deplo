@@ -28,7 +28,7 @@ export function usePanelHttps(): PanelHttps | null {
   return cert;
 }
 
-export type HttpsProblem = "unencrypted" | "untrusted";
+type HttpsProblem = "unencrypted" | "untrusted";
 
 export function httpsProblem(cert: PanelHttps | null): HttpsProblem | null {
   if (!cert || cert.unavailable) return null;

@@ -14,7 +14,7 @@ import { useNavSections } from "./use-nav-sections";
 import { Spinner } from "@/components/ui/spinner";
 
 // Below md an App or a database is a drill-down: its root lists the sections under its content, each section leads back.
-export interface MobileDetail {
+interface MobileDetail {
   root: string;
   name: string;
   parent: { href: string; label: string };

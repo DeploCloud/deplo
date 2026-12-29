@@ -58,7 +58,7 @@ export type ServerCardData = ServerFilterFields & {
   usersWarning?: string;
 };
 
-export function ServerStatus({ server }: { server: ServerCardData }) {
+function ServerStatus({ server }: { server: ServerCardData }) {
   return (
     <ServerHealthChip
       serverId={server.id}

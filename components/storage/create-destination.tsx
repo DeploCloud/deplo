@@ -88,7 +88,7 @@ function endpointOrHint(typed: string, hint: string): string {
   return value.includes("...") ? "" : value;
 }
 
-export interface DestinationServerOption {
+interface DestinationServerOption {
   id: string;
   name: string;
   storageOnly: boolean;

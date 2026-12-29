@@ -48,7 +48,7 @@ export function isIos(): boolean {
   );
 }
 
-export type InstallState = "installed" | "prompt" | "ios" | "unavailable";
+type InstallState = "installed" | "prompt" | "ios" | "unavailable";
 
 export function useInstallState(): InstallState {
   const subscribe = React.useCallback((cb: () => void) => {

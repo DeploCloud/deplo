@@ -36,7 +36,7 @@ import { RepoSearchArt } from "@/components/art/apps";
 import { useFormats } from "@/lib/i18n/format";
 import { Spinner } from "@/components/ui/spinner";
 
-export interface RepoSummary {
+interface RepoSummary {
   fullName: string;
   name: string;
   private: boolean;

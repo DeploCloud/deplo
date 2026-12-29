@@ -8,7 +8,7 @@ import { AccessOption } from "@/components/servers/server-team-access";
 export type ServerRole = "everything" | "build" | "storage";
 
 // Copy in servers.roles.<id>.
-export const SERVER_ROLES: {
+const SERVER_ROLES: {
   id: ServerRole;
   icon: React.ElementType;
   hue: number;

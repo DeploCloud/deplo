@@ -21,7 +21,7 @@ import { ExtensionIcon } from "@/components/layout/extension-pages";
 import { useHosting, useOutsidePlan } from "@/components/teams/team-plan";
 
 /** The function permissions of installed extensions, one group each, under the capabilities. */
-export interface ExtensionPicks {
+interface ExtensionPicks {
   groups: ExtensionPermissionGroup[];
   granted: string[];
   onChange: (names: string[]) => void;

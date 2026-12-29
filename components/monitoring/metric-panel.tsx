@@ -60,18 +60,18 @@ export const METRIC_SERIES: Record<
 const pct = (v: number) => `${Math.round(v)}%`;
 export const rate = (f: Formats, v: number) => `${f.size(v)}/s`;
 
-export function metricValue(m: Metric, s: ServerMetrics): number {
+function metricValue(m: Metric, s: ServerMetrics): number {
   if (m === "cpu") return s.cpu;
   if (m === "memory") return s.memPct;
   if (m === "disk") return s.diskPct;
   return s.netRx + s.netTx;
 }
 
-export function formatMetric(f: Formats, m: Metric, v: number): string {
+function formatMetric(f: Formats, m: Metric, v: number): string {
   return m === "network" ? rate(f, v) : pct(v);
 }
 
-export function MetricIcon({
+function MetricIcon({
   metric,
   plain,
   className,

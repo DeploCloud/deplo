@@ -28,7 +28,7 @@ import { ReaderTime } from "@/components/shared/reader-time";
 
 type Switch = { failed: { name: string }[] };
 
-export interface LifecycleTarget {
+interface LifecycleTarget {
   kind: "team" | "app";
   id: string;
   name: string;

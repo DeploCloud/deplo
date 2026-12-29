@@ -17,7 +17,7 @@ import {
 } from "@/lib/overview-links";
 import { cn } from "@/lib/utils";
 
-export function TemplateSearchField({
+function TemplateSearchField({
   value,
   onChange,
   className,

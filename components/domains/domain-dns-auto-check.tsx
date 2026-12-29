@@ -23,7 +23,7 @@ const CHECK_SLOW_MS = 30_000;
 // Resolvers forget a record within its TTL: Cloudflare's proxied ones live 5 minutes.
 const CACHES_FORGET_MS = 5 * 60_000;
 
-export interface UnsettledDomain {
+interface UnsettledDomain {
   id: string;
   name: string;
   status: string;

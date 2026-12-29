@@ -17,7 +17,7 @@ export const { Root: OverlayRoot, useOpen: useOverlayOpen } = presenceRoot(
 );
 
 /** Plays a detached copy's exit and resolves when it is over. */
-export type GhostPlay = (ghost: HTMLElement) => Promise<unknown>;
+type GhostPlay = (ghost: HTMLElement) => Promise<unknown>;
 
 /** The same exit the live element would have played. */
 export function playExit({ exit, transition }: MotionProps): GhostPlay {

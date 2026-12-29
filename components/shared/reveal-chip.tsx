@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { SLIDE } from "@/components/motion/step-swap";
 
-export const REVEAL_MASK = "••••••••••••";
+const REVEAL_MASK = "••••••••••••";
 
 const OUTER =
   "relative block h-7 w-full rounded-md align-middle ring-1 ring-inset";
@@ -17,7 +17,7 @@ const INNER = "absolute inset-0 flex items-center gap-1.5 px-2";
 const TOGGLE =
   "group cursor-pointer text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
-export const COPIED_FOR_MS = 1500;
+const COPIED_FOR_MS = 1500;
 
 export function RevealChip({
   value = null,

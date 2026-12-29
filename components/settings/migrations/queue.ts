@@ -22,7 +22,7 @@ export function teamLabel(t: SourceTeam): string {
   return t.teamName?.trim() || t.teamId || "";
 }
 
-export function sameTeamName(a: string, b: string): boolean {
+function sameTeamName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
@@ -37,7 +37,7 @@ export function defaultTarget(
 }
 
 // Keys under migrations.queue; teamListed names the team.
-export type QueueError = "pasteKey" | "keyListed" | "teamListed";
+type QueueError = "pasteKey" | "keyListed" | "teamListed";
 
 export function addTeam(
   queue: QueuedTeam[],

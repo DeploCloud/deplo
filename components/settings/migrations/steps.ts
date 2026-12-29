@@ -4,7 +4,7 @@ import type { WizardStep } from "@/components/shared/wizard-stepper";
 import type { Messages } from "@/lib/i18n/catalog";
 
 // migrations.steps, from useTranslations or a test's createTranslator.
-export type StepWords = ReturnType<
+type StepWords = ReturnType<
   typeof createTranslator<Messages, "migrations.steps">
 >;
 
@@ -192,7 +192,7 @@ export function runOutcome(
   return { label: t("outcome.done"), variant: "success" };
 }
 
-export const REPORT_LEVELS = [
+const REPORT_LEVELS = [
   "blocking",
   "failed",
   "created",

@@ -64,7 +64,7 @@ export function AgentMark({
   );
 }
 
-export function AgentCard({
+function AgentCard({
   agent,
   selected,
   canConnect,

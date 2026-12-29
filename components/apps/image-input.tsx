@@ -56,7 +56,7 @@ function useDebounced<T>(value: T, ms: number): T {
   return debounced;
 }
 
-export interface ImageInputProps {
+interface ImageInputProps {
   value: string;
   onChange: (value: string) => void;
   onPort?: (port: number | null) => void;

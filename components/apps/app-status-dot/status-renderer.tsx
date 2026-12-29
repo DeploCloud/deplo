@@ -17,7 +17,7 @@ import type { Messages } from "@/lib/i18n/catalog";
 type StatusRuntime = AppRuntimeView | OverviewRuntimeView;
 
 // shared.appStatus, from useTranslations or getTranslations.
-export type AppStatusWords = ReturnType<
+type AppStatusWords = ReturnType<
   typeof createTranslator<Messages, "shared.appStatus">
 >;
 

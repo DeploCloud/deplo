@@ -2,7 +2,6 @@
 
 import { SlidingButtonGroup } from "@/components/ui/sliding-button-group";
 
-import * as React from "react";
 import { Check, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
@@ -50,7 +49,7 @@ export function defaultTimeline(maxDays: number): LogTimeline {
   };
 }
 
-export function rangesFor(maxDays: number): { minutes: number }[] {
+function rangesFor(maxDays: number): { minutes: number }[] {
   const capped = BASE_RANGES.filter(
     (r) => r.minutes <= maxDays * MINUTES_PER_DAY,
   );

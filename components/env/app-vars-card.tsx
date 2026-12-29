@@ -38,7 +38,7 @@ import type { AppEnvGroup } from "@/lib/data/env";
 import type { AppliedSharedVarDTO } from "@/lib/data/shared-vars/app-view";
 import { ExpandChevron } from "@/components/motion/expand-chevron";
 
-export type RowApp = AppEnvGroup["app"];
+type RowApp = AppEnvGroup["app"];
 
 type SharedVar = AppliedSharedVarDTO & { type: "plain" | "secret" };
 

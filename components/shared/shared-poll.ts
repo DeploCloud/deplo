@@ -4,7 +4,7 @@ import * as React from "react";
 import { usePoll } from "@/components/shared/use-poll";
 
 /** The last answer, whether the last read failed (the poll keeps trying), and whether it was read since the share's `epoch` last changed. */
-export type SharedRead<T> = {
+type SharedRead<T> = {
   value: T | null;
   failed: boolean;
   current: boolean;

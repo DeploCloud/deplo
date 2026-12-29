@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/lib/result";
 import { Pulse } from "@/components/motion/pulse";
 
-export type PendingCreate = {
+type PendingCreate = {
   id: string;
   label: string;
   note: string;

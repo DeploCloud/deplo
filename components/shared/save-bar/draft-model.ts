@@ -1,7 +1,7 @@
 export const same = (a: unknown, b: unknown) =>
   Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
 
-export type DraftState<T> = { server: T; saved: T; value: T };
+type DraftState<T> = { server: T; saved: T; value: T };
 
 export const freshDraft = <T>(server: T): DraftState<T> => ({
   server,

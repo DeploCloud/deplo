@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { ArrowRightLeft, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 

@@ -19,7 +19,7 @@ import {
 import { avatarSeedFromName } from "@/lib/apps/avatar-shared";
 import { gqlAction } from "@/lib/graphql-client";
 
-export function TeamForm({
+function TeamForm({
   name: initialName,
   avatarUrl,
   canManage = true,

@@ -3,7 +3,7 @@
 import * as React from "react";
 
 /** One read; return false to stop until restarted. Pass the signal to the fetch. */
-export type PollTick = (signal: AbortSignal) => unknown;
+type PollTick = (signal: AbortSignal) => unknown;
 
 export type PollEnv = {
   setTimeout: (fn: () => void, ms: number) => unknown;
@@ -12,7 +12,7 @@ export type PollEnv = {
   onVisible: (fn: () => void) => () => void;
 };
 
-export type Poller = {
+type Poller = {
   stop: () => void;
   now: () => void;
   setEvery: (ms: number) => void;

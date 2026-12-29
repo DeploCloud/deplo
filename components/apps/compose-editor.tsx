@@ -67,7 +67,7 @@ const composeLinter = (brand: string) =>
     { delay: 250 },
   );
 
-export interface ComposeEditorProps {
+interface ComposeEditorProps {
   value: string;
   onChange: (value: string) => void;
   onDiagnostics?: (diagnostics: LintDiagnostic[]) => void;

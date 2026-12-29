@@ -110,5 +110,4 @@ export {
   CommandList,
   CommandGroup,
   CommandItem,
-  CommandSeparator,
 };

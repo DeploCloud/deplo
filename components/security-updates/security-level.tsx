@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import type { Level } from "@/lib/security-updates/fix-kind";
 
-export const LEVEL_META: Record<
+const LEVEL_META: Record<
   Level,
   {
     icon: typeof Shield;

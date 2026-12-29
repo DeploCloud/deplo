@@ -25,7 +25,7 @@ import {
 import { gqlAction } from "@/lib/graphql-client";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 
-export type Channel = "stable" | "canary" | "developer";
+type Channel = "stable" | "canary" | "developer";
 type Step = { canary: boolean } | { developer: boolean };
 
 // Developer mode needs canary releases on, so it goes off first and on last.

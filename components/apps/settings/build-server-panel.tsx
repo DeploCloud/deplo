@@ -1,7 +1,6 @@
 "use client";
 
 import { LoadingText } from "@/components/apps/settings/settings-loading";
-import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Server } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
@@ -19,7 +18,7 @@ import { useServerChoice } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 
-export interface BuildServerChoice {
+interface BuildServerChoice {
   id: string;
   name: string;
   hostArch: string;

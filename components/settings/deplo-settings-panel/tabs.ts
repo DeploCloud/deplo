@@ -1,5 +1,5 @@
-export const TABS = ["updates", "general", "branding", "migrations"] as const;
-export type TabId = (typeof TABS)[number];
+const TABS = ["updates", "general", "branding", "migrations"] as const;
+type TabId = (typeof TABS)[number];
 
 // Experiments, About and Advanced were tabs once: their old links land where each went.
 const MOVED: Record<string, TabId> = {

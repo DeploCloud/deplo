@@ -48,7 +48,7 @@ const SERVICE_AUTO = "auto";
 
 const PROPAGATION_NONE = "none";
 
-export function IdentityLine({
+function IdentityLine({
   mount,
   containerWorkdir,
 }: {

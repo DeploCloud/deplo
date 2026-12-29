@@ -26,7 +26,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { DatabaseStatus, DatabaseType } from "@/lib/types/database";
 
-export type DatabaseHeaderData = {
+type DatabaseHeaderData = {
   id: string;
   name: string;
   type: DatabaseType;

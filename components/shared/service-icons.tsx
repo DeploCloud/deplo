@@ -68,7 +68,7 @@ export function TelegramIcon({ className }: { className?: string }) {
   );
 }
 
-export function DockerIcon({ className }: { className?: string }) {
+function DockerIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"

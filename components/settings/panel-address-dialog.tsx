@@ -41,9 +41,9 @@ type Impact = {
 
 type Counted = { url: string; impact: Impact | null; error: string | null };
 
-export type ImpactSeverity = "critical" | "manual" | "minor";
+type ImpactSeverity = "critical" | "manual" | "minor";
 
-export type ImpactNote = { severity: ImpactSeverity; text: string };
+type ImpactNote = { severity: ImpactSeverity; text: string };
 
 type Row = ImpactNote & { weight: number };
 

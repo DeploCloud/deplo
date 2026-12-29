@@ -11,7 +11,7 @@ export const RAIL_WIDTH = 56;
 const RAIL_AT = (RAIL_WIDTH + DEFAULT_WIDTH) / 2;
 const SNAP_MS = 200;
 
-export type SidebarMode = "expanded" | "rail";
+type SidebarMode = "expanded" | "rail";
 
 // "hidden" and "1" are the fully hidden sidebar the rail replaced.
 export function parseMode(raw: string | null): SidebarMode {

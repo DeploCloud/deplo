@@ -127,7 +127,7 @@ export function useDatabaseFields(
   };
 }
 
-export type DatabaseFields = ReturnType<typeof useDatabaseFields>;
+type DatabaseFields = ReturnType<typeof useDatabaseFields>;
 
 export function DatabaseNameAndEngine({ f }: { f: DatabaseFields }) {
   const t = useTranslations("databases.fields");

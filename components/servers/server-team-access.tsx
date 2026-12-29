@@ -106,7 +106,7 @@ export function ServerTeamAccess({
   );
 }
 
-export function TeamChecklist({
+function TeamChecklist({
   teams,
   value,
   onChange,

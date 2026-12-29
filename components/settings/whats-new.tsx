@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { openRelease, parseReleaseNotes } from "@/lib/release-notes";
 import type { Release } from "./deplo-changelog";
 
-export type Highlight = { lead: string; rest: string };
+type Highlight = { lead: string; rest: string };
 
 const TILES = 3;
 

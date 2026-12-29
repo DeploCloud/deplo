@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { GitBranch, Tag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FieldLabel } from "@/components/ui/info-tip";

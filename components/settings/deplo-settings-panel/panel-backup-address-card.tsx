@@ -19,7 +19,7 @@ import { hostPart } from "./panel-address-card";
 import type { PanelHttps } from "./use-panel-https";
 
 // What Traefik routes today, not what Deplo would mint now: an older install is on its own zone.
-export const backupAddress = (s: InstanceSettings, cert: PanelHttps | null) =>
+const backupAddress = (s: InstanceSettings, cert: PanelHttps | null) =>
   cert?.fallbackDomain ? `https://${cert.fallbackDomain}` : s.panelFallbackUrl;
 
 export function PanelBackupAddressCard({

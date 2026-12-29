@@ -82,7 +82,7 @@ function TreeRowContent({ row }: { row: LogTreeRow }) {
   );
 }
 
-export function LogTreePicker({
+function LogTreePicker({
   rows,
   value,
   onChange,

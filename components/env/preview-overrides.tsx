@@ -50,7 +50,7 @@ import { gqlAction } from "@/lib/graphql-client";
 import { Spinner } from "@/components/ui/spinner";
 import { ExpandChevron } from "@/components/motion/expand-chevron";
 
-export interface PreviewOverride {
+interface PreviewOverride {
   key: string;
   type: string;
   updatedAt: string;

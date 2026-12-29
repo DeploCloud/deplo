@@ -47,7 +47,7 @@ export type DeploymentDomain = {
 };
 
 // A preview's host carries no status; a domain behind Cloudflare or a proxy is a working one.
-export const domainServes = (status: DomainStatus | null) =>
+const domainServes = (status: DomainStatus | null) =>
   !status || status === "valid" || status === "cloudflare";
 
 function Cell({
@@ -498,7 +498,7 @@ const SHORTCUTS = [
   { key: "environment", Icon: Braces },
 ] as const;
 
-export type ShortcutKey = (typeof SHORTCUTS)[number]["key"];
+type ShortcutKey = (typeof SHORTCUTS)[number]["key"];
 
 export function DeploymentShortcuts({
   slug,

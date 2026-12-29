@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-
 import { Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 

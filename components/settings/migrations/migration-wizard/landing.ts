@@ -7,7 +7,7 @@ import {
   type ServerChoice,
 } from "../types";
 
-export const OWN_HOST = "";
+const OWN_HOST = "";
 
 export interface FleetServer {
   id: string;

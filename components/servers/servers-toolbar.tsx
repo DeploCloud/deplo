@@ -25,7 +25,7 @@ export type ServerFilterFields = {
 };
 
 export const SERVER_FACETS = ["team", "use"] as const;
-export type ServerFacet = (typeof SERVER_FACETS)[number];
+type ServerFacet = (typeof SERVER_FACETS)[number];
 
 const USES = SERVER_USE_IDS.filter((id) => id !== "import");
 

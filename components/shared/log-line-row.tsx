@@ -70,7 +70,7 @@ function LinkifiedText({
   );
 }
 
-export function LevelChip({
+function LevelChip({
   level,
   className,
 }: {

@@ -35,7 +35,7 @@ export function Label({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const ROW =
+const ROW =
   "flex min-h-14 w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left";
 
 export function Row({

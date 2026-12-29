@@ -19,7 +19,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 const ISSUE_LEVELS: LogLevel[] = ["warn", "error"];
 
-export function StepIcon({ status }: { status: DeploymentStatus }) {
+function StepIcon({ status }: { status: DeploymentStatus }) {
   if (status === "ready")
     return (
       <CircleCheck className="size-5 shrink-0 fill-[var(--info)] text-background" />

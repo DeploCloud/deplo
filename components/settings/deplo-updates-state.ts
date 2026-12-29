@@ -13,7 +13,7 @@ import type { FleetSummary } from "./fleet-agents";
 // Updates keep the product's own name, never the white-label one.
 export const PRODUCT = "Deplo";
 
-export type HeroWords = ReturnType<
+type HeroWords = ReturnType<
   typeof createTranslator<Messages, "platform.updates.hero">
 >;
 
@@ -39,13 +39,13 @@ export type UpdateInfo = {
   devNewest?: string | null;
 };
 
-export type DevUpdate = {
+type DevUpdate = {
   sha: string;
   title: string;
   blocked: string | null;
 };
 
-export type UpdateStop = {
+type UpdateStop = {
   version: string;
   reason: string;
   waiting: boolean;

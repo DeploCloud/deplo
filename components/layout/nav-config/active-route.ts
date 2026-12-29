@@ -39,7 +39,7 @@ export function onSubRoute(
   return pathname === base + seg || pathname.startsWith(base + seg + "/");
 }
 
-export const NON_TEAM_SETTINGS_PREFIXES = [
+const NON_TEAM_SETTINGS_PREFIXES = [
   "/settings/account",
   "/settings/preferences",
   "/settings/agents",

@@ -21,7 +21,7 @@ import type { Messages } from "@/lib/i18n/catalog";
 import { withTeam } from "@/lib/team-path";
 import type { DatabaseType } from "@/lib/types/database";
 
-export interface HitTeam {
+interface HitTeam {
   id: string;
   name: string;
   slug: string;
@@ -112,7 +112,7 @@ export interface HitContext {
 // A hit's href names its own team: another team's app is never a path in the active one.
 const at = (team: HitTeam, path: string) => withTeam(path, team.slug);
 
-export type HitWords = ReturnType<
+type HitWords = ReturnType<
   typeof createTranslator<Messages, "shell.palette.hits">
 >;
 

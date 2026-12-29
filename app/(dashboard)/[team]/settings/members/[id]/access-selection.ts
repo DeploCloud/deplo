@@ -96,7 +96,7 @@ export function toSelection(nodes: UserTeamAccessDTO["nodes"]): ScopeSelection {
   };
 }
 
-export interface NodeGroup {
+interface NodeGroup {
   capabilities: Capability[];
   nodeIds: string[];
 }

@@ -11,17 +11,17 @@ import { LEVEL_MENU_CLASS } from "@/lib/log-levels";
 import { cn } from "@/lib/utils";
 import type { LogLevel } from "@/lib/types/deployment";
 
-export interface FilterableLogLine {
+interface FilterableLogLine {
   level: LogLevel;
   text: string;
 }
 
-export interface LogFilterState {
+interface LogFilterState {
   q: string;
   levels: string[];
 }
 
-export const EMPTY_LOG_FILTERS: LogFilterState = { q: "", levels: [] };
+const EMPTY_LOG_FILTERS: LogFilterState = { q: "", levels: [] };
 
 export const RUNTIME_LEVELS: LogLevel[] = [
   "error",

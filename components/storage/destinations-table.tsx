@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { useTranslations } from "next-intl";
 import { Cloud, KeyRound, Lock, Logs, Server, ShieldOff } from "lucide-react";

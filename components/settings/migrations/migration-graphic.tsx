@@ -32,7 +32,7 @@ export type MigrationState =
   "connect" | "install" | "review" | "moving" | "done";
 
 // null: any panel. "unknown": Other panels was picked, the scan has not named it yet.
-export type GraphicSource = SourceKind | "unknown" | null;
+type GraphicSource = SourceKind | "unknown" | null;
 
 export function graphicSource({
   step,

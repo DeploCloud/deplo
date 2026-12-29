@@ -9,7 +9,7 @@ import { serverNow } from "@/lib/http/server-clock";
 import { poll } from "@/components/shared/use-poll";
 import type { ServerStatus } from "@/lib/types/server";
 
-export const STATUS_STALE_MS = 60_000;
+const STATUS_STALE_MS = 60_000;
 
 const SWEEP_INTERVAL_MS = 20_000;
 

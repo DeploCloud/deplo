@@ -4,7 +4,7 @@ import { GitHubIcon } from "@/components/shared/brand-icons";
 import { usesPastedCompose } from "@/lib/utils";
 import type { GitRepo } from "@/lib/types/build";
 
-export type AppSourceLike = {
+type AppSourceLike = {
   source: string;
   compose: string | null;
   repo: GitRepo | null;

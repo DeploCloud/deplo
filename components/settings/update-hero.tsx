@@ -11,7 +11,7 @@ const DIGIT = 152;
 const DOT = 52;
 
 /** Wide enough for the mark at the drawing's size: "1.0" fills half the window, a commit all of it. */
-export const markWidth = (mark: string) =>
+const markWidth = (mark: string) =>
   [...mark].reduce((w, c) => w + (c === "." ? DOT : DIGIT), 0) - 26;
 
 function Mark({ children }: { children: string }) {

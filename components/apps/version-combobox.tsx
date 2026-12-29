@@ -39,7 +39,7 @@ export function matchingVersions(
     .sort((a, b) => rank(a) - rank(b));
 }
 
-export interface VersionComboboxProps {
+interface VersionComboboxProps {
   value: string;
   onChange: (value: string) => void;
   load: () => Promise<VersionItem[]>;

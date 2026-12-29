@@ -19,7 +19,7 @@ import { LocaleSwitcher } from "./locale-switcher";
 const INTRO_HOLD_MS = 1500;
 const INTRO_OUT_MS = 550;
 
-export type IntroPhase = "boot" | "intro" | "intro-out" | "steps";
+type IntroPhase = "boot" | "intro" | "intro-out" | "steps";
 
 function alreadyPlayed(key: string | undefined): boolean {
   if (!key) return false;

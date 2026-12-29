@@ -86,7 +86,7 @@ export function useDatabaseExposure(db: DatabaseDTO) {
   };
 }
 
-export type DatabaseExposure = ReturnType<typeof useDatabaseExposure>;
+type DatabaseExposure = ReturnType<typeof useDatabaseExposure>;
 
 export type NeedsDedicatedIp = { upgradeUrl: string | null } | null;
 

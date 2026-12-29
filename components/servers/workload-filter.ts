@@ -3,7 +3,7 @@ import type { DisplayStatus } from "@/lib/apps/display-status";
 import type { ServerWorkload } from "@/lib/data/servers/workloads";
 import { inAny } from "@/components/shared/facet-filtering";
 
-export type StatusFilter = "running" | "stopped" | "failing";
+type StatusFilter = "running" | "stopped" | "failing";
 
 // Copy in servers.workloads.statuses and .kinds.
 export const STATUS_OPTIONS: StatusFilter[] = ["running", "stopped", "failing"];

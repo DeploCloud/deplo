@@ -90,7 +90,7 @@ export function DomainRows({
   );
 }
 
-export function DomainRow({
+function DomainRow({
   domain,
   services,
   isCompose,

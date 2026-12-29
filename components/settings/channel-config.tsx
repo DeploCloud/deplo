@@ -38,7 +38,7 @@ export const channelInput = (d: Draft, secrets: Secrets) => ({
   secrets,
 });
 
-export interface ChannelConfigProps {
+interface ChannelConfigProps {
   draft: Draft;
   secrets: Secrets;
   onPatch: (value: Partial<Draft>) => void;

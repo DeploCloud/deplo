@@ -23,8 +23,6 @@ import { FADE, RISE, RISE_SCRIM } from "@/components/motion/presets";
 import { usePhone } from "@/components/motion/use-phone";
 
 const Sheet = OverlayRoot;
-const SheetTrigger = SheetPrimitive.Trigger;
-const SheetClose = SheetPrimitive.Close;
 const SheetPortal = SheetPrimitive.Portal;
 
 const SLIDE = { duration: 0.3, ease: "easeInOut" } as const;
@@ -190,11 +188,4 @@ const SheetDescription = React.forwardRef<
 ));
 SheetDescription.displayName = SheetPrimitive.Description.displayName;
 
-export {
-  Sheet,
-  SheetTrigger,
-  SheetClose,
-  SheetContent,
-  SheetTitle,
-  SheetDescription,
-};
+export { Sheet, SheetContent, SheetTitle, SheetDescription };

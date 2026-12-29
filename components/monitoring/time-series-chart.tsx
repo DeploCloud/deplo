@@ -21,12 +21,12 @@ export interface ChartSeriesDef {
   fill?: boolean;
 }
 
-export interface ChartPoint {
+interface ChartPoint {
   ts: number;
   values: Record<string, number>;
 }
 
-export type ChartUnit = "percent" | "bytesPerSec" | "count";
+type ChartUnit = "percent" | "bytesPerSec" | "count";
 
 // A moment worth explaining (a move): a dashed line, with its sentence on hover.
 export interface ChartMarker {

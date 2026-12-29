@@ -42,7 +42,7 @@ type Destination = {
   schedules: number;
   artifacts: number;
 };
-export type RemovalBlockers = {
+type RemovalBlockers = {
   apps: Item[];
   databases: Item[];
   destinations: Destination[];

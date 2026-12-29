@@ -347,7 +347,7 @@ export function spreadByCategory(templates: StoreTemplate[]): StoreTemplate[] {
 }
 
 /** Every slug the storefront names, best known first: stories, collections, then the rest it lists. */
-export function curatedOrder(storefront: Storefront): string[] {
+function curatedOrder(storefront: Storefront): string[] {
   const { stories, collections, constellation: c } = storefront;
   return [
     ...new Set([

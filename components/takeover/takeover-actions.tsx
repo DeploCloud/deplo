@@ -80,7 +80,7 @@ const POLL_MS = 3000;
 const SLOW_MS = 60_000;
 const CERT_GRACE_MS = 180_000;
 
-export function takeoverLandingUrl(finalUrl: string, platformLabel: string) {
+function takeoverLandingUrl(finalUrl: string, platformLabel: string) {
   return `${finalUrl}/?welcome=1&takeover=${encodeURIComponent(platformLabel)}`;
 }
 

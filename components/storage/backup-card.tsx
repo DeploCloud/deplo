@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { Cloud, Server } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/ui/card";

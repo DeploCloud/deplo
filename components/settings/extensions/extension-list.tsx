@@ -58,7 +58,7 @@ export type UploadState =
   | { kind: "uploading"; file: string; progress: number }
   | { kind: "failed"; file: string; failure: UploadFailure };
 
-export const extensionHref = (slug: string) => `/settings/extensions/${slug}`;
+const extensionHref = (slug: string) => `/settings/extensions/${slug}`;
 
 export function ExtensionsHeader({ actions }: { actions?: React.ReactNode }) {
   const nav = useTranslations("shell.nav");
