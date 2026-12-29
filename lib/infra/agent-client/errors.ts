@@ -6,6 +6,7 @@ import { AGENT_REINSTALL_MESSAGE } from "../../agent-reachability";
 import { UserError } from "../../i18n/user-error";
 import { AGENT_TOO_OLD_MESSAGE, agentUsable } from "../../version";
 import { LINK_WAIT_MS } from "../agent-link/protocol";
+import { messageOf } from "../../utils";
 
 export { AGENT_TOO_OLD_MESSAGE };
 
@@ -90,7 +91,7 @@ export function toAgentError(err: unknown): Error {
   if (err instanceof AgentUnreachableError) return err;
   const code = (err as Partial<ServiceError> | null)?.code;
   if (typeof code === "number" && TRANSPORT_DOWN_CODES.has(code)) {
-    const msg = err instanceof Error ? err.message : String(err);
+    const msg = messageOf(err);
     return new AgentUnreachableError(msg, code);
   }
   return err instanceof Error ? err : new Error(String(err));

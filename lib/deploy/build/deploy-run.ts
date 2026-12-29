@@ -61,7 +61,7 @@ export async function runDeploymentGuarded(depId: string): Promise<void> {
   try {
     await runDeployment(depId);
   } catch (e) {
-    log(depId, "error", e instanceof Error ? e.message : String(e));
+    log(depId, "error", messageOf(e));
     await setDep(depId, { status: "error" }, { onlyIfNotCanceled: true });
     await finalizeDeploymentLogs(depId);
   } finally {
@@ -374,7 +374,7 @@ async function runDeployment(depId: string): Promise<void> {
     }
   } catch (e) {
     if (await waitForGithub(depId, target, e)) return;
-    log(depId, "error", e instanceof Error ? e.message : String(e));
+    log(depId, "error", messageOf(e));
     await commitOutcome(
       depId,
       target,

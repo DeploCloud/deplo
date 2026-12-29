@@ -38,7 +38,7 @@ import { shuttingDown } from "../../scheduler/lease";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import type { Deployment, LogLine } from "../../types/deployment";
-import { formatBytes } from "../../utils";
+import { formatBytes, messageOf } from "../../utils";
 import { syncPreviewComment } from "../preview-comment";
 import { captureAfterReady } from "./screenshot";
 import { destroyStack } from "./stack-lifecycle";
@@ -64,11 +64,7 @@ export async function settleMove(
     serverId,
     (level, text) => log(depId, level, text),
   ).catch((e) => {
-    log(
-      depId,
-      "warn",
-      `data migration step failed: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    log(depId, "warn", `data migration step failed: ${messageOf(e)}`);
     return "nothing" as const;
   });
   if (outcome !== "rolled-back" && outcome !== "held") return;

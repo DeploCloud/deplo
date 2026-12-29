@@ -17,6 +17,7 @@ import {
   stageNextCert,
 } from "../data/servers/agent-identity";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import { messageOf } from "../utils";
 
 export const CERT_RENEWAL_CAPABILITY = "cert-renewal";
 
@@ -163,7 +164,7 @@ export async function sweepExpiringAgentCerts(): Promise<void> {
       if (r.renewed || r.reason.startsWith("waiting for"))
         console.log(`[cert-renewal] ${s.name}: ${r.reason}`);
     } catch (e) {
-      const why = e instanceof Error ? e.message : String(e);
+      const why = messageOf(e);
       console.warn(`[cert-renewal] ${s.name} (${s.id}): ${why}`);
       dispatchServerAlert(s.id, {
         key: "agent_certificate_failed",

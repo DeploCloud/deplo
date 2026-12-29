@@ -85,7 +85,7 @@ async function filesPathState(
     return "file";
   } catch (e) {
     const code = (e as { code?: number } | null)?.code;
-    const msg = e instanceof Error ? e.message : String(e);
+    const msg = messageOf(e);
     if (code === GrpcStatus.NOT_FOUND) return "missing";
     if (code === GrpcStatus.INVALID_ARGUMENT && /not a file/i.test(msg))
       return "folder";
@@ -525,7 +525,7 @@ async function deployOnAgent(opts: {
       );
       if (outcome.terminal) return outcome.terminal;
     } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
+      const msg = messageOf(e);
       if (/not.?found/i.test(msg)) {
         opts.sink.log(
           "error",

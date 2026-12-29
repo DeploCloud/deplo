@@ -139,7 +139,7 @@ export async function adoptPort(
     log(
       ctx.depId,
       "warn",
-      `Could not move the domain to port ${to} yet: ${e instanceof Error ? e.message : String(e)}`,
+      `Could not move the domain to port ${to} yet: ${messageOf(e)}`,
     );
   }
 }

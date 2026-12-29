@@ -31,6 +31,7 @@ import {
 } from "./limit";
 import { UserError, userError } from "../i18n/user-error";
 import { noteGithubRepos } from "./repo-identity";
+import { messageOf } from "../utils";
 
 const API = "https://api.github.com";
 const UA = "Deplo";
@@ -716,9 +717,7 @@ export async function upsertPullRequestComment(opts: {
     if (e instanceof TransientGithubError || e instanceof GithubLimitedError)
       throw e;
     if (e instanceof TypeError) throw new TransientGithubError(e.message);
-    console.warn(
-      `[deplo-pr-comment] ${fullName}#${prNumber}: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.warn(`[deplo-pr-comment] ${fullName}#${prNumber}: ${messageOf(e)}`);
     return null;
   }
 }

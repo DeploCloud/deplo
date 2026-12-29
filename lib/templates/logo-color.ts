@@ -1,17 +1,12 @@
 import "server-only";
 
+import { loadSharp } from "../apps/logo-shrink";
+
 const MIN_CHROMA = 0.04;
 const BUCKETS = 24;
 const MIN_SHARE = 0.15;
 const MIN_COLOURED_PIXELS = 4;
 const MID_LIGHTNESS = 0.5;
-
-type Sharp = (typeof import("sharp"))["default"];
-let sharpModule: Promise<Sharp | null> | undefined;
-function loadSharp(): Promise<Sharp | null> {
-  sharpModule ??= import("sharp").then((m) => m.default).catch(() => null);
-  return sharpModule;
-}
 
 function oklab(r8: number, g8: number, b8: number) {
   const lin = (c: number) => {

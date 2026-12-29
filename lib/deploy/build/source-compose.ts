@@ -3,7 +3,7 @@ import "server-only";
 import { posix } from "node:path";
 
 import yaml from "../../yaml";
-import { assertComposeWithinLimits } from "../compose-lint/document";
+import { assertComposeWithinLimits, isRecord } from "../compose-lint/document";
 import {
   HOST_BIND,
   composeHostReach,
@@ -17,6 +17,7 @@ import {
   serviceDeploImage,
   sourceBuiltImage,
 } from "../deplo-image";
+import { messageOf } from "../../utils";
 
 type Rec = Record<string, unknown>;
 
@@ -25,9 +26,6 @@ interface SourceComposeResult {
   yaml: string;
   notes: string[];
 }
-
-const isRec = (v: unknown): v is Rec =>
-  Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
 // A remote context is fetched by BuildKit itself, so it names no path on the server.
 const isRemoteRef = (v: string) =>
@@ -53,7 +51,7 @@ export function prepareSourceCompose(
   try {
     assertComposeWithinLimits(raw);
   } catch (e) {
-    refuse(e instanceof Error ? e.message : String(e));
+    refuse(messageOf(e));
   }
   let doc: Rec;
   try {
@@ -61,7 +59,11 @@ export function prepareSourceCompose(
   } catch (e) {
     refuse(`it is not valid YAML (${e instanceof Error ? e.message : e}).`);
   }
-  if (!isRec(doc) || !isRec(doc.services) || !Object.keys(doc.services).length)
+  if (
+    !isRecord(doc) ||
+    !isRecord(doc.services) ||
+    !Object.keys(doc.services).length
+  )
     refuse("it has no services to deploy.");
   // Each of these reads another file at start, past every check below (label_file can carry proxy routes).
   const merged = composeUsesExternalMerge(raw);
@@ -72,7 +74,7 @@ export function prepareSourceCompose(
 
   // A local cache import or export is a path on the server: dropped, not refused.
   for (const svc of Object.values(doc.services as Rec))
-    if (isRec(svc) && isRec(svc.build)) {
+    if (isRecord(svc) && isRecord(svc.build)) {
       delete svc.build.cache_from;
       delete svc.build.cache_to;
     }
@@ -99,13 +101,13 @@ export function prepareSourceCompose(
       ),
     );
   for (const [name, svc] of Object.entries(services)) {
-    if (!isRec(svc)) continue;
+    if (!isRecord(svc)) continue;
     if (dropTraefikLabels(svc))
       notes.push(
         `Service ${name}: its traefik labels are ignored; Deplo routes the app's domains itself.`,
       );
     const ext = svc.extends;
-    if (isRec(ext) && ext.file != null)
+    if (isRecord(ext) && ext.file != null)
       refuse(
         `service \`${name}\` extends another file, which Deplo does not follow.`,
       );
@@ -137,10 +139,10 @@ export function prepareSourceCompose(
       );
   for (const key of ["secrets", "configs"]) {
     const top = doc[key];
-    if (!isRec(top)) continue;
+    if (!isRecord(top)) continue;
     for (const [name, def] of Object.entries(top))
       if (
-        isRec(def) &&
+        isRecord(def) &&
         typeof def.file === "string" &&
         !insideCheckout(def.file)
       )
@@ -153,7 +155,7 @@ export function prepareSourceCompose(
   try {
     assertComposeWithinLimits(stored);
   } catch (e) {
-    refuse(e instanceof Error ? e.message : String(e));
+    refuse(messageOf(e));
   }
   return { yaml: stored, notes };
 }
@@ -168,7 +170,7 @@ function dropTraefikLabels(svc: Rec): boolean {
     svc.labels = kept;
     return kept.length !== labels.length;
   }
-  if (isRec(labels)) {
+  if (isRecord(labels)) {
     const keys = Object.keys(labels).filter(isTraefik);
     for (const k of keys) delete labels[k];
     return keys.length > 0;
@@ -182,7 +184,7 @@ export function writableSourceBinds(
 ): { service: string; folder: string }[] {
   const out: { service: string; folder: string }[] = [];
   for (const [service, svc] of Object.entries(services)) {
-    if (!isRec(svc) || !Array.isArray(svc.volumes)) continue;
+    if (!isRecord(svc) || !Array.isArray(svc.volumes)) continue;
     for (const v of svc.volumes) {
       const source = writableCheckoutBind(v);
       if (source !== null) out.push({ service, folder: checkoutRel(source) });
@@ -202,7 +204,7 @@ function writableCheckoutBind(v: unknown): string | null {
       ? parts[0]
       : null;
   }
-  if (!isRec(v) || typeof v.source !== "string") return null;
+  if (!isRecord(v) || typeof v.source !== "string") return null;
   const source = v.source.trim();
   const bind =
     v.type == null ||
@@ -227,10 +229,10 @@ interface SwappableEnvFile {
 export function swappableEnvFile(services: Rec): SwappableEnvFile | null {
   const binds = writableSourceBinds(services);
   for (const [name, svc] of Object.entries(services)) {
-    if (!isRec(svc) || svc.env_file == null) continue;
+    if (!isRecord(svc) || svc.env_file == null) continue;
     const entries = Array.isArray(svc.env_file) ? svc.env_file : [svc.env_file];
     for (const e of entries) {
-      const file = checkoutRel(isRec(e) ? String(e.path ?? "") : String(e));
+      const file = checkoutRel(isRecord(e) ? String(e.path ?? "") : String(e));
       const bind = binds.find(
         (b) =>
           b.folder === "" ||
@@ -259,7 +261,7 @@ function refuseSwappableEnvFiles(services: Rec): void {
 }
 
 function prepareBuild(name: string, svc: Rec): void {
-  const build: Rec = isRec(svc.build)
+  const build: Rec = isRecord(svc.build)
     ? svc.build
     : { context: String(svc.build) };
   const context = typeof build.context === "string" ? build.context : ".";
@@ -291,7 +293,7 @@ function prepareBuild(name: string, svc: Rec): void {
 function contextValues(raw: unknown): string[] {
   if (Array.isArray(raw))
     return raw.map((e) => String(e).split("=").slice(1).join("="));
-  return isRec(raw) ? Object.values(raw).map(String) : [];
+  return isRecord(raw) ? Object.values(raw).map(String) : [];
 }
 
 function containerPorts(raw: unknown): string[] {
@@ -302,7 +304,7 @@ function containerPorts(raw: unknown): string[] {
     else if (typeof p === "string") {
       const target = p.split(":").pop()!.trim();
       if (/^\d+(-\d+)?(\/(tcp|udp))?$/.test(target)) out.push(target);
-    } else if (isRec(p) && p.target != null) out.push(String(p.target));
+    } else if (isRecord(p) && p.target != null) out.push(String(p.target));
   }
   return out;
 }
@@ -311,10 +313,10 @@ function containerPorts(raw: unknown): string[] {
 function optionalEnvFiles(name: string, raw: unknown): Rec[] {
   const list = Array.isArray(raw) ? raw : [raw];
   return list.map((entry) => {
-    const path = isRec(entry) ? String(entry.path ?? "") : String(entry);
+    const path = isRecord(entry) ? String(entry.path ?? "") : String(entry);
     if (!insideCheckout(path))
       refuse(`service \`${name}\` reads an env_file outside the repository.`);
-    return { ...(isRec(entry) ? entry : {}), path, required: false };
+    return { ...(isRecord(entry) ? entry : {}), path, required: false };
   });
 }
 
@@ -326,10 +328,10 @@ export function composeBuildsFromSource(raw: string): boolean {
   } catch {
     return true;
   }
-  const services = isRec(doc.services) ? Object.values(doc.services) : [];
+  const services = isRecord(doc.services) ? Object.values(doc.services) : [];
   return services.some((svc) => {
-    if (!isRec(svc) || svc.build == null) return false;
-    const context = isRec(svc.build) ? svc.build.context : svc.build;
+    if (!isRecord(svc) || svc.build == null) return false;
+    const context = isRecord(svc.build) ? svc.build.context : svc.build;
     return typeof context !== "string" || !isRemoteRef(context);
   });
 }
@@ -341,7 +343,7 @@ export function autoComposeSkip(path: string, content: string): string | null {
     prepareSourceCompose(content, { deployKey: "auto", tag: "auto" });
     return null;
   } catch (e) {
-    const why = (e instanceof Error ? e.message : String(e))
+    const why = messageOf(e)
       .replace(/^docker-compose from your repository: /, "")
       .split(". ")[0];
     return (
@@ -367,9 +369,9 @@ export function sourceComposeDir(deployKey: string, subdir: string): string {
 export function anchorSourcePaths(stored: string, dir: string): string {
   const doc = (yaml.load(stored) as Rec) ?? {};
   const at = (p: string) => (isRemoteRef(p) ? p : posix.join(dir, p));
-  for (const svc of Object.values(isRec(doc.services) ? doc.services : {})) {
-    if (!isRec(svc)) continue;
-    if (isRec(svc.build)) {
+  for (const svc of Object.values(isRecord(doc.services) ? doc.services : {})) {
+    if (!isRecord(svc)) continue;
+    if (isRecord(svc.build)) {
       const b = svc.build;
       b.context = at(typeof b.context === "string" ? b.context : ".");
       if (Array.isArray(b.additional_contexts))
@@ -377,20 +379,23 @@ export function anchorSourcePaths(stored: string, dir: string): string {
           const [k, ...v] = String(e).split("=");
           return `${k}=${at(v.join("="))}`;
         });
-      else if (isRec(b.additional_contexts))
+      else if (isRecord(b.additional_contexts))
         for (const [k, v] of Object.entries(b.additional_contexts))
           if (typeof v === "string") b.additional_contexts[k] = at(v);
     }
     if (Array.isArray(svc.env_file))
       svc.env_file = svc.env_file.map((e) =>
-        isRec(e) && typeof e.path === "string" ? { ...e, path: at(e.path) } : e,
+        isRecord(e) && typeof e.path === "string"
+          ? { ...e, path: at(e.path) }
+          : e,
       );
   }
   for (const key of ["secrets", "configs"]) {
     const top = doc[key];
-    if (!isRec(top)) continue;
+    if (!isRecord(top)) continue;
     for (const def of Object.values(top))
-      if (isRec(def) && typeof def.file === "string") def.file = at(def.file);
+      if (isRecord(def) && typeof def.file === "string")
+        def.file = at(def.file);
   }
   return yaml.dump(doc, { lineWidth: -1, noRefs: true });
 }

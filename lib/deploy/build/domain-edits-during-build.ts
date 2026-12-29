@@ -13,6 +13,7 @@ import type { RoutableDomain } from "../../data/domains/routes";
 import { routableForDeploy } from "./deploy-routes";
 import { log } from "./deployment-state";
 import { rerouteApp } from "./reroute";
+import { messageOf } from "../../utils";
 
 const CONNECTOR_WAIT_MS = 30_000;
 
@@ -73,9 +74,9 @@ export async function applyDomainEditsMadeDuringBuild(
     log(
       depId,
       "warn",
-      `The domain changes made during the build could not be applied: ${
-        e instanceof Error ? e.message : String(e)
-      }. Deploy again to apply them.`,
+      `The domain changes made during the build could not be applied: ${messageOf(
+        e,
+      )}. Deploy again to apply them.`,
     );
   }
 }

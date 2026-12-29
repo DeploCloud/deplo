@@ -39,6 +39,7 @@ import {
 } from "../infra/agent-client/hello-capabilities";
 import { builtByDeplo } from "./fix-kind";
 import { registryState, repoDigestFor, repositoryOf } from "./registry-check";
+import { messageOf } from "../utils";
 
 // ponytail: a few images per server per tick; a large backfill takes a few ticks, raise if fleets grow.
 const INVENTORIES_PER_TICK = 3;
@@ -360,9 +361,7 @@ export async function refreshServer(
       await readOneCandidate(serverId, conn, now, marks);
     return { reached: true, inventoried };
   } catch (e) {
-    console.warn(
-      `[security-updates] ${serverId}: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.warn(`[security-updates] ${serverId}: ${messageOf(e)}`);
     return { reached: false, inventoried: 0 };
   } finally {
     conn.close();

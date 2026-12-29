@@ -12,7 +12,12 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { REROUTE_SERVICES_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { changedServices, composeFailureLine } from "./reroute-services";
 import type { App, AppStatus } from "../../types/app";
-import { mapLimit, usesComposeStack, usesPastedCompose } from "../../utils";
+import {
+  mapLimit,
+  usesComposeStack,
+  usesPastedCompose,
+  messageOf,
+} from "../../utils";
 import { ensureFileBinds } from "../agent-deploy";
 import { forcedComposeUpArgs, parseComposeUpArgs } from "../compose-args";
 import { buildComposeStack } from "../compose-stack/render";
@@ -269,9 +274,9 @@ export async function reapplyNetworkAfterMove(appIds: string[]): Promise<void> {
       await rerouteApp(id);
     } catch (e) {
       console.warn(
-        `[deplo] ${id} was moved but could not be put on its new network: ${
-          e instanceof Error ? e.message : String(e)
-        }`,
+        `[deplo] ${id} was moved but could not be put on its new network: ${messageOf(
+          e,
+        )}`,
       );
     }
   });

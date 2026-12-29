@@ -54,6 +54,7 @@ import {
   afterDeployReady,
   type DeployTarget,
 } from "./deployment-state";
+import { messageOf } from "../../utils";
 
 interface ComposeStackApp {
   id: string;
@@ -355,11 +356,7 @@ export async function deploySourceComposeStack(
     for (const note of prepared.notes) log(depId, "info", note);
     stored = prepared.yaml;
   } catch (e) {
-    await finishComposeStack(
-      opts,
-      false,
-      e instanceof Error ? e.message : String(e),
-    );
+    await finishComposeStack(opts, false, messageOf(e));
     return { deployed: false };
   }
   const primary = detectDefaultApp(stored);

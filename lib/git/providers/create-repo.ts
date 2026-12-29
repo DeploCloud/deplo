@@ -7,6 +7,7 @@ import { giAuth } from "./gitea";
 import { glAuth } from "./gitlab";
 import type { GitCredential } from "./types";
 import { userError } from "../../i18n/user-error";
+import { messageOf } from "../../utils";
 
 // Deplo only ever CREATES a repository and writes its first commit: there is no delete here, on purpose.
 interface RepoOwner {
@@ -71,7 +72,7 @@ export function batches<T extends { bytes: Buffer }>(
 }
 
 export function nameTaken(e: unknown): boolean {
-  const m = e instanceof Error ? e.message : String(e);
+  const m = messageOf(e);
   return /\((400|409|422)\)/.test(m) && /already|taken|exists/i.test(m);
 }
 

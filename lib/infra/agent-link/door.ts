@@ -49,6 +49,7 @@ import {
   nextLinkId,
   type AgentLink,
 } from "./registry";
+import { messageOf } from "../../utils";
 
 export interface Door {
   wss: WebSocketServer;
@@ -224,7 +225,7 @@ async function holdLink(
     void setUpHosting(serverId, hello.capabilities ?? []);
   } catch (e) {
     if (ws.readyState !== ws.OPEN) return;
-    const why = e instanceof Error ? e.message : String(e);
+    const why = messageOf(e);
     console.warn(`[deplo] agent link for ${serverId} refused: ${why}`);
     ws.close(LINK_CLOSE.refused, "handshake refused");
   } finally {
@@ -263,7 +264,7 @@ async function setUpHosting(
       await import("../../data/hosting/server-setup");
     await hostingLinkSetup(serverId, { capabilities });
   } catch (e) {
-    const why = e instanceof Error ? e.message : String(e);
+    const why = messageOf(e);
     console.warn(`[deplo] hosting setup of ${serverId} on its link: ${why}`);
   }
 }
@@ -275,7 +276,7 @@ async function rotateIfDue(serverId: string): Promise<void> {
     const r = await renewAgentCertIfDue(serverId);
     if (r.renewed) console.log(`[cert-renewal] ${serverId}: ${r.reason}`);
   } catch (e) {
-    const why = e instanceof Error ? e.message : String(e);
+    const why = messageOf(e);
     console.warn(`[cert-renewal] ${serverId} on its link: ${why}`);
   }
 }

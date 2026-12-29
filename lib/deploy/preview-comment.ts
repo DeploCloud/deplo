@@ -14,6 +14,7 @@ import { githubFullName } from "../github/repo-id";
 import { PUBLIC_URL_PLACEHOLDER, resolveManifestBaseUrl } from "../public-url";
 import { withTeam } from "../team-path";
 import { brandName } from "../branding/current";
+import { messageOf } from "../utils";
 
 const MARKER = "<!-- deplo-preview -->";
 
@@ -239,8 +240,6 @@ async function postPreviewComment(
   } catch (e) {
     if (e instanceof GithubLimitedError || e instanceof TransientGithubError)
       await setPending(previewId, pendingOf(state)).catch(() => {});
-    console.warn(
-      `[deplo-pr-comment] ${previewId}: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.warn(`[deplo-pr-comment] ${previewId}: ${messageOf(e)}`);
   }
 }

@@ -11,6 +11,7 @@ import { GithubLimitedError, githubRequest, RAW } from "../github/limit";
 import { readBytesCapped } from "../http/body-cap";
 import { UserError, userError } from "../i18n/user-error";
 import { assertSafeOutboundUrl, fetchPublic } from "../outbound-url";
+import { messageOf } from "../utils";
 
 // https://deplo.build/docs/guides/deploy/deploy-button
 const MAX_TOML_BYTES = 64 * 1024;
@@ -183,6 +184,6 @@ export async function loadComposeFromUrl(
     };
   } catch (e) {
     if (e instanceof UserError) return { ok: false, error: e.localized };
-    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    return { ok: false, error: messageOf(e) };
   }
 }

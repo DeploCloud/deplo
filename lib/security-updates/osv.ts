@@ -1,6 +1,7 @@
 import { cvss3Tenths } from "./cvss";
 import type { OsvQuery } from "./ecosystem";
 import { rangesOf, type AffectedRange } from "./versions";
+import { messageOf } from "../utils";
 
 const OSV_API = "https://api.osv.dev/v1";
 const BATCH = 1000;
@@ -60,9 +61,7 @@ async function osvFetch(path: string, init: RequestInit, timeoutMs: number) {
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (e) {
-    throw new OsvUnavailableError(
-      `OSV.dev did not answer: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    throw new OsvUnavailableError(`OSV.dev did not answer: ${messageOf(e)}`);
   }
   return res;
 }

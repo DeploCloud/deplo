@@ -31,7 +31,7 @@ import {
   levelOf,
   type FixKind,
 } from "./fix-kind";
-import { countUpdates, unitKey } from "./group";
+import { countUpdates, FIX_RANK, unitKey } from "./group";
 import { activeIgnores, ignoreKey } from "./ignored";
 import {
   affectedFor,
@@ -438,18 +438,6 @@ function findingsFor(
   return [...best.values()].map((e) => e.f);
 }
 
-const RANK: Record<FixKind, number> = {
-  code: 0,
-  rebuild: 1,
-  update: 2,
-  newer_tag: 3,
-  upstream: 4,
-  unverified: 5,
-  build_only: 6,
-  deplo: 7,
-  none: 8,
-};
-
 // The packages of the newer build read for each workload whose newer build is still that one.
 async function candidatePackages(
   workloads: Workload[],
@@ -488,7 +476,7 @@ async function candidatePackages(
 type Ranked = { f: Finding; actionable: boolean };
 function better(a: Ranked, b: Ranked) {
   if (a.actionable !== b.actionable) return a.actionable;
-  const r = RANK[a.f.fix as FixKind] - RANK[b.f.fix as FixKind];
+  const r = FIX_RANK[a.f.fix as FixKind] - FIX_RANK[b.f.fix as FixKind];
   return r !== 0 ? r < 0 : a.f.vulnId < b.f.vulnId;
 }
 
