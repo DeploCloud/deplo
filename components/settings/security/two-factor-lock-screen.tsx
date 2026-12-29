@@ -16,7 +16,7 @@ const TwoFactorWizard = dynamic(() =>
   import("./two-factor-wizard").then((m) => m.TwoFactorWizard),
 );
 const AddPasskeyDialog = dynamic(() =>
-  import("./passkeys-row").then((m) => m.AddPasskeyDialog),
+  import("./add-passkey-dialog").then((m) => m.AddPasskeyDialog),
 );
 
 export function TwoFactorLockScreen({

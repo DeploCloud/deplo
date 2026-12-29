@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 
 import { PageHeader } from "@/components/shared/page-header";
-import { AccountPanelSkeleton } from "@/components/settings/account-panel";
+import { AccountPanelSkeleton } from "@/components/settings/account/account-panel-skeleton";
 
 export default function Loading() {
   const t = useTranslations("account.page");
