@@ -6,7 +6,7 @@ import {
   accessSweep,
   makeRoom,
   type LiveSessionOwner,
-} from "../live-session-guard";
+} from "../attach/live-session-guard";
 
 export interface LogsSession extends LiveSessionOwner {
   id: string;

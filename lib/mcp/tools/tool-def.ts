@@ -2,7 +2,7 @@ import * as z from "zod";
 import type { Capability } from "../../types/identity";
 import type { GraphQLContext } from "../../graphql/context";
 
-export type ToolRequirement = Capability | "instanceAdmin";
+type ToolRequirement = Capability | "instanceAdmin";
 
 export interface McpToolDef<
   S extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>,

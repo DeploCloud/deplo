@@ -81,7 +81,7 @@ import { wildcardIpFor } from "../ip-pool/binding";
 import { isValidLogoValue } from "../../apps/logo-shared";
 import { shrinkLogo } from "../../apps/logo-shrink";
 import { logoToneFromDataUri } from "../../apps/logo-tone";
-import { getTemplateBlueprint } from "../../templates-blueprint";
+import { getTemplateBlueprint } from "../../templates/blueprint";
 import { DEFAULT_VARIANT_SLUG } from "@/lib/templates/types";
 import {
   getTemplateVariant,

@@ -33,11 +33,7 @@ import {
 import { MCP_RESOURCE_PATH } from "@/lib/auth/oauth-metadata";
 import { SESSION_TTL_SECONDS } from "./session-constants";
 
-export { SESSION_TTL_SECONDS, sessionCookieNames } from "./session-constants";
-
-function secureCookies(): boolean {
-  return cookiesAreSecure();
-}
+export { sessionCookieNames } from "./session-constants";
 
 // Network only: ctx.request is absent for the auth.api.* calls in lib/data/two-factor.ts, which verify a code first.
 const twoFactorGate = createAuthMiddleware(async (ctx) => {
@@ -254,7 +250,7 @@ function createAuth(db: DrizzleClient) {
       updateAge: 60 * 15,
     },
     advanced: {
-      useSecureCookies: secureCookies(),
+      useSecureCookies: cookiesAreSecure(),
       cookiePrefix: "deplo",
       database: {
         generateId: () => newId("bas"),

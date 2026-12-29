@@ -16,7 +16,7 @@ import { DisabledTip } from "@/components/ui/tooltip";
 import { CommandLine } from "@/components/shared/code-block";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { usePoll } from "@/components/shared/use-poll";
-import { installOneLiner } from "@/lib/install-script";
+import { installOneLiner } from "@/lib/updates/install-script";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
 import {

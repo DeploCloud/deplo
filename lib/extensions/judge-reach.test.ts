@@ -37,13 +37,10 @@ import { nowIso } from "../ids";
 import { packDepx } from "./depx-test-helpers";
 import { install } from "./host/host-test-helpers";
 import type { Capability } from "../types/identity";
-import {
-  ExtensionForbidden,
-  functionPermissionProblem,
-  judge,
-  judgeClick,
-  openRun,
-} from "./judge";
+import { judge, judgeClick } from "./judge";
+import { functionPermissionProblem } from "./judge/function-permission";
+import { ExtensionForbidden } from "./judge/refusal";
+import { openRun } from "./judge/run";
 
 const DEV = "user_dev";
 const VIEWER = "user_viewer";

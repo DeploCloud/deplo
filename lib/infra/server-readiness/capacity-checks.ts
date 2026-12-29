@@ -6,8 +6,8 @@ import {
 } from "./messages";
 import type { ReadinessCheck } from "./types";
 
-export const DISK_WARN_PCT = 90;
-export const DISK_FAIL_PCT = 95;
+const DISK_WARN_PCT = 90;
+const DISK_FAIL_PCT = 95;
 
 export function diskCheck(metrics: HostMetrics | null): ReadinessCheck {
   const base = {
@@ -58,7 +58,7 @@ export function diskCheck(metrics: HostMetrics | null): ReadinessCheck {
   };
 }
 
-export function formatBytes(bytes: number): string {
+function formatBytes(bytes: number): string {
   const gb = bytes / 1024 ** 3;
   return `${gb.toFixed(1)} GB`;
 }

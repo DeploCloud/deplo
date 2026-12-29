@@ -2,7 +2,7 @@
 
 import { clientText } from "@/lib/i18n/client-text";
 
-export type ServerConnectionState = "connected" | "disconnected";
+type ServerConnectionState = "connected" | "disconnected";
 
 export class ServerUnreachableError extends Error {
   constructor(message: string = clientText("serverUnreachable")) {

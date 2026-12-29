@@ -7,7 +7,7 @@ import { memberHoldsTeamWide, requireActiveTeamId } from "@/lib/membership";
 import { resolveDatabaseAttachTarget } from "@/lib/data/database-console";
 import * as attach from "@/lib/attach/session";
 import { sessionEventStream } from "@/lib/attach/event-stream";
-import { SessionLimitError } from "@/lib/live-session-guard";
+import { SessionLimitError } from "@/lib/attach/live-session-guard";
 import { connectAgent } from "@/lib/infra/agent-client/connect";
 import { userFacingMessage } from "@/lib/graphql/mask-error";
 import { errorResponse, withRequestLocale } from "@/lib/i18n/request";

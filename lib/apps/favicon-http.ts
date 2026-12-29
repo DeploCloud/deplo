@@ -6,14 +6,14 @@ export const MAX_ICON_FETCHES = 6;
 
 const DEFAULT_FAVICON_PATH = "/favicon.ico";
 
-export interface IconLink {
+interface IconLink {
   href: string;
   rel: string[];
   sizes: string;
   type: string;
 }
 
-export type IconCandidate =
+type IconCandidate =
   | { kind: "path"; path: string }
   | { kind: "inline"; mime: string; bytes: Uint8Array };
 

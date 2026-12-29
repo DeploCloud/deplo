@@ -20,7 +20,7 @@ import { lazyFile, whenIdle } from "@/components/shared/on-demand";
 import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
 import { useCanCreateTeam } from "@/components/teams/team-plan";
 import { gqlAction } from "@/lib/graphql-client";
-import { teamSwitchDestination } from "@/lib/team-switch";
+import { teamSwitchDestination } from "@/lib/ui/team-switch";
 import { withTeam } from "@/lib/team-path";
 import { EASE_OUT } from "@/components/motion/presets";
 import { cn } from "@/lib/utils";

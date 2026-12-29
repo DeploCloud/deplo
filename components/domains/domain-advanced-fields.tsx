@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { wwwCounterpart, type WwwRedirect } from "@/lib/www-redirect";
+import { wwwCounterpart, type WwwRedirect } from "@/lib/domains/www-redirect";
 import type { DomainEntrypoint } from "@/lib/types/domain";
 import {
   type DomainConfigState,

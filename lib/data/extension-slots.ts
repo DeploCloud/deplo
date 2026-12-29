@@ -16,16 +16,16 @@ import { extensionBadges } from "../db/schema/control-plane/extensions";
 import { workerHealth } from "../extensions/breaker";
 import { extensionMessages } from "../extensions/locales";
 import {
-  functionPermissionProblem,
-  type FunctionPerson,
-} from "../extensions/judge";
-import {
   type ExtensionPageLink,
   extensionViewer,
   mayClickSome,
   pagesOf,
   uiBase,
 } from "./extension-pages";
+import {
+  functionPermissionProblem,
+  type FunctionPerson,
+} from "../extensions/judge/function-permission";
 
 export type BadgeTone = "neutral" | "success" | "warning" | "error";
 

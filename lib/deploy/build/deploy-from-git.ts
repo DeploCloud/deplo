@@ -12,7 +12,6 @@ import { buildMetadataToken } from "../../github/app";
 import { commitSignatureAt, publicBranchHead } from "../../github/commits";
 import { publishAppChanged } from "../../graphql/pubsub";
 import type { GitRepo } from "../../types/build";
-import { agentBuildId } from "../agent-deploy";
 import { deployImageRef } from "../deploy-key";
 import {
   autoDetectRepoFramework,
@@ -35,6 +34,7 @@ import { log, setDep } from "./deployment-state";
 import { autoComposeSkip } from "./source-compose";
 import { destroyStack } from "./stack-lifecycle";
 import { userError } from "../../i18n/user-error";
+import { agentBuildId } from "../agent-deploy-cancel";
 
 // Only the badge waits for GitHub: the App is already online by now.
 function stampSignature(

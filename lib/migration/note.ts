@@ -1,6 +1,6 @@
 // A report line is information unless wrapped in blocker(): the app will not run until
 // somebody does what it says. Information stays a plain string, so most call sites never change.
-export interface Blocker {
+interface Blocker {
   message: string;
   blocking: true;
 }

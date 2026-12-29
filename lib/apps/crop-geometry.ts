@@ -1,10 +1,10 @@
-export type CropMode = "cover" | "fit";
+type CropMode = "cover" | "fit";
 
 export type CropSource = { width: number; height: number; mode: CropMode };
 
 export type CropView = { cx: number; cy: number; zoom: number };
 
-export const MAX_ZOOM = 8;
+const MAX_ZOOM = 8;
 
 const MIN_CROP_PX = 16;
 

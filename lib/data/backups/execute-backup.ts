@@ -16,7 +16,7 @@ import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
-import { heldLabel, heldParts } from "../../backup-hold";
+import { heldLabel, heldParts } from "../../backups/backup-hold";
 import { dispatchAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { BACKUP_RUN_MAX_MS } from "../../infra/agent-client/deadlines";

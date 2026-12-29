@@ -42,7 +42,7 @@ import {
   portsNeedAddress,
 } from "../../data/ip-pool/binding";
 
-export type RenderComposeOptions = Parameters<typeof renderCompose>[0];
+type RenderComposeOptions = Parameters<typeof renderCompose>[0];
 
 export function renderOverlapStacks(opts: RenderComposeOptions): {
   live: string;

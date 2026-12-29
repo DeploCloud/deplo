@@ -19,7 +19,7 @@ import {
   getPasskeyAssertion,
   passkeyError,
   passkeysSupported,
-} from "@/lib/passkey-client";
+} from "@/lib/auth/passkey-client";
 import { DocsLink } from "@/components/ui/docs-link";
 import { afterSignIn } from "@/lib/team-path";
 import { Spinner } from "@/components/ui/spinner";

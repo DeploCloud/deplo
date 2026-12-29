@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
-import { reorderBlock } from "@/lib/reorder-block";
+import { reorderBlock } from "@/lib/ui/reorder-block";
 import { gqlAction } from "@/lib/graphql-client";
 import type { GridArrangement } from "./grid-arrangement";
 import type { AppsGridProps } from "./grid-contract";

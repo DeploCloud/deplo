@@ -5,7 +5,7 @@ import { Command, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { motion } from "motion/react";
 
-import { describeUserAgent } from "@/lib/user-agent";
+import { describeUserAgent } from "@/lib/auth/user-agent";
 import { cn } from "@/lib/utils";
 import { railFade } from "@/components/motion/presets";
 import { openPalette } from "./palette-open";

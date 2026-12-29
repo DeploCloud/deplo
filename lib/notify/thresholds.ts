@@ -4,7 +4,7 @@ import { dispatchServerAlert } from "./dispatch";
 import { localized, type Localized } from "./text";
 import type { ServerMetrics } from "../data/monitoring";
 
-export const LIMIT_PCT = { cpu: 90, mem: 90, disk: 90 } as const;
+const LIMIT_PCT = { cpu: 90, mem: 90, disk: 90 } as const;
 export const CLEAR_PCT = 85;
 export const SUSTAIN_MS = 5 * 60_000;
 
@@ -37,7 +37,7 @@ export function checkResourceThresholds(
     dispatchServerAlert(serverId, alert);
 }
 
-export interface ThresholdAlert extends Localized {
+interface ThresholdAlert extends Localized {
   key: "server_disk_low" | "server_resources_high";
   dedupe: { id: string; state: "high" | "ok" };
   path: string;

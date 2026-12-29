@@ -1,12 +1,12 @@
 import { shownFolder } from "./overview-links";
 
-export interface BreadcrumbFolder {
+interface BreadcrumbFolder {
   id: string;
   name: string;
   parentId: string | null;
 }
 
-export interface BreadcrumbApp {
+interface BreadcrumbApp {
   id: string;
   slug: string;
   name: string;
@@ -21,12 +21,12 @@ export interface BreadcrumbApp {
   };
 }
 
-export interface BreadcrumbProject {
+interface BreadcrumbProject {
   id: string;
   name: string;
 }
 
-export interface BreadcrumbDatabase {
+interface BreadcrumbDatabase {
   id: string;
   name: string;
   type: string;

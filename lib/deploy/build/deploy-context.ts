@@ -22,7 +22,7 @@ import { rerouteApp } from "./reroute";
 import { composeBuildsFromSource } from "./source-compose";
 import { messageOf } from "../../utils";
 
-export type DeployLegOutcome = "agent" | "failed" | "stack";
+type DeployLegOutcome = "agent" | "failed" | "stack";
 
 export interface DeployLegResult {
   // "stack": the source's compose file was deployed, and that path committed the outcome itself.
@@ -139,7 +139,7 @@ export async function adoptPort(
     log(
       ctx.depId,
       "warn",
-      `Could not move the domain to port ${to} yet: ${e instanceof Error ? e.message : String(e)}`,
+      `Could not move the domain to port ${to} yet: ${messageOf(e)}`,
     );
   }
 }

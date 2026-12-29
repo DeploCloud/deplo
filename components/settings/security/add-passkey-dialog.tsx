@@ -10,12 +10,12 @@ import { FieldLabel } from "@/components/ui/info-tip";
 import { Label } from "@/components/ui/label";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { gqlAction } from "@/lib/graphql-client";
-import { describeUserAgent } from "@/lib/user-agent";
+import { describeUserAgent } from "@/lib/auth/user-agent";
 import {
   createPasskeyCredential,
   passkeyError,
   passkeysSupported,
-} from "@/lib/passkey-client";
+} from "@/lib/auth/passkey-client";
 import { START } from "./passkeys-row";
 
 const FINISH = /* GraphQL */ `

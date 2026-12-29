@@ -1,6 +1,7 @@
 import yaml from "../yaml";
 
 import type { ResourceLimits } from "../types/container";
+import { asRecord } from "./compose-lint/document";
 
 // Every key resourceLimitsToComposeKeys can write, so a reroute can read them back off a deployed stack.
 export const RESOURCE_COMPOSE_KEYS = [
@@ -65,9 +66,9 @@ export function mergeResourceLimits(
   for (const [k, v] of Object.entries(keys)) {
     if (k in svc) continue;
     const [side, field] = DEPLOY_RESOURCE_OF[k] ?? [];
-    const deploy = rec(svc.deploy);
-    const resources = rec(deploy?.resources);
-    const own = side ? rec(resources?.[side]) : null;
+    const deploy = asRecord(svc.deploy);
+    const resources = asRecord(deploy?.resources);
+    const own = side ? asRecord(resources?.[side]) : null;
     if (!side || !field || !own) svc[k] = v;
     // Copied, never written into: a YAML anchor shares the block with other services.
     else if (!(field in own))
@@ -85,11 +86,6 @@ const DEPLOY_RESOURCE_OF: Record<string, [string, string] | undefined> = {
   pids_limit: ["limits", "pids"],
   mem_reservation: ["reservations", "memory"],
 };
-
-const rec = (v: unknown): Record<string, unknown> | null =>
-  v && typeof v === "object" && !Array.isArray(v)
-    ? (v as Record<string, unknown>)
-    : null;
 
 // Docker never trims a container's log on its own; `local` also compresses what it rotates out.
 export function defaultLogging(): Record<string, unknown> {

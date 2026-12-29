@@ -77,7 +77,7 @@ export function assertNetworkModeIsNotANetwork(
 }
 
 // `sharedNetworkKeys` resolves by name, so a name filled in at run time is invisible to the collapse.
-export function assertNoInterpolatedNetworkName(doc: ComposeDoc): void {
+function assertNoInterpolatedNetworkName(doc: ComposeDoc): void {
   const declared = doc.networks;
   if (!declared || typeof declared !== "object" || Array.isArray(declared))
     return;

@@ -38,7 +38,5 @@ export function parseDocument(src: string): Document {
   return parseYamlDocument(src, READ);
 }
 
-export { dump };
-
 const yaml = { load, dump, parseDocument };
 export default yaml;

@@ -16,8 +16,6 @@ import {
 import { users } from "../db/schema/control-plane/identity";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import {
-  ExtensionForbidden,
-  ExtensionRefused,
   STORAGE_DROP,
   STORAGE_SCHEMA,
   execute,
@@ -28,8 +26,9 @@ import {
   judgeOrphanStorageDrop,
   judgeStorageDrop,
   judgeStorageSchema,
-  openRun,
 } from "./judge";
+import { ExtensionForbidden, ExtensionRefused } from "./judge/refusal";
+import { openRun } from "./judge/run";
 
 const VIEWER = "user_viewer";
 const INSTALL = "ext_uptime";

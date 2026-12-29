@@ -50,7 +50,6 @@ import {
 import { enqueueTeardowns } from "./teardown-queue";
 import { leftStacksOf } from "./apps/left-stacks";
 import { reapplyDatabaseNetwork } from "./databases/environment-move";
-import { cancelAgentDeploys } from "../deploy/agent-deploy";
 import { IN_PROGRESS } from "./deployments/cancel-and-delete";
 import { deleteReleasedDns, takeAppDns } from "./dns-providers/provision";
 import { loadProviderSecret } from "./dns-providers/tunnels";
@@ -58,6 +57,7 @@ import { handOverFolders } from "./node-grants";
 import type { Capability } from "../types/identity";
 import { teamFounderUserId } from "./members/roster";
 import { crownMember } from "./team-ownership";
+import { cancelAgentDeploys } from "../deploy/agent-deploy-cancel";
 
 export interface DeleteUserTeamImpact {
   teamId: string;

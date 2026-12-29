@@ -18,6 +18,7 @@ import { refusalMessage } from "../deploy/preview-lifecycle/fork-guard";
 import { openOrSyncPreview } from "../deploy/preview-lifecycle/open-sync";
 import { syncPreviewComment } from "../deploy/preview-comment";
 import { parseRequiredLabels } from "../deploy/preview-lifecycle/settings";
+import { messageOf } from "../utils";
 
 export async function handlePullRequestDelivery(
   raw: string,
@@ -155,7 +156,7 @@ export async function handlePullRequestDelivery(
     } catch (e) {
       console.warn(
         `[github-webhook] pull_request #${ev.number} failed for ${app.slug}: ` +
-          (e instanceof Error ? e.message : String(e)),
+          messageOf(e),
       );
     }
   }

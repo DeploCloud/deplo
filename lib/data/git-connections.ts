@@ -8,7 +8,6 @@ import {
   gitConnections as gitConnectionsTable,
   githubInstallation as githubInstallationTable,
 } from "../db/schema/control-plane/integrations";
-import { listInstallationRepos, listRepoBranches } from "../github/app";
 import { getCurrentUser, actorName } from "../auth/current-user";
 import { decryptSecretOrThrow, encryptSecret } from "../crypto";
 import { newId, nowIso } from "../ids";
@@ -39,6 +38,7 @@ import type { GitConnection, GitProviderId } from "../types/git";
 import { randomBytes } from "node:crypto";
 import { UserError, userError } from "../i18n/user-error";
 import { activityText } from "../i18n/activity-text";
+import { listInstallationRepos, listRepoBranches } from "../github/repos";
 
 export interface GitConnectionDTO extends GitConnection {
   appCount: number;

@@ -8,9 +8,9 @@ import { dispatchInstanceAlert } from "../notify/dispatch";
 import { localized } from "../notify/text";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const SUPERFICIAL_KEEP_DAYS = 14;
+const SUPERFICIAL_KEEP_DAYS = 14;
 // Fixed by the operator (2026-12-24): runs and decisions together.
-export const LOG_CAP_BYTES = 1024 ** 3;
+const LOG_CAP_BYTES = 1024 ** 3;
 const BATCH = 500;
 
 // The rows' own bytes: Postgres keeps a table's files at their size after a delete.

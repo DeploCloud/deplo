@@ -2,8 +2,8 @@ import type { UpdateLogEntry } from "../data/update-log";
 import { versionTag } from "../version";
 import { currentSlot, describeAt, nextSlotAt, windowEndAfter } from "./window";
 
-export const SOAK_MS = 24 * 3_600_000;
-export const MAX_FAILED_NIGHTS = 3;
+const SOAK_MS = 24 * 3_600_000;
+const MAX_FAILED_NIGHTS = 3;
 const RETRY_MS = 3_600_000;
 
 export interface AutoUpdateInput {

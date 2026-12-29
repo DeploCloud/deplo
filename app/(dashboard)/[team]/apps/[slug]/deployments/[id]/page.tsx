@@ -44,7 +44,7 @@ import {
   supportsFrameworkDetection,
 } from "@/lib/apps/framework-catalog";
 import { BUILD_METHOD_NAMES } from "@/lib/apps/build-method";
-import { waitOf } from "@/lib/deployment-status";
+import { waitOf } from "@/lib/apps/deployment-status";
 import { DeploymentLogsLockedArt } from "@/components/art/access";
 
 export async function generateMetadata() {

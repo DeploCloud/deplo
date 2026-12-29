@@ -7,7 +7,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { motion, useReducedMotionConfig } from "motion/react";
 import { EXPAND } from "@/components/motion/presets";
-import { scopeListenersToSubtree } from "@/lib/portal-event-scope";
+import { scopeListenersToSubtree } from "@/lib/ui/portal-event-scope";
 import {
   SELECTABLE_CARD,
   SELECTED_RING,

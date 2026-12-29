@@ -1,7 +1,7 @@
 import { parseEnvBlob } from "../../map/env";
 import type { SourceDatabase, SourceDbKind } from "../../model";
-import type { CoolifyDatabase } from "../client";
 import type { CoolifyExtras } from "./extras";
+import type { CoolifyDatabase } from "../api-types";
 
 const DB_KIND: Record<string, SourceDbKind> = {
   postgresql: "postgres",

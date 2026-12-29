@@ -38,10 +38,11 @@ import {
 import type { Toast } from "./host/executor-own";
 import type { ErrorCode, Failure, Group, Outcome } from "./host/protocol";
 import { hostCall, type CallContext } from "./host/sdk-host";
-import { judgeClick, judgeTrigger, openRun, type Trigger } from "./judge";
+import { judgeClick, judgeTrigger } from "./judge";
+import { openRun, type Trigger } from "./judge/run";
 
 // extension-package.md §4: 32 MB unless the manifest says (64 at most), and 10 s for one run.
-export const DEFAULT_MEMORY_MB = 32;
+const DEFAULT_MEMORY_MB = 32;
 export const DEFAULT_TIMEOUT_MS = 10_000;
 
 const skipped = (
@@ -265,7 +266,7 @@ async function runAdmitted(
 }
 
 /** Whether a host is needed: beta features on and an active installation with a worker. */
-export async function hostNeeded(): Promise<boolean> {
+async function hostNeeded(): Promise<boolean> {
   if (!(await betaFeatureOn("extensions"))) return false;
   const [row] = await getDb()
     .select({ id: extensionInstallations.id })

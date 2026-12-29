@@ -6,11 +6,11 @@ import type {
   SourceOrigin,
   SourcePort,
 } from "../../model";
-import type { CoolifyApplication } from "../client";
 import { parseCoolifyFqdns } from "./domains";
 import type { CoolifyExtras } from "./extras";
 import { coolifyGitUrl } from "./git-source";
 import { coolifyNotes } from "./platform-notes";
+import type { CoolifyApplication } from "../api-types";
 
 export function coolifyPorts(
   mappings: string | null | undefined,
@@ -141,9 +141,7 @@ export function coolifyApplication(
   };
 }
 
-export function coolifyHealthCheck(
-  row: CoolifyApplication,
-): HealthCheck | null {
+function coolifyHealthCheck(row: CoolifyApplication): HealthCheck | null {
   if (!row.health_check_enabled) return null;
   const interval = row.health_check_interval ?? HEALTH_CHECK_DEFAULTS.intervalS;
   const timeout = row.health_check_timeout ?? HEALTH_CHECK_DEFAULTS.timeoutS;

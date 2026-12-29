@@ -9,7 +9,7 @@ import type { Caller } from "@deplocloud/sdk/manifest";
 import { newId } from "../../ids";
 import type { CallReply, FromChild, Group, Outcome, ToChild } from "./protocol";
 
-export interface Execution {
+interface Execution {
   slug: string;
   group: Group;
   name: string;
@@ -35,7 +35,7 @@ const RESTART_MS = 1_000;
 // Runs one extension may have waiting or going for one trigger, so a flood of one never refuses another.
 export const RUNS_WAITING = 100;
 // Nobody asks again for an event, and it holds only a few ids.
-export const EVENTS_WAITING = 1_000;
+const EVENTS_WAITING = 1_000;
 
 interface HostState {
   child: ChildProcess | null;

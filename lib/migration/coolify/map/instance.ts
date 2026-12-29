@@ -4,7 +4,7 @@ import type {
   CoolifyScheduledTask,
   CoolifyServer,
   CoolifyUser,
-} from "../client";
+} from "../api-types";
 
 export function coolifyIsPanelHost(row: CoolifyServer): boolean {
   return row.ip?.trim() === "host.docker.internal" || row.id === 0;

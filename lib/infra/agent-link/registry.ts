@@ -22,7 +22,7 @@ export interface AgentLink {
   close(code: number, reason: string): void;
 }
 
-export type AgentLinkEvent =
+type AgentLinkEvent =
   | { type: "up"; serverId: string; hello: HelloResponse }
   | { type: "down"; serverId: string; reason: string };
 

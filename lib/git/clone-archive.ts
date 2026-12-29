@@ -9,9 +9,9 @@ import { cloneHostLabel, type CloneSource } from "./clone-source";
 import { ANON, GithubLimitedError, githubRequest, RAW } from "../github/limit";
 import { userError } from "../i18n/user-error";
 
-export const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
-export const MAX_SOURCE_BYTES = 150 * 1024 * 1024;
-export const MAX_SOURCE_FILES = 5000;
+const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
+const MAX_SOURCE_BYTES = 150 * 1024 * 1024;
+const MAX_SOURCE_FILES = 5000;
 const META_TIMEOUT_MS = 10_000;
 const ARCHIVE_TIMEOUT_MS = 90_000;
 
@@ -21,7 +21,7 @@ export interface SourceFile {
   executable: boolean;
 }
 
-export interface SourceInfo {
+interface SourceInfo {
   ref: string;
   description: string;
 }

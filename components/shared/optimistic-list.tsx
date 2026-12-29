@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { childKey } from "@/lib/optimistic-remove";
+import { childKey } from "@/lib/ui/optimistic-remove";
 import { useOptimisticRemove } from "./use-optimistic-remove";
 
 type OptimisticListApi = {

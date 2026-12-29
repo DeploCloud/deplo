@@ -1,7 +1,7 @@
 // What a lint says, apart from the YAML parser that finds it.
 export type LintSeverity = "error" | "warning" | "info";
 
-export const HOST_ACCESS_RULES: readonly string[] = [
+const HOST_ACCESS_RULES: readonly string[] = [
   "host-privileges",
   "foreign-volume",
   "bind-mount-absolute",

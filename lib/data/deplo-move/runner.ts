@@ -534,7 +534,7 @@ async function runSkippedBootJobs(): Promise<void> {
       "deployment reconcile",
       async () => {
         const { reconcileInFlightDeployments } =
-          await import("../../deploy/build/deployment-state");
+          await import("../../deploy/build/restart-recovery");
         const { startDeployQueue } = await import("../../deploy/deploy-queue");
         await reconcileInFlightDeployments();
         await startDeployQueue();

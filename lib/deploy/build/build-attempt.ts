@@ -34,13 +34,8 @@ import { parseComposeUpArgs } from "../compose-args";
 import type { OverlapStacks } from "../overlap";
 import { cloneWasLimited } from "../github-wait";
 import { warnCrossNetwork } from "./cross-network-warning";
-import {
-  commitOutcome,
-  isCanceled,
-  log,
-  setDep,
-  type DeployTarget,
-} from "./deployment-state";
+import { log, setDep, type DeployTarget } from "./deployment-state";
+import { commitOutcome, isCanceled } from "./deploy-outcome";
 
 export function noCacheForDeploy(build: {
   buildCache: boolean;

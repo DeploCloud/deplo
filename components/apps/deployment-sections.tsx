@@ -8,7 +8,10 @@ import { Bone, Skeleton } from "@/components/ui/skeleton";
 import { DetailRow, DetailRows } from "@/components/apps/detail-rows";
 import { BuildLogStream } from "@/components/apps/build-log-stream";
 import { BuildDuration } from "@/components/apps/build-duration";
-import { isDeploymentLive, type DeployWait } from "@/lib/deployment-status";
+import {
+  isDeploymentLive,
+  type DeployWait,
+} from "@/lib/apps/deployment-status";
 import { cn } from "@/lib/utils";
 import type {
   DeploymentStatus,

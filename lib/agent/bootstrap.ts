@@ -16,7 +16,7 @@ import { userError } from "../i18n/user-error";
 
 const BOOTSTRAP_TTL_MS = 60 * 60_000;
 
-export interface MintedBootstrap {
+interface MintedBootstrap {
   rawToken: string;
   stored: { tokenHash: string; expiresAt: string; usedAt: null };
 }
@@ -122,7 +122,7 @@ export function assertPinnableFingerprint(url: URL, fingerprint: string): void {
   });
 }
 
-export type ControlPlaneCert = {
+type ControlPlaneCert = {
   fingerprint: string;
   insecure: boolean;
   // curl's --pinnedpubkey form: base64 sha256 of the certificate's public key.
@@ -172,7 +172,7 @@ function readCert(url: URL): Promise<ControlPlaneCert> {
   });
 }
 
-export type BootstrapRejection =
+type BootstrapRejection =
   "unknown-token" | "expired-token" | "already-used" | "bad-csr";
 
 export class BootstrapError extends Error {

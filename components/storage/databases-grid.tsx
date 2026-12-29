@@ -40,7 +40,7 @@ import { DB_TYPES } from "@/components/storage/db-engines";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import { gqlAction } from "@/lib/graphql-client";
 import { useServerOrder } from "@/components/shared/use-server-order";
-import { reorderBlock } from "@/lib/reorder-block";
+import { reorderBlock } from "@/lib/ui/reorder-block";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import type { EnvironmentOption } from "./environment-combobox";
 import { NoMatchingDatabasesArt } from "@/components/art/data";

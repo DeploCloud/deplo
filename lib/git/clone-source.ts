@@ -1,5 +1,5 @@
 // https://deplo.build/docs/guides/deploy/deploy-button
-export type CloneHost = "github" | "gitlab";
+type CloneHost = "github" | "gitlab";
 
 export interface CloneSource {
   host: CloneHost;

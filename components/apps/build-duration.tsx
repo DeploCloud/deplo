@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { isDeploymentLive } from "@/lib/deployment-status";
+import { isDeploymentLive } from "@/lib/apps/deployment-status";
 import { formatBuildDuration } from "@/lib/utils";
 import type { DeploymentStatus } from "@/lib/types/deployment";
 

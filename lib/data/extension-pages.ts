@@ -20,11 +20,6 @@ import {
 } from "../extensions/context-token";
 import { assetUrl, installationDir } from "../extensions/files";
 import { extensionMessages, pageText } from "../extensions/locales";
-import {
-  functionPermissionProblem,
-  type FunctionPerson,
-  profileInstallation,
-} from "../extensions/judge";
 import type { Toast } from "../extensions/host/executor-own";
 import { clickRefusal, runWorker } from "../extensions/worker-run";
 import { currentLocale } from "../i18n/request-locale";
@@ -42,6 +37,11 @@ import { cache } from "../request-cache";
 import { betaFeatureOn } from "./beta-features/settings";
 import { isHostingProfile } from "./hosting/profile";
 import { ensureTeamRoles } from "./roles/builtin-roles";
+import {
+  functionPermissionProblem,
+  type FunctionPerson,
+} from "../extensions/judge/function-permission";
+import { profileInstallation } from "../extensions/judge/installation";
 
 type Row = typeof extensionInstallations.$inferSelect;
 

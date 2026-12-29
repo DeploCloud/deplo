@@ -14,7 +14,7 @@ export function logsStreamName(
 }
 
 // One container's logs, or every replica's merged into one stream and tagged `web-1`, `web-2`.
-export function followGroup(
+function followGroup(
   conn: AgentConnection,
   appId: string,
   group: { name: string; replica?: string | null }[],
@@ -43,7 +43,7 @@ export function followGroup(
 type LogContainer = { name: string; replica?: string | null };
 
 // What `resolveLogsTarget` found: the server and the containers to read there.
-export interface LogsPlace {
+interface LogsPlace {
   server: { id: string };
   group: LogContainer[];
 }

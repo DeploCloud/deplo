@@ -34,7 +34,7 @@ function storedErrorParams(
 }
 
 // The params a timeline links: the App's or database's name.
-export const MENTION_PARAMS = ["app", "database"] as const;
+const MENTION_PARAMS = ["app", "database"] as const;
 
 /** The App or database an entry is about, for a message with a `kind` branch. */
 export const namedTarget = (
@@ -105,7 +105,7 @@ export function translateActivity(
   return translator(locale)(key, values as never);
 }
 
-export function isActivityKey(key: string): key is ActivityKey {
+function isActivityKey(key: string): key is ActivityKey {
   let node: unknown = messagesFor(DEFAULT_LOCALE).activity;
   for (const part of key.split(".")) {
     if (typeof node !== "object" || node === null) return false;

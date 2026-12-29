@@ -20,7 +20,7 @@ export function deploEngineFor(kind: string): DatabaseType | null {
   return DB_ENGINE[kind] ?? null;
 }
 
-export interface MappedDatabase {
+interface MappedDatabase {
   type: DatabaseType;
   name: string;
   version: string;

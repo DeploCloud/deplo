@@ -9,8 +9,8 @@ import { ScrollFade } from "@/components/ui/scroll-fade";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { Ping } from "@/components/motion/loops";
 import { useHydrated } from "@/components/shared/use-hydrated";
-import { buildPhases } from "@/lib/build-phases";
-import { isDeploymentLive } from "@/lib/deployment-status";
+import { buildPhases } from "@/lib/apps/build-phases";
+import { isDeploymentLive } from "@/lib/apps/deployment-status";
 import { cn, formatBuildDuration, formatClockTime } from "@/lib/utils";
 import type { DeploymentStatus, LogLine } from "@/lib/types/deployment";
 

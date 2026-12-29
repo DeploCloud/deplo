@@ -27,7 +27,7 @@ import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { projects } from "../../db/schema/control-plane/projects";
 import { packDepx } from "../../extensions/depx-test-helpers";
 import { install } from "../../extensions/host/host-test-helpers";
-import { judgeClick, openRun } from "../../extensions/judge";
+import { judgeClick } from "../../extensions/judge";
 import { runWithLocale } from "../../i18n/request-locale";
 import { UserError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
@@ -58,6 +58,7 @@ import {
 import { updateUserAdmin } from "../members/instance-users";
 import { createRole, updateRole } from "./role-editing";
 import { listRoles } from "./role-list";
+import { openRun } from "../../extensions/judge/run";
 
 const MEMBER = "user_member";
 const VIEWER = "user_viewer";

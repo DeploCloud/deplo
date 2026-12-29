@@ -1,12 +1,10 @@
 import "server-only";
 
-import { hostname } from "node:os";
-import { randomBytes } from "node:crypto";
-
 import { and, eq, inArray, or } from "drizzle-orm";
 
 import {
   acquireLease,
+  leaseOwner,
   AUTO_UPDATE_LEASE,
   releaseLease,
 } from "../scheduler/lease";
@@ -54,7 +52,7 @@ const STATE_KEY = Symbol.for("deplo.auto-updates.scheduler");
 const g = globalThis as unknown as { [STATE_KEY]?: SchedulerState };
 const state: SchedulerState = (g[STATE_KEY] ??= {
   started: false,
-  owner: `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`,
+  owner: leaseOwner(),
   ticking: false,
 });
 
@@ -171,7 +169,7 @@ function announcement(e: UpdateLogEntry) {
   };
 }
 
-export async function announceAutomaticUpdates(): Promise<void> {
+async function announceAutomaticUpdates(): Promise<void> {
   const pending = await unannouncedAutomatic();
   if (pending.length === 0) return;
   const teams = await teamsForInstanceAlerts();

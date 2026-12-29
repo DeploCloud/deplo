@@ -28,7 +28,7 @@ function apiUrl(path: string): string {
   return `${templatesApiBase()}${path}`;
 }
 
-export function templateAssetUrl(path: string): string {
+function templateAssetUrl(path: string): string {
   return apiUrl(templateAssetPathSchema.parse(path));
 }
 
@@ -124,10 +124,7 @@ export async function templateFile(
   return response.text();
 }
 
-export async function getTemplates(
-  query: TemplateListQuery = {},
-  locale?: string,
-) {
+async function getTemplates(query: TemplateListQuery = {}, locale?: string) {
   const parsed = templateListQuerySchema.parse(query);
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(parsed))
@@ -243,7 +240,7 @@ export async function getTemplateVariant(
   return { ...family, variant: selected, compose, config };
 }
 
-export async function templateImageBytes(url: string): Promise<Buffer | null> {
+async function templateImageBytes(url: string): Promise<Buffer | null> {
   try {
     const response = await get(url, "image/webp", IMAGE_TTL);
     if (!response.ok) return null;

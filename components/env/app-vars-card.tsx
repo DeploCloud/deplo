@@ -32,7 +32,7 @@ import { TimeAgo } from "@/components/shared/time-ago";
 import { EnvAuthorCell } from "@/components/env/env-author-cell";
 import { EnvEditButton } from "@/components/env/env-edit-button";
 import { cn } from "@/lib/utils";
-import type { AppBucket } from "@/lib/env-grouping";
+import type { AppBucket } from "@/lib/env/env-grouping";
 import type { EnvVarDTO } from "@/lib/types/env";
 import type { AppEnvGroup } from "@/lib/data/env";
 import type { AppliedSharedVarDTO } from "@/lib/data/shared-vars/app-view";

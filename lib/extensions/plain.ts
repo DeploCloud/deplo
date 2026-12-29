@@ -51,7 +51,7 @@ const SENTENCES = {
   toast: ["ui.toast"],
 } as const;
 
-export type SentenceKey =
+type SentenceKey =
   | keyof typeof SENTENCES
   | "fetch"
   | "fetchConfigurable"
@@ -87,7 +87,7 @@ const SENSITIVE = new Set(
 );
 
 /** A security event is sensitive, and a Deplo action when its capability is (CAPABILITY_META); the instance one carries no flag yet. */
-export function isSensitive(name: string): boolean {
+function isSensitive(name: string): boolean {
   if (SENSITIVE.has(name)) return true;
   if (!isExtensionAction(name)) return false;
   const cap = EXTENSION_ACTIONS[name].capability;

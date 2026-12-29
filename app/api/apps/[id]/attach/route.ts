@@ -9,7 +9,7 @@ import {
 import { inTeamOf } from "@/lib/data/resource-team";
 import * as attach from "@/lib/attach/session";
 import { sessionEventStream } from "@/lib/attach/event-stream";
-import { SessionLimitError } from "@/lib/live-session-guard";
+import { SessionLimitError } from "@/lib/attach/live-session-guard";
 import { connectAgent } from "@/lib/infra/agent-client/connect";
 import { userFacingMessage } from "@/lib/graphql/mask-error";
 import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";

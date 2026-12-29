@@ -10,6 +10,7 @@ import { deployments as deploymentsTable } from "../../db/schema/control-plane/d
 import { normalizeBuildConfig } from "../../frameworks";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
+import type { App } from "../../types/app";
 import { messageOf, usesPastedCompose } from "../../utils";
 import { isOwnImage, stackName } from "../deploy-key";
 import { planDeploySource, type SourcePlan } from "../source";
@@ -34,15 +35,11 @@ import type { PreviewEnvContext } from "./deploy-env";
 import { previewRouteTarget, routableForDeploy } from "./deploy-routes";
 import { applyDomainEditsMadeDuringBuild } from "./domain-edits-during-build";
 import {
-  commitOutcome,
   log,
   setDep,
   setDeployState,
-  settleIfCanceled,
-  settleMove,
-  holdIfSuspended,
-  afterDeployReady,
   targetFor,
+  type DeployTarget,
 } from "./deployment-state";
 import { loadPreviewForDeploy } from "./deploy-run-inputs";
 import { ensureAppCertificates } from "../../data/certificates/sync";
@@ -55,17 +52,110 @@ import { deployFromGit } from "./deploy-from-git";
 import { deployDockerImage, deployRollbackImage } from "./deploy-from-image";
 import { deployFromUpload } from "./deploy-from-upload";
 import { waitForGithub } from "../github-wait";
+import {
+  afterDeployReady,
+  commitOutcome,
+  holdIfSuspended,
+  settleIfCanceled,
+  settleMove,
+} from "./deploy-outcome";
 
 export async function runDeploymentGuarded(depId: string): Promise<void> {
   const resume = await stopBeforeMove(depId).catch(() => null);
   try {
     await runDeployment(depId);
   } catch (e) {
-    log(depId, "error", e instanceof Error ? e.message : String(e));
+    log(depId, "error", messageOf(e));
     await setDep(depId, { status: "error" }, { onlyIfNotCanceled: true });
     await finalizeDeploymentLogs(depId);
   } finally {
     await resume?.();
+  }
+}
+
+/** Moves the row from queued to building; false when it was stopped first, and the deploy ends there. */
+async function claimDeployment(
+  depId: string,
+  target: DeployTarget,
+  started: number,
+): Promise<boolean> {
+  // Claim only while still queued - the terminal CAS covers a cancel during the build, not before it.
+  const claimed = await getDb()
+    .update(deploymentsTable)
+    .set({
+      status: "building",
+      startedAt: new Date(started).toISOString(),
+      waitUntil: null,
+      waitReason: null,
+    })
+    .where(
+      and(
+        eq(deploymentsTable.id, depId),
+        eq(deploymentsTable.status, "queued"),
+      ),
+    )
+    .returning({ id: deploymentsTable.id });
+  if (claimed.length === 0) {
+    await settleIfCanceled(depId, target);
+    await finalizeDeploymentLogs(depId);
+    return false;
+  }
+  publishAppChanged(target.appId);
+  if (!(await setDeployState(target, { status: "building" }))) {
+    log(depId, "warn", "This preview was stopped before its build started.");
+    await setDep(depId, { status: "canceled" });
+    await finalizeDeploymentLogs(depId);
+    return false;
+  }
+  return true;
+}
+
+/** What the app keeps and leaves out of this deploy: data in unnamed volumes, flags that hold an old address. */
+async function adjustForServer(
+  depId: string,
+  project: App,
+  runServerId: string,
+): Promise<void> {
+  const kept = await keepUnnamedVolumes(project.id, runServerId, (m, level) =>
+    log(depId, level ?? "info", m),
+  ).catch((e) => {
+    log(depId, "warn", `Could not read the image's volumes: ${messageOf(e)}`);
+    return [];
+  });
+  if (kept.length) project.volumes = [...(project.volumes ?? []), ...kept];
+  const { args, dropped } = forcedComposeUpArgs(project.composeUpArgs);
+  // They may keep the old container, which still publishes on the address that was given back.
+  if (
+    dropped.length > 0 &&
+    ((await releasesWaitingOn("app", project.id, runServerId)).length > 0 ||
+      (await releasedOn({ ...project, serverId: runServerId })).length > 0)
+  ) {
+    log(
+      depId,
+      "info",
+      `Left out this app's compose flags (${dropped.join(" ")}): an IP address it could publish on was given back, so every service comes up with its current ports.`,
+    );
+    project.composeUpArgs = args.join(" ");
+  }
+}
+
+type DeployPlan = SourcePlan | { kind: "rollback"; image: string; of: string };
+
+function runLeg(
+  ctx: DeployContext,
+  plan: DeployPlan,
+): Promise<DeployLegResult> {
+  switch (plan.kind) {
+    case "rollback":
+      return deployRollbackImage(ctx, plan.image, plan.of);
+    case "docker-image":
+      return deployDockerImage(ctx, plan.image);
+    case "git":
+      return deployFromGit(ctx, plan.repo);
+    case "upload":
+      return deployFromUpload(ctx, plan.upload);
+    default:
+      throw new Error("Nothing to deploy: no Docker image or repository set");
   }
 }
 
@@ -107,65 +197,10 @@ async function runDeployment(depId: string): Promise<void> {
       }
     : null;
 
-  // Claim only while still queued - the terminal CAS covers a cancel during the build, not before it.
-  const claimed = await getDb()
-    .update(deploymentsTable)
-    .set({
-      status: "building",
-      startedAt: new Date(started).toISOString(),
-      waitUntil: null,
-      waitReason: null,
-    })
-    .where(
-      and(
-        eq(deploymentsTable.id, depId),
-        eq(deploymentsTable.status, "queued"),
-      ),
-    )
-    .returning({ id: deploymentsTable.id });
-  if (claimed.length === 0) {
-    await settleIfCanceled(depId, target);
-    await finalizeDeploymentLogs(depId);
-    return;
-  }
-  publishAppChanged(project.id);
-  if (!(await setDeployState(target, { status: "building" }))) {
-    log(depId, "warn", "This preview was stopped before its build started.");
-    await setDep(depId, { status: "canceled" });
-    await finalizeDeploymentLogs(depId);
-    return;
-  }
+  if (!(await claimDeployment(depId, target, started))) return;
 
   try {
-    if (!preview) {
-      const kept = await keepUnnamedVolumes(
-        project.id,
-        runServerId,
-        (m, level) => log(depId, level ?? "info", m),
-      ).catch((e) => {
-        log(
-          depId,
-          "warn",
-          `Could not read the image's volumes: ${messageOf(e)}`,
-        );
-        return [];
-      });
-      if (kept.length) project.volumes = [...(project.volumes ?? []), ...kept];
-      const { args, dropped } = forcedComposeUpArgs(project.composeUpArgs);
-      // They may keep the old container, which still publishes on the address that was given back.
-      if (
-        dropped.length > 0 &&
-        ((await releasesWaitingOn("app", project.id, runServerId)).length > 0 ||
-          (await releasedOn({ ...project, serverId: runServerId })).length > 0)
-      ) {
-        log(
-          depId,
-          "info",
-          `Left out this app's compose flags (${dropped.join(" ")}): an IP address it could publish on was given back, so every service comes up with its current ports.`,
-        );
-        project.composeUpArgs = args.join(" ");
-      }
-    }
+    if (!preview) await adjustForServer(depId, project, runServerId);
     // Nothing host-local happens here: every build method runs on the agent (ADR-0006).
     const { noCache, reason: noCacheReason } = noCacheForDeploy(project.build);
     const forceRecreate = dep.forceRecreate;
@@ -294,7 +329,7 @@ async function runDeployment(depId: string): Promise<void> {
 
     if (!canRecognizeFramework(project)) void setFramework(project.id, null);
 
-    const plan: SourcePlan | { kind: "rollback"; image: string; of: string } =
+    const plan: DeployPlan =
       instantRollback && dep.imageRef && dep.rollbackOf
         ? { kind: "rollback", image: dep.imageRef, of: dep.rollbackOf }
         : planDeploySource(project);
@@ -311,70 +346,12 @@ async function runDeployment(depId: string): Promise<void> {
       if (project.build.buildCacheClearPending)
         await consumeCacheClear(project.id);
     }
-    let leg: DeployLegResult;
-    switch (plan.kind) {
-      case "rollback":
-        leg = await deployRollbackImage(ctx, plan.image, plan.of);
-        break;
-      case "docker-image":
-        leg = await deployDockerImage(ctx, plan.image);
-        break;
-      case "git":
-        leg = await deployFromGit(ctx, plan.repo);
-        break;
-      case "upload":
-        leg = await deployFromUpload(ctx, plan.upload);
-        break;
-      default:
-        throw new Error("Nothing to deploy: no Docker image or repository set");
-    }
-
+    const leg = await runLeg(ctx, plan);
     if (leg.outcome === "stack") return;
-    const buildDurationMs = Date.now() - started;
-    if (leg.outcome === "agent") {
-      const applied = await commitOutcome(
-        depId,
-        target,
-        {
-          status: "ready",
-          readyAt: nowIso(),
-          buildDurationMs,
-          commitSha: leg.commitSha || dep.commitSha,
-        },
-        {
-          status: "active",
-          ...(dep.environment === "production"
-            ? { productionUrl: dep.url || null }
-            : {}),
-        },
-        { rollback: Boolean(dep.rollbackOf) },
-      );
-      if (applied) {
-        log(
-          depId,
-          "success",
-          dep.url
-            ? `Deployment ready at ${dep.url}`
-            : "Deployment ready (no domain - add one to route traffic)",
-        );
-        if (leg.observedPort) await adoptPort(ctx, leg.observedPort, null);
-        if (dep.environment === "production") {
-          await settleMove(depId, project.id, serverId);
-          await holdIfSuspended(depId, project.id);
-        }
-        afterDeployReady(depId, serverId);
-      }
-    } else {
-      await commitOutcome(
-        depId,
-        target,
-        { status: "error", buildDurationMs },
-        { status: "error" },
-      );
-    }
+    await settleLeg(ctx, leg);
   } catch (e) {
     if (await waitForGithub(depId, target, e)) return;
-    log(depId, "error", e instanceof Error ? e.message : String(e));
+    log(depId, "error", messageOf(e));
     await commitOutcome(
       depId,
       target,
@@ -385,5 +362,54 @@ async function runDeployment(depId: string): Promise<void> {
     if (!preview && dep.environment === "production")
       await applyDomainEditsMadeDuringBuild(depId, project.id, routeDomains);
     await finalizeDeploymentLogs(depId);
+  }
+}
+
+async function settleLeg(
+  ctx: DeployContext,
+  leg: Exclude<DeployLegResult, { outcome: "stack" }>,
+): Promise<void> {
+  const { depId, dep, project, target, serverId, started } = ctx;
+  const buildDurationMs = Date.now() - started;
+  if (leg.outcome === "agent") {
+    const applied = await commitOutcome(
+      depId,
+      target,
+      {
+        status: "ready",
+        readyAt: nowIso(),
+        buildDurationMs,
+        commitSha: leg.commitSha || dep.commitSha,
+      },
+      {
+        status: "active",
+        ...(dep.environment === "production"
+          ? { productionUrl: dep.url || null }
+          : {}),
+      },
+      { rollback: Boolean(dep.rollbackOf) },
+    );
+    if (applied) {
+      log(
+        depId,
+        "success",
+        dep.url
+          ? `Deployment ready at ${dep.url}`
+          : "Deployment ready (no domain - add one to route traffic)",
+      );
+      if (leg.observedPort) await adoptPort(ctx, leg.observedPort, null);
+      if (dep.environment === "production") {
+        await settleMove(depId, project.id, serverId);
+        await holdIfSuspended(depId, project.id);
+      }
+      afterDeployReady(depId, serverId);
+    }
+  } else {
+    await commitOutcome(
+      depId,
+      target,
+      { status: "error", buildDurationMs },
+      { status: "error" },
+    );
   }
 }

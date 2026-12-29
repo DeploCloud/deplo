@@ -27,7 +27,6 @@ import {
   stackPublishesOn,
 } from "../../deploy/build/stack-yaml";
 import { rerouteApp } from "../../deploy/build/reroute";
-import { commitOutcome } from "../../deploy/build/deployment-state";
 import { decryptSecret } from "../../crypto";
 import { __settleAlertsForTest } from "../../notify/dispatch";
 import {
@@ -82,6 +81,7 @@ import {
   upFails,
   releaseFixture,
 } from "./release-ports-test-helpers";
+import { commitOutcome } from "../../deploy/build/deploy-outcome";
 
 let capture: FetchCapture | null = null;
 

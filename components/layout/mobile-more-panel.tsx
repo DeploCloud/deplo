@@ -17,7 +17,7 @@ import { TeamAvatar, UserAvatar } from "@/components/shared/user-avatar";
 import { CreateTeamDialog } from "@/components/teams/create-team-dialog";
 import { useCanCreateTeam } from "@/components/teams/team-plan";
 import { useFlatPathname, useRouter } from "@/lib/nav";
-import { teamSwitchDestination } from "@/lib/team-switch";
+import { teamSwitchDestination } from "@/lib/ui/team-switch";
 import { withTeam } from "@/lib/team-path";
 import { NAV } from "./nav-config/main-nav";
 import { MOBILE_TABS } from "./nav-config/mobile-tabs";

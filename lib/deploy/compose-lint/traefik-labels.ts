@@ -31,7 +31,7 @@ const DENIED_OPTIONS = [
 // Deplo decides these itself, so dropping them is not worth a warning.
 const OWNED_KEYS = new Set(["traefik.enable", "traefik.docker.network"]);
 
-export type TraefikLabel =
+type TraefikLabel =
   | { kind: "other" }
   | { kind: "owned" }
   | { kind: "ignored" }

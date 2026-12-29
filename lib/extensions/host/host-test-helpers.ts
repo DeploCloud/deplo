@@ -31,10 +31,9 @@ import type { AgentConnection } from "../../infra/agent-client/connection";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { encryptSecret } from "../../crypto";
 import { nowIso } from "../../ids";
-import { EXTENSION_ACTIONS } from "../catalog";
 import { packDepx } from "../depx-test-helpers";
 
-export const WORKER = readFileSync(
+const WORKER = readFileSync(
   join(import.meta.dirname, "fixture-worker.mjs"),
   "utf8",
 );
@@ -217,6 +216,3 @@ export function fakeLogsAgent(): void {
       }) as unknown as AgentConnection,
   );
 }
-
-export const capabilityOf = (action: (typeof READS)[number]) =>
-  EXTENSION_ACTIONS[action].capability;

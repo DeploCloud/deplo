@@ -7,6 +7,7 @@ import {
   type ErrorKey,
   type ErrorParams,
 } from "../i18n/user-error";
+import { messageOf } from "../utils";
 
 const API = "https://api.cloudflare.com/client/v4";
 export const TUNNEL_TARGET_SUFFIX = ".cfargotunnel.com";
@@ -47,7 +48,7 @@ async function cf<T>(
   } catch (e) {
     throw new CloudflareError(
       "domains.cloudflare.unreachable",
-      { error: e instanceof Error ? e.message : String(e) },
+      { error: messageOf(e) },
       0,
     );
   }

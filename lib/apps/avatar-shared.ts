@@ -8,7 +8,7 @@ export const AVATAR_ACCEPT_ATTR = AVATAR_IMAGE_TYPES.join(",");
 
 export const AVATAR_EDGE_PX = 256;
 
-export const MAX_AVATAR_BYTES = 256 * 1024;
+const MAX_AVATAR_BYTES = 256 * 1024;
 
 export const MAX_AVATAR_STRING_LEN =
   Math.ceil((MAX_AVATAR_BYTES * 4) / 3) + 100;
@@ -21,9 +21,9 @@ export function isValidAvatarValue(value: string): boolean {
   return AVATAR_DATA_URI_RE.test(value);
 }
 
-export const INITIALS_VALUE = "initials";
+const INITIALS_VALUE = "initials";
 
-export const AVATAR_STYLES = {
+const AVATAR_STYLES = {
   glyphs: ["default"],
   planets: ["electric"],
   glass: ["default"],
@@ -114,7 +114,7 @@ export function randomFaceValue(): string {
   return `${pack.style}:${pack.preset}:${seed}`;
 }
 
-export type AvatarTile = {
+type AvatarTile = {
   style: AvatarStyle;
   preset: string;
   seed: string;

@@ -24,7 +24,7 @@ import {
   deriveWwwRedirect,
   hostRow,
   type WwwRedirect,
-} from "../../www-redirect";
+} from "../../domains/www-redirect";
 import type { Domain } from "../../types/domain";
 import {
   assertHostnameClaimable,

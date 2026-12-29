@@ -4,9 +4,9 @@ import type {
 } from "../../agent/gen/index.deplo.agent.v1";
 import type { Server } from "../../types/server";
 
-export type ReadinessSeverity = "pass" | "info" | "warn" | "fail" | "skip";
+type ReadinessSeverity = "pass" | "info" | "warn" | "fail" | "skip";
 
-export type ReadinessGroup =
+type ReadinessGroup =
   "agent" | "docker" | "routing" | "capacity" | "build" | "config";
 
 export interface ReadinessCheck {

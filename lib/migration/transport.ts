@@ -1,6 +1,7 @@
 import { userError } from "../i18n/user-error";
 import { isInstanceAdmin } from "../membership";
 import { fetchPublic } from "../outbound-url";
+import { messageOf } from "../utils";
 
 export const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -78,7 +79,7 @@ export function describeTransportError(
       ? (err.cause as { code?: string } | undefined)
       : undefined;
   const code = typeof cause?.code === "string" ? cause.code : "";
-  const message = err instanceof Error ? err.message : String(err);
+  const message = messageOf(err);
 
   switch (code) {
     case "ECONNREFUSED":

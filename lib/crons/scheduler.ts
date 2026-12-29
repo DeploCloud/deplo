@@ -1,10 +1,8 @@
 import "server-only";
 
-import { hostname } from "node:os";
-import { randomBytes } from "node:crypto";
-
 import {
   acquireLease,
+  leaseOwner,
   releaseLease,
   CRON_SCHEDULER_LEASE,
   LEASE_STALE_MS,
@@ -13,6 +11,7 @@ import { reapInFlightRuns } from "./runner/attempt";
 import { fireDueJobs } from "./runner/fire";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
+import { messageOf } from "../utils";
 
 const TICK_MS = 5_000;
 
@@ -22,10 +21,6 @@ const minuteOf = (d: Date): number => Math.floor(d.getTime() / FIRE_EVERY_MS);
 
 export function shouldFire(now: Date, lastFireAt: Date | null): boolean {
   return lastFireAt === null || minuteOf(now) !== minuteOf(lastFireAt);
-}
-
-function makeOwner(): string {
-  return `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
 }
 
 interface SchedulerState {
@@ -41,7 +36,7 @@ const g = globalThis as unknown as { [STATE_KEY]?: SchedulerState };
 const state: SchedulerState = (g[STATE_KEY] ??= {
   started: false,
   timer: null,
-  owner: makeOwner(),
+  owner: leaseOwner(),
   ticking: false,
   lastFireAt: null,
 });
@@ -79,9 +74,7 @@ export async function runCronSchedulerTick(
       (await schedulesPaused()) ||
       (await fireDueJobs(replayWindow(now), heartbeat));
   } catch (e) {
-    console.error(
-      `[crons] scheduler tick failed: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.error(`[crons] scheduler tick failed: ${messageOf(e)}`);
   } finally {
     if (fire && answered) state.lastFireAt = now;
     state.ticking = false;

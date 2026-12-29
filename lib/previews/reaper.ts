@@ -1,10 +1,8 @@
 import "server-only";
 
-import { randomBytes } from "node:crypto";
-import { hostname } from "node:os";
-
 import {
   acquireLease,
+  leaseOwner,
   PREVIEW_REAPER_LEASE,
   releaseLease,
 } from "../scheduler/lease";
@@ -17,9 +15,9 @@ import {
 } from "../deploy/preview-lifecycle/reaper";
 import { drainTeardowns } from "../data/teardown-queue";
 import { drainMigrationSourceUninstalls } from "../data/migration-import/source-agents";
-import { getPullRequestState } from "../github/app";
 import { flushPendingPreviewComments } from "../deploy/preview-comment";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import { getPullRequestState } from "../github/pull-requests";
 
 const TICK_MS = 60_000;
 
@@ -28,10 +26,6 @@ const SWEEP_INTERVAL_MS = 60 * 60 * 1000;
 const REAP_BATCH = 50;
 
 const STATE_CHECK_BATCH = 50;
-
-function makeOwner(): string {
-  return `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
-}
 
 interface ReaperState {
   started: boolean;
@@ -49,16 +43,14 @@ const g = globalThis as unknown as { [STATE_KEY]?: ReaperState };
 const state: ReaperState = (g[STATE_KEY] ??= {
   started: false,
   timer: null,
-  owner: makeOwner(),
+  owner: leaseOwner(),
   lastSweepAt: 0,
   ticking: false,
   lastRetried: "",
   lastChecked: "",
 });
 
-export async function runPreviewReaperTick(
-  now: Date = new Date(),
-): Promise<void> {
+async function runPreviewReaperTick(now: Date = new Date()): Promise<void> {
   if (await instanceFrozen()) return;
   if (state.ticking) return;
   state.ticking = true;

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
-import { useUrlStep } from "@/lib/wizard-step";
+import { useUrlStep } from "@/lib/ui/wizard-step";
 import { toast } from "sonner";
 
 import type { GithubSelection } from "@/components/apps/github-repo-picker";

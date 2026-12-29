@@ -6,7 +6,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { motion } from "motion/react";
 import { GripVertical } from "lucide-react";
-import { scopeListenersToSubtree } from "@/lib/portal-event-scope";
+import { scopeListenersToSubtree } from "@/lib/ui/portal-event-scope";
 import {
   SELECTABLE_CARD,
   SELECTED_RING,

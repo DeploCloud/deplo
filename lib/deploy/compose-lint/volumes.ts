@@ -71,7 +71,7 @@ export function composeHasHostBindMount(composeYaml: string): boolean {
   return false;
 }
 
-export interface ComposeFileBinding {
+interface ComposeFileBinding {
   filePath: string;
   service: string;
   mountPath: string;

@@ -6,7 +6,7 @@ import { inTeamOf } from "@/lib/data/resource-team";
 import { memberHoldsTeamWide, requireActiveTeamId } from "@/lib/membership";
 import * as logs from "@/lib/logs/session";
 import { sessionEventStream } from "@/lib/attach/event-stream";
-import { SessionLimitError } from "@/lib/live-session-guard";
+import { SessionLimitError } from "@/lib/attach/live-session-guard";
 import { connectAgent } from "@/lib/infra/agent-client/connect";
 import { parseLogWindow } from "@/lib/logs/window";
 import { logMaxDays } from "@/lib/data/instance-settings/settings-store";

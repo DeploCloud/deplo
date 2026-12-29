@@ -27,13 +27,13 @@ import {
   commentStoppedBuilds,
   statusAfterStoppedBuild,
 } from "../../deploy/build/deployment-state";
-import { cancelAgentDeploys } from "../../deploy/agent-deploy";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import { loadDeployment } from "../app-graph-load";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import type { Deployment } from "../../types/deployment";
 import { userError } from "../../i18n/user-error";
+import { cancelAgentDeploys } from "../../deploy/agent-deploy-cancel";
 
 const elapsedBuildMs = sql`case when ${deploymentsTable.startedAt} is null then null else greatest(0, (extract(epoch from (now() - ${deploymentsTable.startedAt})) * 1000)::bigint) end`;
 

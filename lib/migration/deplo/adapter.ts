@@ -21,13 +21,11 @@ import {
 } from "./client";
 import type { DeploExport } from "./export-shape";
 import { instanceFingerprint } from "./instance";
-import {
-  backupDestinationsOf,
-  sourceApplication,
-  sourceDatabase,
-  sourceTree,
-  teamShared,
-} from "./map";
+import { sourceApplication } from "./map/applications";
+import { sourceDatabase } from "./map/databases";
+import { teamShared } from "./map/env";
+import { backupDestinationsOf } from "./map/schedules";
+import { sourceTree } from "./map/tree";
 
 const STOP_DEADLINE_MS = 120_000;
 const STOP_POLL_MS = 1_500;

@@ -3,7 +3,7 @@ import type { InstanceAction } from "@deplocloud/sdk/manifest";
 import type { Capability } from "../types/identity";
 
 // Where a permission reaches: one resource, the whole team, or the whole instance (ADR-0053).
-export type Reach = "resource" | "team" | "instance";
+type Reach = "resource" | "team" | "instance";
 
 // The instance power `requireInstanceAdmin` asks for, carried by the badge for that one action.
 export const INSTANCE = "instance";

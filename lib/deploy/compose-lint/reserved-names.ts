@@ -1,5 +1,5 @@
 // Names Traefik still resolves by DNS on every tenant network - a claimed `deplo` collects its cookies.
-export const RESERVED_SHARED_NETWORK_NAMES = new Set([
+const RESERVED_SHARED_NETWORK_NAMES = new Set([
   "deplo",
   "postgres",
   "traefik",

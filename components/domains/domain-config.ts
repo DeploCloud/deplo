@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { wwwCounterpart, type WwwRedirect } from "@/lib/www-redirect";
+import { wwwCounterpart, type WwwRedirect } from "@/lib/domains/www-redirect";
 import type {
   CertProvider,
   DomainEntrypoint,

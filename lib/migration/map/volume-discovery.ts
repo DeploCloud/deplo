@@ -93,10 +93,7 @@ export function declaredSourceBindMounts(
   return out;
 }
 
-export function stackRelativePath(
-  source: string,
-  baseDir: string,
-): string | null {
+function stackRelativePath(source: string, baseDir: string): string | null {
   const s = source.trim();
   if (s.includes("..")) return null;
   const m = /^\.(?:\/(.*))?$/.exec(s);

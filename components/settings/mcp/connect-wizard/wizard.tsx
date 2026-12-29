@@ -3,7 +3,11 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
-import { setSearchParam, useInitialParam, useUrlStep } from "@/lib/wizard-step";
+import {
+  setSearchParam,
+  useInitialParam,
+  useUrlStep,
+} from "@/lib/ui/wizard-step";
 import { toast } from "sonner";
 import { WizardStepper } from "@/components/shared/wizard-stepper";
 import type { ScopeSelection } from "@/components/settings/tokens/scope-picker/selection";

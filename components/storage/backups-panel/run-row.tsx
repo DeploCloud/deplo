@@ -9,7 +9,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { StatusDot, statusLabel } from "@/components/shared/status-badge";
 import { DocsLink } from "@/components/ui/docs-link";
 import type { BackupRun } from "@/lib/types/backup";
-import { heldParts } from "@/lib/backup-hold";
+import { heldParts } from "@/lib/backups/backup-hold";
 import type { BackupTarget } from "./target";
 import { RunMenu } from "./run-menu";
 import {

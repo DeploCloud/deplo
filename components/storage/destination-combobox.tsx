@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Combobox } from "@/components/shared/combobox";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { probeDestinations } from "@/lib/destination-probe";
+import { probeDestinations } from "@/lib/backups/destination-probe";
 import type { DestinationStatus } from "@/lib/types/backup";
 import type { DestinationOption } from "@/lib/data/destinations/dto";
 import { Spinner } from "@/components/ui/spinner";

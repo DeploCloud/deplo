@@ -43,9 +43,7 @@ export type EntryOwner =
   | { kind: "database"; name: string; logo: string | null; type: DatabaseType };
 
 // shell, from useTranslations or getTranslations: nav labels and the palette's own rows.
-export type PaletteWords = ReturnType<
-  typeof createTranslator<Messages, "shell">
->;
+type PaletteWords = ReturnType<typeof createTranslator<Messages, "shell">>;
 
 export interface Entry {
   id: string;
@@ -330,7 +328,7 @@ export function dbPageEntries(
   ]);
 }
 
-export interface KnownApp {
+interface KnownApp {
   id: string;
   slug: string;
   name: string;
@@ -338,7 +336,7 @@ export interface KnownApp {
   features?: { pullRequests: boolean; cronJobs: boolean; console: boolean };
 }
 
-export interface KnownDatabase {
+interface KnownDatabase {
   id: string;
   name: string;
   type: string;
@@ -443,7 +441,7 @@ export function countOwnedPages(entries: Entry[], query: string): number {
   return matchOwnedPages(entries, query, Number.POSITIVE_INFINITY).length;
 }
 
-export function queryTerms(query: string): string[] {
+function queryTerms(query: string): string[] {
   return query.trim().split(/\s+/).map(foldQuery).filter(Boolean);
 }
 

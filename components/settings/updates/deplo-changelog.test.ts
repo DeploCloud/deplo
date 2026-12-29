@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openRelease } from "@/lib/release-notes";
+import { openRelease } from "@/lib/updates/release-notes";
 import type { Release } from "@/components/settings/updates/deplo-changelog";
 
 const r = (tag: string, over: Partial<Release> = {}): Release => ({

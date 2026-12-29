@@ -30,7 +30,7 @@ export function tailOutput(raw: string): string {
   return `${TRIMMED}\n${body.slice(-CRON_OUTPUT_TAIL_BYTES)}`;
 }
 
-export interface SettleFields {
+interface SettleFields {
   exitCode?: number | null;
   stdout?: string;
   stderr?: string;
@@ -191,10 +191,7 @@ export async function settleOrRetry(
   await settle(r, status, fields, at);
 }
 
-export async function pruneRuns(
-  jobId: string,
-  keepRuns: number,
-): Promise<void> {
+async function pruneRuns(jobId: string, keepRuns: number): Promise<void> {
   await getDb().execute(sql`
     delete from ${cronRunsTable}
     where ${cronRunsTable.jobId} = ${jobId}

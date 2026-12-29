@@ -6,7 +6,7 @@ import type { HealthCheck } from "../types/container";
 import { servicesOf } from "./compose-lint/document";
 
 // An app with a domain and no check of its own is asked for `/` on its port.
-export const DEFAULT_RESTART_PROBE = {
+const DEFAULT_RESTART_PROBE = {
   intervalS: 30,
   timeoutS: 10,
   retries: 3,

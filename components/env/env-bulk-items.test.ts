@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { copyEnvItems, readableEnvItems } from "@/lib/env-bulk";
+import { copyEnvItems, readableEnvItems } from "@/lib/env/env-bulk";
 import { pendingBulkItem } from "./env-bulk-items";
 
 const ITEM = {

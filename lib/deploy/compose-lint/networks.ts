@@ -8,6 +8,7 @@ import {
   isTenantNetworkName,
 } from "../network";
 import {
+  asRecord,
   composeTruthy,
   interpolates,
   isInterpolated,
@@ -26,11 +27,6 @@ export function serviceClaimedNames(name: string, svc: unknown): string[] {
   return out;
 }
 
-const rec = (v: unknown) =>
-  v && typeof v === "object" && !Array.isArray(v)
-    ? (v as Record<string, unknown>)
-    : null;
-
 /** The services of the same file one extends, nearest first: compose merges them into it. */
 export function extendedServices(
   services: Record<string, unknown>,
@@ -38,14 +34,14 @@ export function extendedServices(
 ): string[] {
   const seen = new Set([name]);
   for (let at = name; ;) {
-    const ext = rec(services[at])?.extends;
+    const ext = asRecord(services[at])?.extends;
     const base =
       typeof ext === "string"
         ? ext
-        : rec(ext)?.file == null
-          ? rec(ext)?.service
+        : asRecord(ext)?.file == null
+          ? asRecord(ext)?.service
           : null;
-    if (typeof base !== "string" || !rec(services[base]) || seen.has(base))
+    if (typeof base !== "string" || !asRecord(services[base]) || seen.has(base))
       return [...seen].slice(1);
     seen.add((at = base));
   }
@@ -56,10 +52,10 @@ export function inheritExtendedHostnames(
   services: Record<string, unknown>,
 ): void {
   for (const [name, raw] of Object.entries(services)) {
-    const svc = rec(raw);
+    const svc = asRecord(raw);
     if (!svc || svc.hostname != null || svc.extends == null) continue;
     const host = extendedServices(services, name)
-      .map((base) => rec(services[base])!.hostname)
+      .map((base) => asRecord(services[base])!.hostname)
       .find((h) => h != null);
     if (host != null) svc.hostname = host;
   }
@@ -231,9 +227,9 @@ function foreignNetworkKeys(networks: Record<string, unknown>): string[] {
 
 // The server routes a network's subnet to its bridge, so a public range takes that traffic from everyone on it.
 function takesPublicRange(ipam: unknown): boolean {
-  const config = rec(ipam)?.config;
+  const config = asRecord(ipam)?.config;
   return (Array.isArray(config) ? config : []).some((c) => {
-    const subnet = rec(c)?.subnet;
+    const subnet = asRecord(c)?.subnet;
     if (subnet == null) return false;
     const [address, prefix] = String(subnet).trim().split("/");
     const bits = Number(prefix);

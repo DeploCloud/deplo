@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/ui/info-tip";
-import { regenerateAutoDomain } from "@/lib/auto-domain-suggestion";
+import { regenerateAutoDomain } from "@/lib/domains/auto-domain-suggestion";
 
 export function DomainNameField({
   id,

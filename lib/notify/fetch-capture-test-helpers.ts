@@ -1,4 +1,4 @@
-export interface CapturedCall {
+interface CapturedCall {
   url: string;
   method: string;
   headers: Record<string, string>;

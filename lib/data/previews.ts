@@ -26,10 +26,6 @@ import {
   type PreviewForkPolicy,
 } from "../deploy/preview-lifecycle/settings";
 import { isValidPreviewBaseDomain } from "../deploy/domains";
-import {
-  listOpenPullRequests,
-  type GithubPullRequestSummary,
-} from "../github/app";
 import { githubFullName } from "../github/repo-id";
 import type { AccessRequirement } from "../git/provider-access";
 import { newId, nowIso } from "../ids";
@@ -43,6 +39,10 @@ import { assertServerAccessibleTx } from "./servers/team-access";
 import { assertServerChoiceAllowed } from "./team-lifecycle/ceiling";
 import { requireAppCapability, requireNodeCapability } from "./node-access";
 import { userError } from "../i18n/user-error";
+import {
+  type GithubPullRequestSummary,
+  listOpenPullRequests,
+} from "../github/pull-requests";
 
 /** `offline`: its server stopped or was emptied; the next push or a redeploy places it again. */
 export type PreviewState =

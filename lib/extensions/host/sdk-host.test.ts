@@ -23,9 +23,9 @@ import {
 } from "../../db/schema/control-plane/extensions";
 import { teams, users } from "../../db/schema/control-plane/identity";
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
-import { openRun } from "../judge";
 import { CALLS_PER_RUN } from "./protocol";
 import { type CallContext, hostCall } from "./sdk-host";
+import { openRun } from "../judge/run";
 
 const STAFF = "user_staff";
 const APP = "prj_customer";

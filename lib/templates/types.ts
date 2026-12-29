@@ -9,7 +9,7 @@ import type {
 export type TemplateListQuery = z.input<typeof templateListQuerySchema>;
 
 export type ApiTemplate = z.output<typeof apiTemplateSchema>;
-export type ApiTemplateVariant = z.output<typeof apiTemplateVariantSchema>;
+type ApiTemplateVariant = z.output<typeof apiTemplateVariantSchema>;
 export type Storefront = z.output<typeof storefrontSchema>;
 
 export const DEFAULT_VARIANT_SLUG = "default";

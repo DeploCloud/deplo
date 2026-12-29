@@ -2,11 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { detectMigrationSource } from "./detect";
-import { __resetCoolifyRateLimitForTest } from "./coolify/client";
 import {
   __resetMigrationFetchForTest,
   __setMigrationFetchForTest,
 } from "./transport";
+import { __resetCoolifyRateLimitForTest } from "./coolify/request";
 
 const DOKPLOY_KEY = "dok_1a2b3c4d5e6f7g8h";
 const COOLIFY_TOKEN = "3|abcdefghijklmnopqrstuvwxyz012345";

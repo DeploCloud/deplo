@@ -34,7 +34,7 @@ import {
 import { appCapabilitiesForTeam, requireAppCapability } from "../node-access";
 import { withKeyedLock } from "../keyed-mutex";
 import { followSuspendedHosts } from "../team-lifecycle/suspended-page";
-import type { WwwRedirect } from "../../www-redirect";
+import type { WwwRedirect } from "../../domains/www-redirect";
 import type {
   CertProvider,
   Domain,

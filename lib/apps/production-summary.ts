@@ -2,7 +2,7 @@ import type { App } from "@/lib/types/app";
 import { usesPastedCompose } from "@/lib/utils";
 
 // A key under app.production.hint; `branch` or `image` fills its <code>.
-export interface ProductionHint {
+interface ProductionHint {
   auto: boolean;
   kind:
     | "pastedCompose"
@@ -65,7 +65,7 @@ export interface RuntimeLike {
 }
 
 // `dot` is a StatusDot status; `rank` puts what needs a look first; `state` is a key under app.containers.state.
-export interface ContainerRow {
+interface ContainerRow {
   key: string;
   label: string;
   state:

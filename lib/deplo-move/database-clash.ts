@@ -1,5 +1,5 @@
 // A database answers at `db-<slug>`, unique per server only: two old servers can each have one, and one server here cannot.
-export interface ClashServer {
+interface ClashServer {
   id: string;
   name: string;
   databaseHosts?: { id: string; name: string; host: string }[];

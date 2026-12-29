@@ -44,13 +44,7 @@ export function renameDatabaseHosts(
   return touched;
 }
 
-export const SHARED_REF_LEVELS = [
-  "team",
-  "project",
-  "environment",
-  "server",
-] as const;
-export type SharedRefLevel = (typeof SHARED_REF_LEVELS)[number];
+export type SharedRefLevel = "team" | "project" | "environment" | "server";
 
 export interface SharedRef {
   key: string;

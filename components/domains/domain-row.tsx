@@ -19,7 +19,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { RowActions } from "@/components/shared/row-actions";
 import { cn } from "@/lib/utils";
-import { domainRoutingWarning } from "@/lib/domain-issues";
+import { domainRoutingWarning } from "@/lib/domains/domain-issues";
 import { DnsRecordHint } from "./dns-record-hint";
 import { DomainNameField } from "./domain-name-field";
 import {
@@ -44,13 +44,13 @@ import {
 } from "@/components/shared/optimistic-list";
 import { gqlAction } from "@/lib/graphql-client";
 import { useAppCan } from "@/components/apps/app-capabilities";
-import { deriveWwwRedirect } from "@/lib/www-redirect";
+import { deriveWwwRedirect } from "@/lib/domains/www-redirect";
 import type { Domain } from "@/lib/types/domain";
 import type { DomainDnsHints } from "@/lib/data/domains/dns-check";
 import { DocsLink } from "@/components/ui/docs-link";
 import { DomainBadges } from "./domain-badges";
 import { AutoDnsField } from "./auto-dns-field";
-import { coveringZone } from "@/lib/dns-zone";
+import { coveringZone } from "@/lib/domains/dns-zone";
 import { Spinner } from "@/components/ui/spinner";
 import { SlotChips } from "@/components/extensions/slot-chips";
 

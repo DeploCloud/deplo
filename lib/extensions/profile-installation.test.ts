@@ -6,7 +6,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { writeProfileAtBoot } from "../data/hosting/profile";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { makeTestDb, truncateAll } from "../db/test-harness";
-import { profileInstallation } from "./judge";
+import { profileInstallation } from "./judge/installation";
 
 let pg: PGlite;
 

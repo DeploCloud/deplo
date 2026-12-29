@@ -19,7 +19,7 @@ import {
   normalizeHexColor,
   readableTextColor,
 } from "@/lib/utils";
-import { FOLDER_COLORS } from "@/lib/folder-colors";
+import { FOLDER_COLORS } from "@/lib/apps/folder-colors";
 import type { Messages } from "@/lib/i18n/catalog";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 

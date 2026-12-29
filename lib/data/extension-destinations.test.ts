@@ -23,13 +23,7 @@ import {
 } from "../outbound-url";
 import { encryptSecret } from "../crypto";
 import { hostCall } from "../extensions/host/sdk-host";
-import {
-  ExtensionForbidden,
-  judge,
-  openRun,
-  type Run,
-  type Trigger,
-} from "../extensions/judge";
+import { judge } from "../extensions/judge";
 import {
   approveDestination,
   listDestinations,
@@ -46,6 +40,8 @@ import {
   seedProfile,
   withInstanceBadge,
 } from "./instance-actions/instance-test-helpers";
+import { ExtensionForbidden } from "../extensions/judge/refusal";
+import { openRun, type Run, type Trigger } from "../extensions/judge/run";
 
 const STAFF = "user_staff";
 const SLUG = "hosting";

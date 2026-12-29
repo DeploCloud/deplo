@@ -36,7 +36,6 @@ import { invalidateFrozen } from "../deplo-move/freeze";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { startDeployment } from "../../deploy/build/deploy-start";
-import { holdIfSuspended } from "../../deploy/build/deployment-state";
 import {
   __resetQueueForTest,
   __setRunnerForTest,
@@ -103,6 +102,7 @@ import { listRoles } from "../roles/role-list";
 import { resetRole } from "../roles/builtin-roles";
 import { createRole } from "../roles/role-editing";
 import { updateMember } from "../members/assignment";
+import { holdIfSuspended } from "../../deploy/build/deploy-outcome";
 
 const STAFF = "user_staff";
 const MEMBER = "user_member";

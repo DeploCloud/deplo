@@ -8,16 +8,20 @@ import { teamSlugById } from "../data/teams";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { appPreviews as appPreviewsTable } from "../db/schema/control-plane/deployments";
-import { TransientGithubError, upsertPullRequestComment } from "../github/app";
 import { GithubLimitedError } from "../github/limit";
 import { githubFullName } from "../github/repo-id";
 import { PUBLIC_URL_PLACEHOLDER, resolveManifestBaseUrl } from "../public-url";
 import { withTeam } from "../team-path";
 import { brandName } from "../branding/current";
+import { messageOf } from "../utils";
+import {
+  TransientGithubError,
+  upsertPullRequestComment,
+} from "../github/pull-requests";
 
 const MARKER = "<!-- deplo-preview -->";
 
-export type PreviewCommentState =
+type PreviewCommentState =
   | { kind: "building" }
   | { kind: "ready" }
   | { kind: "failed" }
@@ -86,7 +90,7 @@ export function previewCommentBody(input: {
   return parts.join("\n") + "\n";
 }
 
-export const COMMENT_RETRY_DELAYS_MS = [2_000, 6_000, 15_000];
+const COMMENT_RETRY_DELAYS_MS = [2_000, 6_000, 15_000];
 
 export async function retryTransient<T>(
   fn: () => Promise<T>,
@@ -239,8 +243,6 @@ async function postPreviewComment(
   } catch (e) {
     if (e instanceof GithubLimitedError || e instanceof TransientGithubError)
       await setPending(previewId, pendingOf(state)).catch(() => {});
-    console.warn(
-      `[deplo-pr-comment] ${previewId}: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.warn(`[deplo-pr-comment] ${previewId}: ${messageOf(e)}`);
   }
 }

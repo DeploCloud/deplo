@@ -19,7 +19,7 @@ import {
   type ReleaseNoteItem,
   type ReleaseNoteType,
   type ParsedReleaseNotes,
-} from "@/lib/release-notes";
+} from "@/lib/updates/release-notes";
 import { cn } from "@/lib/utils";
 import {
   NoReleasesArt,

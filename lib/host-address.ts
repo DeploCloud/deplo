@@ -1,7 +1,7 @@
 // One spelling per address: an IPv6 literal is stored bare and compressed, and bracketed only where a port follows.
 export type HostKind = "ipv4" | "ipv6" | "hostname";
 
-export interface HostAddress {
+interface HostAddress {
   kind: HostKind;
   host: string;
 }
@@ -69,7 +69,7 @@ export function clientKeyAddress(raw: string): string {
   return `${groups.slice(0, 4).join(":")}::/64`;
 }
 
-export function bracketHost(host: string): string {
+function bracketHost(host: string): string {
   return host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
 }
 
@@ -77,7 +77,7 @@ export function formatHostPort(host: string, port: number | string): string {
   return `${bracketHost(host)}:${port}`;
 }
 
-export interface DnsRecord {
+interface DnsRecord {
   type: "A" | "AAAA";
   value: string;
 }

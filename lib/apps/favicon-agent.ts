@@ -38,14 +38,14 @@ const HTTP_PROBE_CAPABILITY = "http-probe";
 const MAX_HTML_BYTES = 256 * 1024;
 const MAX_REDIRECTS = 2;
 
-export interface FaviconFileLister {
+interface FaviconFileLister {
   listFiles(
     slug: string,
     path: string,
   ): Promise<{ path: string; name: string; kind: string; size: number }[]>;
 }
 
-export interface FaviconFileReader {
+interface FaviconFileReader {
   readFile(
     slug: string,
     path: string,
@@ -125,7 +125,7 @@ export async function readFilesDirBytes(
   });
 }
 
-export interface DetectedFaviconBytes {
+interface DetectedFaviconBytes {
   path: string;
   bytes: Buffer;
   mime?: string;
@@ -169,7 +169,7 @@ export interface IconProbeRoute {
   stripPrefix: boolean;
 }
 
-export interface FaviconHttpProber {
+interface FaviconHttpProber {
   hello(): Promise<{ capabilities: string[] }>;
   probeHttp(req: {
     appId: string;

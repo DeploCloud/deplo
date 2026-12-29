@@ -25,7 +25,7 @@ import { nowIso } from "../ids";
 
 // extension-decisions.md §4e: 5 failures in 10 minutes, then waits of 1 m, 5 m, 30 m, 2 h and 6 h.
 export const FAILURES_TO_PAUSE = 5;
-export const FAILURE_WINDOW_MS = 10 * 60_000;
+const FAILURE_WINDOW_MS = 10 * 60_000;
 export const BACKOFF_MS = [
   60_000,
   5 * 60_000,

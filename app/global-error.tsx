@@ -3,7 +3,7 @@
 import type * as React from "react";
 import { useEffect, useSyncExternalStore } from "react";
 import { PageUpdatingGraphic, PanelDownGraphic } from "@/components/art/scenes";
-import { recoverableError, reloadWhenBack } from "@/lib/stale-build";
+import { recoverableError, reloadWhenBack } from "@/lib/ui/stale-build";
 import { lastBrandName } from "@/components/brand/brand-provider";
 import {
   DEFAULT_LOCALE,

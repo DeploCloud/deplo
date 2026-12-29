@@ -1,14 +1,14 @@
 import { nextCronRunInZone, zoneParts } from "../crons/cron-tz";
 
 // https://deplo.build/docs/operations/update#automatic-updates
-export const SLOTS = 3;
+const SLOTS = 3;
 const HOUR_MS = 3_600_000;
 
 export function slotHours(start: number): number[] {
   return Array.from({ length: SLOTS }, (_, i) => (start + i) % 24);
 }
 
-export interface Slot {
+interface Slot {
   start: Date;
   windowStart: Date;
   last: boolean;

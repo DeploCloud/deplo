@@ -1,4 +1,5 @@
 import { brandName } from "../branding/current";
+import { isRecord } from "./compose-lint/document";
 
 // `deplo/<key>:<deployment>` is where every Deplo build is tagged (deployImageRef); a name a user writes
 // there would run, on a shared server, the image Deplo built for another app.
@@ -10,9 +11,6 @@ const DOCKER_HUB = new Set([
 ]);
 
 type Rec = Record<string, unknown>;
-const isRec = (v: unknown): v is Rec =>
-  Boolean(v) && typeof v === "object" && !Array.isArray(v);
-
 /** "deplo" when the image lands in deplo/ on Docker Hub, "unknown" when a variable fills the part that decides it. */
 export function deploImageClaim(ref: string): "deplo" | "unknown" | null {
   const r = ref.trim().toLowerCase().split("@")[0];
@@ -61,12 +59,13 @@ function imageSafe(name: string): string {
 // compose resolves `extends` itself, so a service extending one that builds builds too.
 function buildsImage(services: Rec, name: string, seen: Set<string>): boolean {
   const svc = Object.hasOwn(services, name) ? services[name] : null;
-  if (!isRec(svc) || seen.has(name)) return false;
+  if (!isRecord(svc) || seen.has(name)) return false;
   if (svc.build != null) return true;
   seen.add(name);
   const ext = svc.extends;
-  if (isRec(ext) && ext.file != null) return true;
-  const base = typeof ext === "string" ? ext : isRec(ext) ? ext.service : null;
+  if (isRecord(ext) && ext.file != null) return true;
+  const base =
+    typeof ext === "string" ? ext : isRecord(ext) ? ext.service : null;
   return typeof base === "string" && buildsImage(services, base, seen);
 }
 
@@ -80,7 +79,7 @@ export function stackBuilds(services: Rec): {
   for (const [name, svc] of Object.entries(services)) {
     if (!buildsImage(services, name, new Set())) continue;
     built.add(name);
-    if (isRec(svc) && typeof svc.image === "string" && svc.image.trim())
+    if (isRecord(svc) && typeof svc.image === "string" && svc.image.trim())
       images.add(svc.image.trim());
   }
   return { services: built, images };
@@ -92,14 +91,14 @@ function imageRefsBesideImage(svc: Rec): string[] {
   if (Array.isArray(svc.volumes))
     for (const v of svc.volumes)
       if (
-        isRec(v) &&
+        isRecord(v) &&
         typeof v.source === "string" &&
         (v.type === "image" ||
           (typeof v.type === "string" && v.type.includes("$")))
       )
         out.push(v.source);
-  const ac = isRec(svc.build) ? svc.build.additional_contexts : null;
-  const contexts = isRec(ac)
+  const ac = isRecord(svc.build) ? svc.build.additional_contexts : null;
+  const contexts = isRecord(ac)
     ? Object.values(ac)
     : Array.isArray(ac)
       ? ac.map((e) => String(e).split("=").slice(1).join("="))
@@ -116,7 +115,7 @@ export function serviceDeploImage(
 ): { service: string; image: string; claim: "deplo" | "unknown" } | null {
   const built = stackBuilds(services);
   for (const [service, svc] of Object.entries(services)) {
-    if (!isRec(svc)) continue;
+    if (!isRecord(svc)) continue;
     for (const ref of imageRefsBesideImage(svc)) {
       const claim = deploImageClaim(ref);
       if (claim) return { service, image: ref, claim };
@@ -147,11 +146,11 @@ export function nameBuiltImages(
     const to = nameFor(service, from);
     if (from) renamed.set(from, to);
     svc.image = to;
-    if (isRec(svc.build)) delete svc.build.tags;
+    if (isRecord(svc.build)) delete svc.build.tags;
     out.push({ service, from, to });
   }
   for (const [service, svc] of Object.entries(services)) {
-    if (built.services.has(service) || !isRec(svc)) continue;
+    if (built.services.has(service) || !isRecord(svc)) continue;
     const from = typeof svc.image === "string" ? svc.image.trim() : "";
     const to = renamed.get(from);
     if (!to) continue;

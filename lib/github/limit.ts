@@ -39,7 +39,7 @@ export function limitReason(bucket: string): string {
   return "GitHub's hourly limit for this GitHub App is used up.";
 }
 
-export function limitMessage(bucket: string, until: string): string {
+function limitMessage(bucket: string, until: string): string {
   const minutes = Math.max(
     1,
     Math.ceil((Date.parse(until) - Date.now()) / 60_000),
@@ -93,7 +93,7 @@ const header = (res: Response, name: string): number | null => {
 };
 
 /** When GitHub's answer says to stop: its reset, its retry-after, or a minute for a limit it does not time. */
-export async function limitedUntil(res: Response): Promise<string | null> {
+async function limitedUntil(res: Response): Promise<string | null> {
   if (res.status !== 403 && res.status !== 429) return null;
   const retryAfter = header(res, "retry-after");
   if (retryAfter !== null)
@@ -114,7 +114,7 @@ export async function limitedUntil(res: Response): Promise<string | null> {
 }
 
 /** Keeps what GitHub said about the budget; the error to throw when it said stop. */
-export async function recordGithubAnswer(
+async function recordGithubAnswer(
   bucket: string,
   res: Response,
 ): Promise<GithubLimitedError | null> {

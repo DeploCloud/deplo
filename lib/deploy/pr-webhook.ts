@@ -21,7 +21,7 @@ export interface RawPullRequestPayload {
   };
 }
 
-export interface PullRequestEvent {
+interface PullRequestEvent {
   action: string;
   number: number;
   title: string;
@@ -48,7 +48,7 @@ export interface PreviewTriggerConfig {
   requiredLabels: string[];
 }
 
-export type PreviewSkipReason =
+type PreviewSkipReason =
   | "previews-off"
   | "base-branch"
   | "draft"
@@ -56,7 +56,7 @@ export type PreviewSkipReason =
   | "action"
   | "label";
 
-export type PreviewIntent =
+type PreviewIntent =
   | { kind: "deploy" }
   | { kind: "destroy" }
   | { kind: "sync" }

@@ -1,8 +1,5 @@
 import "server-only";
 
-import { hostname } from "node:os";
-import { randomBytes } from "node:crypto";
-
 import {
   and,
   eq,
@@ -34,22 +31,20 @@ import {
 } from "../crons/cron-tz";
 import {
   acquireLease,
+  leaseOwner,
   releaseLease,
   BACKUP_SCHEDULER_LEASE,
   LEASE_STALE_MS,
 } from "../scheduler/lease";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
+import { messageOf } from "../utils";
 
 const TICK_MS = 60_000;
 
 const ORPHAN_SWEEP_EVERY_MS = 24 * 60 * 60_000;
 // ponytail: "quieter" is a fixed 15 min off the scheduled minute's burst; read the server's load if that falls short.
 const PAUSE_RETRY_MS = 15 * 60_000;
-
-function makeOwner(): string {
-  return `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
-}
 
 interface SchedulerState {
   started: boolean;
@@ -68,7 +63,7 @@ const g = globalThis as unknown as { [STATE_KEY]?: SchedulerState };
 const state: SchedulerState = (g[STATE_KEY] ??= {
   started: false,
   timer: null,
-  owner: makeOwner(),
+  owner: leaseOwner(),
   lastFired: new Map(),
   ticking: false,
   lastTickAt: null,
@@ -145,7 +140,7 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
       } catch (e) {
         console.warn(
           `[backups] schedule ${b.id} has an unusable timezone ${b.timezone}: ` +
-            `${e instanceof Error ? e.message : String(e)}`,
+            `${messageOf(e)}`,
         );
         continue;
       }
@@ -189,9 +184,7 @@ export async function runSchedulerTick(now: Date = new Date()): Promise<void> {
         await drainBackupSweeps();
         await sweepOrphanedBackupArtifacts();
       } catch (e) {
-        console.warn(
-          `[backups] orphan sweep failed: ${e instanceof Error ? e.message : String(e)}`,
-        );
+        console.warn(`[backups] orphan sweep failed: ${messageOf(e)}`);
       }
     }
   } catch (e) {
@@ -261,15 +254,11 @@ async function runLane(
       // Turned off while it ran: nothing is left waiting for the day it is turned on again.
       .where(and(eq(backupsTable.id, b.id), eq(backupsTable.enabled, true)));
   } catch (e) {
-    console.warn(
-      `[backups] scheduled backup ${b.id} errored: ${e instanceof Error ? e.message : String(e)}`,
-    );
+    console.warn(`[backups] scheduled backup ${b.id} errored: ${messageOf(e)}`);
   } finally {
     state.lanes.delete(lane);
     await drainQueue(now).catch((e) =>
-      console.warn(
-        `[backups] queue drain failed: ${e instanceof Error ? e.message : String(e)}`,
-      ),
+      console.warn(`[backups] queue drain failed: ${messageOf(e)}`),
     );
   }
 }

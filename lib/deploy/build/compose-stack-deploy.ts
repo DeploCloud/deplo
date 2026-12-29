@@ -46,16 +46,16 @@ import {
   sourceComposeDir,
 } from "./source-compose";
 import { appEnv, appEnvKeys, type PreviewEnvContext } from "./deploy-env";
+import { log, type DeployTarget } from "./deployment-state";
+import { messageOf } from "../../utils";
 import {
-  commitOutcome,
-  log,
-  settleMove,
-  holdIfSuspended,
   afterDeployReady,
-  type DeployTarget,
-} from "./deployment-state";
+  commitOutcome,
+  holdIfSuspended,
+  settleMove,
+} from "./deploy-outcome";
 
-export interface ComposeStackApp {
+interface ComposeStackApp {
   id: string;
   teamId: string;
   environmentId?: string | null;
@@ -70,7 +70,7 @@ export interface ComposeStackApp {
   volumes?: VolumeMount[] | null;
 }
 
-export interface ComposeStackOpts {
+interface ComposeStackOpts {
   depId: string;
   // Set for a stack read from the app's own source: its paths live in the agent's working copy.
   sourceDir?: string;
@@ -355,11 +355,7 @@ export async function deploySourceComposeStack(
     for (const note of prepared.notes) log(depId, "info", note);
     stored = prepared.yaml;
   } catch (e) {
-    await finishComposeStack(
-      opts,
-      false,
-      e instanceof Error ? e.message : String(e),
-    );
+    await finishComposeStack(opts, false, messageOf(e));
     return { deployed: false };
   }
   const primary = detectDefaultApp(stored);

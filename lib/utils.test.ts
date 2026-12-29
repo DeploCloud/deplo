@@ -19,7 +19,7 @@ import {
   shortId,
   tintedCardStyle,
 } from "./utils";
-import { FOLDER_COLORS } from "./folder-colors";
+import { FOLDER_COLORS } from "./apps/folder-colors";
 
 test("isHexColor accepts 3/6-digit hex (with or without #, any case), rejects junk", () => {
   for (const ok of ["#fff", "fff", "#3b82f6", "3B82F6", "  #abc  "]) {

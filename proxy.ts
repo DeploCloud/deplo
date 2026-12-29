@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { templatesApiBase } from "@/lib/templates/api-base";
-import { isWildcardDnsHost } from "@/lib/www-redirect";
+import { isWildcardDnsHost } from "@/lib/domains/www-redirect";
 import {
   ACTIVE_TEAM_COOKIE,
   ACTIVE_TEAM_TTL_SECONDS,

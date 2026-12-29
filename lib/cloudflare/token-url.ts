@@ -1,5 +1,5 @@
 // Prefills the token form with what the panel's tunnel needs; Cloudflare drops a key it does not know.
-export const CLOUDFLARE_TOKEN_PERMISSIONS = [
+const CLOUDFLARE_TOKEN_PERMISSIONS = [
   { key: "argotunnel", type: "edit" },
   { key: "dns", type: "edit" },
   { key: "zone", type: "read" },

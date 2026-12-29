@@ -6,7 +6,6 @@ import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { pendingTeardowns } from "../../db/schema/control-plane/deployments";
 import { users } from "../../db/schema/control-plane/identity";
-import { commitOutcome } from "../../deploy/build/deployment-state";
 import { rerouteApp } from "../../deploy/build/reroute";
 import {
   seedDeployment,
@@ -42,6 +41,7 @@ import {
   setWeb,
   survives,
 } from "./release-ports-test-helpers";
+import { commitOutcome } from "../../deploy/build/deploy-outcome";
 
 releaseFixture();
 

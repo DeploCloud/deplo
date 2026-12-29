@@ -86,7 +86,7 @@ export async function retryPreviewTeardown(
   return teardownPreviewStack(p);
 }
 
-export const PREVIEW_CLOSED_RETENTION_DAYS = 7;
+const PREVIEW_CLOSED_RETENTION_DAYS = 7;
 
 export async function pruneClosedPreviews(
   now: Date,

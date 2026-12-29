@@ -1,6 +1,6 @@
 export const MINUTES_PER_DAY = 24 * 60;
 
-export interface LogWindow {
+interface LogWindow {
   sinceUnix: number;
   timestamps: boolean;
 }

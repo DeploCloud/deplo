@@ -6,7 +6,6 @@ import { eq } from "drizzle-orm";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
-import { holdIfSuspended } from "../../deploy/build/deployment-state";
 import { stopBeforeMove } from "../../deploy/build/move-start";
 import { AgentUnreachableError } from "../../infra/agent-client/errors";
 import type { AppStatus } from "../../types/app";
@@ -45,6 +44,7 @@ import {
   runLifecycleSweep,
   stopWhatCameBack,
 } from "./sweep";
+import { holdIfSuspended } from "../../deploy/build/deploy-outcome";
 
 suspensionFixture();
 

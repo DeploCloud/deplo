@@ -7,7 +7,7 @@ import {
 } from "@/components/apps/stream-session";
 import { type LogTimeline } from "@/components/logs/timeline-menu";
 import type { AppRuntimeView } from "@/components/apps/use-app-runtime";
-import { stripAnsi } from "@/lib/ansi";
+import { stripAnsi } from "@/lib/logs/ansi";
 import { mergeLogBurst } from "@/lib/logs/merge";
 import { nextReattach, nextReopen } from "@/lib/logs/reattach";
 import { splitTimestamp } from "@/lib/logs/window";
@@ -17,7 +17,7 @@ import {
   emptyParse,
   type ParseState,
 } from "@/lib/logs/incremental-parse";
-import { detectLogLevel, isLogContinuation } from "@/lib/log-level-detect";
+import { detectLogLevel, isLogContinuation } from "@/lib/logs/log-level-detect";
 import { type LogLevel } from "@/lib/types/deployment";
 import { type Status } from "./log-stream-status";
 

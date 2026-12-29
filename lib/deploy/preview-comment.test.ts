@@ -39,8 +39,8 @@ import {
   retryTransient,
   syncPreviewComment,
 } from "./preview-comment";
-import { TransientGithubError } from "../github/app";
 import { DEFAULT_BRAND, setCurrentBrand } from "../branding/current";
+import { TransientGithubError } from "../github/pull-requests";
 
 const at = {
   url: "http://blog-pr-42-abc123-0a000001.deplo.site",

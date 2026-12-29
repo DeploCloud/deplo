@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { NewAppWizard } from "@/components/apps/new-app-wizard/new-app-wizard";
 import { FocusFrame } from "@/components/apps/new-app-wizard/focus-frame";
-import { getTemplateBlueprint } from "@/lib/templates-blueprint";
+import { getTemplateBlueprint } from "@/lib/templates/blueprint";
 import {
   listBuildServerChoices,
   listServerChoices,

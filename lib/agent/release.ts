@@ -42,7 +42,7 @@ function downloadBase(repo: string, tag: string): string {
 }
 
 // No api.github.com call: its 60 an hour per instance run out, and an exhausted budget 503'd /install-agent.sh.
-export async function fetchPinnedRelease(
+async function fetchPinnedRelease(
   version: string,
   repo: string = AGENT_REPO,
   binary: string = "deplo-agent",

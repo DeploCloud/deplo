@@ -1,6 +1,6 @@
 import { GAP_MS } from "./chart-gaps";
 
-export interface Spread {
+interface Spread {
   avg: number;
   peak: number;
   peakTs: number;

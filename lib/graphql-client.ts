@@ -34,7 +34,7 @@ function teamHeader(teamId?: string): Record<string, string> {
   return slug ? { [TEAM_HEADER]: slug } : {};
 }
 
-export interface GqlOptions {
+interface GqlOptions {
   teamId?: string;
   signal?: AbortSignal;
 }

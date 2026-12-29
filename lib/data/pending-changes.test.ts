@@ -18,7 +18,6 @@ import {
   seedDeployment,
   TRUNCATE_PROJECT_GRAPH,
 } from "./app-graph-test-helpers";
-import { clearPendingChangesCoveredBy } from "../deploy/build/deployment-state";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { envVars as envVarsTable } from "../db/schema/control-plane/env-vars";
 import { eq } from "drizzle-orm";
@@ -37,6 +36,7 @@ import {
 } from "./pending-changes";
 import { setSharedVarAppLink } from "./shared-vars/app-links";
 import { saveSharedVar } from "./shared-vars/authoring";
+import { clearPendingChangesCoveredBy } from "../deploy/build/deploy-outcome";
 
 let db: TestDb;
 let pg: PGlite;

@@ -11,10 +11,7 @@ import { closePreview } from "../../deploy/preview-lifecycle/close";
 import { deployPreviewRow } from "../../deploy/preview-lifecycle/deploy";
 import { openOrSyncPreview } from "../../deploy/preview-lifecycle/open-sync";
 import { previewsDueForReaping } from "../../deploy/preview-lifecycle/reaper";
-import {
-  commitOutcome,
-  settlePreviewDeployState,
-} from "../../deploy/build/deployment-state";
+import { settlePreviewDeployState } from "../../deploy/build/deployment-state";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import {
@@ -31,6 +28,7 @@ import {
   seedPreviewApp,
   setupPreviews,
 } from "./previews-test-helpers";
+import { commitOutcome } from "../../deploy/build/deploy-outcome";
 
 const h = setupPreviews();
 

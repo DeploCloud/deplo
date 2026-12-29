@@ -13,11 +13,9 @@ export type VolumeKind = NonNullable<VolumeMount["type"]>;
 export const VOLUME_KIND_ORDER: VolumeKind[] = ["named", "app", "host"];
 
 // app.volumes, from useTranslations or getTranslations.
-export type VolumeWords = ReturnType<
-  typeof createTranslator<Messages, "app.volumes">
->;
+type VolumeWords = ReturnType<typeof createTranslator<Messages, "app.volumes">>;
 
-export interface VolumeKindMeta {
+interface VolumeKindMeta {
   kind: VolumeKind;
   label: string;
   summary: string;
@@ -188,7 +186,7 @@ export function deriveVolumeName(mountPath: string): string {
   return s || "data";
 }
 
-export interface VolumeProblem {
+interface VolumeProblem {
   field: "source" | "mountPath";
   message: string;
 }

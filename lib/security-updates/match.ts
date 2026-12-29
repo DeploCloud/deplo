@@ -1,22 +1,15 @@
 import "server-only";
 
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../db/client";
-import { appBuild, apps } from "../db/schema/control-plane/apps";
-import { databases } from "../db/schema/control-plane/databases";
+import { appBuild } from "../db/schema/control-plane/apps";
 import {
   imageInventories,
   imageInventoryPackages,
   kevCves,
-  osvAffected,
-  osvRanges,
-  securityFindings,
   workloadImages,
 } from "../db/schema/control-plane/security-updates";
-import { recordActivity } from "../data/activity";
-import { dispatchAlert } from "../notify/dispatch";
-import { localized } from "../notify/text";
 import {
   isDistroEcosystem,
   osvQueryFor,
@@ -31,188 +24,30 @@ import {
   levelOf,
   type FixKind,
 } from "./fix-kind";
-import { countUpdates, unitKey } from "./group";
-import { activeIgnores, ignoreKey } from "./ignored";
+import { FIX_RANK } from "./group";
+import { affectedFor, osvQueryBatch, type OsvHit, type Severity } from "./osv";
+import { affects, fixedFor } from "./versions";
 import {
-  affectedFor,
-  osvAffectedRows,
-  osvQueryBatch,
-  osvVuln,
-  recordCve,
-  recordSeverity,
-  type OsvHit,
-  type OsvRecord,
-  type Severity,
-} from "./osv";
-import { affects, fixedFor, type AffectedRange } from "./versions";
-import { candidateTarget } from "./workloads";
-import { activityText, namedTarget } from "../i18n/activity-text";
-
-type Workload = typeof workloadImages.$inferSelect;
-type Finding = typeof securityFindings.$inferInsert;
-type CachedAffected = typeof osvAffected.$inferSelect & {
-  ranges: AffectedRange[];
-};
-
-const FETCH_CONCURRENCY = 6;
+  alertNewFindings,
+  recordSubjectActivity,
+  type Subject,
+} from "./announce";
+import {
+  type Finding,
+  persistFindings,
+  type Workload,
+} from "./persist-findings";
+import {
+  cachedAffected,
+  type CachedAffected,
+  chunks,
+  refreshVulnCache,
+} from "./vuln-cache";
+import { candidateTarget } from "./newer-build";
 
 const qkey = (q: OsvQuery) => `${q.ecosystem}\0${q.name}\0${q.version}`;
-type FindingKey = Pick<
-  Finding,
-  | "serverId"
-  | "workloadId"
-  | "service"
-  | "vulnId"
-  | "ecosystem"
-  | "packageName"
-  | "installedVersion"
->;
-const fkey = (f: FindingKey) =>
-  `${f.vulnId}\0${f.ecosystem}\0${f.packageName}\0${f.installedVersion}`;
-const findingPk = (f: FindingKey) =>
-  and(
-    eq(securityFindings.serverId, f.serverId),
-    eq(securityFindings.workloadId, f.workloadId),
-    eq(securityFindings.service, f.service),
-    eq(securityFindings.vulnId, f.vulnId),
-    eq(securityFindings.ecosystem, f.ecosystem),
-    eq(securityFindings.packageName, f.packageName),
-    eq(securityFindings.installedVersion, f.installedVersion),
-  );
 
-function chunks<T>(xs: T[], n = 1000): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < xs.length; i += n) out.push(xs.slice(i, i + n));
-  return out;
-}
-
-async function pool<T>(xs: T[], n: number, run: (x: T) => Promise<void>) {
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(n, xs.length) }, async () => {
-      while (next < xs.length) await run(xs[next++]);
-    }),
-  );
-}
-
-// Re-read the OSV records whose `modified` moved; returns the ids that could not be read.
-async function refreshVulnCache(
-  hits: Map<string, string>,
-  now: string,
-): Promise<Set<string>> {
-  const db = getDb();
-  const ids = [...hits.keys()];
-  const known = new Map<string, string>();
-  for (const part of chunks(ids)) {
-    const rows = await db
-      .selectDistinct({
-        vulnId: osvAffected.vulnId,
-        modified: osvAffected.modified,
-      })
-      .from(osvAffected)
-      .where(inArray(osvAffected.vulnId, part));
-    for (const r of rows) known.set(r.vulnId, r.modified);
-  }
-  const stale = ids.filter((id) => known.get(id) !== hits.get(id));
-  const failed = new Set<string>();
-  const cveSeverity = new Map<string, Promise<OsvRecord | null>>();
-  await pool(stale, FETCH_CONCURRENCY, async (id) => {
-    try {
-      const rec = await osvVuln(id);
-      let rows = rec ? osvAffectedRows(rec) : [];
-      const cve = rec ? recordCve(rec) : null;
-      if (rec && cve && cve !== rec.id && !recordSeverity(rec).severity) {
-        if (!cveSeverity.has(cve))
-          cveSeverity.set(
-            cve,
-            osvVuln(cve).catch(() => null),
-          );
-        const cveRec = await cveSeverity.get(cve);
-        if (cveRec) rows = osvAffectedRows(rec, recordSeverity(cveRec));
-      }
-      await db.transaction(async (tx) => {
-        await tx.delete(osvAffected).where(eq(osvAffected.vulnId, id));
-        if (rows.length)
-          await tx.insert(osvAffected).values(
-            rows.map((r) => ({
-              vulnId: r.vulnId,
-              ecosystem: r.ecosystem,
-              name: r.name,
-              cve: r.cve,
-              severity: r.severity,
-              cvssTenths: r.cvssTenths,
-              conditional: r.conditional,
-              summary: r.summary,
-              modified: r.modified,
-              fetchedAt: now,
-            })),
-          );
-        const ranges = rows.flatMap((r) =>
-          r.ranges.map((g, seq) => ({
-            vulnId: r.vulnId,
-            ecosystem: r.ecosystem,
-            name: r.name,
-            seq,
-            ...g,
-          })),
-        );
-        for (const part of chunks(ranges))
-          await tx.insert(osvRanges).values(part);
-      });
-    } catch {
-      failed.add(id);
-    }
-  });
-  return failed;
-}
-
-async function cachedAffected(
-  ids: string[],
-): Promise<Map<string, CachedAffected[]>> {
-  const out = new Map<string, CachedAffected[]>();
-  for (const part of chunks(ids)) {
-    const db = getDb();
-    const [rows, ranges] = await Promise.all([
-      db.select().from(osvAffected).where(inArray(osvAffected.vulnId, part)),
-      db
-        .select()
-        .from(osvRanges)
-        .where(inArray(osvRanges.vulnId, part))
-        .orderBy(osvRanges.seq),
-    ]);
-    const byPkg = new Map<string, AffectedRange[]>();
-    for (const g of ranges) {
-      const k = `${g.vulnId}\0${g.ecosystem}\0${g.name}`;
-      byPkg.set(k, [
-        ...(byPkg.get(k) ?? []),
-        {
-          introduced: g.introduced,
-          fixed: g.fixed,
-          lastAffected: g.lastAffected,
-        },
-      ]);
-    }
-    for (const r of rows)
-      out.set(r.vulnId, [
-        ...(out.get(r.vulnId) ?? []),
-        {
-          ...r,
-          ranges: byPkg.get(`${r.vulnId}\0${r.ecosystem}\0${r.name}`) ?? [],
-        },
-      ]);
-  }
-  return out;
-}
-
-interface Subject {
-  kind: "app" | "database";
-  id: string;
-  teamId: string;
-  found: number;
-  fixed: number;
-}
-
-export interface MatchResult {
+interface MatchResult {
   workloads: number;
   findings: number;
 }
@@ -438,18 +273,6 @@ function findingsFor(
   return [...best.values()].map((e) => e.f);
 }
 
-const RANK: Record<FixKind, number> = {
-  code: 0,
-  rebuild: 1,
-  update: 2,
-  newer_tag: 3,
-  upstream: 4,
-  unverified: 5,
-  build_only: 6,
-  deplo: 7,
-  none: 8,
-};
-
 // The packages of the newer build read for each workload whose newer build is still that one.
 async function candidatePackages(
   workloads: Workload[],
@@ -488,262 +311,6 @@ async function candidatePackages(
 type Ranked = { f: Finding; actionable: boolean };
 function better(a: Ranked, b: Ranked) {
   if (a.actionable !== b.actionable) return a.actionable;
-  const r = RANK[a.f.fix as FixKind] - RANK[b.f.fix as FixKind];
+  const r = FIX_RANK[a.f.fix as FixKind] - FIX_RANK[b.f.fix as FixKind];
   return r !== 0 ? r < 0 : a.f.vulnId < b.f.vulnId;
-}
-
-async function persistFindings(
-  wi: Workload,
-  wanted: Finding[],
-  failedVulns: ReadonlySet<string>,
-  readable: boolean,
-  stamp: string,
-): Promise<{ found: number; fixed: number }> {
-  const actionable = (f: Finding) =>
-    isActionable({ ...f, location: f.location ?? "" });
-  // Counted per update: one move closes every advisory on a package or an image.
-  // A row out of today's scope was never counted, so dropping it is not a fix.
-  const before = new Set<string>();
-  const after = new Set<string>();
-  const remaining = new Set<string>();
-  await getDb().transaction(async (tx) => {
-    const where = and(
-      eq(securityFindings.serverId, wi.serverId),
-      eq(securityFindings.workloadId, wi.workloadId),
-      eq(securityFindings.service, wi.service),
-    );
-    const existing = new Map(
-      (await tx.select().from(securityFindings).where(where)).map((f) => [
-        fkey(f),
-        f,
-      ]),
-    );
-    const next = new Map(wanted.map((f) => [fkey(f), f]));
-    // One alert per update: a new advisory on one already alerted stays quiet.
-    const alerted = new Map<string, string>();
-    for (const f of existing.values()) {
-      if (actionable(f)) before.add(unitKey(f));
-      if (f.alertedAt) alerted.set(unitKey(f), f.alertedAt);
-    }
-    for (const [k, f] of next) {
-      remaining.add(unitKey(f));
-      if (actionable(f)) after.add(unitKey(f));
-      const old = existing.get(k);
-      if (!old) {
-        await tx
-          .insert(securityFindings)
-          .values({ ...f, alertedAt: alerted.get(unitKey(f)) ?? null });
-        continue;
-      }
-      if (
-        old.level !== f.level ||
-        old.fix !== f.fix ||
-        old.fixedVersion !== f.fixedVersion ||
-        old.location !== f.location ||
-        old.via !== (f.via ?? "") ||
-        old.direct !== (f.direct ?? null)
-      )
-        await tx
-          .update(securityFindings)
-          .set({
-            level: f.level,
-            fix: f.fix,
-            fixedVersion: f.fixedVersion,
-            location: f.location,
-            via: f.via ?? "",
-            direct: f.direct ?? null,
-          })
-          .where(findingPk(f));
-    }
-    for (const [k, old] of existing) {
-      if (next.has(k)) continue;
-      if (failedVulns.has(old.vulnId) && inScope(old)) {
-        remaining.add(unitKey(old));
-        if (actionable(old)) after.add(unitKey(old));
-        continue;
-      }
-      await tx.delete(securityFindings).where(findingPk(old));
-    }
-    await tx
-      .update(workloadImages)
-      .set({ checkedAt: stamp })
-      .where(
-        and(
-          eq(workloadImages.serverId, wi.serverId),
-          eq(workloadImages.workloadId, wi.workloadId),
-          eq(workloadImages.service, wi.service),
-        ),
-      );
-  });
-  const found = [...after].filter((k) => !before.has(k)).length;
-  // An image Deplo could not read says nothing about whether a flaw is gone.
-  const fixed = readable
-    ? [...before].filter((k) => !remaining.has(k)).length
-    : 0;
-  return { found, fixed };
-}
-
-async function subjectNames(subjects: { kind: string; id: string }[]) {
-  const appIds = subjects.filter((s) => s.kind === "app").map((s) => s.id);
-  const dbIds = subjects.filter((s) => s.kind === "database").map((s) => s.id);
-  const db = getDb();
-  const [a, d] = await Promise.all([
-    appIds.length
-      ? db
-          .select({ id: apps.id, name: apps.name, slug: apps.slug })
-          .from(apps)
-          .where(inArray(apps.id, appIds))
-      : [],
-    dbIds.length
-      ? db
-          .select({ id: databases.id, name: databases.name })
-          .from(databases)
-          .where(inArray(databases.id, dbIds))
-      : [],
-  ]);
-  const out = new Map<string, { name: string; path: string }>();
-  for (const r of a)
-    out.set(`app:${r.id}`, { name: r.name, path: `/apps/${r.slug}` });
-  for (const r of d)
-    out.set(`database:${r.id}`, {
-      name: r.name,
-      path: `/storage/databases/${r.id}`,
-    });
-  return out;
-}
-
-async function recordSubjectActivity(subjects: Subject[]): Promise<void> {
-  const active = subjects.filter((s) => s.found || s.fixed);
-  if (active.length === 0) return;
-  const names = await subjectNames(active);
-  for (const s of active) {
-    const name = names.get(`${s.kind}:${s.id}`)?.name;
-    if (!name) continue;
-    const appId = s.kind === "app" ? s.id : null;
-    const databaseId = s.kind === "database" ? s.id : null;
-    if (s.found)
-      await recordActivity(
-        "security_update",
-        activityText("security.updatesFound", {
-          count: s.found,
-          ...namedTarget(s.kind, name),
-        }),
-        "Deplo",
-        appId,
-        s.teamId,
-        null,
-        databaseId,
-      );
-    if (s.fixed)
-      await recordActivity(
-        "security_update",
-        activityText("security.updatesFixed", {
-          count: s.fixed,
-          ...namedTarget(s.kind, name),
-        }),
-        "Deplo",
-        appId,
-        s.teamId,
-        null,
-        databaseId,
-      );
-  }
-}
-
-// One alert per app or database for qualifying findings it never alerted on; running workloads only.
-async function alertNewFindings(now: Date): Promise<void> {
-  const db = getDb();
-  const rows = await db
-    .select({
-      f: securityFindings,
-      kind: workloadImages.kind,
-      teamId: workloadImages.teamId,
-      appId: workloadImages.appId,
-      databaseId: workloadImages.databaseId,
-    })
-    .from(securityFindings)
-    .innerJoin(
-      workloadImages,
-      and(
-        eq(workloadImages.serverId, securityFindings.serverId),
-        eq(workloadImages.workloadId, securityFindings.workloadId),
-        eq(workloadImages.service, securityFindings.service),
-      ),
-    )
-    .where(
-      and(
-        isNull(securityFindings.alertedAt),
-        eq(workloadImages.running, true),
-        inArray(workloadImages.kind, ["app", "database"]),
-      ),
-    );
-  const ignores = await activeIgnores(
-    {
-      appIds: rows
-        .filter((r) => r.kind === "app")
-        .flatMap((r) => r.appId ?? []),
-      databaseIds: rows
-        .filter((r) => r.kind === "database")
-        .flatMap((r) => r.databaseId ?? []),
-    },
-    now,
-  );
-  const due = new Map<
-    string,
-    {
-      kind: string;
-      id: string;
-      teamId: string;
-      findings: (typeof rows)[number]["f"][];
-    }
-  >();
-  for (const r of rows) {
-    if (!isActionable(r.f)) continue;
-    const id = r.kind === "database" ? r.databaseId : r.appId;
-    if (!id || ignores.has(ignoreKey(id, r.f.vulnId))) continue;
-    const key = `${r.kind}:${id}`;
-    const e = due.get(key) ?? {
-      kind: r.kind,
-      id,
-      teamId: r.teamId,
-      findings: [],
-    };
-    e.findings.push(r.f);
-    due.set(key, e);
-  }
-  if (due.size === 0) return;
-  const names = await subjectNames([...due.values()]);
-  const stamp = now.toISOString();
-  for (const [key, e] of due) {
-    const n = names.get(key);
-    if (n) {
-      const { count, exploited } = countUpdates(
-        e.findings.map((f) => ({ ...f, actionable: true })),
-      );
-      dispatchAlert({
-        teamId: e.teamId,
-        key: "security_update_available",
-        ...localized((t) => ({
-          title: t("security.updates.title", { count, name: n.name }),
-          body: t("security.updates.body", { count, exploited }),
-        })),
-        path: n.path,
-        appId: e.kind === "app" ? e.id : null,
-      });
-    }
-    for (const f of e.findings)
-      await db
-        .update(securityFindings)
-        .set({ alertedAt: stamp })
-        .where(findingPk(f));
-  }
-}
-
-// Replace CISA's known-exploited list in one go.
-export async function storeKev(ids: string[]): Promise<void> {
-  await getDb().transaction(async (tx) => {
-    await tx.delete(kevCves);
-    for (const part of chunks([...new Set(ids)], 1000))
-      await tx.insert(kevCves).values(part.map((cveId) => ({ cveId })));
-  });
 }

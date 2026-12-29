@@ -50,6 +50,7 @@ import {
   recordMemberSample,
 } from "./container-history";
 import { instanceFrozen } from "../data/deplo-move/freeze";
+import { messageOf } from "../utils";
 
 // Move it and GAP_MS must move too - chart-gaps.test.ts pins the relationship.
 export const RECONNECT_BACKOFF_CAP_MS = 10_000;
@@ -435,7 +436,7 @@ export async function reconcileMetricsStreams(): Promise<void> {
         : runStreamLoop(s.id, s.name, abort.signal)
     ).catch((e) => {
       console.warn(
-        `[monitoring] stream loop for ${s.name} exited: ${e instanceof Error ? e.message : String(e)}`,
+        `[monitoring] stream loop for ${s.name} exited: ${messageOf(e)}`,
       );
     });
   }

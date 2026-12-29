@@ -8,7 +8,7 @@ import {
 } from "./messages";
 import type { ReadinessCheck } from "./types";
 
-export interface BuildMethodSpec {
+interface BuildMethodSpec {
   id: string;
   capability: string;
   label: string;
@@ -50,7 +50,7 @@ export const BUILD_METHODS: readonly BuildMethodSpec[] = [
   },
 ] as const;
 
-export const PLATFORM_FEATURES: readonly {
+const PLATFORM_FEATURES: readonly {
   capability: string;
   name: string;
 }[] = [

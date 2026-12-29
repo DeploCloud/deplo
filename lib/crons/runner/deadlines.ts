@@ -5,7 +5,7 @@ import type { RunRow } from "./targets";
 // Fixed, not exponential: a retrying run holds the job's running slot, so a growing wait starves scheduled fires.
 export const RETRY_BACKOFF_MS = 60_000;
 
-export const REAP_GRACE_MS = 120_000;
+const REAP_GRACE_MS = 120_000;
 
 export const STALE_CLAIM_MS = 120_000;
 

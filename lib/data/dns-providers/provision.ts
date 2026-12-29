@@ -17,7 +17,7 @@ import {
   domainDnsRecords,
 } from "../../db/schema/control-plane/dns-providers";
 import { domains } from "../../db/schema/control-plane/domains";
-import { zoneCovers } from "../../dns-zone";
+import { zoneCovers } from "../../domains/dns-zone";
 import { userError } from "../../i18n/user-error";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId } from "../../membership";

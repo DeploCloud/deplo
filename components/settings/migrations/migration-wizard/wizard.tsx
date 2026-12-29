@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
-import { useUrlStep } from "@/lib/wizard-step";
+import { useUrlStep } from "@/lib/ui/wizard-step";
 import { cn } from "@/lib/utils";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { LeftoverDiskGraphic } from "@/components/takeover/leftover-disk-graphic";

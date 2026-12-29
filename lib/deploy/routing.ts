@@ -1,4 +1,4 @@
-export interface RouterRoute {
+interface RouterRoute {
   name: string;
   port: number | null;
   entrypoint?: string;
@@ -12,7 +12,7 @@ export interface RouterRoute {
   corsOrigins?: string[];
 }
 
-export interface RouterLabelOptions {
+interface RouterLabelOptions {
   baseKey: string;
   routes: RouterRoute[];
   defaultPort: number;

@@ -61,7 +61,7 @@ async function fetchJson<T>(
   }
 }
 
-export interface ImageSuggestion {
+interface ImageSuggestion {
   name: string;
   description?: string;
   official?: boolean;
@@ -99,7 +99,7 @@ export async function searchImages(
   }));
 }
 
-export interface TagSuggestion {
+interface TagSuggestion {
   name: string;
   lastUpdated?: string;
 }
@@ -140,7 +140,7 @@ function parseBearerChallenge(
 }
 
 /** A registry login Deplo holds for a private image. */
-export interface RegistryLogin {
+interface RegistryLogin {
   username: string;
   password: string;
 }
@@ -192,7 +192,7 @@ function ociAuthHeaders(token: string | null | "none"): Record<string, string> {
   return token && token !== "none" ? { Authorization: `Bearer ${token}` } : {};
 }
 
-export type CredentialCheck = "ok" | "rejected" | "unknown";
+type CredentialCheck = "ok" | "rejected" | "unknown";
 
 export async function checkRegistryCredential(
   registry: string,
@@ -306,9 +306,9 @@ export async function listTags(
   return tags.slice(0, limit);
 }
 
-export type ImageExistence = "exists" | "absent" | "private" | "unknown";
+type ImageExistence = "exists" | "absent" | "private" | "unknown";
 
-export interface ExistenceResult {
+interface ExistenceResult {
   status: ImageExistence;
   digest?: string;
 }

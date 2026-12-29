@@ -8,7 +8,7 @@ export function registryHost(address: string): string {
     .split("/")[0]!;
 }
 
-export interface ParsedImageRef {
+interface ParsedImageRef {
   registry: string;
   repository: string;
   tag: string;

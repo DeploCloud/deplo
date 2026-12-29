@@ -33,7 +33,7 @@ async function hasOtherRunningRun(
   return rows.length > 0;
 }
 
-export interface ClaimOptions {
+interface ClaimOptions {
   trigger: "schedule" | "manual";
   actor: string;
   dedupeKey?: string;

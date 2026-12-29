@@ -1,7 +1,7 @@
 import type { AlertKey } from "./types/notification";
 import { ALL_ALERTS } from "./types/notification";
 
-export interface AlertMeta {
+interface AlertMeta {
   label: string;
   description: string;
   defaultOn: boolean;

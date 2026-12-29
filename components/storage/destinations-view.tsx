@@ -32,7 +32,7 @@ import {
   firstProblem,
   probeDestinations,
   withProbe,
-} from "@/lib/destination-probe";
+} from "@/lib/backups/destination-probe";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DestinationStatus } from "@/lib/types/backup";
 import { NoMatchingDestinationsArt } from "@/components/art/data";

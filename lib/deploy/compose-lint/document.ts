@@ -15,6 +15,11 @@ export function loadComposeDoc<T>(composeYaml: string): T | null {
   }
 }
 
+export const isRecord = (v: unknown): v is Record<string, unknown> =>
+  Boolean(v) && typeof v === "object" && !Array.isArray(v);
+
+export const asRecord = (v: unknown) => (isRecord(v) ? v : null);
+
 export interface ComposeDocShape {
   services?: Record<
     string,
@@ -23,7 +28,7 @@ export interface ComposeDocShape {
 }
 
 export function servicesOf(
-  composeYaml: string | null,
+  composeYaml: string | null | undefined,
 ): Record<string, unknown> | null {
   if (!composeYaml || !composeYaml.trim()) return null;
   const doc = loadComposeDoc<{ services?: Record<string, unknown> }>(

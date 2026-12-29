@@ -44,7 +44,7 @@ import {
 } from "@/components/logs/timeline-menu";
 import type { AppRuntimeView } from "@/components/apps/use-app-runtime";
 import type { ConsoleInstance } from "@/lib/data/console";
-import { stripAnsi } from "@/lib/ansi";
+import { stripAnsi } from "@/lib/logs/ansi";
 import { useFormats } from "@/lib/i18n/format";
 import { DEFAULT_LOG_RANGE_DAYS } from "@/lib/types/deployment";
 import { cn } from "@/lib/utils";
