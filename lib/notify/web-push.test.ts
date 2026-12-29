@@ -15,7 +15,7 @@ import {
   setupRoleScope,
 } from "../data/role-scope/role-scope-test-helpers";
 import { removeMember } from "../data/members/removal";
-import { removeUserFromTeam } from "../data/users/access";
+import { removeUserFromTeam } from "../data/users/team-membership";
 import { saveNotificationChannel } from "../data/notifications";
 import { domains as domainsTable } from "../db/schema/control-plane/domains";
 import {

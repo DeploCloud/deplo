@@ -40,11 +40,8 @@ import {
 } from "../extensions/packages";
 import { addExistingMember, updateMember } from "../members/assignment";
 import { transferTeamOwnership } from "../teams/ownership";
-import {
-  addUserToTeam,
-  setMemberAccess,
-  setUserTeamAccess,
-} from "../users/access";
+import { addUserToTeam } from "../users/team-membership";
+import { setMemberAccess, setUserTeamAccess } from "../users/access";
 import { memberExtensionGrants as memberGrants } from "../../membership";
 import { CAPABILITY_PRESETS } from "../../membership-shared";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";

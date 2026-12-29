@@ -1,27 +1,13 @@
 import "server-only";
 
-import { and, asc, eq, inArray, like } from "drizzle-orm";
-
+import { and, eq, like } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import {
-  appGrants as appGrantsTable,
-  folderGrants as folderGrantsTable,
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
-  projectGrants as projectGrantsTable,
-  teamRoles as teamRolesTable,
 } from "../../db/schema/control-plane/access-control";
-import { apps as appsTable } from "../../db/schema/control-plane/apps";
-import {
-  teams as teamsTable,
-  users as usersTable,
-} from "../../db/schema/control-plane/identity";
-import {
-  folders as foldersTable,
-  projects as projectsTable,
-} from "../../db/schema/control-plane/projects";
+import { users as usersTable } from "../../db/schema/control-plane/identity";
 import { getCurrentUser } from "../../auth/current-user";
-import { newId, nowIso } from "../../ids";
 import {
   permissionName,
   requirePersonCapability,
@@ -48,13 +34,8 @@ import {
   syncExtensionGrants,
   writeMemberExtensionPermissions,
 } from "../roles/extension-grants";
-import { nodeCapabilitiesFor, withView } from "../node-access";
-import {
-  clearNodeGrants,
-  handOverFolders,
-  recordFoldersHanded,
-} from "../node-access/grants";
-import { deleteMemberPushSubscriptions } from "../../notify/web-push";
+import { withView } from "../node-access";
+import { clearNodeGrants } from "../node-access/grants";
 import type { Capability, Membership } from "../../types/identity";
 import type { AlertKey } from "../../types/notification";
 import {
@@ -63,199 +44,17 @@ import {
   type ActivityParams,
 } from "../../i18n/activity-text";
 import { replaceMemberCapabilities } from "../roles/member-capabilities";
-
-export interface AccessNodeGrant {
-  kind: "project" | "folder" | "app";
-  nodeId: string;
-  name: string;
-  capabilities: Capability[];
-}
-
-export interface UserTeamAccessDTO {
-  teamId: string;
-  teamName: string;
-  roleId: string | null;
-  roleName: string | null;
-  rank: string;
-  granular: boolean;
-  baseCapabilities: Capability[];
-  // The function permissions (ext.*) the member holds, from their role or their own set.
-  extensionPermissions: string[];
-  customCapabilities: boolean;
-  nodes: AccessNodeGrant[];
-  isFounder: boolean;
-}
-
-export interface NodeGrantInput {
-  projectIds?: string[];
-  folderIds?: string[];
-  appIds?: string[];
-  capabilities: Capability[];
-}
-
-export async function listUserAccess(
-  userId: string,
-): Promise<UserTeamAccessDTO[]> {
-  await requireInstanceAdmin();
-  return loadUserAccess(userId);
-}
-
-async function loadUserAccess(
-  userId: string,
-  teamId?: string,
-): Promise<UserTeamAccessDTO[]> {
-  const db = getDb();
-
-  const rows = await db
-    .select({
-      membershipId: membershipsTable.id,
-      teamId: membershipsTable.teamId,
-      teamName: teamsTable.name,
-      founderUserId: teamsTable.founderUserId,
-      rank: membershipsTable.role,
-      roleId: membershipsTable.roleId,
-      roleName: teamRolesTable.name,
-      granular: membershipsTable.granular,
-      customCapabilities: membershipsTable.customCapabilities,
-    })
-    .from(membershipsTable)
-    .innerJoin(teamsTable, eq(teamsTable.id, membershipsTable.teamId))
-    .leftJoin(teamRolesTable, eq(teamRolesTable.id, membershipsTable.roleId))
-    .where(
-      teamId
-        ? and(
-            eq(membershipsTable.userId, userId),
-            eq(membershipsTable.teamId, teamId),
-          )
-        : eq(membershipsTable.userId, userId),
-    )
-    .orderBy(asc(teamsTable.createdAt));
-  if (rows.length === 0) return [];
-
-  const capRows = await db
-    .select({
-      membershipId: membershipCapabilitiesTable.membershipId,
-      capability: membershipCapabilitiesTable.capability,
-    })
-    .from(membershipCapabilitiesTable)
-    .where(
-      inArray(
-        membershipCapabilitiesTable.membershipId,
-        rows.map((r) => r.membershipId),
-      ),
-    );
-  const capsByMembership = new Map<string, Capability[]>();
-  const extByMembership = new Map<string, string[]>();
-  for (const c of capRows) {
-    if (c.capability.startsWith("ext.")) {
-      extByMembership.set(c.membershipId, [
-        ...(extByMembership.get(c.membershipId) ?? []),
-        c.capability,
-      ]);
-      continue;
-    }
-    const list = capsByMembership.get(c.membershipId) ?? [];
-    list.push(c.capability as Capability);
-    capsByMembership.set(c.membershipId, list);
-  }
-
-  const nodes = await nodeGrantsFor(userId);
-
-  return rows.map((r) => ({
-    teamId: r.teamId,
-    teamName: r.teamName,
-    roleId: r.roleId ?? null,
-    roleName: r.roleName ?? null,
-    rank: r.rank,
-    granular: r.granular,
-    customCapabilities: r.customCapabilities,
-    baseCapabilities: withView(capsByMembership.get(r.membershipId) ?? []),
-    extensionPermissions: extByMembership.get(r.membershipId) ?? [],
-    nodes: nodes.get(r.teamId) ?? [],
-    isFounder: r.founderUserId === userId,
-  }));
-}
-
-async function nodeGrantsFor(
-  userId: string,
-): Promise<Map<string, AccessNodeGrant[]>> {
-  const db = getDb();
-  const [projectRows, folderRows, appRows] = await Promise.all([
-    db
-      .select({
-        nodeId: projectGrantsTable.projectId,
-        capability: projectGrantsTable.capability,
-        teamId: projectsTable.teamId,
-        name: projectsTable.name,
-      })
-      .from(projectGrantsTable)
-      .innerJoin(
-        projectsTable,
-        eq(projectsTable.id, projectGrantsTable.projectId),
-      )
-      .where(eq(projectGrantsTable.userId, userId)),
-    db
-      .select({
-        nodeId: folderGrantsTable.folderId,
-        capability: folderGrantsTable.capability,
-        teamId: foldersTable.teamId,
-        name: foldersTable.name,
-      })
-      .from(folderGrantsTable)
-      .innerJoin(foldersTable, eq(foldersTable.id, folderGrantsTable.folderId))
-      .where(eq(folderGrantsTable.userId, userId)),
-    db
-      .select({
-        nodeId: appGrantsTable.appId,
-        capability: appGrantsTable.capability,
-        teamId: appsTable.teamId,
-        name: appsTable.name,
-      })
-      .from(appGrantsTable)
-      .innerJoin(appsTable, eq(appsTable.id, appGrantsTable.appId))
-      .where(eq(appGrantsTable.userId, userId)),
-  ]);
-
-  const byTeam = new Map<string, Map<string, AccessNodeGrant>>();
-  const add = (
-    kind: AccessNodeGrant["kind"],
-    r: { nodeId: string; capability: string; teamId: string; name: string },
-  ) => {
-    const team = byTeam.get(r.teamId) ?? new Map<string, AccessNodeGrant>();
-    const key = `${kind}:${r.nodeId}`;
-    const node = team.get(key) ?? {
-      kind,
-      nodeId: r.nodeId,
-      name: r.name,
-      capabilities: [],
-    };
-    node.capabilities = [...node.capabilities, r.capability as Capability];
-    team.set(key, node);
-    byTeam.set(r.teamId, team);
-  };
-  for (const r of projectRows) add("project", r);
-  for (const r of folderRows) add("folder", r);
-  for (const r of appRows) add("app", r);
-
-  const out = new Map<string, AccessNodeGrant[]>();
-  for (const [teamId, nodes] of byTeam) {
-    out.set(
-      teamId,
-      [...nodes.values()].map((n) => ({
-        ...n,
-        capabilities: withView(n.capabilities),
-      })),
-    );
-  }
-  return out;
-}
-
-export async function getMemberAccess(
-  userId: string,
-): Promise<UserTeamAccessDTO | null> {
-  const { teamId } = await requirePersonCapability("manage_members");
-  return (await loadUserAccess(userId, teamId))[0] ?? null;
-}
+import {
+  type NodeGrantInput,
+  resolveGrants,
+  type Tx,
+  writeNodeGrants,
+} from "./node-grants";
+import {
+  listUserAccess,
+  loadUserAccess,
+  type UserTeamAccessDTO,
+} from "./access-read";
 
 export async function setUserTeamAccess(input: {
   userId: string;
@@ -454,97 +253,7 @@ function memberCapabilities(
     : own;
 }
 
-export async function addUserToTeam(input: {
-  userId: string;
-  teamId: string;
-  roleId: string;
-}): Promise<UserTeamAccessDTO[]> {
-  const { userId: actingUserId } = await requireInstanceAdmin();
-  if (input.userId === actingUserId)
-    throw userError("teams.access.addYourself");
-  const db = getDb();
-  await ensureTeamRoles(db, input.teamId);
-  const assignment = await roleAssignment(db, input.teamId, input.roleId);
-
-  await db.transaction(async (tx) => {
-    const existing = await tx
-      .select({ id: membershipsTable.id })
-      .from(membershipsTable)
-      .where(
-        and(
-          eq(membershipsTable.userId, input.userId),
-          eq(membershipsTable.teamId, input.teamId),
-        ),
-      )
-      .limit(1);
-    if (existing[0]) throw userError("teams.access.alreadyMember");
-    const membershipId = newId("mem");
-    await tx.insert(membershipsTable).values({
-      id: membershipId,
-      userId: input.userId,
-      teamId: input.teamId,
-      role: assignment.rank,
-      roleId: assignment.roleId,
-      granular: false,
-      createdAt: nowIso(),
-    });
-    await tx.insert(membershipCapabilitiesTable).values(
-      assignment.capabilities.map((c) => ({
-        membershipId,
-        capability: c,
-      })),
-    );
-    await syncExtensionGrants(tx, { membershipIds: [membershipId] });
-  });
-
-  await recordUserAccess(
-    input.userId,
-    input.teamId,
-    "members.accessAdded",
-    { role: assignment.name },
-    "member_joined",
-  );
-  return listUserAccess(input.userId);
-}
-
-export async function removeUserFromTeam(input: {
-  userId: string;
-  teamId: string;
-}): Promise<UserTeamAccessDTO[]> {
-  const { userId: actingUserId } = await requireInstanceAdmin();
-  let handed = 0;
-  await getDb().transaction(async (tx) => {
-    const m = await requireEditableMembership(
-      tx,
-      input.userId,
-      input.teamId,
-      actingUserId,
-    );
-    await assertAdminCoverage(tx, input.teamId, input.userId, null);
-    await clearNodeGrants(tx, input.userId, input.teamId);
-    await deleteMemberPushSubscriptions(tx, input.teamId, input.userId);
-    handed = await handOverFolders(
-      tx,
-      input.userId,
-      input.teamId,
-      (await teamFounderUserId(tx, input.teamId)) ?? actingUserId,
-    );
-    await tx.delete(membershipsTable).where(eq(membershipsTable.id, m.id));
-  });
-  await recordUserAccess(
-    input.userId,
-    input.teamId,
-    "members.accessRemoved",
-    {},
-    "member_removed",
-  );
-  await recordFoldersHanded(input.userId, input.teamId, handed);
-  return listUserAccess(input.userId);
-}
-
-type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
-
-async function requireEditableMembership(
+export async function requireEditableMembership(
   tx: Tx,
   userId: string,
   teamId: string,
@@ -572,95 +281,7 @@ async function requireEditableMembership(
   return rows[0];
 }
 
-interface ResolvedGrant {
-  kind: "project" | "folder" | "app";
-  nodeId: string;
-  capabilities: Capability[];
-}
-
-async function resolveGrants(
-  teamId: string,
-  actingUserId: string,
-  grants: NodeGrantInput[],
-): Promise<ResolvedGrant[]> {
-  const db = getDb();
-  const out: ResolvedGrant[] = [];
-  for (const g of grants) {
-    const caps = withView(g.capabilities);
-    const beyond = caps.filter((c) => !NODE_GRANTABLE_CAPABILITIES.includes(c));
-    if (beyond.length > 0)
-      throw userError("teams.access.teamWideOnly", {
-        permission: permissionName(beyond[0], beyond[0]),
-      });
-    const wanted = boundedBy(caps, NODE_GRANTABLE_CAPABILITIES);
-    for (const [kind, ids] of [
-      ["project", g.projectIds ?? []],
-      ["folder", g.folderIds ?? []],
-      ["app", g.appIds ?? []],
-    ] as const) {
-      if (ids.length === 0) continue;
-      const table =
-        kind === "project"
-          ? projectsTable
-          : kind === "folder"
-            ? foldersTable
-            : appsTable;
-      const found = await db
-        .select({ id: table.id })
-        .from(table)
-        .where(and(inArray(table.id, ids), eq(table.teamId, teamId)));
-      if (found.length !== new Set(ids).size)
-        throw userError("teams.access.gone");
-      for (const id of new Set(ids)) {
-        const mine = await nodeCapabilitiesFor(actingUserId, teamId, {
-          kind,
-          id,
-        });
-        if (mine.length === 0) throw userError("teams.access.gone");
-        const bounded = boundedBy(wanted, mine);
-        const over = wanted.filter((c) => !bounded.includes(c));
-        if (over.length > 0)
-          throw userError("teams.access.notThereYourself", {
-            permission: permissionName(over[0]),
-          });
-        out.push({ kind, nodeId: id, capabilities: bounded });
-      }
-    }
-  }
-  return out;
-}
-
-async function writeNodeGrants(
-  tx: Tx,
-  userId: string,
-  grants: ResolvedGrant[],
-): Promise<void> {
-  for (const g of grants) {
-    const caps = g.capabilities;
-    if (g.kind === "project") {
-      await tx
-        .insert(projectGrantsTable)
-        .values(
-          caps.map((c) => ({ projectId: g.nodeId, userId, capability: c })),
-        )
-        .onConflictDoNothing();
-    } else if (g.kind === "folder") {
-      await tx
-        .insert(folderGrantsTable)
-        .values(
-          caps.map((c) => ({ folderId: g.nodeId, userId, capability: c })),
-        )
-        .onConflictDoNothing();
-    } else {
-      await tx
-        .insert(appGrantsTable)
-        .values(caps.map((c) => ({ appId: g.nodeId, userId, capability: c })))
-        .onConflictDoNothing();
-    }
-  }
-}
-
-async function recordUserAccess(
+export async function recordUserAccess(
   userId: string,
   teamId: string,
   key: ActivityKey,

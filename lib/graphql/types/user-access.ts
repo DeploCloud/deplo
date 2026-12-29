@@ -1,12 +1,9 @@
 import { builder } from "../builder";
 import type { Capability, Role } from "@/lib/types/identity";
 import { CapabilityEnum, MemberRankEnum } from "./enums";
-import {
-  setMemberAccess,
-  setUserTeamAccess,
-  type AccessNodeGrant,
-  type UserTeamAccessDTO,
-} from "@/lib/data/users/access";
+import { setMemberAccess, setUserTeamAccess } from "@/lib/data/users/access";
+import { type AccessNodeGrant } from "@/lib/data/users/node-grants";
+import { type UserTeamAccessDTO } from "@/lib/data/users/access-read";
 
 const AccessTargetKindEnum = builder.enumType("AccessTargetKind", {
   values: ["project", "folder", "app"] as const,

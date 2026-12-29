@@ -20,13 +20,9 @@ import { createRole, updateRole } from "../roles/role-editing";
 import { listRoles } from "../roles/role-list";
 import { nodeCapabilities } from "../node-access";
 import { updateMember } from "../members/assignment";
-import {
-  addUserToTeam,
-  listUserAccess,
-  removeUserFromTeam,
-  setMemberAccess,
-  setUserTeamAccess,
-} from "./access";
+import { addUserToTeam, removeUserFromTeam } from "./team-membership";
+import { listUserAccess } from "./access-read";
+import { setMemberAccess, setUserTeamAccess } from "./access";
 
 let db: TestDb;
 let pg: PGlite;

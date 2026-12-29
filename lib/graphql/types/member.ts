@@ -26,7 +26,10 @@ import {
   memberOfAnyTeam,
   type MemberDTO,
 } from "@/lib/data/members/roster";
-import { addUserToTeam, removeUserFromTeam } from "@/lib/data/users/access";
+import {
+  addUserToTeam,
+  removeUserFromTeam,
+} from "@/lib/data/users/team-membership";
 import {
   searchUsers,
   type UserSearchResult,

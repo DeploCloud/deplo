@@ -18,7 +18,8 @@ import { addExistingMember } from "../members/assignment";
 import { ensureTeamRoles } from "../roles/builtin-roles";
 import { effectiveRoleCapabilities } from "../roles/member-capabilities";
 import { createRole } from "../roles/role-editing";
-import { setMemberAccess, type NodeGrantInput } from "../users/access";
+import { setMemberAccess } from "../users/access";
+import { type NodeGrantInput } from "../users/node-grants";
 import type { Report } from "./run-report";
 
 type NodeKind = "project" | "environment" | "folder" | "app";
