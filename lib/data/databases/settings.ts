@@ -114,6 +114,21 @@ export async function updateDatabaseLogo(
   );
 }
 
+async function updateOwned(
+  id: string,
+  teamId: string,
+  set: Partial<typeof databasesTable.$inferInsert>,
+): Promise<string> {
+  const [updated] = await getDb()
+    .update(databasesTable)
+    .set(set)
+    .where(and(eq(databasesTable.id, id), eq(databasesTable.teamId, teamId)))
+    .returning({ name: databasesTable.name });
+  if (!updated) throw userError("notFound");
+  publishDatabaseChanged(id);
+  return updated.name;
+}
+
 export async function updateDatabaseResources(
   id: string,
   input: ResourceLimitsInput,
@@ -124,21 +139,14 @@ export async function updateDatabaseResources(
   if (cleaned.oomScoreAdj != null && cleaned.oomScoreAdj < 0) {
     await requireMountHostVolumes();
   }
-  const updated = await getDb()
-    .update(databasesTable)
-    .set(resourceLimitsToRow(cleaned))
-    .where(
-      and(
-        eq(databasesTable.id, id),
-        eq(databasesTable.teamId, membership.teamId),
-      ),
-    )
-    .returning({ id: databasesTable.id, name: databasesTable.name });
-  if (updated.length === 0) throw userError("notFound");
-  publishDatabaseChanged(id);
+  const name = await updateOwned(
+    id,
+    membership.teamId,
+    resourceLimitsToRow(cleaned),
+  );
   await recordActivity(
     "database",
-    activityText("databases.resources", { database: updated[0].name }),
+    activityText("databases.resources", { database: name }),
     actor,
     null,
     membership.teamId,
@@ -153,23 +161,14 @@ export async function setDatabaseRestartLoopGuard(
 ): Promise<void> {
   const { membership } = await requireCapability("configure_databases");
   const actor = await actorName();
-  const updated = await getDb()
-    .update(databasesTable)
-    .set({ restartLoopGuard: enabled })
-    .where(
-      and(
-        eq(databasesTable.id, id),
-        eq(databasesTable.teamId, membership.teamId),
-      ),
-    )
-    .returning({ name: databasesTable.name });
-  if (updated.length === 0) throw userError("notFound");
-  publishDatabaseChanged(id);
+  const name = await updateOwned(id, membership.teamId, {
+    restartLoopGuard: enabled,
+  });
   await recordActivity(
     "database",
     activityText(
       enabled ? "databases.restartLoopOn" : "databases.restartLoopOff",
-      { database: updated[0].name },
+      { database: name },
     ),
     actor,
     null,
@@ -249,21 +248,10 @@ export async function updateDatabaseImage(
     patch,
   );
 
-  const updated = await getDb()
-    .update(databasesTable)
-    .set(patch)
-    .where(
-      and(
-        eq(databasesTable.id, id),
-        eq(databasesTable.teamId, membership.teamId),
-      ),
-    )
-    .returning({ id: databasesTable.id, name: databasesTable.name });
-  if (updated.length === 0) throw userError("notFound");
-  publishDatabaseChanged(id);
+  const name = await updateOwned(id, membership.teamId, patch);
   await recordActivity(
     "database",
-    activityText("databases.imageSettings", { database: updated[0].name }),
+    activityText("databases.imageSettings", { database: name }),
     actor,
     null,
     membership.teamId,

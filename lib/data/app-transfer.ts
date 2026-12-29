@@ -162,19 +162,22 @@ const appColumns = {
   previewBaseDomain: appsTable.previewBaseDomain,
 };
 
+async function teamAppRow(appId: string, teamId: string) {
+  const [app] = await getDb()
+    .select(appColumns)
+    .from(appsTable)
+    .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
+    .limit(1);
+  if (!app) throw userError("apps.notFound");
+  return app;
+}
+
 export const appTransferInfo = cache(
   async (appId: string): Promise<AppTransferInfo> => {
     const { userId, teamId } = await requirePersonMembership();
     await requireAppCapability(appId, "move_apps");
     const db = getDb();
-    const app = (
-      await db
-        .select(appColumns)
-        .from(appsTable)
-        .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
-        .limit(1)
-    )[0];
-    if (!app) throw userError("apps.notFound");
+    const app = await teamAppRow(appId, teamId);
 
     const candidates = await transferCandidates(userId, teamId, "move_apps");
     const candidateIds = candidates.map((c) => c.id);
@@ -388,14 +391,7 @@ async function moveToTeam(
   const userName = (await getCurrentUser())?.name ?? "Someone";
   const db = getDb();
 
-  const app = (
-    await db
-      .select(appColumns)
-      .from(appsTable)
-      .where(and(eq(appsTable.id, appId), eq(appsTable.teamId, teamId)))
-      .limit(1)
-  )[0];
-  if (!app) throw userError("apps.notFound");
+  const app = await teamAppRow(appId, teamId);
   const destTeam = await requireTransferDestination({
     userId,
     fromTeamId: teamId,
