@@ -13,6 +13,7 @@ import {
   appPorts,
   appVolumes,
 } from "../db/schema/control-plane/apps";
+import { appStoreInstalls } from "../db/schema/control-plane/app-store";
 import { deployments } from "../db/schema/control-plane/deployments";
 import {
   domains,
@@ -140,6 +141,7 @@ export async function loadAppsByIds(ids: string[]): Promise<App[]> {
 export interface SummaryPreload {
   latestDeployments: Map<string, Deployment>;
   domainCounts: Map<string, number>;
+  storeManaged: Set<string>;
 }
 
 export async function preloadSummaries(proj: App[]): Promise<SummaryPreload> {
@@ -148,7 +150,7 @@ export async function preloadSummaries(proj: App[]): Promise<SummaryPreload> {
     .filter((id): id is string => id != null);
   const appIds = proj.map((p) => p.id);
 
-  const [latestRows, domainRows] = await Promise.all([
+  const [latestRows, domainRows, storeRows] = await Promise.all([
     latestIds.length
       ? getDb()
           .select()
@@ -165,6 +167,12 @@ export async function preloadSummaries(proj: App[]): Promise<SummaryPreload> {
           .where(inArray(domains.appId, appIds))
           .groupBy(domains.appId)
       : Promise.resolve([]),
+    appIds.length
+      ? getDb()
+          .select({ appId: appStoreInstalls.appId })
+          .from(appStoreInstalls)
+          .where(inArray(appStoreInstalls.appId, appIds))
+      : Promise.resolve([]),
   ]);
 
   const latestDeployments = new Map<string, Deployment>();
@@ -174,7 +182,11 @@ export async function preloadSummaries(proj: App[]): Promise<SummaryPreload> {
   }
   const domainCounts = new Map<string, number>();
   for (const row of domainRows) domainCounts.set(row.appId, row.n);
-  return { latestDeployments, domainCounts };
+  return {
+    latestDeployments,
+    domainCounts,
+    storeManaged: new Set(storeRows.map((r) => r.appId)),
+  };
 }
 
 export async function loadDeployment(id: string): Promise<Deployment | null> {

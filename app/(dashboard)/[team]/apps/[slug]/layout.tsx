@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { logoSrc } from "@/lib/apps/logo-src";
 import { notFound } from "next/navigation";
 import { getAppBySlug } from "@/lib/data/apps/listing";
+import { heldByStoreUpdate } from "@/lib/data/app-store/guard";
 import { appCapabilities } from "@/lib/data/node-access";
 import { rollbackTarget } from "@/lib/data/deployments/rollback";
 import { screenshotCapturedAt } from "@/lib/data/deployments/screenshot";
@@ -107,6 +108,7 @@ export default async function AppLayout(
     suspension,
     extensions,
     settingsExtensions,
+    storeUpdating,
   ] = await Promise.all([
     appCapabilities(project.id),
     buildsOwnImage ? rollbackTarget(project.id) : null,
@@ -116,6 +118,7 @@ export default async function AppLayout(
     appSuspension(project.id),
     extensionEntries("app", slug, project.id),
     extensionEntries("settings", slug, project.id),
+    project.storeManaged && heldByStoreUpdate(project.id),
   ]);
   const payUrl =
     suspension === "app" ? await suspendedAppPayUrl(project.id) : null;
@@ -142,6 +145,7 @@ export default async function AppLayout(
     previewsEnabled: project.previewEnabled,
     cronsEnabled: project.cronEnabled,
     consoleEnabled: project.consoleEnabled,
+    storeManaged: project.storeManaged,
     extensions,
     settingsExtensions,
   };
@@ -150,6 +154,7 @@ export default async function AppLayout(
     <AppLiveStatusProvider
       key={initialLive.slug}
       initial={initialLive}
+      storeUpdate={project.storeManaged ? { running: storeUpdating } : null}
       runtimeSeed={runtime}
     >
       <AppCapabilitiesProvider
@@ -201,7 +206,11 @@ export default async function AppLayout(
                       </a>
                     ) : (
                       <p className="text-sm text-muted-foreground">
-                        {tc(appTypeLabel(project))}
+                        {tc(
+                          project.storeManaged
+                            ? "application"
+                            : appTypeLabel(project),
+                        )}
                       </p>
                     )
                   }

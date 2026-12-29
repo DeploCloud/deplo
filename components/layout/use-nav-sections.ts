@@ -77,6 +77,7 @@ export function useNavSections(
       service?.slug === appSlug
         ? extensionItems(service.settingsExtensions)
         : [],
+      service?.slug === appSlug && service.storeManaged,
     );
   } else if (appSlug) {
     const matches = service?.slug === appSlug;
@@ -90,6 +91,7 @@ export function useNavSections(
       cronsEnabled: matches ? service!.cronsEnabled : false,
       logo: matches ? service!.logo : undefined,
       consoleEnabled: matches ? service!.consoleEnabled : false,
+      storeManaged: matches ? service!.storeManaged : false,
       extensions: matches ? extensionItems(service!.extensions) : [],
     });
   } else if (instance.open) {

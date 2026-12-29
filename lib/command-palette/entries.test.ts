@@ -160,6 +160,7 @@ test("an app's own switches decide which of its pages are reachable", () => {
     pullRequests: boolean;
     cronJobs: boolean;
     console: boolean;
+    updates: boolean;
   }) =>
     ownedPageEntries(
       [{ id: "p1", slug: "blog", name: "blog", logo: null, features }],
@@ -167,13 +168,23 @@ test("an app's own switches decide which of its pages are reachable", () => {
       t,
     ).map((e) => e.label);
 
-  const on = pagesOf({ pullRequests: true, cronJobs: true, console: true });
-  for (const label of ["Console", "Cron jobs", "Pull requests"]) {
+  const on = pagesOf({
+    pullRequests: true,
+    cronJobs: true,
+    console: true,
+    updates: true,
+  });
+  for (const label of ["Console", "Cron jobs", "Pull requests", "Updates"]) {
     assert.ok(on.includes(label), `"${label}" is switched on`);
   }
 
-  const off = pagesOf({ pullRequests: false, cronJobs: false, console: false });
-  for (const label of ["Console", "Cron jobs", "Pull requests"]) {
+  const off = pagesOf({
+    pullRequests: false,
+    cronJobs: false,
+    console: false,
+    updates: false,
+  });
+  for (const label of ["Console", "Cron jobs", "Pull requests", "Updates"]) {
     assert.ok(!off.includes(label), `"${label}" is switched off`);
   }
 

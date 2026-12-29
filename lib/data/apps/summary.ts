@@ -16,6 +16,8 @@ export interface AppSummary extends App {
   domainCount: number;
   // A list leaves the compose file out, and the card still names the kind.
   composeStack: boolean;
+  // Kept updated from the App Store: no page shows or sends its compose file.
+  storeManaged: boolean;
 
   capabilities?: Capability[];
   // DEP-279: the App or its team is suspended, so the card offers no action.
@@ -52,6 +54,7 @@ export function summarize(p: App, pre: SummaryPreload): AppSummary {
       : null,
     domainCount: pre.domainCounts.get(p.id) ?? 0,
     composeStack: usesComposeStack(p),
+    storeManaged: pre.storeManaged.has(p.id),
   };
 }
 

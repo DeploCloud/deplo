@@ -24,6 +24,7 @@ const FLAGS: AppNavFlags = {
   previewsEnabled: true,
   cronsEnabled: true,
   consoleEnabled: true,
+  storeManaged: false,
 };
 
 const flags = (over: Partial<AppNavFlags> = {}): AppNavFlags => ({
@@ -244,4 +245,13 @@ test("a kebab-case page names its camelCase nav label in the breadcrumb", () => 
   assert.equal(segmentLabelKey("agents"), "aiAgents");
   assert.equal(segmentLabelKey("platform"), "instance");
   assert.equal(segmentLabelKey("servers"), "servers");
+});
+
+test("only an App kept updated from the App Store has an Updates section", () => {
+  const settings = (managed: boolean) =>
+    appSettingsNav("blog", false, [], managed)
+      .flatMap((s) => s.items)
+      .map((i) => i.label);
+  assert.equal(settings(true)[2], "updates", "right after General");
+  assert.ok(!settings(false).includes("updates"));
 });
