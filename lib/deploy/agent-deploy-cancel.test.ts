@@ -11,16 +11,20 @@ import { cancelAgentDeploys } from "./agent-deploy-cancel";
 
 let db: TestDb;
 let pg: PGlite;
+// The wait before a stop is sent again does not hold the process open, so something here must.
+let awake: NodeJS.Timeout;
 
 // A canceled deployment used to go live anyway: only its row was flipped, its server agent never heard of it.
 describe("stopping a deployment on its server agent", () => {
   before(async () => {
+    awake = setInterval(() => {}, 1_000);
     ({ db, pg } = await makeTestDb());
     __setTestDb(db);
     await seedServer(db);
   });
 
   after(async () => {
+    clearInterval(awake);
     __setAgentConnectorForTest();
     __resetTestDb();
     await pg.close();
