@@ -2717,6 +2717,34 @@ reconnect_proxy_networks() {
   done
 }
 
+# The dashboard THROUGH the proxy on 443, which is the only proof that counts: the
+# panel itself never went down.
+panel_answers_on_443() {
+  curl -fsk -o /dev/null --max-time 4 --resolve "$PANEL_HOST:443:127.0.0.1" \
+    "https://$PANEL_HOST/api/health" </dev/null 2>/dev/null
+}
+wait_for_proxy() {
+  local tries="$1" i=0
+  while [ "$i" -lt "$tries" ]; do
+    panel_answers_on_443 && return 0
+    i=$((i + 1)); sleep 2
+  done
+  return 1
+}
+
+# Whether the dashboard answered on its address before this update touched the proxy: one that
+# did and no longer does is rolled back.
+PROXY_ANSWERED=false
+note_proxy_answers() {
+  [ "$MODE" = update ] || return 0
+  local PANEL_HOST
+  PANEL_HOST="$(live_panel_route)"
+  if [ -n "$PANEL_HOST" ] && panel_answers_on_443; then PROXY_ANSWERED=true; fi
+}
+
+# A stack file as this update found it, for the rollback.
+keep_before() { cp -p "$1" "$1.before" 2>/dev/null || rm -f "$1.before"; }
+
 # The interim ports were picked at preflight and are bound only now, minutes
 # later: the other panel's proxy can have started in between and taken one.
 # Measured: Coolify's proxy comes up on its first deploy and holds 8080.
@@ -2745,6 +2773,8 @@ takeover_repick_ports() {
   render_traefik_panel_config
 }
 takeover_repick_ports
+note_proxy_answers
+keep_before "$TRAEFIK_COMPOSE"
 TRAEFIK_CONFIGS="$(traefik_configs)"
 write_traefik_compose
 TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, Let's Encrypt for $PANEL_HOST"
@@ -3040,6 +3070,7 @@ elif ! spin_run "Pulling $DEPLO_IMAGE" docker pull "$DEPLO_IMAGE"; then
 fi
 
 # Only now: a version that cannot be pulled must not be the one the host CLI runs, nor the installed one.
+keep_before "$DEPLO_DIR/docker-compose.yml"
 write_panel_compose
 
 update_step restart
@@ -3069,20 +3100,34 @@ panel_started() {
   state_set image "$DEPLO_IMAGE"
   state_set version "$DEPLO_VERSION"
   state_set installed_at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-  rm -f "$REFUSED_NOTE" "$STEP_NOTE"
+  rm -f "$REFUSED_NOTE" "$STEP_NOTE" "$DEPLO_DIR/docker-compose.yml.before" "$TRAEFIK_COMPOSE.before"
+}
+
+# Both stacks as the update found them: an older image under a newer setup can lose the host's
+# files, and a proxy set up by a broken one stays broken.
+put_back_stacks() {
+  local configs
+  [ ! -f "$DEPLO_DIR/docker-compose.yml.before" ] \
+    || mv -f "$DEPLO_DIR/docker-compose.yml.before" "$DEPLO_DIR/docker-compose.yml"
+  sed -i "/^    image: postgres:/!s|^    image: .*|    image: $PREV_IMAGE|" "$DEPLO_DIR/docker-compose.yml"
+  [ -f "$TRAEFIK_COMPOSE.before" ] || return 0
+  if cmp -s "$TRAEFIK_COMPOSE.before" "$TRAEFIK_COMPOSE"; then rm -f "$TRAEFIK_COMPOSE.before"; return 0; fi
+  configs="$(traefik_configs)"
+  mv -f "$TRAEFIK_COMPOSE.before" "$TRAEFIK_COMPOSE"
+  traefik_up "$configs" || true
 }
 
 # Back to the image that answered before, the database as it is. Why the new one
 # did not start is read before `up -d` recreates its container, and left for the
-# Updates tab (ADR-0041); a release that refuses to start logs one line saying so.
+# Updates tab (ADR-0041); a release that refuses to start logs one line saying so, else $1 says it.
 roll_back_update() {
   local reason
   reason="$(docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" logs --no-color deplo \
     </dev/null 2>&1 | tr -d '\r' | sed -n 's/^.*\[deplo\] Update refused: //p' | tail -n1 | cut -c1-300 || true)"
   warn "Rolling back to $PREV_IMAGE"
   [ -z "$reason" ] || note "$reason"
-  leave_refused_note "${reason:-The new version did not start, so Deplo went back to the one that was running.}"
-  sed -i "s|^    image: $DEPLO_IMAGE\$|    image: $PREV_IMAGE|" "$DEPLO_DIR/docker-compose.yml"
+  leave_refused_note "${reason:-${1:-The new version did not start, so Deplo went back to the one that was running.}}"
+  put_back_stacks
   docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d >&9 2>&9 || true
   wait_for_panel 30 || return 1
   ok "Rolled back - the panel is answering on $PREV_IMAGE again"
@@ -3092,15 +3137,22 @@ roll_back_update() {
 
 update_step start
 [ "$STACK_UP" = false ] || spin_start "Waiting for the control plane to answer"
-if [ "$STACK_UP" = true ] && wait_for_panel 60; then
+OFF_ADDRESS=""
+if [ "$STACK_UP" = true ] && wait_for_panel 60 \
+  && { [ "$PROXY_ANSWERED" != true ] || wait_for_proxy 30 || { OFF_ADDRESS=1; false; }; }; then
   spin_ok "Control plane running" "$DEPLO_IMAGE"
   panel_started
 else
-  [ "$STACK_UP" = false ] || spin_err "The control plane did not answer on $AGENT_BOOTSTRAP_URL after 2 minutes"
+  if [ -n "$OFF_ADDRESS" ]; then
+    spin_err "The control plane runs, but no longer answers on https://$PANEL_HOST"
+  elif [ "$STACK_UP" = true ]; then
+    spin_err "The control plane did not answer on $AGENT_BOOTSTRAP_URL after 2 minutes"
+  fi
   # An UPDATE has somewhere to go back to. A first install does not, and pretending
   # otherwise would just hide the logs the operator needs.
-  if [ "$MODE" = update ] && [ -n "$PREV_IMAGE" ] && [ "$PREV_IMAGE" != "$DEPLO_IMAGE" ]; then
-    roll_back_update && exit 1
+  if [ "$MODE" = update ] && [ -n "$PREV_IMAGE" ] \
+    && { [ -n "$OFF_ADDRESS" ] || [ "$PREV_IMAGE" != "$DEPLO_IMAGE" ]; }; then
+    roll_back_update "${OFF_ADDRESS:+The new version did not answer on its address, so Deplo went back to the one that was running.}" && exit 1
     err "The rollback did not come up either."
   fi
   note "Logs: docker compose -f $DEPLO_DIR/docker-compose.yml logs deplo"
@@ -3508,21 +3560,6 @@ takeover_apply_ports() { # $1 http, $2 https
   render_traefik_panel_config
   write_traefik_compose
   takeover_up_stacks
-}
-
-# The dashboard THROUGH the proxy on 443, which is the only proof that counts: the
-# panel itself never went down.
-panel_answers_on_443() {
-  curl -fsk -o /dev/null --max-time 4 --resolve "$PANEL_HOST:443:127.0.0.1" \
-    "https://$PANEL_HOST/api/health" </dev/null 2>/dev/null
-}
-wait_for_proxy() {
-  local tries="$1" i=0
-  while [ "$i" -lt "$tries" ]; do
-    panel_answers_on_443 && return 0
-    i=$((i + 1)); sleep 2
-  done
-  return 1
 }
 
 takeover_up_stacks() {

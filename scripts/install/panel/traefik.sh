@@ -32,6 +32,34 @@ reconnect_proxy_networks() {
   done
 }
 
+# The dashboard THROUGH the proxy on 443, which is the only proof that counts: the
+# panel itself never went down.
+panel_answers_on_443() {
+  curl -fsk -o /dev/null --max-time 4 --resolve "$PANEL_HOST:443:127.0.0.1" \
+    "https://$PANEL_HOST/api/health" </dev/null 2>/dev/null
+}
+wait_for_proxy() {
+  local tries="$1" i=0
+  while [ "$i" -lt "$tries" ]; do
+    panel_answers_on_443 && return 0
+    i=$((i + 1)); sleep 2
+  done
+  return 1
+}
+
+# Whether the dashboard answered on its address before this update touched the proxy: one that
+# did and no longer does is rolled back.
+PROXY_ANSWERED=false
+note_proxy_answers() {
+  [ "$MODE" = update ] || return 0
+  local PANEL_HOST
+  PANEL_HOST="$(live_panel_route)"
+  if [ -n "$PANEL_HOST" ] && panel_answers_on_443; then PROXY_ANSWERED=true; fi
+}
+
+# A stack file as this update found it, for the rollback.
+keep_before() { cp -p "$1" "$1.before" 2>/dev/null || rm -f "$1.before"; }
+
 # The interim ports were picked at preflight and are bound only now, minutes
 # later: the other panel's proxy can have started in between and taken one.
 # Measured: Coolify's proxy comes up on its first deploy and holds 8080.
@@ -60,6 +88,8 @@ takeover_repick_ports() {
   render_traefik_panel_config
 }
 takeover_repick_ports
+note_proxy_answers
+keep_before "$TRAEFIK_COMPOSE"
 TRAEFIK_CONFIGS="$(traefik_configs)"
 write_traefik_compose
 TRAEFIK_NOTE="$HTTP_PORT/$HTTPS_PORT, Let's Encrypt for $PANEL_HOST"

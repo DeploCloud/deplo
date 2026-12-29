@@ -29,8 +29,9 @@ spin_run() { shift; "$@"; }
 write_panel_compose() { echo "compose names $DEPLO_IMAGE"; }
 panel_started() { echo started; }
 update_step() { echo "step $1"; }
-roll_back_update() { echo "rolled back to $PREV_IMAGE"; }
-wait_for_panel() { return 0; }
+roll_back_update() { echo "rolled back to $PREV_IMAGE"; [ -z "$1" ] || echo "why $1"; }
+keep_before() { :; }; wait_for_panel() { return 0; }
+PANEL_HOST=deplo.acme.com; PROXY_ANSWERED=false; wait_for_proxy() { return 1; }
 docker() { :; }
 ${setup}
 ${steps}
@@ -61,4 +62,17 @@ test("a version that starts is written, started and remembered", async () => {
     out,
     "step download\ncompose names deplo:2\nstep restart\nstep start\nControl plane running\nstarted\n",
   );
+});
+
+test("an update that takes the dashboard off its address goes back, though the panel itself runs", async () => {
+  const out = await start("PROXY_ANSWERED=true");
+  assert.match(out, /^err .*no longer answers on https:\/\/deplo\.acme\.com$/m);
+  assert.match(out, /^rolled back to deplo:1$/m);
+  assert.match(out, /^why The new version did not answer on its address/m);
+  assert.doesNotMatch(out, /^started$/m);
+
+  const fine = await start(
+    "PROXY_ANSWERED=true; wait_for_proxy() { return 0; }",
+  );
+  assert.match(fine, /^started$/m);
 });

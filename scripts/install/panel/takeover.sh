@@ -262,21 +262,6 @@ takeover_apply_ports() { # $1 http, $2 https
   takeover_up_stacks
 }
 
-# The dashboard THROUGH the proxy on 443, which is the only proof that counts: the
-# panel itself never went down.
-panel_answers_on_443() {
-  curl -fsk -o /dev/null --max-time 4 --resolve "$PANEL_HOST:443:127.0.0.1" \
-    "https://$PANEL_HOST/api/health" </dev/null 2>/dev/null
-}
-wait_for_proxy() {
-  local tries="$1" i=0
-  while [ "$i" -lt "$tries" ]; do
-    panel_answers_on_443 && return 0
-    i=$((i + 1)); sleep 2
-  done
-  return 1
-}
-
 takeover_up_stacks() {
   docker compose -f "$TRAEFIK_COMPOSE" --env-file "$ENV_FILE" up -d >&9 2>&9 </dev/null || true
   reconnect_proxy_networks
