@@ -7,15 +7,15 @@ import { createFormatter, createTranslator } from "next-intl";
 import { messagesFor } from "@/lib/i18n/catalog";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
 
+import { ActivityRow } from "./activity-row";
 import {
-  ActivityRow,
   ActivityTimeline,
   dayKey,
   dayLabel,
   foldRuns,
-  mentionAt,
-  type ActivityItem,
 } from "./activity-timeline";
+import { mentionAt } from "./activity-message";
+import { type ActivityItem } from "./activity-item";
 import { clock, stamp } from "./activity-clock";
 import { readerIso } from "@/lib/utils";
 

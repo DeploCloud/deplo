@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { withFresh } from "./activity-feed";
-import type { ActivityItem } from "./activity-timeline";
+import type { ActivityItem } from "./activity-item";
 
 const rows = (...ids: number[]) =>
   ids.map((id) => ({ id: `act_${id}`, message: "old" }) as ActivityItem);

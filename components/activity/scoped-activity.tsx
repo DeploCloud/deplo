@@ -24,7 +24,7 @@ import {
   toActivityItem,
   type AppLinks,
   type DatabaseLinks,
-} from "@/components/activity/activity-timeline";
+} from "@/components/activity/activity-item";
 import { ACTIVITY_TYPES } from "@/lib/activity-types";
 import {
   ACTIVITY_PAGE_SIZE,
@@ -228,7 +228,7 @@ export async function ScopedActivity({
   );
 }
 
-function zeroed(
+export function zeroed(
   values: string[],
   counts: Record<string, number>,
 ): Record<string, number> {

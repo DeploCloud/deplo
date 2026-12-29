@@ -7,12 +7,12 @@ import { useHydrated } from "@/components/shared/use-hydrated";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { gqlAction } from "@/lib/graphql-client";
+import { ActivityTimeline } from "./activity-timeline";
 import {
-  ActivityTimeline,
   type ActivityItem,
   type AppLinks,
   type DatabaseLinks,
-} from "./activity-timeline";
+} from "./activity-item";
 
 const PAGE = /* GraphQL */ `
   query ActivityPage(

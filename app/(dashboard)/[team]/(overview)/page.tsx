@@ -50,10 +50,8 @@ import { WelcomeGate } from "@/components/shared/welcome-gate";
 import { NetworkSweepNotice } from "@/components/shared/network-sweep-notice";
 import { networkSweepFailures } from "@/lib/deploy/network-migration";
 import { welcomePending } from "@/lib/data/instance-owner";
-import {
-  ActivityTimeline,
-  toActivityItem,
-} from "@/components/activity/activity-timeline";
+import { ActivityTimeline } from "@/components/activity/activity-timeline";
+import { toActivityItem } from "@/components/activity/activity-item";
 
 export default async function OverviewPage(props: PageProps<"/[team]">) {
   const {

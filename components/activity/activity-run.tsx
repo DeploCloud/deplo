@@ -22,12 +22,12 @@ import { plainSentences } from "@/lib/extensions/plain";
 import { useFormats } from "@/lib/i18n/format";
 import type { ActivityRun, ActivityRunStep } from "@/lib/types/activity";
 import { ActivityClock } from "./activity-clock";
+import { messageWithLink } from "./activity-message";
 import {
-  messageWithLink,
   type ActivityItem,
   type AppLinks,
   type DatabaseLinks,
-} from "./activity-timeline";
+} from "./activity-item";
 
 const STEPS = /* GraphQL */ `
   query ExtensionRunSteps($runId: ID!, $instance: Boolean) {

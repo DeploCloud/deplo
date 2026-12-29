@@ -27,7 +27,7 @@ import {
   toActivityItem,
   toAppLinks,
   toDatabaseLinks,
-} from "@/components/activity/activity-timeline";
+} from "@/components/activity/activity-item";
 import { ACTIVITY_TYPES } from "@/lib/activity-types";
 import {
   ACTIVITY_PAGE_SIZE,
@@ -42,6 +42,7 @@ import {
 import { isInstanceAdmin, reachesWholeTeam } from "@/lib/membership";
 import type { FacetOption } from "@/components/env/env-filters/types";
 import { ActivityNoMatchArt, ActivityNoneArt } from "@/components/art/team";
+import { zeroed } from "@/components/activity/scoped-activity";
 
 export async function generateMetadata() {
   const t = await getTranslations("monitoring.activity");
@@ -217,13 +218,6 @@ export default async function ActivityPage(
 
 function nonEmpty(values: string[]): string[] | null {
   return values.length ? values : null;
-}
-
-function zeroed(
-  values: string[],
-  counts: Record<string, number>,
-): Record<string, number> {
-  return Object.fromEntries(values.map((v) => [v, counts[v] ?? 0]));
 }
 
 function actorOptions(
