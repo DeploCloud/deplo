@@ -1,6 +1,12 @@
 import "server-only";
 
-import { DEPLO_COMMIT, DEPLO_REPO, versionTag } from "../../version";
+import {
+  DEPLO_COMMIT,
+  DEPLO_REPO,
+  DEPLO_VERSION,
+  isNewer,
+  versionTag,
+} from "../../version";
 import {
   readDeploGithub,
   type DeploAnswer,
@@ -9,6 +15,7 @@ import {
 import { readDeclarationAt } from "../update-stops/declaration";
 import { stopPassed } from "../update-stops/passed";
 import { branchHead, readsForHead } from "./head";
+import { behindDatabase } from "./release-fit";
 
 /** A commit of the followed branch whose lint and tests passed: what developer mode can install. */
 export interface DevBuild {
@@ -21,7 +28,7 @@ export interface DevBuild {
 export interface DevUpdate extends DevBuild {
   /** package.json's version at that commit, which it installs as. */
   version: string | null;
-  /** Why Update cannot install it, as ADR-0041 has it; null when it can. */
+  /** Why Update cannot install it; null when it can. */
   blocked: string | null;
 }
 
@@ -179,7 +186,7 @@ export function newerBuilds(
   );
 }
 
-/** The newest commit as an update: its version, and the update stop it is still waiting on. */
+/** The newest commit as an update: its version, and what keeps it from being installed. */
 export async function devUpdateFor(
   build: DevBuild,
   passed: readonly string[],
@@ -194,12 +201,11 @@ export async function devUpdateFor(
       blocked: `Couldn't check what commit ${short} needs before it installs.`,
     };
   const stop = declared.requiresStop;
-  return {
-    ...build,
-    version: declared.version,
-    blocked:
-      stop && !stopPassed(stop, passed)
-        ? `Commit ${short} has to come after ${versionTag(stop)}, which this instance has not passed.`
-        : null,
-  };
+  // A branch can sit behind the release running here, and its installer would undo what that one set up.
+  const blocked = isNewer(DEPLO_VERSION, declared.version)
+    ? `Commit ${short} is Deplo ${versionTag(declared.version)}, older than the ${versionTag(DEPLO_VERSION)} running here. Follow another branch, or wait for this one to catch up.`
+    : stop && !stopPassed(stop, passed)
+      ? `Commit ${short} has to come after ${versionTag(stop)}, which this instance has not passed.`
+      : await behindDatabase(build.sha, read, `commit ${short}`);
+  return { ...build, version: declared.version, blocked };
 }

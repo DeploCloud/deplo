@@ -181,13 +181,19 @@ describe("developer mode", () => {
       at: "2026-12-01T10:00:00Z",
     };
     let pkg: unknown = {
-      version: "0.9.0-canary.2",
+      version: DEPLO_VERSION,
       deplo: { requiresStop: "0.9.0" },
     };
-    const capture = captureFetch(() => json(pkg));
+    const capture = captureFetch((url) =>
+      json(
+        url.endsWith("/_journal.json")
+          ? { entries: [{ when: Number.MAX_SAFE_INTEGER }] }
+          : pkg,
+      ),
+    );
     try {
       const waiting = await devUpdateFor(build, ["0.8.0"], PAGE_READ);
-      assert.equal(waiting.version, "0.9.0-canary.2");
+      assert.equal(waiting.version, DEPLO_VERSION);
       assert.match(waiting.blocked ?? "", /has to come after v0\.9\.0/);
       assert.ok(capture.calls[0].url.endsWith(`/${A}/package.json`));
 
@@ -441,6 +447,38 @@ describe("developer mode", () => {
         "v1.0.0-canary.3",
       ],
     );
+  });
+
+  test("a commit that would take Deplo back is never installed", async () => {
+    const build = { sha: A, title: "a", message: "a", at: "" };
+    let version = "0.0.1";
+    let when = Number.MAX_SAFE_INTEGER;
+    const capture = captureFetch((url) =>
+      json(
+        url.endsWith("/_journal.json")
+          ? { entries: [{ when }] }
+          : { version, deplo: {} },
+      ),
+    );
+    const blocked = async () => {
+      await pg.exec("TRUNCATE github_cache");
+      return (await devUpdateFor(build, [], PAGE_READ)).blocked;
+    };
+    try {
+      // main was still on 0.9.2 while a release candidate ran: its installer knew nothing of the new setup.
+      assert.match((await blocked()) ?? "", /is Deplo v0\.0\.1, older than/);
+
+      version = DEPLO_VERSION;
+      assert.equal(await blocked(), null);
+
+      when = 1;
+      assert.match(
+        (await blocked()) ?? "",
+        /changed by a commit newer than commit aaaaaaa/,
+      );
+    } finally {
+      capture.restore();
+    }
   });
 
   test("a dev build with developer mode off is offered the newest release, whatever its version", async () => {

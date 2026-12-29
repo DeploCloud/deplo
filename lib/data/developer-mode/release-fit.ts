@@ -16,14 +16,14 @@ async function databaseLastMigration(): Promise<number> {
   return Number((rows[0] as { n: string | null } | undefined)?.n ?? 0);
 }
 
-// The release's own journal, off its tag: what its boot would migrate to. Saved as that one number.
-async function releaseLastMigration(
-  tag: string,
+// Its own journal, off its tag or commit: what its boot would migrate to. Saved as that one number.
+async function lastMigrationAt(
+  ref: string,
   read: DeploRead,
 ): Promise<number | null> {
   try {
     const answer = await readDeploGithub(
-      `https://raw.githubusercontent.com/${DEPLO_REPO}/${tag}/lib/db/migrations/meta/_journal.json`,
+      `https://raw.githubusercontent.com/${DEPLO_REPO}/${ref}/lib/db/migrations/meta/_journal.json`,
       read,
       {
         immutable: true,
@@ -43,18 +43,19 @@ async function releaseLastMigration(
   }
 }
 
-/** Why a dev build cannot go back to `tag`: the database has a migration that release does not know. */
-export async function releaseBehindDatabase(
-  tag: string,
+/** Why `ref`, a release's tag or a commit, cannot be installed: the database has a migration it does not know. */
+export async function behindDatabase(
+  ref: string,
   read: DeploRead,
+  name = `Deplo ${ref}`,
 ): Promise<string | null> {
-  const [db, release] = await Promise.all([
+  const [db, theirs] = await Promise.all([
     databaseLastMigration(),
-    releaseLastMigration(tag, read),
+    lastMigrationAt(ref, read),
   ]);
-  if (release === null)
-    return `Couldn't check that Deplo ${tag} works with this database.`;
-  return db > release
-    ? `This database was changed by a commit newer than Deplo ${tag}. Install a newer commit, or wait for the next release.`
+  if (theirs === null)
+    return `Couldn't check that ${name} works with this database.`;
+  return db > theirs
+    ? `This database was changed by a commit newer than ${name}. Install a newer commit, or wait for the next release.`
     : null;
 }

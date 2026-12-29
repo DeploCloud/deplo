@@ -11,7 +11,7 @@ import {
   newerBuilds,
   type DevBranch,
 } from "./builds";
-import { releaseBehindDatabase } from "./release-fit";
+import { behindDatabase } from "./release-fit";
 import { developerMode } from "./settings";
 import type { DeploRead } from "../deplo-github";
 
@@ -86,7 +86,7 @@ export async function withDevMode(
     };
   // Going back from a dev build, the release has to know every migration the commit ran.
   if (devBuild && out.next) {
-    const behind = await releaseBehindDatabase(out.next, read);
+    const behind = await behindDatabase(out.next, read);
     if (behind)
       out = {
         ...out,
