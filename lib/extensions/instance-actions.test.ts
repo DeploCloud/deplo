@@ -1,40 +1,26 @@
-import { test, before, after, beforeEach } from "node:test";
-import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
 import type { Manifest } from "@deplocloud/sdk/manifest";
-import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
-
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { actorName } from "../auth/current-user";
 import {
   currentIdentity,
   instanceActor,
   runWithIdentity,
 } from "../auth/request-context";
-import { actorName } from "../auth/current-user";
 import { recordActivity } from "../data/activity";
-import { extensionViewer, mayClickSome } from "../data/extension-pages";
 import { seedApp, seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import { listApps } from "../data/apps/listing";
-import {
-  seedIdentity,
-  TEAM_A,
-  TEAM_B,
-  USER_1,
-} from "../data/identity-test-helpers";
+import { extensionViewer, mayClickSome } from "../data/extension-pages";
+import { TEAM_A, TEAM_B, USER_1 } from "../data/identity-test-helpers";
 import { requireInstanceBadge } from "../data/instance-actions/gate";
 import {
   grantInstance,
   HOSTING_EXT,
   HOSTING_STAFF,
-  seedHostingExtension,
-  seedProfile,
   withInstanceBadge,
 } from "../data/instance-actions/instance-test-helpers";
 import { requireAppCapability } from "../data/node-access";
-import { __setTestDb, __resetTestDb } from "../db/client";
 import { passkey, session } from "../db/schema/auth";
 import { activities } from "../db/schema/control-plane/activity";
 import {
@@ -44,9 +30,8 @@ import {
   extensionUserGrants,
 } from "../db/schema/control-plane/extensions";
 import { users } from "../db/schema/control-plane/identity";
-import { serverIpAddresses } from "../db/schema/control-plane/network";
 import { instanceSettings } from "../db/schema/control-plane/instance";
-import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
+import { serverIpAddresses } from "../db/schema/control-plane/network";
 import { UserError } from "../i18n/user-error";
 import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import { AgentOfflineError } from "../infra/agent-client/errors";
@@ -58,89 +43,45 @@ import {
   requireCapability,
   requireInstanceAdmin,
 } from "../membership";
-import { setStoredPublicBaseUrl } from "../public-url";
 import { ALL_CAPABILITIES } from "../types/identity";
 import { INSTANCE_ACTIONS, isInstanceAction } from "./catalog";
 import { install, probeDepx } from "./host/host-test-helpers";
-import { startHost, stopHost } from "./host/process";
+import { startHost } from "./host/process";
 import {
-  CALLS_PER_MINUTE,
   type CallContext,
+  CALLS_PER_MINUTE,
   hostCall,
   PROFILE_CALLS_PER_MINUTE,
 } from "./host/sdk-host";
+import {
+  click,
+  db,
+  forbidden,
+  HOME,
+  lastReason,
+  NO_2FA,
+  NO_GRANT,
+  NOT_SIGNED,
+  PERMISSIONS,
+  pg,
+  PLAIN,
+  reasons,
+  seed,
+  STAFF,
+  suspend,
+  twoFactor,
+  setUpInstanceExtension,
+} from "./instance-click-test-helpers";
 import { execute, executeOwn, judge, judgeClick } from "./judge";
-import { runWorker } from "./worker-run";
 import { profileInstallation } from "./judge/installation";
-import { ExtensionForbidden, ExtensionRefused } from "./judge/refusal";
+import { ExtensionRefused } from "./judge/refusal";
 import { openRun } from "./judge/run";
+import { runWorker } from "./worker-run";
 
-const STAFF = "user_staff";
-const PLAIN = "user_plain";
-const HOME = "team_home";
+setUpInstanceExtension();
+
 const APP_B = "prj_beta";
-const NOT_SIGNED = "the installation is not the profile's, signed";
 const NOT_PROFILE = "the extension is not for this Deplo's profile";
-const NO_GRANT = "the person lacks the function's permission";
-const NO_2FA = "the person has no second factor";
-
-const PERMISSIONS = [
-  "teams.suspend",
-  "teams.provision",
-  "ip.history",
-  "apps.provision_template",
-  "apps.suspend",
-  "apps.deploy",
-  "apps.read",
-  "ip.assign",
-  "servers.manage",
-];
-
-let db: TestDb;
-let pg: PGlite;
-
-before(async () => {
-  ({ db, pg } = await makeTestDb());
-  __setTestDb(db);
-  process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-instance-"));
-  setStoredPublicBaseUrl("https://deplo.example.com");
-});
-
-after(async () => {
-  stopHost();
-  setStoredPublicBaseUrl(null);
-  __resetTestDb();
-  await pg.close();
-});
-
-// STAFF works for the provider and sits in a team of their own: never in a customer's.
-async function seed(
-  profile: "standard" | "hosting" = "hosting",
-  over: Parameters<typeof seedHostingExtension>[2] = {},
-): Promise<void> {
-  await truncateAll(pg);
-  await seedProfile(profile);
-  await seedIdentity(db, {
-    teams: [
-      { id: TEAM_A, slug: "alpha" },
-      { id: TEAM_B, slug: "beta" },
-      { id: HOME, slug: "home" },
-    ],
-    users: [
-      { id: USER_1, teamId: TEAM_A, role: "owner" },
-      { id: STAFF, teamId: HOME, role: "viewer" },
-      { id: PLAIN, teamId: TEAM_A, role: "viewer" },
-    ],
-  });
-  await db.update(users).set({ name: "Anna" }).where(eq(users.id, STAFF));
-  await twoFactor(STAFF, true);
-  await grantInstance(db, STAFF);
-  await seedHostingExtension(db, PERMISSIONS, over);
-}
-beforeEach(() => seed());
-
-const twoFactor = (id: string, on: boolean) =>
-  db.update(users).set({ twoFactorEnabled: on }).where(eq(users.id, id));
 const alone = (installationId = HOSTING_EXT) =>
   openRun({
     installationId,
@@ -148,22 +89,8 @@ const alone = (installationId = HOSTING_EXT) =>
     teamId: null,
     mainAction: "billing",
   });
-const click = (
-  userId = STAFF,
-  { fn = "staff", teamId = TEAM_A, installationId = HOSTING_EXT } = {},
-) => openRun({ installationId, trigger: "ui", teamId, mainAction: fn, userId });
-const suspend = { action: "teams.suspend", teamId: TEAM_B, target: TEAM_B };
-const forbidden = (e: unknown) => e instanceof ExtensionForbidden;
 const withKey = (key: string) => (e: unknown) =>
   e instanceof UserError && e.key === key;
-const reasons = async () =>
-  (
-    await db
-      .select({ reason: extensionDecisions.reason })
-      .from(extensionDecisions)
-      .orderBy(extensionDecisions.seq)
-  ).map((r) => r.reason);
-const lastReason = async () => (await reasons()).at(-1);
 const hosting = async () => {
   const [row] = await db
     .select()
@@ -589,120 +516,6 @@ test("a staff click's Activity names the person and the extension, an extension 
       ["hosting", null, "hosting"],
     ],
   );
-});
-
-// Not the profile's: an admin uploaded it, and STAFF holds its one instance permission.
-async function seedUptime(permissions = ["apps.deploy"]): Promise<void> {
-  await db.insert(extensionInstallations).values({
-    id: "ext_uptime",
-    slug: "uptime",
-    version: "1.0.0",
-    manifest: {
-      slug: "uptime",
-      permissions,
-      user_permissions: [
-        { name: "ext.uptime.staff", label: "Staff", reach: "instance" },
-      ],
-      actions: { staff: "ext.uptime.staff", member: "view" },
-    },
-    installedAt: "2026-01-01T00:00:00.000Z",
-  });
-  await grantInstance(db, STAFF, "ext.uptime.staff");
-}
-const areaClick = (userId = STAFF, fn = "staff") =>
-  openRun({
-    installationId: "ext_uptime",
-    trigger: "ui",
-    teamId: null,
-    mainAction: fn,
-    userId,
-  });
-
-test("another extension's instance function still needs membership for a team action", async () => {
-  await seedUptime();
-  const run = await click(STAFF, {
-    installationId: "ext_uptime",
-    teamId: HOME,
-  });
-  const d = await judge(run, { action: "apps.deploy", teamId: HOME });
-  assert.equal(
-    execute(d, () => currentIdentity()?.userId),
-    STAFF,
-    "the person stays on the request",
-  );
-  await assert.rejects(
-    judge(run, { action: "apps.deploy", teamId: TEAM_B }),
-    forbidden,
-  );
-  assert.equal(await lastReason(), "the person is not a member of the team");
-});
-
-test("another extension's click with no team asks for the grant, the second factor and the account", async () => {
-  await seedUptime(["storage.read"]);
-  const note = { action: "storage.select", teamId: null };
-  const run = await areaClick();
-  await judgeClick(run);
-  const d = await judge(run, note);
-  assert.deepEqual([d.userId, d.clicker, d.teamId], [STAFF, null, null]);
-
-  const refused = async (reason: string, userId = STAFF) => {
-    await assert.rejects(judgeClick(await areaClick(userId)), forbidden);
-    assert.equal(await lastReason(), reason);
-  };
-  await refused(NO_GRANT, PLAIN);
-  // The run already open stops too: every call asks again.
-  const account = async (set: Partial<typeof users.$inferInsert>) =>
-    db.update(users).set(set).where(eq(users.id, STAFF));
-  const stops: [Partial<typeof users.$inferInsert>, string][] = [
-    [{ twoFactorEnabled: false }, NO_2FA],
-    [{ suspended: true }, "the person's account is not active"],
-    [{ mustChangePassword: true }, "the person's account is not active"],
-  ];
-  for (const [set, reason] of stops) {
-    await account(set);
-    await refused(reason);
-    await assert.rejects(judge(run, note), forbidden);
-    assert.equal(await lastReason(), reason);
-    await account({
-      twoFactorEnabled: true,
-      suspended: false,
-      mustChangePassword: false,
-    });
-  }
-  await db
-    .delete(extensionUserGrants)
-    .where(eq(extensionUserGrants.permission, "ext.uptime.staff"));
-  await assert.rejects(judge(run, note), forbidden);
-  assert.equal(await lastReason(), NO_GRANT);
-});
-
-test("in a standard Deplo that click needs no second factor", async () => {
-  await seed("standard");
-  await seedUptime();
-  await twoFactor(STAFF, false);
-  await judgeClick(await areaClick());
-  assert.equal(await lastReason(), null);
-});
-
-test("a click with no team opens no team, no hosting action and no function of the team", async () => {
-  await seedUptime(["apps.deploy", "teams.suspend"]);
-  const run = await areaClick();
-  await judgeClick(run);
-  await assert.rejects(
-    judge(run, { action: "apps.deploy", teamId: TEAM_B }),
-    forbidden,
-  );
-  assert.equal(await lastReason(), "the person is not a member of the team");
-  await assert.rejects(
-    judge(run, { action: "apps.deploy", teamId: null }),
-    (e) => e instanceof ExtensionRefused,
-  );
-  for (const teamId of [TEAM_B, null]) {
-    await assert.rejects(judge(run, { ...suspend, teamId }), forbidden);
-    assert.equal(await lastReason(), NOT_SIGNED);
-  }
-  await assert.rejects(judgeClick(await areaClick(STAFF, "member")), forbidden);
-  assert.equal(await lastReason(), "the function needs a team");
 });
 
 test("servers.manage is still refused", async () => {
