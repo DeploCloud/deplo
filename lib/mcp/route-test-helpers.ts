@@ -130,6 +130,8 @@ export async function connect(
 
 export function setUpMcpRoute(): void {
   before(async () => {
+    // Again per file: a worker loads this module once and puts the environment back after each file.
+    process.env.DEPLO_PUBLIC_URL = "https://deplo.test";
     ({ db, pg } = await makeTestDb());
     __setTestDb(db);
     resetAuth();
