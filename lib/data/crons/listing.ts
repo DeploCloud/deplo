@@ -62,7 +62,7 @@ export async function oneJob(id: string): Promise<CronJobDTO | null> {
 
 export const listAppCronJobs = cache(
   async (appId: string): Promise<CronJobsView> => {
-    const { app } = await gateApp(appId);
+    const { app } = await gateApp(appId, "read");
     return {
       targetKind: "app",
       targetId: appId,

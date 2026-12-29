@@ -14,11 +14,16 @@ import {
 import { userError } from "../../i18n/user-error";
 import { loadAppGraph } from "../app-graph-load";
 import { requireFolderCapabilityForApp } from "../folders/access";
-import { requireAppCapability } from "../node-access";
+import { hasAppCapability, requireAppCapability } from "../node-access";
 import type { JobRow } from "./dto";
 
-export async function gateApp(appId: string) {
-  await requireAppCapability(appId, "manage_crons");
+type Access = "read" | "write";
+
+export async function gateApp(appId: string, access: Access = "write") {
+  // An App Store update refuses every write to the app, never a look at its jobs.
+  const looking =
+    access === "read" && (await hasAppCapability(appId, "manage_crons"));
+  await requireAppCapability(appId, looking ? "view" : "manage_crons");
   await requireFolderCapabilityForApp(appId, "manage_crons");
   const teamId = await requireActiveTeamId();
   const app = await loadAppGraph(appId);
@@ -65,7 +70,10 @@ export async function gateDatabase(databaseId: string) {
   return { teamId, database: rows[0] };
 }
 
-export async function gateJob(jobId: string): Promise<{
+export async function gateJob(
+  jobId: string,
+  access: Access = "write",
+): Promise<{
   job: JobRow;
   teamId: string;
   targetEnabled: boolean;
@@ -80,7 +88,7 @@ export async function gateJob(jobId: string): Promise<{
   const job = rows[0];
   if (!job) throw userError("crons.notFound");
   if (job.appId) {
-    const { app } = await gateApp(job.appId);
+    const { app } = await gateApp(job.appId, access);
     return { job, teamId, targetEnabled: app.cronEnabled, app };
   }
   if (job.databaseId) {

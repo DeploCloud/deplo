@@ -23,7 +23,7 @@ export async function listCronRuns(
   jobId: string,
   limit = 50,
 ): Promise<CronRunDTO[]> {
-  await gateJob(jobId);
+  await gateJob(jobId, "read");
   const rows = await getDb()
     .select()
     .from(cronRunsTable)
