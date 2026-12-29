@@ -1,5 +1,7 @@
 import "server-only";
 
+import { randomBytes } from "node:crypto";
+
 import { and, eq } from "drizzle-orm";
 
 import { decryptSecretOrThrow } from "../../crypto";
@@ -9,6 +11,7 @@ import {
   cronRuns as cronRunsTable,
 } from "../../db/schema/control-plane/crons";
 import type { AgentConnection } from "../../infra/agent-client/connection";
+import { AgentUnreachableError } from "../../infra/agent-client/errors";
 import { agentMessage, connectFn } from "./agent";
 import { deadlineOf, STALE_CLAIM_MS } from "./deadlines";
 import { settle, settleOrRetry } from "./outcome";
@@ -78,17 +81,29 @@ export async function startAttempt(
 
   try {
     const env = await jobEnv(r.job.id);
-    const agentJobId = await conn.startJob({
-      projectId: r.target.projectId,
-      container: container.name,
-      image: container.image,
-      shell: r.job.shell,
-      command: r.run.command,
-      timeoutSeconds: r.run.timeoutSeconds,
-      workdir: r.job.workdir ?? "",
-      user: r.job.user ?? "",
-      env,
-    });
+    const jobId = randomBytes(12).toString("hex");
+    // No answer is not a refusal: the command may be running, so the run is followed by its handle, never tried again.
+    const { agentJobId, lost } = await conn
+      .startJob({
+        projectId: r.target.projectId,
+        container: container.name,
+        image: container.image,
+        shell: r.job.shell,
+        command: r.run.command,
+        timeoutSeconds: r.run.timeoutSeconds,
+        workdir: r.job.workdir ?? "",
+        user: r.job.user ?? "",
+        env,
+        jobId,
+      })
+      .then(
+        (id) => ({ agentJobId: id, lost: null }),
+        (e) => {
+          if (!(e instanceof AgentUnreachableError)) throw e;
+          const error = `${agentMessage(e)} The command may have run.`;
+          return { agentJobId: jobId, lost: error };
+        },
+      );
     const linked = await getDb()
       .update(cronRunsTable)
       .set({
@@ -96,6 +111,7 @@ export async function startAttempt(
         serverId: r.target.serverId,
         container: container.name,
         nextAttemptAt: null,
+        error: lost,
       })
       .where(
         and(
@@ -109,6 +125,7 @@ export async function startAttempt(
       await conn.killJob(agentJobId).catch(() => {});
       return;
     }
+    if (lost) return;
 
     const started: InFlightRun = {
       ...r,
@@ -118,6 +135,7 @@ export async function startAttempt(
         serverId: r.target.serverId,
         container: container.name,
         nextAttemptAt: null,
+        error: null,
       },
     };
     let elapsed = 0;
@@ -228,7 +246,11 @@ async function reapOne(
     await settle(
       r,
       "lost",
-      { error: "The server's agent restarted while this run was in flight." },
+      {
+        error:
+          r.run.error ??
+          "The server's agent restarted while this run was in flight.",
+      },
       now,
     );
     return false;

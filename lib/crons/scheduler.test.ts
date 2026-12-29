@@ -690,3 +690,39 @@ test("a run stopped while its command was being launched does not leave it runni
   assert.equal((await oneRun("cron_1")).status, "failed");
   assert.deepEqual(agent.killed, ["agentjob_1"]);
 });
+
+test("a start whose answer is lost is followed, never started twice", async () => {
+  const { AgentUnreachableError } =
+    await import("../infra/agent-client/errors");
+  await seedCronJob(db, { id: "cron_1", maxAttempts: 3 });
+  const at = (s: number) => new Date(MINUTE.getTime() + s * 1000);
+  agent.loseStartAnswer = new AgentUnreachableError("the link dropped", 14);
+  await fireDueJobs([MINUTE]);
+  let run = await oneRun("cron_1");
+  assert.equal(run.status, "running");
+  assert.match(run.agentJobId!, /^[0-9a-f]{24}$/);
+
+  await reapInFlightRuns(at(70));
+  assert.equal(agent.started.length, 1);
+  agent.settleAll({ exitCode: 0, stdout: "charged" });
+  await reapInFlightRuns(at(130));
+  run = await oneRun("cron_1");
+  assert.equal(run.status, "succeeded");
+  assert.equal(run.stdout, "charged");
+  assert.equal(run.error, null);
+  assert.equal(agent.started.length, 1);
+});
+
+test("a lost start the agent knows nothing of ends as lost, and says why", async () => {
+  const { AgentUnreachableError } =
+    await import("../infra/agent-client/errors");
+  await seedCronJob(db, { id: "cron_1", maxAttempts: 3 });
+  agent.loseStartAnswer = new AgentUnreachableError("the link dropped", 14);
+  await fireDueJobs([MINUTE]);
+  agent.jobs.clear();
+  await reapInFlightRuns(new Date(MINUTE.getTime() + 70_000));
+  const run = await oneRun("cron_1");
+  assert.equal(run.status, "lost");
+  assert.match(run.error!, /the link dropped.*may have run/);
+  assert.equal(agent.started.length, 1);
+});

@@ -44,6 +44,11 @@ export interface StartJobRequest {
    * environment. A name must be an identifier, and a value must hold no line break.
    */
   env: CronEnvVar[];
+  /**
+   * The handle, chosen by the caller so a start whose answer was lost can still be polled, and
+   * sent twice runs once. 24 hex digits; empty => the agent mints one.
+   */
+  jobId: string;
 }
 
 export interface StartJobResponse {
@@ -184,6 +189,7 @@ function createBaseStartJobRequest(): StartJobRequest {
     workdir: "",
     user: "",
     env: [],
+    jobId: "",
   };
 }
 
@@ -215,6 +221,9 @@ export const StartJobRequest: MessageFns<StartJobRequest> = {
     }
     for (const v of message.env) {
       CronEnvVar.encode(v!, writer.uint32(74).fork()).join();
+    }
+    if (message.jobId !== "") {
+      writer.uint32(82).string(message.jobId);
     }
     return writer;
   },
@@ -304,6 +313,14 @@ export const StartJobRequest: MessageFns<StartJobRequest> = {
             message.env.push(CronEnvVar.decode(reader, reader.uint32()));
             continue;
           }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.jobId = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -335,6 +352,11 @@ export const StartJobRequest: MessageFns<StartJobRequest> = {
       workdir: isSet(object.workdir) ? globalThis.String(object.workdir) : "",
       user: isSet(object.user) ? globalThis.String(object.user) : "",
       env: globalThis.Array.isArray(object?.env) ? object.env.map((e: any) => CronEnvVar.fromJSON(e)) : [],
+      jobId: isSet(object.jobId)
+        ? globalThis.String(object.jobId)
+        : isSet(object.job_id)
+        ? globalThis.String(object.job_id)
+        : "",
     };
   },
 
@@ -367,6 +389,9 @@ export const StartJobRequest: MessageFns<StartJobRequest> = {
     if (message.env?.length) {
       obj.env = message.env.map((e) => CronEnvVar.toJSON(e));
     }
+    if (message.jobId !== "") {
+      obj.jobId = message.jobId;
+    }
     return obj;
   },
 
@@ -384,6 +409,7 @@ export const StartJobRequest: MessageFns<StartJobRequest> = {
     message.workdir = object.workdir ?? "";
     message.user = object.user ?? "";
     message.env = object.env?.map((e) => CronEnvVar.fromPartial(e)) || [];
+    message.jobId = object.jobId ?? "";
     return message;
   },
 };

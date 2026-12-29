@@ -149,6 +149,8 @@ export class FakeAgent {
   closed = 0;
   connectError: Error | null = null;
   startError: Error | null = null;
+  // The command starts under the caller's handle, but the answer never arrives.
+  loseStartAnswer: Error | null = null;
   private seq = 0;
 
   connector = async (): Promise<AgentConnection> => {
@@ -177,9 +179,10 @@ export class FakeAgent {
         command: string;
         shell: string;
         env: { name: string }[];
+        jobId: string;
       }) => {
         if (this.startError) throw this.startError;
-        const id = `agentjob_${++this.seq}`;
+        const id = this.loseStartAnswer ? req.jobId : `agentjob_${++this.seq}`;
         this.started.push({
           container: req.container,
           command: req.command,
@@ -187,6 +190,7 @@ export class FakeAgent {
           env: req.env.map((e) => e.name),
         });
         this.jobs.set(id, { found: true, running: true, ...this.nextState });
+        if (this.loseStartAnswer) throw this.loseStartAnswer;
         return id;
       },
       pollJob: async (jobId: string) => {

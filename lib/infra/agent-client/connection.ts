@@ -133,6 +133,8 @@ export interface AgentStartJobRequest {
   user: string;
   // The NAME rides argv, the VALUE the docker client's own env, so a secret is never readable from ps.
   env: { name: string; value: string }[];
+  // The caller's own handle: a start whose answer was lost can still be polled.
+  jobId: string;
 }
 
 export interface AgentJobStatus {
