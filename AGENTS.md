@@ -564,7 +564,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   control-plane table, never stand up a second one), `password: {hash, verify}` wired to Deplo's
   scrypt (change it and every credential dies), and `disableSignUp: true` (Better Auth must never
   INSERT into `users`, which has NOT NULL columns it knows nothing about). The credential lives on
-  `account.password`; `users.password_hash` is GONE and `token_version` is dead - revoking sessions
+  `account.password`; `users.password_hash` is GONE - revoking sessions
   is `revokeAllSessions(userId)`. `lib/auth/` keeps its exported surface; only its internals moved.
 - **The Better Auth route is mounted WHOLE, so its account surface is gated shut.** `/api/auth/*`
   has to exist for OAuth, and that also publishes a complete second account API. Three middlewares
