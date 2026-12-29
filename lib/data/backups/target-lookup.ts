@@ -48,6 +48,17 @@ export async function databaseServerId(
   return rows[0]?.serverId ?? null;
 }
 
+export async function teamBackupRun(runId: string, teamId: string) {
+  const [row] = await getDb()
+    .select()
+    .from(backupRunsTable)
+    .where(
+      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
+    )
+    .limit(1);
+  return row;
+}
+
 export async function destinationExists(
   id: string,
   teamId: string,

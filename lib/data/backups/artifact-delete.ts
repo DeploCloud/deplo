@@ -32,6 +32,7 @@ import {
   databaseServerId,
   downloadTargetFor,
   runTargetWhere,
+  teamBackupRun,
 } from "./target-lookup";
 import { backupTargetInScope, requireBackupCapability } from "./target-access";
 import { notCopied, ownsArtifact } from "./copied-runs";
@@ -46,20 +47,14 @@ export async function deleteBackupRun(runId: string): Promise<void> {
   const teamId = membership.teamId;
   const actor = await actorName();
 
-  const runRows = await getDb()
-    .select()
-    .from(backupRunsTable)
-    .where(
-      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
-    )
-    .limit(1);
-  if (!runRows[0]) throw userError("backups.notFound");
-  const run = assembleBackupRun(runRows[0]);
+  const row = await teamBackupRun(runId, teamId);
+  if (!row) throw userError("backups.notFound");
+  const run = assembleBackupRun(row);
   await requireBackupCapability(run, "delete_backups");
   if (run.status === "running") throw userError("backups.stillRunning");
 
   const target = await downloadTargetFor(run, teamId);
-  if (ownsArtifact({ ...run, copiedFrom: runRows[0].copiedFrom })) {
+  if (ownsArtifact({ ...run, copiedFrom: row.copiedFrom })) {
     const creds = await getDestinationWithSecretsForTeam(
       teamId,
       run.destinationId,

@@ -33,7 +33,11 @@ import {
   type BackupOutcome,
 } from "../backup-transport";
 import { artifactExt, buildObjectKey } from "../backup-objectkey";
-import { anyBackupCapableServer, downloadTargetFor } from "./target-lookup";
+import {
+  anyBackupCapableServer,
+  downloadTargetFor,
+  teamBackupRun,
+} from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
 import {
   labeledTarget,
@@ -557,15 +561,9 @@ export async function cancelBackupRun(runId: string): Promise<boolean> {
   const teamId = membership.teamId;
   const actor = await actorName();
 
-  const runRows = await getDb()
-    .select()
-    .from(backupRunsTable)
-    .where(
-      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
-    )
-    .limit(1);
-  if (!runRows[0]) throw userError("backups.notFound");
-  const run = assembleBackupRun(runRows[0]);
+  const row = await teamBackupRun(runId, teamId);
+  if (!row) throw userError("backups.notFound");
+  const run = assembleBackupRun(row);
   await requireBackupCapability(run, "manage_backups");
 
   const stopped = await getDb()

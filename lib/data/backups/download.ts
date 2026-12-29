@@ -1,9 +1,5 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
-
-import { getDb } from "../../db/client";
-import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
 import { assembleBackupRun } from "../backup-rows";
 import { actorName } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
@@ -13,7 +9,11 @@ import {
   getDestinationWithSecretsForTeam,
 } from "../destinations/credentials";
 import { openArtifactDownload } from "../backup-transport";
-import { anyBackupCapableServer, downloadTargetFor } from "./target-lookup";
+import {
+  anyBackupCapableServer,
+  downloadTargetFor,
+  teamBackupRun,
+} from "./target-lookup";
 import { requireBackupCapability } from "./target-access";
 import type { BackupRun } from "../../types/backup";
 import { userError } from "../../i18n/user-error";
@@ -30,15 +30,9 @@ export async function downloadBackupArtifact(runId: string): Promise<{
   const teamId = membership.teamId;
   const actor = await actorName();
 
-  const runRows = await getDb()
-    .select()
-    .from(backupRunsTable)
-    .where(
-      and(eq(backupRunsTable.id, runId), eq(backupRunsTable.teamId, teamId)),
-    )
-    .limit(1);
-  if (!runRows[0]) throw userError("backups.runNotFound");
-  const run = assembleBackupRun(runRows[0]);
+  const row = await teamBackupRun(runId, teamId);
+  if (!row) throw userError("backups.runNotFound");
+  const run = assembleBackupRun(row);
   if (run.status !== "success") throw userError("backups.notDownloadable");
   await requireBackupCapability(run, "restore_backups");
   // An app archive carries the app's variables decrypted, so handing the bytes over is a reveal -

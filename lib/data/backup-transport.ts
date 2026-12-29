@@ -20,6 +20,7 @@ import {
   BackupKind,
   PostgresArchive,
   type BackupRequest,
+  type BackupResult,
   type RestoreEvent,
   type RestoreRequest,
 } from "../agent/gen/index.deplo.agent.v1";
@@ -137,6 +138,19 @@ function abortWith(
   return () => signal.removeEventListener("abort", stop);
 }
 
+function outcomeOf(result: BackupResult, objectKey: string): BackupOutcome {
+  return {
+    ok: result.ok,
+    error: toolError(result.error),
+    objectKey,
+    sizeBytes: Number(result.sizeBytes ?? 0),
+    decryptedSizeBytes: Number(result.decryptedSizeBytes ?? 0),
+    heldMs: Number(result.heldMs ?? 0),
+    heldWhy: result.heldWhy ?? "",
+    sha256: result.sha256 ?? "",
+  };
+}
+
 async function consumeBackup(
   conn: AgentConnection,
   req: BackupRequest,
@@ -146,16 +160,7 @@ async function consumeBackup(
   let result: BackupOutcome | null = null;
   for await (const ev of conn.backup(req, signal)) {
     if (ev.result) {
-      result = {
-        ok: ev.result.ok,
-        error: toolError(ev.result.error),
-        objectKey: ev.result.objectKey || objectKey,
-        sizeBytes: Number(ev.result.sizeBytes ?? 0),
-        decryptedSizeBytes: Number(ev.result.decryptedSizeBytes ?? 0),
-        heldMs: Number(ev.result.heldMs ?? 0),
-        heldWhy: ev.result.heldWhy ?? "",
-        sha256: ev.result.sha256 ?? "",
-      };
+      result = outcomeOf(ev.result, ev.result.objectKey || objectKey);
     }
   }
   return (
@@ -235,16 +240,7 @@ async function relayBackup(
           stop.signal,
         )) {
           if (ev.result) {
-            source.result = {
-              ok: ev.result.ok,
-              error: toolError(ev.result.error),
-              objectKey,
-              sizeBytes: Number(ev.result.sizeBytes ?? 0),
-              decryptedSizeBytes: Number(ev.result.decryptedSizeBytes ?? 0),
-              heldMs: Number(ev.result.heldMs ?? 0),
-              heldWhy: ev.result.heldWhy ?? "",
-              sha256: ev.result.sha256 ?? "",
-            };
+            source.result = outcomeOf(ev.result, objectKey);
             if (!ev.result.ok) throw new RelayAborted();
             continue;
           }
