@@ -11,7 +11,7 @@ import {
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ConfirmAction } from "@/components/shared/confirm-action";
-import { DeleteUserDialog } from "@/components/settings/delete-user-dialog";
+import { DeleteUserDialog } from "@/components/settings/users/delete-user-dialog";
 import type { ActionResult } from "@/lib/result";
 import { ActionRow, Section } from "./section-shell";
 

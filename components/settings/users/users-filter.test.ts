@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import type { GlobalUserDTO } from "@/lib/data/members/instance-users";
-import { filterUsers } from "./users-filter";
+import { filterUsers } from "@/components/settings/users/users-filter";
 
 type Filters = Parameters<typeof filterUsers>[1];
 

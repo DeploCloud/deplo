@@ -30,7 +30,7 @@ import { TeamAvatar } from "@/components/shared/user-avatar";
 import { ChoiceCard } from "@/components/shared/choice-card";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { WizardStepper } from "@/components/shared/wizard-stepper";
-import { atClock } from "@/components/settings/registration-link-row";
+import { atClock } from "@/components/settings/users/registration-link-row";
 import { copyText } from "@/lib/clipboard";
 import { gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
