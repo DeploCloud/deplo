@@ -57,6 +57,7 @@ import "./types/app/app-lifecycle-mutations";
 import "./types/app/app-object";
 import "./types/app/app-queries";
 import "./types/app/app-settings";
+import "./types/app/app-store";
 import "./types/app/app-subscriptions";
 import "./types/app/deployment-mutations";
 import "./types/app/deployment-object";

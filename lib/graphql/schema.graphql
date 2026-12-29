@@ -314,7 +314,7 @@ type App {
   buildServerId: ID
 
   """
-  The authored compose file. Its inline values are masked unless you can configure the app.
+  The authored compose file; null for an app that follows the App Store (`store`), which owns it. Its inline values are masked unless you can configure the app.
   """
   compose: String
 
@@ -431,6 +431,16 @@ type App {
   Whether a cookie keeps each visitor on the same replica. Only applies with more than one.
   """
   stickySessions: Boolean
+
+  """
+  Set when Deplo keeps this app updated from the App Store; `compose` is then null.
+  """
+  store: AppStore
+
+  """
+  Set when manageStoreApp could let Deplo keep this app updated: its compose is a version of the App Store, unchanged.
+  """
+  storeMatch: AppStoreMatch
   teamId: ID
   updatedAt: String
 
@@ -694,6 +704,11 @@ input AppSettingsInput {
   Keep each visitor on the same replica with a cookie. Needs more than one replica. Applies from the next deploy.
   """
   stickySessions: Boolean
+
+  """
+  Install the updates of an App from the App Store by itself. Refused for an App that does not follow it.
+  """
+  storeAutoUpdate: Boolean
 }
 
 """
@@ -744,6 +759,90 @@ type AppStorageFile {
   path: String
   state: String
   text: String
+}
+
+"""How an app follows the App Store, which then owns its compose file."""
+type AppStore {
+  """Whether Deplo installs its updates by itself."""
+  autoUpdate: Boolean
+
+  """The last update, running or ended; null before the first."""
+  last: AppStoreUpdate
+
+  """Null when the app is up to date."""
+  next: AppStoreNext
+  release: Int
+  templateSlug: String
+  variantSlug: String
+  version: String
+}
+
+"""A version in the App Store that an app runs unchanged."""
+type AppStoreMatch {
+  release: Int
+  templateSlug: String
+  variantSlug: String
+  version: String
+}
+
+"""The version updateStoreApp installs next."""
+type AppStoreNext {
+  """
+  From when Deplo may install it by itself, at night; null when it will not.
+  """
+  autoFrom: String
+  message: String
+
+  """
+  True when it is never installed by itself: `message` says what to know first.
+  """
+  needsYou: Boolean
+  publishedAt: String
+  release: Int
+
+  """True when it, or a version it passes over, fixes a flaw."""
+  security: Boolean
+  version: String
+}
+
+"""One update of an app from the App Store."""
+type AppStoreUpdate {
+  automatic: Boolean
+
+  """
+  Whether goBackStoreApp can put back the version and the data of before this update. The copy is kept for 7 days.
+  """
+  canGoBack: Boolean
+  error: String
+  finishedAt: String
+  fromVersion: String
+  id: ID
+  phase: AppStoreUpdatePhase
+  startedAt: String
+  status: AppStoreUpdateStatus
+  toVersion: String
+}
+
+"""
+What a running update is doing. On a failed one, `restoring` means its data could not be put back yet: the copy is kept, and goBackStoreApp tries again.
+"""
+enum AppStoreUpdatePhase {
+  after
+  before
+  checking
+  copying
+  deploying
+  restoring
+}
+
+"""
+How an update from the App Store ended: `failed` and `undone` mean the version from before runs again.
+"""
+enum AppStoreUpdateStatus {
+  done
+  failed
+  running
+  undone
 }
 
 """A database the app uses, which can go to the new team with it."""
@@ -5028,6 +5127,11 @@ type Mutation {
   createToken(input: CreateTokenInput!): CreateTokenPayload
 
   """
+  Take over an app from the App Store: its compose file becomes yours to change, and its updates stop.
+  """
+  customizeStoreApp(appId: ID!): App
+
+  """
   Delete every finished deployment for one app (appId given) or across the whole active team (appId omitted), optionally narrowed to the deployments view filters: one owning server (serverId), one environment, and/or one status. In-progress deployments are left, and so is the version each App runs now. Returns how many were deleted.
   """
   deleteAllDeployments(appId: ID, environment: DeploymentEnvironment, serverId: ID, status: DeploymentStatus): Int
@@ -5270,6 +5374,11 @@ type Mutation {
   generateAvailableDbPort(serverId: ID): Int
 
   """
+  Put back the version and the data an app had before its last update; what was written since is lost. Returns at once: follow `store.last`.
+  """
+  goBackStoreApp(appId: ID!): App
+
+  """
   Beta: Point a migration at another team: the machines Deplo installed its server agent on to READ the panel are granted to the team it now lands in. Called right after switching, since every lookup that reads a source is team-scoped. Refused while a run is in flight in the team being left. Returns how many machines moved.
   """
   handOverMigrationSources(fromTeamId: ID!): Int
@@ -5348,6 +5457,11 @@ type Mutation {
 
   """Make a variable Secret without changing its stored value or scope."""
   makeSharedVarSecret(id: ID!): Boolean
+
+  """
+  Let Deplo keep an app updated from the App Store. Refused unless `storeMatch` is set.
+  """
+  manageStoreApp(appId: ID!): App
 
   """
   Mint a single-use registration link. Returns the absolute /register URL.
@@ -5564,7 +5678,9 @@ type Mutation {
   """
   renameServer(id: ID!, name: String!): Server
 
-  """Render the docker-compose stack an app would deploy."""
+  """
+  Render the docker-compose stack an app would deploy. Refused for an app that follows the App Store.
+  """
   renderComposeStack(id: ID!): String
 
   """Set the team-wide display order of apps in Overview."""
@@ -6062,6 +6178,9 @@ type Mutation {
   """
   setSharedVarNote(id: ID!, note: String): Boolean
 
+  """Turn the automatic updates of an app from the App Store on or off."""
+  setStoreAppAutoUpdate(appId: ID!, enabled: Boolean!): App
+
   """
   Turn the new-repository cards on the Overview on or off, for the caller in the active team only.
   """
@@ -6419,6 +6538,11 @@ type Mutation {
   Rename and/or re-scope a role. Every member holding it gets the new capability set immediately. Returns true.
   """
   updateRole(input: UpdateRoleInput!): Boolean
+
+  """
+  Update an app to the newest version in the App Store, one safe step at a time, each with a copy of its data first. Returns at once: follow `store.last`.
+  """
+  updateStoreApp(appId: ID!): App
   updateTeam(input: UpdateTeamInput!): Team
 
   """
@@ -9130,11 +9254,19 @@ type StoreAppVariant {
 
   """What createAppFromStore must be given in inputs."""
   inputs: [StoreAppInput!]
+
+  """
+  True when Deplo keeps an App made from it updated; its compose file is then the App Store's.
+  """
+  managed: Boolean
   name: String
   shortDescription: String
   storeAppSlug: String
   variantName: String
   variantSlug: String
+
+  """The version a new App gets; null when the App Store does not say."""
+  version: String
 }
 
 """One release of an App Store app."""
@@ -9523,11 +9655,19 @@ type TemplateVariantSummary {
 
   """What createAppFromTemplate must be given in inputs."""
   inputs: [TemplateInput!]
+
+  """
+  True when Deplo keeps an App made from it updated; its compose file is then the App Store's.
+  """
+  managed: Boolean
   name: String
   shortDescription: String
   templateSlug: String
   variantName: String
   variantSlug: String
+
+  """The version a new App gets; null when the App Store does not say."""
+  version: String
 }
 
 input TraefikLabelInput {

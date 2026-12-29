@@ -50,6 +50,23 @@ test("fixKind: Deplo-built images", () => {
   assert.equal(fixKind(composeBuilt), "code");
 });
 
+test("fixKind: an App from the App Store is never told to change its image", () => {
+  const vendor: FixInput = {
+    ...base,
+    imageRef: "postgres:16-alpine",
+    ecosystem: "Go",
+    registryStatus: "ok",
+    newerTag: "16.5-alpine",
+    candidate: "fixed",
+  };
+  assert.equal(fixKind(vendor), "newer_tag");
+  assert.equal(fixKind({ ...vendor, storeManaged: true }), "upstream");
+  assert.equal(
+    fixKind({ ...vendor, registryStatus: "private", storeManaged: true }),
+    "upstream",
+  );
+});
+
 test("fixKind: a vendor image is fixed only by what its registry has", () => {
   const vendor: FixInput = {
     ...base,

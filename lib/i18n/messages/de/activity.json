@@ -132,7 +132,11 @@
     "consoleOn": "Konsole für {app} eingeschaltet",
     "consoleOff": "Konsole für {app} ausgeschaltet",
     "serviceRenamed": "Auf `{from}` antwortet im Netzwerk dieses Environments schon etwas anderes, daher heißt es hier `{to}`: Alles, was darauf verwies, wurde angepasst.",
-    "hostnameRenamed": "Auf seinen `hostname: {from}` antwortet im Netzwerk dieses Environments schon etwas anderes, daher ist er hier `{to}`."
+    "hostnameRenamed": "Auf seinen `hostname: {from}` antwortet im Netzwerk dieses Environments schon etwas anderes, daher ist er hier `{to}`.",
+    "storeAutoOn": "Automatische Updates für {app} eingeschaltet",
+    "storeAutoOff": "Automatische Updates für {app} ausgeschaltet",
+    "storeLeft": "{app} angepasst: Sie erhält keine Updates mehr aus dem App Store",
+    "storeFollowed": "{app} wird jetzt über den App Store aktuell gehalten"
   },
   "databases": {
     "moveCut": "Der Umzug von {database} wurde durch einen Neustart unterbrochen: Sie bleibt auf ihrem Server und läuft dort wieder",

@@ -14,6 +14,7 @@ import {
 } from "@/lib/data/apps/settings";
 import { setDeployHookEnabled } from "@/lib/data/deployments/deploy-hook";
 import { setConsoleEnabled } from "@/lib/data/console";
+import { setStoreAppAutoUpdate } from "@/lib/data/app-store/settings";
 
 const AppSettingsInput = builder.inputType("AppSettingsInput", {
   description:
@@ -65,6 +66,10 @@ const AppSettingsInput = builder.inputType("AppSettingsInput", {
       description:
         "Deployment screenshots. Off stops taking them and deletes every saved one.",
     }),
+    storeAutoUpdate: t.boolean({
+      description:
+        "Install the updates of an App from the App Store by itself. Refused for an App that does not follow it.",
+    }),
     stickySessions: t.boolean({
       description:
         "Keep each visitor on the same replica with a cookie. Needs more than one replica. Applies from the next deploy.",
@@ -105,6 +110,8 @@ builder.mutationFields((t) => ({
       if (s.screenshots != null) await setAppScreenshots(id, s.screenshots);
       if (s.stickySessions != null)
         await setAppStickySessions(id, s.stickySessions);
+      if (s.storeAutoUpdate != null)
+        await setStoreAppAutoUpdate(id, s.storeAutoUpdate);
       return reloadApp(id);
     },
   }),

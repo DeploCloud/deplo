@@ -281,3 +281,20 @@ export async function latestStoreRelease(
       return getStoreRelease(template, variant, n);
   return null;
 }
+
+/** The newest release of every variant that has them, as `template/variant`; one that cannot be read is left out. */
+export async function latestStoreReleases(): Promise<
+  ReadonlyMap<string, StoreRelease>
+> {
+  const index = await storeReleaseIndex().catch(() => null);
+  const latest = await Promise.all(
+    [...(index?.keys() ?? [])].map(async (key) => {
+      const [template, variant] = key.split("/") as [string, string];
+      const release = await latestStoreRelease(template, variant).catch(
+        () => null,
+      );
+      return release && ([key, release] as const);
+    }),
+  );
+  return new Map(latest.filter((entry) => entry !== null));
+}

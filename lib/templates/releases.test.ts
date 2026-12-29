@@ -1,6 +1,7 @@
 import { beforeEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
 
+import { DEPLO_VERSION, versionAtLeast } from "../version";
 import { getTemplateVariant } from "./catalog";
 import { catalogEntry, fakeCatalog } from "./release-test-helpers";
 import {
@@ -99,6 +100,15 @@ test("the latest is the newest this Deplo can run, even past one it cannot read"
   catalog.put(3, { compose: compose("3"), minDeplo: "99.0.0" });
   assert.equal((await latestStoreRelease("notes", "default"))?.release, 2);
   assert.equal(await latestStoreRelease("chat", "default"), null);
+});
+
+test("a release made for the very version running here, or a build on top of it, is taken", async () => {
+  catalog.put(3, { compose: compose("3"), minDeplo: DEPLO_VERSION });
+  assert.equal((await latestStoreRelease("notes", "default"))?.release, 3);
+  const needs = "1.0.0-rc.11";
+  for (const build of ["1.0.0-rc.11-5-g0724aff", "1.0.0-rc.12", "1.0.0"])
+    assert.equal(versionAtLeast(build, needs), true, build);
+  assert.equal(versionAtLeast("1.0.0-rc.10-5-g0724aff", needs), false);
 });
 
 test("a release that asks something must say it in every language", async () => {

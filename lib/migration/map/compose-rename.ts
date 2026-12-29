@@ -96,6 +96,37 @@ export function renameClashingServices(
 
   if (renames.size === 0) return unchanged;
 
+  renameReferences(root, renames);
+  return { compose: String(doc), renames, changes };
+}
+
+/** Gives a stack the names already chosen for it: lowercase name to new name. */
+export function applyServiceRenames(
+  source: string,
+  renames: Map<string, string>,
+): string {
+  if (renames.size === 0) return source;
+  const doc = readComposeDoc(source);
+  const services = (doc?.contents as YAMLMap | undefined)?.get(
+    "services",
+    true,
+  );
+  if (!doc || !isMap(services)) return source;
+  const root = doc.contents as YAMLMap;
+  for (const item of services.items) {
+    const key = item.key as Scalar;
+    key.value = renames.get(String(key.value).toLowerCase()) ?? key.value;
+  }
+  for (const { map: holder } of serviceLikeMaps(root)) {
+    const host = stringScalar(holder, "hostname");
+    const to = host && renames.get((host.value as string).trim().toLowerCase());
+    if (to) host.value = to;
+  }
+  renameReferences(root, renames);
+  return String(doc);
+}
+
+function renameReferences(root: YAMLMap, renames: Map<string, string>): void {
   for (const { map: holder } of serviceLikeMaps(root)) {
     const dep = holder.get("depends_on", true);
     if (isSeq(dep))
@@ -145,6 +176,4 @@ export function renameClashingServices(
 
     rewriteEnvNode(holder.get("environment", true), renames);
   }
-
-  return { compose: String(doc), renames, changes };
 }

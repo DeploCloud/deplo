@@ -150,6 +150,10 @@ const APP_SETTINGS_INPUT = z.object({
     .describe(
       "Whether members holding open_app_console may open a shell in its containers.",
     ),
+  storeAutoUpdate: z
+    .boolean()
+    .optional()
+    .describe("Whether Deplo installs its App Store updates by itself."),
 });
 
 type AppSettingsArgs = z.infer<typeof APP_SETTINGS_INPUT>;
@@ -168,6 +172,7 @@ const SETTING_KEYS = [
   "restartWhenUnresponsive",
   "rollbackKeep",
   "stickySessions",
+  "storeAutoUpdate",
 ] as const;
 
 export const APP_SETTING_STEPS: Step<AppSettingsArgs>[] = [

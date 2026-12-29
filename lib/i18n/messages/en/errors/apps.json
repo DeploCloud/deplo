@@ -188,6 +188,12 @@
     "releaseGone": "That version of {app} isn't in the App Store.",
     "managed": "{brand} keeps this App updated from the App Store, so its source cannot be changed. Choose Customize in its settings to change it yourself.",
     "updating": "{name} is being updated. Wait for the update to finish.",
-    "needsNewerDeplo": "This version of {app} needs a newer {brand}. Update {brand} first."
+    "needsNewerDeplo": "This version of {app} needs a newer {brand}. Update {brand} first.",
+    "notManaged": "{brand} doesn't keep this App updated from the App Store.",
+    "noMatch": "This App isn't an unchanged version from the App Store, so {brand} can't keep it updated.",
+    "upToDate": "This App is already up to date.",
+    "nothingToGoBack": "There is no copy of an earlier version to go back to.",
+    "composeHidden": "{brand} looks after this App's source, so it isn't shown.",
+    "versionMissing": "The App Store is missing a version between this one and the newest, so this App can't be updated yet. Try again later."
   }
 }
