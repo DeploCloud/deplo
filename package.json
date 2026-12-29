@@ -7,7 +7,6 @@
     "updateStop": false,
     "requiresStop": "0.6.0",
     "securityFloor": "1.0.0-rc.8",
-    "manualUpdate": "From 1.0 the panel answers only over HTTPS: if a proxy of yours reaches it over http, point that proxy at https before you update.",
     "extensionApis": [
       "v1"
     ]

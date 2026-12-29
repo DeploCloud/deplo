@@ -157,6 +157,23 @@ test("an unreachable server that comes back after the timeout gets one attempt, 
   );
 });
 
+test("a server that was off is updated as soon as it is back, not at its next retry", async () => {
+  const now = new Date();
+  for (const [failure, tried] of [
+    ["unreachable", true],
+    ["error", false],
+  ] as const) {
+    await db.delete(serverAgentUpdates);
+    await claimAgentUpdate(ID, false, AGENT_VERSION, now);
+    await fail(now, failure);
+    assert.equal(await claimAgentUpdate(ID, false, AGENT_VERSION), null);
+    await markServerSeen(ID, "0.1.0");
+    const row = await claimAgentUpdate(ID, false, AGENT_VERSION);
+    assert.equal(row !== null, tried, failure);
+    if (row) assert.equal(row.revived, false, "its last attempt is still due");
+  }
+});
+
 test("an agent seen on the pin closes the update; a new pin starts fresh", async () => {
   await claimAgentUpdate(ID, false, AGENT_VERSION, T0);
   await fail(T0);

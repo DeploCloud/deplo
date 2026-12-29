@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { serverAgentUpdates } from "../../db/schema/control-plane/servers";
@@ -138,8 +138,8 @@ export async function dropStaleAgentUpdates(target: string): Promise<void> {
 }
 
 /**
- * What a live Hello says about a pending update: an agent on the pin closes it, and
- * one that was unreachable when Deplo gave up earns exactly one more attempt.
+ * What a live Hello says about a pending update: an agent on the pin closes it, one that was
+ * unreachable is tried at once, and after Deplo gave up it earns exactly one more attempt.
  */
 export async function agentSeen(
   serverId: string,
@@ -154,14 +154,19 @@ export async function agentSeen(
   }
   await getDb()
     .update(t)
-    .set({ nextRetryAt: sql`now()`, revived: true })
+    .set({
+      nextRetryAt: sql`now()`,
+      revived: sql`${t.revived} or ${t.nextRetryAt} is null`,
+    })
     .where(
       and(
         eq(t.serverId, serverId),
         eq(t.status, "failed"),
-        isNull(t.nextRetryAt),
         eq(t.failure, "unreachable"),
-        eq(t.revived, false),
+        or(
+          gt(t.nextRetryAt, sql`now()`),
+          and(isNull(t.nextRetryAt), eq(t.revived, false)),
+        ),
       ),
     );
 }
