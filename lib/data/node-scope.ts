@@ -151,17 +151,17 @@ async function loadMemberScope(
     environmentIds: [],
     folderIds,
     appIds: appRows.map((r) => r.id),
-    appProjectIds: [
-      ...new Set(
-        [
-          ...appRows.map((r) => r.projectId),
-          ...folderRows.map((r) => r.projectId),
-          ...folderProjectIds,
-        ].filter((id): id is string => id != null),
-      ),
-    ],
+    appProjectIds: distinctIds([
+      ...appRows.map((r) => r.projectId),
+      ...folderRows.map((r) => r.projectId),
+      ...folderProjectIds,
+    ]),
   };
 }
+
+export const distinctIds = (ids: (string | null)[]): string[] => [
+  ...new Set(ids.filter((id) => id != null)),
+];
 
 async function loadRoleScope(
   roleId: string,
@@ -216,16 +216,12 @@ async function loadRoleScope(
     environmentIds: envRows.map((r) => r.id),
     folderIds,
     appIds: appRows.map((r) => r.id),
-    appProjectIds: [
-      ...new Set(
-        [
-          ...envRows.map((r) => r.projectId),
-          ...appRows.map((r) => r.projectId),
-          ...folderRows.map((r) => r.projectId),
-          ...folderProjectIds,
-        ].filter((id): id is string => id != null),
-      ),
-    ],
+    appProjectIds: distinctIds([
+      ...envRows.map((r) => r.projectId),
+      ...appRows.map((r) => r.projectId),
+      ...folderRows.map((r) => r.projectId),
+      ...folderProjectIds,
+    ]),
   };
 }
 

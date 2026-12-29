@@ -288,6 +288,13 @@ const withRuns = (f: ActivityFilter): boolean =>
 // Counts are of the log, with the runs beside it or without: runs alone have no kinds to count.
 type CountFilter = ActivityFilter & { runs?: boolean };
 
+const countedWhere = async (teamId: string, filter: CountFilter) =>
+  and(
+    await teamActivityWhere(teamId, filter.instance),
+    ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
+    await scopedActivityWhere(teamId),
+  );
+
 export async function activityCountsByType(
   filter: CountFilter = {},
 ): Promise<{ type: ActivityType; count: number }[]> {
@@ -299,13 +306,7 @@ export async function activityCountsByType(
       count: sql<number>`count(*)::int`.as("count"),
     })
     .from(activitiesTable)
-    .where(
-      and(
-        await teamActivityWhere(teamId, filter.instance),
-        ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
-        await scopedActivityWhere(teamId),
-      ),
-    )
+    .where(await countedWhere(teamId, filter))
     .groupBy(sql`1`)
     .orderBy(sql`2 desc, 1 asc`);
   const out = rows.map((r) => ({
@@ -334,13 +335,7 @@ export async function activityCountsByActor(
       count: sql<number>`count(*)::int`.as("count"),
     })
     .from(activitiesTable)
-    .where(
-      and(
-        await teamActivityWhere(teamId, filter.instance),
-        ...activityFilterWhere(teamId, { ...filter, cursor: undefined }),
-        await scopedActivityWhere(teamId),
-      ),
-    )
+    .where(await countedWhere(teamId, filter))
     .groupBy(sql`1`)
     .orderBy(sql`2 desc, 1 asc`);
   if (!withRuns(filter)) return rows;

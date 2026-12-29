@@ -16,7 +16,7 @@ import {
   projects as projectsTable,
 } from "../../db/schema/control-plane/projects";
 import { requireInstanceAdmin } from "../../membership";
-import { expandFolders } from "../node-scope";
+import { expandFolders, distinctIds } from "../node-scope";
 import { cache } from "../../request-cache";
 import { currentIdentity, type TokenScope } from "../../auth/request-context";
 import { tokenReach } from "./reach";
@@ -247,14 +247,10 @@ export const loadScope = cache(async function loadScope(
     projectIds,
     folderIds,
     appIds: appRows.map((r) => r.id),
-    appProjectIds: [
-      ...new Set(
-        [
-          ...appRows.map((r) => r.projectId),
-          ...folderRows.map((r) => r.projectId),
-          ...folderProjectIds,
-        ].filter((id): id is string => id != null),
-      ),
-    ],
+    appProjectIds: distinctIds([
+      ...appRows.map((r) => r.projectId),
+      ...folderRows.map((r) => r.projectId),
+      ...folderProjectIds,
+    ]),
   };
 });

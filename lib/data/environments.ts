@@ -289,6 +289,16 @@ async function assertEnvironmentNameFree(
   if (taken) throw userError("projects.environment.nameTaken", { name });
 }
 
+async function environmentRow(id: string) {
+  const [env] = await getDb()
+    .select()
+    .from(environmentsTable)
+    .where(eq(environmentsTable.id, id))
+    .limit(1);
+  if (!env) throw userError("projects.environment.notFound");
+  return env;
+}
+
 export async function renameEnvironment(
   id: string,
   name: string,
@@ -296,14 +306,7 @@ export async function renameEnvironment(
   await requireCapability("manage_environments");
   await assertContainerNotMigrating("environment", id);
   const clean = cleanName(name);
-  const env = (
-    await getDb()
-      .select()
-      .from(environmentsTable)
-      .where(eq(environmentsTable.id, id))
-      .limit(1)
-  )[0];
-  if (!env) throw userError("projects.environment.notFound");
+  const env = await environmentRow(id);
   await requireOwnedProject(env.projectId, env.id);
   await withKeyedLock(`environments:${env.projectId}`, async () => {
     await assertEnvironmentNameFree(env.projectId, clean, env.id);
@@ -320,14 +323,7 @@ export async function setEnvironmentBranch(
 ): Promise<void> {
   await requireCapability("manage_environments");
   await assertContainerNotMigrating("environment", id);
-  const env = (
-    await getDb()
-      .select()
-      .from(environmentsTable)
-      .where(eq(environmentsTable.id, id))
-      .limit(1)
-  )[0];
-  if (!env) throw userError("projects.environment.notFound");
+  const env = await environmentRow(id);
   await requireOwnedProject(env.projectId, env.id);
   await getDb()
     .update(environmentsTable)
@@ -338,14 +334,7 @@ export async function setEnvironmentBranch(
 export async function setDefaultEnvironment(id: string): Promise<void> {
   await requireCapability("manage_environments");
   await assertContainerNotMigrating("environment", id);
-  const env = (
-    await getDb()
-      .select()
-      .from(environmentsTable)
-      .where(eq(environmentsTable.id, id))
-      .limit(1)
-  )[0];
-  if (!env) throw userError("projects.environment.notFound");
+  const env = await environmentRow(id);
   await requireOwnedProject(env.projectId);
   if (env.isDefault) return;
   await getDb().transaction(async (tx) => {
@@ -368,14 +357,7 @@ export async function setDefaultEnvironment(id: string): Promise<void> {
 export async function deleteEnvironment(id: string): Promise<void> {
   const { teamId } = await requireCapability("manage_environments");
   await assertContainerNotMigrating("environment", id);
-  const env = (
-    await getDb()
-      .select()
-      .from(environmentsTable)
-      .where(eq(environmentsTable.id, id))
-      .limit(1)
-  )[0];
-  if (!env) throw userError("projects.environment.notFound");
+  const env = await environmentRow(id);
   await requireOwnedProject(env.projectId);
   if (env.isDefault) throw userError("projects.environment.deleteDefault");
   const siblings = await getDb()

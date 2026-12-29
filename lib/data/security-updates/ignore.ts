@@ -21,6 +21,7 @@ import {
 import { recordActivity } from "../activity";
 import { getDatabase } from "../databases/rows";
 import { requireAppCapability } from "../node-access";
+import { findingsImage } from "./read";
 import { userError } from "../../i18n/user-error";
 
 const IGNORE_DAYS = [30, 90, 180] as const;
@@ -94,14 +95,7 @@ async function describe(
   const rows = await getDb()
     .selectDistinct({ name: securityFindings.packageName })
     .from(securityFindings)
-    .innerJoin(
-      workloadImages,
-      and(
-        eq(workloadImages.serverId, securityFindings.serverId),
-        eq(workloadImages.workloadId, securityFindings.workloadId),
-        eq(workloadImages.service, securityFindings.service),
-      ),
-    )
+    .innerJoin(workloadImages, findingsImage)
     .where(
       and(
         eq(workloadImages.teamId, teamId),
