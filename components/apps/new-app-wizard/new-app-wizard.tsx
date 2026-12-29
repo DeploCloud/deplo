@@ -1,14 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useFormatter, useTranslations } from "next-intl";
-import Link from "@/components/ui/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
 import { useUrlStep } from "@/lib/wizard-step";
 import { toast } from "sonner";
-
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/shared/empty-state";
 
 import type { GithubSelection } from "@/components/apps/github-repo-picker";
 import type { GitSourceValue } from "@/components/apps/git-source-picker";
@@ -55,6 +51,7 @@ import {
 } from "./clone-fields";
 import { ConfigureStep } from "./configure-step";
 import {
+  buildClonedAppInput,
   buildCreateAppInput,
   checkComposeNameClashes,
   cloneProject,
@@ -63,6 +60,7 @@ import {
   type ClonedRepo,
 } from "./create-app";
 import { AppNameField, DetailsStep } from "./details-step";
+import { NoServerState } from "./no-server-state";
 import { SourceFields } from "./source-fields";
 import { PlacementMeta, SourceStep } from "./source-step";
 import { TemplateInputs } from "./template-inputs";
@@ -82,7 +80,6 @@ import type {
   WizardServer,
   WizardTemplate,
 } from "./types";
-import { NewAppNoServerArt } from "@/components/art/apps";
 
 const ComposeDialog = onDemand(() =>
   import("@/components/apps/wizard/compose-dialog").then(
@@ -145,7 +142,6 @@ export function NewAppWizard({
 }) {
   const t = useTranslations("newApp");
   const tw = useTranslations("newApp.wizard");
-  const format = useFormatter();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const isTemplate = Boolean(template);
@@ -427,58 +423,25 @@ export function NewAppWizard({
         repo = res.data;
         setCloned(repo);
       }
-      const isGithub = repo.provider === "github";
-      const input = buildCreateAppInput({
+      const input = buildClonedAppInput({
+        repo,
         name,
         serverId,
         serverChoice,
         buildServerId,
-        source: isGithub ? "github" : "git",
-        isTemplate: false,
-        useCompose: false,
-        templateCompose: false,
-        compose: "",
-        composeDiags: [],
-        composeUpArgs: "",
-        composeArgsProblem: null,
-        ghSelection: isGithub
-          ? {
-              installationId: repo.installationId!,
-              fullName: repo.fullName,
-              branch: repo.branch,
-            }
-          : null,
-        gitValue: {
-          provider: repo.provider as GitSourceValue["provider"],
-          url: repo.url,
-          repo: repo.fullName,
-          branch: repo.branch,
-          connectionId: repo.connectionId,
-        },
-        dockerImage: "",
         gitOptions,
-        buildsImage: true,
-        build: {
-          ...build,
-          startCommand: build.startCommand || repo.startCommand,
-          // 3000 is the untouched default; a port someone typed stays.
-          port: repo.port && build.port === 3000 ? repo.port : build.port,
-        },
+        build,
         envRows,
         sharedIds,
-        usesGit: true,
         autoDeploy,
         shouldDeploy: startDeployment,
-        primaryService: null,
-        routeCandidates: [],
-        extraRouted: [],
         placement,
         t,
       });
       if (!input) return;
       await submitCreatedApp(input, {
         router,
-        source: isGithub ? "github" : "git",
+        source: repo.provider === "github" ? "github" : "git",
         uploadFile: null,
         t,
       });
@@ -528,29 +491,7 @@ export function NewAppWizard({
   );
 
   const noServer = servers.length === 0 && (
-    <EmptyState
-      graphic={<NewAppNoServerArt />}
-      title={tw("noServerTitle")}
-      docs="servers.add"
-      description={
-        isInstanceAdmin
-          ? tw("noServerAdmin")
-          : adminNames.length > 0
-            ? tw("noServerMemberNamed", {
-                names: format.list(adminNames.slice(0, 3), {
-                  type: "disjunction",
-                }),
-              })
-            : tw("noServerMember")
-      }
-      action={
-        isInstanceAdmin && (
-          <Button asChild>
-            <Link href="/settings/servers">{tw("addServer")}</Link>
-          </Button>
-        )
-      }
-    />
+    <NoServerState isInstanceAdmin={isInstanceAdmin} adminNames={adminNames} />
   );
 
   return (

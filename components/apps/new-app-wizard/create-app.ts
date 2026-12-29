@@ -426,3 +426,63 @@ export function cloneProject(
     (d: { cloneRepository: ClonedRepo }) => d.cloneRepository,
   );
 }
+
+/** A cloned project deploys from its new repository, like any other. */
+export function buildClonedAppInput({
+  repo,
+  build,
+  ...rest
+}: { repo: ClonedRepo } & Pick<
+  Parameters<typeof buildCreateAppInput>[0],
+  | "name"
+  | "serverId"
+  | "serverChoice"
+  | "buildServerId"
+  | "gitOptions"
+  | "build"
+  | "envRows"
+  | "sharedIds"
+  | "autoDeploy"
+  | "shouldDeploy"
+  | "placement"
+  | "t"
+>) {
+  const isGithub = repo.provider === "github";
+  return buildCreateAppInput({
+    ...rest,
+    source: isGithub ? "github" : "git",
+    isTemplate: false,
+    useCompose: false,
+    templateCompose: false,
+    compose: "",
+    composeDiags: [],
+    composeUpArgs: "",
+    composeArgsProblem: null,
+    ghSelection: isGithub
+      ? {
+          installationId: repo.installationId!,
+          fullName: repo.fullName,
+          branch: repo.branch,
+        }
+      : null,
+    gitValue: {
+      provider: repo.provider as GitSourceValue["provider"],
+      url: repo.url,
+      repo: repo.fullName,
+      branch: repo.branch,
+      connectionId: repo.connectionId,
+    },
+    dockerImage: "",
+    buildsImage: true,
+    build: {
+      ...build,
+      startCommand: build.startCommand || repo.startCommand,
+      // 3000 is the untouched default; a port someone typed stays.
+      port: repo.port && build.port === 3000 ? repo.port : build.port,
+    },
+    usesGit: true,
+    primaryService: null,
+    routeCandidates: [],
+    extraRouted: [],
+  });
+}
