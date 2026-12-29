@@ -17,19 +17,19 @@ import { LOGS_TIMERANGE_CAPABILITY } from "../infra/agent-client/hello-capabilit
 import { serverSupports } from "../infra/agent-client/preflight";
 import { logMaxDays } from "./instance-settings/settings-store";
 import { effectiveDatabaseImage } from "../deploy/database-compose";
-import { isDockerLevelStderr } from "../infra/docker";
 import { sweepStale } from "../stale-sweep";
 import {
   loadOverviewDatabaseStates,
   type OverviewDatabaseState,
 } from "./console/overview-app-states";
-import type {
-  AppRuntime,
-  ConsoleInfo,
-  ConsoleInstance,
-  LogsInfo,
-  RuntimeContainer,
-} from "./console";
+import {
+  summarizeRuntime,
+  unknownRuntime,
+  type AppRuntime,
+  type RuntimeContainer,
+} from "./console/runtime-summary";
+import { answerCommand, type CommandAnswer } from "./console/command";
+import type { ConsoleInfo, ConsoleInstance, LogsInfo } from "./console";
 import type { Database } from "../types/database";
 
 const RUNTIME_TTL_MS = 3_000;
@@ -56,9 +56,9 @@ export async function getOverviewDatabaseStates(
 ): Promise<OverviewDatabaseState[]> {
   return loadOverviewDatabaseStates(requestedIds, async (id) => {
     try {
-      return (await getDatabaseRuntime(id)) ?? unknownDatabaseRuntime();
+      return (await getDatabaseRuntime(id)) ?? unknownRuntime();
     } catch {
-      return unknownDatabaseRuntime();
+      return unknownRuntime();
     }
   });
 }
@@ -68,7 +68,7 @@ async function probeRuntime(db: Database): Promise<AppRuntime> {
   try {
     conn = await readAgent(db.serverId);
   } catch {
-    return unknownDatabaseRuntime();
+    return unknownRuntime();
   }
   try {
     const instances = await conn.listInstances(db.id, db.host, "");
@@ -85,34 +85,13 @@ async function probeRuntime(db: Database): Promise<AppRuntime> {
     const present = new Set(containers.map((c) => c.service));
     const missing = [db.host].filter((s) => !present.has(s));
 
-    return {
-      total: containers.length,
-      running: containers.filter((c) => c.running).length,
-      restarting: containers.filter((c) => c.state === "restarting").length,
-      unhealthy: containers.filter((c) => c.running && c.health === "unhealthy")
-        .length,
-      missing,
-      containers,
-      unreachable: false,
-    };
+    return summarizeRuntime(containers, missing);
   } catch (e) {
-    if (e instanceof AgentUnreachableError) return unknownDatabaseRuntime();
+    if (e instanceof AgentUnreachableError) return unknownRuntime();
     throw e;
   } finally {
     conn.close();
   }
-}
-
-function unknownDatabaseRuntime(): AppRuntime {
-  return {
-    total: 0,
-    running: 0,
-    restarting: 0,
-    unhealthy: 0,
-    missing: [],
-    containers: [],
-    unreachable: true,
-  };
 }
 
 async function listDatabaseInstances(db: Database): Promise<ConsoleInstance[]> {
@@ -289,51 +268,21 @@ export async function resolveDatabaseLogsTarget(
 export async function execInDatabase(
   id: string,
   rawCommand: string,
-): Promise<{ output: string; detach?: boolean }> {
+): Promise<CommandAnswer> {
   const { teamId } = await requireCapability("open_database_console");
   const db = await loadDatabaseForTeam(id, teamId);
   if (!db) return { output: "Error: database not found" };
 
-  const command = rawCommand.trim();
-  if (!command) return { output: "" };
-  if (command === "exit" || command === "logout")
-    return { output: "session closed", detach: true };
-  if (command === "clear") return { output: "\f" };
-
-  try {
+  return answerCommand(rawCommand, async (command) => {
     const instances = await listDatabaseInstances(db);
     const pick = instances.find((i) => i.running) ?? instances[0];
-    if (!pick)
-      return { output: "! no container on the host - redeploy the database" };
+    if (!pick) return "! no container on the host - redeploy the database";
 
     const conn = await connectAgent(db.serverId);
-    let res;
     try {
-      res = await conn.exec(db.id, pick.name, command, pick.image);
+      return await conn.exec(db.id, pick.name, command, pick.image);
     } finally {
       conn.close();
     }
-
-    if (isDockerLevelStderr(res.stderr)) {
-      const reason =
-        res.stderr.trim() || `docker exec failed (exit ${res.code})`;
-      return { output: `! ${reason}` };
-    }
-    const body = [res.stdout, res.stderr]
-      .filter(Boolean)
-      .join("\n")
-      .replace(/\n+$/, "");
-    if (res.code !== 0) {
-      const hint = `[exit ${res.code}]`;
-      return { output: body ? `${body}\n${hint}` : hint };
-    }
-    return { output: body };
-  } catch (e) {
-    if (e instanceof AgentUnreachableError) {
-      return { output: `! Server unreachable: ${e.message}` };
-    }
-    return {
-      output: `! ${e instanceof Error ? e.message : "command failed"}`,
-    };
-  }
+  });
 }

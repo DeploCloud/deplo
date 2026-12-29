@@ -19,7 +19,7 @@ import {
   loadOverviewAppStates,
   loadOverviewDatabaseStates,
 } from "./overview-app-states";
-import type { AppRuntime } from "./runtime";
+import type { AppRuntime } from "./runtime-summary";
 
 let db: TestDb;
 let pg: PGlite;
