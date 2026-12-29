@@ -181,5 +181,10 @@
   },
   "closing": {
     "cancelFirst": "This App is closing. Cancel the closure before reactivating it."
+  },
+  "store": {
+    "catalogSilent": "The App Store didn't answer. Try again in a moment.",
+    "untrusted": "This version of {app} isn't signed by the App Store, so {brand} won't install it.",
+    "releaseGone": "That version of {app} isn't in the App Store."
   }
 }

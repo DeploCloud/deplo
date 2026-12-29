@@ -181,5 +181,10 @@
   },
   "closing": {
     "cancelFirst": "Diese App wird geschlossen. Brich die Schließung ab, bevor du sie reaktivierst."
+  },
+  "store": {
+    "catalogSilent": "Der App Store hat nicht geantwortet. Versuch es gleich noch einmal.",
+    "untrusted": "Diese Version von {app} ist nicht vom App Store signiert, deshalb installiert {brand} sie nicht.",
+    "releaseGone": "Diese Version von {app} gibt es im App Store nicht."
   }
 }
