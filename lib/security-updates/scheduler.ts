@@ -12,7 +12,7 @@ import { schedulesPaused } from "../data/deplo-move/schedules";
 import { listAllServers } from "../data/servers/roster";
 import { refreshEpss } from "./epss";
 import { fetchKevCves } from "./kev";
-import { matchWorkloads, storeKev } from "./match";
+import { matchWorkloads } from "./match";
 import { OsvUnavailableError } from "./osv";
 import { securityState, stampSecurityState } from "./state";
 import {
@@ -21,6 +21,7 @@ import {
   refreshServer,
 } from "./workloads";
 import { messageOf } from "../utils";
+import { storeKev } from "./vuln-cache";
 
 const TICK_MS = 5 * 60_000;
 // A deploy's containers settle first, then its image is read.

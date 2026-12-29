@@ -35,9 +35,10 @@ import {
   captureFetch,
   type FetchCapture,
 } from "../notify/fetch-capture-test-helpers";
-import { matchWorkloads, storeKev } from "./match";
+import { matchWorkloads } from "./match";
 import { OsvUnavailableError } from "./osv";
 import { refreshServer } from "./workloads";
+import { storeKev } from "./vuln-cache";
 
 let db: TestDb;
 let pg: PGlite;
