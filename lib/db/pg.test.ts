@@ -62,9 +62,13 @@ test("Postgres stopping under the pool is a warning, not an uncaught exception",
   const idle = fired(pool, "remove");
   shutDown();
   await idle;
-  assert.match(
-    String(warned.mock.calls[0]?.arguments[0]),
-    /database connection lost: terminating connection/,
+  // A file run earlier in this worker may still be logging its own last words.
+  assert.ok(
+    warned.mock.calls.some((c) =>
+      /database connection lost: terminating connection/.test(
+        String(c.arguments[0]),
+      ),
+    ),
   );
 
   // Between two statements of a transaction the client is out of the pool, so the pool never hears of it.
