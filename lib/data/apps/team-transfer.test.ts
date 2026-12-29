@@ -1,19 +1,14 @@
-import { test, before, after, beforeEach } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { PGlite } from "@electric-sql/pglite";
-import { and, eq } from "drizzle-orm";
 
-import { makeTestDb, type TestDb } from "../../db/test-harness";
-import { __setTestDb, __resetTestDb } from "../../db/client";
+import { and, eq } from "drizzle-orm";
 import { runWithIdentity } from "../../auth/request-context";
-import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import {
   seedServer,
   seedApp,
   seedDeployment,
   seedPreview,
-  SERVER_1,
-  TRUNCATE_PROJECT_GRAPH,
 } from "../app-graph-test-helpers";
 import {
   seedS3,
@@ -21,10 +16,7 @@ import {
   seedDatabase,
   seedRun,
 } from "../backup-test-helpers";
-import {
-  memberships as membershipsTable,
-  membershipCapabilities as membershipCapabilitiesTable,
-} from "../../db/schema/control-plane/access-control";
+import { memberships as membershipsTable } from "../../db/schema/control-plane/access-control";
 import { activities as activitiesTable } from "../../db/schema/control-plane/activity";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {
@@ -40,10 +32,7 @@ import {
   sharedEnvVars as sharedEnvVarsTable,
 } from "../../db/schema/control-plane/env-vars";
 import { workloadTransfers } from "../../db/schema/control-plane/network";
-import {
-  suspensionRunning,
-  teams as teamsTable,
-} from "../../db/schema/control-plane/identity";
+import { suspensionRunning } from "../../db/schema/control-plane/identity";
 import {
   githubApps as githubAppsTable,
   githubInstallation as githubInstallationTable,
@@ -55,44 +44,18 @@ import {
 import { encryptSecret } from "../../crypto";
 import { createFolder } from "../folders";
 import { appTransferInfo, transferAppToTeam } from "./team-transfer";
-import type { Capability } from "../../types/identity";
+import {
+  APP,
+  T0,
+  appRow,
+  asOwner,
+  asUser,
+  db,
+  joinTeam,
+  teamTransferFixture,
+} from "./team-transfer-test-helpers";
 
-let db: TestDb;
-let pg: PGlite;
-
-const T0 = "2026-01-01T00:00:00.000Z";
-const APP = "prj_app";
-
-before(async () => {
-  ({ db, pg } = await makeTestDb());
-  __setTestDb(db);
-});
-
-after(async () => {
-  __resetTestDb();
-  await pg.close();
-});
-
-const asUser = <T>(userId: string, fn: () => Promise<T>): Promise<T> =>
-  runWithIdentity({ userId, teamId: TEAM_A }, fn);
-const asOwner = <T>(fn: () => Promise<T>): Promise<T> => asUser(USER_1, fn);
-
-async function joinTeam(
-  userId: string,
-  teamId: string,
-  capabilities: Capability[],
-): Promise<void> {
-  const id = `mem_${userId}_${teamId}`;
-  await db
-    .insert(membershipsTable)
-    .values({ id, userId, teamId, role: "member", createdAt: T0 });
-  if (capabilities.length > 0)
-    await db
-      .insert(membershipCapabilitiesTable)
-      .values(
-        capabilities.map((capability) => ({ membershipId: id, capability })),
-      );
-}
+teamTransferFixture();
 
 async function seedGithub(
   teamId: string,
@@ -123,39 +86,6 @@ async function seedGithub(
   });
   return ids.install;
 }
-
-const appRow = async () =>
-  (
-    await db
-      .select({
-        teamId: appsTable.teamId,
-        folderId: appsTable.folderId,
-        autoDeploy: appsTable.autoDeploy,
-        repoInstallationId: appsTable.repoInstallationId,
-      })
-      .from(appsTable)
-      .where(eq(appsTable.id, APP))
-      .limit(1)
-  )[0];
-
-beforeEach(async () => {
-  await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
-    truncate table workload_transfers, activities, backup_runs, backups, backup_destination restart identity cascade;
-    truncate table github_installation, github_apps restart identity cascade;
-    truncate table registration_links, membership_capabilities, memberships, users, teams restart identity cascade;`);
-  await seedIdentity(db, {
-    users: [
-      { id: USER_1, teamId: TEAM_A, role: "owner" },
-      {
-        id: "user_2",
-        teamId: TEAM_A,
-        capabilities: ["view", "move_apps", "create_apps"],
-      },
-    ],
-  });
-  await seedServer(db);
-  await seedApp(db, { id: APP, teamId: TEAM_A });
-});
 
 test("transfers the app, and severs every tie to the team it came from", async () => {
   await joinTeam(USER_1, TEAM_B, [
@@ -384,92 +314,6 @@ test("a start a reactivation still owes goes with the app and its previews", asy
   });
 });
 
-test("refuses a team the caller doesn't belong to, or can't deploy in", async () => {
-  await asOwner(async () => {
-    await assert.rejects(
-      transferAppToTeam(APP, TEAM_B),
-      /not a member of that team/i,
-    );
-  });
-  await joinTeam(USER_1, TEAM_B, ["view"]);
-  await asOwner(async () => {
-    await assert.rejects(
-      transferAppToTeam(APP, TEAM_B),
-      /permission to manage apps in that team/i,
-    );
-  });
-});
-
-test("refuses a caller who may deploy here but not read the variables", async () => {
-  await joinTeam("user_2", TEAM_B, [
-    "view",
-    "move_apps",
-    "create_apps",
-    "manage_env",
-  ]);
-  await asUser("user_2", async () => {
-    await assert.rejects(transferAppToTeam(APP, TEAM_B), /permission/i);
-  });
-  assert.equal((await appRow()).teamId, TEAM_A);
-});
-
-test("refuses to strand the app on a server the destination team can't target", async () => {
-  await joinTeam(USER_1, TEAM_B, [
-    "view",
-    "move_apps",
-    "create_apps",
-    "manage_env",
-  ]);
-  await db
-    .update(serversTable)
-    .set({ allTeams: false })
-    .where(eq(serversTable.id, SERVER_1));
-  await db
-    .insert(serverTeamsTable)
-    .values({ serverId: SERVER_1, teamId: TEAM_A });
-
-  await asOwner(async () => {
-    const info = await appTransferInfo(APP);
-    assert.equal(info.targets.length, 1);
-    assert.equal(info.targets[0].serverAvailable, false);
-    await assert.rejects(
-      transferAppToTeam(APP, TEAM_B),
-      /can't use the server/i,
-    );
-  });
-  assert.equal((await appRow()).teamId, TEAM_A);
-
-  await db
-    .insert(serverTeamsTable)
-    .values({ serverId: SERVER_1, teamId: TEAM_B });
-  await asOwner(() => transferAppToTeam(APP, TEAM_B));
-  assert.equal((await appRow()).teamId, TEAM_B);
-});
-
-test("a foreign app id is not found, and its team is never touched", async () => {
-  await db.insert(teamsTable).values({
-    id: "team_c",
-    name: "gamma",
-    slug: "gamma",
-    plan: "pro",
-    founderUserId: null,
-    createdAt: T0,
-  });
-  await seedApp(db, { id: "prj_other", teamId: TEAM_B, slug: "other" });
-  await joinTeam(USER_1, TEAM_B, [
-    "view",
-    "move_apps",
-    "create_apps",
-    "manage_env",
-  ]);
-  await asOwner(async () => {
-    await assert.rejects(
-      transferAppToTeam("prj_other", TEAM_B),
-      /App not found/i,
-    );
-  });
-});
-
 test("the GitHub connection is dropped unless the destination owns one on that account", async () => {
   await joinTeam(USER_1, TEAM_B, [
     "view",
@@ -545,116 +389,6 @@ test("the GitHub connection follows when the destination has its own installatio
   assert.equal(row.autoDeploy, true, "auto-deploy keeps working");
 });
 
-test("appTransferInfo offers only the viewer's OTHER teams that can deploy", async () => {
-  await db.insert(teamsTable).values({
-    id: "team_c",
-    name: "gamma",
-    slug: "gamma",
-    plan: "pro",
-    founderUserId: null,
-    createdAt: T0,
-  });
-  await joinTeam(USER_1, TEAM_B, ["view", "move_apps", "create_apps"]);
-  await joinTeam(USER_1, "team_c", ["view"]);
-
-  await asOwner(async () => {
-    const info = await appTransferInfo(APP);
-    assert.deepEqual(
-      info.targets.map((t) => t.id),
-      [TEAM_B],
-      "the active team, and a team without deploy, are not offered",
-    );
-    assert.equal(info.homeLabel, null);
-    assert.equal(info.sharedVarCount, 0);
-    assert.equal(info.backupCount, 0);
-    assert.equal(info.githubConnected, false);
-    assert.equal(
-      info.targets[0].githubFollows,
-      true,
-      "an app with no GitHub connection has nothing to lose",
-    );
-  });
-});
-
-test("a scoped API token can't move an app into a team outside its scope", async () => {
-  await joinTeam(USER_1, TEAM_B, [
-    "view",
-    "move_apps",
-    "create_apps",
-    "manage_env",
-  ]);
-  await seedApp(db, { id: "prj_app2", teamId: TEAM_A });
-  await seedApp(db, { id: "prj_app3", teamId: TEAM_A });
-
-  const tokenCaps: Capability[] = [
-    "view",
-    "move_apps",
-    "create_apps",
-    "manage_env",
-  ];
-  const scopeFor = (teamIds: string[]) => ({
-    teamIds,
-    wholeTeamIds: teamIds,
-    projectIds: [],
-    folderIds: [],
-    appIds: [],
-    appProjectIds: [],
-  });
-  const asToken = <T>(
-    scopeTeamIds: string[],
-    fn: () => Promise<T>,
-  ): Promise<T> =>
-    runWithIdentity(
-      {
-        userId: USER_1,
-        teamId: TEAM_A,
-        token: {
-          id: "tok_1",
-          capabilities: tokenCaps,
-          instanceAdmin: false,
-          scope: scopeFor(scopeTeamIds),
-        },
-      },
-      fn,
-    );
-
-  await asToken([TEAM_A], async () => {
-    await assert.rejects(
-      transferAppToTeam(APP, TEAM_B),
-      /can't move apps into that team/i,
-    );
-  });
-  assert.equal(
-    (await appRow()).teamId,
-    TEAM_A,
-    "the out-of-scope move was blocked",
-  );
-
-  await asOwner(() => transferAppToTeam("prj_app2", TEAM_B));
-  assert.equal(
-    (
-      await db
-        .select({ teamId: appsTable.teamId })
-        .from(appsTable)
-        .where(eq(appsTable.id, "prj_app2"))
-    )[0].teamId,
-    TEAM_B,
-    "a cookie session still moves an app",
-  );
-
-  await asToken([TEAM_A, TEAM_B], () => transferAppToTeam("prj_app3", TEAM_B));
-  assert.equal(
-    (
-      await db
-        .select({ teamId: appsTable.teamId })
-        .from(appsTable)
-        .where(eq(appsTable.id, "prj_app3"))
-    )[0].teamId,
-    TEAM_B,
-    "an in-scope token still moves an app",
-  );
-});
-
 test("an App back in the team it left has its old backups again, and only that team's", async () => {
   await joinTeam(USER_1, TEAM_B, [
     "view",
@@ -702,80 +436,6 @@ test("an App back in the team it left has its old backups again, and only that t
     ["run_a"],
     "a scheduled run never counts as a manual one, which the next would prune",
   );
-});
-
-test("the destination has to be reached WHOLLY - not through one project, not as a limited member", async () => {
-  const caps: Capability[] = ["view", "move_apps", "create_apps", "manage_env"];
-  await joinTeam(USER_1, TEAM_B, caps);
-  await runWithIdentity(
-    {
-      userId: USER_1,
-      teamId: TEAM_A,
-      token: {
-        id: "tok_1",
-        capabilities: caps,
-        instanceAdmin: false,
-        scope: {
-          teamIds: [TEAM_A, TEAM_B],
-          wholeTeamIds: [TEAM_A],
-          projectIds: ["prc_b"],
-          folderIds: [],
-          appIds: [],
-          appProjectIds: [],
-        },
-      },
-    },
-    async () => {
-      await assert.rejects(
-        transferAppToTeam(APP, TEAM_B),
-        /can't move apps into that team/i,
-      );
-    },
-  );
-  await db
-    .update(membershipsTable)
-    .set({ granular: true })
-    .where(
-      and(
-        eq(membershipsTable.userId, USER_1),
-        eq(membershipsTable.teamId, TEAM_B),
-      ),
-    );
-  await asOwner(async () => {
-    await assert.rejects(
-      transferAppToTeam(APP, TEAM_B),
-      /permission to manage apps in that team/i,
-    );
-  });
-  assert.equal((await appRow()).teamId, TEAM_A, "nothing moved");
-});
-
-test("a transfer into the app's own team is refused", async () => {
-  await asOwner(async () => {
-    await assert.rejects(
-      transferAppToTeam(APP, TEAM_A),
-      /already in this team/i,
-    );
-  });
-});
-
-test("only the app's own team may transfer it", async () => {
-  await joinTeam(USER_1, TEAM_B, [
-    "view",
-    "move_apps",
-    "create_apps",
-    "manage_env",
-  ]);
-  await asOwner(() => transferAppToTeam(APP, TEAM_B));
-  await asOwner(async () => {
-    await assert.rejects(appTransferInfo(APP), /App not found/i);
-    await assert.rejects(transferAppToTeam(APP, TEAM_B), /App not found/i);
-  });
-  const still = await db
-    .select({ teamId: appsTable.teamId })
-    .from(appsTable)
-    .where(and(eq(appsTable.id, APP), eq(appsTable.teamId, TEAM_B)));
-  assert.equal(still.length, 1);
 });
 
 test("appTransferInfo names what the move costs beyond the app itself", async () => {
