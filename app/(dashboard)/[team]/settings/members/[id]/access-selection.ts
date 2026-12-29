@@ -166,13 +166,3 @@ export function savedGroups(
     nodeIds: [...g.projectIds, ...g.folderIds, ...g.appIds],
   }));
 }
-
-export function sameSelection(a: ScopeSelection, b: ScopeSelection): boolean {
-  const same = (x: string[], y: string[]) =>
-    x.length === y.length && [...x].sort().join() === [...y].sort().join();
-  return (
-    same(a.projectIds, b.projectIds) &&
-    same(a.folderIds, b.folderIds) &&
-    same(a.appIds, b.appIds)
-  );
-}

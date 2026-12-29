@@ -65,3 +65,15 @@ export function openForSelection(
   }
   return out;
 }
+
+export function sameSelection(a: ScopeSelection, b: ScopeSelection): boolean {
+  const same = (x: string[], y: string[]) =>
+    x.length === y.length && x.every((id) => y.includes(id));
+  return (
+    same(a.teamIds, b.teamIds) &&
+    same(a.projectIds, b.projectIds) &&
+    same(a.environmentIds ?? [], b.environmentIds ?? []) &&
+    same(a.folderIds, b.folderIds) &&
+    same(a.appIds, b.appIds)
+  );
+}

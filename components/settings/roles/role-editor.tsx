@@ -2,48 +2,41 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useFlatPathname, useRouter } from "@/lib/nav";
+import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
-import {
-  Check,
-  Lock,
-  RotateCcw,
-  Trash2,
-  Fingerprint,
-  ShieldAlert,
-} from "lucide-react";
+import { Check, Lock, Fingerprint } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Bone, InputBone } from "@/components/ui/skeleton";
-import { RolesIndexEmpty } from "@/components/settings/roles/roles-frame";
 import { Switch } from "@/components/ui/switch";
-import { FieldLabel, InfoTip } from "@/components/ui/info-tip";
-import { ConfirmAction } from "@/components/shared/confirm-action";
+import { FieldLabel } from "@/components/ui/info-tip";
 import {
   PARTIAL_CAPABILITIES,
   PermissionPicker,
+  sameNames,
 } from "@/components/settings/permission-picker";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
 import { rebaseFields } from "@/components/shared/save-bar/draft-model";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
-import { CAPABILITY_CATEGORIES, CAPABILITY_META } from "@/lib/capabilities";
 import { PROJECT_SCOPED_CAPABILITIES } from "@/lib/membership-shared";
 import { ScopePicker } from "@/components/settings/tokens/scope-picker/picker";
 import {
   coversEverything,
   everythingSelection,
+  sameSelection,
   type ScopeSelection,
 } from "@/components/settings/tokens/scope-picker/selection";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
 import { sameCapabilities } from "@/lib/membership-shared";
 import type { TeamRoleDTO } from "@/lib/data/roles/role-list";
 import type { ExtensionPermissionGroup } from "@/lib/data/roles/extension-grants";
-import { useFormats, type Formats } from "@/lib/i18n/format";
+import { useFormats } from "@/lib/i18n/format";
 import { Spinner } from "@/components/ui/spinner";
-import { cn } from "@/lib/utils";
+import { RoleActions } from "./role-actions";
+import { RoleSummary } from "./role-summary";
+import { toSelection, scopeInput, describeScope } from "./role-scope";
 
 export function RoleEditor({
   mode,
@@ -63,13 +56,9 @@ export function RoleEditor({
   tree: ScopeTreeTeam[];
 }) {
   const t = useTranslations("members");
-  const tc = useTranslations("common");
-  const tp = useTranslations("permissions");
   const f = useFormats();
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
-  const [deleteOpen, setDeleteOpen] = React.useState(false);
-  const [resetOpen, setResetOpen] = React.useState(false);
 
   const initial = React.useMemo(
     () => ({
@@ -130,8 +119,6 @@ export function RoleEditor({
 
   const locked = role?.locked ?? false;
   const readOnly = locked || !canManage;
-  const granted = caps.filter((c) => c !== "view").length;
-  const sensitive = caps.filter((c) => CAPABILITY_META[c].sensitive).length;
   const ticked =
     scope.projectIds.length +
     (scope.environmentIds?.length ?? 0) +
@@ -166,7 +153,7 @@ export function RoleEditor({
     twoFactor !== baseline.requireTwoFactor ||
     !sameCapabilities(caps, baseline.capabilities) ||
     !sameNames(extPerms, baseline.extensionPermissions) ||
-    !sameScope(scope, baseline.scope);
+    !sameSelection(scope, baseline.scope);
 
   useSaveBarSection({
     dirty: mode === "edit" && !readOnly && dirty,
@@ -375,353 +362,46 @@ export function RoleEditor({
         </Card>
       </div>
 
-      <aside className="h-fit space-y-4 xl:sticky xl:top-20">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex w-fit items-center gap-2 text-base">
-              {t("roles.editor.summary")}
-              <InfoTip
-                content={t("roles.editor.summaryInfo")}
-                docs="roles.capabilities"
-              />
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <dl className="space-y-2.5 text-sm">
-              <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">
-                  {t("roles.editor.name")}
-                </dt>
-                <dd className="min-w-0 flex-1 truncate text-right font-medium">
-                  <Bone loading={loading}>
-                    {name.trim() || t("roles.editor.namePlaceholder")}
-                  </Bone>
-                </dd>
-              </div>
-              {mode === "create" && (
-                <div className="flex items-center gap-3">
-                  <dt className="shrink-0 text-muted-foreground">
-                    {t("roles.editor.basedOn")}
-                  </dt>
-                  <dd className="min-w-0 flex-1 truncate text-right font-medium">
-                    <Bone loading={loading}>
-                      {basedOn ? basedOn.name : t("roles.editor.blank")}
-                    </Bone>
-                  </dd>
-                </div>
+      <RoleSummary
+        mode={mode}
+        role={role}
+        basedOn={basedOn}
+        name={name}
+        caps={caps}
+        extensions={extensions}
+        extPerms={extPerms}
+        access={
+          !scoped
+            ? t("roles.editor.wholeTeam")
+            : ticked === 0
+              ? t("roles.editor.nothing")
+              : describeScope(scope, t, f)
+        }
+        outOfScope={outOfScope}
+        twoFactor={twoFactor}
+        loading={loading}
+      >
+        {!readOnly && mode === "create" && (
+          <Bone box loading={loading} className="w-full">
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              disabled={pending || !name.trim()}
+            >
+              {pending ? (
+                <Spinner className="size-4" />
+              ) : (
+                <Check className="size-4" />
               )}
-              {mode === "edit" && (
-                <div className="flex items-center gap-3">
-                  <dt className="shrink-0 text-muted-foreground">
-                    {t("roles.editor.members")}
-                  </dt>
-                  <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
-                    <Bone loading={loading}>{role?.memberCount ?? 0}</Bone>
-                  </dd>
-                </div>
-              )}
-              <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">
-                  {t("roles.editor.access")}
-                </dt>
-                <dd className="min-w-0 flex-1 truncate text-right font-medium">
-                  <Bone loading={loading}>
-                    {!scoped
-                      ? t("roles.editor.wholeTeam")
-                      : ticked === 0
-                        ? t("roles.editor.nothing")
-                        : describeScope(scope, t, f)}
-                  </Bone>
-                </dd>
-              </div>
-              <div className="flex items-center gap-3">
-                <dt className="shrink-0 text-muted-foreground">
-                  {t("roles.editor.permissions")}
-                </dt>
-                <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
-                  <Bone loading={loading}>
-                    {t("roles.editor.grantedOf", {
-                      granted,
-                      total: ALL_CAPABILITIES.length - 1,
-                    })}
-                  </Bone>
-                </dd>
-              </div>
-              {outOfScope > 0 && (
-                <div className="flex items-center gap-3">
-                  <dt className="flex shrink-0 items-center gap-1 text-muted-foreground">
-                    {t("roles.editor.outOfReach")}
-                    <InfoTip
-                      content={t("roles.editor.outOfReachInfo")}
-                      docs="roles.sensitive"
-                    />
-                  </dt>
-                  <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
-                    {outOfScope}
-                  </dd>
-                </div>
-              )}
-              {sensitive > 0 && (
-                <div className="flex items-center gap-3">
-                  <dt className="flex shrink-0 items-center gap-1 text-muted-foreground">
-                    <ShieldAlert className="size-3.5 text-amber-500" />
-                    {t("roles.editor.sensitive")}
-                  </dt>
-                  <dd className="min-w-0 flex-1 truncate text-right font-medium tabular-nums">
-                    <Bone loading={loading}>{sensitive}</Bone>
-                  </dd>
-                </div>
-              )}
-            </dl>
-
-            <div className="space-y-1.5">
-              {CAPABILITY_CATEGORIES.map((cat) => {
-                const n = cat.caps.filter((c) => caps.includes(c)).length;
-                return (
-                  <div
-                    key={cat.key}
-                    className="flex items-center justify-between gap-2 text-xs"
-                  >
-                    <span
-                      className={
-                        n === 0
-                          ? "text-muted-foreground/60"
-                          : "text-muted-foreground"
-                      }
-                    >
-                      {tp(`categories.${cat.key}.label`)}
-                    </span>
-                    <Bone box loading={loading}>
-                      <Badge
-                        variant={n === 0 ? "muted" : "secondary"}
-                        className="tabular-nums"
-                      >
-                        {n}/{cat.caps.length}
-                      </Badge>
-                    </Bone>
-                  </div>
-                );
-              })}
-              {extensions.map((g) => {
-                const givable = g.permissions.filter(
-                  (p) => p.reach !== "instance",
-                );
-                if (!givable.length) return null;
-                const n = givable.filter((p) =>
-                  extPerms.includes(p.name),
-                ).length;
-                return (
-                  <div
-                    key={g.slug}
-                    className="flex items-center justify-between gap-2 text-xs"
-                  >
-                    <span
-                      className={cn(
-                        "truncate",
-                        n === 0
-                          ? "text-muted-foreground/60"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {g.name}
-                    </span>
-                    <Badge
-                      variant={n === 0 ? "muted" : "secondary"}
-                      className="tabular-nums"
-                    >
-                      {n}/{givable.length}
-                    </Badge>
-                  </div>
-                );
-              })}
-            </div>
-
-            {twoFactor && (
-              <Badge
-                variant="outline"
-                className="w-full justify-center gap-1.5"
-              >
-                <Fingerprint className="size-3" />
-                {t("roles.twoFactorRequired")}
-              </Badge>
-            )}
-
-            {!readOnly && mode === "create" && (
-              <Bone box loading={loading} className="w-full">
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full"
-                  disabled={pending || !name.trim()}
-                >
-                  {pending ? (
-                    <Spinner className="size-4" />
-                  ) : (
-                    <Check className="size-4" />
-                  )}
-                  {t("roles.editor.create")}
-                </Button>
-              </Bone>
-            )}
-
-            {mode === "edit" &&
-              canManage &&
-              role?.builtinKey &&
-              role!.modified &&
-              !locked && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => setResetOpen(true)}
-                >
-                  <RotateCcw className="size-4" />
-                  {t("roles.editor.reset")}
-                </Button>
-              )}
-            {mode === "edit" && canManage && role && !role.builtinKey && (
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full text-destructive hover:text-destructive"
-                onClick={() => setDeleteOpen(true)}
-              >
-                <Trash2 className="size-4" />
-                {t("roles.editor.delete")}
-              </Button>
-            )}
-          </CardContent>
-        </Card>
-      </aside>
-
-      {mode === "edit" && role && (
-        <>
-          <ConfirmAction
-            open={resetOpen}
-            onOpenChange={setResetOpen}
-            title={t("roles.editor.resetTitle", { name: role!.name })}
-            description={t("roles.editor.resetDescription", {
-              count: role!.memberCount,
-            })}
-            confirmLabel={tc("reset")}
-            variant="default"
-            successMessage={t("roles.editor.resetDone")}
-            onConfirm={async () => {
-              const res = await gqlAction(
-                `mutation($id: ID!) { resetRole(id: $id) }`,
-                { id: role!.id },
-              );
-              if (res.ok) router.refresh();
-              return res;
-            }}
-          />
-          <ConfirmAction
-            open={deleteOpen}
-            onOpenChange={setDeleteOpen}
-            title={t("roles.editor.deleteTitle")}
-            description={
-              role!.memberCount > 0
-                ? t("roles.editor.deleteHeld", {
-                    count: role!.memberCount,
-                    name: role!.name,
-                  })
-                : t("roles.editor.deleteNobody", { name: role!.name })
-            }
-            confirmLabel={t("roles.editor.deleteConfirm")}
-            confirmDisabled={role!.memberCount > 0}
-            successMessage={t("roles.editor.deleted")}
-            onConfirm={async () => {
-              const res = await gqlAction(
-                `mutation($id: ID!) { deleteRole(id: $id) }`,
-                { id: role!.id },
-              );
-              if (res.ok) {
-                router.push("/settings/roles");
-                router.refresh();
-              }
-              return res;
-            }}
-          />
-        </>
-      )}
+              {t("roles.editor.create")}
+            </Button>
+          </Bone>
+        )}
+        {mode === "edit" && role && (
+          <RoleActions role={role} canManage={canManage} />
+        )}
+      </RoleSummary>
     </form>
-  );
-}
-
-function toSelection(
-  scope: {
-    projectIds: string[];
-    environmentIds: string[];
-    folderIds: string[];
-    appIds: string[];
-  } | null,
-): ScopeSelection {
-  return {
-    teamIds: [],
-    projectIds: scope?.projectIds ?? [],
-    environmentIds: scope?.environmentIds ?? [],
-    folderIds: scope?.folderIds ?? [],
-    appIds: scope?.appIds ?? [],
-  };
-}
-
-function scopeInput(scope: ScopeSelection) {
-  return {
-    projectIds: scope.projectIds,
-    environmentIds: scope.environmentIds ?? [],
-    folderIds: scope.folderIds,
-    appIds: scope.appIds,
-  };
-}
-
-function sameNames(a: string[], b: string[]): boolean {
-  return a.length === b.length && a.every((n) => b.includes(n));
-}
-
-function sameScope(a: ScopeSelection, b: ScopeSelection): boolean {
-  const same = (x: string[], y: string[]) =>
-    x.length === y.length && [...x].sort().join() === [...y].sort().join();
-  return (
-    same(a.projectIds, b.projectIds) &&
-    same(a.environmentIds ?? [], b.environmentIds ?? []) &&
-    same(a.folderIds, b.folderIds) &&
-    same(a.appIds, b.appIds)
-  );
-}
-
-function describeScope(
-  scope: ScopeSelection,
-  t: ReturnType<typeof useTranslations<"members">>,
-  f: Formats,
-): string {
-  const counts = [
-    ["projects", scope.projectIds.length],
-    ["environments", scope.environmentIds?.length ?? 0],
-    ["folders", scope.folderIds.length],
-    ["apps", scope.appIds.length],
-  ] as const;
-  const parts = counts
-    .filter(([, n]) => n > 0)
-    .map(([kind, n]) => t(`roles.editor.scope.${kind}`, { count: n }));
-  return parts.length ? f.list(parts) : t("roles.editor.scope.nothing");
-}
-
-/** The pane under the roles rail while it loads, shaped like the page its address names. */
-export function RolePaneSkeleton() {
-  const pathname = useFlatPathname();
-  const sub = pathname.slice("/settings/roles".length).replace(/^\//, "");
-  if (!sub)
-    return (
-      <div aria-busy>
-        <RolesIndexEmpty canManage />
-      </div>
-    );
-  return (
-    <RoleEditor
-      mode={sub === "new" ? "create" : "edit"}
-      canManage
-      tree={[]}
-      loading
-    />
   );
 }

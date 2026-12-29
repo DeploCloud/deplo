@@ -24,7 +24,7 @@ import { ScopedActivitySkeleton } from "@/components/activity/scoped-activity-sk
 import {
   toAppLinks,
   toDatabaseLinks,
-} from "@/components/activity/activity-timeline";
+} from "@/components/activity/activity-item";
 import { MemberDetailTabs } from "./member-detail-tabs";
 
 export async function generateMetadata(

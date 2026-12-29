@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { ArrowLeft } from "lucide-react";
 import { ScopedActivitySkeleton } from "@/components/activity/scoped-activity-skeleton";
-import { MemberDetailSkeleton } from "./member-detail-tabs";
+import { MemberDetailSkeleton } from "./member-detail-skeleton";
 
 export default function Loading() {
   const t = useTranslations("members.list");

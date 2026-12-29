@@ -3,7 +3,7 @@ import Link from "@/components/ui/link";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Bone } from "@/components/ui/skeleton";
-import { TokenEditorSkeleton } from "@/components/settings/tokens/token-editor";
+import { TokenEditorSkeleton } from "@/components/settings/tokens/token-editor-skeleton";
 
 export default function Loading() {
   const t = useTranslations("tokens");

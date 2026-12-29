@@ -38,6 +38,11 @@ export const PARTIAL_CAPABILITIES: Capability[] = [
   "delete_apps",
 ];
 
+/** Extension permissions, whatever their order. */
+export function sameNames(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((n) => b.includes(n));
+}
+
 export function PermissionPicker({
   capabilities,
   onChange,

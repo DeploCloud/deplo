@@ -2,19 +2,10 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useRouter, useSearchParams } from "@/lib/nav";
-import Link from "@/components/ui/link";
+import { useSearchParams } from "@/lib/nav";
 import { toast } from "sonner";
-import { Crown, Lock, ShieldCheck, UserCog, UserMinus } from "lucide-react";
-
-import { UserAvatar } from "@/components/shared/user-avatar";
-import { Badge } from "@/components/ui/badge";
-import { Bone, Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
+import { Lock } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { RevealInput } from "@/components/ui/password-field";
-import { Label } from "@/components/ui/label";
 import {
   Tabs,
   TabsContent,
@@ -23,14 +14,15 @@ import {
 } from "@/components/ui/tabs";
 import { RoleSelect } from "@/components/members/role-select";
 import {
-  PARTIAL_CAPABILITIES,
   PermissionPicker,
+  sameNames,
 } from "@/components/settings/permission-picker";
-import { ConfirmAction } from "@/components/shared/confirm-action";
 import { EmptyState } from "@/components/shared/empty-state";
-import { AccessDeltaBadge } from "@/components/members/access-delta-badge";
 import { ScopePicker } from "@/components/settings/tokens/scope-picker/picker";
-import { type ScopeSelection } from "@/components/settings/tokens/scope-picker/selection";
+import {
+  sameSelection,
+  type ScopeSelection,
+} from "@/components/settings/tokens/scope-picker/selection";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSaveBarSection } from "@/components/shared/save-bar/save-bar";
 import { rebaseFields } from "@/components/shared/save-bar/draft-model";
@@ -53,7 +45,6 @@ import {
   groupNodes,
   hasPickableNodes,
   reachOf,
-  sameSelection,
   savedGroups,
   scopeIds,
   subtract,
@@ -61,9 +52,9 @@ import {
   toSelection,
   union,
 } from "./access-selection";
-import { titleClass } from "@/components/shared/page-header";
+import { RemoveMember, TransferOwnership } from "./member-danger-zone";
+import { MemberHeader } from "./member-header";
 import { MemberNothingToDoArt } from "@/components/art/access";
-import { useFormats } from "@/lib/i18n/format";
 
 const TABS = ["permissions", "activity", "advanced"] as const;
 type TabId = (typeof TABS)[number];
@@ -98,13 +89,7 @@ export function MemberDetailTabs({
   const t = useTranslations("members");
   const tc = useTranslations("common");
   const tp = useTranslations("permissions.caps");
-  const f = useFormats();
-  const router = useRouter();
   const params = useSearchParams();
-  const [confirmRemove, setConfirmRemove] = React.useState(false);
-  const [confirmTransfer, setConfirmTransfer] = React.useState(false);
-  const [transferPassword, setTransferPassword] = React.useState("");
-  const [transferCode, setTransferCode] = React.useState("");
 
   const tab = params.get("tab") as TabId;
   const active: TabId = TABS.includes(tab) ? tab : "permissions";
@@ -290,67 +275,13 @@ export function MemberDetailTabs({
 
   return (
     <div className="space-y-6">
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          {loading ? (
-            <Skeleton className="size-10 shrink-0 rounded-full" />
-          ) : (
-            <UserAvatar
-              name={member.name}
-              username={member.username}
-              avatarUrl={member.avatarUrl}
-              size="xl"
-            />
-          )}
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className={titleClass.page}>
-                <Bone loading={loading}>@{member.username}</Bone>
-              </h1>
-              {member.roleName && (
-                <Bone box loading={loading}>
-                  <Badge variant="outline">{member.roleName}</Badge>
-                </Bone>
-              )}
-              {!loading && (
-                <AccessDeltaBadge delta={delta} roleName={role?.name ?? null} />
-              )}
-              {member.isPrimaryOwner && (
-                <Badge variant="secondary" className="gap-1">
-                  <Crown className="size-3" />
-                  {t("primaryOwner")}
-                </Badge>
-              )}
-              {member.isInstanceAdmin && (
-                <Badge variant="secondary" className="gap-1">
-                  <ShieldCheck className="size-3" />
-                  {t("instanceAdmin")}
-                </Badge>
-              )}
-            </div>
-            <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
-              <Bone loading={loading}>
-                {member.name && member.name !== member.username
-                  ? `${member.name} · `
-                  : ""}
-                {t("detail.joined", {
-                  time: loading ? "2 months ago" : f.timeAgo(member.createdAt),
-                })}
-              </Bone>
-            </p>
-          </div>
-          {canManageAccount && (
-            <Bone box loading={loading} className="ml-auto">
-              <Button asChild variant="outline" size="sm" className="ml-auto">
-                <Link href={`/settings/users?user=${member.userId}`}>
-                  <UserCog className="size-4" />
-                  {t("detail.manageAccount")}
-                </Link>
-              </Button>
-            </Bone>
-          )}
-        </div>
-      </header>
+      <MemberHeader
+        member={member}
+        delta={delta}
+        roleName={role?.name ?? null}
+        canManageAccount={canManageAccount}
+        loading={loading}
+      />
 
       <Tabs value={active} onValueChange={selectTab}>
         <UnderlineTabsList>
@@ -457,56 +388,13 @@ export function MemberDetailTabs({
 
         <TabsContent value="advanced" className="space-y-4 pt-2">
           {canTransfer && (
-            <Card className="border-destructive/40">
-              <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">
-                    {t("detail.transferTitle")}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {t("detail.transferDescription", {
-                      username: member.username,
-                    })}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="border-destructive/40 text-destructive hover:bg-destructive-wash-strong hover:text-destructive"
-                  onClick={() => setConfirmTransfer(true)}
-                >
-                  <Crown className="size-4" />
-                  {t("detail.transfer")}
-                </Button>
-              </CardContent>
-            </Card>
+            <TransferOwnership
+              member={member}
+              viewerTwoFactorEnabled={viewerTwoFactorEnabled}
+            />
           )}
 
-          {canRemove && (
-            <Card className="border-destructive/40">
-              <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">
-                    {t("detail.removeTitle")}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {t("detail.removeDescription")}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="border-destructive/40 text-destructive hover:bg-destructive-wash-strong hover:text-destructive"
-                  onClick={() => setConfirmRemove(true)}
-                >
-                  <UserMinus className="size-4" />
-                  {tc("remove")}
-                </Button>
-              </CardContent>
-            </Card>
-          )}
+          {canRemove && <RemoveMember member={member} />}
 
           {!canTransfer && !canRemove && (
             <EmptyState
@@ -523,169 +411,6 @@ export function MemberDetailTabs({
           )}
         </TabsContent>
       </Tabs>
-
-      {canTransfer && (
-        <ConfirmAction
-          open={confirmTransfer}
-          onOpenChange={(v) => {
-            setConfirmTransfer(v);
-            if (!v) {
-              setTransferPassword("");
-              setTransferCode("");
-            }
-          }}
-          title={t("detail.transferConfirmTitle", {
-            username: member.username,
-          })}
-          description={t.rich("transfer.description", {
-            username: member.username,
-            strong: (c) => <strong>{c}</strong>,
-          })}
-          consequence={t("transfer.consequence")}
-          confirmLabel={t("transfer.confirm")}
-          confirmText={member.username}
-          successMessage={t("transfer.success")}
-          extra={
-            <div className="grid gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="transfer-password">{t("password")}</Label>
-                <RevealInput
-                  id="transfer-password"
-                  autoComplete="current-password"
-                  value={transferPassword}
-                  onChange={(e) => setTransferPassword(e.target.value)}
-                />
-              </div>
-              {viewerTwoFactorEnabled && (
-                <div className="space-y-2">
-                  <Label htmlFor="transfer-code">{t("code")}</Label>
-                  <Input
-                    id="transfer-code"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    placeholder="123456"
-                    value={transferCode}
-                    onChange={(e) => setTransferCode(e.target.value)}
-                  />
-                </div>
-              )}
-            </div>
-          }
-          onConfirm={async () => {
-            const res = await gqlAction(
-              `mutation ($userId: ID!, $password: String!, $code: String) {
-                transferTeamOwnership(userId: $userId, password: $password, code: $code)
-              }`,
-              {
-                userId: member.userId,
-                password: transferPassword,
-                code: transferCode || null,
-              },
-            );
-            if (res.ok) router.refresh();
-            return res;
-          }}
-        />
-      )}
-
-      <ConfirmAction
-        open={confirmRemove}
-        onOpenChange={setConfirmRemove}
-        title={t("detail.removeConfirmTitle")}
-        description={t.rich("detail.removeConfirmDescription", {
-          username: member.username,
-          strong: (c) => <strong>{c}</strong>,
-        })}
-        confirmLabel={t("detail.removeConfirm")}
-        successMessage={t("detail.removed")}
-        onConfirm={async () => {
-          const res = await gqlAction(
-            `mutation($userId: ID!) { removeMember(userId: $userId) }`,
-            { userId: member.userId },
-          );
-          if (res.ok) {
-            router.push("/settings/members");
-            router.refresh();
-          }
-          return res;
-        }}
-      />
     </div>
   );
-}
-
-const SKELETON_ROLES: TeamRoleDTO[] = [
-  ["Owner", "Full access to the team, members and settings."],
-  ["Member", "Deploys and manages apps, no team settings."],
-  ["Viewer", "Sees everything, changes nothing."],
-].map(([name, description]) => ({
-  id: name,
-  name,
-  description,
-  builtinKey: null,
-  capabilities: [],
-  extensionPermissions: [],
-  requireTwoFactor: false,
-  memberCount: 0,
-  modified: false,
-  locked: false,
-  scope: null,
-  createdAt: "",
-}));
-
-/** Another member of the team, opened by an owner: the page's usual shape. */
-export function MemberDetailSkeleton({
-  activity,
-}: {
-  activity: React.ReactNode;
-}) {
-  return (
-    <MemberDetailTabs
-      loading
-      activity={activity}
-      member={{
-        userId: "",
-        membershipId: "",
-        username: "username",
-        name: "username",
-        role: "member",
-        roleId: null,
-        roleName: "Member",
-        roleScoped: false,
-        capabilities: [],
-        accessDelta: null,
-        tokenCount: 0,
-        agentCount: 0,
-        isPrimaryOwner: false,
-        isInstanceAdmin: false,
-        avatarColor: "",
-        avatarUrl: null,
-        createdAt: "",
-      }}
-      access={{
-        teamId: "",
-        teamName: "",
-        roleId: "none",
-        roleName: "Member",
-        rank: "member",
-        granular: false,
-        baseCapabilities: PARTIAL_CAPABILITIES,
-        extensionPermissions: [],
-        customCapabilities: false,
-        nodes: [],
-        isFounder: false,
-      }}
-      roles={SKELETON_ROLES}
-      tree={[]}
-      canAssignOwner
-      isSelf={false}
-      canManageAccount
-      viewerIsPrimaryOwner={false}
-      viewerTwoFactorEnabled={false}
-    />
-  );
-}
-
-function sameNames(a: string[], b: string[]): boolean {
-  return a.length === b.length && a.every((n) => b.includes(n));
 }
