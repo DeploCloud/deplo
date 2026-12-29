@@ -177,3 +177,23 @@ test("a service that shares another's network or volumes follows its new name", 
   assert.deepEqual(doc.services.torrent.volumes_from, ["media-vpn:ro"]);
   assert.deepEqual(doc.services.worker.extends, { service: "media-vpn" });
 });
+
+test("a database user called like its service keeps its name", () => {
+  const { compose } = renameClashingServices(
+    [
+      "services:",
+      "  notes:",
+      "    image: acme/notes:1",
+      "    environment:",
+      "      DATABASE_URL: postgres://notes:${DB_PASSWORD}@notes/notes?sslmode=disable",
+      "      MIRROR: https://notes/a@b",
+    ].join("\n"),
+    new Set(["notes"]),
+    null,
+  );
+  assert.match(
+    compose,
+    /postgres:\/\/notes:\$\{DB_PASSWORD\}@notes-2\/notes\?sslmode/,
+  );
+  assert.match(compose, /https:\/\/notes-2\/a@b/);
+});
