@@ -461,6 +461,7 @@ test("a restore that fails keeps its copy, and Go back tries again", async () =>
   assert.match(u.error!, /copy is safe/);
   assert.equal(box.copies.size, 1);
   assert.equal((await row()).status, "error");
+  assert.equal(box.running, false, "nothing it writes now would be kept");
   await assert.rejects(update(), { key: "apps.store.goBackFirst" });
   assert.equal(
     (await asOwner(() => getStoreApp(appId)))!.last!.canGoBack,

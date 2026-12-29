@@ -89,6 +89,7 @@ async function stick(): Promise<void> {
   await update();
   assert.equal((await last()).phase, "restoring");
   assert.equal(box.data, "mine+v2");
+  assert.equal(box.running, false);
   box.at = {};
   box.calls = [];
 }
@@ -136,6 +137,8 @@ test("while its data is still to be put back nothing starts the App, and Go back
   await refused(() => startApp(appId), "Start");
   await refused(() => customizeStoreApp(appId), "Customize");
   await refused(() => startDeployment(appId, { creator: "hook" }), "a hook");
+  // As when its server could not be told to stop it.
+  box.running = true;
   await refused(backUp, "a backup");
   await refused(
     () => relocateAppOffServer(appId, "x", { id: USER_1, name: "Ada" }, "why"),

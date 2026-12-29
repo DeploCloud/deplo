@@ -455,6 +455,10 @@ async function putBack(
     );
   } catch (e) {
     if (e instanceof HoldLostError) throw e;
+    // What is written from here on would be lost when the data is back.
+    await stopContainer(app.slug).catch((e) =>
+      console.warn(`[deplo] ${app.slug} was not stopped:`, e),
+    );
     await setAppStatus(app.id, "error");
     const why = userError("apps.store.restoreFailed", {
       error: serverErrorText(e),
