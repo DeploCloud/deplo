@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 
-import { BREAKS } from "../lib/api-contract/breaks";
+import * as breaks from "../lib/api-contract/breaks";
 
 const REPO = "DeploCloud/deplo";
 const OWNER_LOGIN = "IdraDev";
@@ -111,7 +111,9 @@ const out = [`## [${to}](${compare}) (${date})`, ""];
 
 // The tree being released holds every API break since the last stable, so a canary repeats them.
 const breaking = new Map<string, string[]>();
-for (const [change, why] of Object.entries(BREAKS))
+for (const [change, why] of Object.values(breaks).flatMap(
+  Object.entries<string>,
+))
   breaking.set(why, [...(breaking.get(why) ?? []), change]);
 if (breaking.size) {
   out.push("", "### ⚠️ Breaking", "");
