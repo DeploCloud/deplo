@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { filterScopeTree } from "@/lib/token-scope-search";
+import { filterScopeTree } from "@/lib/auth/token-scope-search";
 import type {
   ScopeTreeApp,
   ScopeTreeFolder,

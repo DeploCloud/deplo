@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { ConfettiBurst } from "@/components/shared/confetti-burst";
-import { isDeploymentLive } from "@/lib/deployment-status";
+import { isDeploymentLive } from "@/lib/apps/deployment-status";
 import type { DeploymentStatus } from "@/lib/types/deployment";
 
 const SHOW_MS = 4000;

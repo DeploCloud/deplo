@@ -2,10 +2,10 @@ import "server-only";
 
 import { asc, eq } from "drizzle-orm";
 
-import { stripAnsi } from "../ansi";
+import { stripAnsi } from "../logs/ansi";
 import { getDb } from "../db/client";
 import { deploymentLogs } from "../db/schema/control-plane/deployments";
-import { detectLogLevel } from "../log-level-detect";
+import { detectLogLevel } from "../logs/log-level-detect";
 import { assembleLogLine, logLineToRow } from "./app-graph-rows/deployment";
 import type { LogLine } from "../types/deployment";
 

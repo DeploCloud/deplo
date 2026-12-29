@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { getTemplateBlueprint } from "./templates-blueprint";
+import { getTemplateBlueprint } from "./blueprint";
 
 const CONFIG = `
 [variables]

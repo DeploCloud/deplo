@@ -7,7 +7,7 @@ import { PageErrorGraphic, PageUpdatingGraphic } from "@/components/art/scenes";
 import { FillScreen } from "@/components/shared/fill-screen";
 import { ScreenMessage } from "@/components/shared/screen-message";
 import { Button } from "@/components/ui/button";
-import { recoverableError, reloadWhenBack } from "@/lib/stale-build";
+import { recoverableError, reloadWhenBack } from "@/lib/ui/stale-build";
 
 export default function DashboardError({
   error,

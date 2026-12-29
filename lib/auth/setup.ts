@@ -9,7 +9,7 @@ import {
 import { constantTimeEquals, deriveKey } from "../crypto";
 import { assertPasswordNotPwned } from "../pwned-password";
 import { userError } from "../i18n/user-error";
-import { monogramColor } from "../avatar-colors";
+import { monogramColor } from "./avatar-colors";
 import { publicBaseUrl, PUBLIC_URL_PLACEHOLDER } from "../public-url";
 import type { User } from "../types/identity";
 import type { Team } from "../types/team";

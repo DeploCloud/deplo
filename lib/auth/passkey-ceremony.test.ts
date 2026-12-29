@@ -4,14 +4,14 @@ import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
-import { makeTestDb, type TestDb } from "./db/test-harness";
-import { __setTestDb, __resetTestDb } from "./db/client";
-import { passkey as passkeyTable } from "./db/schema/auth";
-import { requireAuth } from "./auth/better-auth";
-import { setStoredPublicBaseUrl } from "./public-url";
-import { seedIdentity, TEAM_A, USER_1 } from "./data/identity-test-helpers";
+import { makeTestDb, type TestDb } from "../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../db/client";
+import { passkey as passkeyTable } from "../db/schema/auth";
+import { requireAuth } from "./better-auth";
+import { setStoredPublicBaseUrl } from "../public-url";
+import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { FLAG, makeAuthenticator } from "./webauthn-test-helpers";
-import { userHasPasskey } from "./passkey-policy";
+import { userHasPasskey } from "../passkey-policy";
 
 let db: TestDb;
 let pg: PGlite;

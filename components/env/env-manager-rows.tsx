@@ -37,7 +37,7 @@ import {
   type AutoLinked,
 } from "@/components/env/env-var-edit-form";
 import { gqlAction } from "@/lib/graphql-client";
-import { envNameLooksSensitive } from "@/lib/env-secret-name";
+import { envNameLooksSensitive } from "@/lib/env/env-secret-name";
 import type { EnvVarDTO } from "@/lib/types/env";
 import type { AppSharedVarDTO } from "@/lib/data/shared-vars/app-view";
 import type { EnvExampleKeyDTO } from "@/lib/data/env-example";

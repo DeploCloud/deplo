@@ -1,5 +1,5 @@
 import { gqlAction } from "@/lib/graphql-client";
-import type { BulkEnvItem } from "@/lib/env-bulk";
+import type { BulkEnvItem } from "@/lib/env/env-bulk";
 import type { EnvVarDTO } from "@/lib/types/env";
 import type { SharedVarDTO } from "@/lib/data/shared-vars/team-view";
 import type { EnvExampleKeyDTO } from "@/lib/data/env-example";

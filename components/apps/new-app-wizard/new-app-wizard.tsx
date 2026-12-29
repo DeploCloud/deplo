@@ -4,7 +4,7 @@ import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "@/components/ui/link";
 import { useRouter } from "@/lib/nav";
-import { useUrlStep } from "@/lib/wizard-step";
+import { useUrlStep } from "@/lib/ui/wizard-step";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

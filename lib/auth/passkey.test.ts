@@ -4,47 +4,47 @@ import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 import { desc, eq } from "drizzle-orm";
 
-import { makeTestDb, type TestDb } from "./db/test-harness";
-import { __setTestDb, __resetTestDb } from "./db/client";
+import { makeTestDb, type TestDb } from "../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../db/client";
 import {
   passkey as passkeyTable,
   session as sessionTable,
-} from "./db/schema/auth";
+} from "../db/schema/auth";
 import {
   memberships as membershipsTable,
   teamRoles as teamRolesTable,
-} from "./db/schema/control-plane/access-control";
+} from "../db/schema/control-plane/access-control";
 import {
   teams as teamsTable,
   users as usersTable,
-} from "./db/schema/control-plane/identity";
-import { runWithIdentity } from "./auth/request-context";
-import { requireAuth } from "./auth/better-auth";
-import { getCurrentUser } from "./auth/current-user";
-import { markSessionAuthMethod } from "./auth/session-records";
-import { login, passkeyChallenge, verifyPasskeyLogin } from "./auth/sign-in";
+} from "../db/schema/control-plane/identity";
+import { runWithIdentity } from "./request-context";
+import { requireAuth } from "./better-auth";
+import { getCurrentUser } from "./current-user";
+import { markSessionAuthMethod } from "./session-records";
+import { login, passkeyChallenge, verifyPasskeyLogin } from "./sign-in";
 import {
   requireActiveTeamId,
   requireCapability,
   TwoFactorRequiredError,
-} from "./membership";
-import { userHasPasskey } from "./passkey-policy";
+} from "../membership";
+import { userHasPasskey } from "../passkey-policy";
 import {
   deletePasskey,
   listMyPasskeys,
   renamePasskey,
   startPasskeyRegistration,
-} from "./data/passkeys";
-import { resetUserPasskeys } from "./data/members/instance-users";
-import { changePassword } from "./data/account";
+} from "../data/passkeys";
+import { resetUserPasskeys } from "../data/members/instance-users";
+import { changePassword } from "../data/account";
 import {
   seedIdentity,
   TEAM_A,
   TEAM_B,
   USER_1,
-} from "./data/identity-test-helpers";
-import { setStoredPublicBaseUrl } from "./public-url";
-import { ALL_CAPABILITIES } from "./types/identity";
+} from "../data/identity-test-helpers";
+import { setStoredPublicBaseUrl } from "../public-url";
+import { ALL_CAPABILITIES } from "../types/identity";
 
 const SOME_CAPABILITY = ALL_CAPABILITIES.find((c) => c !== "view")!;
 

@@ -6,7 +6,7 @@ import { actorName } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { isValidPreviewBaseDomain } from "../../deploy/domains";
-import { WILDCARD_SUFFIXES } from "../../wildcard-dns";
+import { WILDCARD_SUFFIXES } from "../../domains/wildcard-dns";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";

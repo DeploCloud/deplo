@@ -28,7 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { wwwCounterpart, type WwwRedirect } from "@/lib/www-redirect";
+import { wwwCounterpart, type WwwRedirect } from "@/lib/domains/www-redirect";
 import { titleClass } from "@/components/shared/page-header";
 import { cn } from "@/lib/utils";
 import {

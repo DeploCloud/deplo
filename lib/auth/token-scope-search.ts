@@ -1,4 +1,4 @@
-import type { ScopeTreeFolder, ScopeTreeTeam } from "./data/tokens/scope-tree";
+import type { ScopeTreeFolder, ScopeTreeTeam } from "../data/tokens/scope-tree";
 
 const hit = (name: string, terms: string[]) =>
   terms.every((t) => name.toLowerCase().includes(t));

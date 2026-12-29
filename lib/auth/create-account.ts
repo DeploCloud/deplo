@@ -14,7 +14,7 @@ import { instanceSettings as instanceSettingsTable } from "../db/schema/control-
 import { ensureTeamRoles } from "../data/roles/builtin-roles";
 import { syncExtensionGrants } from "../data/roles/extension-grants";
 import { roleAssignment } from "../data/roles/role-assignment";
-import { monogramColor } from "../avatar-colors";
+import { monogramColor } from "./avatar-colors";
 import type { Capability, Role, User } from "../types/identity";
 import type { Team } from "../types/team";
 import { capabilitiesForRole, cleanCapabilities } from "../membership-shared";

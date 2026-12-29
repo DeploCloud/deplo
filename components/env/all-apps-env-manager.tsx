@@ -44,7 +44,7 @@ import {
   groupRowsByProject,
   TOP_LEVEL,
   type ProjectBucket,
-} from "@/lib/env-grouping";
+} from "@/lib/env/env-grouping";
 import type { EnvVarDTO } from "@/lib/types/env";
 import type { AppEnvGroup } from "@/lib/data/env";
 import type { AppliedSharedVarDTO } from "@/lib/data/shared-vars/app-view";

@@ -1,5 +1,5 @@
-import { parseEnvFile } from "./env-file";
-import type { ActionResult } from "./result";
+import { parseEnvFile } from "../env-file";
+import type { ActionResult } from "../result";
 
 export interface BulkEnvItem {
   id: string;

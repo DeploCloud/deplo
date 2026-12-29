@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { teamSwitchDestination } from "./team-switch";
-import { flatPath, withTeam } from "./team-path";
+import { flatPath, withTeam } from "../team-path";
 
 test("stays on team-agnostic section pages", () => {
   for (const path of [

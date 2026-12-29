@@ -3,42 +3,37 @@ import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
 
-import { makeTestDb, type TestDb } from "./db/test-harness";
-import { __setTestDb, __resetTestDb, getDb } from "./db/client";
+import { makeTestDb, type TestDb } from "../db/test-harness";
+import { __setTestDb, __resetTestDb, getDb } from "../db/client";
 import {
   memberships as membershipsTable,
   membershipCapabilities as membershipCapabilitiesTable,
-} from "./db/schema/control-plane/access-control";
+} from "../db/schema/control-plane/access-control";
 import {
   registrationLinks as registrationLinksTable,
   teams as teamsTable,
   users as usersTable,
-} from "./db/schema/control-plane/identity";
-import { instanceSettings as instanceSettingsTable } from "./db/schema/control-plane/instance";
-import { account as accountTable } from "./db/schema/auth";
+} from "../db/schema/control-plane/identity";
+import { instanceSettings as instanceSettingsTable } from "../db/schema/control-plane/instance";
+import { account as accountTable } from "../db/schema/auth";
 import { eq } from "drizzle-orm";
-import { verifyPassword } from "./crypto";
-import { runWithIdentity } from "./auth/request-context";
+import { verifyPassword } from "../crypto";
+import { runWithIdentity } from "./request-context";
 import {
   createAccountWithTeam,
   createAccountWithTeams,
-} from "./auth/create-account";
-import {
-  checkSetupKey,
-  completeSetup,
-  logSetupLink,
-  setupKey,
-} from "./auth/setup";
-import { emailForIdentifier, login } from "./auth/sign-in";
-import { mintRegistrationLink } from "./data/members/registration-links";
+} from "./create-account";
+import { checkSetupKey, completeSetup, logSetupLink, setupKey } from "./setup";
+import { emailForIdentifier, login } from "./sign-in";
+import { mintRegistrationLink } from "../data/members/registration-links";
 import {
   consumeRegistrationLink,
   getRegistrationLinkAssignments,
   getRegistrationLinkInfo,
-} from "./data/members/registration-redeem";
-import { ensureTeamRoles } from "./data/roles/builtin-roles";
-import { updateRole } from "./data/roles/role-editing";
-import { changePassword } from "./data/account";
+} from "../data/members/registration-redeem";
+import { ensureTeamRoles } from "../data/roles/builtin-roles";
+import { updateRole } from "../data/roles/role-editing";
+import { changePassword } from "../data/account";
 import {
   seedIdentity,
   seedRegistrationLink,
@@ -46,10 +41,10 @@ import {
   TEAM_A,
   TEAM_B,
   USER_1,
-} from "./data/identity-test-helpers";
-import { capabilitiesForRole } from "./membership-shared";
+} from "../data/identity-test-helpers";
+import { capabilitiesForRole } from "../membership-shared";
 import { monogramColor } from "./avatar-colors";
-import { faceParts } from "./apps/avatar-shared";
+import { faceParts } from "../apps/avatar-shared";
 
 let db: TestDb;
 let pg: PGlite;

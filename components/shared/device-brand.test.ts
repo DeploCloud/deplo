@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { describeUserAgent } from "@/lib/user-agent";
+import { describeUserAgent } from "@/lib/auth/user-agent";
 import { BROWSER_BRAND, OS_BRAND } from "./device-brand";
 
 const AGENTS = [

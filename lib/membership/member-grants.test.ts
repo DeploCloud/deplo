@@ -7,7 +7,7 @@ import {
   hasPickableNodes,
   savedGroups,
 } from "@/app/(dashboard)/[team]/settings/members/[id]/access-selection";
-import type { Capability } from "./types/identity";
+import type { Capability } from "../types/identity";
 
 const node = (
   kind: "project" | "folder" | "app",

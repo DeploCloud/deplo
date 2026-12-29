@@ -6,8 +6,8 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { FacetMenu } from "@/components/env/env-filters/facet-menu";
 import type { EnvFacet } from "@/components/env/env-filters/types";
-import { stripAnsi } from "@/lib/ansi";
-import { LEVEL_MENU_CLASS } from "@/lib/log-levels";
+import { stripAnsi } from "@/lib/logs/ansi";
+import { LEVEL_MENU_CLASS } from "@/lib/logs/log-levels";
 import { cn } from "@/lib/utils";
 import type { LogLevel } from "@/lib/types/deployment";
 

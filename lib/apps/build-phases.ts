@@ -1,4 +1,4 @@
-import type { LogLine } from "./types/deployment";
+import type { LogLine } from "../types/deployment";
 
 type BuildPhaseKey =
   "initialize" | "clone" | "extract" | "pull" | "prepare" | "build" | "deploy";

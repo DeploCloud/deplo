@@ -5,7 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QRCodeSVG } from "qrcode.react";
 
-import { deploMarkDataUri } from "../components/logo";
+import { deploMarkDataUri } from "../../components/logo";
 
 const TOTP_URI =
   "otpauth://totp/deplo:someone%40acme.com?secret=ONWWMRJXGVBE2SDPIN2TEZKDKVVEW2TMJU4WSMTHN5GW4LKSJRDQ&issuer=deplo&digits=6&period=30";

@@ -30,9 +30,9 @@ import {
   isDeploymentLive,
   waitOf,
   type DeployWait,
-} from "@/lib/deployment-status";
-import { stripAnsi } from "@/lib/ansi";
-import { levelLabelPadded } from "@/lib/log-levels";
+} from "@/lib/apps/deployment-status";
+import { stripAnsi } from "@/lib/logs/ansi";
+import { levelLabelPadded } from "@/lib/logs/log-levels";
 import { useHydrated } from "@/components/shared/use-hydrated";
 import { formatClockTime } from "@/lib/utils";
 import type {

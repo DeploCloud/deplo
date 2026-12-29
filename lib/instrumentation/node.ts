@@ -379,7 +379,7 @@ export async function register(): Promise<void> {
       }
     }
   }
-  const { holdExitUntil } = await import("@/lib/hold-exit");
+  const { holdExitUntil } = await import("@/lib/instrumentation/hold-exit");
   const { stopAcquiringLeases } = await import("@/lib/scheduler/lease");
   for (const sig of ["SIGTERM", "SIGINT"] as const) {
     process.once(sig, () => {

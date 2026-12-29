@@ -1,4 +1,4 @@
-import type { LogLevel } from "./types/deployment";
+import type { LogLevel } from "../types/deployment";
 
 const LEVEL_WORDS: Record<string, LogLevel> = {
   trc: "debug",

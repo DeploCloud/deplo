@@ -22,7 +22,7 @@ import {
   tableShapes,
 } from "../../deplo-move/tables";
 import { ipToHex } from "../../deploy/domains";
-import { WILDCARD_DOMAIN } from "../../wildcard-dns";
+import { WILDCARD_DOMAIN } from "../../domains/wildcard-dns";
 import { seedIdentity, USER_1, TEAM_A, TEAM_B } from "../identity-test-helpers";
 import { seedServerRow } from "../infra-test-helpers";
 import {

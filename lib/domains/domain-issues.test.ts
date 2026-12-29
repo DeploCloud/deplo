@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createTranslator } from "next-intl";
 
-import { messagesFor } from "./i18n/catalog";
+import { messagesFor } from "../i18n/catalog";
 import { domainRoutingWarning } from "./domain-issues";
 
 // What the English screen reads, so the assertions stay in words.

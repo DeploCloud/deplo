@@ -6,7 +6,7 @@ import { assertUser, currentSessionId } from "../auth/current-user";
 import { requireAuth } from "../auth/better-auth";
 import { requirePersonalSession } from "../auth/request-context";
 import { userError } from "../i18n/user-error";
-import { describeUserAgent, type DeviceKind } from "../user-agent";
+import { describeUserAgent, type DeviceKind } from "../auth/user-agent";
 
 export interface UserSessionDTO {
   id: string;

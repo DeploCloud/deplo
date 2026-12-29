@@ -11,7 +11,7 @@ import {
   pasteDigits,
   refocus,
   typeOrFill,
-} from "@/lib/otp-field";
+} from "@/lib/auth/otp-field";
 import { cn } from "@/lib/utils";
 
 export function OtpInput({

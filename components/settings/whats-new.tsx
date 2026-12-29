@@ -4,7 +4,7 @@ import type * as React from "react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
-import { openRelease, parseReleaseNotes } from "@/lib/release-notes";
+import { openRelease, parseReleaseNotes } from "@/lib/updates/release-notes";
 import type { Release } from "./deplo-changelog";
 
 export type Highlight = { lead: string; rest: string };

@@ -1,4 +1,4 @@
-import type { DeploymentStatus } from "./types/deployment";
+import type { DeploymentStatus } from "../types/deployment";
 
 const TERMINAL: ReadonlySet<DeploymentStatus> = new Set<DeploymentStatus>([
   "ready",

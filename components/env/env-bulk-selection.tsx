@@ -19,7 +19,7 @@ import {
   retainEnvSelection,
   runEnvBulk,
   type BulkEnvItem,
-} from "@/lib/env-bulk";
+} from "@/lib/env/env-bulk";
 
 const SelectionContext = React.createContext<{
   items: BulkEnvItem[];

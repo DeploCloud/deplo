@@ -2,12 +2,12 @@ import "server-only";
 
 import { networkInterfaces } from "node:os";
 import { readFileSync } from "node:fs";
-import { friendlyWord } from "../friendly-words";
+import { friendlyWord } from "../domains/friendly-words";
 import {
   WILDCARD_DOMAIN,
   WILDCARD_SUFFIXES,
   wildcardSuffixGroup,
-} from "../wildcard-dns";
+} from "../domains/wildcard-dns";
 import { hash6 } from "./routing";
 import type { CertProvider, DomainEntrypoint } from "../types/domain";
 import { publicBaseUrl } from "../public-url";

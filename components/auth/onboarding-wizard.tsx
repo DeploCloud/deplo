@@ -17,7 +17,7 @@ import {
   TeamStep,
 } from "@/components/auth/wizard-steps";
 import { useStepSwap } from "@/components/apps/wizard/wizard-card";
-import { useUrlStep } from "@/lib/wizard-step";
+import { useUrlStep } from "@/lib/ui/wizard-step";
 import { ErrorBanner } from "@/components/auth/error-banner";
 import { SoftIn } from "@/components/motion/stagger";
 import { SoftSwap } from "@/components/motion/step-swap";

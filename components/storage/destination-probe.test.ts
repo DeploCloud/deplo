@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { firstProblem, withProbe } from "@/lib/destination-probe";
+import { firstProblem, withProbe } from "@/lib/backups/destination-probe";
 
 const probe = {
   status: "error" as const,

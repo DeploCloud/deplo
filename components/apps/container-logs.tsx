@@ -49,7 +49,7 @@ import {
 import type { AppRuntimeView } from "@/components/apps/use-app-runtime";
 import type { ConsoleInstance } from "@/lib/data/console";
 
-import { stripAnsi } from "@/lib/ansi";
+import { stripAnsi } from "@/lib/logs/ansi";
 import { mergeLogBurst } from "@/lib/logs/merge";
 import { nextReattach, nextReopen } from "@/lib/logs/reattach";
 import { splitTimestamp } from "@/lib/logs/window";
@@ -60,7 +60,7 @@ import {
   type ParseState,
 } from "@/lib/logs/incremental-parse";
 import { useFormats } from "@/lib/i18n/format";
-import { detectLogLevel, isLogContinuation } from "@/lib/log-level-detect";
+import { detectLogLevel, isLogContinuation } from "@/lib/logs/log-level-detect";
 import { DEFAULT_LOG_RANGE_DAYS, type LogLevel } from "@/lib/types/deployment";
 import { cn } from "@/lib/utils";
 import { Pulse } from "@/components/motion/pulse";

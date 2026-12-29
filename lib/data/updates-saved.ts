@@ -2,7 +2,7 @@ import "server-only";
 
 import { extensionsStoppedByUpdate } from "../extensions/compat";
 import { requireInstanceAdmin } from "../membership";
-import { openRelease } from "../release-notes";
+import { openRelease } from "../updates/release-notes";
 import { bareVersion } from "../version";
 import { readAutoUpdateStatus } from "./auto-updates";
 import { savedRead } from "./deplo-github";

@@ -26,7 +26,7 @@ import { usePendingCreate } from "@/components/shared/pending-create";
 import { gqlAction } from "@/lib/graphql-client";
 import { DomainNameField } from "./domain-name-field";
 import { AutoDnsField } from "./auto-dns-field";
-import { coveringZone } from "@/lib/dns-zone";
+import { coveringZone } from "@/lib/domains/dns-zone";
 import { DocsLink } from "@/components/ui/docs-link";
 
 export interface AddDomainApp {

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { filterScopeTree } from "./token-scope-search";
-import type { ScopeTreeTeam } from "./data/tokens/scope-tree";
+import type { ScopeTreeTeam } from "../data/tokens/scope-tree";
 
 const app = (id: string, name = id, slug = id) => ({
   id,

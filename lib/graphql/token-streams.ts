@@ -3,7 +3,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 import { whileSignedIn } from "../auth/current-user";
-import { accessSweep } from "../live-session-guard";
+import { accessSweep } from "../attach/live-session-guard";
 
 interface OpenStream {
   id: string;

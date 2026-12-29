@@ -17,12 +17,12 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { Bone } from "@/components/ui/skeleton";
 import { RowActions } from "@/components/shared/row-actions";
 import { gqlAction } from "@/lib/graphql-client";
-import { describeUserAgent } from "@/lib/user-agent";
+import { describeUserAgent } from "@/lib/auth/user-agent";
 import {
   createPasskeyCredential,
   passkeyError,
   passkeysSupported,
-} from "@/lib/passkey-client";
+} from "@/lib/auth/passkey-client";
 import type { PasskeyDTO, PasskeyKind } from "@/lib/data/passkeys";
 import { useFormats } from "@/lib/i18n/format";
 import { SecurityRow } from "./security-row";

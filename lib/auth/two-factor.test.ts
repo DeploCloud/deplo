@@ -4,31 +4,31 @@ import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
-import { makeTestDb, type TestDb } from "./db/test-harness";
-import { __setTestDb, __resetTestDb } from "./db/client";
+import { makeTestDb, type TestDb } from "../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../db/client";
 import {
   memberships as membershipsTable,
   teamRoles as teamRolesTable,
-} from "./db/schema/control-plane/access-control";
+} from "../db/schema/control-plane/access-control";
 import {
   teams as teamsTable,
   users as usersTable,
-} from "./db/schema/control-plane/identity";
-import { runWithIdentity } from "./auth/request-context";
-import { requireAuth } from "./auth/better-auth";
-import { login, verifyTwoFactorCode } from "./auth/sign-in";
+} from "../db/schema/control-plane/identity";
+import { runWithIdentity } from "./request-context";
+import { requireAuth } from "./better-auth";
+import { login, verifyTwoFactorCode } from "./sign-in";
 import {
   requireActiveTeamId,
   requireCapability,
   TwoFactorRequiredError,
   twoFactorMandateForCurrentUser,
-} from "./membership";
-import { buildContext } from "./graphql/context";
-import { authenticateToken } from "./data/tokens/authenticate";
-import { createToken } from "./data/tokens/mint";
-import { ensureTeamRoles } from "./data/roles/builtin-roles";
-import { seedIdentity, TEAM_A, USER_1 } from "./data/identity-test-helpers";
-import { ALL_CAPABILITIES } from "./types/identity";
+} from "../membership";
+import { buildContext } from "../graphql/context";
+import { authenticateToken } from "../data/tokens/authenticate";
+import { createToken } from "../data/tokens/mint";
+import { ensureTeamRoles } from "../data/roles/builtin-roles";
+import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
+import { ALL_CAPABILITIES } from "../types/identity";
 
 const SOME_CAPABILITY = ALL_CAPABILITIES.find((c) => c !== "view")!;
 

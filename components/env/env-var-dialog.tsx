@@ -35,7 +35,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { gql, gqlAction } from "@/lib/graphql-client";
 import { cn } from "@/lib/utils";
-import { envNameLooksSensitive } from "@/lib/env-secret-name";
+import { envNameLooksSensitive } from "@/lib/env/env-secret-name";
 import { clashingKeys } from "@/components/env/env-parse";
 import { ReplaceExistingConfirm } from "@/components/env/replace-existing-confirm";
 import {

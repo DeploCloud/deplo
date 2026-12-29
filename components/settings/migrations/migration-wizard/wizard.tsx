@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/lib/nav";
-import { useUrlStep } from "@/lib/wizard-step";
+import { useUrlStep } from "@/lib/ui/wizard-step";
 import { cn } from "@/lib/utils";
 
 import { TEAM_HEADER } from "@/lib/team-path";

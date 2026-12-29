@@ -5,7 +5,7 @@ import {
   NOTHING_REMOVED,
   retainRemoved,
   withoutRemoved,
-} from "@/lib/optimistic-remove";
+} from "@/lib/ui/optimistic-remove";
 
 export function useOptimisticRemove<T>(
   items: T[],

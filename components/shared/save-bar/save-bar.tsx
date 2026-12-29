@@ -9,7 +9,7 @@ import { AnimatePresence, type MotionProps } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { UnsavedChangesGuard } from "@/components/apps/unsaved-changes-guard";
 import { useRouter } from "@/lib/nav";
-import { describeUserAgent } from "@/lib/user-agent";
+import { describeUserAgent } from "@/lib/auth/user-agent";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/lib/result";
 import {

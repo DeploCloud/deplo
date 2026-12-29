@@ -21,7 +21,7 @@ import {
   clampLogSize,
   parseLogsDisplay,
   type LogsDisplay,
-} from "@/lib/logs-display";
+} from "@/lib/logs/logs-display";
 import { cn } from "@/lib/utils";
 
 function read(): LogsDisplay {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildPhases } from "./build-phases";
-import type { LogLine } from "./types/deployment";
+import type { LogLine } from "../types/deployment";
 
 const STARTED = "2026-08-27T19:39:14.522Z";
 const DURATION = 78_964;

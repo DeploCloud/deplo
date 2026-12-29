@@ -2,14 +2,14 @@ import { memo } from "react";
 import { FileSearch } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { parseAnsi } from "@/lib/ansi";
+import { parseAnsi } from "@/lib/logs/ansi";
 import {
   LEVEL_BADGE_CLASS,
   LEVEL_BAR_CLASS,
   LEVEL_LABEL,
   LEVEL_ROW_CLASS,
   LEVEL_TEXT_CLASS,
-} from "@/lib/log-levels";
+} from "@/lib/logs/log-levels";
 import type { LogLevel } from "@/lib/types/deployment";
 import { Pulse } from "@/components/motion/pulse";
 

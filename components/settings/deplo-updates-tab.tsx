@@ -24,7 +24,7 @@ import { CommandLine } from "@/components/shared/code-block";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import { useCooldown, useNow } from "@/components/shared/live-state";
 import { usePoll } from "@/components/shared/use-poll";
-import { installOneLiner } from "@/lib/install-script";
+import { installOneLiner } from "@/lib/updates/install-script";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
 import { Changelog, type Release } from "./deplo-changelog";

@@ -1,7 +1,7 @@
 import "server-only";
 
-import { UserError } from "./i18n/user-error";
-import { withoutRequestCache } from "./request-cache";
+import { UserError } from "../i18n/user-error";
+import { withoutRequestCache } from "../request-cache";
 
 // The caps and access re-checks shared by the live log and console session stores.
 export interface LiveSessionOwner {

@@ -4,29 +4,29 @@ import assert from "node:assert/strict";
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
-import { makeTestDb, type TestDb } from "./db/test-harness";
-import { __setTestDb, __resetTestDb } from "./db/client";
+import { makeTestDb, type TestDb } from "../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../db/client";
 import {
   teams as teamsTable,
   users as usersTable,
-} from "./db/schema/control-plane/identity";
-import { instanceSettings as instanceSettingsTable } from "./db/schema/control-plane/instance";
-import { account as accountTable } from "./db/schema/auth";
-import { verifyPassword } from "./crypto";
-import { runWithIdentity } from "./auth/request-context";
+} from "../db/schema/control-plane/identity";
+import { instanceSettings as instanceSettingsTable } from "../db/schema/control-plane/instance";
+import { account as accountTable } from "../db/schema/auth";
+import { verifyPassword } from "../crypto";
+import { runWithIdentity } from "./request-context";
 import {
   createAccountWithTeam,
   createOwnerWithTemporaryPassword,
-} from "./auth/create-account";
-import { finishSetup } from "./auth/setup";
+} from "./create-account";
+import { finishSetup } from "./setup";
 import {
   PasswordChangeRequiredError,
   requireActiveTeamId,
   requireCapability,
   requireInstanceAdmin,
-} from "./membership";
-import { buildContext } from "./graphql/context";
-import { TRUNCATE_IDENTITY } from "./data/identity-test-helpers";
+} from "../membership";
+import { buildContext } from "../graphql/context";
+import { TRUNCATE_IDENTITY } from "../data/identity-test-helpers";
 
 let db: TestDb;
 let pg: PGlite;

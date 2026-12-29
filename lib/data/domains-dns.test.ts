@@ -22,7 +22,7 @@ import {
 } from "./app-graph-test-helpers";
 import { ensureAutoDomain, ensureExtraDomain } from "./domains/auto-domains";
 import { loadDomain, loadDomainsForApp } from "./app-graph-load";
-import { regenerateAutoDomain } from "../auto-domain-suggestion";
+import { regenerateAutoDomain } from "../domains/auto-domain-suggestion";
 import { addDomain, removeDomain, updateDomain } from "./domains/crud";
 import {
   domainDnsHints,

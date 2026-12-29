@@ -33,7 +33,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { scopeListenersToSubtree } from "@/lib/portal-event-scope";
+import { scopeListenersToSubtree } from "@/lib/ui/portal-event-scope";
 import { ListToolbar, type ListView } from "@/components/shared/list-toolbar";
 import { countBy, inAny } from "@/components/shared/facet-filtering";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -59,7 +59,7 @@ import { DB_TYPES } from "@/components/storage/db-engines";
 import { DatabaseLogo } from "@/components/storage/database-logo";
 import { gqlAction } from "@/lib/graphql-client";
 import { useServerOrder } from "@/components/shared/use-server-order";
-import { reorderBlock } from "@/lib/reorder-block";
+import { reorderBlock } from "@/lib/ui/reorder-block";
 import { cn } from "@/lib/utils";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import type { DatabaseStatus } from "@/lib/types/database";

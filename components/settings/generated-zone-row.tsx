@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { StackField } from "@/components/settings/deplo-settings-panel/general-parts";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { gqlAction } from "@/lib/graphql-client";
-import { WILDCARD_DOMAIN } from "@/lib/wildcard-dns";
+import { WILDCARD_DOMAIN } from "@/lib/domains/wildcard-dns";
 
 export function GeneratedZoneRow({ zone }: { zone: string | null }) {
   const t = useTranslations("platform.generatedZone");

@@ -7,7 +7,7 @@ import { join } from "node:path";
 import {
   bash,
   shellFn,
-} from "./agent/install-script/install-script-test-helpers";
+} from "../agent/install-script/install-script-test-helpers";
 import { installOneLiner, INSTALL_URL } from "./install-script";
 
 test("the update one-liner runs the installer, no flags", () => {

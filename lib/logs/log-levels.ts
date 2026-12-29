@@ -1,4 +1,4 @@
-import type { LogLevel } from "./types/deployment";
+import type { LogLevel } from "../types/deployment";
 
 export const LEVEL_LABEL: Record<LogLevel, string> = {
   command: "CMD",

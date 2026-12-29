@@ -9,7 +9,7 @@ import {
   runEnvBulk,
   type BulkEnvItem,
 } from "./env-bulk";
-import { parseEnvFile } from "./env-file";
+import { parseEnvFile } from "../env-file";
 
 test("copy includes only readable Plain values and keeps scopes and special characters", () => {
   const items: BulkEnvItem[] = [
