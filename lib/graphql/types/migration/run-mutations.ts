@@ -17,6 +17,16 @@ import { setMigrationMachineAddress } from "@/lib/data/migration-import/source-m
 import { startMigrationRun } from "@/lib/data/migration-runner/start";
 import { requestStopMigrationRun } from "@/lib/data/migration-runner/stop";
 
+const runTarget = (t: typeof RunTargetInput.$inferInput) => ({
+  projectId: t.projectId,
+  projectName: t.projectName,
+  serviceId: t.serviceId,
+  serverId: t.serverId ?? null,
+  buildServerId: t.buildServerId ?? null,
+  exposedPort: t.exposedPort,
+  exposedPortSet: t.exposedPort !== undefined,
+});
+
 builder.mutationFields((t) => ({
   startMigration: t.field({
     type: "String",
@@ -56,15 +66,7 @@ builder.mutationFields((t) => ({
         orgName: orgName ?? null,
         keepSources: keepSources ?? false,
         liveCopy: liveCopy ?? false,
-        targets: targets.map((t2) => ({
-          projectId: t2.projectId,
-          projectName: t2.projectName,
-          serviceId: t2.serviceId,
-          serverId: t2.serverId ?? null,
-          buildServerId: t2.buildServerId ?? null,
-          exposedPort: t2.exposedPort,
-          exposedPortSet: t2.exposedPort !== undefined,
-        })),
+        targets: targets.map(runTarget),
         servers: (servers ?? []).map((x) => ({ from: x.from, to: x.to })),
         queued: (queued ?? []).map((q) => ({
           apiKey: q.apiKey,
@@ -72,15 +74,7 @@ builder.mutationFields((t) => ({
           teamId: q.teamId ?? null,
           newTeamName: q.newTeamName ?? null,
           newTeamImage: q.newTeamImage ?? null,
-          targets: q.targets.map((t2) => ({
-            projectId: t2.projectId,
-            projectName: t2.projectName,
-            serviceId: t2.serviceId,
-            serverId: t2.serverId ?? null,
-            buildServerId: t2.buildServerId ?? null,
-            exposedPort: t2.exposedPort,
-            exposedPortSet: t2.exposedPort !== undefined,
-          })),
+          targets: q.targets.map(runTarget),
           servers: (q.servers ?? []).map((x) => ({ from: x.from, to: x.to })),
         })),
       }),

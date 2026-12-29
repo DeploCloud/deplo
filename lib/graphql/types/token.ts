@@ -143,6 +143,19 @@ builder.queryFields((t) => ({
   }),
 }));
 
+const tokenGrants = (
+  input: Omit<typeof UpdateTokenInputType.$inferInput, "id">,
+) => ({
+  name: input.name,
+  capabilities: (input.capabilities ?? undefined) as Capability[] | undefined,
+  teamIds: input.teamIds ?? undefined,
+  projectIds: input.projectIds ?? undefined,
+  folderIds: input.folderIds ?? undefined,
+  appIds: input.appIds ?? undefined,
+  instanceAdmin: input.instanceAdmin ?? undefined,
+  expiresAt: input.expiresAt,
+});
+
 builder.mutationFields((t) => ({
   createToken: t.field({
     type: CreateTokenPayloadRef,
@@ -154,15 +167,7 @@ builder.mutationFields((t) => ({
     args: { input: t.arg({ type: CreateTokenInputType, required: true }) },
     resolve: (_r, { input }) =>
       createToken({
-        name: input.name,
-        capabilities: (input.capabilities ?? undefined) as
-          Capability[] | undefined,
-        teamIds: input.teamIds ?? undefined,
-        projectIds: input.projectIds ?? undefined,
-        folderIds: input.folderIds ?? undefined,
-        appIds: input.appIds ?? undefined,
-        instanceAdmin: input.instanceAdmin ?? undefined,
-        expiresAt: input.expiresAt,
+        ...tokenGrants(input),
         mcpAgent: input.mcpAgent ?? undefined,
       }),
   }),
@@ -177,15 +182,7 @@ builder.mutationFields((t) => ({
     resolve: async (_r, { input }) => {
       await updateToken({
         id: input.id,
-        name: input.name,
-        capabilities: (input.capabilities ?? undefined) as
-          Capability[] | undefined,
-        teamIds: input.teamIds ?? undefined,
-        projectIds: input.projectIds ?? undefined,
-        folderIds: input.folderIds ?? undefined,
-        appIds: input.appIds ?? undefined,
-        instanceAdmin: input.instanceAdmin ?? undefined,
-        expiresAt: input.expiresAt,
+        ...tokenGrants(input),
       });
       return true;
     },
