@@ -15,6 +15,7 @@ import { seedServerRow } from "../infra-test-helpers";
 import { rolloutTiming } from "./agent-rollout";
 import { markServerSeen } from "./agent-handshake";
 import {
+  type AgentUpdateFailure,
   GIVE_UP_MS,
   STALE_RUNNING_MS,
   claimAgentUpdate,
@@ -54,10 +55,7 @@ beforeEach(async () => {
   });
 });
 
-async function fail(
-  now: Date,
-  failure: "busy" | "unreachable" = "unreachable",
-) {
+async function fail(now: Date, failure: AgentUpdateFailure = "unreachable") {
   const row = (await getAgentUpdate(ID))!;
   return recordAgentUpdateFailure(row, failure, "boom", now);
 }
