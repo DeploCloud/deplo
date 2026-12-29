@@ -4,7 +4,6 @@ import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
-  environments as environmentsTable,
   folders as foldersTable,
   projects as projectsTable,
 } from "../../db/schema/control-plane/projects";
@@ -15,6 +14,7 @@ import { requireFolderCapability } from "../folders/access";
 import { requireNodeCapability } from "../node-access";
 import { defaultEnvironmentFor } from "../projects/placement";
 import { userError } from "../../i18n/user-error";
+import { environmentInTeam } from "../environments";
 
 interface AppPlacementInput {
   folderId?: string | null;
@@ -80,23 +80,8 @@ export async function resolvePlacement(
     return { folderId: f.id, projectId: null, environmentId: null };
   }
   if (input.environmentId) {
-    const env = (
-      await getDb()
-        .select({
-          id: environmentsTable.id,
-          projectId: environmentsTable.projectId,
-          teamId: projectsTable.teamId,
-        })
-        .from(environmentsTable)
-        .innerJoin(
-          projectsTable,
-          eq(environmentsTable.projectId, projectsTable.id),
-        )
-        .where(eq(environmentsTable.id, input.environmentId))
-        .limit(1)
-    )[0];
-    if (!env || env.teamId !== teamId)
-      throw userError("projects.environment.notFound");
+    const env = await environmentInTeam(input.environmentId, teamId);
+    if (!env) throw userError("projects.environment.notFound");
 
     if (input.projectId && input.projectId !== env.projectId)
       throw userError("projects.environment.notFound");

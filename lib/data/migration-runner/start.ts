@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 
 import { encryptSecret } from "../../crypto";
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import {
   migrationRuns as runsTable,
   migrationRunServers as runServersTable,
@@ -131,24 +131,7 @@ export async function startMigrationRun(input: StartRunInput): Promise<string> {
           stepLabel: input.targets[0]?.projectName ?? null,
         })
         .where(and(eq(runsTable.id, runId), eq(runsTable.teamId, teamId)));
-      for (const t of input.targets)
-        await tx.insert(targetsTable).values({
-          id: newId("dtgt"),
-          runId,
-          projectId: t.projectId,
-          projectName: t.projectName,
-          serviceId: t.serviceId,
-          serverId: t.serverId ?? null,
-          buildServerId: t.buildServerId ?? null,
-          exposedPort: t.exposedPort ?? null,
-          exposedPortSet: t.exposedPortSet ?? false,
-        });
-      for (const s of input.servers)
-        if (s.to)
-          await tx
-            .insert(runServersTable)
-            .values({ runId, fromId: s.from, toId: s.to })
-            .onConflictDoNothing();
+      await insertPlan(tx, runId, input);
     });
   } catch (e) {
     await getDb().delete(runsTable).where(eq(runsTable.sessionId, runId));
@@ -160,6 +143,31 @@ export async function startMigrationRun(input: StartRunInput): Promise<string> {
     console.error("[migration] first tick failed:", e),
   );
   return runId;
+}
+
+async function insertPlan(
+  tx: DbTx,
+  runId: string,
+  { targets, servers }: Pick<QueuedTeamInput, "targets" | "servers">,
+): Promise<void> {
+  for (const t of targets)
+    await tx.insert(targetsTable).values({
+      id: newId("dtgt"),
+      runId,
+      projectId: t.projectId,
+      projectName: t.projectName,
+      serviceId: t.serviceId,
+      serverId: t.serverId ?? null,
+      buildServerId: t.buildServerId ?? null,
+      exposedPort: t.exposedPort ?? null,
+      exposedPortSet: t.exposedPortSet ?? false,
+    });
+  for (const s of servers)
+    if (s.to)
+      await tx
+        .insert(runServersTable)
+        .values({ runId, fromId: s.from, toId: s.to })
+        .onConflictDoNothing();
 }
 
 async function enqueueTeam(opts: {
@@ -209,24 +217,7 @@ async function enqueueTeam(opts: {
       liveCopy: opts.liveCopy,
       sessionId: opts.sessionId,
     });
-    for (const t of team.targets)
-      await tx.insert(targetsTable).values({
-        id: newId("dtgt"),
-        runId: id,
-        projectId: t.projectId,
-        projectName: t.projectName,
-        serviceId: t.serviceId,
-        serverId: t.serverId ?? null,
-        buildServerId: t.buildServerId ?? null,
-        exposedPort: t.exposedPort ?? null,
-        exposedPortSet: t.exposedPortSet ?? false,
-      });
-    for (const s of team.servers)
-      if (s.to)
-        await tx
-          .insert(runServersTable)
-          .values({ runId: id, fromId: s.from, toId: s.to })
-          .onConflictDoNothing();
+    await insertPlan(tx, id, team);
   });
   return id;
 }
