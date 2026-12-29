@@ -5,7 +5,7 @@ import { asc, eq, isNotNull, sql } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { requireInstanceAdmin } from "../../membership";
-import { mergeOrder } from "../folders";
+import { mergeOrder } from "../custom-order";
 
 /** One order for every admin: the ids given lead, the rest keep theirs after them. */
 export async function reorderServers(orderedIds: string[]): Promise<void> {

@@ -8,32 +8,6 @@ process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-folders-"));
 delete process.env.DEPLO_DATABASE_URL;
 delete process.env.DATABASE_URL;
 
-test("mergeOrder keeps valid requested ids in order, drops the rest", async () => {
-  const { mergeOrder } = await import("./index");
-  assert.deepEqual(
-    mergeOrder(["b", "a", "x", "a"], ["a", "b", "c"]),
-    ["b", "a", "c"],
-    "unknown + duplicate dropped, omitted 'c' appended last",
-  );
-});
-
-test("mergeOrder appends omitted ids preserving their existing order", async () => {
-  const { mergeOrder } = await import("./index");
-  assert.deepEqual(mergeOrder(["b", "a"], ["a", "b", "c", "d"]), [
-    "b",
-    "a",
-    "c",
-    "d",
-  ]);
-});
-
-test("mergeOrder is total and self-healing for empty / fully-stale input", async () => {
-  const { mergeOrder } = await import("./index");
-  assert.deepEqual(mergeOrder([], ["a", "b"]), ["a", "b"]);
-  assert.deepEqual(mergeOrder(["gone", "stale"], ["a", "b"]), ["a", "b"]);
-  assert.deepEqual(mergeOrder(["x"], []), []);
-});
-
 test("cleanName trims and rejects empty / overlong names", async () => {
   const { cleanName } = await import("./index");
   assert.equal(cleanName("  Clients  "), "Clients");

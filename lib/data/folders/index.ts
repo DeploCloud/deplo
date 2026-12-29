@@ -35,6 +35,7 @@ import { isHexColor, normalizeHexColor } from "../../utils";
 import { assembleFolder, folderToRow } from "../app-graph-rows/folder";
 import type { Folder } from "../../types/team";
 import { userError } from "../../i18n/user-error";
+import { byRankThenNewest, mergeOrder } from "../custom-order";
 
 export interface FolderSummary extends Folder {
   appCount: number;
@@ -163,12 +164,7 @@ export const listFolders = cache(async function listFolders(): Promise<
     .map((f) =>
       summarizeFolder(f, appCounts, shownSubfolderCounts, failingCounts),
     )
-    .sort((a, b) => {
-      const ra = rank.get(a.id) ?? Infinity;
-      const rb = rank.get(b.id) ?? Infinity;
-      if (ra !== rb) return ra - rb;
-      return a.createdAt < b.createdAt ? 1 : -1;
-    });
+    .sort(byRankThenNewest(rank, (x) => x.createdAt));
 });
 
 async function folderOrderRank(teamId: string): Promise<Map<string, number>> {
@@ -195,20 +191,6 @@ export function cleanName(name: string): string {
     throw userError("folders.name.tooLong", { max: MAX_NAME });
   }
   return trimmed;
-}
-
-export function mergeOrder(orderedIds: string[], allIds: string[]): string[] {
-  const valid = new Set(allIds);
-  const seen = new Set<string>();
-  const next: string[] = [];
-  for (const id of orderedIds) {
-    if (valid.has(id) && !seen.has(id)) {
-      seen.add(id);
-      next.push(id);
-    }
-  }
-  for (const id of allIds) if (!seen.has(id)) next.push(id);
-  return next;
 }
 
 export async function createFolder(

@@ -12,6 +12,7 @@ import { projectInScope } from "../node-access/scope";
 import { assembleProject, counts, summarize } from "./rows";
 import type { ProjectSummary } from "./rows";
 import type { Project } from "../../types/team";
+import { byRankThenNewest } from "../custom-order";
 
 async function projectOrderRank(teamId: string): Promise<Map<string, number>> {
   const rows = await getDb()
@@ -40,12 +41,7 @@ export const listProjects = cache(async function listProjects(): Promise<
   return rows
     .map(assembleProject)
     .map((p) => summarize(p, folders, apps, environments))
-    .sort((a, b) => {
-      const ra = rank.get(a.id) ?? Infinity;
-      const rb = rank.get(b.id) ?? Infinity;
-      if (ra !== rb) return ra - rb;
-      return a.createdAt < b.createdAt ? 1 : -1;
-    });
+    .sort(byRankThenNewest(rank, (x) => x.createdAt));
 });
 
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
