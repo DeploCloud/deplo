@@ -16,7 +16,7 @@ import { runWithIdentity } from "../../auth/request-context";
 import { decryptSecret } from "../../crypto";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { seedServer, TRUNCATE_PROJECT_GRAPH } from "../app-graph-test-helpers";
-import { createAppFromTemplate } from "./create";
+import { createAppFromTemplate } from "./create-from-template";
 import { getCurrentUser } from "../../auth/current-user";
 import { getActiveTeamId, reachableCapabilities } from "../../membership";
 import { runGraphql } from "../../mcp/execute";

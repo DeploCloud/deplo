@@ -22,7 +22,8 @@ import { folders } from "../../db/schema/control-plane/projects";
 import { decryptSecret } from "../../crypto";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { seedServer, TRUNCATE_PROJECT_GRAPH } from "../app-graph-test-helpers";
-import { createApp, composeNameClashes } from "./create";
+import { createApp } from "./create";
+import { composeNameClashes } from "./name-clashes";
 import { loadAppGraph } from "../app-graph-load";
 
 let db: TestDb;

@@ -12,7 +12,7 @@ import { DeploymentRef } from "./deployment-object";
 import {
   composeNameClashes,
   type ComposeNameClash,
-} from "@/lib/data/apps/create";
+} from "@/lib/data/apps/name-clashes";
 import { deletingEmptiesTeam } from "@/lib/data/apps/bulk";
 import { listApps, getAppBySlug } from "@/lib/data/apps/listing";
 import { previewRepoFramework } from "@/lib/data/apps/settings";

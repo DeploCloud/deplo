@@ -3,7 +3,6 @@ import { currentExtension } from "../../auth/request-context";
 import "server-only";
 
 import { and, eq, isNull } from "drizzle-orm";
-
 import { getDb } from "../../db/client";
 import { isUniqueViolation } from "../../db/unique-violation";
 import {
@@ -27,7 +26,6 @@ import { NETWORK_SLUG } from "../../deploy/network";
 import {
   CLASH_SUBJECT,
   assertNoNameClash,
-  namesOnNetwork,
   namesTakenOnNetwork,
   withNetworkLock,
 } from "../name-clash";
@@ -73,7 +71,6 @@ import { isRoutableService } from "../domains/route-config";
 import {
   blueprintWantsTls,
   instanceHost,
-  productionDomain,
   rehostBlueprintHosts,
 } from "../../deploy/domains";
 import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
@@ -81,17 +78,6 @@ import { wildcardIpFor } from "../ip-pool/binding";
 import { isValidLogoValue } from "../../apps/logo-shared";
 import { shrinkLogo } from "../../apps/logo-shrink";
 import { logoToneFromDataUri } from "../../apps/logo-tone";
-import { getTemplateBlueprint } from "../../templates-blueprint";
-import { DEFAULT_VARIANT_SLUG } from "@/lib/templates/types";
-import {
-  getTemplateVariant,
-  templateLogoDataUri,
-} from "@/lib/templates/catalog";
-import {
-  inputVariables,
-  missingInputs,
-  withoutInputs,
-} from "@/lib/templates/inputs";
 import { syncAppWebhook } from "../git/connections";
 import { insertEnvVars, loadAppGraph } from "../app-graph-load";
 import { appToRow, mountsToRows } from "../app-graph-rows/app";
@@ -101,7 +87,7 @@ import { userFacingMessage } from "../../graphql/mask-error";
 import { buildToRow, methodSettingsToRow } from "../app-graph-rows/build";
 import { hasAppCapability } from "../node-access";
 import { summarizeOne, type AppSummary } from "./summary";
-import { resolveNewAppPlacement, resolvePlacement } from "./placement";
+import { resolveNewAppPlacement } from "./placement";
 import { assertNotRefused, withoutRefused } from "../hosting/userns";
 import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
@@ -145,7 +131,7 @@ function cleanMountPath(raw: string): string {
   return rel;
 }
 
-interface CreateAppInput {
+export interface CreateAppInput {
   name: string;
   source: DeploySource;
   repo: GitRepo | null;
@@ -182,64 +168,6 @@ interface CreateAppInput {
   deploy?: boolean;
   // A copy of an app still running elsewhere leaves its push webhook to the original.
   noWebhook?: boolean;
-}
-
-export interface CreateAppFromTemplateInput {
-  templateSlug: string;
-  variantSlug?: string;
-  name?: string;
-  serverId?: string;
-  projectId?: string;
-  environmentId?: string;
-  folderId?: string;
-  deploy?: boolean;
-  /** A value for each of the variant's inputs, keyed by its env. */
-  inputs?: Record<string, string>;
-}
-
-export interface ComposeNameClash {
-  name: string;
-  owner: string;
-  renamedTo: string;
-}
-
-export async function composeNameClashes(
-  input: Pick<
-    CreateAppInput,
-    "compose" | "serverId" | "folderId" | "projectId" | "environmentId"
-  >,
-): Promise<ComposeNameClash[]> {
-  const { teamId } = await requireMembership();
-  const compose = input.compose?.trim();
-  if (!compose) return [];
-  const placement = await resolvePlacement(input, teamId);
-  const deployable = (await listServersForTeam(teamId)).filter(
-    canHostWorkloads,
-  );
-  const server =
-    deployable.find((s) => s.id === input.serverId) ??
-    (await placeQuotaWorkload(teamId, deployable)) ??
-    (await withoutRefused(deployable))[0];
-  if (!server) return [];
-  const taken = await namesOnNetwork(
-    { teamId, environmentId: placement.environmentId, serverId: server.id },
-    "",
-  );
-  const mine = [
-    ...new Set(composeNamesOnNetwork(compose).map((n) => n.toLowerCase())),
-  ].filter((n) => taken.has(n));
-  if (mine.length === 0) return [];
-  const { renames } = renameClashingServices(
-    compose,
-    new Set(mine),
-    null,
-    new Set(taken.keys()),
-  );
-  return mine.map((name) => ({
-    name,
-    owner: taken.get(name)!,
-    renamedTo: renames.get(name) ?? name,
-  }));
 }
 
 async function imagePortFor(
@@ -716,64 +644,4 @@ async function saveAndStartApp(
 
   await webhook;
   return summarizeOne((await loadAppGraph(project.id))!);
-}
-
-export async function createAppFromTemplate(
-  input: CreateAppFromTemplateInput,
-): Promise<AppSummary> {
-  const template = await getTemplateVariant(
-    input.templateSlug,
-    input.variantSlug?.trim() || DEFAULT_VARIANT_SLUG,
-  );
-  if (!template) throw userError("apps.templateUnavailable");
-  const { inputs } = template.variant;
-  const values = input.inputs ?? {};
-  const missing = missingInputs(inputs, values);
-  if (missing.length)
-    throw userError("apps.templateInputsMissing", {
-      names: missing.map((i) => i.env).join(", "),
-    });
-
-  const autoDomain = productionDomain(
-    template.slug,
-    instanceHost(),
-    await generatedDomainZone(),
-  );
-  const blueprint = getTemplateBlueprint(template, { domain: autoDomain });
-  const logo = await templateLogoDataUri(template.variant.logo);
-
-  return createApp({
-    name: input.name?.trim() || template.name,
-    source: "compose",
-    repo: null,
-    logo,
-    logoFromTemplate: true,
-    compose: blueprint.compose,
-    env: [
-      ...withoutInputs(blueprint.env, inputs),
-      ...inputVariables(inputs, values).map(({ key, value, secret }) => ({
-        key,
-        value,
-        type: secret ? ("secret" as const) : ("plain" as const),
-      })),
-    ],
-    autoDeploy: false,
-    composeService: blueprint.expose?.service ?? null,
-    composePort: blueprint.expose?.port ?? null,
-    extraDomains: blueprint.exposes.slice(1).map((expose) => ({
-      service: expose.service,
-      port: expose.port,
-      host: expose.host ?? "",
-      path: expose.path ?? null,
-    })),
-    autoDomain: blueprint.expose ? autoDomain : null,
-    autoDomainPath: blueprint.expose?.path ?? null,
-    mounts: blueprint.mounts,
-    serverId: input.serverId,
-    projectId: input.projectId ?? null,
-    environmentId: input.environmentId ?? null,
-    folderId: input.folderId ?? null,
-    deploy: input.deploy ?? false,
-    renameClashes: true,
-  });
 }

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { v1App } from "../../extensions/host/v1";
-import { createAppFromTemplate } from "../apps/create";
+import { createAppFromTemplate } from "../apps/create-from-template";
 import { moveAppToServer } from "../apps/source";
 import {
   appState,
