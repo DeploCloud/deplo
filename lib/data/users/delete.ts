@@ -1,7 +1,7 @@
 import "server-only";
 
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { getDb } from "../../db/client";
+import { and, eq, inArray } from "drizzle-orm";
+import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import {
@@ -26,10 +26,13 @@ import { userError } from "../../i18n/user-error";
 import {
   backupSweepsForTeam,
   enqueueBackupSweeps,
+} from "../teams/backup-sweeps";
+import {
+  standingPreviewStacks,
   teardownEntries,
   teardownTeamResources,
   type TeardownPlan,
-} from "../teams/delete";
+} from "../teams/teardown-plan";
 import { enqueueTeardowns } from "../teardown-queue";
 import { leftStacksOf } from "../apps/left-stacks";
 import { reapplyDatabaseNetwork } from "../databases/environment-move";
@@ -84,20 +87,7 @@ export async function deleteUser(
     ),
   );
 
-  // Their own Cloudflare connections go with the account, and with them the token that removes the records.
-  const dnsSecrets = new Map(
-    await Promise.all(
-      (
-        await getDb()
-          .select({ id: dnsProviders.id })
-          .from(dnsProviders)
-          .where(eq(dnsProviders.userId, userId))
-      ).map(
-        async (p) =>
-          [p.id, await loadProviderSecret(p.id).catch(() => null)] as const,
-      ),
-    ),
-  );
+  const dnsSecrets = await dnsProviderSecrets(userId);
 
   const {
     result,
@@ -174,26 +164,10 @@ export async function deleteUser(
 
     const doomedAppIds = [...teamApps.map((a) => a.id), ...looseApps.keys()];
     const previewStacks = doomedAppIds.length
-      ? (
-          await tx
-            .select({
-              id: appPreviewsTable.id,
-              deployKey: appPreviewsTable.deployKey,
-              serverId: sql<string>`coalesce(${appPreviewsTable.serverId}, ${appsTable.previewServerId}, ${appsTable.serverId})`,
-            })
-            .from(appPreviewsTable)
-            .innerJoin(appsTable, eq(appsTable.id, appPreviewsTable.appId))
-            .where(
-              and(
-                inArray(appPreviewsTable.appId, doomedAppIds),
-                isNull(appPreviewsTable.tornDownAt),
-              ),
-            )
-        ).map((r) => ({
-          id: r.id,
-          deployKey: r.deployKey,
-          serverId: r.serverId,
-        }))
+      ? await standingPreviewStacks(
+          inArray(appPreviewsTable.appId, doomedAppIds),
+          tx,
+        )
       : [];
 
     const building = doomedAppIds.length
@@ -251,22 +225,12 @@ export async function deleteUser(
       await tx
         .delete(projectsTable)
         .where(inArray(projectsTable.id, ownedProjects));
-    const handed = new Map<string, number>();
-    const crowned = new Map<string, string>();
-    for (const t of teams) {
-      if (deletedTeamIds.includes(t.teamId)) continue;
-      if (t.isFounder) {
-        const next = await mostSeniorMember(tx, t.teamId, userId);
-        if (next) {
-          await crownMember(tx, t.teamId, next);
-          crowned.set(t.teamId, next.username);
-        }
-      }
-      const founder = await teamFounderUserId(tx, t.teamId);
-      const heir = founder && founder !== userId ? founder : actingUserId;
-      const n = await handOverFolders(tx, userId, t.teamId, heir);
-      if (n > 0) handed.set(t.teamId, n);
-    }
+    const { handed, crowned } = await handOverTeams(
+      tx,
+      teams.filter((t) => !deletedTeamIds.includes(t.teamId)),
+      userId,
+      actingUserId,
+    );
     if (deletedTeamIds.length > 0)
       await tx.delete(teamsTable).where(inArray(teamsTable.id, deletedTeamIds));
     await tx.delete(usersTable).where(eq(usersTable.id, userId));
@@ -298,11 +262,76 @@ export async function deleteUser(
   // Out of their Environment, onto their team's network.
   void reapplyDatabaseNetwork(movedDbs.map((d) => d.id));
 
-  // One entry per team it concerns, naming nothing from another team.
-  const { username } = result;
+  await recordAccountDeleted(result.username, actor.username, {
+    kept,
+    crowned,
+    handed,
+    healed,
+  });
+  return result;
+}
+
+// Their own Cloudflare connections go with the account, and with them the token that removes the records.
+async function dnsProviderSecrets(userId: string) {
+  return new Map(
+    await Promise.all(
+      (
+        await getDb()
+          .select({ id: dnsProviders.id })
+          .from(dnsProviders)
+          .where(eq(dnsProviders.userId, userId))
+      ).map(
+        async (p) =>
+          [p.id, await loadProviderSecret(p.id).catch(() => null)] as const,
+      ),
+    ),
+  );
+}
+
+/** The teams that stay: a founder's passes on, and so do the folders owned there. */
+async function handOverTeams(
+  tx: DbTx,
+  teams: TeamShape[],
+  leavingUserId: string,
+  actingUserId: string,
+): Promise<{ handed: Map<string, number>; crowned: Map<string, string> }> {
+  const handed = new Map<string, number>();
+  const crowned = new Map<string, string>();
+  for (const t of teams) {
+    if (t.isFounder) {
+      const next = await mostSeniorMember(tx, t.teamId, leavingUserId);
+      if (next) {
+        await crownMember(tx, t.teamId, next);
+        crowned.set(t.teamId, next.username);
+      }
+    }
+    const founder = await teamFounderUserId(tx, t.teamId);
+    const heir = founder && founder !== leavingUserId ? founder : actingUserId;
+    const n = await handOverFolders(tx, leavingUserId, t.teamId, heir);
+    if (n > 0) handed.set(t.teamId, n);
+  }
+  return { handed, crowned };
+}
+
+// One entry per team it concerns, naming nothing from another team.
+async function recordAccountDeleted(
+  username: string,
+  actor: string,
+  {
+    kept,
+    crowned,
+    handed,
+    healed,
+  }: {
+    kept: string[];
+    crowned: Map<string, string>;
+    handed: Map<string, number>;
+    healed: string[];
+  },
+): Promise<void> {
   for (const teamId of kept) {
     const note = (text: ActivityText) =>
-      recordActivity("member", text, actor.username, null, teamId);
+      recordActivity("member", text, actor, null, teamId);
     await note(activityText("members.accountDeleted", { username }));
     const next = crowned.get(teamId);
     if (next)
@@ -311,7 +340,7 @@ export async function deleteUser(
         activityText("teams.ownershipTransferred", {
           username: next,
         }),
-        actor.username,
+        actor,
         null,
         teamId,
         "team_ownership_changed",
@@ -324,5 +353,4 @@ export async function deleteUser(
     if (healed.includes(teamId))
       await note(activityText("members.managementPassed", { username }));
   }
-  return result;
 }

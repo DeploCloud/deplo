@@ -26,7 +26,7 @@ import {
   sweepOrphanedBackupArtifacts,
 } from "../data/backups/orphan-sweep";
 import { runScheduledBackup } from "../data/backups/run-now";
-import { drainBackupSweeps } from "../data/teams/delete";
+import { drainBackupSweeps } from "../data/teams/backup-sweeps";
 import {
   cronMatchesInZone,
   dedupeKeyFor,

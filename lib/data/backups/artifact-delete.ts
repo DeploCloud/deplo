@@ -8,7 +8,7 @@ import {
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
 import { targetPrefix } from "./objectkey";
-import type { BackupLeftover } from "../teams/delete";
+import type { BackupLeftover } from "../teams/backup-sweeps";
 import { assembleBackupRun } from "./rows";
 import { actorName } from "../../auth/current-user";
 import {

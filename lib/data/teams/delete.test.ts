@@ -30,7 +30,8 @@ import {
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import { seedDestination } from "../backup-test-helpers";
-import { canDeleteTeam, deleteTeam, drainBackupSweeps } from "./delete";
+import { canDeleteTeam, deleteTeam } from "./delete";
+import { drainBackupSweeps } from "./backup-sweeps";
 
 const USER_2 = "user_2";
 

@@ -37,7 +37,7 @@ import {
   takingAppsOut,
   type LeavingOptions,
 } from "../team-lifecycle/empty-team";
-import { announceLeftoverBackups } from "../teams/delete";
+import { announceLeftoverBackups } from "../teams/backup-sweeps";
 
 // The point of no return: from here every gate refuses the app, and nothing ever clears the stamp.
 async function markAppsDeleting(ids: string[]): Promise<void> {
