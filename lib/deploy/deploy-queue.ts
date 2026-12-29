@@ -33,6 +33,9 @@ const lanes: Map<string, ServerLane> = (g[REGISTRY_KEY] ??= new Map());
 
 const busyKeys: Set<string> = (g[BUSY_KEY] ??= new Set());
 
+/** Whether a deploy of this stack runs in this process, one already canceled included. */
+export const deployRuns = (deployKey: string) => busyKeys.has(deployKey);
+
 const laneKey = sql<string>`coalesce(${deploymentsTable.buildServerId}, ${deploymentsTable.serverId})`;
 
 function laneFor(serverId: string): ServerLane {

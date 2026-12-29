@@ -136,7 +136,10 @@
     "storeAutoOn": "Turned on automatic updates for {app}",
     "storeAutoOff": "Turned off automatic updates for {app}",
     "storeLeft": "Customized {app}: it no longer gets updates from the App Store",
-    "storeFollowed": "{app} is now kept updated from the App Store"
+    "storeFollowed": "{app} is now kept updated from the App Store",
+    "storeUpdated": "Updated {app} to {version}",
+    "storeUpdateFailed": "The update of {app} to {version} failed: {error}",
+    "storeWentBack": "{app} went back to {version}, with its data from before the update"
   },
   "databases": {
     "moveCut": "Moving {database} was interrupted by a restart: it stays on its server and runs there again",

@@ -107,12 +107,22 @@ export async function lastStoreUpdate(
   return last ?? null;
 }
 
+/** A copy that was finished, and can be read back. */
+export const hasCopy = (u: StoreUpdateRow): boolean =>
+  Boolean(
+    u.objectKey &&
+    u.serverId &&
+    u.sha256 &&
+    u.identityEnc &&
+    !u.archiveDeletedAt,
+  );
+
 /** An update can be undone while its copy is there and nothing came after it. */
 export function canGoBackFrom(
   last: StoreUpdateRow,
   install: Pick<StoreInstall, "release">,
 ): boolean {
-  if (!last.objectKey || !last.serverId || last.archiveDeletedAt) return false;
+  if (!hasCopy(last)) return false;
   return last.status === "done"
     ? last.toRelease === install.release
     : last.status === "failed" && last.phase === "restoring";
@@ -143,7 +153,7 @@ export async function getStoreApp(appId: string): Promise<StoreApp | null> {
       error: last.error,
       automatic: last.automatic,
       startedAt: last.startedAt,
-      finishedAt: last.finishedAt,
+      finishedAt: last.status === "running" ? null : last.finishedAt,
       canGoBack: canGoBackFrom(last, install),
     },
   };

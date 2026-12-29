@@ -194,6 +194,17 @@
     "upToDate": "Cette App est déjà à jour.",
     "nothingToGoBack": "Il n'y a aucune copie d'une version antérieure à laquelle revenir.",
     "composeHidden": "{brand} s'occupe de la source de cette App, elle n'est donc pas affichée.",
-    "versionMissing": "Il manque à l'App Store une version entre celle-ci et la plus récente, cette App ne peut donc pas encore être mise à jour. Réessayez plus tard."
+    "versionMissing": "Il manque à l'App Store une version entre celle-ci et la plus récente, cette App ne peut donc pas encore être mise à jour. Réessayez plus tard.",
+    "busy": "{name} est occupée à autre chose. Attendez la fin, puis réessayez.",
+    "goBackFirst": "La dernière mise à jour a échoué et les données d'avant ne sont pas encore revenues. Choisissez d'abord Revenir en arrière.",
+    "variableUnknown": "La nouvelle version a besoin de la variable {name}, et {brand} ne peut pas en déduire la valeur. Ajoutez {name} dans Variables, puis réessayez.",
+    "copyFailed": "La copie de ses données n'a pas pu être faite : {error}",
+    "deployFailed": "Le deploy de la version {version} a échoué. Son journal explique pourquoi.",
+    "stepFailed": "Une étape de la mise à jour a échoué dans {part} : {error}",
+    "notUp": "{part} n'a pas démarré correctement.",
+    "noAnswer": "L'App répondait avant la mise à jour, la nouvelle version ne répond pas.",
+    "interrupted": "{brand} a redémarré pendant la mise à jour.",
+    "restoreFailed": "Les données d'avant n'ont pas encore pu être remises : {error} Leur copie est en sécurité : choisissez Revenir en arrière pour réessayer.",
+    "oldNotUp": "La version précédente est revenue avec ses données, mais n'a pas démarré : {error}"
   }
 }

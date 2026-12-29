@@ -194,6 +194,17 @@
     "upToDate": "Este App já está atualizado.",
     "nothingToGoBack": "Não há cópia de uma versão anterior para a qual voltar.",
     "composeHidden": "O {brand} cuida da origem deste App, então ela não é mostrada.",
-    "versionMissing": "Falta na App Store uma versão entre esta e a mais recente, então este App ainda não pode ser atualizado. Tente de novo mais tarde."
+    "versionMissing": "Falta na App Store uma versão entre esta e a mais recente, então este App ainda não pode ser atualizado. Tente de novo mais tarde.",
+    "busy": "{name} está ocupado com outra coisa. Espere terminar e tente de novo.",
+    "goBackFirst": "A última atualização falhou e os dados de antes ainda não voltaram. Escolha primeiro Voltar atrás.",
+    "variableUnknown": "A nova versão precisa da variável {name}, e o {brand} não consegue descobrir o valor dela. Adicione {name} em Variáveis e tente de novo.",
+    "copyFailed": "Não foi possível fazer a cópia dos dados: {error}",
+    "deployFailed": "O deploy da versão {version} falhou. O log dele diz por quê.",
+    "stepFailed": "Uma etapa da atualização falhou em {part}: {error}",
+    "notUp": "{part} não iniciou corretamente.",
+    "noAnswer": "O App respondia antes da atualização, e a nova versão não responde.",
+    "interrupted": "O {brand} reiniciou durante a atualização.",
+    "restoreFailed": "Ainda não foi possível repor os dados de antes: {error} A cópia está segura: escolha Voltar atrás para tentar de novo.",
+    "oldNotUp": "A versão anterior voltou com os dados, mas não iniciou: {error}"
   }
 }

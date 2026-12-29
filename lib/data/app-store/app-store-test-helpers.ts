@@ -46,6 +46,8 @@ export async function seedUpdate(
     phase: "copying",
     wasRunning: true,
     composeBefore: "",
+    sha256: "sha",
+    identityEnc: "key",
     startedAt: nowIso(),
     heartbeatAt: nowIso(),
     ...over,

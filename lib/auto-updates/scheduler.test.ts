@@ -20,6 +20,7 @@ import {
   CONTROL_PLANE_UPDATE_CAPABILITY,
 } from "../infra/agent-client/hello-capabilities";
 import { __resetLocalLeases } from "../scheduler/lease";
+import { seedUpdate } from "../data/app-store/app-store-test-helpers";
 import {
   seedIdentity,
   TRUNCATE_IDENTITY,
@@ -174,6 +175,13 @@ test("a deploy that is building counts as work in progress; a queued one does no
     status: "building",
   });
   assert.equal(await workInProgress(), "A deploy was running");
+});
+
+test("an app being updated from the App Store counts as work in progress", async () => {
+  await seedServerRow(db, { id: "srv_1", name: "one", ip: "192.0.2.80" });
+  await seedApp(db, { id: "prj_web" });
+  await seedUpdate(db, "prj_web");
+  assert.equal(await workInProgress(), "An app was being updated");
 });
 
 test("switched off, on a canary, or locked by the install, nothing is installed", async () => {

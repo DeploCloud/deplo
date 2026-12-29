@@ -97,7 +97,7 @@ function parseTomlBool(value: string): boolean {
   return stripQuotes(value).toLowerCase() === "true";
 }
 
-interface ParsedToml {
+export interface ParsedToml {
   variables: BlueprintEnv[];
   configEnv: BlueprintEnv[];
   domains: {
@@ -110,7 +110,8 @@ interface ParsedToml {
   mounts: BlueprintMount[];
 }
 
-function parseToml(toml: string): ParsedToml {
+/** A template's config as it is written, its `${...}` tokens not filled in. */
+export function parseToml(toml: string): ParsedToml {
   const variables: BlueprintEnv[] = [];
   const configEnv: BlueprintEnv[] = [];
   const domains: {
@@ -262,9 +263,11 @@ function pushKeyValEntry(list: BlueprintEnv[], entry: string): void {
 function resolveVariables(
   raw: BlueprintEnv[],
   domain: string,
+  known: ReadonlyMap<string, string>,
 ): Record<string, string> {
   const resolved: Record<string, string> = {};
   for (const { key, value } of raw) {
+    if (known.has(key)) continue;
     const m = value.match(HELPER_TOKEN);
     if (m) {
       if (m[1] === "domain") resolved[key] = domain;
@@ -278,10 +281,14 @@ function resolveVariables(
   }
   for (let pass = 0; pass < 2; pass++) {
     for (const key of Object.keys(resolved)) {
-      resolved[key] = substituteRefs(resolved[key], resolved, domain);
+      resolved[key] = substituteRefs(
+        resolved[key],
+        { ...resolved, ...Object.fromEntries(known) },
+        domain,
+      );
     }
   }
-  return resolved;
+  return { ...resolved, ...Object.fromEntries(known) };
 }
 
 function substituteRefs(
@@ -302,7 +309,8 @@ function substituteRefs(
 
 export function getTemplateBlueprint(
   template: { slug: string; compose: string; config: string },
-  opts: { domain?: string } = {},
+  // known: values an App already has for the template's own variables, never generated again.
+  opts: { domain?: string; known?: ReadonlyMap<string, string> } = {},
 ): TemplateBlueprint {
   const compose = template.compose;
   const domain = opts.domain ?? "";
@@ -315,7 +323,11 @@ export function getTemplateBlueprint(
   if (template.config) {
     try {
       const parsed = parseToml(template.config);
-      const vars = resolveVariables(parsed.variables, domain);
+      const vars = resolveVariables(
+        parsed.variables,
+        domain,
+        opts.known ?? new Map(),
+      );
 
       const source = parsed.configEnv.length
         ? parsed.configEnv

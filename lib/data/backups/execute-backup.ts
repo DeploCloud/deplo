@@ -65,7 +65,7 @@ import {
 } from "../../i18n/activity-text";
 
 // The agent's errNoVolumeFiles, word for word (deplo-agent internal/server/backup_project.go).
-const AGENT_NO_VOLUME_FILE =
+export const AGENT_NO_VOLUME_FILE =
   "the App's data holds no file on this server, so its archive is not a backup";
 
 // On globalThis: a scheduled run starts in the scheduler's bundle and is canceled from a request's (eu, 24 Nov

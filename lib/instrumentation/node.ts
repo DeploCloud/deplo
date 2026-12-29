@@ -318,6 +318,13 @@ export async function register(): Promise<void> {
     console.error("[deplo] automatic updates startup failed:", e);
   }
   try {
+    const { startAppStoreScheduler } =
+      await import("@/lib/app-store/scheduler");
+    startAppStoreScheduler();
+  } catch (e) {
+    console.error("[deplo] App Store updates startup failed:", e);
+  }
+  try {
     const { startMetricsStreams } = await import("@/lib/monitoring/supervisor");
     startMetricsStreams();
   } catch (e) {

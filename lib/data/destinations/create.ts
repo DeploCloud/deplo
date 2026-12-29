@@ -198,7 +198,7 @@ async function serverDestinationFields(input: CreateDestinationInput) {
   };
 }
 
-async function generateAgeKeypair(): Promise<{
+export async function generateAgeKeypair(): Promise<{
   identity: string;
   recipient: string;
 }> {
