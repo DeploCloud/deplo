@@ -15,6 +15,7 @@ import { userFacingMessage } from "@/lib/graphql/mask-error";
 import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";
 import { readJsonCapped } from "@/lib/http/body-cap";
 import { errorResponse, withRequestLocale } from "@/lib/i18n/request";
+import { clampDim, parseResize } from "./terminal-size";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -132,24 +133,6 @@ async function stillAuthorized(
   } catch {
     return false;
   }
-}
-
-function clampDim(raw: string | null, fallback: number, max: number): number {
-  const n = Number(raw);
-  return Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), max) : fallback;
-}
-
-function parseResize(raw: unknown): { cols: number; rows: number } | null {
-  if (!raw || typeof raw !== "object") return null;
-  const { cols, rows } = raw as { cols?: unknown; rows?: unknown };
-  const c = Number(cols);
-  const r = Number(rows);
-  if (!Number.isFinite(c) || !Number.isFinite(r) || c <= 0 || r <= 0)
-    return null;
-  return {
-    cols: Math.min(Math.floor(c), 500),
-    rows: Math.min(Math.floor(r), 300),
-  };
 }
 
 export const DELETE = withRequestLocale(async function DELETE(
