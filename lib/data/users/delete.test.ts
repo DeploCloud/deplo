@@ -35,7 +35,8 @@ import {
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "../app-graph-test-helpers";
-import { deleteUser, getDeleteUserImpact } from "./delete";
+import { deleteUser } from "./delete";
+import { getDeleteUserImpact } from "./delete-impact";
 
 const USER_2 = "user_2";
 const USER_3 = "user_3";

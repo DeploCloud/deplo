@@ -1,23 +1,7 @@
 import "server-only";
 
-import {
-  and,
-  count,
-  desc,
-  eq,
-  inArray,
-  isNull,
-  ne,
-  or,
-  sql,
-} from "drizzle-orm";
-import { getDb, type DbTx } from "../../db/client";
-import {
-  memberships as membershipsTable,
-  membershipCapabilities as membershipCapabilitiesTable,
-  teamRoles as teamRolesTable,
-} from "../../db/schema/control-plane/access-control";
-import { apiTokens as apiTokensTable } from "../../db/schema/control-plane/api-tokens";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import {
@@ -38,8 +22,7 @@ import { getCurrentUser } from "../../auth/current-user";
 import { requireInstanceAdmin } from "../../membership";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
-import { userError, type UserError } from "../../i18n/user-error";
-import { instanceOwnerUserId } from "../instance-owner";
+import { userError } from "../../i18n/user-error";
 import {
   backupSweepsForTeam,
   enqueueBackupSweeps,
@@ -55,33 +38,19 @@ import { IN_PROGRESS } from "../deployments/cancel-and-delete";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
 import { loadProviderSecret } from "../dns-providers/tunnels";
 import { handOverFolders } from "../node-access/grants";
-import type { Capability } from "../../types/identity";
 import { teamFounderUserId } from "../members/roster";
 import { crownMember } from "../teams/ownership";
-
-export interface DeleteUserTeamImpact {
-  teamId: string;
-  name: string;
-  appCount: number;
-  databaseCount: number;
-  otherMemberCount: number;
-}
-
-export interface DeleteUserImpact {
-  userId: string;
-  username: string;
-  name: string;
-  blockedReason: string | null;
-  soloTeams: DeleteUserTeamImpact[];
-  foundedTeams: DeleteUserTeamImpact[];
-  keptTeams: { teamId: string; name: string }[];
-  createdAppCount: number;
-  ownedFolderCount: number;
-  ownedProjectCount: number;
-  ownedAppCount: number;
-  tokenCount: number;
-  vacatedTeams: string[];
-}
+import {
+  appsInWorkspaces,
+  blockedReasonFor,
+  createdAppRows,
+  isSoloTeam,
+  ownedFolderIds,
+  ownedProjectIds,
+  teamsAroundUser,
+  type TeamShape,
+} from "./delete-scope";
+import { healCriticalCapabilities, mostSeniorMember } from "./team-succession";
 
 interface DeleteUserOptions {
   deleteCreatedApps: boolean;
@@ -94,336 +63,6 @@ export interface DeleteUserResult {
   teamsDeleted: number;
   appsDeleted: number;
   databasesDeleted: number;
-}
-
-const CRITICAL_CAPABILITIES: Capability[] = [
-  "manage_members",
-  "manage_roles",
-  "manage_team",
-];
-
-interface TeamShape {
-  teamId: string;
-  name: string;
-  slug: string;
-  memberCount: number;
-  isMember: boolean;
-  isFounder: boolean;
-}
-
-async function teamsAroundUser(
-  db: DbTx | ReturnType<typeof getDb>,
-  userId: string,
-): Promise<TeamShape[]> {
-  const rows = await db
-    .select({
-      teamId: teamsTable.id,
-      name: teamsTable.name,
-      slug: teamsTable.slug,
-      founderUserId: teamsTable.founderUserId,
-      membershipUserId: membershipsTable.userId,
-    })
-    .from(teamsTable)
-    .leftJoin(
-      membershipsTable,
-      and(
-        eq(membershipsTable.teamId, teamsTable.id),
-        eq(membershipsTable.userId, userId),
-      ),
-    )
-    .where(
-      or(
-        eq(teamsTable.founderUserId, userId),
-        eq(membershipsTable.userId, userId),
-      ),
-    );
-  if (rows.length === 0) return [];
-  const counts = await db
-    .select({ teamId: membershipsTable.teamId, n: count() })
-    .from(membershipsTable)
-    .where(
-      inArray(
-        membershipsTable.teamId,
-        rows.map((r) => r.teamId),
-      ),
-    )
-    .groupBy(membershipsTable.teamId);
-  const byTeam = new Map(counts.map((c) => [c.teamId, Number(c.n)]));
-  return rows.map((r) => ({
-    teamId: r.teamId,
-    name: r.name,
-    slug: r.slug,
-    memberCount: byTeam.get(r.teamId) ?? 0,
-    isMember: r.membershipUserId !== null,
-    isFounder: r.founderUserId === userId,
-  }));
-}
-
-function isSoloTeam(t: TeamShape): boolean {
-  return t.isMember && t.memberCount <= 1;
-}
-
-async function countsByTeam(
-  db: DbTx | ReturnType<typeof getDb>,
-  teamIds: string[],
-): Promise<{ apps: Map<string, number>; databases: Map<string, number> }> {
-  if (teamIds.length === 0) return { apps: new Map(), databases: new Map() };
-  const appRows = await db
-    .select({ teamId: appsTable.teamId, n: count() })
-    .from(appsTable)
-    .where(inArray(appsTable.teamId, teamIds))
-    .groupBy(appsTable.teamId);
-  const dbRows = await db
-    .select({ teamId: databasesTable.teamId, n: count() })
-    .from(databasesTable)
-    .where(inArray(databasesTable.teamId, teamIds))
-    .groupBy(databasesTable.teamId);
-  return {
-    apps: new Map(appRows.map((r) => [r.teamId, Number(r.n)])),
-    databases: new Map(dbRows.map((r) => [r.teamId, Number(r.n)])),
-  };
-}
-
-async function blockedReasonFor(
-  userId: string,
-  actingUserId: string,
-  tx?: DbTx,
-): Promise<UserError | null> {
-  if (userId === actingUserId) return userError("account.delete.self");
-  const owner = await instanceOwnerUserId(tx);
-  if (owner !== null && owner === userId)
-    return userError("account.delete.instanceOwner");
-  return null;
-}
-
-export async function getDeleteUserImpact(
-  userId: string,
-): Promise<DeleteUserImpact> {
-  const { userId: actingUserId } = await requireInstanceAdmin();
-  const db = getDb();
-  const target = (
-    await db
-      .select({
-        id: usersTable.id,
-        username: usersTable.username,
-        name: usersTable.name,
-      })
-      .from(usersTable)
-      .where(eq(usersTable.id, userId))
-      .limit(1)
-  )[0];
-  if (!target) throw userError("account.userNotFound");
-
-  const teams = await teamsAroundUser(db, userId);
-  const solo = teams.filter(isSoloTeam);
-  const founded = teams.filter((t) => t.isFounder && !isSoloTeam(t));
-  const kept = teams.filter((t) => !isSoloTeam(t) && !t.isFounder);
-  const { apps, databases } = await countsByTeam(
-    db,
-    [...solo, ...founded].map((t) => t.teamId),
-  );
-  const shape = (t: TeamShape): DeleteUserTeamImpact => ({
-    teamId: t.teamId,
-    name: t.name,
-    appCount: apps.get(t.teamId) ?? 0,
-    databaseCount: databases.get(t.teamId) ?? 0,
-    otherMemberCount: Math.max(0, t.memberCount - (t.isMember ? 1 : 0)),
-  });
-
-  const survivingTeamIds = teams
-    .filter((t) => !isSoloTeam(t))
-    .map((t) => t.teamId);
-  const ownedFolders = await ownedFolderIds(db, userId, survivingTeamIds);
-  const ownedProjects = await ownedProjectIds(db, userId, survivingTeamIds);
-
-  const tokens = await db
-    .select({ n: count() })
-    .from(apiTokensTable)
-    .where(eq(apiTokensTable.userId, userId));
-
-  return {
-    userId: target.id,
-    username: target.username,
-    name: target.name,
-    blockedReason:
-      (await blockedReasonFor(userId, actingUserId))?.localized ?? null,
-    soloTeams: solo.map(shape),
-    foundedTeams: founded.map(shape),
-    keptTeams: kept.map((t) => ({ teamId: t.teamId, name: t.name })),
-    createdAppCount: (await createdAppRows(db, userId, survivingTeamIds))
-      .length,
-    ownedFolderCount: ownedFolders.length,
-    ownedProjectCount: ownedProjects.length,
-    ownedAppCount: (
-      await appsInWorkspaces(db, ownedFolders, ownedProjects, survivingTeamIds)
-    ).length,
-    tokenCount: Number(tokens[0]?.n ?? 0),
-    vacatedTeams: await vacatedTeamNames(db, userId, survivingTeamIds),
-  };
-}
-
-async function ownedFolderIds(
-  db: DbTx | ReturnType<typeof getDb>,
-  userId: string,
-  teamIds: string[],
-): Promise<string[]> {
-  if (teamIds.length === 0) return [];
-  const rows = await db
-    .select({ id: foldersTable.id })
-    .from(foldersTable)
-    .where(
-      and(
-        eq(foldersTable.ownerUserId, userId),
-        inArray(foldersTable.teamId, teamIds),
-      ),
-    );
-  return rows.map((r) => r.id);
-}
-
-async function ownedProjectIds(
-  db: DbTx | ReturnType<typeof getDb>,
-  userId: string,
-  teamIds: string[],
-): Promise<string[]> {
-  if (teamIds.length === 0) return [];
-  const rows = await db
-    .select({ id: projectsTable.id })
-    .from(projectsTable)
-    .where(
-      and(
-        eq(projectsTable.ownerUserId, userId),
-        inArray(projectsTable.teamId, teamIds),
-      ),
-    );
-  return rows.map((r) => r.id);
-}
-
-async function createdAppRows(
-  db: DbTx | ReturnType<typeof getDb>,
-  userId: string,
-  teamIds: string[],
-): Promise<{ id: string; slug: string; serverId: string }[]> {
-  if (teamIds.length === 0) return [];
-  return db
-    .select({
-      id: appsTable.id,
-      slug: appsTable.slug,
-      serverId: appsTable.serverId,
-    })
-    .from(appsTable)
-    .where(
-      and(
-        eq(appsTable.createdByUserId, userId),
-        inArray(appsTable.teamId, teamIds),
-      ),
-    );
-}
-
-async function appsInWorkspaces(
-  db: DbTx | ReturnType<typeof getDb>,
-  folderIds: string[],
-  projectIds: string[],
-  teamIds: string[],
-): Promise<{ id: string; slug: string; serverId: string }[]> {
-  if (teamIds.length === 0) return [];
-  if (folderIds.length === 0 && projectIds.length === 0) return [];
-  const scopes = [
-    folderIds.length > 0 ? inArray(appsTable.folderId, folderIds) : undefined,
-    projectIds.length > 0
-      ? inArray(appsTable.projectId, projectIds)
-      : undefined,
-  ].filter((c) => c !== undefined);
-  return db
-    .select({
-      id: appsTable.id,
-      slug: appsTable.slug,
-      serverId: appsTable.serverId,
-    })
-    .from(appsTable)
-    .where(and(inArray(appsTable.teamId, teamIds), or(...scopes)));
-}
-
-async function vacatedTeamNames(
-  db: DbTx | ReturnType<typeof getDb>,
-  userId: string,
-  teamIds: string[],
-): Promise<string[]> {
-  if (teamIds.length === 0) return [];
-  const names: string[] = [];
-  for (const teamId of teamIds) {
-    let vacated = false;
-    for (const cap of CRITICAL_CAPABILITIES) {
-      const holders = await capabilityHolders(db, teamId, cap);
-      if (holders.filter((h) => h !== userId).length === 0) vacated = true;
-    }
-    if (vacated) {
-      const team = (
-        await db
-          .select({ name: teamsTable.name })
-          .from(teamsTable)
-          .where(eq(teamsTable.id, teamId))
-          .limit(1)
-      )[0];
-      if (team) names.push(team.name);
-    }
-  }
-  return names;
-}
-
-async function capabilityHolders(
-  db: DbTx | ReturnType<typeof getDb>,
-  teamId: string,
-  cap: Capability,
-): Promise<string[]> {
-  const rows = await db
-    .select({ userId: membershipsTable.userId })
-    .from(membershipsTable)
-    .innerJoin(usersTable, eq(usersTable.id, membershipsTable.userId))
-    .innerJoin(
-      membershipCapabilitiesTable,
-      eq(membershipCapabilitiesTable.membershipId, membershipsTable.id),
-    )
-    .where(
-      and(
-        eq(membershipsTable.teamId, teamId),
-        eq(usersTable.suspended, false),
-        eq(membershipCapabilitiesTable.capability, cap),
-      ),
-    );
-  return rows.map((r) => r.userId);
-}
-
-// Who the team passes to: the longest-standing owner, else member, never someone suspended or limited to a part of it.
-async function mostSeniorMember(
-  tx: DbTx,
-  teamId: string,
-  leavingUserId: string,
-): Promise<{ membershipId: string; userId: string; username: string } | null> {
-  const rows = await tx
-    .select({
-      membershipId: membershipsTable.id,
-      userId: usersTable.id,
-      username: usersTable.username,
-    })
-    .from(membershipsTable)
-    .innerJoin(usersTable, eq(usersTable.id, membershipsTable.userId))
-    .leftJoin(teamRolesTable, eq(teamRolesTable.id, membershipsTable.roleId))
-    .where(
-      and(
-        eq(membershipsTable.teamId, teamId),
-        ne(membershipsTable.userId, leavingUserId),
-        eq(usersTable.suspended, false),
-        eq(membershipsTable.granular, false),
-        or(isNull(teamRolesTable.id), eq(teamRolesTable.scoped, false)),
-      ),
-    )
-    .orderBy(
-      desc(eq(membershipsTable.role, "owner")),
-      membershipsTable.createdAt,
-      membershipsTable.id,
-    )
-    .limit(1);
-  return rows[0] ?? null;
 }
 
 export async function deleteUser(
@@ -686,37 +325,4 @@ export async function deleteUser(
       await note(activityText("members.managementPassed", { username }));
   }
   return result;
-}
-
-async function healCriticalCapabilities(
-  tx: DbTx,
-  teamIds: string[],
-  leavingUserId: string,
-): Promise<string[]> {
-  const healed: string[] = [];
-  for (const teamId of teamIds) {
-    const missing: Capability[] = [];
-    for (const cap of CRITICAL_CAPABILITIES) {
-      const holders = await capabilityHolders(tx, teamId, cap);
-      if (holders.length === 0) missing.push(cap);
-    }
-    if (missing.length === 0) continue;
-    const heir = await mostSeniorMember(tx, teamId, leavingUserId);
-    if (!heir) continue;
-    await tx
-      .insert(membershipCapabilitiesTable)
-      .values(
-        missing.map((c) => ({
-          membershipId: heir.membershipId,
-          capability: c,
-        })),
-      )
-      .onConflictDoNothing();
-    await tx
-      .update(membershipsTable)
-      .set({ roleId: null })
-      .where(eq(membershipsTable.id, heir.membershipId));
-    healed.push(teamId);
-  }
-  return healed;
 }

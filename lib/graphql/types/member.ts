@@ -37,11 +37,10 @@ import {
 } from "@/lib/data/instance-owner";
 import {
   getDeleteUserImpact,
-  deleteUser,
   type DeleteUserImpact,
   type DeleteUserTeamImpact,
-  type DeleteUserResult,
-} from "@/lib/data/users/delete";
+} from "@/lib/data/users/delete-impact";
+import { deleteUser, type DeleteUserResult } from "@/lib/data/users/delete";
 import { userError } from "../../i18n/user-error";
 
 const RegistrationLinkStatusEnum = builder.enumType("RegistrationLinkStatus", {
