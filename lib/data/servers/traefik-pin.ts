@@ -7,13 +7,16 @@ import {
   withTemporaryRedirect,
   withTraefikImage,
 } from "../../deploy/traefik-stack";
+import { connectAgent } from "../../infra/agent-client/connect";
 import {
   applyTraefikConfig,
   fetchHostInfo,
   withTraefikStackLock,
 } from "../../infra/agent-client/host-ops";
+import { agentBehind } from "../../version";
 import { recordActivity } from "../activity";
 import { instanceFrozen } from "../deplo-move/freeze";
+import { fleetAgentVersion } from "../developer-mode/agent-build";
 import { getServerById } from "./roster";
 import { activityText } from "../../i18n/activity-text";
 
@@ -42,10 +45,23 @@ export function bringTraefikToPin(serverId: string): Promise<void> {
   return run;
 }
 
+async function agentVersionOn(serverId: string): Promise<string> {
+  const conn = await connectAgent(serverId);
+  try {
+    return (await conn.hello()).agentVersion;
+  } finally {
+    conn.close();
+  }
+}
+
 async function reconcile(serverId: string): Promise<void> {
   if (await instanceFrozen()) return;
   const server = await getServerById(serverId);
   if (!server || server.importOnly) return;
+
+  // An agent about to update restarts, and would cut the proxy's move halfway: its link after the update brings it.
+  if (agentBehind(await agentVersionOn(serverId), await fleetAgentVersion()))
+    return;
 
   const authority = acmeAuthority();
   let imaged = false;

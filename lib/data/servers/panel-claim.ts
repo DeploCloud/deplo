@@ -57,13 +57,15 @@ export function leftByAnotherDeplo(
 }
 
 export function claimServer(serverId: string, claim = true): Promise<void> {
-  const running = claims.running.get(serverId);
-  if (running) return running;
-  const run = reconcile(serverId, claim)
+  // An agent that restarts links again before the run it cut has failed, so each link gets a run of its own.
+  const run = (claims.running.get(serverId) ?? Promise.resolve())
+    .then(() => reconcile(serverId, claim))
     .catch((e) =>
       console.error(`[deplo] claiming ${serverId} failed: ${messageOf(e)}`),
     )
-    .finally(() => claims.running.delete(serverId));
+    .finally(() => {
+      if (claims.running.get(serverId) === run) claims.running.delete(serverId);
+    });
   claims.running.set(serverId, run);
   return run;
 }
