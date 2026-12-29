@@ -1,6 +1,6 @@
 import "server-only";
 
-import { assembleBackupRun } from "../backup-rows";
+import { assembleBackupRun } from "./rows";
 import { actorName } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
@@ -8,7 +8,7 @@ import {
   destinationServerId,
   getDestinationWithSecretsForTeam,
 } from "../destinations/credentials";
-import { openArtifactDownload } from "../backup-transport";
+import { openArtifactDownload } from "./transport";
 import {
   anyBackupCapableServer,
   downloadTargetFor,

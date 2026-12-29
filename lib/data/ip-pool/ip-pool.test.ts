@@ -57,7 +57,7 @@ import { assignAddress, releaseAddress } from "./assign";
 import { fakeAddressBook } from "./address-book-test-helpers";
 import { prepareDeployNetwork } from "./egress";
 import { portBindingFor, teamNetworksOn } from "./binding";
-import { hostPortClaimed } from "../host-ports";
+import { hostPortClaimed } from "../servers/host-ports";
 import { getServerById, serverIpForApp } from "../servers/roster";
 import {
   __resetDnsResolve4ForTest,

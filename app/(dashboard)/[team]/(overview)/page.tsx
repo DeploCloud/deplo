@@ -19,7 +19,7 @@ import {
 import {
   folderCapabilities,
   folderIsOwnerOrAdmin,
-} from "@/lib/data/folder-access";
+} from "@/lib/data/folders/access";
 import { nodeCapabilities } from "@/lib/data/node-access";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

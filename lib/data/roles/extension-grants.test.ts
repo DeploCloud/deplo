@@ -37,14 +37,14 @@ import {
   listExtensions,
   setExtensionSettings,
   uninstallExtension,
-} from "../extension-packages";
+} from "../extensions/packages";
 import { addExistingMember, updateMember } from "../members/assignment";
-import { transferTeamOwnership } from "../team-ownership";
+import { transferTeamOwnership } from "../teams/ownership";
 import {
   addUserToTeam,
   setMemberAccess,
   setUserTeamAccess,
-} from "../user-access";
+} from "../users/access";
 import { memberExtensionGrants as memberGrants } from "../../membership";
 import { CAPABILITY_PRESETS } from "../../membership-shared";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";

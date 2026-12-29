@@ -11,8 +11,8 @@ import {
   updateTeamAvatar,
   reorderMyTeams,
 } from "@/lib/data/teams";
-import { deleteTeam } from "@/lib/data/team-delete";
-import { transferTeamOwnership } from "@/lib/data/team-ownership";
+import { deleteTeam } from "@/lib/data/teams/delete";
+import { transferTeamOwnership } from "@/lib/data/teams/ownership";
 import type { Team, TeamSummary } from "@/lib/types/team";
 
 const TeamPlanEnum = builder.enumType("TeamPlan", {

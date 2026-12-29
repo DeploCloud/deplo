@@ -7,7 +7,7 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { connectedAppsLabel, markLinkedAppsPending } from "../database-links";
+import { connectedAppsLabel, markLinkedAppsPending } from "./links";
 import {
   CLASH_SUBJECT,
   assertNoNameClash,

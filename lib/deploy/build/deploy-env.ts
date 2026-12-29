@@ -3,7 +3,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { decryptSecretOrThrow } from "../../crypto";
 import { loadEnvVarsForApp } from "../../data/app-graph-load";
-import { withLinkedValues } from "../../data/database-links";
+import { withLinkedValues } from "../../data/databases/links";
 import { loadSharedVarsForApp } from "../../data/shared-vars/deploy-entries";
 import { getDb } from "../../db/client";
 import { appPreviewEnvVars as appPreviewEnvVarsTable } from "../../db/schema/control-plane/env-vars";

@@ -18,7 +18,7 @@ import {
 } from "../../db/schema/control-plane/security-updates";
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { seedApp, seedServer, SERVER_1 } from "../app-graph-test-helpers";
-import { setFolderGrant } from "../folder-access";
+import { setFolderGrant } from "../folders/access";
 import { seedIdentity, TEAM_A, TEAM_B } from "../identity-test-helpers";
 import { ignoreSecurityUpdate, unignoreSecurityUpdate } from "./ignore";
 import { appSecurityCounts, appSecurityUpdates } from "./read";

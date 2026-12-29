@@ -14,7 +14,7 @@ import {
   expandLegacyCapabilities,
   NODE_GRANTABLE_CAPABILITIES,
 } from "../../membership-shared";
-import { withView } from "../folder-access";
+import { withView } from "../folders/access";
 import { permissionName } from "../../membership";
 import {
   ALL_CAPABILITIES,

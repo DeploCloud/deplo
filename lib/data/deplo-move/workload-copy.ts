@@ -25,7 +25,7 @@ import { newId, nowIso } from "../../ids";
 import { connectAgent } from "../../infra/agent-client/connect";
 import type { Database } from "../../types/database";
 import type { CommitSignature } from "../../types/deployment";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "../backups/rows";
 import { mountsFor } from "../databases/rows";
 import {
   databasePassword,

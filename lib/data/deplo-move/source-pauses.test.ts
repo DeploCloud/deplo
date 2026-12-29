@@ -24,7 +24,7 @@ import {
   setDatabaseRunning,
 } from "../databases/lifecycle";
 import { redeploy, reloadApp } from "../deployments/stack-actions";
-import { restartServerWorkloads } from "../server-maintenance";
+import { restartServerWorkloads } from "../servers/maintenance";
 import { instanceFrozen } from "./freeze";
 import { assertNotPausedForMove } from "./source-guard";
 import { rerouteApp } from "../../deploy/build/reroute";

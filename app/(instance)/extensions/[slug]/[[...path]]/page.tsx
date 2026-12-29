@@ -2,7 +2,10 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
 import { ExtensionPageFrame } from "@/components/extensions/extension-page";
-import { getInstancePage, issueContextToken } from "@/lib/data/extension-pages";
+import {
+  getInstancePage,
+  issueContextToken,
+} from "@/lib/data/extensions/pages";
 
 const pathOf = (segments: string[] = []) => `/${segments.join("/")}`;
 

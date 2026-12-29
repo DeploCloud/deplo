@@ -395,7 +395,7 @@ export async function takeoverPreflight(): Promise<TakeoverPreflight | null> {
   const host = await deploHostServer();
   if (!host) return null;
 
-  const { checkServerHealth } = await import("./server-health");
+  const { checkServerHealth } = await import("./servers/health");
   const { fetchHostInfo } = await import("../infra/agent-client/host-ops");
 
   let agentReady = false;

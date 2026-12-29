@@ -1,7 +1,7 @@
 import "server-only";
 
 import { installationCloneUrl } from "../github/app";
-import { readGitCredential } from "../data/git-connections";
+import { readGitCredential } from "../data/git/connections";
 import { assertSafeOutboundHost, assertSafeOutboundUrl } from "../outbound-url";
 import type { GitRepo } from "../types/build";
 import { userError } from "../i18n/user-error";

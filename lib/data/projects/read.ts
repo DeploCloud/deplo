@@ -8,7 +8,7 @@ import { teamProjectOrder } from "../../db/schema/control-plane/display-order";
 import { projects as projectsTable } from "../../db/schema/control-plane/projects";
 import { currentMemberScope, requireActiveTeamId } from "../../membership";
 import { inProjectScope } from "../../auth/request-context";
-import { projectInScope } from "../node-scope";
+import { projectInScope } from "../node-access/scope";
 import { assembleProject, counts, summarize } from "./rows";
 import type { ProjectSummary } from "./rows";
 import type { Project } from "../../types/team";

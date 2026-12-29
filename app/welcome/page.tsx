@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/current-user";
-import { instanceHome } from "@/lib/data/extension-pages";
+import { instanceHome } from "@/lib/data/extensions/pages";
 import { isInstanceAdmin } from "@/lib/membership";
 import { listMyTeams, mayCreateTeams } from "@/lib/data/teams";
 import { myClosingTeams } from "@/lib/data/team-lifecycle/closure";

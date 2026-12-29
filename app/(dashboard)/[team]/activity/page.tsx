@@ -8,7 +8,7 @@ import {
   listActivityActors,
   localizeActivity,
 } from "@/lib/data/activity";
-import { listActivityExtensions } from "@/lib/data/activity-runs";
+import { listActivityExtensions } from "@/lib/data/activity/runs";
 import { listApps } from "@/lib/data/apps/listing";
 import { listDatabases } from "@/lib/data/databases/rows";
 import { listFolders } from "@/lib/data/folders";

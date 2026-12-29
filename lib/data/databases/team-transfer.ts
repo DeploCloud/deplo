@@ -24,7 +24,7 @@ import { publishDatabaseChanged } from "../../graphql/pubsub";
 import { requirePersonCapability } from "../../membership";
 import { recordActivity } from "../activity";
 import { deleteSchedules, relinkBackupRuns } from "../backups/target-lookup";
-import { databaseUsesInTeam } from "../database-usage";
+import { databaseUsesInTeam } from "./usage";
 import { withKeyedLock } from "../keyed-mutex";
 import {
   CLASH_SUBJECT,
@@ -36,7 +36,7 @@ import {
   requireTransferDestination,
   serverAccess,
   transferCandidates,
-} from "../team-transfer-targets";
+} from "../teams/transfer-targets";
 import { heldByTeamOn, stopIfStillOn, waitFor } from "../ip-pool/foreign";
 import { reapplyDatabaseNetwork } from "./environment-move";
 import { requireDatabase } from "./rows";

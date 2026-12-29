@@ -16,7 +16,7 @@ import {
   projects as projectsTable,
 } from "../../db/schema/control-plane/projects";
 import { requireInstanceAdmin } from "../../membership";
-import { expandFolders, distinctIds } from "../node-scope";
+import { expandFolders, distinctIds } from "../node-access/scope";
 import { cache } from "../../request-cache";
 import { currentIdentity, type TokenScope } from "../../auth/request-context";
 import { tokenReach } from "./reach";

@@ -2,7 +2,7 @@ import "server-only";
 
 import { requireInstanceAdmin } from "../../membership";
 import { agentReach, reportedAgentVersion } from "../../version";
-import type { DeploRead } from "../deplo-github";
+import type { DeploRead } from "../updates/deplo-github";
 import { readReleaseDeclaration } from "../update-stops/declaration";
 import { listAllServers } from "./roster";
 

@@ -14,7 +14,7 @@ import {
   requireTeamWide,
   teamsForUser,
 } from "../../membership";
-import { visibleFolderIds } from "../folder-access";
+import { visibleFolderIds } from "../folders/access";
 import { appCapabilitiesForTeam } from "../node-access";
 import { assertUser } from "../../auth/current-user";
 

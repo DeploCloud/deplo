@@ -50,7 +50,7 @@ import { encryptSecret } from "../../crypto";
 import type { EnvEntryType } from "../../deploy/env-resolve";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
-import { autoLinkAppEnv } from "../database-autolink";
+import { autoLinkAppEnv } from "../databases/autolink";
 import { setSharedVarAppLink } from "../shared-vars/app-links";
 import { imageExposedPort } from "../../registry/client";
 import { isDatastoreImage } from "../../databases/images";
@@ -59,7 +59,7 @@ import type { App, DeploySource } from "../../types/app";
 import type { BuildConfig, GitRepo } from "../../types/build";
 import type { EnvTarget, EnvVar } from "../../types/env";
 import { startDeployment } from "../../deploy/build/deploy-start";
-import { autoReadEnvExample } from "../env-example";
+import { autoReadEnvExample } from "../env/example";
 import {
   claimPreferredAutoDomain,
   ensureAutoDomain,
@@ -92,7 +92,7 @@ import {
   missingInputs,
   withoutInputs,
 } from "@/lib/templates/inputs";
-import { syncAppWebhook } from "../git-connections";
+import { syncAppWebhook } from "../git/connections";
 import { insertEnvVars, loadAppGraph } from "../app-graph-load";
 import { appToRow, mountsToRows } from "../app-graph-rows/app";
 import { assertContainerPort } from "./ports";

@@ -3,7 +3,7 @@ import "server-only";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { autoReadEnvExampleFromTree } from "../../data/env-example";
+import { autoReadEnvExampleFromTree } from "../../data/env/example";
 import { buildMetadataToken } from "../../github/app";
 import { findComposeFile, resolveUploadMethod } from "../agent-deploy-request";
 import { deployImageRef } from "../deploy-key";

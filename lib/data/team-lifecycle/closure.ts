@@ -20,7 +20,7 @@ import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
-import { purgeTeam } from "../team-delete";
+import { purgeTeam } from "../teams/delete";
 import { clampInt } from "../docker-cleanup/policy";
 import { deleteUsersLeftWithoutTeam } from "./empty-team";
 import { lifecycleLock, suspendLocked, teamState } from "./suspension";

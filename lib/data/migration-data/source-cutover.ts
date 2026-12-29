@@ -21,7 +21,7 @@ import type {
   SourceDataExport,
 } from "../../migration/source";
 
-import { sourceAgentReachable } from "../agent-reach";
+import { sourceAgentReachable } from "../servers/agent-reach";
 import { listServersForTeam } from "../servers/roster";
 import {
   migrationMachines,

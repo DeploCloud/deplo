@@ -17,7 +17,7 @@ import {
 import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { rateLimits } from "../db/schema/control-plane/instance";
 import { invalidateFrozen } from "../data/deplo-move/freeze";
-import { listExtensions } from "../data/extension-packages";
+import { listExtensions } from "../data/extensions/packages";
 import { activities } from "../db/schema/control-plane/activity";
 import { nowIso } from "../ids";
 import { FAILURES_TO_PAUSE, workerHealth } from "./breaker";

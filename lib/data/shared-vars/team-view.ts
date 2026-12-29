@@ -1,7 +1,7 @@
 import "server-only";
 
 import { requireCapability, requireTeamWide } from "../../membership";
-import { authorOf, loadUserIdentities } from "../user-identity";
+import { authorOf, loadUserIdentities } from "../users/identity";
 import { sanitizeTargets } from "../../types/env";
 import type { EnvTarget } from "../../types/env";
 import type { VarAuthor } from "../../types/identity";

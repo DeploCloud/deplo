@@ -30,7 +30,7 @@ import {
   registerClient,
   signIn,
 } from "../auth/oauth-test-helpers";
-import { mintMcpConnection } from "../data/mcp-clients";
+import { mintMcpConnection } from "../data/mcp/clients";
 import { revokeToken } from "../data/tokens/revoke";
 import { buildContext } from "../graphql/context";
 import { POST, GET, OPTIONS } from "@/app/api/mcp/route";

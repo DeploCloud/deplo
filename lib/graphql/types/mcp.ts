@@ -3,14 +3,14 @@ import {
   getMcpSettings,
   setMcpSettings,
   type McpSettings,
-} from "@/lib/data/mcp-settings";
+} from "@/lib/data/mcp/settings";
 import {
   countMcpAgents,
   listMcpTeams,
   mcpTokenConnected,
   mintMcpConnection,
   type McpTeamDTO,
-} from "@/lib/data/mcp-clients";
+} from "@/lib/data/mcp/clients";
 
 const McpSettingsRef = builder.objectRef<McpSettings>("McpSettings").implement({
   description:

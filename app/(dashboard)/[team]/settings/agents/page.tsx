@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { hasCapability, reachesWholeTeam } from "@/lib/membership";
-import { getMcpSettings } from "@/lib/data/mcp-settings";
+import { getMcpSettings } from "@/lib/data/mcp/settings";
 import { getTeamIdentity } from "@/lib/data/teams";
 import { instancePublicBaseUrl } from "@/lib/data/instance-settings/settings-store";
 import { listScopeTree } from "@/lib/data/tokens/scope-tree";
-import { listAllMyMcpAgents } from "@/lib/data/mcp-clients";
+import { listAllMyMcpAgents } from "@/lib/data/mcp/clients";
 import { AgentsHeader } from "@/components/settings/mcp/agents-header";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { ConnectWizard } from "@/components/settings/mcp/connect-wizard/wizard";

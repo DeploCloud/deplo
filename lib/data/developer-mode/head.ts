@@ -8,7 +8,7 @@ import {
   readDeploGithub,
   savedRead,
   type DeploRead,
-} from "../deplo-github";
+} from "../updates/deplo-github";
 import type { LintRun } from "./builds";
 
 // A head whose runs never finish, or that has none, stops being asked about every minute.

@@ -14,8 +14,8 @@ import {
 import { ImageInput } from "@/components/apps/image-input";
 import { UploadInput } from "@/components/apps/upload-input";
 import { FieldLabel } from "@/components/ui/info-tip";
-import type { GitConnectionDTO } from "@/lib/data/git-connections";
-import type { GithubInstallationDTO } from "@/lib/data/github";
+import type { GitConnectionDTO } from "@/lib/data/git/connections";
+import type { GithubInstallationDTO } from "@/lib/data/git/github";
 import type { DeploySource } from "@/lib/types/app";
 import type { GitProviderChoice } from "@/lib/types/git";
 

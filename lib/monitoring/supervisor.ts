@@ -7,7 +7,7 @@ import {
   markServerSeen,
   observedTraefik,
 } from "../data/servers/agent-handshake";
-import { healthFromHello, recordServerHealth } from "../data/server-health";
+import { healthFromHello, recordServerHealth } from "../data/servers/health";
 import { classifyServerHealth } from "../infra/server-health";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import {
@@ -18,8 +18,8 @@ import {
 import { HEALTH_HELLO_TIMEOUT_MS } from "../infra/agent-client/deadlines";
 import { connectMetricsStreamAgent } from "../infra/agent-client/preflight";
 import { linkMayCome, onAgentLink } from "../infra/agent-link/registry";
-import { isMetricsSavingEnabled } from "../data/monitoring-settings";
-import { applyRestartEvents } from "../data/restart-events";
+import { isMetricsSavingEnabled } from "../data/monitoring/settings";
+import { applyRestartEvents } from "../data/restarts/events";
 import { measureServerForCollector } from "../data/monitoring";
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
@@ -27,8 +27,8 @@ import { databases as databasesTable } from "../db/schema/control-plane/database
 import {
   aggregateContainerStats,
   toContainerSample,
-} from "../data/container-metrics";
-import { reconcileAppStatusFromTelemetry } from "../data/app-status-reconcile";
+} from "../data/monitoring/containers";
+import { reconcileAppStatusFromTelemetry } from "../data/apps/status-reconcile";
 import { AGENT_VERSION } from "../version";
 import type { ServerMetrics } from "../data/monitoring";
 import type {

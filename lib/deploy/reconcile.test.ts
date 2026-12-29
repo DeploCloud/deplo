@@ -34,7 +34,7 @@ import { __setAgentConnectorForTest } from "../infra/agent-client/connect";
 import type { AgentConnection } from "../infra/agent-client/connection";
 import { DEPLOY_CANCEL_CAPABILITY } from "../infra/agent-client/hello-capabilities";
 import { cancelInterruptedDeploy } from "./agent-deploy";
-import { __resetDeploymentLogBuffers } from "../data/deployment-logs";
+import { __resetDeploymentLogBuffers } from "../data/deployments/logs";
 
 let db: TestDb;
 let pg: PGlite;

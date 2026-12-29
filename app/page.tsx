@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { requireUser } from "@/lib/auth/current-user";
-import { instanceHome } from "@/lib/data/extension-pages";
+import { instanceHome } from "@/lib/data/extensions/pages";
 import { getActiveTeamId, teamsForUser } from "@/lib/membership";
 
 export default async function RootPage(props: PageProps<"/">) {

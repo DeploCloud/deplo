@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from "@/components/ui/link";
-import type { ExtensionPages } from "@/lib/data/extension-pages";
+import type { ExtensionPages } from "@/lib/data/extensions/pages";
 import { usePathname } from "@/lib/nav";
 import type { PublicUser } from "@/lib/types/identity";
 import {

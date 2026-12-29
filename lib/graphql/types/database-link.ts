@@ -15,7 +15,7 @@ import {
   type AppLinkOption,
   type DatabaseAppLink,
   type DatabaseLinkOption,
-} from "@/lib/data/database-links";
+} from "@/lib/data/databases/links";
 
 const DatabaseReachEnum = builder.enumType("DatabaseReach", {
   description:

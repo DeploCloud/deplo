@@ -25,7 +25,7 @@ import type {
   S3TestReport,
   S3TestStep,
   S3TestLogLine,
-} from "@/lib/data/s3-test-report";
+} from "@/lib/data/destinations/s3-test-report";
 import type { DestinationKind, S3Provider } from "@/lib/types/backup";
 import { destinationWhere } from "../../data/destinations/dto";
 

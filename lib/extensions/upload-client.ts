@@ -1,7 +1,7 @@
 import type { CheckName } from "@deplocloud/sdk/package";
 
 import { clientText } from "@/lib/i18n/client-text";
-import type { StagedPackage } from "@/lib/data/extension-packages";
+import type { StagedPackage } from "@/lib/data/extensions/packages";
 import {
   isServerDisconnected,
   reportServerUnreachable,

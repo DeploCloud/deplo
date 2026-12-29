@@ -16,7 +16,7 @@ import {
   environmentInScope,
   projectFullyInScope,
   projectInScope,
-} from "../node-scope";
+} from "../node-access/scope";
 import { appScopeWhere } from "../app-graph-load";
 import type { Project } from "../../types/team";
 import { userError } from "../../i18n/user-error";

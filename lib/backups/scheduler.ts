@@ -19,14 +19,14 @@ import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { backups as backupsTable } from "../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { teams as teamsTable } from "../db/schema/control-plane/identity";
-import { assembleBackup } from "../data/backup-rows";
+import { assembleBackup } from "../data/backups/rows";
 import type { Backup } from "../types/backup";
 import {
   reconcileInFlightBackupRuns,
   sweepOrphanedBackupArtifacts,
 } from "../data/backups/orphan-sweep";
 import { runScheduledBackup } from "../data/backups/run-now";
-import { drainBackupSweeps } from "../data/team-delete";
+import { drainBackupSweeps } from "../data/teams/delete";
 import {
   cronMatchesInZone,
   dedupeKeyFor,

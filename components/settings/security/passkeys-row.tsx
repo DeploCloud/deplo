@@ -23,7 +23,7 @@ import {
   passkeyError,
   passkeysSupported,
 } from "@/lib/passkey-client";
-import type { PasskeyDTO, PasskeyKind } from "@/lib/data/passkeys";
+import type { PasskeyDTO, PasskeyKind } from "@/lib/data/account/passkeys";
 import { useFormats } from "@/lib/i18n/format";
 import { SecurityRow } from "./security-row";
 

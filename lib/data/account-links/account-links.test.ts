@@ -47,7 +47,7 @@ import { updateUserAdmin } from "../members/instance-users";
 import {
   confirmTwoFactorEnrolment,
   startTwoFactorEnrolment,
-} from "../two-factor";
+} from "../account/two-factor";
 import {
   activate,
   activationLinkInfo,

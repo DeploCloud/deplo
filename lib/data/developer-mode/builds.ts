@@ -11,7 +11,7 @@ import {
   readDeploGithub,
   type DeploAnswer,
   type DeploRead,
-} from "../deplo-github";
+} from "../updates/deplo-github";
 import { readDeclarationAt } from "../update-stops/declaration";
 import { stopPassed } from "../update-stops/passed";
 import { branchHead, readsForHead } from "./head";

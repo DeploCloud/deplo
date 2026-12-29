@@ -21,7 +21,7 @@ import {
   type AppTransferDatabase,
   type AppTransferInfo,
   type AppTransferTarget,
-} from "@/lib/data/app-transfer";
+} from "@/lib/data/apps/team-transfer";
 import {
   frameworkById,
   type FrameworkDefinition,

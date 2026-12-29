@@ -10,7 +10,7 @@ import {
 } from "../../version";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { thisStopsCondition, type StopCondition } from "./condition";
-import type { DeploRead } from "../deplo-github";
+import type { DeploRead } from "../updates/deplo-github";
 import { readReleaseDeclaration } from "./declaration";
 import { passedStops, recordPassedStop, stopPassed } from "./passed";
 

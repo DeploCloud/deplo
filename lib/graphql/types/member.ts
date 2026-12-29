@@ -26,7 +26,7 @@ import {
   memberOfAnyTeam,
   type MemberDTO,
 } from "@/lib/data/members/roster";
-import { addUserToTeam, removeUserFromTeam } from "@/lib/data/user-access";
+import { addUserToTeam, removeUserFromTeam } from "@/lib/data/users/access";
 import {
   searchUsers,
   type UserSearchResult,
@@ -41,7 +41,7 @@ import {
   type DeleteUserImpact,
   type DeleteUserTeamImpact,
   type DeleteUserResult,
-} from "@/lib/data/user-delete";
+} from "@/lib/data/users/delete";
 import { userError } from "../../i18n/user-error";
 
 const RegistrationLinkStatusEnum = builder.enumType("RegistrationLinkStatus", {

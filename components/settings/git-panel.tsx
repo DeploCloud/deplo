@@ -50,8 +50,8 @@ import { ConnectGitProviderDialog } from "@/components/settings/git-connect-dial
 import { NewReposSwitch } from "@/components/settings/new-repos-switch";
 import { GitAccessNotice } from "@/components/shared/git-access-notice";
 import { gqlAction } from "@/lib/graphql-client";
-import type { GitConnectionDTO } from "@/lib/data/git-connections";
-import type { GithubAppAccessDTO, GithubAppDTO } from "@/lib/data/github";
+import type { GitConnectionDTO } from "@/lib/data/git/connections";
+import type { GithubAppAccessDTO, GithubAppDTO } from "@/lib/data/git/github";
 import type { GitProviderChoice } from "@/lib/types/git";
 import { NoGitHostArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";

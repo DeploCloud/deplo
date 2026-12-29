@@ -23,7 +23,7 @@ import {
   requireCapability,
 } from "../membership";
 import { inProjectScope } from "../auth/request-context";
-import { projectInScope } from "./node-scope";
+import { projectInScope } from "./node-access/scope";
 import { assertContainerNotMigrating } from "./migration-guard";
 import { requireReachableProject } from "./projects/rows";
 import type { Environment, EnvironmentKind } from "../types/team";

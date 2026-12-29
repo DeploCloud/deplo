@@ -14,7 +14,7 @@ import { requireAppCapability } from "../node-access";
 import { withKeyedLock } from "../keyed-mutex";
 import { destroyPreviewsForApp } from "../../deploy/preview-lifecycle/close";
 import { removeUploads } from "../../deploy/upload";
-import { appOwnVolumeNames } from "../project-backup-descriptor";
+import { appOwnVolumeNames } from "../backups/project-descriptor";
 import { sweepSupersededAppImages } from "../docker-cleanup/deploy-sweep";
 import { releaseOrphanAddresses } from "../ip-pool/orphans";
 import { teardownOrQueue } from "../teardown-queue";
@@ -37,7 +37,7 @@ import {
   takingAppsOut,
   type LeavingOptions,
 } from "../team-lifecycle/empty-team";
-import { announceLeftoverBackups } from "../team-delete";
+import { announceLeftoverBackups } from "../teams/delete";
 
 // The point of no return: from here every gate refuses the app, and nothing ever clears the stamp.
 async function markAppsDeleting(ids: string[]): Promise<void> {

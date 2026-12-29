@@ -6,7 +6,7 @@ import {
   setUserTeamAccess,
   type AccessNodeGrant,
   type UserTeamAccessDTO,
-} from "@/lib/data/user-access";
+} from "@/lib/data/users/access";
 
 const AccessTargetKindEnum = builder.enumType("AccessTargetKind", {
   values: ["project", "folder", "app"] as const,

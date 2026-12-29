@@ -1,4 +1,4 @@
-import { extensionAsset, PAGE_CSP } from "@/lib/data/extension-pages";
+import { extensionAsset, PAGE_CSP } from "@/lib/data/extensions/pages";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

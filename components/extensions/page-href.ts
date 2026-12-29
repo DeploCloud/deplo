@@ -1,4 +1,4 @@
-import type { ExtensionPageLink } from "@/lib/data/extension-pages";
+import type { ExtensionPageLink } from "@/lib/data/extensions/pages";
 
 /** What a slot is about, as its function receives it and its page finds it. */
 export interface SlotTarget {

@@ -34,7 +34,7 @@ import {
   loadDomainsForApps,
   loadEnvVarsForApps,
 } from "../app-graph-load";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "../backups/rows";
 import { mountsByDatabase } from "../databases/rows";
 import { generatedDomainZone } from "../instance-settings/generated-zone";
 import { isThrowawayHost } from "../../migration/map/domains";

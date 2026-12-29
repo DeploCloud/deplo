@@ -20,7 +20,7 @@ import { assertPasswordNotPwned } from "../pwned-password";
 import { assertPasswordPolicy } from "../auth/credential-rules";
 import { appInTeam } from "./app-graph-load";
 import { hasAppCapability, requireAppCapability } from "./node-access";
-import { authorOf, loadUserIdentities } from "./user-identity";
+import { authorOf, loadUserIdentities } from "./users/identity";
 import type { BasicAuthUser } from "../types/domain";
 import type { VarAuthor } from "../types/identity";
 import { userError } from "../i18n/user-error";

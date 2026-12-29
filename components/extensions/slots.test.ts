@@ -9,7 +9,7 @@ import {
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { BadgeTone, ExtensionSlot } from "@/lib/data/extension-slots";
+import type { BadgeTone, ExtensionSlot } from "@/lib/data/extensions/slots";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
 import { appPagesAt, pageHref, targetOf } from "./page-href";
 import { SlotChips } from "./slot-chips";

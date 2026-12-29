@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 import { getCurrentUser, whileSignedIn } from "@/lib/auth/current-user";
 import { resolveLogsTarget } from "@/lib/data/console";
 import { memberHoldsAppCapability } from "@/lib/data/node-access";
-import { inTeamOf } from "@/lib/data/resource-team";
+import { inTeamOf } from "@/lib/data/teams/resource-team";
 import { requireActiveTeamId } from "@/lib/membership";
 import * as logs from "@/lib/logs/session";
 import { sessionEventStream } from "@/lib/attach/event-stream";

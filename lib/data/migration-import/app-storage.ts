@@ -12,7 +12,7 @@ import { type MappedMounts, volumeLabel } from "../../migration/map/mounts";
 import { composeVolumeMounts } from "../../migration/map/volume-discovery";
 import type { createApp } from "../apps/create";
 import { setAppVolumes } from "../apps/volumes";
-import { writeAppFile } from "../app-files";
+import { writeAppFile } from "../apps/files";
 
 export async function landAppStorage(
   created: Awaited<ReturnType<typeof createApp>>,

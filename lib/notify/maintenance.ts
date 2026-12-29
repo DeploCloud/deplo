@@ -20,7 +20,7 @@ import {
 import { decryptSecretOrThrow } from "../crypto";
 import { nowIso } from "../ids";
 import { sweepRateLimits } from "../security";
-import { probeCredential } from "../data/git-connections";
+import { probeCredential } from "../data/git/connections";
 import { readAppAccess } from "../github/app";
 import {
   grantedFromScopes,
@@ -32,13 +32,13 @@ import { sweepCloudflareCertificates } from "../data/domains/cloudflare-mode";
 import { syncCertificatesEverywhere } from "../data/certificates/sync";
 import { certificateExpiryAlerts } from "../data/certificates/expiry";
 import { sweepGithubLimits } from "../github/limit";
-import { sweepDeploGithub } from "../data/deplo-github";
+import { sweepDeploGithub } from "../data/updates/deplo-github";
 import {
   BACKGROUND_READ,
   getUpdateInfo,
   type UpdateInfo,
 } from "../data/updates";
-import { sweepUpdateLog } from "../data/update-log";
+import { sweepUpdateLog } from "../data/updates/log";
 import { sweepOldHistory } from "../data/history-retention";
 import {
   finishOpenReleases,
@@ -47,10 +47,10 @@ import {
 import { sweepIpAssignments } from "../data/ip-pool/pool";
 import { sweepWorkloadTransfers } from "../data/workload-transfers";
 import { sweepExtensionLog } from "../extensions/log-retention";
-import { autoUpdatePlan, statusFromPlan } from "../data/auto-updates";
+import { autoUpdatePlan, statusFromPlan } from "../data/updates/auto";
 import { sweepFinishedMigrationMarks } from "../data/migration-import/run-report";
 import { sweepOldMigrationRuns } from "../data/migration-import/run-retention";
-import { autoLinkAllEnv } from "../data/database-autolink";
+import { autoLinkAllEnv } from "../data/databases/autolink";
 import { sendUsageReport } from "../usage-report/send";
 import { dispatchAlert, dispatchToTeams } from "./dispatch";
 import { localized, type NotifyKey } from "./text";

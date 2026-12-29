@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getDatabase } from "@/lib/data/databases/rows";
-import { getDatabaseLogsInfo } from "@/lib/data/database-console";
+import { getDatabaseLogsInfo } from "@/lib/data/databases/console";
 import { DatabaseLogs } from "@/components/storage/database-logs";
 import { hasCapability } from "@/lib/membership";
 import { EmptyState } from "@/components/shared/empty-state";

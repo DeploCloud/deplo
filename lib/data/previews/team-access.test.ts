@@ -18,7 +18,7 @@ import {
   listAppPreviews,
   listPreviewEnvVars,
   redeployPreview,
-} from "../previews";
+} from "./index";
 import {
   PR,
   USER_B,

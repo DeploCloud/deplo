@@ -1,7 +1,7 @@
 import type { SlotName } from "@deplocloud/sdk/manifest";
 import { getLocale } from "next-intl/server";
 
-import { listSlots, type SlotsById } from "@/lib/data/extension-slots";
+import { listSlots, type SlotsById } from "@/lib/data/extensions/slots";
 import { SlotsProvider } from "./slot-context";
 
 /** Reads the slots a page has room for, each on the resources the page shows, for what it draws inside. */

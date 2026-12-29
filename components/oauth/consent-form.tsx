@@ -34,7 +34,7 @@ import { scopeLabel } from "@/components/settings/tokens/scope-label";
 import { TOKEN_PRESETS, presetIdFor } from "@/lib/token-presets";
 import type { Capability } from "@/lib/types/identity";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
-import type { ConsentClientDTO } from "@/lib/data/mcp-clients";
+import type { ConsentClientDTO } from "@/lib/data/mcp/clients";
 import { Spinner } from "@/components/ui/spinner";
 
 const AUTHORIZE = /* GraphQL */ `

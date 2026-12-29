@@ -10,7 +10,7 @@ import type {
   ActivityRunStep,
   ActivityType,
 } from "@/lib/types/activity";
-import { listRunSteps } from "@/lib/data/activity-runs";
+import { listRunSteps } from "@/lib/data/activity/runs";
 
 const ActivityTypeEnum = builder.enumType("ActivityType", {
   values: [

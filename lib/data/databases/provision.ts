@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { assertServerAccessibleTx } from "../servers/team-access";
 import { getDb } from "../../db/client";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
-import { databaseToRow } from "../backup-rows";
+import { databaseToRow } from "../backups/rows";
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireCapability } from "../../membership";

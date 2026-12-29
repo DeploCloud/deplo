@@ -1,8 +1,8 @@
 import { type NextRequest } from "next/server";
 import { getCurrentUser, whileSignedIn } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
-import { resolveDatabaseLogsTarget } from "@/lib/data/database-console";
-import { inTeamOf } from "@/lib/data/resource-team";
+import { resolveDatabaseLogsTarget } from "@/lib/data/databases/console";
+import { inTeamOf } from "@/lib/data/teams/resource-team";
 import { memberHoldsTeamWide, requireActiveTeamId } from "@/lib/membership";
 import * as logs from "@/lib/logs/session";
 import { sessionEventStream } from "@/lib/attach/event-stream";

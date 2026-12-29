@@ -1,4 +1,4 @@
-import { listNewRepos } from "@/lib/data/new-repos";
+import { listNewRepos } from "@/lib/data/git/new-repos";
 import { NewRepoCard } from "./new-repo-card";
 
 export async function NewRepoCards({

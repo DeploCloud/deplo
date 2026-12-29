@@ -16,7 +16,7 @@ import {
   isValidExposePort,
 } from "../../databases/ports";
 import { MAX_PUBLISHED_PORTS } from "../../types/container";
-import { hostPortClaimed, lockHostPorts } from "../host-ports";
+import { hostPortClaimed, lockHostPorts } from "../servers/host-ports";
 import { appAddresses } from "../ip-pool/binding";
 import { portsToRows } from "../app-graph-rows/app";
 import { requireAppCapability } from "../node-access";

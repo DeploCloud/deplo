@@ -12,7 +12,7 @@ import { actorName } from "../auth/current-user";
 import { requireCapability } from "../membership";
 import { loadAppGraph } from "./app-graph-load";
 import { requireAppCapability } from "./node-access";
-import { appOwnVolumeNames } from "./project-backup-descriptor";
+import { appOwnVolumeNames } from "./backups/project-descriptor";
 import { inMigration } from "./migration-guard";
 import { teardownOrQueue } from "./teardown-queue";
 import { redeploy } from "./deployments/stack-actions";

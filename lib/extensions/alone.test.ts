@@ -48,8 +48,11 @@ import {
 import { listBackups } from "../data/backups/schedules";
 import { listBackupRuns } from "../data/backups/run-listing";
 import { resolveLogsTarget, execInContainer } from "../data/console";
-import { resolveDatabaseLogsTarget } from "../data/database-console";
-import { getAppMetrics, getDatabaseMetrics } from "../data/container-metrics";
+import { resolveDatabaseLogsTarget } from "../data/databases/console";
+import {
+  getAppMetrics,
+  getDatabaseMetrics,
+} from "../data/monitoring/containers";
 import { listActivity } from "../data/activity";
 import { getTeam } from "../data/teams";
 import { listMembers } from "../data/members/roster";

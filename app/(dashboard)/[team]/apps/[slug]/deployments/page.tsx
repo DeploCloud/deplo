@@ -6,7 +6,7 @@ import {
   listDeployments,
 } from "@/lib/data/deployments/deployment-queries";
 import { isInstanceAdmin } from "@/lib/membership";
-import { listEnvExampleKeys } from "@/lib/data/env-example";
+import { listEnvExampleKeys } from "@/lib/data/env/example";
 import { MissingValuesNotice } from "@/components/apps/missing-values-notice";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { EmptyState } from "@/components/shared/empty-state";

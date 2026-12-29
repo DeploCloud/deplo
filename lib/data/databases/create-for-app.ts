@@ -8,7 +8,7 @@ import {
   requireActiveTeamId,
 } from "../../membership";
 import type { DatabaseType } from "../../types/database";
-import { appPlacement, connectDatabase } from "../database-links";
+import { appPlacement, connectDatabase } from "./links";
 import { hasAppCapability, requireAppCapability } from "../node-access";
 import { getServerById } from "../servers/roster";
 import { createDatabase } from "./provision";

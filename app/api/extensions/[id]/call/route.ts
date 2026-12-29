@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
-import { callExtensionFunction } from "@/lib/data/extension-pages";
+import { callExtensionFunction } from "@/lib/data/extensions/pages";
 import { readJsonCapped } from "@/lib/http/body-cap";
 import { crossSiteRefused, isCrossSite } from "@/lib/http/same-origin";
 import { errorResponse, withRequestLocale } from "@/lib/i18n/request";

@@ -4,7 +4,7 @@ import {
   revokeOtherSessions,
   revokeSession,
   type UserSessionDTO,
-} from "@/lib/data/sessions";
+} from "@/lib/data/account/sessions";
 
 const DeviceKindEnum = builder.enumType("DeviceKind", {
   values: ["desktop", "mobile", "tablet", "unknown"] as const,

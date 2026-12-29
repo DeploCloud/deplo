@@ -9,7 +9,7 @@ import {
   databases as databasesTable,
 } from "../../db/schema/control-plane/databases";
 import { teamDatabaseOrder } from "../../db/schema/control-plane/display-order";
-import { assembleDatabase } from "../backup-rows";
+import { assembleDatabase } from "../backups/rows";
 import {
   reachesWholeTeam,
   requireActiveTeamId,

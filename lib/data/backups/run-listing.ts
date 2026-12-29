@@ -7,7 +7,7 @@ import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
-import { assembleBackup, assembleBackupRun } from "../backup-rows";
+import { assembleBackup, assembleBackupRun } from "./rows";
 import { requireActiveTeamId } from "../../membership";
 import { backupTargetInScope } from "./target-access";
 import type { Backup, BackupRun, BackupRunStatus } from "../../types/backup";

@@ -11,7 +11,7 @@ import {
   getMonitoringSettings,
   setSaveMetrics,
   type MonitoringSettings,
-} from "@/lib/data/monitoring-settings";
+} from "@/lib/data/monitoring/settings";
 import {
   getAppMetrics,
   getAppMetricsHistory,
@@ -21,12 +21,12 @@ import {
   type ContainerMetricsSample,
   type ContainerInstanceMetrics,
   type MemberShare,
-} from "@/lib/data/container-metrics";
+} from "@/lib/data/monitoring/containers";
 import {
   getAppMetricsMarkers,
   getDatabaseMetricsMarkers,
   type MetricsMarker,
-} from "@/lib/data/metrics-markers";
+} from "@/lib/data/monitoring/markers";
 
 const ServerMetricsRef = builder
   .objectRef<ServerMetrics>("ServerMetrics")

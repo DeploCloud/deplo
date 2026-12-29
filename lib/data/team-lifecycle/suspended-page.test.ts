@@ -38,7 +38,7 @@ import {
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "../app-graph-test-helpers";
-import { TRAEFIK_STACK } from "../certificate-test-fixtures";
+import { TRAEFIK_STACK } from "../certificates/certificate-test-fixtures";
 import { reactivateTeam, suspendTeam } from "./suspension";
 import { reactivateApp, suspendApp } from "./app-suspension";
 import {

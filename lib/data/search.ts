@@ -25,7 +25,7 @@ import { listProjects } from "./projects/read";
 import { listRoles } from "./roles/role-list";
 import { listAllServers, listServers } from "./servers/roster";
 import { listMyTeams } from "./teams";
-import { listMcpTeams } from "./mcp-clients";
+import { listMcpTeams } from "./mcp/clients";
 
 export interface SearchTeam {
   id: ID;

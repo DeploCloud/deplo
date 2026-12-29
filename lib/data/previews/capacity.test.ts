@@ -9,7 +9,7 @@ import { openOrSyncPreview } from "../../deploy/preview-lifecycle/open-sync";
 import { previewsDueForReaping } from "../../deploy/preview-lifecycle/reaper";
 import { settlePreviewDeployState } from "../../deploy/build/deployment-state";
 import { TEAM_A, USER_1 } from "../identity-test-helpers";
-import { approvePreview } from "../previews";
+import { approvePreview } from "./index";
 import {
   PR,
   previewOf,

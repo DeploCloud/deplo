@@ -35,7 +35,7 @@ export async function register(): Promise<void> {
     );
   // Before the door opens, so server status hears every link come and go.
   try {
-    const { startServerLinkStatus } = await import("@/lib/data/server-health");
+    const { startServerLinkStatus } = await import("@/lib/data/servers/health");
     startServerLinkStatus();
   } catch (e) {
     console.error("[deplo] server status could not follow agent links:", e);
@@ -199,7 +199,7 @@ export async function register(): Promise<void> {
     );
   }
   if (!frozenAtBoot)
-    void import("@/lib/data/activity-backfill")
+    void import("@/lib/data/activity/backfill")
       .then((m) => m.backfillActivityKeys())
       .catch((e) =>
         console.error("[deplo] old activity entries could not be keyed:", e),

@@ -7,7 +7,7 @@ import { DEFAULT_ALERTS } from "../../alerts";
 import {
   getMonitoringSettings,
   setSaveMetrics,
-} from "../../data/monitoring-settings";
+} from "../../data/monitoring/settings";
 import {
   deleteNotificationChannel,
   listNotificationChannels,

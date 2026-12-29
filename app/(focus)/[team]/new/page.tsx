@@ -17,9 +17,9 @@ import {
   listBuildServerChoices,
   listServerChoices,
 } from "@/lib/data/servers/roster";
-import { listGithubInstallations } from "@/lib/data/github";
-import { listGitConnections } from "@/lib/data/git-connections";
-import { listNewRepos } from "@/lib/data/new-repos";
+import { listGithubInstallations } from "@/lib/data/git/github";
+import { listGitConnections } from "@/lib/data/git/connections";
+import { listNewRepos } from "@/lib/data/git/new-repos";
 import { WizardCard } from "@/components/apps/wizard/wizard-card";
 import { NewRepoList } from "@/components/apps/new-repo-list";
 import { gitProviderChoices } from "@/lib/git/provider-choices";
@@ -44,7 +44,7 @@ import {
   parseCloneSource,
   suggestedRepoName,
 } from "@/lib/git/clone-source";
-import { listCloneDestinations } from "@/lib/data/clone-repository";
+import { listCloneDestinations } from "@/lib/data/git/clone-repository";
 import { instanceAdminNames } from "@/lib/data/members/instance-admins";
 import type { WizardClone } from "@/components/apps/new-app-wizard/types";
 import { docsUrl } from "@/lib/docs";

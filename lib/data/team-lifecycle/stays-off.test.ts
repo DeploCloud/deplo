@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { appPreviews } from "../../db/schema/control-plane/deployments";
 import type { ContainerStat } from "../../agent/gen/index.deplo.agent.v1";
 import { rerouteApp } from "../../deploy/build/reroute";
-import { reconcileAppStatusFromTelemetry } from "../app-status-reconcile";
+import { reconcileAppStatusFromTelemetry } from "../apps/status-reconcile";
 import {
   seedDeployment,
   seedPreview,
@@ -13,7 +13,7 @@ import {
 import { rerouteDatabase } from "../databases/stack";
 import { TEAM_A } from "../identity-test-helpers";
 import { hasPendingLock, holdKeyedLock } from "../keyed-mutex";
-import { restartServerWorkloads } from "../server-maintenance";
+import { restartServerWorkloads } from "../servers/maintenance";
 import { reactivateApp, suspendApp } from "./app-suspension";
 import { lifecycleLock, reactivateTeam, suspendTeam } from "./suspension";
 import {

@@ -25,7 +25,7 @@ import {
 } from "../../utils";
 import { loadDeployment, appInTeam, appScopeWhere } from "../app-graph-load";
 import { assembleDeployment } from "../app-graph-rows/deployment";
-import { authorOf, loadUserIdentities } from "../user-identity";
+import { authorOf, loadUserIdentities } from "../users/identity";
 import { appReadOnly, teamBounds } from "../team-lifecycle/bounds";
 import {
   appCapabilities,

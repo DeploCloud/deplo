@@ -6,8 +6,8 @@ import type { PGlite } from "@electric-sql/pglite";
 import { makeTestDb, truncateAll, type TestDb } from "../../db/test-harness";
 import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
 import type { DumpFrame } from "../../deplo-move/protocol";
-import { runStorageCall } from "../extension-storage/calls";
-import { applyStorage, liveDbSchema } from "../extension-storage/schema";
+import { runStorageCall } from "../extensions/storage/calls";
+import { applyStorage, liveDbSchema } from "../extensions/storage/schema";
 import { dumpInstance } from "./dump";
 import { restoreInstance, type RestoreOptions } from "./restore";
 

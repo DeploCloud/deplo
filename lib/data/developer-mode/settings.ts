@@ -9,7 +9,11 @@ import { nowIso } from "../../ids";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { DEPLO_REPO } from "../../version";
 import { recordActivity } from "../activity";
-import { describeFailure, GH_HEADERS, GH_TIMEOUT_MS } from "../deplo-github";
+import {
+  describeFailure,
+  GH_HEADERS,
+  GH_TIMEOUT_MS,
+} from "../updates/deplo-github";
 import { ANON, githubRequest } from "../../github/limit";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { userError } from "../../i18n/user-error";

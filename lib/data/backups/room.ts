@@ -6,7 +6,7 @@ import { getDb } from "../../db/client";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
 import { VOLUME_USAGE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { connectBackupAgent } from "../../infra/agent-client/preflight";
-import type { TransportTarget } from "../backup-transport";
+import type { TransportTarget } from "./transport";
 import {
   destinationServerId,
   storeTargetFor,

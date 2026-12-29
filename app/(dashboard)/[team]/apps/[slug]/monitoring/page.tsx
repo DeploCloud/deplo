@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
-import { getAppMetricsHistory } from "@/lib/data/container-metrics";
+import { getAppMetricsHistory } from "@/lib/data/monitoring/containers";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { getServer } from "@/lib/data/servers/roster";
 import { isInstanceAdmin } from "@/lib/membership";

@@ -1,0 +1,140 @@
+import "server-only";
+
+import { and, eq, ne, sql } from "drizzle-orm";
+import { getDb } from "../../db/client";
+import { users as usersTable } from "../../db/schema/control-plane/identity";
+import { assertUser, currentSessionAuthMethod } from "../../auth/current-user";
+import {
+  setUserPassword,
+  verifyUserPassword,
+} from "../../auth/password-credential";
+import {
+  markSessionAuthMethod,
+  replacementSessionIdFor,
+  revokeAllSessions,
+} from "../../auth/session-records";
+import { startSessionFor } from "../../auth/sign-in";
+import { requirePersonalSession } from "../../auth/request-context";
+import {
+  assertPasswordPolicy,
+  assertValidUsername,
+} from "../../auth/credential-rules";
+import { assertPasswordNotPwned } from "../../pwned-password";
+import { rateLimit, tooManyAttempts } from "../../security";
+import { isValidUserAvatarValue } from "../../apps/avatar-shared";
+import { normalizeUsername } from "../../username";
+import { asLocale, type Locale } from "../../i18n/locales";
+import { userError } from "../../i18n/user-error";
+
+export async function updateProfile(input: {
+  name: string;
+  username?: string;
+}): Promise<void> {
+  requirePersonalSession("your account settings");
+  const user = await assertUser();
+  const name = input.name.trim();
+  if (!name) throw userError("account.nameRequired");
+  const db = getDb();
+  const patch: { name: string; username?: string } = { name };
+  if (input.username !== undefined) {
+    const username = normalizeUsername(input.username);
+    assertValidUsername(username);
+    if (username !== user.username) {
+      const taken = await db
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(
+          and(ne(usersTable.id, user.id), eq(usersTable.username, username)),
+        )
+        .limit(1);
+      if (taken[0]) throw userError("account.handleTaken");
+      patch.username = username;
+    }
+  }
+  const updated = await db
+    .update(usersTable)
+    .set(patch)
+    .where(eq(usersTable.id, user.id))
+    .returning({ id: usersTable.id });
+  if (updated.length === 0) throw userError("account.userNotFound");
+}
+
+export async function setMyLocale(locale: Locale | null): Promise<void> {
+  requirePersonalSession("your account settings");
+  const user = await assertUser();
+  if (locale !== null && !asLocale(locale)) throw userError("locale.unknown");
+  await getDb()
+    .update(usersTable)
+    .set({ locale })
+    .where(eq(usersTable.id, user.id));
+}
+
+export async function updateMyAvatar(image: string | null): Promise<void> {
+  requirePersonalSession("your account settings");
+  const user = await assertUser();
+  const next = image?.trim() || null;
+  if (next && !isValidUserAvatarValue(next))
+    throw userError("account.pictureUnsupported");
+  const updated = await getDb()
+    .update(usersTable)
+    .set({ image: next })
+    .where(eq(usersTable.id, user.id))
+    .returning({ id: usersTable.id });
+  if (updated.length === 0) throw userError("account.userNotFound");
+}
+
+const REAUTH_LIMIT = { limit: 6, windowMs: 5 * 60_000 };
+async function assertCurrentPassword(
+  userId: string,
+  password: string,
+): Promise<void> {
+  const limit = await rateLimit(`account-reauth:${userId}`, REAUTH_LIMIT);
+  if (!limit.ok) throw tooManyAttempts(limit.retryAfterSec);
+  if (!(await verifyUserPassword(userId, password)))
+    throw userError("account.currentPasswordWrong");
+}
+
+export async function updateEmail(input: {
+  email: string;
+  currentPassword: string;
+}): Promise<void> {
+  requirePersonalSession("your account settings");
+  const user = await assertUser();
+  const email = input.email.toLowerCase().trim();
+  if (!email.includes("@")) throw userError("account.emailInvalid");
+  const db = getDb();
+  await assertCurrentPassword(user.id, input.currentPassword);
+  const dup = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(
+      and(
+        ne(usersTable.id, user.id),
+        eq(sql`lower(${usersTable.email})`, email),
+      ),
+    )
+    .limit(1);
+  if (dup[0]) throw userError("account.emailTaken");
+  await db.update(usersTable).set({ email }).where(eq(usersTable.id, user.id));
+}
+
+export async function changePassword(input: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<void> {
+  requirePersonalSession("your account settings");
+  const user = await assertUser();
+  assertPasswordPolicy(input.newPassword);
+  await assertCurrentPassword(user.id, input.currentPassword);
+  await assertPasswordNotPwned(input.newPassword);
+  await setUserPassword(user.id, input.newPassword);
+  const wasPasskeySession = (await currentSessionAuthMethod()) === "passkey";
+  await revokeAllSessions(user.id);
+  try {
+    await startSessionFor(user.email, input.newPassword);
+    if (wasPasskeySession) {
+      const fresh = await replacementSessionIdFor(user.id);
+      if (fresh) await markSessionAuthMethod(fresh, user.id, "passkey");
+    }
+  } catch {}
+}

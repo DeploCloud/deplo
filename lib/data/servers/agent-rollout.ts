@@ -33,7 +33,7 @@ import {
   fleetAgentVersion,
 } from "../developer-mode/agent-build";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
-import { settleUpdateLogAtBoot } from "../update-log";
+import { settleUpdateLogAtBoot } from "../updates/log";
 import { markServerSeen } from "./agent-handshake";
 import { agentDownloadBase } from "./panel-address";
 import {

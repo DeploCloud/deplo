@@ -1,0 +1,198 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+import type { PGlite } from "@electric-sql/pglite";
+
+import { eq } from "drizzle-orm";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb, getDb } from "../../db/client";
+import {
+  serverTeams as serverTeamsTable,
+  servers as serversTable,
+} from "../../db/schema/control-plane/servers";
+import { runWithIdentity } from "../../auth/request-context";
+import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
+import { TRUNCATE_INFRA, seedServerRow } from "../infra-test-helpers";
+import { checkServerReadiness } from "./readiness";
+import {
+  READINESS_DETAILS,
+  READINESS_MESSAGES,
+} from "../../infra/server-readiness/messages";
+import { __resetReleaseCacheForTests } from "../../agent/release";
+
+let db: TestDb;
+let pg: PGlite;
+
+const agent = (fp: string) => ({
+  port: 9443,
+  certFingerprint: fp,
+  certPem: "pem",
+  version: "1.1.0",
+});
+
+let restoreFetch: () => void;
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+  const orig = globalThis.fetch;
+  globalThis.fetch = (async () =>
+    new Response("", { status: 404 })) as typeof fetch;
+  restoreFetch = () => {
+    globalThis.fetch = orig;
+  };
+});
+
+after(async () => {
+  restoreFetch();
+  __resetReleaseCacheForTests();
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  await pg.exec(`${TRUNCATE_INFRA}
+    truncate table users, teams restart identity cascade;`);
+  await seedIdentity(db, {
+    users: [
+      { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: true },
+      { id: "user_member", teamId: TEAM_A, role: "member" },
+    ],
+  });
+});
+
+const asAdmin = <T>(fn: () => Promise<T>): Promise<T> =>
+  runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
+const asMember = <T>(fn: () => Promise<T>): Promise<T> =>
+  runWithIdentity({ userId: "user_member", teamId: TEAM_A }, fn);
+
+const rawRow = async (id: string) =>
+  (await getDb().select().from(serversTable).where(eq(serversTable.id, id)))[0];
+
+test("checkServerReadiness is instance-admin only, and rejects BEFORE any dial", async () => {
+  await seedServerRow(db, {
+    id: "srv_1",
+    status: "online",
+    agent: agent("fp_1"),
+  });
+
+  await assert.rejects(
+    () => asMember(() => checkServerReadiness("srv_1")),
+    /instance admin/i,
+  );
+
+  const row = await rawRow("srv_1");
+  assert.equal(row.statusCheckedAt, null, "nothing was probed by a non-admin");
+  assert.equal(
+    row.statusProbedAt,
+    null,
+    "and no throttle lease was taken either",
+  );
+});
+
+test("checkServerReadiness rejects an unknown server id", async () => {
+  await assert.rejects(
+    () => asAdmin(() => checkServerReadiness("srv_nope")),
+    /not found/i,
+  );
+});
+
+test("an unprovisioned server returns a `provisioning` report without dialing", async () => {
+  await seedServerRow(db, {
+    id: "srv_new",
+    name: "eu-west-1",
+    status: "provisioning",
+  });
+
+  const report = await asAdmin(() => checkServerReadiness("srv_new"));
+
+  assert.equal(report.verdict, "provisioning");
+  assert.equal(report.serverId, "srv_new");
+  assert.equal(report.serverName, "eu-west-1");
+  assert.ok(
+    !Number.isNaN(Date.parse(report.checkedAt)),
+    "checkedAt is a real instant",
+  );
+  assert.deepEqual(
+    report.checks.map((c) => c.id),
+    ["agent.bootstrap", "config.teamAccess", "config.deployConcurrency"],
+  );
+  assert.equal(
+    report.checks.find((c) => c.id === "agent.bootstrap")!.detail,
+    READINESS_MESSAGES.notProvisioned,
+  );
+});
+
+test("a trust-revoked server (empty-string fingerprint) is fenced exactly like an unprovisioned one", async () => {
+  await seedServerRow(db, {
+    id: "srv_revoked",
+    status: "online",
+    agent: { certFingerprint: "", certPem: "", version: "1.1.0" },
+  });
+
+  const report = await asAdmin(() => checkServerReadiness("srv_revoked"));
+
+  assert.equal(report.verdict, "provisioning");
+  assert.deepEqual(
+    report.checks.map((c) => c.id),
+    ["agent.bootstrap", "config.teamAccess", "config.deployConcurrency"],
+  );
+});
+
+test("a readiness check WRITES NOTHING - status, its timestamps and the heartbeat are untouched", async () => {
+  await seedServerRow(db, { id: "srv_new", status: "provisioning" });
+  await seedServerRow(db, {
+    id: "srv_revoked",
+    status: "online",
+    agent: { certFingerprint: "", certPem: "", version: "1.1.0" },
+  });
+
+  await asAdmin(() => checkServerReadiness("srv_new"));
+  await asAdmin(() => checkServerReadiness("srv_revoked"));
+
+  const fresh = await rawRow("srv_new");
+  assert.equal(fresh.status, "provisioning", "status unchanged");
+  assert.equal(fresh.statusMessage, null);
+  assert.equal(fresh.statusCheckedAt, null, "no observation was recorded");
+  assert.equal(fresh.statusProbedAt, null, "no throttle lease was taken");
+  assert.equal(fresh.lastSeenAt, null, "no heartbeat was written");
+
+  const revoked = await rawRow("srv_revoked");
+  assert.equal(
+    revoked.status,
+    "online",
+    "a readiness check cannot demote a server",
+  );
+  assert.equal(revoked.statusMessage, null);
+  assert.equal(revoked.statusCheckedAt, null);
+  assert.equal(revoked.statusProbedAt, null);
+  assert.equal(revoked.lastSeenAt, null);
+});
+
+test("grantedTeamCount comes from the real server_teams rows", async () => {
+  await seedServerRow(db, {
+    id: "srv_locked",
+    status: "provisioning",
+    allTeams: false,
+  });
+
+  const locked = await asAdmin(() => checkServerReadiness("srv_locked"));
+  const lockedAccess = locked.checks.find((c) => c.id === "config.teamAccess")!;
+  assert.equal(lockedAccess.severity, "fail");
+  assert.equal(lockedAccess.detail, READINESS_MESSAGES.noTeamAccess);
+  assert.equal(locked.verdict, "not_ready", "a fail outranks provisioning");
+
+  await getDb()
+    .insert(serverTeamsTable)
+    .values({ serverId: "srv_locked", teamId: TEAM_A });
+
+  const granted = await asAdmin(() => checkServerReadiness("srv_locked"));
+  const grantedAccess = granted.checks.find(
+    (c) => c.id === "config.teamAccess",
+  )!;
+  assert.equal(grantedAccess.severity, "info");
+  assert.equal(grantedAccess.detail, READINESS_DETAILS.teamsSome(1));
+  assert.equal(grantedAccess.detail, "1 team can deploy to this server.");
+  assert.equal(granted.verdict, "provisioning", "the only fail is gone");
+});

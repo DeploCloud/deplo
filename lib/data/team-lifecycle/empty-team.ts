@@ -26,7 +26,7 @@ import { actorName } from "../../auth/current-user";
 import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { instanceOwnerUserId } from "../instance-owner";
-import { purgeTeam } from "../team-delete";
+import { purgeTeam } from "../teams/delete";
 import { isHostingProfile } from "../hosting/profile";
 import { lifecycleLock } from "./suspension";
 

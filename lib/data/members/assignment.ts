@@ -27,7 +27,7 @@ import {
   syncExtensionGrants,
   writeMemberExtensionPermissions,
 } from "../roles/extension-grants";
-import { boundedBy, withView } from "../folder-access";
+import { boundedBy, withView } from "../folders/access";
 import { recordActivity } from "../activity";
 import { actorName } from "./activity-actor";
 import { teamFounderUserId, type MemberDTO } from "./roster";

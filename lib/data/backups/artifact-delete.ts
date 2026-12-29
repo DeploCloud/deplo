@@ -7,9 +7,9 @@ import {
   backupDestination as backupDestinationTable,
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
-import { targetPrefix } from "../backup-objectkey";
-import type { BackupLeftover } from "../team-delete";
-import { assembleBackupRun } from "../backup-rows";
+import { targetPrefix } from "./objectkey";
+import type { BackupLeftover } from "../teams/delete";
+import { assembleBackupRun } from "./rows";
 import { actorName } from "../../auth/current-user";
 import {
   requireActiveTeamId,
@@ -23,10 +23,7 @@ import {
   destinationServerId,
   getDestinationWithSecretsForTeam,
 } from "../destinations/credentials";
-import {
-  deleteFromDestination,
-  deleteManyFromDestination,
-} from "../backup-transport";
+import { deleteFromDestination, deleteManyFromDestination } from "./transport";
 import {
   anyBackupCapableServer,
   databaseServerId,

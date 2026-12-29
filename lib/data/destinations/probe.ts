@@ -5,13 +5,13 @@ import { and, eq } from "drizzle-orm";
 import { listAllServers, listServersForTeam } from "../servers/roster";
 import { getDb } from "../../db/client";
 import { backupDestination as destTable } from "../../db/schema/control-plane/backups";
-import { assembleDestination } from "../backup-rows";
+import { assembleDestination } from "../backups/rows";
 import {
   buildS3TestReport,
   emptyS3TestReport,
   type S3TestReport,
   type S3TestTarget,
-} from "../s3-test-report";
+} from "./s3-test-report";
 import { serverLabel } from "../../utils";
 import { nowIso } from "../../ids";
 import {

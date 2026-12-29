@@ -13,13 +13,13 @@ import {
   notInArray,
   sql,
 } from "drizzle-orm";
-import { completePendingAppMigration } from "../../data/app-migration";
+import { completePendingAppMigration } from "../../data/apps/server-move";
 import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
 import {
   appendLog,
   clearDeploymentLogs,
   finalizeDeploymentLogs,
-} from "../../data/deployment-logs";
+} from "../../data/deployments/logs";
 import { sweepSupersededAppImages } from "../../data/docker-cleanup/deploy-sweep";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";

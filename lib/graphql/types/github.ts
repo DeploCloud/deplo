@@ -4,7 +4,7 @@ import {
   removeGithubApp,
   type GithubAppDTO,
   type GithubInstallationDTO,
-} from "@/lib/data/github";
+} from "@/lib/data/git/github";
 import { requirePersonCapability } from "@/lib/membership";
 import {
   resolveManifestBaseUrl,

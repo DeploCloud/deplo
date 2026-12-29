@@ -12,7 +12,7 @@ import {
 } from "../../migration/map/volume-pairing";
 import type { PairedHostMount } from "../../migration/map/volume-pairing";
 
-import { sourceAgentReachable } from "../agent-reach";
+import { sourceAgentReachable } from "../servers/agent-reach";
 import {
   assertImportGate,
   credentialFor,

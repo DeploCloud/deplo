@@ -39,7 +39,7 @@ import { suspensionRunning } from "../../db/schema/control-plane/identity";
 import { environments as environmentsTable } from "../../db/schema/control-plane/projects";
 import { seedProject } from "../tokens/tokens-test-helpers";
 import { holdKeyedLock } from "../keyed-mutex";
-import { mentionsHost } from "../database-usage";
+import { mentionsHost } from "./usage";
 import { databaseTransferInfo, transferDatabaseToTeam } from "./team-transfer";
 import type { Capability } from "../../types/identity";
 

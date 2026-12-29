@@ -15,7 +15,7 @@ import {
 } from "../auth/request-context";
 import { actorName } from "../auth/current-user";
 import { recordActivity } from "../data/activity";
-import { extensionViewer, mayClickSome } from "../data/extension-pages";
+import { extensionViewer, mayClickSome } from "../data/extensions/pages";
 import { seedApp, seedServer, SERVER_1 } from "../data/app-graph-test-helpers";
 import { listApps } from "../data/apps/listing";
 import {

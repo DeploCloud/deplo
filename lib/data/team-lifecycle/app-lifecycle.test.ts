@@ -97,7 +97,7 @@ import {
   suspendApp,
   suspendedAppPayUrl,
 } from "./app-suspension";
-import { appTransferInfo, transferAppToTeam } from "../app-transfer";
+import { appTransferInfo, transferAppToTeam } from "../apps/team-transfer";
 import { deleteTeamIfEmpty, setTeamDeleteWhenEmpty } from "./empty-team";
 import { deletingEmptiesTeam } from "../apps/bulk";
 import { createFolder, deleteFolder } from "../folders";

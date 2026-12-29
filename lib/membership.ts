@@ -53,7 +53,7 @@ import {
   TEAM_HEADER,
   pickActiveTeam,
 } from "./team-path";
-import { memberScopeFor, type NodeScope } from "./data/node-scope";
+import { memberScopeFor, type NodeScope } from "./data/node-access/scope";
 import { databases as databasesTable } from "./db/schema/control-plane/databases";
 import { messagesFor } from "./i18n/catalog";
 import { DEFAULT_LOCALE, type Locale } from "./i18n/locales";

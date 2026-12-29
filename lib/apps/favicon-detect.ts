@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 import { listRepoTree, fetchRepoBlob } from "../github/app";
 import { githubFullName } from "../github/repo-id";
-import { readGitCredential } from "../data/git-connections";
+import { readGitCredential } from "../data/git/connections";
 import { providerFor } from "../git/providers/registry";
 import { extractArchive } from "../deploy/upload";
 import { normalizeRootRel } from "../deploy/source";

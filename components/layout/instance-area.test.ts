@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { ExtensionPages } from "@/lib/data/extension-pages";
+import type { ExtensionPages } from "@/lib/data/extensions/pages";
 import { ExtensionPagesProvider, useInstanceArea } from "./extension-pages";
 
 const hosting: ExtensionPages = {

@@ -1,4 +1,4 @@
-import type { ExtensionPageView } from "@/lib/data/extension-pages";
+import type { ExtensionPageView } from "@/lib/data/extensions/pages";
 import type { Token } from "./call-client";
 import { ExtensionShell } from "./extension-shell";
 import { ExtensionPageNotice } from "./page-notice";

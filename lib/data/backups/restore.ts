@@ -1,6 +1,6 @@
 import "server-only";
 
-import { assembleBackupRun } from "../backup-rows";
+import { assembleBackupRun } from "./rows";
 import { actorName } from "../../auth/current-user";
 import { requireMembership } from "../../membership";
 import { recordActivity } from "../activity";
@@ -21,7 +21,7 @@ import { localized } from "../../notify/text";
 import { setAppStatus } from "../apps/lifecycle";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
-import { restoreFromDestination } from "../backup-transport";
+import { restoreFromDestination } from "./transport";
 import { requireBackupCapability } from "./target-access";
 import { resolveTarget, labeledTarget } from "./target-descriptor";
 import { assertNotPausedForMove } from "../deplo-move/source-guard";

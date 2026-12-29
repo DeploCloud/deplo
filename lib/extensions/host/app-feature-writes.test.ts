@@ -16,7 +16,7 @@ import {
 import { envVars } from "../../db/schema/control-plane/env-vars";
 import { extensionDecisions } from "../../db/schema/control-plane/extensions";
 import { securityIgnores } from "../../db/schema/control-plane/security-updates";
-import { FakeAgent } from "../../data/cron-test-helpers";
+import { FakeAgent } from "../../data/crons/cron-test-helpers";
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
 import {
   __resetCronConnector,

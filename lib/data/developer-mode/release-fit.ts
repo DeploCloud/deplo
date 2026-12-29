@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { DEPLO_REPO } from "../../version";
-import { readDeploGithub, type DeploRead } from "../deplo-github";
+import { readDeploGithub, type DeploRead } from "../updates/deplo-github";
 
 async function databaseLastMigration(): Promise<number> {
   const res = await getDb().execute<{ n: string | null }>(

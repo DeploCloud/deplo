@@ -6,7 +6,7 @@ import { getDb, type DbTx } from "../../db/client";
 import { MOVE_PROTOCOL, type DumpFrame } from "../../deplo-move/protocol";
 import { schemaTag } from "../../deplo-move/schema-tag";
 import { copyOrder, copyPolicy, quoteIdent } from "../../deplo-move/tables";
-import { liveDbSchema, storageSchemas } from "../extension-storage/schema";
+import { liveDbSchema, storageSchemas } from "../extensions/storage/schema";
 import { isSealed, openValue, resultRows } from "./rekey";
 
 const BATCH = 500;

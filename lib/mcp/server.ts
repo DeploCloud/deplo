@@ -8,7 +8,7 @@ import { brandName, currentBrand } from "../branding/current";
 import { runWithIdentity } from "../auth/request-context";
 import type { Capability } from "../types/identity";
 import type { GraphQLContext } from "../graphql/context";
-import type { McpSettings } from "../data/mcp-settings";
+import type { McpSettings } from "../data/mcp/settings";
 import { MCP_TOOLS } from "./tools/catalog";
 import type { McpToolDef } from "./tools/tool-def";
 import { runGraphql } from "./execute";

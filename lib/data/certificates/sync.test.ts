@@ -38,7 +38,7 @@ import {
   SHOP_WILDCARD_CERT,
   SHOP_WILDCARD_KEY,
   TRAEFIK_STACK,
-} from "../certificate-test-fixtures";
+} from "./certificate-test-fixtures";
 import { activities } from "../../db/schema/control-plane/activity";
 import {
   tlsCertificateKept,

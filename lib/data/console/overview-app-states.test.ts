@@ -14,7 +14,7 @@ import {
   clearContainerHistory,
   recordContainerSample,
 } from "../../monitoring/container-history";
-import type { ContainerMetricsSample } from "../container-metrics";
+import type { ContainerMetricsSample } from "../monitoring/containers";
 import {
   loadOverviewAppStates,
   loadOverviewDatabaseStates,

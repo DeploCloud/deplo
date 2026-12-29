@@ -21,7 +21,7 @@ import {
   setFolderGrant,
   removeFolderGrant,
   type FolderGrant,
-} from "@/lib/data/folder-access";
+} from "@/lib/data/folders/access";
 import type { Capability } from "@/lib/types/identity";
 import { CapabilityEnum } from "./enums";
 

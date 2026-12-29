@@ -4,7 +4,7 @@ import {
   disableTwoFactor,
   regenerateRecoveryCodes,
   startTwoFactorEnrolment,
-} from "@/lib/data/two-factor";
+} from "@/lib/data/account/two-factor";
 
 const TwoFactorEnrolmentRef = builder
   .objectRef<{ totpUri: string; recoveryCodes: string[] }>("TwoFactorEnrolment")

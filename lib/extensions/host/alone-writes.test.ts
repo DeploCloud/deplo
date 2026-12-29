@@ -15,7 +15,7 @@ import {
   seedRun,
   settleProvisioning,
 } from "../../data/backup-test-helpers";
-import { FakeAgent } from "../../data/cron-test-helpers";
+import { FakeAgent } from "../../data/crons/cron-test-helpers";
 import { listDeployments } from "../../data/deployments/deployment-queries";
 import { listEnv } from "../../data/env";
 import { TEAM_A, TEAM_B, USER_1 } from "../../data/identity-test-helpers";

@@ -15,7 +15,7 @@ import {
   toggleBackup,
   updateBackup,
 } from "../../data/backups/schedules";
-import { execInDatabase } from "../../data/database-console";
+import { execInDatabase } from "../../data/databases/console";
 import { moveDatabaseToEnvironment } from "../../data/databases/environment-move";
 import {
   deleteDatabase,

@@ -11,7 +11,7 @@ import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
-import { assembleBackupRun, backupRunToRow } from "../backup-rows";
+import { assembleBackupRun, backupRunToRow } from "./rows";
 import { actorName } from "../../auth/current-user";
 import { newId, nowIso } from "../../ids";
 import { requireMembership } from "../../membership";
@@ -31,8 +31,8 @@ import {
   backupToDestination,
   deleteFromDestination,
   type BackupOutcome,
-} from "../backup-transport";
-import { artifactExt, buildObjectKey } from "../backup-objectkey";
+} from "./transport";
+import { artifactExt, buildObjectKey } from "./objectkey";
 import {
   anyBackupCapableServer,
   downloadTargetFor,

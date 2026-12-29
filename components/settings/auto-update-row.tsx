@@ -40,7 +40,7 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
 import { ToggleRow } from "@/components/settings/deplo-settings-panel/general-parts";
 import { daysAndClock, slotHours } from "@/lib/auto-updates/window";
-import type { AutoUpdateStatus } from "@/lib/data/auto-updates";
+import type { AutoUpdateStatus } from "@/lib/data/updates/auto";
 import type { Messages } from "@/lib/i18n/catalog";
 import type { Formatter } from "@/lib/i18n/format";
 

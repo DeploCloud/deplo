@@ -6,7 +6,7 @@ import {
   approveDestination,
   listDestinations,
   removeDestination,
-} from "../../data/extension-destinations";
+} from "../../data/extensions/destinations";
 import { appActions } from "../../data/instance-actions/apps";
 import { networkActions } from "../../data/instance-actions/network";
 import { platformActions } from "../../data/instance-actions/platform";

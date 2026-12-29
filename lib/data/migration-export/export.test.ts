@@ -49,7 +49,7 @@ import {
 } from "./export-test-helpers";
 import type { Domain } from "../../types/domain";
 import { saveFoundCertificates } from "../certificates/store";
-import { ACME_CERT, ACME_KEY } from "../certificate-test-fixtures";
+import { ACME_CERT, ACME_KEY } from "../certificates/certificate-test-fixtures";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

@@ -6,8 +6,8 @@ import { useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useLastShown } from "@/components/shared/use-last-shown";
 import { gql, gqlAction } from "@/lib/graphql-client";
-import type { StagedPackage } from "@/lib/data/extension-packages";
-import type { RemovedExtensionData } from "@/lib/data/extension-storage/removed";
+import type { StagedPackage } from "@/lib/data/extensions/packages";
+import type { RemovedExtensionData } from "@/lib/data/extensions/storage/removed";
 import {
   UploadRefused,
   uploadExtensionPackage,

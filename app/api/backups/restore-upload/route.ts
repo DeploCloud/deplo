@@ -4,7 +4,7 @@ import { serverErrorText } from "@/lib/infra/server-health";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isCrossSite, crossSiteRefused } from "@/lib/http/same-origin";
 import { prepareUploadRestore } from "@/lib/data/backups/upload-restore";
-import { inTeamOf } from "@/lib/data/resource-team";
+import { inTeamOf } from "@/lib/data/teams/resource-team";
 import { statusForBackupError } from "@/lib/backups/http-status";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";
 import { safeMessage } from "@/lib/graphql/mask-error";

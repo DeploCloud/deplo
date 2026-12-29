@@ -13,7 +13,7 @@ import { isBuildFallbackServer, isDeploHostServer } from "@/lib/deploy/domains";
 import { serverLabel } from "@/lib/utils";
 import { AGENT_VERSION, agentReach, reportedAgentVersion } from "@/lib/version";
 import { serverAgentUpdate } from "@/lib/data/servers/agent-maintenance";
-import { offlineAdviceIn } from "@/lib/data/server-health";
+import { offlineAdviceIn } from "@/lib/data/servers/health";
 import type { TeamOption } from "@/components/servers/server-team-access";
 import {
   ServerHealthProvider,

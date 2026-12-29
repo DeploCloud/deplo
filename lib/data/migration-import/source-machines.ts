@@ -7,7 +7,7 @@ import { getDb } from "../../db/client";
 import { migrationSourceAddresses as sourceAddressesTable } from "../../db/schema/control-plane/migration";
 import { nowIso } from "../../ids";
 import { mapLimit } from "../../utils";
-import { sourceAgentReachable } from "../agent-reach";
+import { sourceAgentReachable } from "../servers/agent-reach";
 import { isCloudflareIp } from "../../deploy/cloudflare";
 import { requireActiveTeamId } from "../../membership";
 import { sourceClient } from "../../migration/source";

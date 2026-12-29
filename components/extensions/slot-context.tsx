@@ -4,7 +4,7 @@ import * as React from "react";
 import type { SlotName } from "@deplocloud/sdk/manifest";
 
 import { LivePulse } from "@/components/layout/team-pulse";
-import type { ExtensionSlot, SlotsById } from "@/lib/data/extension-slots";
+import type { ExtensionSlot, SlotsById } from "@/lib/data/extensions/slots";
 
 export type Slots = Partial<Record<SlotName, SlotsById>>;
 

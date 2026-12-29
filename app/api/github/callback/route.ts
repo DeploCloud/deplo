@@ -6,8 +6,8 @@ import {
   readConnectState,
   signConnectState,
 } from "@/lib/github/manifest";
-import { createGithubApp } from "@/lib/data/github";
-import { completeGithubUserAuthorize } from "@/lib/data/github-user";
+import { createGithubApp } from "@/lib/data/git/github";
+import { completeGithubUserAuthorize } from "@/lib/data/git/github-user";
 import { readUserAuthorizeState } from "@/lib/github/user-token";
 import { resolveManifestBaseUrl, resolvePublicBaseUrl } from "@/lib/public-url";
 import { refuseWhileFrozen } from "@/lib/data/deplo-move/freeze";

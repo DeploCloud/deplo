@@ -14,9 +14,9 @@ import {
   listExtensions,
   setExtensionSettings,
   uninstallExtension,
-} from "../../data/extension-packages";
-import type { SettingChange } from "../../data/extension-settings";
-import { listRemovedExtensionData } from "../../data/extension-storage/removed";
+} from "../../data/extensions/packages";
+import type { SettingChange } from "../../data/extensions/settings";
+import { listRemovedExtensionData } from "../../data/extensions/storage/removed";
 import { TEAM_A, USER_1 } from "../../data/identity-test-helpers";
 import type { UserError } from "../../i18n/user-error";
 import {

@@ -1,7 +1,7 @@
 import "server-only";
 
 import { requireCapability } from "../../membership";
-import { connectedAppIdsApart } from "../database-links";
+import { connectedAppIdsApart } from "./links";
 import { environmentInTeam } from "../environments";
 import { CLASH_SUBJECT, assertNoNameClash } from "../name-clash";
 import { moveAppToEnvironment, moveAppToProject } from "../projects/placement";

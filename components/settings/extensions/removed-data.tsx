@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { AnimatedHeight } from "@/components/shared/animated-height";
 import { Collapse } from "@/components/shared/collapse";
 import { useLastShown } from "@/components/shared/use-last-shown";
-import type { RemovedExtensionData } from "@/lib/data/extension-storage/removed";
+import type { RemovedExtensionData } from "@/lib/data/extensions/storage/removed";
 import { useFormats } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 

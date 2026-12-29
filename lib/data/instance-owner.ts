@@ -12,7 +12,7 @@ import { requireInstanceAdmin } from "../membership";
 import { rateLimit, tooManyAttempts } from "../security";
 import { userError } from "../i18n/user-error";
 import { recordActivity } from "./activity";
-import { stepUpCode } from "./two-factor";
+import { stepUpCode } from "./account/two-factor";
 import { activityText } from "../i18n/activity-text";
 
 const SETTINGS_ID = "default";

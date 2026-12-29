@@ -31,7 +31,7 @@ import {
   isStorageSchema,
   storageSchemas,
   tableRef,
-} from "../extension-storage/schema";
+} from "../extensions/storage/schema";
 import { nowIso } from "../../ids";
 import { serverWildcardIp } from "../servers/addresses";
 import { listAllServers } from "../servers/roster";

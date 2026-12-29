@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { listEnv, listEnvManageableApps } from "@/lib/data/env";
-import { listEnvExampleKeys } from "@/lib/data/env-example";
+import { listEnvExampleKeys } from "@/lib/data/env/example";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { listSharedVarsForApp } from "@/lib/data/shared-vars/app-view";
 import { listSharedVars } from "@/lib/data/shared-vars/team-view";

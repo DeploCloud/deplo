@@ -4,7 +4,7 @@ import { and, desc, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { backupDestination as destTable } from "../../db/schema/control-plane/backups";
-import { assembleDestination } from "../backup-rows";
+import { assembleDestination } from "../backups/rows";
 import { requireActiveTeamId, requireTeamWide } from "../../membership";
 import {
   storedPerDestination,

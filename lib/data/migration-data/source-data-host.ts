@@ -4,7 +4,7 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { sourceClient } from "../../migration/source";
 import type { SourceCredential } from "../../migration/source";
-import { sourceAgentReachable } from "../agent-reach";
+import { sourceAgentReachable } from "../servers/agent-reach";
 import { getServerById } from "../servers/roster";
 import { isDeploVolumeName } from "../../migration/map/volume-discovery";
 import {

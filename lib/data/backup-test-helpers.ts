@@ -12,7 +12,7 @@ import {
   backupRunToRow,
   databaseToRow,
   destinationToRow,
-} from "./backup-rows";
+} from "./backups/rows";
 import { encryptSecret } from "../crypto";
 import type { TestDb } from "../db/test-harness";
 import type { Backup, BackupRun, BackupDestination } from "../types/backup";

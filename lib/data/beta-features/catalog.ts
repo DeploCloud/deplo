@@ -1,7 +1,7 @@
 import "server-only";
 
 import { developerMode } from "../developer-mode/settings";
-import { listInstallations } from "../extension-installations";
+import { listInstallations } from "../extensions/installations";
 import type { instanceSettings } from "../../db/schema/control-plane/instance";
 import { userError, type UserError } from "../../i18n/user-error";
 

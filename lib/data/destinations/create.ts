@@ -6,7 +6,7 @@ import { listServersForCurrentTeam } from "../servers/roster";
 import { getDb } from "../../db/client";
 import { backupDestination as destTable } from "../../db/schema/control-plane/backups";
 import { teams as teamsTable } from "../../db/schema/control-plane/identity";
-import { destinationToRow } from "../backup-rows";
+import { destinationToRow } from "../backups/rows";
 import { assertSafeOutboundUrl } from "../../outbound-url";
 import { s3ArgsIssue } from "../../backups/s3-args";
 import { actorName } from "../../auth/current-user";

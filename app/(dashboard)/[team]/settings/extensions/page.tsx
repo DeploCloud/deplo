@@ -9,7 +9,7 @@ import {
 import { ExtensionsTab } from "@/components/settings/extensions/extensions-tab";
 import { uploadsUnavailable } from "@/lib/data/beta-features/catalog";
 import { betaFeatureOn } from "@/lib/data/beta-features/settings";
-import { listConfigurableExtensions } from "@/lib/data/extension-packages";
+import { listConfigurableExtensions } from "@/lib/data/extensions/packages";
 import { runWithLocale } from "@/lib/i18n/request-locale";
 import { isInstanceAdmin } from "@/lib/membership";
 

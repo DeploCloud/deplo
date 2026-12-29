@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
 
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { listMyPasskeys } from "@/lib/data/passkeys";
-import { listMySessions } from "@/lib/data/sessions";
+import { listMyPasskeys } from "@/lib/data/account/passkeys";
+import { listMySessions } from "@/lib/data/account/sessions";
 import { PageHeader } from "@/components/shared/page-header";
 import { AccountPanel } from "@/components/settings/account-panel";
 

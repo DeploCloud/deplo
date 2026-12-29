@@ -4,10 +4,10 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
-import { assembleBackupRun } from "../backup-rows";
+import { assembleBackupRun } from "./rows";
 import { getDestinationWithSecretsForTeam } from "../destinations/credentials";
-import { deleteManyFromDestination } from "../backup-transport";
-import { selectDoomedRuns, type RunForRetention } from "../backup-objectkey";
+import { deleteManyFromDestination } from "./transport";
+import { selectDoomedRuns, type RunForRetention } from "./objectkey";
 import { notCopied } from "./copied-runs";
 import { runTargetWhere } from "./target-lookup";
 import type { ResolvedTarget } from "./target-descriptor";

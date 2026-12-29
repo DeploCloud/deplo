@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { GitProviderMark } from "@/components/shared/brand-icons";
 import { useShownRepos } from "@/components/apps/new-repo-card";
 import { newAppHref } from "@/lib/overview-links";
-import type { NewRepo } from "@/lib/data/new-repos";
+import type { NewRepo } from "@/lib/data/git/new-repos";
 import { NoNewReposArt } from "@/components/art/apps";
 import { useFormats } from "@/lib/i18n/format";
 

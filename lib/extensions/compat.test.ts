@@ -19,8 +19,8 @@ import {
   stageExtensionPackage,
   uninstallExtension,
   updateExtension,
-} from "../data/extension-packages";
-import { keptData } from "../data/extension-storage/removed";
+} from "../data/extensions/packages";
+import { keptData } from "../data/extensions/storage/removed";
 import { TEAM_A } from "../data/identity-test-helpers";
 import { ensureTeamRoles } from "../data/roles/builtin-roles";
 import { extensionPermissionGroups } from "../data/roles/extension-grants";

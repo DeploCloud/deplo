@@ -14,9 +14,9 @@ import { listAllServers } from "@/lib/data/servers/roster";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { canExposePorts, isInstanceAdmin } from "@/lib/membership";
 import { reportedAgentVersion } from "@/lib/version";
-import { savedUpdates } from "@/lib/data/updates-saved";
+import { savedUpdates } from "@/lib/data/updates/saved";
 import { fleetAgentStatus } from "@/lib/data/servers/agent-rollout";
-import { canaryReleasesEnabled } from "@/lib/data/release-channel";
+import { canaryReleasesEnabled } from "@/lib/data/updates/release-channel";
 import { readDeveloperMode } from "@/lib/data/developer-mode/settings";
 import {
   betaFeatureOn,

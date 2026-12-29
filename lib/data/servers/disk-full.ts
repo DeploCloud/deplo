@@ -9,7 +9,7 @@ import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { getMetricsHistory } from "../../monitoring/history";
 import { formatBytes } from "../backups/format-bytes";
 import { loadAppGraph } from "../app-graph-load";
-import { appOwnVolumeNames } from "../project-backup-descriptor";
+import { appOwnVolumeNames } from "../backups/project-descriptor";
 import { recordActivity } from "../activity";
 import { nowIso } from "../../ids";
 import { withDeadline } from "../../utils";

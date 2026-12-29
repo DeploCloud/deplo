@@ -3,8 +3,8 @@ import { ServerRef } from "./server-ref";
 import {
   checkServerHealth,
   checkAllServerHealth,
-} from "@/lib/data/server-health";
-import { checkServerReadiness } from "@/lib/data/server-readiness";
+} from "@/lib/data/servers/health";
+import { checkServerReadiness } from "@/lib/data/servers/readiness";
 import type {
   ReadinessCheck,
   ReadinessReport,

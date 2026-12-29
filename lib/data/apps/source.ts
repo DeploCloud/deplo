@@ -16,7 +16,7 @@ import { actorName, getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { assertServerAccessibleTx } from "../servers/team-access";
-import { hostPortClaimed } from "../host-ports";
+import { hostPortClaimed } from "../servers/host-ports";
 import { appAddresses } from "../ip-pool/binding";
 import {
   CLASH_SUBJECT,
@@ -30,9 +30,9 @@ import { wildcardEmbeddedIp, rehostWildcard } from "../../deploy/domains";
 import { serverWildcardIp } from "../servers/addresses";
 import { stopPreviewsForServerChange } from "../../deploy/preview-lifecycle/close";
 import { startDeployment } from "../../deploy/build/deploy-start";
-import { appOwnVolumeNames } from "../project-backup-descriptor";
+import { appOwnVolumeNames } from "../backups/project-descriptor";
 import { teardownOrQueue } from "../teardown-queue";
-import { dropAppWebhook, syncAppWebhook } from "../git-connections";
+import { dropAppWebhook, syncAppWebhook } from "../git/connections";
 import { loadAppGraph, loadDomainsForApp } from "../app-graph-load";
 import { renameRehosted } from "../domains/rehost";
 import { repointRedirects } from "../domains/www-pairing";

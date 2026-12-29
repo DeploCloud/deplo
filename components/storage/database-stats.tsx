@@ -7,7 +7,7 @@ import { StatusDot } from "@/components/shared/status-badge";
 import { ScheduleLabel } from "@/components/shared/schedule-picker";
 import { cn } from "@/lib/utils";
 import type { DatabaseBackupSummary } from "@/lib/data/backups/run-listing";
-import type { ContainerMetrics } from "@/lib/data/container-metrics";
+import type { ContainerMetrics } from "@/lib/data/monitoring/containers";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import { useFormats } from "@/lib/i18n/format";
 

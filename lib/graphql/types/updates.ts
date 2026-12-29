@@ -38,15 +38,15 @@ import {
   runningDeploUpdate,
   type RunningDeploUpdate,
   type UpdateLogEntry,
-} from "@/lib/data/update-log";
+} from "@/lib/data/updates/log";
 import {
   adoptAutoUpdateTimezone,
   postponeAutoUpdate,
   readAutoUpdateStatus,
   setAutoUpdates,
   type AutoUpdateStatus,
-} from "@/lib/data/auto-updates";
-import { setCanaryReleases } from "@/lib/data/release-channel";
+} from "@/lib/data/updates/auto";
+import { setCanaryReleases } from "@/lib/data/updates/release-channel";
 import { bareVersion } from "@/lib/version";
 
 const StrandedServerRef = builder

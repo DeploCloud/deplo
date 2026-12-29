@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createFormatter, createTranslator } from "next-intl";
 
-import type { UpdateLogEntry } from "@/lib/data/update-log";
+import type { UpdateLogEntry } from "@/lib/data/updates/log";
 import { messagesFor } from "@/lib/i18n/catalog";
 import {
   entrySentence as sentence,

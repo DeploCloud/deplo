@@ -10,8 +10,8 @@ import {
 } from "../../db/schema/control-plane/projects";
 import { currentMemberScope, requireCapability } from "../../membership";
 import { inFolderScope, inProjectScope } from "../../auth/request-context";
-import { appInScope, folderInScope } from "../node-scope";
-import { requireFolderCapability } from "../folder-access";
+import { appInScope, folderInScope } from "../node-access/scope";
+import { requireFolderCapability } from "../folders/access";
 import { requireNodeCapability } from "../node-access";
 import { defaultEnvironmentFor } from "../projects/placement";
 import { userError } from "../../i18n/user-error";

@@ -24,7 +24,7 @@ import {
 import { ExtensionPagesProvider } from "./extension-pages";
 import { CommandPalette } from "@/components/command-palette/command-palette/command-palette";
 import type { BreadcrumbGraph } from "@/lib/breadcrumb-model";
-import type { ExtensionPages } from "@/lib/data/extension-pages";
+import type { ExtensionPages } from "@/lib/data/extensions/pages";
 import type { PublicUser } from "@/lib/types/identity";
 import type { TeamIdentity, TeamSummary } from "@/lib/types/team";
 

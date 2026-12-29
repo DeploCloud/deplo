@@ -12,7 +12,7 @@ import {
   setAppScreenshots,
   setAppRollbackKeep,
 } from "@/lib/data/apps/settings";
-import { setDeployHookEnabled } from "@/lib/data/deploy-hook";
+import { setDeployHookEnabled } from "@/lib/data/deployments/deploy-hook";
 import { setConsoleEnabled } from "@/lib/data/console";
 
 const AppSettingsInput = builder.inputType("AppSettingsInput", {

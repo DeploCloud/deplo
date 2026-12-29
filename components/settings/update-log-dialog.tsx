@@ -27,7 +27,7 @@ import { TextLine } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { gqlAction } from "@/lib/graphql-client";
 import { zoneParts } from "@/lib/crons/cron-tz";
-import type { UpdateLogEntry } from "@/lib/data/update-log";
+import type { UpdateLogEntry } from "@/lib/data/updates/log";
 import { NoUpdatesArt } from "@/components/art/settings";
 import type { Messages } from "@/lib/i18n/catalog";
 import type { Formatter } from "@/lib/i18n/format";

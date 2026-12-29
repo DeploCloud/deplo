@@ -1,0 +1,162 @@
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import type { PGlite } from "@electric-sql/pglite";
+import { eq } from "drizzle-orm";
+
+process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-hook-x-"));
+process.env.DEPLO_PUBLIC_URL = "https://deplo.test";
+
+import { makeTestDb, type TestDb } from "../../db/test-harness";
+import { __setTestDb, __resetTestDb } from "../../db/client";
+import {
+  memberships as membershipsTable,
+  membershipCapabilities as membershipCapabilitiesTable,
+} from "../../db/schema/control-plane/access-control";
+import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
+import { runWithIdentity } from "../../auth/request-context";
+import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import {
+  seedApp,
+  seedServer,
+  TRUNCATE_PROJECT_GRAPH,
+} from "../app-graph-test-helpers";
+import { createToken } from "../tokens/mint";
+import { revealDeployHook } from "./deploy-hook";
+import {
+  __setRunnerForTest,
+  __resetQueueForTest,
+} from "../../deploy/deploy-queue";
+import { ALL_CAPABILITIES, type Capability } from "../../types/identity";
+
+import { POST } from "@/app/api/apps/[id]/deploy-hook/[token]/route";
+
+let db: TestDb;
+let pg: PGlite;
+
+const APP_IN_BETA = "prj_beta_hooked";
+const BOTH = "user_both";
+
+before(async () => {
+  ({ db, pg } = await makeTestDb());
+  __setTestDb(db);
+  __setRunnerForTest(async (depId) => {
+    await db
+      .update(deploymentsTable)
+      .set({ status: "success" })
+      .where(eq(deploymentsTable.id, depId));
+  });
+});
+
+after(async () => {
+  await new Promise((r) => setTimeout(r, 100));
+  __resetQueueForTest();
+  __resetTestDb();
+  await pg.close();
+});
+
+beforeEach(async () => {
+  await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
+    truncate table api_tokens, projects, activities, users, teams restart identity cascade;`);
+  await seedIdentity(db, {
+    users: [
+      { id: BOTH, teamId: TEAM_A, role: "owner" },
+      { id: USER_1, teamId: TEAM_B, role: "owner" },
+    ],
+  });
+  await db.insert(membershipsTable).values({
+    id: "mem_both_in_b",
+    userId: BOTH,
+    teamId: TEAM_B,
+    role: "member",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  await db.insert(membershipCapabilitiesTable).values(
+    (
+      ["view", "deploy_apps", "configure_apps", "manage_tokens"] as Capability[]
+    ).map((capability) => ({
+      membershipId: "mem_both_in_b",
+      capability,
+    })),
+  );
+  await seedServer(db);
+  await seedApp(db, { id: APP_IN_BETA, teamId: TEAM_B, slug: "beta-hooked" });
+});
+
+const as = <T>(
+  userId: string,
+  teamId: string,
+  fn: () => Promise<T>,
+): Promise<T> => runWithIdentity({ userId, teamId }, fn);
+
+async function hookToken(): Promise<string> {
+  const url = await as(BOTH, TEAM_B, () => revealDeployHook(APP_IN_BETA));
+  return url.slice(url.lastIndexOf("/") + 1);
+}
+
+async function mint(
+  teamId: string,
+  capabilities: Capability[],
+  scope: Record<string, string[]> = {},
+): Promise<string> {
+  const { raw } = await as(BOTH, teamId, () =>
+    createToken({ name: `hook-${teamId}`, capabilities, ...scope }),
+  );
+  return raw;
+}
+
+async function fire(urlToken: string, bearer: string) {
+  const req = new Request(
+    `https://deplo.test/api/apps/${APP_IN_BETA}/deploy-hook/${urlToken}`,
+    { method: "POST", headers: { Authorization: `Bearer ${bearer}` } },
+  );
+  const res = await POST(req, {
+    params: Promise.resolve({ id: APP_IN_BETA, token: urlToken }),
+  });
+  return { status: res.status, body: await res.json().catch(() => ({})) };
+}
+
+async function deploymentCount(): Promise<number> {
+  return (await db.select().from(deploymentsTable)).length;
+}
+
+test("a read-only token minted in alpha can't fire beta's hook, though its creator deploys there", async () => {
+  const urlToken = await hookToken();
+  const bearer = await mint(TEAM_A, ["view", "manage_tokens"]);
+  const res = await fire(urlToken, bearer);
+  assert.notEqual(
+    res.status,
+    200,
+    `the hook deployed: ${JSON.stringify(res.body)}`,
+  );
+  assert.equal(await deploymentCount(), 0);
+});
+
+test("a token narrowed to alpha's own tree can't fire beta's hook either", async () => {
+  const urlToken = await hookToken();
+  const bearer = await mint(TEAM_A, [...ALL_CAPABILITIES], {
+    teamIds: [TEAM_A],
+  });
+  const res = await fire(urlToken, bearer);
+  assert.notEqual(
+    res.status,
+    200,
+    `the hook deployed: ${JSON.stringify(res.body)}`,
+  );
+  assert.equal(await deploymentCount(), 0);
+});
+
+test("the same person's beta token, holding deploy_apps, does fire it", async () => {
+  const urlToken = await hookToken();
+  const bearer = await mint(TEAM_B, ["view", "deploy_apps"]);
+  const res = await fire(urlToken, bearer);
+  assert.equal(
+    res.status,
+    200,
+    `expected a queued deploy, got ${JSON.stringify(res.body)}`,
+  );
+  assert.equal(await deploymentCount(), 1);
+});

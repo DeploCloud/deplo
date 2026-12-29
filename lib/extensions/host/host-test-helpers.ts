@@ -11,8 +11,8 @@ import { instanceSettings } from "../../db/schema/control-plane/instance";
 import {
   installExtension,
   stageExtensionPackage,
-} from "../../data/extension-packages";
-import type { SettingChange } from "../../data/extension-settings";
+} from "../../data/extensions/packages";
+import type { SettingChange } from "../../data/extensions/settings";
 import { seedApp, seedServer } from "../../data/app-graph-test-helpers";
 import {
   seedBackup,

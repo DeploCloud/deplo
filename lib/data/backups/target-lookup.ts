@@ -10,7 +10,7 @@ import {
 } from "../../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
 import { nowIso } from "../../ids";
-import { assembleBackup } from "../backup-rows";
+import { assembleBackup } from "./rows";
 import { loadAppGraph } from "../app-graph-load";
 import { listServersForTeam } from "../servers/roster";
 import type { Backup, BackupRun, BackupTargetKind } from "../../types/backup";

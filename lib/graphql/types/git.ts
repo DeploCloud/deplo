@@ -8,9 +8,9 @@ import {
   testGitConnection,
   updateGitConnection,
   type GitConnectionDTO,
-} from "@/lib/data/git-connections";
+} from "@/lib/data/git/connections";
 import { assertUser } from "@/lib/auth/current-user";
-import { setSuggestNewRepos } from "@/lib/data/new-repos";
+import { setSuggestNewRepos } from "@/lib/data/git/new-repos";
 import { PROVIDERS, tokenHelpUrl } from "@/lib/git/providers/registry";
 import type { RepoSummary } from "@/lib/git/providers/types";
 import { tokenScopesLine } from "@/lib/git/provider-access";

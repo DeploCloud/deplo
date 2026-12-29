@@ -44,7 +44,7 @@ import {
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
 import { relocateAppOffServer } from "../apps/source";
 import type { ExtensionBadge } from "../../auth/request-context";
-import { purgeTeam } from "../team-delete";
+import { purgeTeam } from "../teams/delete";
 import { listSchedulableJobs } from "../../crons/runner/targets";
 import { nowIso } from "../../ids";
 import {

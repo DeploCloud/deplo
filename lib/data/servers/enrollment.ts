@@ -8,7 +8,7 @@ import {
   servers as serversTable,
 } from "../../db/schema/control-plane/servers";
 import { serverToRow } from "../infra-rows";
-import { sourceAgentReachable } from "../agent-reach";
+import { sourceAgentReachable } from "./agent-reach";
 import { isDeploHostServer, isThisMachineAddress } from "../../deploy/domains";
 import { actorName } from "../../auth/current-user";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";

@@ -9,7 +9,7 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { runAgentCleanup } from "../../infra/agent-client/docker-cleanup";
 import { VOLUME_USAGE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { loadAppsByIds } from "../app-graph-load";
-import { appOwnVolumeNames } from "../project-backup-descriptor";
+import { appOwnVolumeNames } from "../backups/project-descriptor";
 import { dbVolumeHostName } from "../databases/stack";
 import { fullCleanupRequest } from "../docker-cleanup/sweep";
 import { listServerWorkloads, type ServerWorkload } from "./workloads";

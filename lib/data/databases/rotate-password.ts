@@ -7,7 +7,7 @@ import { databases as databasesTable } from "../../db/schema/control-plane/datab
 import { actorName } from "../../auth/current-user";
 import { requireCapability } from "../../membership";
 import { recordActivity } from "../activity";
-import { markLinkedAppsPending } from "../database-links";
+import { markLinkedAppsPending } from "./links";
 import { encryptSecret, decryptSecretOrThrow, randomToken } from "../../crypto";
 import { connectAgent } from "../../infra/agent-client/connect";
 import {

@@ -7,7 +7,7 @@ import {
   backups as backupsTable,
   backupRuns as backupRunsTable,
 } from "../../db/schema/control-plane/backups";
-import { assembleBackup, backupToRow } from "../backup-rows";
+import { assembleBackup, backupToRow } from "./rows";
 import { newId, nowIso } from "../../ids";
 import {
   reachesWholeTeam,

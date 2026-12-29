@@ -4,9 +4,9 @@ import { opendir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 import { listRepoTree, fetchRepoBlob } from "../github/app";
-import { listGithubInstallations } from "../data/github";
+import { listGithubInstallations } from "../data/git/github";
 import { githubFullName } from "../github/repo-id";
-import { readGitCredential } from "../data/git-connections";
+import { readGitCredential } from "../data/git/connections";
 import { readProviderText } from "../git/providers/api-client";
 import { providerFor } from "../git/providers/registry";
 import { normalizeRootRel, resolveBuildDir } from "../deploy/source";

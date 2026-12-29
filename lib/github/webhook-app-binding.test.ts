@@ -36,7 +36,7 @@ import { POST } from "../../app/api/github/webhook/route";
 import { signConnectState } from "./manifest";
 import { runWithIdentity } from "../auth/request-context";
 import { listInstallationRepos, listRepoBranches } from "./app";
-import { listGitBranches, listGitRepos } from "../data/git-connections";
+import { listGitBranches, listGitRepos } from "../data/git/connections";
 
 let db: TestDb;
 let pg: PGlite;

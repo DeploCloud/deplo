@@ -20,7 +20,7 @@ import { RowActions } from "@/components/shared/row-actions";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
-import type { MyMcpAgentDTO } from "@/lib/data/mcp-clients";
+import type { MyMcpAgentDTO } from "@/lib/data/mcp/clients";
 import { AGENTS } from "./agents";
 import { AgentMark } from "./connect-wizard/agent-picker";
 import { RobotMark } from "./robot-mark";

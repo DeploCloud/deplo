@@ -19,7 +19,7 @@ import {
 import {
   seedCleanupRun,
   TRUNCATE_CLEANUP,
-} from "../data/docker-cleanup-test-helpers";
+} from "../data/docker-cleanup/docker-cleanup-test-helpers";
 import { runWithIdentity } from "../auth/request-context";
 
 let db: TestDb;

@@ -49,7 +49,7 @@ import {
   updateProgress,
 } from "./deplo-updates-state";
 import { Spinner } from "@/components/ui/spinner";
-import type { UpdateLogEntry } from "@/lib/data/update-log";
+import type { UpdateLogEntry } from "@/lib/data/updates/log";
 import { cn } from "@/lib/utils";
 import { DEPLO_VERSION } from "@/lib/version";
 import { AutoUpdateRow, AutoUpdateRowPending } from "./auto-update-row";

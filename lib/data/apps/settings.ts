@@ -29,7 +29,7 @@ import { normalizeBuildMethod } from "../../frameworks";
 import { DEFAULT_ROLLBACK_KEEP, MAX_ROLLBACK_KEEP } from "../../types/app";
 import { healthCheckToRow } from "../app-graph-rows/health-check";
 import { requireAppCapability } from "../node-access";
-import { listGithubInstallations } from "../github";
+import { listGithubInstallations } from "../git/github";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import { loadAppGraph } from "../app-graph-load";
@@ -40,7 +40,7 @@ import {
   scaleConflicts,
   validReplicas,
 } from "../../deploy/replicas";
-import { dropAppWebhook, syncAppWebhook } from "../git-connections";
+import { dropAppWebhook, syncAppWebhook } from "../git/connections";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { cleanAppName } from "./create";
 import { loadAppTraefikLabels } from "./traefik-labels";

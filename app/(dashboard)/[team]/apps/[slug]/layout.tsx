@@ -28,7 +28,7 @@ import { AppNavSync } from "@/components/apps/app-nav-sync";
 import { ExtensionSlots } from "@/components/extensions/extension-slots";
 import { appPagesAt } from "@/components/extensions/page-href";
 import { SlotChips } from "@/components/extensions/slot-chips";
-import { listSlots } from "@/lib/data/extension-slots";
+import { listSlots } from "@/lib/data/extensions/slots";
 import { DetailFrame } from "@/components/layout/detail-frame";
 import {
   AppLiveStatusProvider,

@@ -22,7 +22,7 @@ import { useBrand } from "@/components/brand/brand-provider";
 import { newAppHref } from "@/lib/overview-links";
 import { gqlAction } from "@/lib/graphql-client";
 import { useRouter } from "@/lib/nav";
-import type { NewRepo } from "@/lib/data/new-repos";
+import type { NewRepo } from "@/lib/data/git/new-repos";
 
 const storageKey = (teamId: string) => `deplo:new-repo-dismissed:${teamId}`;
 const keyOf = (repo: NewRepo) => `${repo.provider}:${repo.fullName}`;
