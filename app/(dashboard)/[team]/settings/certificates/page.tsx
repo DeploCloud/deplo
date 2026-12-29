@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { CertificatesPanel } from "@/components/settings/certificates-panel";
+import { CertificatesPanel } from "@/components/settings/certificates/certificates-panel";
 import { listCertificates } from "@/lib/data/certificates/store";
 import { listAllTeamsForAdmin } from "@/lib/data/teams";
 import { isInstanceAdmin } from "@/lib/membership";
