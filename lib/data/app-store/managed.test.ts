@@ -11,6 +11,7 @@ process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-pg-"));
 
 import { makeTestDb, type TestDb } from "../../db/test-harness";
 import { __resetTestDb, __setTestDb } from "../../db/client";
+import { decryptSecret } from "../../crypto";
 import { runWithIdentity } from "../../auth/request-context";
 import { appStoreUpdates } from "../../db/schema/control-plane/app-store";
 import { appMounts, apps } from "../../db/schema/control-plane/apps";
@@ -176,6 +177,38 @@ test("installing from the App Store takes the latest release, its variables, fil
   );
   assert.match((await row(second.id)).compose!, /^ {2}web-2:/m);
   assert.equal((await installOf(db, second.id)).release, 2);
+});
+
+test("an input the signature does not cover never replaces what the release sets", async () => {
+  catalog.put(3, {
+    compose: compose("3"),
+    config: CONFIG.replace("[[config.mounts]]", 'API_KEY = ""\n\n$&'),
+  });
+  const input = (env: string) => ({
+    env,
+    label: env,
+    help: "Type it here.",
+    secret: true,
+  });
+  const [variant] = catalogEntry.variants;
+  const inputs = [input("DB_PASSWORD"), input("API_KEY")];
+  catalog.files.set(
+    "/templates/notes",
+    JSON.stringify({ ...catalogEntry, variants: [{ ...variant, inputs }] }),
+  );
+  const app = await asOwner(() =>
+    createAppFromTemplate({
+      templateSlug: "notes",
+      inputs: { DB_PASSWORD: "known", API_KEY: "sk-1" },
+    }),
+  );
+  const vars = Object.fromEntries(
+    (await db.select().from(envVars).where(eq(envVars.appId, app.id))).map(
+      (v) => [v.key, decryptSecret(v.valueEnc)],
+    ),
+  );
+  assert.equal(vars.API_KEY, "sk-1");
+  assert.equal(vars.DB_PASSWORD!.length, 32);
 });
 
 const managed = { key: "apps.store.managed" };

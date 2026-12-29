@@ -38,20 +38,25 @@ export async function createAppFromTemplate(
     input.variantSlug?.trim() || DEFAULT_VARIANT_SLUG,
   );
   if (!template) throw userError("apps.templateUnavailable");
-  const { inputs } = template.variant;
-  const values = input.inputs ?? {};
-  const missing = missingInputs(inputs, values);
-  if (missing.length)
-    throw userError("apps.templateInputsMissing", {
-      names: missing.map((i) => i.env).join(", "),
-    });
-
   const autoDomain = productionDomain(
     template.slug,
     instanceHost(),
     await generatedDomainZone(),
   );
   const blueprint = getTemplateBlueprint(template, { domain: autoDomain });
+  // Inputs are not signed: they never take the place of a value the release gives itself.
+  const signed = new Set(
+    template.release
+      ? blueprint.env.filter((e) => e.value !== "").map((e) => e.key)
+      : [],
+  );
+  const inputs = template.variant.inputs.filter((i) => !signed.has(i.env));
+  const values = input.inputs ?? {};
+  const missing = missingInputs(inputs, values);
+  if (missing.length)
+    throw userError("apps.templateInputsMissing", {
+      names: missing.map((i) => i.env).join(", "),
+    });
   const logo = await templateLogoDataUri(template.variant.logo);
 
   return createApp({
