@@ -559,15 +559,13 @@ test("getRandomValues differs between two runs", async () => {
 });
 
 test("the memory limit still stops a worker", async () => {
-  assert.deepEqual(await fn("hogBytes"), {
+  const stopped = {
     ok: false,
     failure: "memory",
     message: "It went past its 8 MB of memory.",
-  });
-  const keys = await fn("hogKeys");
-  assert.ok(keys.ok, JSON.stringify(keys));
-  const mb = (keys.value as number) / 1024 / 1024;
-  assert.ok(mb > 8 && mb < 24, `it kept ${mb} MB of keys`);
+  };
+  assert.deepEqual(await fn("hogBytes"), stopped);
+  assert.deepEqual(await fn("hogKeys"), stopped);
   assert.equal((await fn("counter")).ok, true);
 });
 

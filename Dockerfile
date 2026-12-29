@@ -10,7 +10,7 @@
 # Base images are pinned by digest (supply chain); dependabot bumps them weekly.
 # A bare `=`: Scorecard pastes `""` into `FROM go-dev${...}` literally and calls the stage unpinned.
 ARG DEPLO_DEV_BUILD=
-FROM oven/bun:1.4@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS deps
+FROM oven/bun:1.5@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
 # Both libcs: `next build` runs on glibc, the image below on musl, and Bun installs only its own.
@@ -26,7 +26,7 @@ RUN bun install --frozen-lockfile --libc='*'
 # class of "bun crashed on our tree" from the release path. Keep the deps stage on
 # bun - bun.lock is the lockfile, and its node_modules layout is npm-compatible.
 # Same debian/glibc family as the bun image, so sharp's prebuild still resolves.
-FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS builder
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -70,7 +70,7 @@ ARG REQUIRE_HOSTING_PACKAGE=
 RUN --mount=type=secret,id=extension_signing_key node scripts/build-hosting-package.mjs
 
 # Developer mode builds the server agent of the same branch on the panel's host; a release ships no Go.
-FROM golang:1.27-alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d9679589c7ed4d AS go-dev1
+FROM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS go-dev1
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS go-dev
 RUN mkdir -p /usr/local/go
 FROM go-dev${DEPLO_DEV_BUILD} AS go
