@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ContainerLogsSkeleton } from "@/components/apps/container-logs";
+import { ContainerLogsSkeleton } from "@/components/apps/container-logs-skeleton";
 
 // Wrapped like the page wraps LiveLogs.
 export function LogsSkeleton() {
