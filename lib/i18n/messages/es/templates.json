@@ -48,7 +48,9 @@
     "website": "Sitio web",
     "documentation": "Documentación",
     "updated": "Actualizada",
-    "added": "Añadida"
+    "added": "Añadida",
+    "version": "Versión",
+    "managed": "{brand} la mantiene actualizada"
   },
   "gallery": {
     "title": "Capturas de pantalla",

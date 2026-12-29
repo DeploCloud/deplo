@@ -57,6 +57,7 @@ export function WizardAdvanced({
   onBuildChange,
   gitOptions,
   setGitOptions,
+  storeManaged,
   composeServices,
   composeDiags,
   onOpenCompose,
@@ -77,6 +78,7 @@ export function WizardAdvanced({
   source: DeploySource | null;
   useCompose: boolean;
   templateCompose: boolean;
+  storeManaged: boolean;
   buildsImage: boolean;
   usesGit: boolean;
   build: BuildConfig;
@@ -214,7 +216,7 @@ export function WizardAdvanced({
         </AdvancedGroup>
       )}
 
-      {useCompose && (
+      {useCompose && !storeManaged && (
         <AdvancedGroup title={t("advanced.extraFlags")}>
           <Input
             id="compose-up-args"

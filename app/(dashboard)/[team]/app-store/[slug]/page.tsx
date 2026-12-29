@@ -1,6 +1,6 @@
 import Link from "@/components/ui/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { BookOpen, ChevronRight, Globe } from "lucide-react";
+import { BookOpen, ChevronRight, CircleArrowUp, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -30,6 +30,8 @@ import {
 } from "@/lib/overview-links";
 import { pickRelated } from "@/lib/templates/related";
 import { getCatalogTemplate, listCatalog } from "@/lib/templates/catalog";
+import { latestStoreReleases } from "@/lib/templates/releases";
+import { DocsLink } from "@/components/ui/docs-link";
 import { defaultVariant } from "@/lib/templates/types";
 import { titleClass } from "@/components/shared/page-header";
 import { DeployButton, Fact, Row, TopBar } from "./template-parts";
@@ -89,10 +91,12 @@ export default async function TemplatePage(
     template.variants.find((v) => v.slug === wanted) ?? fallbackVariant;
   const manyVariants = template.variants.length > 1;
 
-  const [catalog, f] = await Promise.all([
+  const [catalog, releases, f] = await Promise.all([
     listCatalog(locale).catch(() => []),
+    latestStoreReleases(),
     getFormatter().then((format) => formats(format, locale)),
   ]);
+  const release = releases.get(`${template.slug}/${variant.slug}`);
   const category = variant.category;
   const related = pickRelated(
     catalog,
@@ -140,6 +144,14 @@ export default async function TemplatePage(
             <p className="mt-2 max-w-xl text-base text-balance text-muted-foreground">
               {variant.shortDescription}
             </p>
+            {release && (
+              <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <CircleArrowUp className="size-4 shrink-0" />
+                <span>
+                  {tr("details.managed")} <DocsLink topic="store.updates" />
+                </span>
+              </p>
+            )}
           </div>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
@@ -179,6 +191,11 @@ export default async function TemplatePage(
               <span className="truncate">{category.name}</span>
             </Link>
           </Fact>
+          {release && (
+            <Fact label={tr("details.version")}>
+              <span>{release.version}</span>
+            </Fact>
+          )}
           <Fact label={tr("details.developedBy")}>
             <span>{variant.developedBy.label}</span>
           </Fact>

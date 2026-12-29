@@ -48,7 +48,9 @@
     "website": "Sito web",
     "documentation": "Documentazione",
     "updated": "Aggiornato",
-    "added": "Aggiunto"
+    "added": "Aggiunto",
+    "version": "Versione",
+    "managed": "{brand} la tiene aggiornata"
   },
   "gallery": {
     "title": "Screenshot",

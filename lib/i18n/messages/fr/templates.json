@@ -48,7 +48,9 @@
     "website": "Site web",
     "documentation": "Documentation",
     "updated": "Mis à jour",
-    "added": "Ajouté"
+    "added": "Ajouté",
+    "version": "Version",
+    "managed": "{brand} la garde à jour"
   },
   "gallery": {
     "title": "Captures d’écran",
