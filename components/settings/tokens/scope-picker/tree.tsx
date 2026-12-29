@@ -10,7 +10,6 @@ import type {
 } from "@/lib/data/tokens/scope-tree";
 import { countApps, teamApps } from "./app-counts";
 import { AppMark, Row, TeamMark } from "./row";
-import type { ScopeNode } from "./selection";
 import type { ScopePickerState } from "./use-scope-picker";
 
 const TREE_BOX =
@@ -45,13 +44,11 @@ export function ScopeTree({
   disabled,
   teamPickable,
   environmentsExpressible,
-  renderMeta,
 }: {
   state: ScopePickerState;
   disabled: boolean;
   teamPickable: boolean;
   environmentsExpressible: boolean;
-  renderMeta?: (node: ScopeNode) => React.ReactNode;
 }) {
   const {
     shown,
@@ -76,12 +73,7 @@ export function ScopeTree({
     return e.isDefault ? t("picker.defaultEnv", { apps: n }) : n;
   };
 
-  function appRow(
-    app: ScopeTreeApp,
-    depth: number,
-    covered: boolean,
-    withMeta = true,
-  ) {
+  function appRow(app: ScopeTreeApp, depth: number, covered: boolean) {
     const checked = covered || apps.has(app.id);
     return (
       <Row
@@ -94,16 +86,6 @@ export function ScopeTree({
         disabled={disabled || covered}
         onCheckedChange={(v) => toggleApp(app.id, v, covered)}
         id={`scope-app-${app.id}`}
-        right={
-          withMeta
-            ? renderMeta?.({
-                kind: "app",
-                id: app.id,
-                name: app.name,
-                checked,
-              })
-            : undefined
-        }
       />
     );
   }
@@ -130,12 +112,6 @@ export function ScopeTree({
           expanded={expanded}
           onToggleExpand={() => toggleOpen(folder.id)}
           id={`scope-folder-${folder.id}`}
-          right={renderMeta?.({
-            kind: "folder",
-            id: folder.id,
-            name: folder.name,
-            checked: on,
-          })}
         />
         {expanded && (
           <>
@@ -171,12 +147,6 @@ export function ScopeTree({
               expanded={expanded}
               onToggleExpand={() => toggleOpen(team.id)}
               id={`scope-team-${team.id}`}
-              right={renderMeta?.({
-                kind: "team",
-                id: team.id,
-                name: team.name,
-                checked: teamOn,
-              })}
             />
             {expanded && (
               <>
@@ -203,12 +173,6 @@ export function ScopeTree({
                         expanded={projExpanded}
                         onToggleExpand={() => toggleOpen(project.id)}
                         id={`scope-project-${project.id}`}
-                        right={renderMeta?.({
-                          kind: "project",
-                          id: project.id,
-                          name: project.name,
-                          checked: projOn,
-                        })}
                       />
                       {projExpanded && (
                         <>
@@ -238,9 +202,7 @@ export function ScopeTree({
                                   id={`scope-env-${env.id}`}
                                 />
                                 {envExpanded &&
-                                  env.apps.map((app) =>
-                                    appRow(app, 3, envOn, false),
-                                  )}
+                                  env.apps.map((app) => appRow(app, 3, envOn))}
                               </div>
                             );
                           })}

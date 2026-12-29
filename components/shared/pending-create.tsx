@@ -5,7 +5,6 @@ import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/lib/result";
 import { Pulse } from "@/components/motion/pulse";
 
@@ -133,22 +132,13 @@ export function PendingList({
   );
 }
 
-export function PendingCards({
-  lines = 2,
-  className,
-}: {
-  lines?: number;
-  className?: string;
-}) {
+export function PendingCards({ lines = 2 }: { lines?: number }) {
   const { pending } = usePendingCreate();
   return (
     <>
       {pending.map((item) => (
         <Pulse key={item.id}>
-          <Card
-            aria-busy
-            className={cn("border-dashed bg-card select-none", className)}
-          >
+          <Card aria-busy className="border-dashed bg-card select-none">
             <CardContent className="space-y-4 p-5">
               <div className="flex items-center gap-3">
                 <div className="size-10 shrink-0 rounded-lg border border-dashed border-border bg-secondary" />

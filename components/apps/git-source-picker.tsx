@@ -66,7 +66,6 @@ export function GitSourcePicker({
   isInstanceAdmin,
   initial,
   onChange,
-  manageHref = "/settings/git",
 }: {
   connections: GitConnectionDTO[];
   providers: GitProviderChoice[];
@@ -78,7 +77,6 @@ export function GitSourcePicker({
     branch?: string;
   };
   onChange: (value: GitSourceValue) => void;
-  manageHref?: string;
 }) {
   const t = useTranslations("newApp");
   const router = useRouter();
@@ -263,7 +261,7 @@ export function GitSourcePicker({
               className="gap-2"
               onSelect={() =>
                 router.push(
-                  `${manageHref}?next=${encodeURIComponent(
+                  `/settings/git?next=${encodeURIComponent(
                     window.location.pathname + window.location.search,
                   )}`,
                 )

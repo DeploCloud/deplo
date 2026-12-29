@@ -12,28 +12,19 @@ export function PageHeader({
   title,
   description,
   docs,
-  docsLabel,
   actions,
   level = "page",
-  className,
 }: {
   title: React.ReactNode;
   description?: React.ReactNode;
   docs?: DocsTopic;
-  docsLabel?: string;
   actions?: React.ReactNode;
   level?: "page" | "section";
-  className?: string;
 }) {
   const Heading = level === "page" ? "h1" : "h2";
   return (
     // On a phone the action sits beside the title and the description runs full width below.
-    <div
-      className={cn(
-        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-3",
-        className,
-      )}
-    >
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       <div className="space-y-1 max-sm:contents">
         <Heading
           className={cn(
@@ -49,7 +40,6 @@ export function PageHeader({
             {docs && (
               <DocsLink
                 topic={docs}
-                label={docsLabel}
                 className={description ? "ml-1.5" : undefined}
               />
             )}

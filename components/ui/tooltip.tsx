@@ -106,8 +106,6 @@ function MenuSubTooltip({
   content,
   trigger,
   children,
-  side = "left",
-  subTriggerClassName,
   subContentClassName,
 }: {
   Sub: React.ElementType;
@@ -116,8 +114,6 @@ function MenuSubTooltip({
   content: React.ReactNode;
   trigger: React.ReactNode;
   children: React.ReactNode;
-  side?: "top" | "right" | "bottom" | "left";
-  subTriggerClassName?: string;
   subContentClassName?: string;
 }) {
   const [subOpen, setSubOpen] = React.useState(false);
@@ -126,9 +122,9 @@ function MenuSubTooltip({
     <Sub onOpenChange={setSubOpen}>
       <Tooltip open={tipOpen && !subOpen} onOpenChange={setTipOpen}>
         <TooltipTrigger asChild>
-          <SubTrigger className={subTriggerClassName}>{trigger}</SubTrigger>
+          <SubTrigger>{trigger}</SubTrigger>
         </TooltipTrigger>
-        <TooltipContent side={side}>{content}</TooltipContent>
+        <TooltipContent side="left">{content}</TooltipContent>
       </Tooltip>
       <SubContent className={subContentClassName}>{children}</SubContent>
     </Sub>

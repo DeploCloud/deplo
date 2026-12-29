@@ -5,19 +5,16 @@ import { titleClass } from "@/components/shared/page-header";
 export function RailHeader({
   title,
   subtitle,
-  icon,
   children,
 }: {
   title: string;
   subtitle?: string;
-  icon?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="min-w-0">
         <h2 className={cn("flex items-center gap-2", titleClass.section)}>
-          {icon}
           {title}
         </h2>
         {subtitle && (

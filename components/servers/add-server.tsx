@@ -43,9 +43,6 @@ import { Spinner } from "@/components/ui/spinner";
 export function AddServer({
   autoOpen = false,
   teams = [],
-  open: controlledOpen,
-  onOpenChange,
-  trigger = true,
   unencrypted = false,
   hosting = false,
 }: {
@@ -55,19 +52,11 @@ export function AddServer({
   unencrypted?: boolean;
   autoOpen?: boolean;
   teams?: TeamOption[];
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  trigger?: boolean;
 } = {}) {
   const t = useTranslations("servers.add");
   const tc = useTranslations("common");
   const router = useRouter();
-  const [ownOpen, setOwnOpen] = React.useState(autoOpen);
-  const open = controlledOpen ?? ownOpen;
-  const setOpen = (next: boolean) => {
-    if (controlledOpen === undefined) setOwnOpen(next);
-    onOpenChange?.(next);
-  };
+  const [open, setOpen] = React.useState(autoOpen);
   const [pending, startTransition] = React.useTransition();
   const [name, setName] = React.useState("");
   const [access, setAccess] = React.useState<ServerAccess>({
@@ -143,14 +132,12 @@ export function AddServer({
         if (!o) reset();
       }}
     >
-      {trigger && (
-        <DialogTrigger asChild>
-          <Button size="sm">
-            <Plus className="size-4" />
-            {t("trigger")}
-          </Button>
-        </DialogTrigger>
-      )}
+      <DialogTrigger asChild>
+        <Button size="sm">
+          <Plus className="size-4" />
+          {t("trigger")}
+        </Button>
+      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

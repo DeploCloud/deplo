@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { Camera, Upload } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -71,57 +70,42 @@ export function AvatarPicker({
   hasImage = false,
   onSave,
   disabled,
-  quiet = false,
   label,
   children,
   sources,
-  controlled,
-  preload = true,
 }: {
   preview?: React.ReactNode;
   hasImage?: boolean;
   onSave: (image: string | null) => Promise<{ ok: boolean; error?: string }>;
   disabled?: boolean;
-  quiet?: boolean;
   label?: string;
   children?: React.ReactNode;
   sources?: AvatarSources;
-  controlled?: { open: boolean; onOpenChange: (open: boolean) => void };
-  preload?: boolean;
 }) {
   const t = useTranslations("shared.avatar");
   const tc = useTranslations("common");
-  const router = useRouter();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [pending, startTransition] = React.useTransition();
   const [dragging, setDragging] = React.useState(false);
   const [picked, setPicked] = React.useState<File | null>(null);
-  const [ownChoosing, setOwnChoosing] = React.useState(false);
-  const choosing = controlled ? controlled.open : ownChoosing;
-  const setChoosing = controlled ? controlled.onOpenChange : setOwnChoosing;
+  const [choosing, setChoosing] = React.useState(false);
   const letters = sources?.letters;
   const team = sources?.team;
   React.useEffect(() => {
     const seed = letters === undefined ? "" : previewSeed(letters, team);
-    if (!preload || !seed) return;
+    if (!seed) return;
     for (const pack of packsFor(team))
       for (const tile of packRow(pack, seed)) {
         const img = new window.Image();
         img.src = facePath(tile.style, tile.preset, tile.seed);
       }
-  }, [preload, letters, team]);
+  }, [letters, team]);
   const busy = pending || disabled;
 
   function commit(image: string | null) {
     startTransition(async () => {
       const res = await onSave(image);
-      if (res.ok) {
-        if (quiet) return;
-        toast.success(image ? t("updated") : t("removed"));
-        router.refresh();
-      } else {
-        toast.error(res.error ?? t("saveFailed"));
-      }
+      if (!res.ok) toast.error(res.error ?? t("saveFailed"));
     });
   }
 
@@ -137,61 +121,6 @@ export function AvatarPicker({
     }
     setPicked(file);
   }
-
-  const editor = (
-    <>
-      {sources ? (
-        <AvatarSourceDialog
-          open={choosing}
-          onOpenChange={setChoosing}
-          sources={sources}
-          busy={Boolean(busy)}
-          dragging={dragging}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragging(false);
-            pick(e.dataTransfer.files?.[0]);
-          }}
-          onPick={(value) => {
-            setChoosing(false);
-            commit(value);
-          }}
-          onUpload={() => inputRef.current?.click()}
-        />
-      ) : null}
-      <ImageCropDialog
-        file={picked}
-        variant="avatar"
-        onClose={() => setPicked(null)}
-        onCropped={(dataUri) => {
-          setPicked(null);
-          setChoosing(false);
-          if (dataUri.length > MAX_AVATAR_STRING_LEN) {
-            toast.error(t("tooLarge"));
-            return;
-          }
-          commit(dataUri);
-        }}
-      />
-      <input
-        ref={inputRef}
-        type="file"
-        accept={AVATAR_ACCEPT_ATTR}
-        className="hidden"
-        onChange={(e) => {
-          pick(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
-    </>
-  );
-
-  if (controlled) return editor;
 
   return (
     <div
@@ -250,7 +179,54 @@ export function AvatarPicker({
       {children ? (
         <div className="col-start-2 row-start-1 min-w-0">{children}</div>
       ) : null}
-      {editor}
+      {sources ? (
+        <AvatarSourceDialog
+          open={choosing}
+          onOpenChange={setChoosing}
+          sources={sources}
+          busy={Boolean(busy)}
+          dragging={dragging}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            pick(e.dataTransfer.files?.[0]);
+          }}
+          onPick={(value) => {
+            setChoosing(false);
+            commit(value);
+          }}
+          onUpload={() => inputRef.current?.click()}
+        />
+      ) : null}
+      <ImageCropDialog
+        file={picked}
+        variant="avatar"
+        onClose={() => setPicked(null)}
+        onCropped={(dataUri) => {
+          setPicked(null);
+          setChoosing(false);
+          if (dataUri.length > MAX_AVATAR_STRING_LEN) {
+            toast.error(t("tooLarge"));
+            return;
+          }
+          commit(dataUri);
+        }}
+      />
+      <input
+        ref={inputRef}
+        type="file"
+        accept={AVATAR_ACCEPT_ATTR}
+        className="hidden"
+        onChange={(e) => {
+          pick(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
     </div>
   );
 }
@@ -314,7 +290,6 @@ function SourceCard({
   selected,
   disabled,
   quiet = false,
-  className,
   onClick,
 }: {
   visual: React.ReactNode;
@@ -322,7 +297,6 @@ function SourceCard({
   selected: boolean;
   disabled?: boolean;
   quiet?: boolean;
-  className?: string;
   onClick: () => void;
 }) {
   return (
@@ -339,7 +313,6 @@ function SourceCard({
           ? "border-primary bg-accent"
           : "border-border bg-card hover:bg-accent",
         disabled && "cursor-not-allowed opacity-60",
-        className,
       )}
     >
       <span

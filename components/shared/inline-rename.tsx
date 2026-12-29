@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
 import { gqlAction } from "@/lib/graphql-client";
 import { useOptimisticValue } from "@/components/shared/use-optimistic-value";
 
@@ -40,11 +39,9 @@ export type InlineRename = ReturnType<typeof useInlineRename>;
 export function RenameInput({
   rename,
   label,
-  className,
 }: {
   rename: InlineRename;
   label: string;
-  className?: string;
 }) {
   const ref = React.useRef<HTMLInputElement>(null);
   const finished = React.useRef(false);
@@ -85,10 +82,7 @@ export function RenameInput({
           finish(null);
         }
       }}
-      className={cn(
-        "pointer-events-auto relative z-10 -mx-[7px] -my-0.5 block h-[calc(1lh+4px)] w-80 max-w-[calc(100%+14px)] min-w-0 rounded-xl border border-transparent bg-field px-1.5 py-px ring-2 ring-ring ring-offset-1 ring-offset-background outline-none select-text",
-        className,
-      )}
+      className="pointer-events-auto relative z-10 -mx-[7px] -my-0.5 block h-[calc(1lh+4px)] w-80 max-w-[calc(100%+14px)] min-w-0 rounded-xl border border-transparent bg-field px-1.5 py-px ring-2 ring-ring ring-offset-1 ring-offset-background outline-none select-text"
     />
   );
 }

@@ -207,7 +207,6 @@ export function AccountStep({
       <Stagger>
         <div className="flex justify-center">
           <AvatarPicker
-            quiet
             label={t("addPicture")}
             hasImage={Boolean(draft.image)}
             sources={{
@@ -379,7 +378,6 @@ export function TeamStep({
       <Stagger>
         <div className="flex justify-center">
           <AvatarPicker
-            quiet
             label={t("addTeamPicture")}
             hasImage={Boolean(draft.image)}
             sources={{

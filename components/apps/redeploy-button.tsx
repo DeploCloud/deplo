@@ -20,22 +20,18 @@ export function RedeployButton({
   appId,
   slug,
   variant = "outline",
-  size = "sm",
   label: asked,
   pendingLabel,
   hint,
-  pullBase = false,
 }: {
   appId: string;
   slug: string;
   variant?: "outline" | "default" | "secondary";
-  size?: "sm" | "default";
   // A redeploy offered for a specific reason ("Update") names itself after it.
   label?: string;
   pendingLabel?: string;
   hint?: string;
   // Fetch the Dockerfile's base images again: a Rebuild for a fixed base image.
-  pullBase?: boolean;
 }) {
   const t = useTranslations("app.redeploy");
   const [pending, startTransition] = React.useTransition();
@@ -53,7 +49,7 @@ export function RedeployButton({
         { id: string | null } | null
       >(
         `mutation($appId: ID!, $pullBase: Boolean) { redeploy(id: $appId, pullBase: $pullBase) { id } }`,
-        { appId, pullBase },
+        { appId, pullBase: false },
         (d) => d.redeploy,
       );
       if (res.ok) {
@@ -71,7 +67,7 @@ export function RedeployButton({
   if (!can) {
     return (
       <CapabilityTip cap="deploy_apps">
-        <Button variant={variant} size={size} disabled data-primary-action="">
+        <Button variant={variant} size="sm" disabled data-primary-action="">
           <Icon className="size-4" />
           {label}
         </Button>
@@ -86,7 +82,7 @@ export function RedeployButton({
       <Button
         data-primary-action=""
         variant={variant}
-        size={size}
+        size="sm"
         onClick={redeploy}
         disabled={pending}
       >

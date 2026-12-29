@@ -74,19 +74,17 @@ function formatMetric(f: Formats, m: Metric, v: number): string {
 function MetricIcon({
   metric,
   plain,
-  className,
 }: {
   metric: Metric;
   /** The glyph alone in the metric colour, for a spot too small for the tile. */
   plain?: boolean;
-  className?: string;
 }) {
   const { icon: Icon, color } = METRICS[metric];
   if (plain)
     return (
       <Icon
         aria-hidden
-        className={cn("size-3.5 shrink-0", className)}
+        className="size-3.5 shrink-0"
         style={{ color }}
         strokeWidth={2.25}
       />
@@ -94,10 +92,7 @@ function MetricIcon({
   return (
     <span
       aria-hidden
-      className={cn(
-        "grid size-6 shrink-0 place-items-center rounded-md text-white",
-        className,
-      )}
+      className="grid size-6 shrink-0 place-items-center rounded-md text-white"
       style={{ background: color }}
     >
       <Icon className="size-3.5" strokeWidth={2.25} />

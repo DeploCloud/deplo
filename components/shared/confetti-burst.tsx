@@ -5,6 +5,7 @@ import { motion, type Transition } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const CONFETTI = 12;
+const SPREAD = 46;
 // Confetti in one colour reads as an error state, and a hex would be wrong in one of the themes.
 const COLOURS = ["bg-primary", "bg-success", "bg-warning"];
 
@@ -17,13 +18,11 @@ type Flight = {
 export function ConfettiBurst({
   className,
   count = CONFETTI,
-  spread = 46,
   rain = false,
   cannons = false,
 }: {
   className?: string;
   count?: number;
-  spread?: number;
   rain?: boolean;
   cannons?: boolean;
 }) {
@@ -44,7 +43,7 @@ export function ConfettiBurst({
           ? cannonFlight(i)
           : rain
             ? rainFlight(i)
-            : burstFlight(i, count, spread);
+            : burstFlight(i, count);
         return (
           <motion.span
             key={i}
@@ -68,9 +67,9 @@ export function ConfettiBurst({
 const spin = (i: number) => i * 47 + 180;
 
 // Thrown out of the middle at an even spread of angles, then dropping a little.
-function burstFlight(i: number, count: number, spread: number): Flight {
+function burstFlight(i: number, count: number): Flight {
   const a = (i / count + 0.02) * 2 * Math.PI;
-  const d = Math.round(spread + (i % 3) * spread * 0.35);
+  const d = Math.round(SPREAD + (i % 3) * SPREAD * 0.35);
   const timing = {
     duration: 1.1,
     delay: i * 0.022,

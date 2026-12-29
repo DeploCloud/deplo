@@ -70,7 +70,6 @@ export function FeatureRow({
   id,
   icon: Icon,
   title,
-  badge,
   info,
   docs,
   description,
@@ -81,7 +80,6 @@ export function FeatureRow({
   id?: string;
   icon?: React.ComponentType<{ className?: string }>;
   title: React.ReactNode;
-  badge?: React.ReactNode;
   changed?: boolean;
   info?: React.ReactNode;
   docs?: DocsTopic;
@@ -96,7 +94,6 @@ export function FeatureRow({
           <p className="flex items-center gap-2 text-sm font-medium">
             {Icon && <Icon className="size-4 text-muted-foreground" />}
             {title}
-            {badge}
             {info != null && <InfoTip content={info} docs={docs} />}
             <ChangedDot show={changed} />
           </p>

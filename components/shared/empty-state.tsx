@@ -7,7 +7,6 @@ export function EmptyState({
   title,
   description,
   docs,
-  docsLabel,
   action,
   className,
 }: {
@@ -15,7 +14,6 @@ export function EmptyState({
   title: string;
   description?: string;
   docs?: DocsTopic;
-  docsLabel?: string;
   action?: React.ReactNode;
   className?: string;
 }) {
@@ -36,7 +34,6 @@ export function EmptyState({
           {docs && (
             <DocsLink
               topic={docs}
-              label={docsLabel}
               className={cn("whitespace-nowrap", description && "ml-1.5")}
             />
           )}

@@ -24,21 +24,15 @@ import { Spinner } from "@/components/ui/spinner";
 export function CreateTeamDialog({
   open,
   onOpenChange,
-  redirect = true,
-  onCreated,
-  defaultName,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  redirect?: boolean;
-  onCreated?: (teamId: string) => void;
-  defaultName?: string;
 }) {
   const t = useTranslations("teams.create");
   const tc = useTranslations("common");
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
-  const [name, setName] = React.useState(defaultName ?? "");
+  const [name, setName] = React.useState("");
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -55,10 +49,9 @@ export function CreateTeamDialog({
       if (res.ok) {
         toast.success(t("created"));
         onOpenChange(false);
-        setName(defaultName ?? "");
-        if (redirect && res.data) router.push(`/${res.data.slug}`);
+        setName("");
+        if (res.data) router.push(`/${res.data.slug}`);
         router.refresh();
-        if (res.data) onCreated?.(res.data.id);
       } else {
         toast.error(res.error);
       }
@@ -70,7 +63,7 @@ export function CreateTeamDialog({
       open={open}
       onOpenChange={(o) => {
         onOpenChange(o);
-        if (!o) setName(defaultName ?? "");
+        if (!o) setName("");
       }}
     >
       <DialogContent>

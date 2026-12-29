@@ -44,7 +44,6 @@ export function Row({
   expanded = false,
   onToggleExpand,
   id,
-  right,
   loading = false,
 }: {
   loading?: boolean;
@@ -60,7 +59,6 @@ export function Row({
   expanded?: boolean;
   onToggleExpand?: () => void;
   id: string;
-  right?: React.ReactNode;
 }) {
   const t = useTranslations("tokens.picker");
   return (
@@ -120,7 +118,6 @@ export function Row({
           </span>
         )}
       </label>
-      {right && <div className="flex shrink-0 items-center">{right}</div>}
     </div>
   );
 }

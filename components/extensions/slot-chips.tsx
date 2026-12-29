@@ -77,13 +77,11 @@ export function SlotChips({
   id,
   on = {},
   max = 1,
-  className,
 }: {
   slot: SlotName;
   id: string;
   on?: SlotOn;
   max?: number;
-  className?: string;
 }) {
   const chips = useSlots(slot, id)
     .filter((s) => s.badge)
@@ -92,10 +90,7 @@ export function SlotChips({
   return (
     <span
       data-no-row-nav
-      className={cn(
-        "pointer-events-auto relative z-[1] inline-flex shrink-0 items-center gap-1.5",
-        className,
-      )}
+      className="pointer-events-auto relative z-[1] inline-flex shrink-0 items-center gap-1.5"
     >
       {chips.slice(0, max).map((s, i) => (
         <Chip

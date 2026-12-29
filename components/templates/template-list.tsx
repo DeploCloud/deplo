@@ -15,11 +15,9 @@ const PAGE = 48;
 export function TemplateList({
   templates,
   placement,
-  className,
 }: {
   templates: StoreTemplate[];
   placement: OverviewPlacement | null;
-  className?: string;
 }) {
   const [shown, setShown] = React.useState(PAGE);
   const end = React.useRef<HTMLDivElement>(null);
@@ -39,7 +37,7 @@ export function TemplateList({
   }, [more, shown]);
 
   return (
-    <div className={className}>
+    <div>
       <div className={LOCKUP_GRID}>
         {templates.slice(0, shown).map((t) => (
           <TemplateLockup key={t.slug} template={t} placement={placement} />

@@ -24,7 +24,6 @@ export function TeamImagePicker({
   const t = useTranslations("migrations.target");
   return (
     <AvatarPicker
-      quiet
       disabled={disabled}
       label={t("picture", { name })}
       hasImage={Boolean(image)}

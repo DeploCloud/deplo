@@ -27,13 +27,7 @@ const TONE: Record<LogNotice["tone"], string> = {
   muted: "border-border bg-surface-strong text-muted-foreground",
 };
 
-export function LogNoticeChip({
-  notice,
-  className,
-}: {
-  notice: LogNotice | null;
-  className?: string;
-}) {
+export function LogNoticeChip({ notice }: { notice: LogNotice | null }) {
   if (!notice) return null;
   const Icon = notice.icon;
 
@@ -47,7 +41,6 @@ export function LogNoticeChip({
             "flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors hover:brightness-110",
             "focus:ring-2 focus:ring-ring focus:ring-offset-1 focus:ring-offset-background focus:outline-none",
             TONE[notice.tone],
-            className,
           )}
         >
           {notice.turning ? (

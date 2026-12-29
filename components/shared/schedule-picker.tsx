@@ -40,9 +40,7 @@ export function SchedulePicker({
   value,
   onChange,
   trailing,
-  disabled,
   id = "schedule",
-  label,
   info,
   docs,
   timezone = "UTC",
@@ -52,9 +50,7 @@ export function SchedulePicker({
   value: string;
   onChange: (cron: string) => void;
   trailing?: React.ReactNode;
-  disabled?: boolean;
   id?: string;
-  label?: React.ReactNode;
   info?: React.ReactNode;
   docs?: DocsTopic;
   timezone?: string;
@@ -117,7 +113,6 @@ export function SchedulePicker({
         <Select
           value={String(parts.weekday)}
           onValueChange={(v) => apply({ ...parts, weekday: Number(v) })}
-          disabled={disabled}
         >
           <SelectTrigger id={`${id}-weekday`}>
             <SelectValue />
@@ -142,7 +137,6 @@ export function SchedulePicker({
         <Select
           value={String(parts.day)}
           onValueChange={(v) => apply({ ...parts, day: Number(v) })}
-          disabled={disabled}
         >
           <SelectTrigger id={`${id}-day`}>
             <SelectValue />
@@ -163,9 +157,9 @@ export function SchedulePicker({
       <div className={dayField ? "grid gap-4 sm:grid-cols-2" : "grid gap-4"}>
         <div className="space-y-2">
           <FieldLabel htmlFor={id} info={info ?? t("info")} docs={docs}>
-            {label ?? t("label")}
+            {t("label")}
           </FieldLabel>
-          <Select value={mode} onValueChange={pickMode} disabled={disabled}>
+          <Select value={mode} onValueChange={pickMode}>
             <SelectTrigger id={id}>
               <SelectValue />
             </SelectTrigger>
@@ -198,7 +192,6 @@ export function SchedulePicker({
               placeholder="0 3 * * *"
               autoComplete="off"
               spellCheck={false}
-              disabled={disabled}
             />
           )}
         </div>
@@ -222,7 +215,6 @@ export function SchedulePicker({
                   step={60}
                   value={`${pad(parts.hour)}:${pad(parts.minute)}`}
                   onChange={(e) => pickTime(e.target.value)}
-                  disabled={disabled}
                 />
               </div>
             )}

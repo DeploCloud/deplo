@@ -35,10 +35,8 @@ const STREAK = {
 /** A highlight sweeping across a `relative overflow-hidden` box that is still working. */
 export function Shimmer({
   tone = "foreground",
-  delay = 0,
 }: {
   tone?: keyof typeof STREAK;
-  delay?: number;
 }) {
   return (
     <motion.span
@@ -50,7 +48,6 @@ export function Shimmer({
         duration: 1.6,
         ease: "easeInOut",
         repeat: Infinity,
-        delay: delay / 1000,
       }}
     />
   );

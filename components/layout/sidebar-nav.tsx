@@ -51,12 +51,10 @@ export function slideInto(menu: Menu): number {
 }
 
 export function SidebarNav({
-  onNavigate,
   collapsed = false,
   capabilities = [],
   isAdmin = false,
 }: {
-  onNavigate?: () => void;
   collapsed?: boolean;
   capabilities?: string[];
   isAdmin?: boolean;
@@ -94,7 +92,6 @@ export function SidebarNav({
           : null;
       if (prefix && backOutOf(prefix) !== "none") e.preventDefault();
     }
-    onNavigate?.();
   }
 
   const navRef = React.useRef<HTMLElement | null>(null);

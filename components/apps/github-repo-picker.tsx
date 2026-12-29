@@ -67,20 +67,11 @@ function InstallationLabel({ inst }: { inst: GithubInstallationDTO }) {
   );
 }
 
-function AccountAvatar({
-  inst,
-  className,
-}: {
-  inst: GithubInstallationDTO;
-  className?: string;
-}) {
+function AccountAvatar({ inst }: { inst: GithubInstallationDTO }) {
   const loading = useSettingsLoading();
-  if (loading)
-    return (
-      <Skeleton className={cn("size-5 shrink-0 rounded-full", className)} />
-    );
+  if (loading) return <Skeleton className="size-5 shrink-0 rounded-full" />;
   return (
-    <Avatar className={cn("size-5", className)}>
+    <Avatar className="size-5">
       <AvatarImage src={inst.avatarUrl} alt="" />
       <AvatarFallback className="text-[10px]">
         {inst.accountLogin.slice(0, 2).toUpperCase()}

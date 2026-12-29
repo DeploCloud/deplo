@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { InfoTip } from "@/components/ui/info-tip";
 import type { DocsTopic } from "@/lib/docs";
 import type { ScopeTreeTeam } from "@/lib/data/tokens/scope-tree";
-import type { ScopeNode, ScopeSelection } from "./selection";
+import type { ScopeSelection } from "./selection";
 import { ScopeTree, ScopeTreeSkeleton } from "./tree";
 import { Bone } from "@/components/ui/skeleton";
 import { useScopePicker } from "./use-scope-picker";
@@ -22,7 +22,6 @@ export function ScopePicker({
   docs = "tokens.scope",
   emptyNote,
   notice,
-  renderMeta,
   teamPickable = true,
   loading = false,
 }: {
@@ -36,7 +35,6 @@ export function ScopePicker({
   docs?: DocsTopic;
   emptyNote?: React.ReactNode;
   notice?: React.ReactNode;
-  renderMeta?: (node: ScopeNode) => React.ReactNode;
 }) {
   const t = useTranslations("tokens.picker");
   const state = useScopePicker({
@@ -115,7 +113,6 @@ export function ScopePicker({
               disabled={disabled}
               teamPickable={teamPickable}
               environmentsExpressible={selection.environmentIds !== undefined}
-              renderMeta={renderMeta}
             />
           )}
         </>

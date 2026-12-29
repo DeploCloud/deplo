@@ -204,17 +204,7 @@ export function Tile({
 }
 
 /** Deplo's mark on its own, `x`, `y` its centre. */
-export function Mark({
-  x,
-  y,
-  size,
-  ink = INK.strong,
-}: {
-  x: number;
-  y: number;
-  size: number;
-  ink?: string;
-}) {
+export function Mark({ x, y, size }: { x: number; y: number; size: number }) {
   return (
     <svg
       x={x - size / 2}
@@ -223,7 +213,7 @@ export function Mark({
       height={size}
       viewBox={MARK_VIEWBOX}
     >
-      <path d={MARK_PATH} fill={ink} />
+      <path d={MARK_PATH} fill={INK.strong} />
     </svg>
   );
 }
@@ -292,7 +282,6 @@ export function AgentTile({
 /** A server: a case with its bays, standing on `y`. */
 export function Rack({
   x,
-  y = 138,
   w = 50,
   units = 4,
   ink = INK.line,
@@ -301,7 +290,6 @@ export function Rack({
   dash,
 }: {
   x: number;
-  y?: number;
   w?: number;
   units?: number;
   ink?: string;
@@ -310,7 +298,7 @@ export function Rack({
   dash?: string;
 }) {
   const h = units * 17 + 9;
-  const top = y - h;
+  const top = 138 - h;
   return (
     <>
       <Plate x={x} y={top} w={w} h={h} q={5} ink={ink} dash={dash} />
@@ -387,20 +375,18 @@ export function Cylinder({
   y,
   w = 22,
   h = 28,
-  ink = INK.text,
 }: {
   x: number;
   y: number;
   w?: number;
   h?: number;
-  ink?: string;
 }) {
   const e = 4.5;
   const l = x - w / 2;
   const t = y - h;
   const band = (at: number) => `M${l} ${at}A${w / 2} ${e} 0 0 0 ${l + w} ${at}`;
   return (
-    <g stroke={ink} fill={INK.fill}>
+    <g stroke={INK.text} fill={INK.fill}>
       <path
         d={`M${l} ${t + e}V${y - e}A${w / 2} ${e} 0 0 0 ${l + w} ${y - e}V${t + e}`}
       />
@@ -455,31 +441,26 @@ export function Padlock({
 }
 
 /** A filled round marker, cut out of what is behind it. */
-export function Badge({
-  x,
-  y,
-  r = 10,
-  ink = LIVE,
-  icon = Check,
-}: {
-  x: number;
-  y: number;
-  r?: number;
-  ink?: string;
-  icon?: LucideIcon;
-}) {
+export function Badge({ x, y, r = 10 }: { x: number; y: number; r?: number }) {
   return (
     <g data-scale="">
       <circle
         cx={x}
         cy={y}
         r={r}
-        fill={ink}
+        fill={LIVE}
         stroke={INK.page}
         strokeWidth={r * 0.4}
         paintOrder="stroke"
       />
-      <Glyph icon={icon} x={x} y={y} size={r * 1.15} ink={INK.page} width={3} />
+      <Glyph
+        icon={Check}
+        x={x}
+        y={y}
+        size={r * 1.15}
+        ink={INK.page}
+        width={3}
+      />
     </g>
   );
 }

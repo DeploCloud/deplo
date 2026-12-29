@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { useTranslations, type createTranslator } from "next-intl";
 import { gql } from "@/lib/graphql-client";
 import type { Messages } from "@/lib/i18n/catalog";
-import { cn } from "@/lib/utils";
 
 // backups.recoveryKey, from useTranslations.
 type RecoveryKeyWords = ReturnType<
@@ -76,13 +75,11 @@ export function RecoveryKeyNudge({
   title,
   description,
   onSaved,
-  className,
 }: {
   destinationId: string;
   title?: string;
   description?: string;
   onSaved?: () => void;
-  className?: string;
 }) {
   const t = useTranslations("backups.recoveryKey");
   const [pending, startTransition] = React.useTransition();
@@ -99,10 +96,7 @@ export function RecoveryKeyNudge({
           onSaved?.();
         })
       }
-      className={cn(
-        "flex w-full items-start gap-2 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/5 p-3 text-left transition-colors hover:bg-[var(--warning)]/10",
-        className,
-      )}
+      className="flex w-full items-start gap-2 rounded-xl border border-[var(--warning)]/30 bg-[var(--warning)]/5 p-3 text-left transition-colors hover:bg-[var(--warning)]/10"
     >
       <KeyRound className="mt-0.5 size-3.5 shrink-0 text-[var(--warning)]" />
       <span className="min-w-0 flex-1 space-y-0.5">

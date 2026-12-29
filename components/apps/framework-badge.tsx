@@ -24,21 +24,14 @@ export function FrameworkBadge({
 export function FrameworkRow({
   id,
   caption,
-  className,
 }: {
   id: string | null | undefined;
   caption?: React.ReactNode;
-  className?: string;
 }) {
   const framework = frameworkById(id);
   if (!framework) return null;
   return (
-    <div
-      className={cn(
-        "flex items-center gap-3 rounded-xl border border-border p-3",
-        className,
-      )}
-    >
+    <div className="flex items-center gap-3 rounded-xl border border-border p-3">
       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-strong">
         <FrameworkIcon id={framework.id} className="size-4" />
       </span>
@@ -54,14 +47,9 @@ export function FrameworkRow({
   );
 }
 
-export function FrameworkRowSkeleton({ className }: { className?: string }) {
+export function FrameworkRowSkeleton() {
   return (
-    <div
-      className={cn(
-        "flex items-center gap-3 rounded-xl border border-border p-3",
-        className,
-      )}
-    >
+    <div className="flex items-center gap-3 rounded-xl border border-border p-3">
       <Skeleton className="size-8 shrink-0 rounded-lg" />
       <span className="min-w-0 flex-1 space-y-1.5">
         <Skeleton className="h-3.5 w-24" />

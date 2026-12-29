@@ -12,22 +12,18 @@ export function EnvEditButton({
   onClick,
   label,
   tooltip,
-  disabled,
 }: {
   secret: boolean;
   onClick: () => void;
   label?: string;
   tooltip?: string;
-  disabled?: boolean;
 }) {
   const t = useTranslations("env");
-  const blocked = Boolean(disabled);
   const button = (
     <Button
       variant="ghost"
       size="icon-sm"
-      disabled={blocked}
-      onClick={blocked ? undefined : onClick}
+      onClick={onClick}
       aria-label={secret ? t("fields.editNote") : (label ?? t("fields.edit"))}
     >
       <Pencil className="size-4" />

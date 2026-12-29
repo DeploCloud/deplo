@@ -28,7 +28,6 @@ export function SettingCard({
 export function SettingItem({
   icon: Icon,
   title,
-  badge,
   description,
   info,
   docs,
@@ -42,7 +41,6 @@ export function SettingItem({
   changed?: boolean;
   icon: React.ComponentType<{ className?: string }>;
   title: React.ReactNode;
-  badge?: React.ReactNode;
   description?: React.ReactNode;
   info?: React.ReactNode;
   docs?: DocsTopic;
@@ -59,7 +57,6 @@ export function SettingItem({
             <FieldLabel htmlFor={htmlFor} info={info} docs={docs}>
               {title}
             </FieldLabel>
-            {badge}
             <ChangedDot show={changed} />
           </div>
           {description && (

@@ -64,7 +64,6 @@ function TeamForm({
             <AvatarPicker
               label={t("changePicture")}
               hasImage={Boolean(avatar.url)}
-              quiet
               sources={{
                 team: true,
                 choice: avatar.choice,

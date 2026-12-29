@@ -2,8 +2,6 @@
 
 import { motion, useReducedMotionConfig } from "motion/react";
 
-import { cn } from "@/lib/utils";
-
 export type StatusTone = "ok" | "warn" | "bad";
 
 const COLOR: Record<StatusTone, string> = {
@@ -31,21 +29,12 @@ function Ripple({ delay }: { delay: number }) {
 }
 
 // A disc that pops in, draws its check (or "!"), then keeps two rings rippling out of it.
-export function StatusMark({
-  tone,
-  className,
-}: {
-  tone: StatusTone;
-  className?: string;
-}) {
+export function StatusMark({ tone }: { tone: StatusTone }) {
   const still = useReducedMotionConfig();
   return (
     <span
       aria-hidden
-      className={cn(
-        "relative grid size-20 shrink-0 place-items-center",
-        className,
-      )}
+      className="relative grid size-20 shrink-0 place-items-center"
       style={{ color: COLOR[tone] }}
     >
       <Ripple delay={0.6} />

@@ -96,12 +96,10 @@ export function TeamAvatar({
 export function TeamAvatarStack({
   teams,
   max = 3,
-  size = "md",
   className = "border-card",
 }: {
   teams: { id: string; name: string; avatarUrl?: string | null }[];
   max?: number;
-  size?: AvatarSize;
   /** Border colour: the surface the stack sits on, so each avatar cuts the next. */
   className?: string;
 }) {
@@ -120,7 +118,7 @@ export function TeamAvatarStack({
             <TeamAvatar
               name={team.name}
               avatarUrl={team.avatarUrl}
-              size={size}
+              size="md"
               className={cn("border-2", className)}
             />
           </motion.span>
@@ -130,7 +128,7 @@ export function TeamAvatarStack({
             key="rest"
             className={cn(
               "relative grid place-items-center rounded-full border-2 bg-[color-mix(in_srgb,var(--foreground)_12%,var(--secondary))] font-medium text-foreground tabular-nums",
-              SIZE[size],
+              SIZE.md,
               className,
             )}
             {...enter}

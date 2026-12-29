@@ -1,12 +1,10 @@
-import { cn } from "@/lib/utils";
-
-export function RobotMark({ className }: { className?: string }) {
+export function RobotMark() {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden
-      className={cn("size-4 shrink-0", className)}
+      className="size-4 shrink-0"
     >
       <line
         x1="12"

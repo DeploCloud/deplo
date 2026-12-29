@@ -292,7 +292,6 @@ export function TextField({
   placeholder,
   help,
   docs,
-  disabled,
   className,
 }: {
   label: string;
@@ -301,7 +300,6 @@ export function TextField({
   placeholder?: string;
   help?: string;
   docs?: DocsTopic;
-  disabled?: boolean;
   className?: string;
 }) {
   const id = React.useId();
@@ -314,7 +312,6 @@ export function TextField({
         id={id}
         value={value}
         placeholder={placeholder}
-        disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         className="font-mono text-xs"
       />

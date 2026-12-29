@@ -58,11 +58,9 @@ export const CHANNEL_BRAND: Record<NotificationChannel, ChannelBrand> = {
 export function ChannelMark({
   channel,
   className,
-  iconClassName,
 }: {
   channel: NotificationChannel;
   className?: string;
-  iconClassName?: string;
 }) {
   const brand = CHANNEL_BRAND[channel];
   const Icon = brand.icon;
@@ -75,11 +73,9 @@ export function ChannelMark({
       style={{ backgroundColor: brand.bg, color: brand.fg }}
     >
       {Icon ? (
-        <Icon className={cn("size-4.5", iconClassName)} />
+        <Icon className="size-4.5" />
       ) : (
-        <span
-          className={cn("text-sm leading-none font-semibold", iconClassName)}
-        >
+        <span className="text-sm leading-none font-semibold">
           {brand.initial}
         </span>
       )}

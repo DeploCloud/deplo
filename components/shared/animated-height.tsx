@@ -95,13 +95,7 @@ export function AnimatedHeight({
   );
 }
 
-export function AnimatedWidth({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+export function AnimatedWidth({ children }: { children: React.ReactNode }) {
   const [el, setEl] = React.useState<HTMLSpanElement | null>(null);
   const { size, growing, landed } = useGrowingSize(el, "inlineSize", true);
   // A value of our own: the animate prop never writes a width that did not change, so 0 would stay "auto".
@@ -121,7 +115,7 @@ export function AnimatedWidth({
 
   return (
     <motion.span className="flex overflow-hidden" style={{ width }}>
-      <span ref={setEl} className={cn("flex w-max shrink-0", className)}>
+      <span ref={setEl} className="flex w-max shrink-0">
         {children}
       </span>
     </motion.span>

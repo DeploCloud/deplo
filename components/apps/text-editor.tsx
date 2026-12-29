@@ -29,14 +29,12 @@ export function TextEditor({
   onChange,
   readOnly = false,
   minHeight = 360,
-  maxHeight = EDITOR_MAX_HEIGHT,
   language = null,
 }: {
   value: string;
   onChange: (value: string) => void;
   readOnly?: boolean;
   minHeight?: number;
-  maxHeight?: string;
   language?: EditorLanguage | null;
 }) {
   const hostRef = React.useRef<HTMLDivElement | null>(null);
@@ -66,7 +64,7 @@ export function TextEditor({
         deploSyntaxHighlighting,
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
         EditorView.theme({
-          "&": { maxHeight },
+          "&": { maxHeight: EDITOR_MAX_HEIGHT },
           ".cm-scroller": { minHeight: `${minHeight}px`, overflow: "auto" },
         }),
         deploTheme,

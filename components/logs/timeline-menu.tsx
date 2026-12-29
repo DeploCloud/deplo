@@ -81,13 +81,11 @@ export function TimelineMenu({
   onChange,
   maxDays,
   disabled = false,
-  disabledReason,
 }: {
   value: LogTimeline;
   onChange: (next: LogTimeline) => void;
   maxDays: number;
   disabled?: boolean;
-  disabledReason?: string;
 }) {
   const t = useTranslations("monitoring.logs.timeline");
   const ranges = rangesFor(maxDays);
@@ -113,7 +111,7 @@ export function TimelineMenu({
 
   if (disabled) {
     return (
-      <SimpleTooltip content={disabledReason ?? t("needsUpdate")}>
+      <SimpleTooltip content={t("needsUpdate")}>
         <span className="inline-flex">{trigger}</span>
       </SimpleTooltip>
     );

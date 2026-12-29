@@ -36,11 +36,9 @@ export const DEFAULT_GIT_DEPLOY_OPTIONS: GitDeployOptionsValue = {
 export function GitDeployOptions({
   value,
   onChange,
-  disabled,
 }: {
   value: GitDeployOptionsValue;
   onChange: (next: GitDeployOptionsValue) => void;
-  disabled?: boolean;
 }) {
   const t = useTranslations("newApp.gitOptions");
   const set = (patch: Partial<GitDeployOptionsValue>) =>
@@ -55,7 +53,6 @@ export function GitDeployOptions({
         <Select
           value={value.triggerType}
           onValueChange={(v) => set({ triggerType: v as GitTriggerType })}
-          disabled={disabled}
         >
           <SelectTrigger>
             <SelectValue />
@@ -92,7 +89,6 @@ export function GitDeployOptions({
           <Switch
             checked={value.submodules}
             onCheckedChange={(v) => set({ submodules: v })}
-            disabled={disabled}
           />
         </div>
       </div>
@@ -109,7 +105,6 @@ export function GitDeployOptions({
           onChange={(e) => set({ watchPaths: e.target.value })}
           placeholder={"apps/web/**\npackages/ui/**"}
           rows={3}
-          disabled={disabled}
         />
       </div>
     </div>

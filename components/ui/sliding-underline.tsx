@@ -145,14 +145,8 @@ function SlidingIndicator({
   );
 }
 
-export function SlidingUnderline({
-  rect,
-  className,
-}: {
-  rect: SlideRect | null;
-  className?: string;
-}) {
-  return <SlidingIndicator rect={rect} className={className} underline />;
+export function SlidingUnderline({ rect }: { rect: SlideRect | null }) {
+  return <SlidingIndicator rect={rect} underline />;
 }
 
 export function SlidingBackground(props: {

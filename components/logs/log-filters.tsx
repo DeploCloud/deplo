@@ -138,16 +138,14 @@ export function LogLevelFilter({
   values,
   counts,
   onChange,
-  className,
 }: {
   facet: EnvFacet<FilterableLogLine>;
   values: string[];
   counts?: Record<string, number>;
   onChange: (values: string[]) => void;
-  className?: string;
 }) {
   return (
-    <div className={cn("flex w-36 shrink-0 items-center", className)}>
+    <div className="flex w-36 shrink-0 items-center">
       <FacetMenu
         facet={facet}
         values={values}

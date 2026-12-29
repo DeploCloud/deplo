@@ -14,24 +14,15 @@ export const DRAG_DROP_ANIMATION: DropAnimation = {
   }),
 };
 
-import { cn } from "@/lib/utils";
-
 export function DragStack({
   count,
-  className,
   children,
 }: {
   count: number;
-  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "pointer-events-none relative rotate-[1.5deg] cursor-grabbing",
-        className,
-      )}
-    >
+    <div className="pointer-events-none relative rotate-[1.5deg] cursor-grabbing">
       {count > 2 && (
         <div
           aria-hidden

@@ -70,13 +70,7 @@ function LinkifiedText({
   );
 }
 
-function LevelChip({
-  level,
-  className,
-}: {
-  level: LogLevel;
-  className?: string;
-}) {
+function LevelChip({ level }: { level: LogLevel }) {
   return (
     <span
       className={cn(
@@ -84,7 +78,6 @@ function LevelChip({
         "inline-flex shrink-0 items-center justify-center self-start rounded select-none",
         "text-[length:calc(var(--log-fs)*0.77)] leading-none font-semibold tracking-wide uppercase",
         LEVEL_BADGE_CLASS[level] ?? "bg-zinc-700/30 text-zinc-300",
-        className,
       )}
     >
       {LEVEL_LABEL[level] ?? level}

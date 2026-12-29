@@ -57,22 +57,15 @@ const SHOT = "block h-auto w-full max-w-none";
 export function UpdateHero({
   mark,
   rise = 0,
-  className,
   children,
 }: {
   mark?: string;
   /** How far the update under way is, 0 to 1: the horizon climbs with it. */
   rise?: number;
-  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section
-      className={cn(
-        "update-ground @container relative isolate overflow-hidden rounded-3xl",
-        className,
-      )}
-    >
+    <section className="update-ground @container relative isolate overflow-hidden rounded-3xl">
       <UpdateSky rise={rise} />
       <div className="relative @4xl:min-h-100">
         <div className="flex flex-col p-6 @4xl:min-h-100 @4xl:max-w-[28rem] @4xl:py-9 @4xl:ps-10 @4xl:pe-0">

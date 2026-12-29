@@ -110,7 +110,6 @@ function ProfileCard({ user }: { user: PublicUser }) {
       <AvatarPicker
         label={t("changePicture")}
         hasImage={Boolean(avatar.url?.startsWith("data:"))}
-        quiet
         sources={{
           choice: avatar.choice,
           letters: avatarInitials(user.name, user.username),

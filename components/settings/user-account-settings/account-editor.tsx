@@ -64,7 +64,6 @@ export function UserAccountSettings({
   user,
   seed,
   isSelf,
-  showHeader = true,
   onCancel,
   onSaved,
   onDeleted,
@@ -72,7 +71,6 @@ export function UserAccountSettings({
   user: EditUserSeedUser;
   seed?: EditUserSeedFlags;
   isSelf: boolean;
-  showHeader?: boolean;
   onCancel?: () => void;
   onSaved?: () => void;
   onDeleted?: () => void;
@@ -300,15 +298,13 @@ export function UserAccountSettings({
 
   return (
     <>
-      {showHeader && (
-        <AccountHeader
-          user={user}
-          isOwner={isOwner}
-          isAdmin={savedGrants.isInstanceAdmin}
-          suspended={suspended}
-          email={detail?.email}
-        />
-      )}
+      <AccountHeader
+        user={user}
+        isOwner={isOwner}
+        isAdmin={savedGrants.isInstanceAdmin}
+        suspended={suspended}
+        email={detail?.email}
+      />
 
       <form className="grid gap-4" onSubmit={onSubmit}>
         {!ready ? (

@@ -99,7 +99,6 @@ export function RollbackButton({
   commitMessage,
   can,
   rebuild = false,
-  size = "sm",
 }: {
   id: string;
   appSlug: string;
@@ -107,7 +106,6 @@ export function RollbackButton({
   commitMessage?: string;
   can: boolean;
   rebuild?: boolean;
-  size?: "sm" | "default";
 }) {
   const t = useTranslations("app.rollback");
   const [open, setOpen] = React.useState(false);
@@ -115,7 +113,7 @@ export function RollbackButton({
   if (!can) {
     return (
       <CapabilityTip cap="rollback_apps">
-        <Button variant="outline" size={size} disabled>
+        <Button variant="outline" size="sm" disabled>
           <RotateCcwClock className="size-4" />
           <CompactLabel>{t("button")}</CompactLabel>
         </Button>
@@ -125,7 +123,7 @@ export function RollbackButton({
 
   return (
     <>
-      <Button variant="outline" size={size} onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <RotateCcwClock className="size-4" />
         <CompactLabel>{t("button")}</CompactLabel>
       </Button>
