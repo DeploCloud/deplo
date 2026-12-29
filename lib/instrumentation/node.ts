@@ -1,4 +1,6 @@
 import { UpdateRefusedError } from "@/lib/db/update-stops";
+import { startMaintenanceSweeps, startTunnelChecks } from "./recurring-checks";
+import { releaseLeasesOnExit } from "./shutdown";
 
 export async function register(): Promise<void> {
   try {
@@ -329,104 +331,7 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] Deplo move pause sweep startup failed:", e);
   }
-  // A Deplo update rewrites this host's proxy stack; apps' Cloudflare Tunnel connectors come back here.
-  {
-    const g = globalThis as { __deploTunnelRestore?: boolean };
-    if (!g.__deploTunnelRestore) {
-      g.__deploTunnelRestore = true;
-      const run = async () => {
-        const { instanceFrozen } = await import("@/lib/data/deplo-move/freeze");
-        if (await instanceFrozen()) return;
-        const { restoreTunnelConnectors } =
-          await import("@/lib/data/dns-providers/tunnels");
-        const n = await restoreTunnelConnectors();
-        if (n > 0)
-          console.log(`[deplo] restored ${n} Cloudflare Tunnel connector(s)`);
-        // A hostname follows its App to the server it runs on, and every tunnel routes as Deplo derives it.
-        const { reconcileTunnelDomains } =
-          await import("@/lib/data/dns-providers/follow");
-        await reconcileTunnelDomains();
-      };
-      const tick = () =>
-        void run().catch((e) =>
-          console.error("[deplo] tunnel connector check failed:", e),
-        );
-      setInterval(tick, 10 * 60 * 1000).unref?.();
-      setTimeout(tick, 60_000).unref?.();
-    }
-  }
-  {
-    const g = globalThis as { __deploCertSweep?: boolean };
-    if (!g.__deploCertSweep) {
-      g.__deploCertSweep = true;
-      try {
-        const { sweepExpiringAgentCerts } =
-          await import("@/lib/agent/cert-renewal");
-        const { runMaintenanceSweep } =
-          await import("@/lib/notify/maintenance");
-        const run = () => {
-          void sweepExpiringAgentCerts().catch((e) =>
-            console.error("[cert-renewal] sweep failed:", e),
-          );
-          void runMaintenanceSweep().catch((e) =>
-            console.error("[deplo] maintenance sweep failed:", e),
-          );
-        };
-        setInterval(run, 12 * 60 * 60 * 1000).unref?.();
-        setTimeout(run, 60_000).unref?.();
-      } catch (e) {
-        console.error("[deplo] cert-renewal sweep startup failed:", e);
-      }
-    }
-  }
-  const { holdExitUntil } = await import("@/lib/instrumentation/hold-exit");
-  const { stopAcquiringLeases } = await import("@/lib/scheduler/lease");
-  for (const sig of ["SIGTERM", "SIGINT"] as const) {
-    process.once(sig, () => {
-      // A recreated container has a new hostname, so a lease left behind blocks its successor for 2h.
-      stopAcquiringLeases();
-      const done = Promise.allSettled([
-        import("@/lib/monitoring/supervisor").then(({ stopMetricsStreams }) =>
-          stopMetricsStreams(),
-        ),
-        import("@/lib/backups/scheduler").then(
-          ({ releaseBackupSchedulerLease }) => releaseBackupSchedulerLease(),
-        ),
-        import("@/lib/docker-cleanup/scheduler").then(
-          ({ releaseDockerCleanupLease }) => releaseDockerCleanupLease(),
-        ),
-        import("@/lib/previews/reaper").then(({ releasePreviewReaperLease }) =>
-          releasePreviewReaperLease(),
-        ),
-        import("@/lib/data/team-lifecycle/sweep").then(
-          ({ releaseLifecycleLease }) => releaseLifecycleLease(),
-        ),
-        import("@/lib/crons/scheduler").then(({ releaseCronSchedulerLease }) =>
-          releaseCronSchedulerLease(),
-        ),
-        import("@/lib/extensions/schedules").then(
-          ({ stopExtensionScheduler }) => stopExtensionScheduler(),
-        ),
-        import("@/lib/security-updates/scheduler").then(
-          ({ releaseSecurityUpdatesLease }) => releaseSecurityUpdatesLease(),
-        ),
-        import("@/lib/auto-updates/scheduler").then(
-          ({ releaseAutoUpdateLease }) => releaseAutoUpdateLease(),
-        ),
-        import("@/lib/notify/maintenance").then(({ releaseMaintenanceLease }) =>
-          releaseMaintenanceLease(),
-        ),
-        import("@/lib/data/migration-runner/run-loop").then(
-          ({ releaseMigrationRunnerLease }) => releaseMigrationRunnerLease(),
-        ),
-        import("@/lib/graphql/pubsub").then(({ stopPubSubBridge }) =>
-          stopPubSubBridge(),
-        ),
-        import("@/lib/infra/agent-link/listener").then(
-          ({ stopAgentLinkListener }) => stopAgentLinkListener(),
-        ),
-      ]);
-      holdExitUntil(done, 3000);
-    });
-  }
+  startTunnelChecks();
+  await startMaintenanceSweeps();
+  await releaseLeasesOnExit();
 }
