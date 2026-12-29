@@ -1,5 +1,7 @@
 import { Rocket } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useAppNav } from "@/components/apps/app-nav-store";
+import { StoreManagedCard } from "@/components/apps/settings/store-managed-card";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { SettingsLoading } from "@/components/apps/settings/settings-loading";
 import { DeploymentSettingsForm } from "@/components/apps/settings/deployment-settings-form/deployment-settings-form";
@@ -34,6 +36,14 @@ const INSTALLATION = {
 
 export default function Loading() {
   const t = useTranslations("appSettings");
+  const nav = useAppNav();
+  if (nav?.storeManaged)
+    return (
+      <SettingsLoading className="space-y-4">
+        <SettingsSection icon={Rocket} title={t("deployment")} />
+        <StoreManagedCard slug={nav.slug} />
+      </SettingsLoading>
+    );
   return (
     <SettingsLoading className="space-y-4">
       <SettingsSection

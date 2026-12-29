@@ -52,8 +52,11 @@ export default async function AppPullRequestsSettingsPage(
             </p>
             <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
               {t("pullRequests.deploysFrom", {
-                source:
-                  project.source === "docker-image" ? "image" : project.source,
+                source: project.storeManaged
+                  ? "store"
+                  : project.source === "docker-image"
+                    ? "image"
+                    : project.source,
               })}
             </p>
             <div>

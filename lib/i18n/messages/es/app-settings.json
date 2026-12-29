@@ -17,7 +17,7 @@
   },
   "pullRequests": {
     "needsGithub": "Las vistas previas de pull requests necesitan un repositorio de GitHub",
-    "deploysFrom": "Esta App hace deploy desde {source, select, image {una imagen ya construida} upload {un archivo subido} compose {un archivo compose} other {una URL de Git simple}}, así que {brand} nunca recibe sus pull requests. Conéctala a un repositorio de GitHub y estos ajustes se activan."
+    "deploysFrom": "Esta App hace deploy desde {source, select, image {una imagen ya construida} upload {un archivo subido} compose {un archivo compose} store {la App Store} other {una URL de Git simple}}, así que {brand} nunca recibe sus pull requests. Conéctala a un repositorio de GitHub y estos ajustes se activan."
   },
   "general": {
     "nameRequired": "La App necesita un nombre",
@@ -266,7 +266,7 @@
   },
   "resources": {
     "title": "Límites de recursos",
-    "stackDescription": "Limita cuánto del host puede usar cada servicio de este stack. Vacío significa sin límite; gana el límite compose del propio servicio.",
+    "stackDescription": "Limita cuánto del host puede usar cada servicio de esta App. Vacío significa sin límite; gana el límite del propio servicio.",
     "description": "Limita cuánto del host puede usar {noun, select, database {esta base de datos} other {esta App}}. Vacío significa sin límite.",
     "appliedRedeploy": "Se aplica en el próximo deploy.",
     "clearAll": "Vaciar todo",
@@ -374,5 +374,82 @@
     "title": "Reconstruir desde cero",
     "description": "Los volúmenes, dominios y datos no se tocan, y la versión actual sigue sirviendo hasta que el nuevo build esté listo.",
     "starting": "Iniciando la reconstrucción"
+  },
+  "updates": {
+    "keeps": "{brand} mantiene esta App actualizada desde la App Store.",
+    "version": "Versión {version}",
+    "open": "Ver las actualizaciones",
+    "needsYou": "La versión {version} necesita una decisión tuya",
+    "state": {
+      "latest": "Actualizada",
+      "latestBody": "Es la versión más reciente de la App Store.",
+      "available": "La versión {version} está disponible",
+      "security": "Actualización de seguridad a la versión {version}"
+    },
+    "when": {
+      "soon": "{brand} la instala por sí solo en el plazo de un día.",
+      "from": "{brand} la instala por sí solo a partir del {date}.",
+      "stopped": "{brand} la instala por sí solo cuando la App esté en ejecución.",
+      "off": "Las actualizaciones automáticas están desactivadas, así que te espera.",
+      "held": "{brand} no vuelve a intentar esta versión por sí solo, así que te espera.",
+      "needsYou": "{brand} no la instala por sí solo. Lee esto primero:"
+    },
+    "auto": {
+      "title": "Actualizaciones automáticas",
+      "description": "Las versiones nuevas se instalan solas de noche, unos días después de salir. Las de seguridad no esperan.",
+      "info": "Antes de cada actualización {brand} copia los datos de la App. Si la nueva versión no funciona, vuelve la anterior con sus datos."
+    },
+    "update": {
+      "action": "Actualizar ahora",
+      "title": "¿Actualizar a la versión {version}?",
+      "body": "La App está <strong>sin conexión</strong> mientras {brand} copia sus datos. Si la nueva versión no funciona, vuelve la anterior."
+    },
+    "back": {
+      "action": "Volver atrás",
+      "title": "¿Volver a la versión {version}?",
+      "body": "La App está sin conexión mientras {brand} recupera la versión {version}, con sus datos del <strong>{date}</strong>.",
+      "lost": "Todo lo que se escribió en la App desde entonces se pierde."
+    },
+    "running": {
+      "title": "Actualizando a la versión {version}",
+      "back": "Volviendo a la versión {version}",
+      "leave": "Sigue aunque salgas de esta página."
+    },
+    "phase": {
+      "starting": "Preparando",
+      "copying": "Copiando los datos de la App, que por ahora está sin conexión",
+      "before": "Preparando los datos para la nueva versión",
+      "deploying": "Iniciando la nueva versión",
+      "after": "Terminando la actualización",
+      "checking": "Comprobando que la App funciona",
+      "restoring": "Recuperando la versión anterior y sus datos"
+    },
+    "last": {
+      "done": "Actualizada a la versión {version}",
+      "doneAuto": "Instalada por sí sola {ago}.",
+      "doneYou": "Instalada {ago}.",
+      "failed": "La actualización a la versión {version} no funcionó",
+      "failedBody": "{brand} recuperó la versión {version} con sus datos, {ago}.",
+      "stuck": "La versión {version} aún no ha vuelto",
+      "stuckBody": "La actualización no funcionó y {brand} no pudo recuperar los datos de la App. La copia está a salvo.",
+      "undone": "De vuelta a la versión {version}",
+      "undoneBody": "Volviste atrás desde la versión {version}, {ago}."
+    },
+    "customize": {
+      "action": "Personalizar",
+      "description": "Cambia tú cómo está hecha la App. A partir de ahí {brand} deja de actualizarla.",
+      "title": "¿Personalizar esta App?",
+      "body": "La App sigue funcionando igual y la editas tú, en <strong>Deploys</strong> dentro de su configuración.",
+      "cost": "Las actualizaciones se detienen, también las de seguridad, y no puedes volver a una versión anterior.",
+      "done": "Ahora la App la editas tú"
+    },
+    "manage": {
+      "title": "Deja que {brand} la mantenga actualizada",
+      "description": "La App es la versión {version} de la App Store, sin cambios, así que {brand} puede actualizarla por ti.",
+      "action": "Activar",
+      "confirm": "¿Dejar que {brand} mantenga esta App actualizada?",
+      "body": "Las versiones nuevas se instalan solas, tras copiar los datos. Para volver a editar la App, usa <strong>Personalizar</strong>.",
+      "done": "{brand} mantiene ahora la App actualizada"
+    }
   }
 }

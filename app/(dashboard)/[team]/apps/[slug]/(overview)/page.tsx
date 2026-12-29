@@ -11,6 +11,7 @@ import { DataCopyNotice } from "@/components/shared/data-copy-notice";
 import { listDeployments } from "@/lib/data/deployments/deployment-queries";
 import { getAppCoverScreenshot } from "@/lib/data/deployments/screenshot";
 import { ProductionDeploymentCard } from "@/components/apps/production-deployment-card";
+import { StoreUpdateLine } from "@/components/apps/store-update-line";
 import { RepoLinkNotice } from "@/components/apps/repo-link-notice";
 import { repoCredentialMissing } from "@/lib/utils";
 import { RecentDeployments } from "@/components/apps/recent-deployments";
@@ -67,6 +68,12 @@ export default async function AppOverview(
           slug={slug}
           repoName={project.repo.repo || project.repo.url}
         />
+      )}
+
+      {project.storeManaged && (
+        <Suspense fallback={null}>
+          <StoreUpdateLine appId={project.id} slug={slug} />
+        </Suspense>
       )}
 
       <Suspense fallback={null}>

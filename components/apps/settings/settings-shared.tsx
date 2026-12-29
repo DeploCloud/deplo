@@ -41,7 +41,7 @@ export function RowsCard({
   children,
 }: {
   icon: React.ComponentType<{ className?: string }>;
-  title: string;
+  title: React.ReactNode;
   info?: React.ReactNode;
   docs?: DocsTopic;
   danger?: boolean;

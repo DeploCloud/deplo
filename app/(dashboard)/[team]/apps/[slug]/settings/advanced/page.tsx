@@ -3,6 +3,7 @@ import { getAppTraefikLabels } from "@/lib/data/apps/traefik-labels";
 import { canConfigureTraefik } from "@/lib/membership";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { Hammer, SlidersHorizontal, Sparkles } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { deployHookUrlMasked } from "@/lib/data/deployments/deploy-hook";
@@ -32,6 +33,11 @@ import { PublishedPortsForm } from "@/components/apps/settings/published-ports-f
 import { CronSettingsForm } from "@/components/crons/cron-settings-form";
 import { BuildCachePanel } from "@/components/apps/settings/build-cache-panel";
 import { BuildServerPanel } from "@/components/apps/settings/build-server-panel";
+import { getStoreAppMatch } from "@/lib/data/app-store/read";
+import {
+  CustomizeRow,
+  KeepUpdatedRow,
+} from "@/components/apps/settings/store-app-rows";
 import { ComposeArgsPanel } from "@/components/apps/settings/compose-args-panel";
 import { DeployHookPanel } from "@/components/apps/settings/deploy-hook-panel";
 import { CapabilityFieldset } from "@/components/apps/app-capabilities";
@@ -190,6 +196,15 @@ export default async function AppAdvancedSettingsPage(
             />
           </CapabilityFieldset>
         )}
+
+        {canConfigure &&
+          (project.storeManaged ? (
+            <CustomizeRow appId={project.id} slug={slug} />
+          ) : (
+            <Suspense fallback={null}>
+              <KeepUpdatedOffer appId={project.id} slug={slug} />
+            </Suspense>
+          ))}
       </RowsCard>
 
       <RowsCard
@@ -223,12 +238,14 @@ export default async function AppAdvancedSettingsPage(
               choices={buildServerChoices}
             />
           )}
-          <ComposeArgsPanel
-            appId={project.id}
-            slug={slug}
-            value={project.composeUpArgs}
-            usesEnvFile={isComposeStack}
-          />
+          {!project.storeManaged && (
+            <ComposeArgsPanel
+              appId={project.id}
+              slug={slug}
+              value={project.composeUpArgs}
+              usesEnvFile={isComposeStack}
+            />
+          )}
           {hookUrl && (
             <DeployHookPanel
               appId={project.id}
@@ -240,7 +257,7 @@ export default async function AppAdvancedSettingsPage(
         <RebuildContainerRow
           appId={project.id}
           slug={slug}
-          source={project.source}
+          source={project.storeManaged ? "docker-image" : project.source}
         />
       </RowsCard>
 
@@ -250,5 +267,20 @@ export default async function AppAdvancedSettingsPage(
 
       <DangerSettings appId={project.id} name={project.name} />
     </section>
+  );
+}
+
+async function KeepUpdatedOffer({
+  appId,
+  slug,
+}: {
+  appId: string;
+  slug: string;
+}) {
+  const match = await getStoreAppMatch(appId);
+  return (
+    match && (
+      <KeepUpdatedRow appId={appId} slug={slug} version={match.version} />
+    )
   );
 }
