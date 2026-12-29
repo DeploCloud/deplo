@@ -1,7 +1,7 @@
 import type { Capability } from "./types/identity";
 import { ALL_CAPABILITIES } from "./types/identity";
 
-export interface CapabilityMeta {
+interface CapabilityMeta {
   label: string;
   description: string;
   keywords?: string;
