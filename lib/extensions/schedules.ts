@@ -1,8 +1,5 @@
 import "server-only";
 
-import { randomBytes } from "node:crypto";
-import { hostname } from "node:os";
-
 import type { Manifest } from "@deplocloud/sdk/manifest";
 import { and, eq, gte, lt } from "drizzle-orm";
 
@@ -16,6 +13,7 @@ import {
 } from "../db/schema/control-plane/extensions";
 import {
   acquireLease,
+  leaseOwner,
   EXTENSION_SCHEDULER_LEASE,
   releaseLease,
 } from "../scheduler/lease";
@@ -41,7 +39,7 @@ const g = globalThis as unknown as { [KEY]?: SchedulerState };
 const state: SchedulerState = (g[KEY] ??= {
   started: false,
   timer: null,
-  owner: `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`,
+  owner: leaseOwner(),
   ticking: false,
   lastFireAt: null,
   going: new Set(),

@@ -1,8 +1,5 @@
 import "server-only";
 
-import { randomBytes } from "node:crypto";
-import { hostname } from "node:os";
-
 import { and, eq, lt, notExists, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
@@ -59,6 +56,7 @@ import type { GitProviderId } from "../types/git";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import {
   acquireLease,
+  leaseOwner,
   MAINTENANCE_SWEEP_LEASE,
   releaseLease,
 } from "../scheduler/lease";
@@ -68,7 +66,7 @@ let sweeping: string | null = null;
 export async function runMaintenanceSweep(): Promise<void> {
   if (await instanceFrozen()) return;
   // One owner per run: a second instance, or a tick that overlaps a slow one, finds it held.
-  const owner = `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
+  const owner = leaseOwner();
   if (!(await acquireLease(MAINTENANCE_SWEEP_LEASE, owner))) return;
   sweeping = owner;
   try {

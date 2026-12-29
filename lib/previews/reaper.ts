@@ -1,10 +1,8 @@
 import "server-only";
 
-import { randomBytes } from "node:crypto";
-import { hostname } from "node:os";
-
 import {
   acquireLease,
+  leaseOwner,
   PREVIEW_REAPER_LEASE,
   releaseLease,
 } from "../scheduler/lease";
@@ -29,10 +27,6 @@ const REAP_BATCH = 50;
 
 const STATE_CHECK_BATCH = 50;
 
-function makeOwner(): string {
-  return `${hostname()}:${process.pid}:${randomBytes(4).toString("hex")}`;
-}
-
 interface ReaperState {
   started: boolean;
   timer: ReturnType<typeof setInterval> | null;
@@ -49,7 +43,7 @@ const g = globalThis as unknown as { [STATE_KEY]?: ReaperState };
 const state: ReaperState = (g[STATE_KEY] ??= {
   started: false,
   timer: null,
-  owner: makeOwner(),
+  owner: leaseOwner(),
   lastSweepAt: 0,
   ticking: false,
   lastRetried: "",
