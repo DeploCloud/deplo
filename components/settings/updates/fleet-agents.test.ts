@@ -2,14 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { createTranslator } from "next-intl";
-
 import { renderServerView } from "@/components/servers/server-test-helpers";
 import { messagesFor } from "@/lib/i18n/catalog";
 import {
   behindDescription,
   FleetBehind,
   type FleetSummary,
-} from "./fleet-agents";
+} from "@/components/settings/updates/fleet-agents";
 
 const fleet = (over: Partial<FleetSummary> = {}): FleetSummary => ({
   expected: "0.5.0",

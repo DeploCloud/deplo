@@ -1,15 +1,8 @@
 "use client";
 
 import * as React from "react";
-import {
-  CheckCircle2,
-  ChevronRight,
-  CircleFadingArrowUp,
-  RefreshCw,
-  TriangleAlert,
-} from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
-
+import { ChevronRight, CircleFadingArrowUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,39 +15,40 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { DisabledTip } from "@/components/ui/tooltip";
 import { CommandLine } from "@/components/shared/code-block";
 import { WarningNotice } from "@/components/shared/warning-notice";
-import { useCooldown, useNow } from "@/components/shared/live-state";
 import { usePoll } from "@/components/shared/use-poll";
 import { installOneLiner } from "@/lib/install-script";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSearchParams } from "@/lib/nav";
-import { Changelog, type Release } from "./deplo-changelog";
-import { FleetBehind, useFleetAgents, type FleetSummary } from "./fleet-agents";
-import { UpdateLogDialog } from "./update-log-dialog";
-import { UpdateDeploConfirm } from "./update-deplo-confirm";
 import {
-  useRunningUpdate,
-  type RunningUpdate,
-} from "@/components/layout/update-state";
-import { Progress } from "@/components/ui/progress";
-import { DocsLink } from "@/components/ui/docs-link";
+  Changelog,
+  type Release,
+} from "@/components/settings/updates/deplo-changelog";
+import {
+  FleetBehind,
+  useFleetAgents,
+  type FleetSummary,
+} from "@/components/settings/updates/fleet-agents";
+import { UpdateLogDialog } from "@/components/settings/updates/update-log-dialog";
+import { UpdateDeploConfirm } from "@/components/settings/updates/update-deplo-confirm";
+import { useRunningUpdate } from "@/components/layout/update-state";
 import { useFormats } from "@/lib/i18n/format";
 import {
   checkDue,
   heroState,
   PRODUCT,
-  type Hero,
-  type HeroTone,
   type RefusedUpdate,
   type UpdateInfo,
-  updateProgress,
-} from "./deplo-updates-state";
-import { Spinner } from "@/components/ui/spinner";
+} from "@/components/settings/updates/deplo-updates-state";
 import type { UpdateLogEntry } from "@/lib/data/update-log";
 import { cn } from "@/lib/utils";
-import { DEPLO_VERSION } from "@/lib/version";
-import { AutoUpdateRow, AutoUpdateRowPending } from "./auto-update-row";
-import { UpdateHero } from "./update-hero";
-import { WhatsNew } from "./whats-new";
+import {
+  AutoUpdateRow,
+  AutoUpdateRowPending,
+} from "@/components/settings/updates/auto-update-row";
+import { UpdateHero } from "@/components/settings/updates/update-hero";
+import { WhatsNew } from "@/components/settings/updates/whats-new";
+import { UpdateUnderWay } from "./update-under-way";
+import { HeroText, TryAgainButton } from "./update-hero-text";
 
 export type { FleetSummary };
 
@@ -445,87 +439,10 @@ export function DeploUpdatesTab({
   );
 }
 
-const PILL = "h-11 rounded-full px-5 text-base max-md:text-base";
+export const PILL = "h-11 rounded-full px-5 text-base max-md:text-base";
 const LIST = "rounded-2xl border border-border bg-card";
 
-const HERO_ICON: Record<HeroTone, React.ReactNode> = {
-  ok: <CheckCircle2 className="size-4.5 shrink-0" />,
-  new: null,
-  busy: <Spinner className="size-4.5 shrink-0" />,
-  warn: <TriangleAlert className="size-4.5 shrink-0" />,
-};
-
-function HeroText({ hero, tip }: { hero: Hero; tip?: React.ReactNode }) {
-  return (
-    <>
-      <p className="flex items-center gap-2 text-sm font-medium text-foreground/80">
-        {HERO_ICON[hero.tone]}
-        {hero.label}
-        {tip}
-      </p>
-      <h2
-        className={cn(
-          "mt-2.5 font-semibold text-balance",
-          !hero.named
-            ? "text-3xl tracking-tight @4xl:text-4xl"
-            : hero.title.length > 12
-              ? "text-4xl tracking-tighter @4xl:text-5xl"
-              : "text-5xl tracking-tighter @4xl:text-6xl",
-        )}
-      >
-        {hero.title}
-      </h2>
-      {hero.line && (
-        <p
-          className="mt-3 max-w-96 text-base text-balance break-words"
-          aria-live="polite"
-        >
-          {hero.line}
-          {hero.docs && (
-            <>
-              {" "}
-              <DocsLink topic={hero.docs} />
-            </>
-          )}
-        </p>
-      )}
-    </>
-  );
-}
-
-const STEP_SECONDS = 10;
-
-// The same hero while Deplo updates itself: how far it is, what it is doing and how long is left.
-function UpdateUnderWay({ run, hero }: { run: RunningUpdate; hero: Hero }) {
-  const t = useTranslations("platform.updates");
-  const format = useFormatter();
-  const { percent, secondsLeft } = updateProgress(run, useNow());
-  // Counted down in tens: a guess to the second would only jump about.
-  const left = Math.ceil(secondsLeft / STEP_SECONDS) * STEP_SECONDS;
-  return (
-    <UpdateHero mark={hero.mark} rise={percent / 100}>
-      <HeroText hero={hero} />
-      <div className="mt-auto max-w-100 pt-6">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 text-sm tabular-nums">
-          <span className="font-medium">
-            {format.number(percent / 100, { style: "percent" })}
-          </span>
-          <span>
-            {left > 60
-              ? t("minutesLeft", { count: Math.round(left / 60) })
-              : t("secondsLeft", { count: left })}
-          </span>
-        </div>
-        <Progress
-          value={percent}
-          working
-          aria-label={hero.label}
-          className="h-1.5 bg-[color-mix(in_srgb,var(--foreground)_18%,transparent)]"
-        />
-      </div>
-    </UpdateHero>
-  );
-}
+export const STEP_SECONDS = 10;
 
 function OpenRow({
   label,
@@ -552,59 +469,7 @@ function OpenRow({
   );
 }
 
-// GitHub answers Deplo a limited number of times an hour: a check is a minute apart, or waits for its reset.
-function TryAgainButton({
-  checking,
-  retryAt,
-  onClick,
-}: {
-  checking: boolean;
-  retryAt: string | null;
-  onClick: () => void;
-}) {
-  const t = useTranslations("platform.updates");
-  const tc = useTranslations("common");
-  const wait = useCooldown(retryAt);
-  return (
-    <DisabledTip content={!checking && wait && t("tryAgainIn", { time: wait })}>
-      <Button
-        type="button"
-        className={PILL}
-        onClick={onClick}
-        disabled={checking || wait !== null}
-      >
-        <Spinner icon={RefreshCw} spinning={checking} className="size-4" />
-        {checking ? t("checking") : tc("tryAgain")}
-      </Button>
-    </DisabledTip>
-  );
-}
-
 const WAITING_POLL_MS = 15_000;
-
-const NO_FLEET: FleetSummary = {
-  expected: "",
-  minimum: "",
-  total: 0,
-  behind: [],
-  updating: false,
-  pausedBy: null,
-};
-
-/** The page itself while the server renders it: what this tab last saw, and nothing to click yet. */
-export function UpdatesLoading() {
-  return (
-    <div inert aria-busy>
-      <DeploUpdatesTab
-        active={false}
-        version={DEPLO_VERSION}
-        fleet={NO_FLEET}
-        saved={null}
-        onOpenGeneral={() => {}}
-      />
-    </div>
-  );
-}
 
 // Shown until an update succeeds (ADR-0041).
 export function RefusedUpdateNotice({ refused }: { refused: RefusedUpdate }) {

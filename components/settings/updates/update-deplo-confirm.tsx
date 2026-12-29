@@ -3,12 +3,11 @@
 import * as React from "react";
 import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useRunningUpdate } from "@/components/layout/update-state";
 import { gqlAction } from "@/lib/graphql-client";
 import type { ActionResult } from "@/lib/result";
-import type { UpdateInfo } from "./deplo-updates-state";
+import type { UpdateInfo } from "@/components/settings/updates/deplo-updates-state";
 
 // The top bar loads this: the type import keeps the Updates page out of its bundle.
 const PRODUCT = "Deplo";

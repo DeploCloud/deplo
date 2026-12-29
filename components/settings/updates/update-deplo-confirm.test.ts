@@ -2,9 +2,11 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-
 import { withIntl } from "@/lib/i18n/render-test-helpers";
-import { UpdateDeploConfirm, type UpdateOffer } from "./update-deplo-confirm";
+import {
+  UpdateDeploConfirm,
+  type UpdateOffer,
+} from "@/components/settings/updates/update-deplo-confirm";
 
 const draw = (offer: UpdateOffer) =>
   renderToStaticMarkup(

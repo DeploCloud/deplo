@@ -1,14 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createFormatter, createTranslator } from "next-intl";
-
 import type { UpdateLogEntry } from "@/lib/data/update-log";
 import { messagesFor } from "@/lib/i18n/catalog";
 import {
   entrySentence as sentence,
   logWhen,
   updateLogActor as actor,
-} from "./update-log-dialog";
+} from "@/components/settings/updates/update-log-dialog";
 
 const t = createTranslator({
   locale: "en",

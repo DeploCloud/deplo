@@ -2,9 +2,8 @@
 
 import * as React from "react";
 import Image from "next/image";
-
 import { cn } from "@/lib/utils";
-import { UpdateSky } from "./update-sky";
+import { UpdateSky } from "@/components/settings/updates/update-sky";
 
 // The drawing's own units: a digit's advance, a dot's, the letters' height.
 const DIGIT = 152;

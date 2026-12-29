@@ -3,7 +3,6 @@
 import * as React from "react";
 import { TriangleAlert } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-
 import { Badge } from "@/components/ui/badge";
 import {
   Accordion,

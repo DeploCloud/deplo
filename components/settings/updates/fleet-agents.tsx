@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "@/components/ui/link";
 import { TriangleAlert } from "lucide-react";
 import { useTranslations, type createTranslator } from "next-intl";
-
 import { Button } from "@/components/ui/button";
 import { usePoll } from "@/components/shared/use-poll";
 import {

@@ -3,19 +3,21 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "next-intl";
-
 import { messagesFor } from "@/lib/i18n/catalog";
 import { withIntl } from "@/lib/i18n/render-test-helpers";
 import { renderServerView } from "@/components/servers/server-test-helpers";
-import { UpdateHero } from "./update-hero";
+import { UpdateHero } from "@/components/settings/updates/update-hero";
 import {
   checkDue,
   heroState as hero,
   releaseName,
   updateProgress,
-} from "./deplo-updates-state";
-import { DeploUpdatesTab, RefusedUpdateNotice } from "./deplo-updates-tab";
-import type { FleetSummary } from "./fleet-agents";
+} from "@/components/settings/updates/deplo-updates-state";
+import {
+  DeploUpdatesTab,
+  RefusedUpdateNotice,
+} from "@/components/settings/updates/deplo-updates-tab";
+import type { FleetSummary } from "@/components/settings/updates/fleet-agents";
 
 const t = createTranslator({
   locale: "en",

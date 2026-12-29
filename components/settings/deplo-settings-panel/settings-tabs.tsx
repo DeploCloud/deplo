@@ -13,10 +13,10 @@ import {
 } from "@/components/ui/tabs";
 import {
   DeploUpdatesTab,
-  UpdatesLoading,
   type FleetSummary,
   type UpdatesData,
-} from "@/components/settings/deplo-updates-tab";
+} from "@/components/settings/updates/deplo-updates-tab";
+import { UpdatesLoading } from "@/components/settings/updates/updates-loading";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { BetaChip } from "@/components/shared/beta-chip";
@@ -26,7 +26,7 @@ import type { InstanceSettings } from "@/lib/data/instance-settings/settings-sto
 import type { NetworkLogDays } from "@/lib/data/hosting/server-setup";
 import { leavePage } from "@/components/apps/unsaved-changes-guard";
 import { GeneralSkeleton, GeneralTab } from "./general-tab";
-import { UPDATE_PREFS_ID } from "@/components/settings/update-prefs";
+import { UPDATE_PREFS_ID } from "@/components/settings/updates/update-prefs";
 import {
   DeploAboutDialog,
   shownVersion,

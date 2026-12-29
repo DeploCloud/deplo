@@ -8,7 +8,6 @@ import {
 } from "next-intl";
 import { toast } from "sonner";
 import { Clock, MoreHorizontal, PauseCircle } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

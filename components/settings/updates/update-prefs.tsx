@@ -3,7 +3,6 @@
 import * as React from "react";
 import { GitBranch } from "lucide-react";
 import { useTranslations } from "next-intl";
-
 import { Input } from "@/components/ui/input";
 import {
   SegmentedTabsList,
@@ -21,7 +20,7 @@ import {
   AutoUpdateRow,
   AutoUpdateRowPending,
   type AutoUpdateStatus,
-} from "@/components/settings/auto-update-row";
+} from "@/components/settings/updates/auto-update-row";
 import { gqlAction } from "@/lib/graphql-client";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
 

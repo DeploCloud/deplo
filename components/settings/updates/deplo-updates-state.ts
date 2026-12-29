@@ -1,14 +1,13 @@
 import type { createTranslator } from "next-intl";
-
-import type { AutoUpdateStatus } from "@/components/settings/auto-update-row";
+import type { AutoUpdateStatus } from "@/components/settings/updates/auto-update-row";
 import type { StrandedExtension } from "@/lib/extensions/compat";
 import type { DocsTopic } from "@/lib/docs";
 import type { Messages } from "@/lib/i18n/catalog";
 import { DEPLO_COMMIT, DEPLO_DEV_BUILD } from "@/lib/version";
 import type { RunningUpdate } from "@/components/layout/update-state";
-import { shownVersion } from "./deplo-about-dialog";
+import { shownVersion } from "@/components/settings/deplo-about-dialog";
 import type { UpdateStep } from "@/lib/data/update-stops/step";
-import type { FleetSummary } from "./fleet-agents";
+import type { FleetSummary } from "@/components/settings/updates/fleet-agents";
 
 // Updates keep the product's own name, never the white-label one.
 export const PRODUCT = "Deplo";

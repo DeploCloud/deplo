@@ -12,7 +12,7 @@ import {
   AutoUpdates,
   UpdateChannelField,
   useUpdatePrefs,
-} from "@/components/settings/update-prefs";
+} from "@/components/settings/updates/update-prefs";
 import { UsageReportCard } from "@/components/settings/usage-report-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BetaFeature } from "@/lib/data/beta-features/settings";

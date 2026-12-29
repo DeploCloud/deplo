@@ -1,13 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createFormatter, createTranslator } from "next-intl";
-
 import { messagesFor } from "@/lib/i18n/catalog";
 import {
   asksRisk,
   autoUpdateLine as line,
   type AutoUpdateStatus,
-} from "./auto-update-row";
+} from "@/components/settings/updates/auto-update-row";
 
 const t = createTranslator({
   locale: "en",

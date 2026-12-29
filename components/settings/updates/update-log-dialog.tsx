@@ -14,7 +14,6 @@ import {
   useTranslations,
   type createTranslator,
 } from "next-intl";
-
 import {
   Dialog,
   DialogContent,
