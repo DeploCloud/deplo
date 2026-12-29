@@ -377,14 +377,12 @@ export function effectiveEntry(row: Row, now = Date.now()): UpdateLogEntry {
 }
 
 // Ungated for the automatic updates, which read their own history with no one signed in.
-export async function readUpdateLog(
-  limit = MAX_ENTRIES,
-): Promise<UpdateLogEntry[]> {
+export async function readUpdateLog(): Promise<UpdateLogEntry[]> {
   const rows = await getDb()
     .select()
     .from(deploUpdateLog)
     .orderBy(desc(deploUpdateLog.at), desc(deploUpdateLog.id))
-    .limit(Math.min(Math.max(limit, 1), MAX_ENTRIES));
+    .limit(MAX_ENTRIES);
   const now = Date.now();
   return rows.map((r) => effectiveEntry(r, now));
 }

@@ -46,7 +46,8 @@ export async function agentUninstallCommand(): Promise<string> {
   return hostUninstallCommand();
 }
 
-function nameList(names: string[], max = 5) {
+function nameList(names: string[]) {
+  const max = 5;
   return {
     names: names.slice(0, max).join(", "),
     more: Math.max(0, names.length - max),

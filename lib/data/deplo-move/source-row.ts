@@ -35,10 +35,10 @@ export async function latestSourceMove(): Promise<SourceMoveRow | null> {
   return row ?? null;
 }
 
-export function isExpired(row: SourceMoveRow, now = Date.now()): boolean {
+export function isExpired(row: SourceMoveRow): boolean {
   return (
     row.state === "armed" &&
-    (!row.expiresAt || Date.parse(row.expiresAt) <= now)
+    (!row.expiresAt || Date.parse(row.expiresAt) <= Date.now())
   );
 }
 

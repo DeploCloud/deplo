@@ -27,8 +27,8 @@ import { activityText } from "../i18n/activity-text";
 import { buildLabel } from "../version";
 
 // https://deplo.build/docs/operations/update#automatic-updates
-function autoUpdatesForcedOff(env = process.env): boolean {
-  const v = env.DEPLO_AUTO_UPDATE?.trim().toLowerCase();
+function autoUpdatesForcedOff(): boolean {
+  const v = process.env.DEPLO_AUTO_UPDATE?.trim().toLowerCase();
   return v === "off" || v === "false" || v === "0" || v === "no";
 }
 
@@ -206,10 +206,8 @@ export interface AutoUpdateStatus {
   postponedTimes: number;
 }
 
-export function statusFromPlan(
-  p: AutoUpdatePlan,
-  now = new Date(),
-): AutoUpdateStatus {
+export function statusFromPlan(p: AutoUpdatePlan): AutoUpdateStatus {
+  const now = new Date();
   const { settings, info } = p;
   const active = settings.enabled && p.blockedBy === null;
   const next = p.target.version;

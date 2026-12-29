@@ -27,8 +27,8 @@ export async function instanceOwnerUserId(tx?: DbTx): Promise<string | null> {
   return rows[0]?.ownerUserId ?? null;
 }
 
-async function isInstanceOwner(userId: string, tx?: DbTx): Promise<boolean> {
-  const owner = await instanceOwnerUserId(tx);
+async function isInstanceOwner(userId: string): Promise<boolean> {
+  const owner = await instanceOwnerUserId();
   return owner !== null && owner === userId;
 }
 
