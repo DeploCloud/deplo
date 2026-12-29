@@ -1530,11 +1530,11 @@ phase "Reverse proxy"
 # The panel's own blocks come in TRAEFIK_*, empty on a server; no ACME_EMAIL, no contact.
 # container_name is how the agent knows OUR proxy: without it the panel's settings go read-only.
 traefik_compose() {
-# traefik:v3.7, not v3.3: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
+# Pinned, and never v3.3 or older: Docker Engine 29 raised the minimum API to 1.40, which Traefik <=3.3 cannot negotiate.
 cat <<YAML
 services:
   traefik:
-    image: traefik:v3.7.20
+    image: traefik:v3.8.3
     container_name: deplo-traefik
 ${TRAEFIK_USERNS:-}
     restart: unless-stopped
@@ -1597,7 +1597,7 @@ ${TRAEFIK_CONFIG_MOUNT:-}
   # This filter is the actual boundary - GET-only (POST=0), and only the four
   # endpoints the docker provider reads.
   deplo-socket-proxy:
-    image: tecnativa/docker-socket-proxy:v0.5.0
+    image: tecnativa/docker-socket-proxy:3.4@sha256:4b1720d61e834edd1045a6ea10ed1695d86a61b9e84ea4a4fd07069298cc8fd2
 ${TRAEFIK_USERNS:-}
     restart: unless-stopped
     logging:

@@ -31,8 +31,11 @@ import { userError } from "../i18n/user-error";
 
 export { TRAEFIK_CONTAINER };
 
-/** Every server's Traefik: install scripts write it, and a stack behind it on the same line is moved up when its server links. */
-export const TRAEFIK_IMAGE = "traefik:v3.7.20";
+/** Every server's Traefik: install scripts write it, and a stack behind it, on its line or an earlier one of Deplo's, is moved up when its server links. */
+export const TRAEFIK_IMAGE = "traefik:v3.8.3";
+
+/** Release lines earlier versions of Deplo installed: a stack on one was never picked by hand. */
+const EARLIER_LINES = ["v3.7"];
 
 const TRAEFIK_TAG = /^traefik:(v\d+\.\d+)(?:\.(\d+))?$/;
 
@@ -44,8 +47,10 @@ export function withTraefikImage(currentYaml: string): string | null {
   if (!isScalar(image)) return null;
   const pin = TRAEFIK_IMAGE.match(TRAEFIK_TAG)!;
   const m = String(image.value).match(TRAEFIK_TAG);
-  if (!m || m[1] !== pin[1]) return null;
-  if (m[2] !== undefined && Number(m[2]) >= Number(pin[2])) return null;
+  if (!m) return null;
+  if (m[1] === pin[1]) {
+    if (m[2] !== undefined && Number(m[2]) >= Number(pin[2])) return null;
+  } else if (!EARLIER_LINES.includes(m[1])) return null;
   image.value = TRAEFIK_IMAGE;
   withRedirectFallback(doc, service);
   return dump(doc);

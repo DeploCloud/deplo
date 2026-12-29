@@ -13,8 +13,14 @@ const stack = (image: string) => `services:
       - --entrypoints.web.address=:80
 `;
 
-test("a stack on the floating tag or an older patch is moved to the pin", () => {
-  for (const image of ["traefik:v3.7", "traefik:v3.7.17", "traefik:v3.7.10"]) {
+test("a stack on the floating tag, an older patch or Deplo's earlier line is moved to the pin", () => {
+  for (const image of [
+    "traefik:v3.8",
+    "traefik:v3.8.0",
+    "traefik:v3.7",
+    "traefik:v3.7.17",
+    "traefik:v3.7.99",
+  ]) {
     const next = withTraefikImage(stack(image));
     assert.ok(next, image);
     assert.match(next, new RegExp(`image: ${TRAEFIK_IMAGE} # the proxy\\n`));
@@ -28,6 +34,7 @@ test("a stack on the pin, past it, or on a line someone picked is left alone", (
     TRAEFIK_IMAGE,
     `traefik:${minor}.${Number(patch) + 1}`,
     "traefik:v3.6",
+    "traefik:v3.9.0",
     "traefik:v3",
     "traefik:latest",
     "docker.io/library/traefik:v3.7",
