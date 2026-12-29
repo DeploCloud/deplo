@@ -44,12 +44,12 @@
     },
     "storeUpdated": {
       "title": "{name} wurde auf {version} aktualisiert",
-      "body": "Vorher lief {previous}. Eine Kopie der Daten von davor bleibt 7 Tage: Zurückgehen in den Einstellungen spielt sie zurück."
+      "body": "Vorher lief {previous}. Eine Kopie der Daten von davor bleibt 7 Tage: Zurückkehren in den Einstellungen spielt sie zurück."
     },
     "storeUpdateFailed": {
       "title": "Das Update von {name} auf {version} ist fehlgeschlagen",
       "body": "Sie läuft wieder mit {previous} und ihren Daten. {error}",
-      "safe": "{name} läuft nicht. Die Kopie der Daten ist sicher: Öffne die Einstellungen und wähle Zurückgehen."
+      "safe": "{name} läuft nicht. Die Kopie der Daten ist sicher: Öffne die Einstellungen und wähle Zurückkehren."
     }
   },
   "deployments": {

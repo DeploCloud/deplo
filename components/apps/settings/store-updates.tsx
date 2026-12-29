@@ -205,7 +205,6 @@ function NextRow({
 function LastRow({ appId, last }: { appId: string; last: StoreAppLast }) {
   const t = useTranslations("appSettings.updates");
   const f = useFormats();
-  const tc = useTranslations("common");
   const run = useRun(appId);
   const can = useAppCan("restore_backups");
   const readOnly = useAppReadOnly();
@@ -250,7 +249,7 @@ function LastRow({ appId, last }: { appId: string; last: StoreAppLast }) {
                 })
               }
             >
-              {tc("tryAgain")}
+              {t("back.action")}
             </Button>
           )
         }
