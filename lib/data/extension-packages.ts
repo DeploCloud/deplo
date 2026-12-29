@@ -490,10 +490,14 @@ export async function listConfigurableExtensions(): Promise<
   );
 }
 
-/** Whether Settings lists Extensions: always to an instance admin, else to who may configure one. */
+/** Whether Settings lists Extensions: to an instance admin once there is one or they may upload it, else to who may configure one. */
 export async function configuresExtensions(): Promise<boolean> {
   if (!(await betaFeatureOn("extensions"))) return false;
-  if (await isInstanceAdmin()) return true;
+  // shortcut: hidden while empty, always listed once anyone can install one.
+  if (await isInstanceAdmin())
+    return (
+      !(await uploadsUnavailable()) || (await listInstallations()).length > 0
+    );
   return (await listConfigurableInstallations()).some(hasSettings);
 }
 

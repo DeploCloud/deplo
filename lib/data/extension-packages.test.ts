@@ -35,6 +35,7 @@ import { seedIdentity, TEAM_A, USER_1 } from "./identity-test-helpers";
 import { listInstallations } from "./extension-installations";
 import {
   STAGED_TTL_MS,
+  configuresExtensions,
   installExtension,
   listExtensions,
   stageExtensionPackage,
@@ -166,7 +167,9 @@ test("out of developer mode nothing is uploaded, installed or updated, and what 
   assert.deepEqual([kept.version, kept.status], ["1.0.0", "active"]);
   // Its switch is still listed, or nobody could see why it is on.
   assert.equal((await asAdmin(() => listBetaFeatures())).length, 1);
+  assert.equal(await asAdmin(configuresExtensions), true);
   await asAdmin(() => uninstallExtension(kept.id));
+  assert.equal(await asAdmin(configuresExtensions), false, "nothing to show");
   await asAdmin(() => setBetaFeature("extensions", false));
   assert.deepEqual(await asAdmin(() => listBetaFeatures()), []);
   await assert.rejects(
