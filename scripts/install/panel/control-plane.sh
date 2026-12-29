@@ -320,9 +320,11 @@ put_back_stacks() {
 # did not start is read before `up -d` recreates its container, and left for the
 # Updates tab (ADR-0041); a release that refuses to start logs one line saying so, else $1 says it.
 roll_back_update() {
-  local reason
-  reason="$(docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" logs --no-color deplo \
-    </dev/null 2>&1 | tr -d '\r' | sed -n 's/^.*\[deplo\] Update refused: //p' | tail -n1 | cut -c1-300 || true)"
+  local logs reason
+  logs="$(docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" logs --no-color --tail 300 deplo \
+    </dev/null 2>&1 | tr -d '\r' || true)"
+  printf '%s\n' "$logs" >&9
+  reason="$(printf '%s\n' "$logs" | sed -n 's/^.*\[deplo\] Update refused: //p' | tail -n1 | cut -c1-300 || true)"
   warn "Rolling back to $PREV_IMAGE"
   [ -z "$reason" ] || note "$reason"
   leave_refused_note "${reason:-${1:-The new version did not start, so Deplo went back to the one that was running.}}"
@@ -330,7 +332,7 @@ roll_back_update() {
   docker compose -f "$DEPLO_DIR/docker-compose.yml" --env-file "$ENV_FILE" up -d >&9 2>&9 || true
   wait_for_panel 30 || return 1
   ok "Rolled back - the panel is answering on $PREV_IMAGE again"
-  [ -n "$reason" ] || note "The failed version's logs: docker compose -f $DEPLO_DIR/docker-compose.yml logs deplo"
+  [ -n "$reason" ] || note "The failed version's own logs are in $UI_LOG"
   [ -z "$DUMP_PATH" ] || note "Pre-update database dump: $DUMP_PATH - put it back with: deplo recover database"
 }
 
