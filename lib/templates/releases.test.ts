@@ -9,6 +9,7 @@ import {
   latestStoreRelease,
   storeReleaseNumbers,
 } from "./releases";
+import { UNSIGNED_VARIANTS } from "./unsigned-variants";
 
 const compose = (tag: string) =>
   `services:\n  web:\n    image: acme/notes:${tag}\n`;
@@ -170,8 +171,9 @@ test("an app the App Store has not signed is refused, but for the ones known to 
   await assert.rejects(getTemplateVariant("notes", "default"), untrusted);
   assert.ok(!catalog.state.asked.some((path) => path.startsWith("/files/")));
 
-  serveFiles("flowise");
-  const known = await getTemplateVariant("flowise", "default");
+  const [slug, variant] = [...UNSIGNED_VARIANTS][0]!.split("/");
+  serveFiles(slug);
+  const known = await getTemplateVariant(slug, variant);
   assert.equal(known?.compose, compose("latest"));
   assert.equal(known?.release, null);
 });
