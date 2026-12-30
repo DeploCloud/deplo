@@ -2,9 +2,10 @@ import "server-only";
 
 import { z } from "zod";
 import { MAX_LOGO_BYTES } from "@/lib/apps/logo-shared";
-import { templatesApiBase } from "./api-base";
+import { userError } from "../i18n/user-error";
+import { hasOwnCatalog, templatesApiBase } from "./api-base";
 import { held } from "./held";
-import { latestStoreRelease } from "./releases";
+import { latestStoreRelease, storeReleaseNumbers } from "./releases";
 import {
   apiTemplateSchema,
   slugSchema,
@@ -19,6 +20,7 @@ import type {
   Storefront,
   TemplateListQuery,
 } from "./types";
+import { UNSIGNED_VARIANTS } from "./unsigned-variants";
 
 const CATALOG_TTL = 300;
 const STOREFRONT_TTL = 60;
@@ -208,6 +210,14 @@ export async function getTemplateVariant(
       release: { number, version },
     };
   }
+  const app = family.name;
+  if ((await storeReleaseNumbers(template.data, variant.data)).length)
+    throw userError("apps.store.needsNewerDeplo", { app });
+  if (
+    !hasOwnCatalog() &&
+    !UNSIGNED_VARIANTS.has(`${template.data}/${variant.data}`)
+  )
+    throw userError("apps.store.untrusted", { app });
   const [compose, config] = await Promise.all([
     templateFile(selected.files.compose, template.data),
     templateFile(selected.files.config, template.data),

@@ -21,7 +21,7 @@ interface Fake {
   inputs?: { env: string; label: string; help: string; secret?: boolean }[];
 }
 
-/** A template service that knows these templates, each with a default variant. */
+/** An admin's own template service that signs nothing and knows these templates, each with a default variant. */
 export function fakeCatalog(templates: Record<string, Fake>): {
   restore: () => void;
   asked: string[];
@@ -63,6 +63,7 @@ export function fakeCatalog(templates: Record<string, Fake>): {
     ],
   });
   const slugs = Object.keys(templates);
+  process.env.DEPLO_TEMPLATES_API_URL = "https://templates.example.com";
   globalThis.fetch = (async (input: string) => {
     const path = input.slice(templatesApiBase().length).split("?")[0]!;
     asked.push(path);
@@ -79,5 +80,9 @@ export function fakeCatalog(templates: Record<string, Fake>): {
       path.endsWith(".toml") ? CONFIG : (templates[slug].compose ?? PLAIN),
     );
   }) as typeof fetch;
-  return { restore: () => (globalThis.fetch = real), asked, down };
+  const restore = () => {
+    globalThis.fetch = real;
+    delete process.env.DEPLO_TEMPLATES_API_URL;
+  };
+  return { restore, asked, down };
 }

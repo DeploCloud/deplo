@@ -132,25 +132,60 @@ test("a catalog without releases has none; one that does not answer is an error,
   assert.deepEqual(await storeReleaseNumbers("notes", "default"), []);
 });
 
-test("a variant with releases is read from its latest one, any other from its files", async () => {
-  catalog.files.set("/templates/notes", JSON.stringify(catalogEntry));
+const serveFiles = (slug: string) => {
   catalog.files.set(
-    "/files/notes/default/docker-compose.yml",
+    `/templates/${slug}`,
+    JSON.stringify(catalogEntry).replaceAll("/notes/", `/${slug}/`),
+  );
+  catalog.files.set(
+    `/files/${slug}/default/docker-compose.yml`,
     compose("latest"),
   );
-  catalog.files.set("/files/notes/default/template.toml", "");
+  catalog.files.set(`/files/${slug}/default/template.toml`, "");
+};
 
+test("a variant with releases is read from its latest one, never from its files", async () => {
+  serveFiles("notes");
   const managed = await getTemplateVariant("notes", "default");
   assert.equal(managed?.compose, compose("2"));
   assert.deepEqual(managed?.release, { number: 2, version: "2.0.0" });
 
-  // Unsigned files never stand in for a release that is refused.
   catalog.put(3, { compose: compose("3") }, catalog.stranger().privateKey);
   await assert.rejects(getTemplateVariant("notes", "default"), untrusted);
+});
 
+test("a variant whose releases all need a newer Deplo says so, never read from its files", async () => {
+  serveFiles("notes");
+  for (const n of [1, 2])
+    catalog.put(n, { compose: compose("x"), minDeplo: "99.0.0" });
+  await assert.rejects(getTemplateVariant("notes", "default"), {
+    key: "apps.store.needsNewerDeplo",
+  });
+});
+
+test("an app the App Store has not signed is refused, but for the ones known to have no release", async () => {
   catalog.numbers.length = 0;
   catalog.forget();
-  const plain = await getTemplateVariant("notes", "default");
-  assert.equal(plain?.compose, compose("latest"));
-  assert.equal(plain?.release, null);
+  serveFiles("notes");
+  await assert.rejects(getTemplateVariant("notes", "default"), untrusted);
+  assert.ok(!catalog.state.asked.some((path) => path.startsWith("/files/")));
+
+  serveFiles("flowise");
+  const known = await getTemplateVariant("flowise", "default");
+  assert.equal(known?.compose, compose("latest"));
+  assert.equal(known?.release, null);
+});
+
+test("a catalog of the admin's own may sign nothing", async () => {
+  catalog.numbers.length = 0;
+  catalog.forget();
+  serveFiles("notes");
+  process.env.DEPLO_TEMPLATES_API_URL = "https://templates.example.com";
+  try {
+    const own = await getTemplateVariant("notes", "default");
+    assert.equal(own?.compose, compose("latest"));
+    assert.equal(own?.release, null);
+  } finally {
+    delete process.env.DEPLO_TEMPLATES_API_URL;
+  }
 });
