@@ -5,12 +5,19 @@ import { and, eq, isNull } from "drizzle-orm";
 import { loadAppGraph, loadDeployment } from "../../data/app-graph-load";
 import { assertNotPausedForMove } from "../../data/deplo-move/source-guard";
 import { finalizeDeploymentLogs } from "../../data/deployments/logs";
+import {
+  copyBeforeDeploy,
+  forgetCopiedAhead,
+  undoMove,
+} from "../../data/apps/server-move";
 import { withKeyedLock } from "../../data/keyed-mutex";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { publishAppChanged } from "../../graphql/pubsub";
 import { nowIso } from "../../ids";
+import { AgentUnreachableError } from "../../infra/agent-client/errors";
 import { waitForReturningLinks } from "../../infra/agent-link/registry";
+import { cancelInterruptedDeploy } from "../agent-deploy-cancel";
 import { servicesOf } from "../compose-lint/document";
 import {
   composeHasHostBindMount,
@@ -22,6 +29,7 @@ import type { App } from "../../types/app";
 import { getServerById } from "../../data/servers/roster";
 import { startStackOn, stopStackOn } from "../../data/volume-migration";
 import { messageOf, usesComposeStack, usesPastedCompose } from "../../utils";
+import { failMove } from "./deploy-outcome";
 import { log } from "./deployment-state";
 
 const rel = (p: string | null | undefined) =>
@@ -42,17 +50,17 @@ function keepsData(app: App): boolean {
     return true;
   if (!usesComposeStack(app)) return false;
   if (composeKeepsOneCopy(app.compose)) return true;
-  // A folder of the checkout a service writes to keeps that data on its server.
-  return (
-    !usesPastedCompose(app) &&
-    writableSourceBinds(servicesOf(app.compose) ?? {}).length > 0
+  // A ./ folder a service writes to keeps that data on its server; a File Deplo writes at every deploy does not.
+  return writableSourceBinds(servicesOf(app.compose) ?? {}).some(
+    (b) => !(usesPastedCompose(app) && written.has(b.folder)),
   );
 }
 
 /**
- * A move of an App that keeps data on its server stops it there before anything else, so nothing it writes after
- * the copy is lost. Returns what starts it there again when the deploy does not finish; one that keeps no data
- * keeps answering until the move is done.
+ * Before the deploy of a move, its App's data goes to the new server, where it may not start without it. An App that
+ * keeps data on its server is stopped there first, so nothing it writes after the copy is lost; one that keeps none
+ * keeps answering until the move is done. Returns what ends the move after the deploy: one that did not finish puts
+ * the App back on its old server.
  */
 export async function stopBeforeMove(
   depId: string,
@@ -61,56 +69,92 @@ export async function stopBeforeMove(
   if (!dep || dep.previewId || dep.status !== "queued") return null;
   const app = await loadAppGraph(dep.appId);
   const from = app?.migrateFromServerId;
-  if (!app || !from || from === (dep.serverId || app.serverId)) return null;
-  if (!keepsData(app)) return null;
+  const to = dep.serverId || app?.serverId;
+  if (!app || !from || !to || from === to) return null;
   const slug = dep.deployKey || app.slug;
-  const where = (await getServerById(from))?.name ?? "its server";
-  try {
-    await stopStackOn(from, slug);
-  } catch (e) {
-    log(
-      depId,
-      "warn",
-      `Could not stop ${app.name} on ${where} before the move (${messageOf(e)}).`,
-    );
+  const keeps = keepsData(app);
+  let stopped = false;
+  if (keeps) {
+    const where = (await getServerById(from))?.name ?? "its server";
+    try {
+      await stopStackOn(from, slug);
+      stopped = true;
+      log(
+        depId,
+        "info",
+        `Stopped ${app.name} on ${where} before moving it: it keeps data there, so nothing it writes is lost.`,
+      );
+    } catch (e) {
+      log(
+        depId,
+        "warn",
+        `Could not stop ${app.name} on ${where} before the move (${messageOf(e)}).`,
+      );
+      if (e instanceof AgentUnreachableError) return null;
+    }
+  }
+  const copied = await copyBeforeDeploy(
+    app.id,
+    to,
+    stopped || !keeps,
+    (level, text) => log(depId, level, text),
+  ).catch((e) => {
+    log(depId, "warn", `data migration step failed: ${messageOf(e)}`);
+    return true;
+  });
+  if (!copied) {
+    // Put back already. The deploy finds its row settled and does nothing.
+    await failMove(depId, app.id);
     return null;
   }
-  log(
-    depId,
-    "info",
-    `Stopped ${app.name} on ${where} before moving it: it keeps data there, so nothing it writes is lost.`,
-  );
-  return async () => {
-    if ((await loadDeployment(depId))?.status === "ready") return;
+  const end = async () => {
+    const status = (await loadDeployment(depId))?.status;
+    if (status === "ready") return;
+    // One that waits for GitHub, or that a restart takes up again, is still a move.
+    const over = status === "error" || status === "canceled";
+    if (!over && !stopped) return;
     await (
       await suspension()
     ).unlessSuspended(app.teamId, app.id, () =>
-      startAgainOn(depId, app, from, slug),
+      withKeyedLock(`app-lifecycle:${app.id}`, () =>
+        startAgainOn(depId, app, { from, to, slug, stopped, over }),
+      ),
     );
+    await finalizeDeploymentLogs(depId);
   };
+  return () => end().finally(() => forgetCopiedAhead(app.id));
 }
 
 async function startAgainOn(
   depId: string,
   app: App,
-  from: string,
-  slug: string,
+  move: {
+    from: string;
+    to: string;
+    slug: string;
+    stopped: boolean;
+    over: boolean;
+  },
 ): Promise<void> {
+  const { from, to, slug, stopped, over } = move;
   const where = (await getServerById(from))?.name ?? "its server";
-  await startStackOn(from, slug)
-    .then(() =>
-      log(
-        depId,
-        "warn",
-        `The move did not finish, so ${app.name} runs on ${where} again.`,
-      ),
-    )
-    .catch((e) =>
+  try {
+    await startStackOn(from, slug);
+  } catch (e) {
+    if (stopped)
       log(
         depId,
         "error",
         `The move did not finish and ${app.name} did not start again on ${where} (${messageOf(e)}).`,
-      ),
+      );
+    return;
+  }
+  const back = over && (await undoMove(app.id, from, to));
+  if (back || stopped)
+    log(
+      depId,
+      "warn",
+      `The move did not finish, so ${app.name} ${back ? `is back on ${where}` : `runs on ${where} again`}.`,
     );
 }
 
@@ -123,16 +167,24 @@ export async function startAfterCutBuild(depId: string): Promise<void> {
   if (!dep || dep.previewId) return;
   const app = await loadAppGraph(dep.appId);
   const from = app?.migrateFromServerId;
-  if (!app || !from || from === (dep.serverId || app.serverId)) return;
-  if (!keepsData(app)) return;
-  await waitForReturningLinks([from]);
+  const to = dep.serverId || app?.serverId;
+  if (!app || !from || !to || from === to) return;
+  await waitForReturningLinks([from, to]);
+  // Its server agent goes on alone, and would bring up there what is about to be removed.
+  void cancelInterruptedDeploy(depId, [to]);
   await (
     await suspension()
   ).unlessSuspended(app.teamId, app.id, () =>
     withKeyedLock(`app-lifecycle:${app.id}`, async () => {
       // A deploy started while its server was on its way back may have moved it by now.
       if ((await loadAppGraph(app.id))?.migrateFromServerId !== from) return;
-      await startAgainOn(depId, app, from, dep.deployKey || app.slug);
+      await startAgainOn(depId, app, {
+        from,
+        to,
+        slug: dep.deployKey || app.slug,
+        stopped: keepsData(app),
+        over: true,
+      });
     }),
   );
 }
