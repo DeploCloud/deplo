@@ -19,6 +19,7 @@ import { sweepSupersededAppImages } from "../docker-cleanup/deploy-sweep";
 import { releaseOrphanAddresses } from "../ip-pool/orphans";
 import { teardownOrQueue } from "../teardown-queue";
 import { recordActivity } from "../activity";
+import { deleteStoreCopies } from "../app-store/copy";
 import { activityText } from "../../i18n/activity-text";
 import {
   deleteBackupsWithTarget,
@@ -55,7 +56,9 @@ async function beginAppDelete(
   id: string,
   opts: LeavingOptions,
 ): Promise<{ project: App; actor: string }> {
-  const { membership } = await requireAppCapability(id, "delete_apps");
+  const { membership } = await requireAppCapability(id, "delete_apps", {
+    whileStuck: true,
+  });
   const by = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)
@@ -143,6 +146,7 @@ async function removeApp(
   await destroyPreviewsForApp(id).catch(note("its previews"));
   const ok = await tearDown();
   await removeUploads(id).catch(note("its uploaded code"));
+  await deleteStoreCopies(id).catch(note("the copy kept by its last update"));
   const heldDns = await takeAppDns([id]).catch((e) => {
     note("its DNS records")(e);
     return [];
@@ -262,7 +266,7 @@ async function beginAppsDelete(
 
   for (const p of apps) {
     // Gate EACH app on its own node (ADR-0016): a bulk delete is not a way around per-folder access.
-    await requireAppCapability(p.id, "delete_apps");
+    await requireAppCapability(p.id, "delete_apps", { whileStuck: true });
   }
   const leaving = apps.map((p) => p.id);
   await takingAppsOut(membership.teamId, leaving, opts, () =>

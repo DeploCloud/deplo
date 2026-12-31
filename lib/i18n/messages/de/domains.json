@@ -72,7 +72,7 @@
       "routing": "Routing der Anfragen"
     },
     "container": "Dienst",
-    "containerInfo": "Welcher Dienst im Compose-Stack dieser App diese Domain ausliefert.",
+    "containerInfo": "Welcher Dienst dieser App diese Domain ausliefert.",
     "selectContainer": "Dienst wählen",
     "port": "App-Port",
     "portInfo": "Der Port, auf dem deine App intern lauscht. Standardmäßig der Port der App.",
@@ -130,7 +130,7 @@
     "pointA": "Richte ihren <b>A-Eintrag</b> (und AAAA für IPv6) auf den Server, auf dem diese App deployt ist. Wird automatisch erneut geprüft.",
     "orBehindProxy": "Oder schalte <b>Hinter einem Proxy</b> ein, wenn ein CDN oder ein anderer Proxy für sie antwortet.",
     "notSet": "Nicht gesetzt",
-    "composeService": "Compose-Service „{service}“ im Stack deplo-{slug}",
+    "composeService": "Dienst „{service}“ dieser App",
     "singleContainer": "Diese App hat einen einzigen Dienst",
     "checkAgain": "DNS dieser Domain erneut prüfen",
     "verifyAria": "{name} prüfen",
@@ -154,7 +154,7 @@
   "routing": {
     "noContainer": "Diese Domain nennt keinen Dienst, also liefert sie niemand aus. Bearbeite die Domain, um einen zu wählen.",
     "reserved": "„{service}“ ist ein Name, den das Netzwerk von {brand} nutzt, also liefert diese Domain niemand aus. Benenne den Dienst im Compose um oder richte die Domain auf einen anderen.",
-    "missing": "Das Compose dieser App hat keinen Dienst „{service}“ mehr, also liefert diese Domain niemand aus. Bearbeite die Domain, um einen zu wählen."
+    "missing": "Diese App hat keinen Dienst „{service}“ mehr, also liefert diese Domain niemand aus. Bearbeite die Domain, um einen zu wählen."
   },
   "badges": {
     "primary": "Primär",

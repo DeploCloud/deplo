@@ -66,6 +66,7 @@ const files: Record<string, string> = {
 };
 
 before(async () => {
+  process.env.DEPLO_TEMPLATES_API_URL = "https://templates.example.com";
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
 });

@@ -91,7 +91,8 @@
     "nameInfo": "Aparece em todo o {brand}. Também define a URL da App, que não muda depois da criação.",
     "namePlaceholder": "my-app",
     "inputsTitle": "Necessário para começar",
-    "inputsHint": "A App precisa deles para funcionar. Você pode mudá-los depois em Variáveis."
+    "inputsHint": "A App precisa deles para funcionar. Você pode mudá-los depois em Variáveis.",
+    "templateIntroManaged": "O {brand} a configura no seu servidor, dá um endereço a ela e a mantém atualizada."
   },
   "configure": {
     "title": "Configure a App",
@@ -343,6 +344,7 @@
     "compose": "Compose",
     "dockerImage": "Imagem Docker",
     "upload": "Envio",
-    "container": "Contêiner"
+    "container": "Contêiner",
+    "store": "App Store"
   }
 }

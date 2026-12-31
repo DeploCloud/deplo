@@ -65,10 +65,13 @@ const LiveAppContext = React.createContext<LiveApp | null>(null);
 
 export function AppLiveStatusProvider({
   initial,
+  storeUpdate,
   runtimeSeed,
   children,
 }: {
   initial: LiveApp;
+  /** An App kept updated from the App Store, and whether an update ran as the page rendered. */
+  storeUpdate?: { running: boolean } | null;
   runtimeSeed?: Promise<LiveApp["runtime"] | null> | null;
   children: React.ReactNode;
 }) {
@@ -92,6 +95,11 @@ export function AppLiveStatusProvider({
     `${initial.latestDeploymentId}:${initial.latestDeploymentStatus}:${initial.latestScreenshotAt}`,
   );
 
+  // The answer carries no update, so each one of a managed App re-reads the page. The first
+  // only says how things stand, which the page knows unless an update moved on meanwhile.
+  const managed = Boolean(storeUpdate);
+  const readNext = React.useRef(storeUpdate?.running ?? false);
+
   React.useEffect(() => {
     const unsubscribe = gqlSubscribe<SubResult>(
       PROJECT_STATUS_SUBSCRIPTION,
@@ -113,14 +121,14 @@ export function AppLiveStatusProvider({
         }));
         // A picture lands after Ready, so it is part of what makes the page stale.
         const deploy = `${p.latestDeployment?.id ?? null}:${p.latestDeployment?.status ?? null}:${p.latestDeployment?.screenshotAt ?? null}`;
-        if (deploy !== seenDeploy.current) {
-          seenDeploy.current = deploy;
+        if (deploy !== seenDeploy.current || (managed && readNext.current))
           router.refresh();
-        }
+        seenDeploy.current = deploy;
+        readNext.current = true;
       },
     );
     return unsubscribe;
-  }, [initial.slug, router]);
+  }, [initial.slug, managed, router]);
 
   return (
     <LiveAppContext.Provider value={live}>

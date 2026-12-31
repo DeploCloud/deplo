@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
+import { appStoreInstalls } from "../db/schema/control-plane/app-store";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { reachesWholeTeam, requireActiveTeamId } from "../membership";
 import { listFolders } from "./folders";
@@ -31,8 +32,10 @@ export async function getBreadcrumbGraph(): Promise<BreadcrumbGraph> {
         previewEnabled: appsTable.previewEnabled,
         cronEnabled: appsTable.cronEnabled,
         consoleEnabled: appsTable.consoleEnabled,
+        storeInstall: appStoreInstalls.appId,
       })
       .from(appsTable)
+      .leftJoin(appStoreInstalls, eq(appStoreInstalls.appId, appsTable.id))
       .where(and(eq(appsTable.teamId, teamId), appScopeWhere())),
     reachesWholeTeam(),
   ]);
@@ -78,6 +81,7 @@ export async function getBreadcrumbGraph(): Promise<BreadcrumbGraph> {
           pullRequests: s.source === "github" && s.previewEnabled,
           cronJobs: s.cronEnabled,
           console: s.consoleEnabled,
+          updates: s.storeInstall !== null,
         },
       })),
     projects: projects.map((p) => ({ id: p.id, name: p.name })),

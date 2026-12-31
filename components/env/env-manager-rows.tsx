@@ -314,6 +314,7 @@ export function SharedRow({
   appId,
   manageable,
   composeSetsIt,
+  storeManaged,
   onRemoved,
   onRestored,
 }: {
@@ -323,6 +324,7 @@ export function SharedRow({
   appId: string;
   manageable: boolean;
   composeSetsIt: boolean;
+  storeManaged: boolean;
   onRemoved: () => void;
   onRestored: () => void;
 }) {
@@ -345,12 +347,14 @@ export function SharedRow({
               {t("fields.shared")}
             </Badge>
             {composeSetsIt && (
-              <SimpleTooltip content={t("rows.composeTip")}>
+              <SimpleTooltip
+                content={t(storeManaged ? "rows.appTip" : "rows.composeTip")}
+              >
                 <Badge
                   variant="outline"
                   className="text-[10px] font-normal whitespace-nowrap"
                 >
-                  {t("rows.inCompose")}
+                  {t(storeManaged ? "rows.inApp" : "rows.inCompose")}
                 </Badge>
               </SimpleTooltip>
             )}

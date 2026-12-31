@@ -152,6 +152,8 @@ export function keyActivity(
   variants: Variant[],
   message: string,
   accept: (params: StoredActivityParams) => boolean = () => true,
+  write = (key: string, params: StoredActivityParams) =>
+    translateActivity("en", key as ActivityKey, params),
 ): { key: string; params: StoredActivityParams } | null {
   let found: {
     key: string;
@@ -164,7 +166,7 @@ export function keyActivity(
     if (!accept(m.params)) continue;
     let english: string;
     try {
-      english = translateActivity("en", m.key as ActivityKey, m.params);
+      english = write(m.key, m.params);
     } catch {
       continue;
     }

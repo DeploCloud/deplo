@@ -11,6 +11,7 @@ import { assertDataCopyIntact } from "../../data/data-copy";
 import { clearDeploymentLogs } from "../../data/deployments/logs";
 import { assertNotPausedForMove } from "../../data/deplo-move/source-guard";
 import { primaryDomainRow } from "../../data/domains/primary-domain";
+import { assertNotStoreUpdating } from "../../data/app-store/guard";
 import { assertNotMigrating } from "../../data/migration-guard";
 import { assertTeamWritable } from "../../data/team-lifecycle/bounds";
 import { getDb } from "../../db/client";
@@ -79,6 +80,7 @@ export async function startDeployment(
   if (!preview && !project.migrateFromServerId)
     assertDataCopyIntact(project.name, project.dataCopyError);
   assertNotMigrating("app", project.name, project.migrationRunId);
+  if (!preview) await assertNotStoreUpdating(project);
   // A preview is its own stack; the app's is the one a copy is reading.
   if (!preview) await assertNotPausedForMove("app", appId);
   // A source's own file never reaches the host, so the mark is a pasted stack's the App has left.

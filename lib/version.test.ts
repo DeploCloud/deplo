@@ -148,6 +148,15 @@ test("the pin is usable by its own floor", () => {
   assert.ok(!isNewer(AGENT_MIN_VERSION, AGENT_VERSION));
 });
 
+// A developer build of an agent before rc.12 compares "9-0-g…" and "13" as text and refuses 1.0.0-rc.13 as older;
+// it takes 1.0.0-rc13, so the last agents before 1.0.0 are numbered without the dot.
+test("every server agent takes the pin, a developer build of an rc included", () => {
+  assert.doesNotMatch(AGENT_VERSION, /^1\.0\.0-rc\./);
+  assert.ok(isNewer("1.0.0-rc13", "1.0.0-rc.12"));
+  assert.ok(isNewer("1.0.0", "1.0.0-rc13"));
+  assert.ok(agentBehind("1.0.0-rc.9-0-gedfebbf", "1.0.0-rc13-0-gec68685"));
+});
+
 // ADR-0041: a stop is a stable release before any stable release requires it. The tag workflow checks it is published,
 // which also refuses the stop itself: the two versions match only between the merge and the next version bump.
 test("this release only requires an earlier stop, and a stable one when it is stable itself", () => {

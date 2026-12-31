@@ -24,6 +24,7 @@ import {
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { AgentUnreachableError } from "../../infra/agent-client/errors";
+import { ContractVersion } from "../../agent/gen/index.deplo.agent.v1";
 import {
   __setRunnerForTest,
   __resetQueueForTest,
@@ -75,6 +76,8 @@ export interface Host {
   calls: string[];
   onImport?: () => Promise<void>;
   onStart?: () => Promise<void>;
+  /** Takes whole deploys, and says whether what it deploys stays up. */
+  boots?: () => boolean | Promise<boolean>;
   fail: Partial<
     Record<
       "stop" | "start" | "destroy" | "read" | "import" | "checkout" | "dial",
@@ -103,13 +106,41 @@ export function fleet(hosts: Record<string, Host>) {
     if (h.fail.dial) throw new AgentUnreachableError(h.fail.dial, 14);
     const conn = {
       hello: async () => ({
+        contractVersion: ContractVersion.CONTRACT_VERSION_V1,
+        dockerAvailable: true,
+        agentVersion: "9.9.9",
         capabilities: [
           "volume-usage",
           "files.source",
           "deploy.compose.checkout",
+          ...(h.boots
+            ? [
+                "deploy.network",
+                "deploy.compose.multi",
+                "deploy.ready-check",
+                "deploy.railpack",
+              ]
+            : []),
         ],
       }),
-      deploy: async function* (req: { git?: { commit: string } }) {
+      deploy: async function* (req: {
+        git?: { commit: string };
+        composeYaml?: string;
+      }) {
+        if (h.boots) {
+          h.calls.push(`deploy:${SLUG}`);
+          h.stackYaml = req.composeYaml ?? "";
+          h.running = await h.boots();
+          yield {
+            seq: 1,
+            result: {
+              ready: h.running,
+              error: h.running ? "" : "Service web keeps restarting",
+              commitSha: "",
+            },
+          };
+          return;
+        }
         h.calls.push(`checkout:${req.git?.commit}`);
         yield { result: { ready: !h.fail.checkout } };
       },
@@ -141,6 +172,7 @@ export function fleet(hosts: Record<string, Host>) {
         h.calls.push(`destroy:${slug}:${removeVolumes ? "v" : "keep"}`);
         if (h.fail.destroy) return { ok: false, error: h.fail.destroy };
         h.stackYaml = null;
+        h.files = null;
         h.checkout = null;
         h.running = false;
         if (removeVolumes) h.volumes.clear();
@@ -204,6 +236,15 @@ export function fleet(hosts: Record<string, Host>) {
         for await (const c of chunks) parts.push(Buffer.from(c));
         h[source ? "checkout" : "files"] = Buffer.concat(parts);
         return { ok: true, error: "" };
+      },
+      readFile: async () => {
+        if (h.files) return { content: "" };
+        throw Object.assign(new Error("5 NOT_FOUND: no such file"), {
+          code: 5,
+        });
+      },
+      writeFile: async (_slug: string, path: string) => {
+        h.files = tarWith(`files/${path}`, "");
       },
       listInstances: async () => [],
       close: () => {},

@@ -43,7 +43,8 @@
       "backToDatabase": "Voltar para o banco de dados",
       "extensions": "Extensões",
       "teams": "Equipes",
-      "networkLogs": "Logs de rede"
+      "networkLogs": "Logs de rede",
+      "updates": "Atualizações"
     },
     "tab": {
       "overview": "Visão geral",
@@ -108,7 +109,8 @@
       "extensionSettings": "As extensões desta instância e suas configurações",
       "teams": "Todas as equipes desta instância: suspenda, encerre ou limite uma",
       "teamResources": "O que sua equipe pode usar e o que ela usa agora",
-      "networkLogs": "De quem é a App que se conectou ou atendeu uma visita, para denúncias de abuso"
+      "networkLogs": "De quem é a App que se conectou ou atendeu uma visita, para denúncias de abuso",
+      "appUpdates": "Versão e atualizações automáticas"
     },
     "section": {
       "team": "Equipe",

@@ -46,12 +46,29 @@ import {
   startStackOn,
   stopStackOn,
 } from "../volume-migration";
-import { messageOf } from "../../utils";
+import { messageOf, usesComposeStack } from "../../utils";
 import { activityText } from "../../i18n/activity-text";
 
 type Emit = (level: "info" | "warn" | "error", text: string) => void;
 
 type MoveOutcome = "done" | "nothing" | "rolled-back" | "held";
+
+/** What a move takes along: `asked` are the volumes the App has, `names` those its old server holds. */
+interface Cargo {
+  hasStack: boolean;
+  asked: string[];
+  names: string[];
+  includeFiles: boolean;
+  leftBehind: string[];
+}
+
+/** By App: what its running deploy found already copied. Lost with a restart, and then the data is copied again. */
+const copiedAhead = new Map<
+  string,
+  Cargo & { from: string; to: string; missing: string[] }
+>();
+
+export const forgetCopiedAhead = (appId: string) => copiedAhead.delete(appId);
 
 export async function completePendingAppMigration(
   appId: string,
@@ -84,6 +101,104 @@ async function presentVolumes(
   } catch {
     return names;
   }
+}
+
+async function cargoOf(app: App, from: string): Promise<Cargo> {
+  const old = await connectAgent(from);
+  try {
+    const { exists: hasStack, yaml: stored } = await old.readStack(app.slug);
+    const yaml = hasStack ? stored : "";
+    const asked = appMoveVolumeNames(app, yaml);
+    assertSafeVolumeNames(app.slug, asked);
+    let includeFiles = appHasFilesDir(app);
+    if (!hasStack && includeFiles)
+      includeFiles = await filesDirHasContent(old, app.slug).catch(() => true);
+    return {
+      hasStack,
+      asked,
+      names: hasStack ? asked : await presentVolumes(old, asked),
+      includeFiles,
+      leftBehind: appMoveLeftBehind(app, yaml),
+    };
+  } finally {
+    old.close();
+  }
+}
+
+function sayLeft(
+  item: string,
+  names: { fromName: string; toName: string },
+  emit: Emit,
+): void {
+  emit(
+    "warn",
+    `The ${item} is not copied by a move - it stays on ${names.fromName}. Recreate it on ${names.toName} if the app needs it.`,
+  );
+}
+
+/**
+ * Puts the App's data on its new server before its deploy, since an App may not start without it. `still` says
+ * nothing writes to that data meanwhile. False when the copy failed and the move was rolled back; a copy that has
+ * to wait is left to the end of the deploy.
+ */
+export async function copyBeforeDeploy(
+  appId: string,
+  to: string,
+  still: boolean,
+  emit: Emit,
+): Promise<boolean> {
+  return withKeyedLock(`app-lifecycle:${appId}`, async () => {
+    const app = await loadAppGraph(appId);
+    const from = app?.migrateFromServerId;
+    if (!app || !from || from === to || app.serverId !== to) return true;
+    const [fromName, toName] = await Promise.all([
+      serverName(from),
+      serverName(to),
+    ]);
+    let oldStopped = true;
+    try {
+      const cargo = await cargoOf(app, from);
+      oldStopped = cargo.hasStack;
+      if (cargo.hasStack && !still) return true;
+      if (cargo.names.length === 0 && !cargo.includeFiles) return true;
+      emit("info", `Copying ${app.name}'s data from ${fromName}…`);
+      for (const item of cargo.leftBehind)
+        sayLeft(item, { fromName, toName }, emit);
+      const { missing } = await migrateWorkloadData(from, to, {
+        volumeNames: cargo.names,
+        filesSlug: cargo.includeFiles ? app.slug : undefined,
+      });
+      sayMissing(missing, fromName, emit);
+      copiedAhead.set(appId, { ...cargo, from, to, missing });
+      return true;
+    } catch (error) {
+      // The deploy goes on, and its end holds the move until the old server answers.
+      if (isUnreachable(error)) return true;
+      await rollback(
+        app,
+        { fromName, toName, error, oldStopped, newStopped: false },
+        emit,
+      );
+      return false;
+    }
+  });
+}
+
+function sayMissing(missing: string[], fromName: string, emit: Emit): void {
+  if (missing.length > 0)
+    emit(
+      "warn",
+      `${missing.join(", ")} was not on ${fromName}, so nothing was copied for it. ` +
+        `Its volumes there are kept, in case the app was running with data under another name.`,
+    );
+}
+
+/** The copy made before this deploy, unless the App got a volume since that is not in it. */
+function aheadFor(app: App, from: string, to: string) {
+  const ahead = copiedAhead.get(app.id);
+  if (!ahead || ahead.from !== from || ahead.to !== to) return null;
+  const now = usesComposeStack(app) ? [] : appMoveVolumeNames(app, "");
+  return now.every((n) => ahead.asked.includes(n)) ? ahead : null;
 }
 
 async function runMigration(
@@ -128,29 +243,12 @@ async function runMigration(
     serverName(from),
     serverName(to),
   ]);
-  emit("info", `Copying ${app.name}'s data from ${fromName}…`);
+  const ahead = aheadFor(app, from, to);
+  if (!ahead) emit("info", `Copying ${app.name}'s data from ${fromName}…`);
 
-  let names: string[];
-  let hasStack: boolean;
-  let includeFiles = appHasFilesDir(app);
-  let leftBehind: string[];
+  let cargo: Cargo;
   try {
-    const old = await connectAgent(from);
-    try {
-      const stack = await old.readStack(slug);
-      hasStack = stack.exists;
-      const yaml = stack.exists ? stack.yaml : "";
-      names = appMoveVolumeNames(app, yaml);
-      assertSafeVolumeNames(slug, names);
-      leftBehind = appMoveLeftBehind(app, yaml);
-      if (!hasStack) {
-        names = await presentVolumes(old, names);
-        if (includeFiles)
-          includeFiles = await filesDirHasContent(old, slug).catch(() => true);
-      }
-    } finally {
-      old.close();
-    }
+    cargo = ahead ?? (await cargoOf(app, from));
   } catch (e) {
     return isUnreachable(e)
       ? hold(app, { fromName, toName, error: e, newStopped: false }, emit)
@@ -161,12 +259,9 @@ async function runMigration(
           emit,
         );
   }
-  const saysLeft = (item: string) =>
-    emit(
-      "warn",
-      `The ${item} is not copied by a move - it stays on ${fromName}. Recreate it on ${toName} if the app needs it.`,
-    );
-  for (const item of leftBehind) saysLeft(item);
+  const { hasStack, names, includeFiles } = cargo;
+  const saysLeft = (item: string) => sayLeft(item, { fromName, toName }, emit);
+  if (!ahead) for (const item of cargo.leftBehind) saysLeft(item);
 
   if (names.length === 0 && !includeFiles) {
     const gone =
@@ -187,20 +282,24 @@ async function runMigration(
     return "nothing";
   }
 
+  const folders = hasStack ? appCheckoutFolders(app) : [];
+  // Copied before the deploy, the data is what the new stack runs on: only folders of its checkout are still to come.
+  const settled = ahead !== null && folders.length === 0;
   let newStopped = false;
   // Stopped before this deploy, or by an attempt a restart cut: a move that fails starts it again.
   const oldStopped = hasStack;
-  try {
-    await stopStackOn(to, slug);
-    newStopped = true;
-  } catch (e) {
-    return rollback(
-      app,
-      { fromName, toName, error: e, oldStopped, newStopped },
-      emit,
-    );
-  }
-  if (hasStack) {
+  if (!settled)
+    try {
+      await stopStackOn(to, slug);
+      newStopped = true;
+    } catch (e) {
+      return rollback(
+        app,
+        { fromName, toName, error: e, oldStopped, newStopped },
+        emit,
+      );
+    }
+  if (hasStack && !settled) {
     try {
       await stopStackOn(from, slug);
     } catch (e) {
@@ -214,14 +313,15 @@ async function runMigration(
     }
   }
 
-  const folders = hasStack ? appCheckoutFolders(app) : [];
   let foldersCarried = true;
   let moved: { missing: string[] };
   try {
-    moved = await migrateWorkloadData(from, to, {
-      volumeNames: names,
-      filesSlug: includeFiles ? slug : undefined,
-    });
+    moved =
+      ahead ??
+      (await migrateWorkloadData(from, to, {
+        volumeNames: names,
+        filesSlug: includeFiles ? slug : undefined,
+      }));
     if (folders.length > 0)
       foldersCarried = await carryCheckoutData(app, from, to);
   } catch (e) {
@@ -231,12 +331,7 @@ async function runMigration(
       emit,
     );
   }
-  if (moved.missing.length > 0)
-    emit(
-      "warn",
-      `${moved.missing.join(", ")} was not on ${fromName}, so nothing was copied for it. ` +
-        `Its volumes there are kept, in case the app was running with data under another name.`,
-    );
+  if (!ahead) sayMissing(moved.missing, fromName, emit);
 
   const now = await loadAppGraph(appId);
   if (now?.serverId !== to || now?.migrateFromServerId !== from) {
@@ -259,15 +354,16 @@ async function runMigration(
       : null,
   );
   let newUp = true;
-  try {
-    await startStackOn(to, slug);
-  } catch (e) {
-    newUp = false;
-    emit(
-      "warn",
-      `Data copied, but the stack did not start on ${toName} (${messageOf(e)}). Redeploy to bring it up.`,
-    );
-  }
+  if (!settled)
+    try {
+      await startStackOn(to, slug);
+    } catch (e) {
+      newUp = false;
+      emit(
+        "warn",
+        `Data copied, but the stack did not start on ${toName} (${messageOf(e)}). Redeploy to bring it up.`,
+      );
+    }
 
   await started(appId);
   let teardownNote = "";
@@ -337,16 +433,13 @@ async function rollback(
   emit: Emit,
 ): Promise<MoveOutcome> {
   const from = app.migrateFromServerId!;
-  const to = app.serverId;
   let oldUp = true;
   if (ctx.oldStopped)
     oldUp = await startStackOn(from, app.slug).then(
       () => true,
       () => false,
     );
-  await relocate(app, from, oldUp ? "active" : "error");
-  await teardownOrQueue(strayEntry(app, to)).catch(() => {});
-  publishAppChanged(app.id);
+  await putBack(app, from, oldUp ? "active" : "error");
   emit(
     "error",
     `Failed to copy ${app.name}'s data to ${ctx.toName} (${messageOf(ctx.error)}). ` +
@@ -355,17 +448,53 @@ async function rollback(
         ? "."
         : `, but its stack did not restart there: press Start, or redeploy.`),
   );
+  return "rolled-back";
+}
+
+/** The App is its old server's again, and what the move put on the new one goes. */
+async function putBack(
+  app: App,
+  from: string,
+  status: "active" | "error",
+): Promise<void> {
+  const to = app.serverId;
+  const copied = copiedAhead.get(app.id)?.names ?? [];
+  copiedAhead.delete(app.id);
+  await relocate(app, from, status);
+  await teardownOrQueue(
+    strayEntry(app, to, [...new Set([...appOwnVolumeNames(app), ...copied])]),
+  ).catch(() => {});
+  publishAppChanged(app.id);
+  const [fromName, toName] = await Promise.all([
+    serverName(from),
+    serverName(to),
+  ]);
   await recordActivity(
     "app",
     activityText("apps.moveFailed", {
       app: app.name,
-      server: ctx.toName,
-      from: ctx.fromName,
+      server: toName,
+      from: fromName,
     }),
     "system",
     app.id,
   );
-  return "rolled-back";
+}
+
+/**
+ * A move whose deploy failed ends where it began. The App runs on `from` already. False when there is no such move
+ * any more: it was sent elsewhere meanwhile, or put back. Called holding the App's lifecycle lock.
+ */
+export async function undoMove(
+  appId: string,
+  from: string,
+  to: string,
+): Promise<boolean> {
+  const app = await loadAppGraph(appId);
+  if (!app || app.serverId !== to || app.migrateFromServerId !== from)
+    return false;
+  await putBack(app, from, "active");
+  return true;
 }
 
 async function hold(
@@ -425,6 +554,8 @@ async function relocate(
         buildServerId:
           app.buildServerId === app.serverId ? serverId : app.buildServerId,
         migrateFromServerId: null,
+        // A hold of this move: the data it waited for is on this server.
+        dataCopyError: "",
         status,
         productionUrl: app.productionUrl
           ? app.productionUrl.replace(

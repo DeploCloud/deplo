@@ -757,5 +757,22 @@
       "notifications_add": "A channel in Notifications",
       "search": "Entries in the search"
     }
+  },
+  "v1News": {
+    "title": "{brand} 1.0 is here.",
+    "description": "Six months of work, and the first version built to last.",
+    "seeNew": "See what's new",
+    "apps": {
+      "title": "Apps that stay current",
+      "body": "App Store apps are managed by default. {brand} installs their updates at night."
+    },
+    "store": {
+      "title": "A brand new App Store",
+      "body": "Redesigned from top to bottom. Hundreds of apps, one click each."
+    },
+    "api": {
+      "title": "An API that stays put",
+      "body": "What you connect today keeps working in every 1.x version."
+    }
   }
 }

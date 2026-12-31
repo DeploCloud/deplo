@@ -18,6 +18,7 @@ export type AppNavState = {
   previewsEnabled: boolean;
   cronsEnabled: boolean;
   consoleEnabled: boolean;
+  storeManaged: boolean;
   extensions: AppNavExtension[];
   settingsExtensions: AppNavExtension[];
 };

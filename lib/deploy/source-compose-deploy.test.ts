@@ -1,5 +1,6 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 
@@ -77,6 +78,10 @@ const fakeAgent = (serverId = "") =>
           return async function* (req: DeployRequest) {
             sent.push(req);
             yield { seq: 1, result: answer(req) };
+          };
+        if (prop === "exportFiles")
+          return async function* () {
+            yield gzipSync(Buffer.alloc(1024));
           };
         return async () => ({ ok: true, exists: false, yaml: "", error: "" });
       },

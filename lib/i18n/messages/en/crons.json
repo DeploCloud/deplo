@@ -74,7 +74,7 @@
     "nameInfo": "What this job is for, in a few words.",
     "namePlaceholder": "Nightly invoices",
     "container": "Service",
-    "containerInfo": "Which service of the stack the command runs in.",
+    "containerInfo": "Which service of the app the command runs in.",
     "appsOwn": "The app's own",
     "appsOwnNamed": "The app's own ({service})",
     "timezone": "Timezone",

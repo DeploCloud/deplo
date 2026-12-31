@@ -757,5 +757,22 @@
       "notifications_add": "Ein Kanal in den Benachrichtigungen",
       "search": "Einträge in der Suche"
     }
+  },
+  "v1News": {
+    "title": "{brand} 1.0 ist da.",
+    "description": "Sechs Monate Arbeit und die erste Version, die bleiben soll.",
+    "seeNew": "Neuigkeiten ansehen",
+    "apps": {
+      "title": "Apps, die aktuell bleiben",
+      "body": "Apps aus dem App Store sind standardmäßig verwaltet. {brand} installiert Updates nachts."
+    },
+    "store": {
+      "title": "Ein ganz neuer App Store",
+      "body": "Von Grund auf neu gestaltet. Hunderte Apps, jeweils mit einem Klick."
+    },
+    "api": {
+      "title": "Eine API, die stabil bleibt",
+      "body": "Was du heute verbindest, funktioniert in jeder 1.x-Version weiter."
+    }
   }
 }

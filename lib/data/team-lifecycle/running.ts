@@ -35,6 +35,7 @@ import { nowIso } from "../../ids";
 import { dispatchStaffAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
 import { getServerById } from "../servers/roster";
+import { heldByStoreUpdate } from "../app-store/guard";
 import { setAppStatus, startAppStack } from "../apps/lifecycle";
 import { switchDatabaseStack } from "../databases/lifecycle";
 import { isPausedForMove } from "../deplo-move/source-guard";
@@ -262,9 +263,14 @@ async function target(r: Running): Promise<Target | undefined> {
   );
 }
 
-// A move or a restore holds it: switched now, its data would end half copied. It stays owed.
-const beingCopied = (r: Running) =>
-  hasPendingLock(r.kind === "database" ? r.id : `restore:${r.id}`);
+// A move, a restore or an App Store update holds it: switched now, its data would end half copied. It stays owed.
+const beingCopied = async (r: Running, stopping: boolean) => {
+  if (hasPendingLock(r.kind === "database" ? r.id : `restore:${r.id}`))
+    return true;
+  const hold = r.kind === "app" && (await heldByStoreUpdate(r.id));
+  // One whose data is still to be put back may stop, never start.
+  return Boolean(hold) && !(stopping && hold === "stuck");
+};
 const alone = <T>(r: Running, fn: () => Promise<T>) =>
   r.kind === "database" ? withKeyedLock(r.id, fn) : fn();
 
@@ -307,7 +313,7 @@ export async function stopRows(
 ): Promise<TeamSwitchResult> {
   const failed: TeamSwitchResult["failed"] = [];
   for (const r of byOrder(rows, -1)) {
-    if (beingCopied(r)) continue;
+    if (await beingCopied(r, true)) continue;
     await alone(r, async () => {
       const t = await target(r);
       const { ran, error } = t
@@ -391,7 +397,7 @@ export async function startRows(
 ): Promise<TeamSwitchResult> {
   const failed: TeamSwitchResult["failed"] = [];
   for (const r of byOrder(rows, 1)) {
-    if (beingCopied(r)) continue;
+    if (await beingCopied(r, false)) continue;
     await alone(r, async () => {
       const t = await target(r);
       // A deploy, a restore or a copy of this Deplo has it: looked at again once that is over.

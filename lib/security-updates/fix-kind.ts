@@ -47,6 +47,8 @@ export interface FixInput {
   buildOnly: boolean;
   // A managed database runs its engine; the language packages beside it belong to bundled tools.
   database?: boolean;
+  // The App Store owns its compose: a newer image comes with the App's next update, never by hand.
+  storeManaged?: boolean;
 }
 
 // `deplo/<key>:<deployment>`, or a compose `build:` service, named `deplo-<slug>-<service>`.
@@ -55,6 +57,11 @@ export function builtByDeplo(imageRef: string): boolean {
 }
 
 export function fixKind(i: FixInput): FixKind {
+  const fix = fixOf(i);
+  return i.storeManaged && IMAGE_FIXES.has(fix) ? "upstream" : fix;
+}
+
+function fixOf(i: FixInput): FixKind {
   if (!i.fixedVersion) return "none";
   if (i.database && !isDistroEcosystem(i.ecosystem)) return "none";
   // A vendor's dev tools are not the team's to change.

@@ -18,6 +18,7 @@ export function VolumeFields({
   slug,
   volumes,
   composeMounts = [],
+  storeManaged = false,
   composeServices = [],
   defaultComposeService,
   canMountHostVolumes = true,
@@ -29,6 +30,7 @@ export function VolumeFields({
   slug: string;
   volumes: VolumeMount[];
   composeMounts?: ComposeMount[];
+  storeManaged?: boolean;
   composeServices?: string[];
   defaultComposeService?: string | null;
   // COSMETIC only - the authoritative gate is `requireMountHostVolumes()` inside `setAppVolumes`.
@@ -76,7 +78,9 @@ export function VolumeFields({
 
   return (
     <div className="space-y-3">
-      {composeMounts.length > 0 && <ComposeMountList mounts={composeMounts} />}
+      {composeMounts.length > 0 && (
+        <ComposeMountList mounts={composeMounts} storeManaged={storeManaged} />
+      )}
       {volumes.length > 0 && (
         <ul className="space-y-2" aria-label={t("list")}>
           {volumes.map((v) => {

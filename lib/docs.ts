@@ -19,6 +19,9 @@ export const DOCS = {
   "deploy.newRepos": "guides/deploy/from-git#deploy-a-repository",
   "deploy.dockerImage": "guides/deploy/docker-image",
   "deploy.appStore": "guides/deploy/app-store",
+  "store.updates": "guides/deploy/app-store#automatic-updates",
+  "store.goBack": "guides/deploy/app-store#go-back",
+  "store.customize": "guides/deploy/app-store#customize",
   "deploy.button": "guides/deploy/deploy-button",
   "deploy.upload": "guides/deploy/upload-code",
 

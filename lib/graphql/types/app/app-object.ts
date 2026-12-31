@@ -17,6 +17,7 @@ import { MOUNT_PROPAGATIONS } from "@/lib/types/container";
 import type { PublishedPort, VolumeMount } from "@/lib/types/container";
 import type { GitRepo } from "@/lib/types/build";
 import { hasAppCapability } from "@/lib/data/node-access";
+import { isStoreManaged } from "@/lib/data/app-store/guard";
 import { userError } from "../../../i18n/user-error";
 
 export const MountPropagationEnum = builder.enumType("MountPropagation", {
@@ -187,9 +188,9 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
     compose: t.string({
       nullable: true,
       description:
-        "The authored compose file. Its inline values are masked unless you can configure the app.",
+        "The authored compose file; null for an app that follows the App Store (`store`), which owns it. Its inline values are masked unless you can configure the app.",
       resolve: async (p) =>
-        p.compose == null
+        p.compose == null || (await isStoreManaged(p.id))
           ? null
           : (await hasAppCapability(p.id, "configure_apps"))
             ? p.compose

@@ -92,7 +92,10 @@ test("a restart during the build of a move starts the app again where its data i
   for (let i = 0; i < 100 && !A.running; i++)
     await new Promise((r) => setTimeout(r, 10));
   assert.equal(A.running, true);
-  assert.equal((await row()).migrateFromServerId, SRV_A);
+  for (let i = 0; i < 100 && (await row()).migrateFromServerId; i++)
+    await new Promise((r) => setTimeout(r, 10));
+  const r = await row();
+  assert.deepEqual([r.serverId, r.migrateFromServerId], [SRV_A, null]);
 });
 
 test("a failed copy rolls the move back: the app is on its old server, running, and the new stack is gone", async () => {

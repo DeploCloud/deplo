@@ -108,6 +108,7 @@ function StorageSettingsCard({
   slug,
   volumes: initialVolumes,
   composeMounts,
+  storeManaged = false,
   composeServices,
   defaultComposeService,
   canMountHostVolumes,
@@ -120,6 +121,7 @@ function StorageSettingsCard({
   slug: string;
   volumes: VolumeMount[];
   composeMounts: ComposeMount[];
+  storeManaged?: boolean;
   composeServices: string[];
   defaultComposeService?: string | null;
   canMountHostVolumes: boolean;
@@ -332,6 +334,7 @@ function StorageSettingsCard({
           slug={slug}
           volumes={volumes}
           composeMounts={composeMounts}
+          storeManaged={storeManaged}
           composeServices={composeServices}
           defaultComposeService={defaultComposeService}
           canMountHostVolumes={canMountHostVolumes}

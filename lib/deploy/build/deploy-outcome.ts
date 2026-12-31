@@ -46,7 +46,12 @@ export async function settleMove(
     log(depId, "warn", `data migration step failed: ${messageOf(e)}`);
     return "nothing" as const;
   });
-  if (outcome !== "rolled-back" && outcome !== "held") return;
+  if (outcome === "rolled-back" || outcome === "held")
+    await failMove(depId, appId);
+}
+
+/** The deploy of a move whose data did not arrive is a failed one, and the team hears it. */
+export async function failMove(depId: string, appId: string): Promise<void> {
   await setDep(depId, { status: "error" });
   const [app] = await getDb()
     .select({
@@ -57,7 +62,7 @@ export async function settleMove(
     .from(appsTable)
     .where(eq(appsTable.id, appId))
     .limit(1);
-  // The team already read "Deployed": the release did land, its data did not.
+  // The team may have read "Deployed" already: the release did land, its data did not.
   if (app)
     dispatchAlert({
       teamId: app.teamId,

@@ -451,16 +451,22 @@ builder.queryFields((t) => ({
   }),
   teamNetwork: t.field({
     type: TeamNetworkRef,
+    description:
+      "Beta: the active team's own addresses, and whether its apps may send mail.",
     authScopes: { loggedIn: true },
     resolve: () => teamNetwork(),
   }),
   teamSubnets: t.field({
     type: [TeamSubnetRef],
+    description:
+      "Beta: the address ranges the active team holds, one server at a time.",
     authScopes: { loggedIn: true },
     resolve: () => teamSubnets(),
   }),
   serverHostAudit: t.field({
     type: HostAuditRef,
+    description:
+      "Beta: the last check of what a customer's container on this server can reach of the server itself.",
     authScopes: { instanceAdmin: true },
     args: { serverId: t.arg.id({ required: true }) },
     resolve: (_r, { serverId }) => serverHostAudit(String(serverId)),

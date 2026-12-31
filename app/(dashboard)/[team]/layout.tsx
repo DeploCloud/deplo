@@ -29,7 +29,9 @@ import { UnusableAgentsBanner } from "@/components/servers/unusable-agents-banne
 import { MoveBanner } from "@/components/deplo-move/frozen-banner";
 import { activeTeamLifecycle } from "@/lib/data/team-lifecycle/ceiling";
 import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { announcesV1, showV1News } from "@/lib/data/updates/v1-news";
 import { hasTeamResources } from "@/lib/data/quotas/resources";
+import { V1News } from "@/components/updates/v1-news";
 import { TeamPlanProvider } from "@/components/teams/team-plan";
 import { TeamStateBanner } from "@/components/teams/team-state-banner";
 
@@ -60,7 +62,9 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     life,
     canCreateTeam,
     hosting,
-    resources;
+    resources,
+    v1News,
+    announceV1;
   try {
     [
       team,
@@ -76,6 +80,8 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       canCreateTeam,
       hosting,
       resources,
+      v1News,
+      announceV1,
     ] = await Promise.all([
       getTeamIdentity(),
       reachableCapabilities(),
@@ -90,6 +96,8 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       mayCreateTeams(),
       isHostingProfile(),
       hasTeamResources(),
+      showV1News(),
+      announcesV1(),
     ]);
   } catch (e) {
     return (
@@ -124,6 +132,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
         ]}
         isAdmin={isAdmin}
         hasPasskey={hasPasskey}
+        announceV1={announceV1}
         extensionPages={extensionPages}
         instancePages={instancePages}
         extensionSlots={{ search }}
@@ -137,6 +146,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       >
         {children}
       </AppShell>
+      {v1News && <V1News />}
     </TeamPlanProvider>
   );
 }

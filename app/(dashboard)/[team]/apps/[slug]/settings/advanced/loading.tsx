@@ -88,7 +88,14 @@ export default function Loading() {
             buildFallback={false}
             choices={[]}
           />
-          <ComposeArgsPanel appId="" slug="" value={null} usesEnvFile={false} />
+          {!nav?.storeManaged && (
+            <ComposeArgsPanel
+              appId=""
+              slug=""
+              value={null}
+              usesEnvFile={false}
+            />
+          )}
           {nav && !nav.isGithubApp && (
             <DeployHookPanel appId="" enabled maskedUrl="" />
           )}

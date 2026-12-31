@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Cpu,
+  CircleArrowUp,
 } from "lucide-react";
 
 import { onSubRoute } from "./active-route";
@@ -31,6 +32,7 @@ export interface AppNavFlags {
   cronsEnabled: boolean;
   logo?: string | null;
   consoleEnabled: boolean;
+  storeManaged: boolean;
   extensions: NavItem[];
 }
 
@@ -132,6 +134,7 @@ export function appSettingsNav(
   slug: string,
   isGithubApp = true,
   extensions: NavItem[] = [],
+  storeManaged = false,
 ): NavSection[] {
   const base = `/apps/${slug}/settings`;
   return [
@@ -146,6 +149,12 @@ export function appSettingsNav(
           tooltip: "nameLogo",
           exact: true,
         },
+        ...itemIf(storeManaged, {
+          label: "updates",
+          href: `${base}/updates`,
+          icon: CircleArrowUp,
+          tooltip: "appUpdates",
+        }),
         {
           label: "deployments",
           href: `${base}/deployments`,

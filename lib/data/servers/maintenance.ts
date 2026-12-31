@@ -14,6 +14,7 @@ import { recordActivity } from "../activity";
 import { isPausedForMove } from "../deplo-move/source-guard";
 import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
 import { assertNotMigrationSource, requireAdminServer } from "./roster";
+import { heldByStoreUpdate } from "../app-store/guard";
 import { stopStackOn, startStackOn } from "../volume-migration";
 import { userError } from "../../i18n/user-error";
 import { messageOf } from "../../utils";
@@ -127,7 +128,8 @@ export async function restartServerWorkloads(
     if (
       target?.serverId !== id ||
       !target.restart ||
-      (await isPausedForMove(target.kind, target.id))
+      (await isPausedForMove(target.kind, target.id)) ||
+      (target.kind === "app" && (await heldByStoreUpdate(target.id)))
     ) {
       skipped++;
       return;

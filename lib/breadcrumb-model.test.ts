@@ -284,6 +284,26 @@ test("bare /settings shows a General subsection crumb with the subsection menu",
   );
 });
 
+test("the Updates section is listed only for an App the App Store keeps updated", () => {
+  const listed = (updates: boolean) => {
+    const g = graph();
+    g.apps = g.apps.map((a) => ({
+      ...a,
+      features: {
+        pullRequests: false,
+        cronJobs: false,
+        console: false,
+        updates,
+      },
+    }));
+    return last(svc("/apps/web/settings/storage", g)!).items.some(
+      (i) => i.label === "updates",
+    );
+  };
+  assert.equal(listed(true), true);
+  assert.equal(listed(false), false);
+});
+
 test("capability gates hide Environment/Backups/Access", () => {
   const caps: BreadcrumbCaps = {
     manageEnv: false,

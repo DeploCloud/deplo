@@ -132,7 +132,15 @@
     "consoleOn": "Console attivata per {app}",
     "consoleOff": "Console disattivata per {app}",
     "serviceRenamed": "A `{from}` risponde già qualcos'altro nella rete di questo Environment, quindi qui si chiama `{to}`: tutto ciò che lo nominava è stato aggiornato.",
-    "hostnameRenamed": "Al suo `hostname: {from}` risponde già qualcos'altro nella rete di questo Environment, quindi qui è `{to}`."
+    "hostnameRenamed": "Al suo `hostname: {from}` risponde già qualcos'altro nella rete di questo Environment, quindi qui è `{to}`.",
+    "storeAutoOn": "Attivati gli aggiornamenti automatici di {app}",
+    "storeAutoOff": "Disattivati gli aggiornamenti automatici di {app}",
+    "storeLeft": "{app} personalizzata: non riceve più aggiornamenti dall'App Store",
+    "storeFollowed": "{app} ora viene tenuta aggiornata dall'App Store",
+    "storeUpdated": "{app} aggiornata a {version}",
+    "storeUpdateFailed": "L'aggiornamento di {app} a {version} non è riuscito: {error}",
+    "storeWentBack": "{app} è tornata a {version}, con i dati di prima dell'aggiornamento",
+    "storeGoBackFailed": "{app} non è riuscita a tornare a {version}: {error}"
   },
   "databases": {
     "moveCut": "Un riavvio ha interrotto lo spostamento di {database}: resta sul suo server e lì è di nuovo in esecuzione",

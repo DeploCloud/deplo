@@ -1,5 +1,6 @@
 import { before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
 
 import type { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
@@ -86,6 +87,9 @@ export function suspensionFixture(): void {
         startStack: act("start", true),
         reroute: async (r: { slug: string }) => act("reroute", true)(r.slug),
         readStack: async () => ({ exists: true, yaml: "services: {}\n" }),
+        exportFiles: async function* () {
+          yield gzipSync(Buffer.alloc(1024));
+        },
         listInstances: async (_id: string, slug: string) => [
           {
             name: slug,

@@ -188,7 +188,7 @@
     "loopBody": "Sie ist in einer halben Stunde {count, plural, one {einmal} other {#-mal}} abgestürzt, also hat {brand} aufgehört, es erneut zu versuchen. Der Fehler, der sie beendet, steht in der Ausgabe unten.",
     "missingShort": "Fehlt",
     "missingTitle": "{names} fehlt auf dem Server",
-    "missingBody": "Der Rest des Stacks läuft, aber dieser Dienst wurde nie erstellt (oder entfernt), daher hat er keine eigenen Logs. Deploye die App erneut, um ihn zurückzuholen.",
+    "missingBody": "Der Rest der App läuft, aber dieser Dienst wurde nie erstellt (oder entfernt), daher hat er keine eigenen Logs. Deploye die App erneut, um ihn zurückzuholen.",
     "restartsShort": "{count, plural, one {# Neustart} other {# Neustarts}}",
     "restartLoopShort": "Neustart-Schleife",
     "crashingTitleCount": "Diese App stürzt immer wieder ab ({count, plural, one {# Neustart} other {# Neustarts}})",
@@ -202,7 +202,7 @@
     "notRunningBody": "Die App ist deployt, aber auf ihrem Server läuft nichts. Unten steht die Ausgabe, die sie vor dem Stoppen erzeugt hat.",
     "partialShort": "{running}/{total} laufen",
     "partialTitle": "Nur {running} von {total} Teilen {running, plural, one {läuft} other {laufen}}",
-    "partialBody": "Ein Teil dieses Stacks ist ausgefallen. Wechsle mit der Auswahl in der Leiste, um den gestoppten Teil zu lesen."
+    "partialBody": "Ein Teil dieser App ist ausgefallen. Wechsle mit der Auswahl in der Leiste, um den gestoppten Teil zu lesen."
   },
   "shortcuts": {
     "deployments": "Deployment-Einstellungen",
@@ -230,7 +230,7 @@
       "storage": "Wo die App diesen Speicher findet, als absoluter Pfad wie /data."
     },
     "service": {
-      "info": "Diese App führt mehrere Dienste aus ihrer Compose-Datei aus. Nur der gewählte Dienst sieht diese Daten - die anderen bleiben unberührt.",
+      "info": "Diese App führt mehrere Dienste aus. Nur der gewählte Dienst sieht diese Daten - die anderen bleiben unberührt.",
       "label": "Welcher Dienst nutzt diese Daten?",
       "automaticNamed": "Automatisch - {service}",
       "automatic": "Automatisch - der Hauptdienst"
@@ -258,7 +258,10 @@
     "compose": {
       "title": "Aus docker-compose.yml",
       "description": "Die Compose-Datei dieser App bindet diese selbst ein. Bearbeite sie unter Deployments, um sie zu ändern.",
-      "list": "Speicher, den die Compose-Datei einbindet"
+      "list": "Speicher, den die Compose-Datei einbindet",
+      "storeTitle": "Gehört zur App",
+      "storeDescription": "Hier bewahrt die App ihre Daten auf, und {brand} kümmert sich darum.",
+      "storeList": "Speicher, der zur App gehört"
     },
     "file": {
       "info": "Was {brand} in die Datei schreibt. Die App sieht den neuen Inhalt beim nächsten Deployment.",

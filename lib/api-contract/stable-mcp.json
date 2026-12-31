@@ -105,6 +105,10 @@
     }
   },
   "approve_preview": {
+    "headSha": {
+      "required": false,
+      "type": "string"
+    },
     "id": {
       "required": true,
       "type": "string"
@@ -636,6 +640,10 @@
     "appId": {
       "required": true,
       "type": "string"
+    },
+    "deleteEmptyTeam": {
+      "required": false,
+      "type": "boolean"
     }
   },
   "delete_backup_artifacts": {
@@ -724,6 +732,10 @@
       "required": false,
       "type": "boolean"
     },
+    "deleteEmptyTeam": {
+      "required": false,
+      "type": "boolean"
+    },
     "id": {
       "required": true,
       "type": "string"
@@ -737,6 +749,10 @@
   },
   "delete_project": {
     "deleteApps": {
+      "required": false,
+      "type": "boolean"
+    },
+    "deleteEmptyTeam": {
       "required": false,
       "type": "boolean"
     },
@@ -772,6 +788,10 @@
   "deploy_pull_request": {
     "appId": {
       "required": true,
+      "type": "string"
+    },
+    "headSha": {
+      "required": false,
       "type": "string"
     },
     "prNumber": {
@@ -1728,6 +1748,10 @@
       "required": false,
       "type": "array"
     },
+    "deleteEmptyTeam": {
+      "required": false,
+      "type": "boolean"
+    },
     "teamId": {
       "required": true,
       "type": "string"
@@ -1837,6 +1861,10 @@
       "type": "integer"
     },
     "stickySessions": {
+      "required": false,
+      "type": "boolean"
+    },
+    "storeAutoUpdate": {
       "required": false,
       "type": "boolean"
     }

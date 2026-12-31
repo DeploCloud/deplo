@@ -412,6 +412,14 @@
       "domain_dns_drift": {
         "label": "Domain zeigt woandershin",
         "description": "Eine Domain zeigt nicht mehr auf den Server, der sie bereitstellt."
+      },
+      "store_app_updated": {
+        "label": "App selbst aktualisiert",
+        "description": "{brand} hat ein Update aus dem App Store installiert."
+      },
+      "store_app_update_failed": {
+        "label": "App-Update fehlgeschlagen",
+        "description": "Ein Update aus dem App Store hat nicht funktioniert, und die Version von davor läuft wieder."
       }
     }
   }

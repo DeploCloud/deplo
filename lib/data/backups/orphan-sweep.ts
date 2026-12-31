@@ -1,6 +1,16 @@
 import "server-only";
 
-import { and, eq, inArray, isNull, lt, ne, notExists, or } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNull,
+  lt,
+  ne,
+  not,
+  notExists,
+  or,
+} from "drizzle-orm";
 
 import { getDb } from "../../db/client";
 import {
@@ -21,6 +31,7 @@ import { ownsArtifact } from "./copied-runs";
 import { anyBackupCapableServer } from "./target-lookup";
 import { formatBytes } from "./format-bytes";
 import { recordActivity } from "../activity";
+import { storeUpdateRunning } from "../app-store/guard";
 
 const ORPHAN_ARTIFACT_KEEP_MS = 30 * 24 * 60 * 60_000;
 
@@ -214,12 +225,12 @@ export async function reconcileInFlightBackupRuns(
   return reconciled.length;
 }
 
-/** At boot: a restore lives in the panel's own process, so one still marked running has nobody behind it. */
+/** At boot: a restore lives in the panel's own process, so one still marked running has nobody behind it. An App Store update is taken back by its own recovery. */
 export async function reconcileInterruptedRestores(): Promise<number> {
   const cut = await getDb()
     .update(appsTable)
     .set({ status: "error", updatedAt: nowIso() })
-    .where(eq(appsTable.status, "restoring"))
+    .where(and(eq(appsTable.status, "restoring"), not(storeUpdateRunning)))
     .returning({
       id: appsTable.id,
       name: appsTable.name,

@@ -52,11 +52,13 @@ export function Sidebar({
   capabilities = [],
   isAdmin = false,
   hasSecondFactor = true,
+  announceV1 = false,
   search = true,
 }: {
   capabilities?: string[];
   isAdmin?: boolean;
   hasSecondFactor?: boolean;
+  announceV1?: boolean;
   // The palette searches the active team; the instance area has none.
   search?: boolean;
 }) {
@@ -161,6 +163,7 @@ export function Sidebar({
                 hasSecondFactor={hasSecondFactor}
                 capabilities={capabilities}
                 isAdmin={isAdmin}
+                announceV1={announceV1}
               />
             </div>
           </motion.div>

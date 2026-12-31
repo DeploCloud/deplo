@@ -14,6 +14,7 @@ import { getDeployment } from "@/lib/data/deployments/deployment-queries";
 import { retakeDeploymentScreenshot } from "@/lib/data/deployments/screenshot";
 import { redeploy } from "@/lib/data/deployments/stack-actions";
 import { renderAppStack } from "@/lib/deploy/build/app-stack-view";
+import { isStoreManaged } from "@/lib/data/app-store/guard";
 import { acceptDataCopyLoss } from "@/lib/data/data-copy";
 import { redactComposeForDisplay } from "@/lib/deploy/compose-redact";
 import { userError } from "../../../i18n/user-error";
@@ -23,12 +24,15 @@ builder.mutationFields((t) => ({
     type: "String",
     nullable: true,
     authScopes: { loggedIn: true },
-    description: "Render the docker-compose stack an app would deploy.",
+    description:
+      "Render the docker-compose stack an app would deploy. Refused for an app that follows the App Store.",
     args: { id: t.arg.id({ required: true }) },
     resolve: async (_r, { id: appId }) => {
       // Team-scopes the request before rendering: renderAppStack itself is unscoped.
       const project = await getAppById(appId);
       if (!project) throw userError("apps.notFound");
+      if (await isStoreManaged(project.id))
+        throw userError("apps.store.composeHidden");
       const yaml = await renderAppStack(project.id);
       // Served at the view floor: masks env values and the basic-auth htpasswd Traefik label.
       return yaml === null ? null : redactComposeForDisplay(yaml);

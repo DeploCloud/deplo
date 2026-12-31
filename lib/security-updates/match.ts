@@ -3,6 +3,7 @@ import "server-only";
 import { eq, inArray, isNull } from "drizzle-orm";
 
 import { getDb } from "../db/client";
+import { appStoreInstalls } from "../db/schema/control-plane/app-store";
 import { appBuild } from "../db/schema/control-plane/apps";
 import {
   imageInventories,
@@ -65,6 +66,7 @@ export async function matchWorkloads(
       wi: workloadImages,
       inv: imageInventories,
       builder: appBuild.buildMethod,
+      storeApp: appStoreInstalls.appId,
     })
     .from(workloadImages)
     .innerJoin(
@@ -72,6 +74,10 @@ export async function matchWorkloads(
       eq(imageInventories.imageId, workloadImages.imageId),
     )
     .leftJoin(appBuild, eq(appBuild.appId, workloadImages.appId))
+    .leftJoin(
+      appStoreInstalls,
+      eq(appStoreInstalls.appId, workloadImages.appId),
+    )
     .where(scope === "full" ? undefined : isNull(workloadImages.checkedAt));
   if (rows.length === 0) return { workloads: 0, findings: 0 };
 
@@ -153,13 +159,13 @@ export async function matchWorkloads(
 
   const subjects = new Map<string, Subject>();
   let total = 0;
-  for (const { wi, inv, builder } of rows) {
+  for (const { wi, inv, builder, storeApp } of rows) {
     const wanted =
       inv.status === "ok"
         ? findingsFor(
             wi,
             inv,
-            builder,
+            { builder, storeManaged: storeApp !== null },
             perImage.get(inv.imageId) ?? [],
             hitsByQuery,
             affected,
@@ -202,7 +208,7 @@ export async function matchWorkloads(
 function findingsFor(
   wi: Workload,
   inv: typeof imageInventories.$inferSelect,
-  builder: string | null,
+  app: { builder: string | null; storeManaged: boolean },
   pkgs: { pkg: typeof imageInventoryPackages.$inferSelect; q: OsvQuery }[],
   hitsByQuery: Map<string, OsvHit[]>,
   affected: Map<string, CachedAffected[]>,
@@ -234,7 +240,7 @@ function findingsFor(
           : "fixed";
       const fix = fixKind({
         imageRef: wi.imageRef,
-        builder,
+        ...app,
         ecosystem: q.ecosystem,
         location: pkg.location,
         workingDir: inv.workingDir,

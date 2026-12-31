@@ -16,6 +16,7 @@ import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { backups as backupsTable } from "../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
 import { teams as teamsTable } from "../db/schema/control-plane/identity";
+import { storeHold } from "../data/app-store/guard";
 import { assembleBackup } from "../data/backups/rows";
 import type { Backup } from "../types/backup";
 import {
@@ -215,6 +216,8 @@ async function drainQueue(now: Date): Promise<void> {
       and(
         eq(backupsTable.enabled, true),
         lte(backupsTable.queuedAt, now.toISOString()),
+        // It waits for the update, or for its way back, rather than being missed.
+        isNull(storeHold),
       ),
     )
     .orderBy(backupsTable.queuedAt);

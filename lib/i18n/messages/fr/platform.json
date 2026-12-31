@@ -757,5 +757,22 @@
       "notifications_add": "Un canal dans les notifications",
       "search": "Des entrées dans la recherche"
     }
+  },
+  "v1News": {
+    "title": "{brand} 1.0 est là.",
+    "description": "Six mois de travail, et la première version faite pour durer.",
+    "seeNew": "Voir les nouveautés",
+    "apps": {
+      "title": "Des Apps toujours à jour",
+      "body": "Les Apps de l'App Store sont gérées par défaut. {brand} installe leurs mises à jour la nuit."
+    },
+    "store": {
+      "title": "Un tout nouvel App Store",
+      "body": "Repensé de A à Z. Des centaines d'Apps, en un clic chacune."
+    },
+    "api": {
+      "title": "Une API qui reste stable",
+      "body": "Ce que vous connectez aujourd'hui fonctionnera dans toutes les versions 1.x."
+    }
   }
 }

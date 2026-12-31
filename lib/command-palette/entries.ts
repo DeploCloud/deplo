@@ -271,6 +271,7 @@ export const PALETTE_APP_FLAGS: AppNavFlags = {
   previewsEnabled: false,
   cronsEnabled: false,
   consoleEnabled: false,
+  storeManaged: false,
 };
 
 export const PALETTE_DB_FLAGS = {
@@ -297,7 +298,7 @@ export function appPageEntries(
     ...asSettings(
       fromSections(
         t,
-        appSettingsNav(slug, flags.isGithubApp),
+        appSettingsNav(slug, flags.isGithubApp, [], flags.storeManaged),
         () => t("nav.group.settings"),
         `app:${slug}`,
       ),
@@ -333,7 +334,12 @@ interface KnownApp {
   slug: string;
   name: string;
   logo?: string | null;
-  features?: { pullRequests: boolean; cronJobs: boolean; console: boolean };
+  features?: {
+    pullRequests: boolean;
+    cronJobs: boolean;
+    console: boolean;
+    updates: boolean;
+  };
 }
 
 interface KnownDatabase {
@@ -363,6 +369,7 @@ export function ownedPageEntries(
       previewsEnabled: app.features?.pullRequests ?? false,
       cronsEnabled: app.features?.cronJobs ?? false,
       consoleEnabled: app.features?.console ?? false,
+      storeManaged: app.features?.updates ?? false,
     };
     const ownerSearch = [app.name, app.slug].map(foldQuery).filter(Boolean);
     for (const page of appPageEntries(app.slug, t, flags)) {

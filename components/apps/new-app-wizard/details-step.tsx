@@ -134,6 +134,7 @@ export function DetailsStep({
 
       {isTemplate && (
         <TemplateIntro
+          managed={Boolean(template!.store)}
           logo={
             <LogoTile
               src={template!.logo}
@@ -177,13 +178,20 @@ export function DetailsStep({
   );
 }
 
-function TemplateIntro({ logo }: { logo: React.ReactNode }) {
+function TemplateIntro({
+  logo,
+  managed = false,
+}: {
+  logo: React.ReactNode;
+  managed?: boolean;
+}) {
   const t = useTranslations("newApp.details");
   return (
     <div className="flex items-center gap-4 rounded-xl border border-border p-3">
       {logo}
       <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-        {t("templateIntro")} <DocsLink topic="deploy.appStore" />
+        {t(managed ? "templateIntroManaged" : "templateIntro")}{" "}
+        <DocsLink topic={managed ? "store.updates" : "deploy.appStore"} />
       </p>
     </div>
   );

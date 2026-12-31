@@ -188,7 +188,7 @@
     "loopBody": "It crashed {count, plural, one {# time} other {# times}} in half an hour, so {brand} stopped retrying. The error that kills it is in the output below.",
     "missingShort": "Missing",
     "missingTitle": "{names} is missing from the server",
-    "missingBody": "The rest of the stack is up, but this service was never created (or was removed), so it has no logs of its own. Redeploy the app to bring it back.",
+    "missingBody": "The rest of the app is up, but this service was never created (or was removed), so it has no logs of its own. Redeploy the app to bring it back.",
     "restartsShort": "{count, plural, other {# restarts}}",
     "restartLoopShort": "Restart loop",
     "crashingTitleCount": "This app keeps crashing ({count, plural, other {# restarts}})",
@@ -202,7 +202,7 @@
     "notRunningBody": "The app is deployed but nothing is up on its server. Below is the output it produced before it stopped.",
     "partialShort": "{running}/{total} up",
     "partialTitle": "Only {running} of {total} parts {running, plural, one {is} other {are}} running",
-    "partialBody": "Part of this stack is down. Switch with the picker in the toolbar to read the one that stopped."
+    "partialBody": "Part of this app is down. Switch with the picker in the toolbar to read the one that stopped."
   },
   "shortcuts": {
     "deployments": "Deployment settings",
@@ -230,7 +230,7 @@
       "storage": "Where the app finds this storage, as an absolute path like /data."
     },
     "service": {
-      "info": "This app runs several services from its compose file. Only the service you pick can see this data - the other services are untouched.",
+      "info": "This app runs several services. Only the service you pick can see this data - the other services are untouched.",
       "label": "Which service uses this data?",
       "automaticNamed": "Automatic - {service}",
       "automatic": "Automatic - the main service"
@@ -258,7 +258,10 @@
     "compose": {
       "title": "From docker-compose.yml",
       "description": "This app's compose file mounts these itself. Edit it under Deployments to change them.",
-      "list": "Storage the compose file mounts"
+      "list": "Storage the compose file mounts",
+      "storeTitle": "Comes with the app",
+      "storeDescription": "The app keeps its data here, and {brand} looks after it.",
+      "storeList": "Storage that comes with the app"
     },
     "file": {
       "info": "What {brand} writes into the file. The app sees the new contents on its next deploy.",

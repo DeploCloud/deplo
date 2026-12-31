@@ -23,6 +23,7 @@ import { dedicatedIpHint } from "@/lib/data/quotas/quota";
 import { composePublishesPorts } from "@/lib/deploy/compose-lint/host-ports";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { redactComposeForDisplay } from "@/lib/deploy/compose-redact";
+import { StoreManagedCard } from "@/components/apps/settings/store-managed-card";
 import { SettingsSection } from "@/components/apps/settings/settings-shared";
 import { DeploymentSettingsForm } from "@/components/apps/settings/deployment-settings-form/deployment-settings-form";
 import { CapabilityFieldset } from "@/components/apps/app-capabilities";
@@ -40,6 +41,26 @@ export default async function AppDeploymentSettingsPage(
   const { slug } = await props.params;
   const project = await getAppBySlug(slug);
   if (!project) notFound();
+
+  const t = await getTranslations("appSettings");
+  const needsDedicatedIp =
+    usesComposeStack(project) &&
+    project.compose &&
+    composePublishesPorts(project.compose)
+      ? await dedicatedIpHint(
+          project.teamId,
+          await canExposePorts({ serverId: project.serverId, id: project.id }),
+          { serverId: project.serverId, id: project.id },
+        )
+      : null;
+
+  if (project.storeManaged)
+    return (
+      <section className="space-y-4">
+        <SettingsSection icon={Rocket} title={t("deployment")} />
+        <StoreManagedCard slug={slug} needsDedicatedIp={needsDedicatedIp} />
+      </section>
+    );
 
   const installations = await listGithubInstallations();
   const connections = await listGitConnections();
@@ -63,17 +84,6 @@ export default async function AppDeploymentSettingsPage(
     project.repo ? repoCloneRefusal(project.repo) : null,
     hasCapability("manage_git"),
   ]);
-  const t = await getTranslations("appSettings");
-  const needsDedicatedIp =
-    usesComposeStack(project) &&
-    project.compose &&
-    composePublishesPorts(project.compose)
-      ? await dedicatedIpHint(
-          project.teamId,
-          await canExposePorts({ serverId: project.serverId, id: project.id }),
-          { serverId: project.serverId, id: project.id },
-        )
-      : null;
 
   return (
     <section className="space-y-4">

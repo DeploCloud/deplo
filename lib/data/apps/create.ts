@@ -74,6 +74,8 @@ import {
   scopeRepoCredentials,
 } from "./source-guards";
 import { renameClashes } from "./name-clashes";
+import { getStoreRelease, runsStoreRelease } from "../../templates/releases";
+import { appStoreInstalls } from "../../db/schema/control-plane/app-store";
 import { userError } from "../../i18n/user-error";
 import { type Server } from "../../types/server";
 import {
@@ -119,6 +121,16 @@ async function saveAndStartApp(
 ): Promise<AppSummary> {
   const { membership, userId } = await requireMembership();
   input = { ...input, name: cleanAppName(input.name) };
+  const store = await storeReleaseFor(input);
+  if (store)
+    input = {
+      ...input,
+      source: "compose",
+      repo: null,
+      dockerImage: null,
+      compose: store.compose,
+      renameClashes: true,
+    };
   assertImageRef(input.source, input.dockerImage);
   assertGitRepo(input.source, input.repo);
   assertComposeGiven(input.source, input.compose);
@@ -296,6 +308,16 @@ async function saveAndStartApp(
             if (mountRows.length > 0)
               await tx.insert(appMountsTable).values(mountRows);
             if (appEnvVars.length > 0) await insertEnvVars(tx, appEnvVars);
+            if (store)
+              await tx.insert(appStoreInstalls).values({
+                appId: project.id,
+                templateSlug: store.template,
+                variantSlug: store.variant,
+                release: store.release,
+                version: store.version,
+                createdAt: project.createdAt,
+                updatedAt: project.createdAt,
+              });
           });
           break;
         } catch (e) {
@@ -355,6 +377,14 @@ async function saveAndStartApp(
 
   await webhook;
   return summarizeOne((await loadAppGraph(project.id))!);
+}
+
+async function storeReleaseFor(input: CreateAppInput) {
+  if (!input.store) return null;
+  const { templateSlug, variantSlug, release } = input.store;
+  if (!(await runsStoreRelease(templateSlug, variantSlug, release)))
+    throw userError("apps.store.needsNewerDeplo", { app: input.name });
+  return getStoreRelease(templateSlug, variantSlug, release);
 }
 
 async function pickAppServer(

@@ -18,6 +18,7 @@ interface BreadcrumbApp {
     pullRequests: boolean;
     cronJobs: boolean;
     console: boolean;
+    updates: boolean;
   };
 }
 
@@ -116,8 +117,10 @@ const SETTINGS_SUBS: {
   seg: string;
   label: string;
   requires?: keyof BreadcrumbCaps;
+  feature?: "updates";
 }[] = [
   { seg: "", label: "general" },
+  { seg: "updates", label: "updates", feature: "updates" },
   { seg: "deployments", label: "deployments" },
   { seg: "pull-requests", label: "pullRequests", requires: "managePreviews" },
   { seg: "storage", label: "storage" },
@@ -393,7 +396,9 @@ export function buildBreadcrumb(
       const sub = rest[1] ?? "";
       const subBase = `${base}/settings`;
       const subItems: DropItem[] = SETTINGS_SUBS.filter(
-        (s) => !s.requires || caps[s.requires],
+        (s) =>
+          (!s.requires || caps[s.requires]) &&
+          (!s.feature || service!.features?.[s.feature] || s.seg === sub),
       ).map((s) => ({
         id: s.seg || "general",
         label: s.label,

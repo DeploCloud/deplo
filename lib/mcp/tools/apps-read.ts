@@ -172,6 +172,15 @@ export const APPS_READ: McpToolDef[] = [
           restartsPausedAt
           dockerImage
           compose
+          store {
+            templateSlug
+            variantSlug
+            version
+            autoUpdate
+            next { version publishedAt security needsYou message autoFrom }
+            nextBlocked notCopied
+            last { status phase fromVersion toVersion error automatic startedAt finishedAt canGoBack }
+          }
           composeUpArgs
           rollbackKeep
           deployHookEnabled

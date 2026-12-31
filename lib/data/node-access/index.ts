@@ -23,6 +23,11 @@ import {
 } from "../../membership";
 import { inAppScope } from "../../auth/request-context";
 import { assertNotMigrating } from "../migration-guard";
+import {
+  assertCapabilityDuringUpdate,
+  storeHold,
+  type StoreHold,
+} from "../app-store/guard";
 import { type Capability } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
 import { type NodeRef, resolveFrom, withView } from "./resolve";
@@ -210,6 +215,8 @@ export async function requireNodeCapability(
 export async function requireAppCapability(
   appId: string,
   cap: Capability,
+  /** Allowed too while its last update's data is still to be put back. */
+  { whileStuck = false } = {},
 ): Promise<ActiveMembership> {
   const gate = await appGate(appId);
   if (!gate || gate.caps.length === 0) throw userError("apps.notFound");
@@ -229,6 +236,7 @@ export async function requireAppCapability(
       appId,
     );
   }
+  assertCapabilityDuringUpdate({ id: appId, ...gate }, cap, whileStuck);
   return gate.ctx;
 }
 
@@ -267,6 +275,7 @@ async function appReach(
   deleting: boolean;
   name: string;
   migrationRunId: string | null;
+  hold: StoreHold | null;
 } | null> {
   const rows = await getDb()
     .select({
@@ -277,6 +286,7 @@ async function appReach(
       name: appsTable.name,
       migrationRunId: appsTable.migrationRunId,
       environmentId: appsTable.environmentId,
+      hold: storeHold,
     })
     .from(appsTable)
     .where(eq(appsTable.id, appId))
@@ -303,5 +313,6 @@ async function appReach(
     deleting: app.deletingAt != null,
     name: app.name,
     migrationRunId: app.migrationRunId ?? null,
+    hold: app.hold,
   };
 }

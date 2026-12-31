@@ -464,7 +464,10 @@ export function NewAppWizard({
       onEditEnv={() => setEnvOpen(true)}
       source={source}
       useCompose={useCompose}
-      templateCompose={templateCompose && !template?.imported}
+      templateCompose={
+        templateCompose && !template?.imported && !template?.store
+      }
+      storeManaged={Boolean(template?.store)}
       buildsImage={buildsImage}
       usesGit={usesGit}
       build={build}

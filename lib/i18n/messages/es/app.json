@@ -188,7 +188,7 @@
     "loopBody": "Falló {count, plural, one {# vez} other {# veces}} en media hora, así que {brand} dejó de reintentar. El error que la tumba está en la salida de abajo.",
     "missingShort": "Falta",
     "missingTitle": "Falta {names} en el servidor",
-    "missingBody": "El resto del stack está activo, pero este servicio nunca se creó (o se quitó), así que no tiene logs propios. Vuelve a hacer deploy de la App para recuperarlo.",
+    "missingBody": "El resto de la App está activo, pero este servicio nunca se creó (o se quitó), así que no tiene logs propios. Vuelve a hacer deploy de la App para recuperarlo.",
     "restartsShort": "{count, plural, one {# reinicio} other {# reinicios}}",
     "restartLoopShort": "Reinicios en bucle",
     "crashingTitleCount": "Esta App sigue fallando ({count, plural, one {# reinicio} other {# reinicios}})",
@@ -202,7 +202,7 @@
     "notRunningBody": "La App tiene deploy pero no hay nada activo en su servidor. Abajo está la salida que produjo antes de detenerse.",
     "partialShort": "{running}/{total} activas",
     "partialTitle": "Solo {running} de {total} partes {running, plural, one {está} other {están}} en ejecución",
-    "partialBody": "Parte de este stack está caída. Cambia con el selector de la barra para leer la que se detuvo."
+    "partialBody": "Parte de esta App está caída. Cambia con el selector de la barra para leer la que se detuvo."
   },
   "shortcuts": {
     "deployments": "Configuración de deploys",
@@ -230,7 +230,7 @@
       "storage": "Dónde encuentra la App este almacenamiento, como una ruta absoluta tipo /data."
     },
     "service": {
-      "info": "Esta App ejecuta varios servicios desde su archivo compose. Solo el servicio que elijas ve estos datos - los demás no se tocan.",
+      "info": "Esta App ejecuta varios servicios. Solo el servicio que elijas ve estos datos - los demás no se tocan.",
       "label": "¿Qué servicio usa estos datos?",
       "automaticNamed": "Automático - {service}",
       "automatic": "Automático - el servicio principal"
@@ -258,7 +258,10 @@
     "compose": {
       "title": "Desde docker-compose.yml",
       "description": "El archivo compose de esta App los monta por sí mismo. Edítalo en Deploys para cambiarlos.",
-      "list": "Almacenamiento que monta el archivo compose"
+      "list": "Almacenamiento que monta el archivo compose",
+      "storeTitle": "Viene con la App",
+      "storeDescription": "La App guarda aquí sus datos, y {brand} se encarga de ellos.",
+      "storeList": "Almacenamiento que viene con la App"
     },
     "file": {
       "info": "Lo que {brand} escribe en el archivo. La App ve el contenido nuevo en su próximo deploy.",

@@ -104,7 +104,11 @@ export function envNeedsInterpolation(
 
 function hostTokenRe(name: string): RegExp {
   const n = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<=://|@)${n}(?=[:/?#]|$)|^${n}(?=:\\d)`, "gi");
+  // A user of the same name, before the @, stays: `postgres://app:secret@app/app`.
+  return new RegExp(
+    `(?<=://|@)${n}(?=[:/?#]|$)(?![^/?#\\s]*@)|^${n}(?=:\\d)`,
+    "gi",
+  );
 }
 
 const HOSTISH_TAIL = /(HOST|HOSTNAME|SERVER|ADDR|ADDRESS|ENDPOINT)$/i;

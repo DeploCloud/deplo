@@ -91,7 +91,8 @@
     "nameInfo": "Compare ovunque in {brand}. Determina anche l'URL dell'App, che non cambia più dopo la creazione.",
     "namePlaceholder": "my-app",
     "inputsTitle": "Serve per partire",
-    "inputsHint": "L'App ne ha bisogno per funzionare. Puoi cambiarli dopo in Variabili."
+    "inputsHint": "L'App ne ha bisogno per funzionare. Puoi cambiarli dopo in Variabili.",
+    "templateIntroManaged": "{brand} la configura sul tuo server, le dà un indirizzo e la tiene aggiornata."
   },
   "configure": {
     "title": "Configura l'App",
@@ -343,6 +344,7 @@
     "compose": "Compose",
     "dockerImage": "Immagine Docker",
     "upload": "Caricamento",
-    "container": "Container"
+    "container": "Container",
+    "store": "App Store"
   }
 }

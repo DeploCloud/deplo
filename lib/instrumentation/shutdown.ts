@@ -33,6 +33,9 @@ export async function releaseLeasesOnExit(): Promise<void> {
         import("@/lib/auto-updates/scheduler").then(
           ({ releaseAutoUpdateLease }) => releaseAutoUpdateLease(),
         ),
+        import("@/lib/app-store/scheduler").then(({ releaseAppStoreLease }) =>
+          releaseAppStoreLease(),
+        ),
         import("@/lib/notify/maintenance").then(({ releaseMaintenanceLease }) =>
           releaseMaintenanceLease(),
         ),

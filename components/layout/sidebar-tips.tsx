@@ -6,11 +6,12 @@ import { ShieldAlert, ShieldCheck, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { V1Card } from "@/components/updates/v1-card";
 import { cn } from "@/lib/utils";
 import { useUpstreamUpdate } from "./update-state";
 
 interface SidebarTip {
-  id: string;
+  id: "two-factor";
   // Its title, description and cta in shell.tips.
   key: "twoFactor";
   icon: React.ComponentType<{ className?: string }>;
@@ -40,9 +41,17 @@ interface SidebarTipContext {
   hasSecondFactor: boolean;
   capabilities: string[];
   isAdmin: boolean;
+  announceV1: boolean;
 }
 
-const SIDEBAR_TIPS: SidebarTip[] = [
+// A card of its own, ahead of the reminders.
+const V1 = {
+  id: "v1",
+  when: (ctx: SidebarTipContext) => ctx.announceV1,
+} as const;
+
+const SIDEBAR_TIPS: (SidebarTip | typeof V1)[] = [
+  V1,
   {
     id: "two-factor",
     key: "twoFactor",
@@ -55,7 +64,7 @@ const SIDEBAR_TIPS: SidebarTip[] = [
 export function nextTip(
   dismissed: string[],
   ctx: SidebarTipContext,
-): SidebarTip | null {
+): SidebarTip | typeof V1 | null {
   return (
     SIDEBAR_TIPS.find((t) => !dismissed.includes(t.id) && t.when(ctx)) ?? null
   );
@@ -114,6 +123,8 @@ export function SidebarTips(ctx: SidebarTipContext) {
     } catch {}
     setDismissed(next);
   }
+
+  if (tip.id === "v1") return <V1Card onDismiss={() => dismiss(tip.id)} />;
 
   return (
     <TipCard

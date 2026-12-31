@@ -181,5 +181,31 @@
   },
   "closing": {
     "cancelFirst": "Esta App está sendo encerrada. Cancele o encerramento antes de reativá-la."
+  },
+  "store": {
+    "catalogSilent": "A App Store não respondeu. Tente de novo em instantes.",
+    "untrusted": "Esta versão de {app} não é assinada pela App Store, então {brand} não a instala.",
+    "releaseGone": "Essa versão de {app} não está na App Store.",
+    "managed": "{brand} mantém este App atualizado pela App Store, então a origem dele não pode ser alterada. Escolha Personalizar nas configurações para alterar você mesmo.",
+    "updating": "{name} está sendo atualizado. Espere a atualização terminar.",
+    "needsNewerDeplo": "Esta versão de {app} precisa de um {brand} mais recente. Atualize o {brand} primeiro.",
+    "notManaged": "O {brand} não mantém este App atualizado pela App Store.",
+    "noMatch": "Este App não é uma versão inalterada da App Store, então o {brand} não consegue mantê-lo atualizado.",
+    "upToDate": "Este App já está atualizado.",
+    "nothingToGoBack": "Não há cópia de uma versão anterior para a qual voltar.",
+    "composeHidden": "O {brand} cuida da origem deste App, então ela não é mostrada.",
+    "versionMissing": "Falta na App Store uma versão entre esta e a mais recente, então este App ainda não pode ser atualizado. Tente de novo mais tarde.",
+    "busy": "{name} está ocupado com outra coisa. Espere terminar e tente de novo.",
+    "goBackFirst": "Os dados de antes da última atualização ainda não voltaram. Escolha primeiro Voltar atrás.",
+    "variableUnknown": "A nova versão precisa da variável {name}, e o {brand} não consegue descobrir o valor dela. Adicione {name} em Variáveis e tente de novo.",
+    "copyFailed": "Não foi possível fazer a cópia dos dados: {error}",
+    "deployFailed": "O deploy da versão {version} falhou. O log dele diz por quê.",
+    "stepFailed": "Uma etapa da atualização falhou em {part}: {error}",
+    "notUp": "{part} não iniciou corretamente.",
+    "noAnswer": "O App respondia antes da atualização, e a nova versão não responde.",
+    "interrupted": "O {brand} reiniciou durante a atualização.",
+    "restoreFailed": "Ainda não foi possível repor os dados de antes: {error} A cópia está segura: escolha Voltar atrás para tentar de novo.",
+    "oldNotUp": "A versão anterior não iniciou: {error}",
+    "backupTooOld": "Este backup não diz em qual versão de {name} foi feito. Os dados podem ser antigos demais para a versão atual, então ele não pode ser restaurado aqui."
   }
 }

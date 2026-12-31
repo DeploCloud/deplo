@@ -38,6 +38,7 @@ export function AppShell({
   capabilities,
   isAdmin,
   hasPasskey = false,
+  announceV1 = false,
   extensionPages = [],
   instancePages = [],
   extensionSlots = NO_SLOTS,
@@ -52,6 +53,7 @@ export function AppShell({
   isAdmin: boolean;
   // A passkey that works here already counts as a second factor (ADR-0024).
   hasPasskey?: boolean;
+  announceV1?: boolean;
   extensionPages?: ExtensionPages[];
   // Pages outside every team, for the provider's own people.
   instancePages?: ExtensionPages[];
@@ -95,6 +97,7 @@ export function AppShell({
                               hasSecondFactor={
                                 user.twoFactorEnabled || hasPasskey
                               }
+                              announceV1={announceV1}
                             />
                           </>
                         }

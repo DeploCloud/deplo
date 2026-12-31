@@ -41,6 +41,19 @@
     "loopStopped": {
       "title": "{name} was stopped",
       "body": "It restarted {count, plural, one {# time} other {# times}} in half an hour, so {brand} stopped it. The logs have why."
+    },
+    "storeUpdated": {
+      "title": "{name} was updated to {version}",
+      "body": "It was on {previous}. A copy of its data from before is kept for 7 days: Go back in its settings puts it back."
+    },
+    "storeUpdateFailed": {
+      "title": "The update of {name} to {version} failed",
+      "body": "It is on {previous} again, with its data. {error}",
+      "safe": "The data {name} had before the update isn't back yet. Its copy is safe: open its settings and choose Go back.",
+      "kept": "It is still on {previous}. {error}"
+    },
+    "storeGoBackFailed": {
+      "title": "{name} could not go back to {version}"
     }
   },
   "deployments": {

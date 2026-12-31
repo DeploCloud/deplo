@@ -15,6 +15,7 @@ import {
 import { runWithIdentity } from "../../auth/request-context";
 import { decryptSecret } from "../../crypto";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
+import { seedInstall, seedUpdate } from "../app-store/app-store-test-helpers";
 import { seedApp, seedServer } from "../app-graph-test-helpers";
 import { seedDatabase, TRUNCATE_BACKUPS } from "../backup-test-helpers";
 import {
@@ -131,6 +132,36 @@ test("without manage_crons nothing is readable or writable", async () => {
   );
   await assert.rejects(
     () => asOwner(() => crons.createCronJob("app", "prj_1", validJob)),
+    /permission|not found/i,
+  );
+});
+
+test("an app the App Store is updating shows its jobs and changes none", async () => {
+  const { id } = await asOwner(() =>
+    crons.createCronJob("app", "prj_1", validJob),
+  );
+  await seedInstall(db, "prj_1");
+  await seedUpdate(db, "prj_1");
+
+  const { jobs } = await asOwner(() => crons.listAppCronJobs("prj_1"));
+  assert.deepEqual(
+    jobs.map((j) => j.id),
+    [id],
+  );
+  assert.deepEqual(await asOwner(() => crons.listCronRuns(id)), []);
+  const writes: (() => Promise<unknown>)[] = [
+    () => crons.updateCronJob(id, { name: "Other" }),
+    () => crons.deleteCronJob(id),
+    () => crons.runCronJobNow(id),
+  ];
+  for (const write of writes)
+    await assert.rejects(() => asOwner(write), /being updated/);
+
+  await db.execute(
+    `delete from membership_capabilities where capability = 'manage_crons'`,
+  );
+  await assert.rejects(
+    () => asOwner(() => crons.listAppCronJobs("prj_1")),
     /permission|not found/i,
   );
 });

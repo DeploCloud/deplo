@@ -201,7 +201,9 @@ export function AppCard({
     </a>
   ) : (
     <p className="mt-1 truncate text-xs text-muted-foreground">
-      {project.composeStack ? t("composeApp") : t("application")}
+      {project.composeStack && !project.storeManaged
+        ? t("composeApp")
+        : t("application")}
     </p>
   );
 

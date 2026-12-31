@@ -1,5 +1,5 @@
 import * as React from "react";
-import { GitBranch, Layers, Container, Package } from "lucide-react";
+import { GitBranch, Layers, Container, Package, Store } from "lucide-react";
 import { GitHubIcon } from "@/components/shared/brand-icons";
 import { usesPastedCompose } from "@/lib/utils";
 import type { GitRepo } from "@/lib/types/build";
@@ -9,6 +9,7 @@ type AppSourceLike = {
   compose: string | null;
   repo: GitRepo | null;
   dockerImage: string | null;
+  storeManaged?: boolean;
 };
 
 export interface AppSourceDescriptor {
@@ -19,13 +20,15 @@ export interface AppSourceDescriptor {
 
 // newApp.appSource, from useTranslations or getTranslations.
 type SourceWords = (
-  key: "compose" | "dockerImage" | "upload" | "container",
+  key: "compose" | "dockerImage" | "upload" | "container" | "store",
 ) => string;
 
 export function describeAppSource(
   project: AppSourceLike,
   t: SourceWords,
 ): AppSourceDescriptor {
+  if (project.storeManaged)
+    return { Icon: Store, label: t("store"), isGit: false };
   // A repo that deploys its own compose file is still described by its repo.
   if (usesPastedCompose(project)) {
     return { Icon: Layers, label: t("compose"), isGit: false };

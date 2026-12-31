@@ -74,7 +74,7 @@
     "nameInfo": "A cosa serve questo job, in poche parole.",
     "namePlaceholder": "Fatture notturne",
     "container": "Servizio",
-    "containerInfo": "In quale servizio dello stack gira il comando.",
+    "containerInfo": "In quale servizio dell'App gira il comando.",
     "appsOwn": "Quello dell'App",
     "appsOwnNamed": "Quello dell'App ({service})",
     "timezone": "Fuso orario",

@@ -1,12 +1,12 @@
 {
   "name": "deplo",
-  "version": "1.0.0-rc.11",
+  "version": "1.0.0",
   "deplo": {
-    "agent": "1.0.0-rc.11",
+    "agent": "1.0.0",
     "agentMin": "0.5.5",
     "updateStop": false,
     "requiresStop": "0.6.0",
-    "securityFloor": "1.0.0-rc.8",
+    "securityFloor": "1.0.0",
     "extensionApis": [
       "v1"
     ]

@@ -31,8 +31,6 @@ export const users = pgTable(
       .notNull()
       .default(false),
     avatarColor: text("avatar_color").notNull(),
-    // Dead since migration 0055: sessions are Better Auth rows, so revoking them is a DELETE, not a version bump.
-    tokenVersion: integer("token_version").notNull().default(0),
     twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
     // Set when the installer created the account with a temporary password.
     mustChangePassword: boolean("must_change_password")
@@ -42,6 +40,8 @@ export const users = pgTable(
     image: text("image"),
     // Null is automatic: the browser's language, then the instance default (ADR-0054).
     locale: text("locale"),
+    // False only for who was here when the update brought it (0361): a new account never sees the 1.0 news.
+    v1Seen: boolean("v1_seen").notNull().default(true),
     updatedAt: isoTimestamptz("updated_at")
       .notNull()
       .default(sql`now()`),

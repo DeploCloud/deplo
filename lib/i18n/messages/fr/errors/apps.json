@@ -181,5 +181,31 @@
   },
   "closing": {
     "cancelFirst": "Cette App est en cours de fermeture. Annulez la fermeture avant de la réactiver."
+  },
+  "store": {
+    "catalogSilent": "L'App Store n'a pas répondu. Réessayez dans un instant.",
+    "untrusted": "Cette version de {app} n'est pas signée par l'App Store, donc {brand} ne l'installe pas.",
+    "releaseGone": "Cette version de {app} n'est pas dans l'App Store.",
+    "managed": "{brand} garde cette App à jour depuis l'App Store, sa source ne peut donc pas être modifiée. Choisissez Personnaliser dans ses paramètres pour la modifier vous-même.",
+    "updating": "{name} est en cours de mise à jour. Attendez la fin de la mise à jour.",
+    "needsNewerDeplo": "Cette version de {app} nécessite un {brand} plus récent. Mettez d'abord {brand} à jour.",
+    "notManaged": "{brand} ne tient pas cette App à jour depuis l'App Store.",
+    "noMatch": "Cette App n'est pas une version inchangée de l'App Store, {brand} ne peut donc pas la tenir à jour.",
+    "upToDate": "Cette App est déjà à jour.",
+    "nothingToGoBack": "Il n'y a aucune copie d'une version antérieure à laquelle revenir.",
+    "composeHidden": "{brand} s'occupe de la source de cette App, elle n'est donc pas affichée.",
+    "versionMissing": "Il manque à l'App Store une version entre celle-ci et la plus récente, cette App ne peut donc pas encore être mise à jour. Réessayez plus tard.",
+    "busy": "{name} est occupée à autre chose. Attendez la fin, puis réessayez.",
+    "goBackFirst": "Les données d'avant la dernière mise à jour ne sont pas encore revenues. Choisissez d'abord Revenir en arrière.",
+    "variableUnknown": "La nouvelle version a besoin de la variable {name}, et {brand} ne peut pas en déduire la valeur. Ajoutez {name} dans Variables, puis réessayez.",
+    "copyFailed": "La copie de ses données n'a pas pu être faite : {error}",
+    "deployFailed": "Le deploy de la version {version} a échoué. Son journal explique pourquoi.",
+    "stepFailed": "Une étape de la mise à jour a échoué dans {part} : {error}",
+    "notUp": "{part} n'a pas démarré correctement.",
+    "noAnswer": "L'App répondait avant la mise à jour, la nouvelle version ne répond pas.",
+    "interrupted": "{brand} a redémarré pendant la mise à jour.",
+    "restoreFailed": "Les données d'avant n'ont pas encore pu être remises : {error} Leur copie est en sécurité : choisissez Revenir en arrière pour réessayer.",
+    "oldNotUp": "La version précédente n'a pas démarré : {error}",
+    "backupTooOld": "Cette sauvegarde ne dit pas sur quelle version de {name} elle a été faite. Ses données sont peut-être trop anciennes pour la version actuelle, elle ne peut donc pas être restaurée ici."
   }
 }

@@ -30,6 +30,7 @@ import {
 } from "@/lib/overview-links";
 import { pickRelated } from "@/lib/templates/related";
 import { getCatalogTemplate, listCatalog } from "@/lib/templates/catalog";
+import { latestStoreReleases } from "@/lib/templates/releases";
 import { defaultVariant } from "@/lib/templates/types";
 import { titleClass } from "@/components/shared/page-header";
 import { DeployButton, Fact, Row, TopBar } from "./template-parts";
@@ -89,10 +90,12 @@ export default async function TemplatePage(
     template.variants.find((v) => v.slug === wanted) ?? fallbackVariant;
   const manyVariants = template.variants.length > 1;
 
-  const [catalog, f] = await Promise.all([
+  const [catalog, releases, f] = await Promise.all([
     listCatalog(locale).catch(() => []),
+    latestStoreReleases(),
     getFormatter().then((format) => formats(format, locale)),
   ]);
+  const release = releases.get(`${template.slug}/${variant.slug}`);
   const category = variant.category;
   const related = pickRelated(
     catalog,
@@ -179,6 +182,11 @@ export default async function TemplatePage(
               <span className="truncate">{category.name}</span>
             </Link>
           </Fact>
+          {release && (
+            <Fact label={tr("details.version")}>
+              <span>{release.version}</span>
+            </Fact>
+          )}
           <Fact label={tr("details.developedBy")}>
             <span>{variant.developedBy.label}</span>
           </Fact>

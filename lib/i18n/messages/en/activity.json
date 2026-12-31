@@ -132,7 +132,15 @@
     "consoleOn": "Enabled the console for {app}",
     "consoleOff": "Disabled the console for {app}",
     "serviceRenamed": "`{from}` is already answered by something else on this environment's network, so this stack's service is `{to}` here - everything that named it came with it.",
-    "hostnameRenamed": "Its `hostname: {from}` is already answered on this environment's network, so it is `{to}` here."
+    "hostnameRenamed": "Its `hostname: {from}` is already answered on this environment's network, so it is `{to}` here.",
+    "storeAutoOn": "Turned on automatic updates for {app}",
+    "storeAutoOff": "Turned off automatic updates for {app}",
+    "storeLeft": "Customized {app}: it no longer gets updates from the App Store",
+    "storeFollowed": "{app} is now kept updated from the App Store",
+    "storeUpdated": "Updated {app} to {version}",
+    "storeUpdateFailed": "The update of {app} to {version} failed: {error}",
+    "storeWentBack": "{app} went back to {version}, with its data from before the update",
+    "storeGoBackFailed": "{app} could not go back to {version}: {error}"
   },
   "databases": {
     "moveCut": "Moving {database} was interrupted by a restart: it stays on its server and runs there again",

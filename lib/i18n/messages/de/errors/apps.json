@@ -181,5 +181,31 @@
   },
   "closing": {
     "cancelFirst": "Diese App wird geschlossen. Brich die Schließung ab, bevor du sie reaktivierst."
+  },
+  "store": {
+    "catalogSilent": "Der App Store hat nicht geantwortet. Versuch es gleich noch einmal.",
+    "untrusted": "Diese Version von {app} ist nicht vom App Store signiert, deshalb installiert {brand} sie nicht.",
+    "releaseGone": "Diese Version von {app} gibt es im App Store nicht.",
+    "managed": "{brand} hält diese App über den App Store aktuell, daher lässt sich ihre Quelle nicht ändern. Wähle in ihren Einstellungen Anpassen, um sie selbst zu ändern.",
+    "updating": "{name} wird gerade aktualisiert. Warte, bis das Update fertig ist.",
+    "needsNewerDeplo": "Diese Version von {app} braucht ein neueres {brand}. Aktualisiere zuerst {brand}.",
+    "notManaged": "{brand} hält diese App nicht über den App Store aktuell.",
+    "noMatch": "Diese App ist keine unveränderte Version aus dem App Store, daher kann {brand} sie nicht aktuell halten.",
+    "upToDate": "Diese App ist bereits aktuell.",
+    "nothingToGoBack": "Es gibt keine Kopie einer früheren Version, zu der du zurückkehren kannst.",
+    "composeHidden": "{brand} kümmert sich um die Quelle dieser App, daher wird sie nicht angezeigt.",
+    "versionMissing": "Im App Store fehlt eine Version zwischen dieser und der neuesten, daher kann diese App noch nicht aktualisiert werden. Versuche es später noch einmal.",
+    "busy": "{name} ist gerade mit etwas anderem beschäftigt. Warte, bis es fertig ist, und versuche es dann erneut.",
+    "goBackFirst": "Die Daten von vor dem letzten Update sind noch nicht zurück. Wähle zuerst Zurückkehren.",
+    "variableUnknown": "Die neue Version braucht die Variable {name}, und {brand} kann ihren Wert nicht ermitteln. Füge {name} unter Variablen hinzu und versuche es dann erneut.",
+    "copyFailed": "Die Kopie der Daten konnte nicht erstellt werden: {error}",
+    "deployFailed": "Der Deploy der Version {version} ist fehlgeschlagen. Das Protokoll nennt den Grund.",
+    "stepFailed": "Ein Schritt des Updates ist in {part} fehlgeschlagen: {error}",
+    "notUp": "{part} ist nicht richtig gestartet.",
+    "noAnswer": "Die App hat vor dem Update geantwortet, die neue Version antwortet nicht.",
+    "interrupted": "{brand} wurde während des Updates neu gestartet.",
+    "restoreFailed": "Die Daten von davor konnten noch nicht zurückgespielt werden: {error} Die Kopie ist sicher: Wähle Zurückkehren, um es erneut zu versuchen.",
+    "oldNotUp": "Die frühere Version ist nicht gestartet: {error}",
+    "backupTooOld": "Dieses Backup sagt nicht, mit welcher Version von {name} es gemacht wurde. Die Daten sind für die jetzige Version vielleicht zu alt, daher lässt es sich hier nicht wiederherstellen."
   }
 }

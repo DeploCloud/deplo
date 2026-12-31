@@ -43,7 +43,8 @@
       "backToDatabase": "Back to database",
       "extensions": "Extensions",
       "teams": "Teams",
-      "networkLogs": "Network logs"
+      "networkLogs": "Network logs",
+      "updates": "Updates"
     },
     "tab": {
       "overview": "Overview",
@@ -108,7 +109,8 @@
       "extensionSettings": "Extensions on this instance and their settings",
       "teams": "Every team on this instance: suspend, close or limit one",
       "teamResources": "What your team can use, and what it uses now",
-      "networkLogs": "Whose App connected where or served a visit, for abuse reports"
+      "networkLogs": "Whose App connected where or served a visit, for abuse reports",
+      "appUpdates": "Version & automatic updates"
     },
     "section": {
       "team": "Team",

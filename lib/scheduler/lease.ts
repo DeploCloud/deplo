@@ -21,6 +21,8 @@ export const SECURITY_UPDATES_LEASE = "security-updates";
 
 export const AUTO_UPDATE_LEASE = "auto-updates";
 
+export const APP_STORE_LEASE = "app-store-updates";
+
 export const MAINTENANCE_SWEEP_LEASE = "maintenance-sweep";
 
 export const TEAM_LIFECYCLE_LEASE = "team-lifecycle";

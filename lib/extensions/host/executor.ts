@@ -314,7 +314,9 @@ async function inBackground(
   action: string,
   run: () => Promise<void>,
 ): Promise<{ accepted: true }> {
-  await requireAppCapability(appId, "control_apps");
+  await requireAppCapability(appId, "control_apps", {
+    whileStuck: action === "apps.stop",
+  });
   void run().catch((e) =>
     console.error(`[extensions] ${action} of ${appId} failed:`, e),
   );

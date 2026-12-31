@@ -10,7 +10,7 @@ on the deeper docs it links (this file points; it does not restate them).
 - **Maintainers keep the other half of this brief private** (decisions, glossary, runbooks). When
   `../deplo-internal/agents/brief.md` exists beside this checkout, read it before writing code.
 
-**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 156 tables, 165 MCP
+**Every count in this file is a snapshot of a moving tree** (46 Capabilities, 159 tables, 165 MCP
 tools, 43 ADRs, the pin list). The rule they carry is the durable part; re-derive the number
 before you rely on it, and fix the line here when it has moved:
 
@@ -489,7 +489,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
 ## Persistence, secrets, auth
 
 - **Postgres is the only control-plane store** (`lib/db/pg.ts`, one bounded pool). There is **no
-  JSON/document store** - the old `deplo_state` JSONB was fully normalized into 156 tables (143
+  JSON/document store** - the old `deplo_state` JSONB was fully normalized into 159 tables (146
   under `schema/control-plane/`, plus 12 Better Auth and 1 scheduler); **never add a JSONB
   column** (nested → child table, list → ordered/junction table). The `jsonb` columns in
   `schema/auth.ts` are Better Auth's own and are not a precedent. `*_at` columns use
@@ -564,7 +564,7 @@ scripts/gen-schema.ts`. Both halves of that prefix are load-bearing: the shim
   control-plane table, never stand up a second one), `password: {hash, verify}` wired to Deplo's
   scrypt (change it and every credential dies), and `disableSignUp: true` (Better Auth must never
   INSERT into `users`, which has NOT NULL columns it knows nothing about). The credential lives on
-  `account.password`; `users.password_hash` is GONE and `token_version` is dead - revoking sessions
+  `account.password`; `users.password_hash` is GONE - revoking sessions
   is `revokeAllSessions(userId)`. `lib/auth/` keeps its exported surface; only its internals moved.
 - **The Better Auth route is mounted WHOLE, so its account surface is gated shut.** `/api/auth/*`
   has to exist for OAuth, and that also publishes a complete second account API. Three middlewares

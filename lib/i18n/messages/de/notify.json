@@ -41,6 +41,19 @@
     "loopStopped": {
       "title": "{name} wurde gestoppt",
       "body": "Sie ist in einer halben Stunde {count, plural, one {einmal} other {#-mal}} neu gestartet, darum hat {brand} sie gestoppt. Die Logs sagen, warum."
+    },
+    "storeUpdated": {
+      "title": "{name} wurde auf {version} aktualisiert",
+      "body": "Vorher lief {previous}. Eine Kopie der Daten von davor bleibt 7 Tage: Zurückkehren in den Einstellungen spielt sie zurück."
+    },
+    "storeUpdateFailed": {
+      "title": "Das Update von {name} auf {version} ist fehlgeschlagen",
+      "body": "Sie läuft wieder mit {previous} und ihren Daten. {error}",
+      "safe": "Die Daten von {name} von vor dem Update sind noch nicht zurück. Die Kopie ist sicher: Öffne die Einstellungen und wähle Zurückkehren.",
+      "kept": "Sie ist weiter auf {previous}. {error}"
+    },
+    "storeGoBackFailed": {
+      "title": "{name} konnte nicht zu {version} zurückkehren"
     }
   },
   "deployments": {

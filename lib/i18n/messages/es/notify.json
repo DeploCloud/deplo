@@ -41,6 +41,19 @@
     "loopStopped": {
       "title": "{name} se detuvo",
       "body": "Se reinició {count, plural, one {# vez} other {# veces}} en media hora, así que {brand} la detuvo. Los logs dicen por qué."
+    },
+    "storeUpdated": {
+      "title": "{name} se actualizó a {version}",
+      "body": "Estaba en {previous}. Una copia de sus datos de antes se guarda 7 días: Volver atrás en sus ajustes la repone."
+    },
+    "storeUpdateFailed": {
+      "title": "Falló la actualización de {name} a {version}",
+      "body": "Está de nuevo en {previous}, con sus datos. {error}",
+      "safe": "Los datos que tenía {name} antes de la actualización aún no han vuelto. Su copia está a salvo: abre sus ajustes y elige Volver atrás.",
+      "kept": "Sigue en {previous}. {error}"
+    },
+    "storeGoBackFailed": {
+      "title": "{name} no pudo volver a {version}"
     }
   },
   "deployments": {

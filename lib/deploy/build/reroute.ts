@@ -40,6 +40,7 @@ import {
   readStackImageFromYaml,
   readStackVolumesFromYaml,
 } from "./stack-yaml";
+import { heldByStoreUpdate } from "../../data/app-store/guard";
 import { isPausedForMove } from "../../data/deplo-move/source-guard";
 import { getServerById } from "../../data/servers/roster";
 import { ensureAppCertificates } from "../../data/certificates/sync";
@@ -84,6 +85,8 @@ async function rerouteAppLocked(
 ): Promise<Rerouted> {
   // Re-applying would start a stack a copy of this Deplo is reading (ADR-0035); the next deploy applies it.
   if (await isPausedForMove("app", appId)) return "deferred";
+  // An App Store update stopped it, or left its data to be put back: its own deploy or Go back renders it again.
+  if (await heldByStoreUpdate(appId)) return "deferred";
   const project = await loadAppGraph(appId);
   if (!project) return "deferred";
   // It would bring a suspended App up; the reactivation renders it again.

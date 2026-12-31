@@ -43,6 +43,12 @@ import {
 } from "../../db/schema/control-plane/servers";
 import { encryptSecret } from "../../crypto";
 import { createFolder } from "../folders";
+import {
+  installOf,
+  seedInstall,
+  seedUpdate,
+} from "../app-store/app-store-test-helpers";
+import { appStoreUpdates } from "../../db/schema/control-plane/app-store";
 import { appTransferInfo, transferAppToTeam } from "./team-transfer";
 import {
   APP,
@@ -117,6 +123,8 @@ test("transfers the app, and severs every tie to the team it came from", async (
   await db
     .insert(teamAppOrder)
     .values({ teamId: TEAM_A, appId: APP, position: 0 });
+  await seedInstall(db, APP);
+  await seedUpdate(db, APP, { status: "done" });
   await db.insert(activitiesTable).values({
     id: "act_1",
     teamId: TEAM_A,
@@ -191,6 +199,9 @@ test("transfers the app, and severs every tie to the team it came from", async (
     "the app now belongs to the destination team",
   );
   assert.equal(row.folderId, null, "it left the source team's folder");
+  assert.ok(await installOf(db, APP), "it still follows the App Store");
+  const [update] = await db.select().from(appStoreUpdates);
+  assert.equal(update?.teamId, TEAM_B, "its last update went with it");
   const { appGrants, teamRoleScopeApps } =
     await import("../../db/schema/control-plane/access-control");
   const { cronJobs } = await import("../../db/schema/control-plane/crons");

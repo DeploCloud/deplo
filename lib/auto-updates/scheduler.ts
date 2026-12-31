@@ -9,6 +9,7 @@ import {
   releaseLease,
 } from "../scheduler/lease";
 import { getDb } from "../db/client";
+import { appStoreUpdates } from "../db/schema/control-plane/app-store";
 import { backupRuns } from "../db/schema/control-plane/backups";
 import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { deployments } from "../db/schema/control-plane/deployments";
@@ -80,6 +81,15 @@ export async function workInProgress(): Promise<string | null> {
           .select({ id: backupRuns.id })
           .from(backupRuns)
           .where(eq(backupRuns.status, "running"))
+          .limit(1),
+    ],
+    [
+      "An app was being updated",
+      () =>
+        db
+          .select({ id: appStoreUpdates.id })
+          .from(appStoreUpdates)
+          .where(eq(appStoreUpdates.status, "running"))
           .limit(1),
     ],
     [

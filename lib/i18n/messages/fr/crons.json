@@ -74,7 +74,7 @@
     "nameInfo": "À quoi sert cette tâche, en quelques mots.",
     "namePlaceholder": "Factures nocturnes",
     "container": "Service",
-    "containerInfo": "Dans quel service de la stack la commande s'exécute.",
+    "containerInfo": "Dans quel service de l'App la commande s'exécute.",
     "appsOwn": "Celui de l'App",
     "appsOwnNamed": "Celui de l'App ({service})",
     "timezone": "Fuseau horaire",

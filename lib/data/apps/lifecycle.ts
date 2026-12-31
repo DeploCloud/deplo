@@ -60,7 +60,9 @@ async function putStatusBack(
 }
 
 export async function stopApp(id: string): Promise<void> {
-  const { membership } = await requireAppCapability(id, "control_apps");
+  const { membership } = await requireAppCapability(id, "control_apps", {
+    whileStuck: true,
+  });
   const actor = await actorName();
   const project = await loadAppGraph(id);
   if (!project || project.teamId !== membership.teamId)

@@ -5,6 +5,10 @@ import {
   type CreateAppFromTemplateInput,
 } from "@/lib/data/apps/create-from-template";
 import { listCatalog } from "@/lib/templates/catalog";
+import {
+  latestStoreReleases,
+  type StoreRelease,
+} from "@/lib/templates/releases";
 import type { TemplateInput } from "@/lib/templates/schema";
 import { AppRef } from "./app/app-object";
 
@@ -51,6 +55,8 @@ interface TemplateVariantSummary {
   shortDescription: string;
   docsUrl: string | null;
   inputs: TemplateInput[];
+  version: string | null;
+  managed: boolean;
 }
 
 function variantRef(n: Names) {
@@ -76,6 +82,15 @@ function variantRef(n: Names) {
       category: t.exposeString("category"),
       shortDescription: t.exposeString("shortDescription"),
       docsUrl: t.exposeString("docsUrl", { nullable: true }),
+      version: t.exposeString("version", {
+        nullable: true,
+        description:
+          "The version a new App gets; null when the App Store does not say.",
+      }),
+      managed: t.exposeBoolean("managed", {
+        description:
+          "True when Deplo keeps an App made from it updated; its compose file is then the App Store's.",
+      }),
       inputs: t.field({
         type: [inputRef],
         description: `What ${n.mutation} must be given in inputs.`,
@@ -126,6 +141,7 @@ function createInputType(n: Names) {
 
 function flattenTemplateVariants(
   catalog: Awaited<ReturnType<typeof listCatalog>>,
+  releases: ReadonlyMap<string, StoreRelease>,
   q?: string,
   category?: string,
 ): TemplateVariantSummary[] {
@@ -160,6 +176,9 @@ function flattenTemplateVariants(
         shortDescription: variant.shortDescription,
         docsUrl: variant.links.docs?.[0] ?? null,
         inputs: variant.inputs,
+        version:
+          releases.get(`${template.slug}/${variant.slug}`)?.version ?? null,
+        managed: releases.has(`${template.slug}/${variant.slug}`),
       })),
   );
 }
@@ -188,6 +207,7 @@ function register(n: Names, replacedBy?: Names) {
       resolve: async (_root, { q, category }) =>
         flattenTemplateVariants(
           await listCatalog(),
+          await latestStoreReleases(),
           q ?? undefined,
           category ?? undefined,
         ),

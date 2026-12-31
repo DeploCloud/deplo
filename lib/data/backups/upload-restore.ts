@@ -16,6 +16,8 @@ import {
   assertNotAlreadyBackingUp,
 } from "./execute-backup";
 import { requireBackupCapability } from "./target-access";
+import { assertNotStoreUpdating } from "../app-store/guard";
+import { beforeRestore } from "../app-store/restore";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
 import { settleRestored, stopRestored } from "./restore";
 import {
@@ -72,6 +74,7 @@ export async function prepareUploadRestore(input: {
   let opened: Awaited<ReturnType<typeof openUploadRestore>> | null = null;
   let target: ResolvedTarget;
   let received = false;
+  let restored = async () => {};
   try {
     await assertNoBackupStarting(teamId, input.targetId);
     const reader = input.body.getReader();
@@ -82,9 +85,16 @@ export async function prepareUploadRestore(input: {
     });
 
     target = await resolveTarget(teamId, input.kind, databaseId, appId);
+    if (appId)
+      await assertNotStoreUpdating(
+        { id: appId, name: target.label },
+        undefined,
+        true,
+      );
 
     const blocked = uploadRestoreRefusal(target);
     if (blocked) throw blocked;
+    if (appId) restored = await beforeRestore(appId, null);
 
     const uploaded = uploadChunks(head, reader, () => (received = true));
     const wrapped = encrypted
@@ -113,6 +123,7 @@ export async function prepareUploadRestore(input: {
     if (closed) return;
     closed = true;
     try {
+      if (!problem) await restored();
       if (resolved.appId)
         await setAppStatus(resolved.appId, problem ? "error" : "active");
       const what = labeledTarget(input.kind, resolved.label);

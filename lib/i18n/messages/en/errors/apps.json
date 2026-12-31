@@ -181,5 +181,31 @@
   },
   "closing": {
     "cancelFirst": "This App is closing. Cancel the closure before reactivating it."
+  },
+  "store": {
+    "catalogSilent": "The App Store didn't answer. Try again in a moment.",
+    "untrusted": "This version of {app} isn't signed by the App Store, so {brand} won't install it.",
+    "releaseGone": "That version of {app} isn't in the App Store.",
+    "managed": "{brand} keeps this App updated from the App Store, so its source cannot be changed. Choose Customize in its settings to change it yourself.",
+    "updating": "{name} is being updated. Wait for the update to finish.",
+    "needsNewerDeplo": "This version of {app} needs a newer {brand}. Update {brand} first.",
+    "notManaged": "{brand} doesn't keep this App updated from the App Store.",
+    "noMatch": "This App isn't an unchanged version from the App Store, so {brand} can't keep it updated.",
+    "upToDate": "This App is already up to date.",
+    "nothingToGoBack": "There is no copy of an earlier version to go back to.",
+    "composeHidden": "{brand} looks after this App's source, so it isn't shown.",
+    "versionMissing": "The App Store is missing a version between this one and the newest, so this App can't be updated yet. Try again later.",
+    "busy": "{name} is busy with something else. Wait for it to finish, then try again.",
+    "goBackFirst": "The data from before the last update isn't back yet. Choose Go back first.",
+    "variableUnknown": "The new version needs the variable {name}, and {brand} can't work out its value. Add {name} in Variables, then try again.",
+    "copyFailed": "The copy of its data could not be made: {error}",
+    "deployFailed": "The deploy of version {version} failed. Its log says why.",
+    "stepFailed": "A step of the update failed in {part}: {error}",
+    "notUp": "{part} did not start properly.",
+    "noAnswer": "The App answered before the update, and the new version does not.",
+    "interrupted": "{brand} restarted while the update was running.",
+    "restoreFailed": "The data from before could not be put back yet: {error} Its copy is safe: choose Go back to try again.",
+    "oldNotUp": "The earlier version did not start: {error}",
+    "backupTooOld": "This backup doesn't say which version of {name} it was made on. Its data may be too old for the version {name} runs now, so it can't be restored here."
   }
 }

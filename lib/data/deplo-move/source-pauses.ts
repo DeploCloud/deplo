@@ -11,6 +11,7 @@ import {
 } from "../../deplo-move/protocol";
 import { nowIso } from "../../ids";
 import { STACK_UP_DEADLINE_MS } from "../../infra/agent-client/deadlines";
+import { heldByStoreUpdate } from "../app-store/guard";
 import { startStackOn, stopStackOn } from "../volume-migration";
 import { MoveRefusedError } from "./source-row";
 
@@ -135,6 +136,15 @@ export async function pauseWorkload(
         .where(pauseOf(moveId, target.ref));
     return stopUnderLease(moveId, target);
   }
+  const hold =
+    target.ref.kind === "app" && (await heldByStoreUpdate(target.ref.id));
+  if (hold)
+    throw new MoveRefusedError(
+      hold === "stuck"
+        ? `The data ${target.name} had before its last update isn't back yet. Choose Go back in its settings, then try again.`
+        : `${target.name} is being updated. Try again once the update has finished.`,
+      409,
+    );
   const wasRunning = await isRunning();
   const [row] = await getDb()
     .insert(deploMovePauses)

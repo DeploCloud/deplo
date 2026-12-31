@@ -188,7 +188,7 @@
     "loopBody": "Elle a planté {count, plural, one {# fois} other {# fois}} en une demi-heure, donc {brand} a cessé de réessayer. L'erreur qui la fait tomber est dans la sortie ci-dessous.",
     "missingShort": "Manquant",
     "missingTitle": "{names} manque sur le serveur",
-    "missingBody": "Le reste du stack tourne, mais ce service n'a jamais été créé (ou a été retiré), il n'a donc pas de logs propres. Refaites le deploy de l'App pour le rétablir.",
+    "missingBody": "Le reste de l'App tourne, mais ce service n'a jamais été créé (ou a été retiré), il n'a donc pas de logs propres. Refaites le deploy de l'App pour le rétablir.",
     "restartsShort": "{count, plural, one {# redémarrage} other {# redémarrages}}",
     "restartLoopShort": "Redémarrages en boucle",
     "crashingTitleCount": "Cette App plante sans arrêt ({count, plural, one {# redémarrage} other {# redémarrages}})",
@@ -202,7 +202,7 @@
     "notRunningBody": "L'App a un deploy, mais rien ne tourne sur son serveur. Ci-dessous, la sortie qu'elle a produite avant de s'arrêter.",
     "partialShort": "{running}/{total} actives",
     "partialTitle": "{running, plural, one {Seule # partie} other {Seules # parties}} sur {total} {running, plural, one {tourne} other {tournent}}",
-    "partialBody": "Une partie de ce stack est arrêtée. Changez avec le sélecteur de la barre pour lire celle qui s'est arrêtée."
+    "partialBody": "Une partie de cette App est arrêtée. Changez avec le sélecteur de la barre pour lire celle qui s'est arrêtée."
   },
   "shortcuts": {
     "deployments": "Paramètres des deploys",
@@ -230,7 +230,7 @@
       "storage": "Où l'App trouve ce stockage, en chemin absolu comme /data."
     },
     "service": {
-      "info": "Cette App exécute plusieurs services depuis son fichier compose. Seul le service choisi voit ces données - les autres ne sont pas touchés.",
+      "info": "Cette App exécute plusieurs services. Seul le service choisi voit ces données - les autres ne sont pas touchés.",
       "label": "Quel service utilise ces données ?",
       "automaticNamed": "Automatique - {service}",
       "automatic": "Automatique - le service principal"
@@ -258,7 +258,10 @@
     "compose": {
       "title": "Depuis docker-compose.yml",
       "description": "Le fichier compose de cette App les monte lui-même. Modifiez-le dans Deploys pour les changer.",
-      "list": "Stockage monté par le fichier compose"
+      "list": "Stockage monté par le fichier compose",
+      "storeTitle": "Fournis avec l'App",
+      "storeDescription": "L'App garde ses données ici, et {brand} s'en occupe.",
+      "storeList": "Stockage fourni avec l'App"
     },
     "file": {
       "info": "Ce que {brand} écrit dans le fichier. L'App voit le nouveau contenu à son prochain deploy.",

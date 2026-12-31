@@ -188,7 +188,7 @@
     "loopBody": "Ela travou {count, plural, one {# vez} other {# vezes}} em meia hora, então {brand} parou de tentar de novo. O erro que a derruba está na saída abaixo.",
     "missingShort": "Ausente",
     "missingTitle": "{names} está faltando no servidor",
-    "missingBody": "O resto do stack está no ar, mas este serviço nunca foi criado (ou foi removido), então não tem logs próprios. Faça deploy da App de novo para trazê-lo de volta.",
+    "missingBody": "O resto da App está no ar, mas este serviço nunca foi criado (ou foi removido), então não tem logs próprios. Faça deploy da App de novo para trazê-lo de volta.",
     "restartsShort": "{count, plural, one {# reinício} other {# reinícios}}",
     "restartLoopShort": "Reinícios em loop",
     "crashingTitleCount": "Esta App continua travando ({count, plural, one {# reinício} other {# reinícios}})",
@@ -202,7 +202,7 @@
     "notRunningBody": "A App tem deploy, mas nada está no ar no servidor dela. Abaixo está a saída que ela produziu antes de parar.",
     "partialShort": "{running}/{total} no ar",
     "partialTitle": "Só {running} de {total} partes {running, plural, one {está} other {estão}} em execução",
-    "partialBody": "Parte deste stack está fora do ar. Troque pelo seletor na barra para ler a que parou."
+    "partialBody": "Parte desta App está fora do ar. Troque pelo seletor na barra para ler a que parou."
   },
   "shortcuts": {
     "deployments": "Configurações de deploy",
@@ -230,7 +230,7 @@
       "storage": "Onde a App encontra este armazenamento, como um caminho absoluto tipo /data."
     },
     "service": {
-      "info": "Esta App roda vários serviços a partir do arquivo compose. Só o serviço escolhido vê esses dados - os outros não são afetados.",
+      "info": "Esta App roda vários serviços. Só o serviço escolhido vê esses dados - os outros não são afetados.",
       "label": "Qual serviço usa esses dados?",
       "automaticNamed": "Automático - {service}",
       "automatic": "Automático - o serviço principal"
@@ -258,7 +258,10 @@
     "compose": {
       "title": "Do docker-compose.yml",
       "description": "O arquivo compose desta App monta esses itens por conta própria. Edite-o em Deploys para mudá-los.",
-      "list": "Armazenamento montado pelo arquivo compose"
+      "list": "Armazenamento montado pelo arquivo compose",
+      "storeTitle": "Vem com a App",
+      "storeDescription": "A App guarda os dados dela aqui, e o {brand} cuida deles.",
+      "storeList": "Armazenamento que vem com a App"
     },
     "file": {
       "info": "O que {brand} escreve no arquivo. A App vê o novo conteúdo no próximo deploy.",

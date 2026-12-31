@@ -173,6 +173,15 @@ export const PublishedPortInput = builder.inputType("PublishedPortInput", {
   }),
 });
 
+const StoreReleaseInput = builder.inputType("StoreReleaseInput", {
+  description: "One release of an App Store app.",
+  fields: (t) => ({
+    templateSlug: t.string({ required: true }),
+    variantSlug: t.string({ required: true }),
+    release: t.int({ required: true }),
+  }),
+});
+
 export const CreateAppInputType = builder.inputType("CreateAppInput", {
   fields: (t) => ({
     name: t.string({ required: true }),
@@ -190,6 +199,12 @@ export const CreateAppInputType = builder.inputType("CreateAppInput", {
       deprecationReason: "Use logoFromStore.",
     }),
     compose: t.string({ required: false }),
+    store: t.field({
+      type: StoreReleaseInput,
+      required: false,
+      description:
+        "An App Store release. Its own compose is used, `compose` is ignored, and the app is kept updated.",
+    }),
     serverId: t.id({ required: false }),
     buildServerId: t.id({
       required: false,

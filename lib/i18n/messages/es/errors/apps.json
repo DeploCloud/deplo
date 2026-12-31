@@ -181,5 +181,31 @@
   },
   "closing": {
     "cancelFirst": "Esta App se está cerrando. Cancela el cierre antes de reactivarla."
+  },
+  "store": {
+    "catalogSilent": "La App Store no ha respondido. Inténtalo de nuevo en un momento.",
+    "untrusted": "Esta versión de {app} no está firmada por la App Store, así que {brand} no la instala.",
+    "releaseGone": "Esa versión de {app} no está en la App Store.",
+    "managed": "{brand} mantiene esta App actualizada desde la App Store, así que su origen no se puede cambiar. Elige Personalizar en sus ajustes para cambiarla tú.",
+    "updating": "{name} se está actualizando. Espera a que termine.",
+    "needsNewerDeplo": "Esta versión de {app} necesita un {brand} más reciente. Actualiza {brand} primero.",
+    "notManaged": "{brand} no mantiene actualizada esta App desde la App Store.",
+    "noMatch": "Esta App no es una versión sin cambios de la App Store, así que {brand} no puede mantenerla actualizada.",
+    "upToDate": "Esta App ya está actualizada.",
+    "nothingToGoBack": "No hay ninguna copia de una versión anterior a la que volver.",
+    "composeHidden": "{brand} se encarga del origen de esta App, así que no se muestra.",
+    "versionMissing": "A la App Store le falta una versión entre esta y la más reciente, así que esta App aún no se puede actualizar. Inténtalo más tarde.",
+    "busy": "{name} está ocupada con otra cosa. Espera a que termine y vuelve a intentarlo.",
+    "goBackFirst": "Los datos de antes de la última actualización aún no han vuelto. Elige primero Volver atrás.",
+    "variableUnknown": "La nueva versión necesita la variable {name}, y {brand} no puede averiguar su valor. Añade {name} en Variables y vuelve a intentarlo.",
+    "copyFailed": "No se pudo hacer la copia de sus datos: {error}",
+    "deployFailed": "El deploy de la versión {version} falló. Su registro dice por qué.",
+    "stepFailed": "Un paso de la actualización falló en {part}: {error}",
+    "notUp": "{part} no arrancó correctamente.",
+    "noAnswer": "La App respondía antes de la actualización y la nueva versión no.",
+    "interrupted": "{brand} se reinició durante la actualización.",
+    "restoreFailed": "Aún no se pudieron reponer los datos de antes: {error} Su copia está a salvo: elige Volver atrás para intentarlo de nuevo.",
+    "oldNotUp": "La versión anterior no arrancó: {error}",
+    "backupTooOld": "Esta copia de seguridad no indica con qué versión de {name} se hizo. Sus datos pueden ser demasiado antiguos para la versión actual, así que no se puede restaurar aquí."
   }
 }

@@ -73,6 +73,8 @@ export interface CreateAppInput {
   logo?: string | null;
   logoFromTemplate?: boolean;
   compose?: string | null;
+  /** An App Store release: its own compose is used, whatever `compose` says, and Deplo keeps the App updated. */
+  store?: { templateSlug: string; variantSlug: string; release: number } | null;
   env?: {
     key: string;
     value: string;

@@ -57,7 +57,11 @@ test("reconcileStatus: a stale 'restoring' self-heals to 'error'", () => {
 });
 
 test("the summary says an App runs a compose file, whatever its source", () => {
-  const none = { latestDeployments: new Map(), domainCounts: new Map() };
+  const none = {
+    latestDeployments: new Map(),
+    domainCounts: new Map(),
+    storeManaged: new Set<string>(),
+  };
   const app = (compose: string | null) =>
     ({
       id: "prj_1",

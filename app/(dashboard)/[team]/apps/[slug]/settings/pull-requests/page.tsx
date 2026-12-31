@@ -51,18 +51,24 @@ export default async function AppPullRequestsSettingsPage(
               {t("pullRequests.needsGithub")}
             </p>
             <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
-              {t("pullRequests.deploysFrom", {
-                source:
-                  project.source === "docker-image" ? "image" : project.source,
-              })}
+              {project.storeManaged
+                ? t("pullRequests.fromStore")
+                : t("pullRequests.deploysFrom", {
+                    source:
+                      project.source === "docker-image"
+                        ? "image"
+                        : project.source,
+                  })}
             </p>
-            <div>
-              <Button asChild variant="outline" size="sm">
-                <Link href={`/apps/${slug}/settings/deployments`}>
-                  {tr("settings")}
-                </Link>
-              </Button>
-            </div>
+            {!project.storeManaged && (
+              <div>
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`/apps/${slug}/settings/deployments`}>
+                    {tr("settings")}
+                  </Link>
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       ) : (
