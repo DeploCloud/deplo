@@ -1,6 +1,6 @@
 import Link from "@/components/ui/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { BookOpen, ChevronRight, CircleArrowUp, Globe } from "lucide-react";
+import { BookOpen, ChevronRight, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollFade } from "@/components/ui/scroll-fade";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -31,7 +31,6 @@ import {
 import { pickRelated } from "@/lib/templates/related";
 import { getCatalogTemplate, listCatalog } from "@/lib/templates/catalog";
 import { latestStoreReleases } from "@/lib/templates/releases";
-import { DocsLink } from "@/components/ui/docs-link";
 import { defaultVariant } from "@/lib/templates/types";
 import { titleClass } from "@/components/shared/page-header";
 import { DeployButton, Fact, Row, TopBar } from "./template-parts";
@@ -144,14 +143,6 @@ export default async function TemplatePage(
             <p className="mt-2 max-w-xl text-base text-balance text-muted-foreground">
               {variant.shortDescription}
             </p>
-            {release && (
-              <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
-                <CircleArrowUp className="size-4 shrink-0" />
-                <span>
-                  {tr("details.managed")} <DocsLink topic="store.updates" />
-                </span>
-              </p>
-            )}
           </div>
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
