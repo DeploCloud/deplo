@@ -111,9 +111,10 @@ const out = [`## [${to}](${compare}) (${date})`, ""];
 
 // The tree being released holds every API break since the last stable, so a canary repeats them.
 const breaking = new Map<string, string[]>();
-for (const [change, why] of Object.values(breaks).flatMap(
-  Object.entries<string>,
-))
+// A CJS import adds `default` and `module.exports` beside the lists, which are all in capitals.
+for (const [change, why] of Object.entries(breaks)
+  .filter(([name]) => name === name.toUpperCase())
+  .flatMap(([, list]) => Object.entries<string>(list)))
   breaking.set(why, [...(breaking.get(why) ?? []), change]);
 if (breaking.size) {
   out.push("", "### ⚠️ Breaking", "");
