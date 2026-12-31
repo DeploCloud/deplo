@@ -29,7 +29,7 @@ import { UnusableAgentsBanner } from "@/components/servers/unusable-agents-banne
 import { MoveBanner } from "@/components/deplo-move/frozen-banner";
 import { activeTeamLifecycle } from "@/lib/data/team-lifecycle/ceiling";
 import { isHostingProfile } from "@/lib/data/hosting/profile";
-import { showV1News } from "@/lib/data/updates/v1-news";
+import { announcesV1, showV1News } from "@/lib/data/updates/v1-news";
 import { hasTeamResources } from "@/lib/data/quotas/resources";
 import { V1News } from "@/components/updates/v1-news";
 import { TeamPlanProvider } from "@/components/teams/team-plan";
@@ -63,7 +63,8 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     canCreateTeam,
     hosting,
     resources,
-    v1News;
+    v1News,
+    announceV1;
   try {
     [
       team,
@@ -80,6 +81,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       hosting,
       resources,
       v1News,
+      announceV1,
     ] = await Promise.all([
       getTeamIdentity(),
       reachableCapabilities(),
@@ -95,6 +97,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       isHostingProfile(),
       hasTeamResources(),
       showV1News(),
+      announcesV1(),
     ]);
   } catch (e) {
     return (
@@ -129,6 +132,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
         ]}
         isAdmin={isAdmin}
         hasPasskey={hasPasskey}
+        announceV1={announceV1}
         extensionPages={extensionPages}
         instancePages={instancePages}
         extensionSlots={{ search }}

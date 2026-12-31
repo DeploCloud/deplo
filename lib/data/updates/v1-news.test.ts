@@ -16,7 +16,7 @@ import {
   setCurrentBrand,
 } from "../../branding/current";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
-import { markV1NewsSeen, showV1News } from "./v1-news";
+import { announcesV1, markV1NewsSeen, showV1News } from "./v1-news";
 
 let db: TestDb;
 let pg: PGlite;
@@ -68,6 +68,8 @@ test("who was here before sees it once, each on their own", async () => {
   assert.equal(await shows(USER_1), true);
   await as(USER_1, markV1NewsSeen);
   assert.equal(await shows(USER_1), false);
+  // The sidebar card outlives the modal: it has its own dismiss.
+  assert.equal(await announcesV1("1.0.0"), true);
   assert.equal(await shows(USER_2), true);
 });
 
@@ -82,6 +84,7 @@ test("a white-labelled instance keeps quiet", async () => {
   await update();
   setCurrentBrand({ ...DEFAULT_BRAND, name: "Acme" });
   assert.equal(await shows(USER_1), false);
+  assert.equal(await announcesV1("1.0.0"), false);
 });
 
 test("a hosting instance keeps quiet", async () => {
