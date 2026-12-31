@@ -10,13 +10,15 @@ export function V1Card({ onDismiss }: { onDismiss: () => void }) {
   const t = useTranslations("platform.v1News");
   const common = useTranslations("common");
   return (
-    <div className="update-ground relative isolate overflow-hidden rounded-xl p-3 text-[#0e1014] dark:bg-[#050a13] dark:bg-[url(/announcements/v1-card.webp)]! dark:bg-size-[max(320px,100%)_auto] dark:bg-bottom-left dark:bg-no-repeat dark:text-white">
-      <span
+    <div className="relative isolate overflow-hidden rounded-xl p-3 text-[#0e1014] dark:text-white">
+      <div
         aria-hidden
-        className="absolute start-1.5 -bottom-12 -z-10 text-[210px] leading-none font-semibold tracking-[-0.045em] text-white/50 select-none dark:hidden"
+        className="update-ground absolute inset-0 -z-10 overflow-hidden rounded-[inherit] opacity-50 dark:bg-[#050a13] dark:bg-[url(/announcements/v1-card.webp)]! dark:bg-size-[max(320px,100%)_auto] dark:bg-bottom-left dark:bg-no-repeat"
       >
-        1.0
-      </span>
+        <span className="absolute start-1.5 -bottom-12 text-[180px] leading-none font-semibold tracking-[-0.045em] text-white/50 select-none dark:hidden">
+          1.0
+        </span>
+      </div>
       <button
         type="button"
         onClick={onDismiss}
@@ -32,7 +34,7 @@ export function V1Card({ onDismiss }: { onDismiss: () => void }) {
       <Button
         asChild
         size="sm"
-        className="mt-24 w-full bg-[#0e1014] text-white hover:bg-[#262a33] dark:bg-white dark:text-black dark:hover:bg-[#e6e6ea]"
+        className="mt-14 w-full bg-[#0e1014] text-white hover:bg-[#262a33] dark:bg-white dark:text-black dark:hover:bg-[#e6e6ea]"
       >
         <a
           href="https://deplo.build/changelog"
