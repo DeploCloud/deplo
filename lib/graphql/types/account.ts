@@ -6,6 +6,7 @@ import {
   updateMyAvatar,
   setMyLocale,
 } from "@/lib/data/account";
+import { markV1NewsSeen } from "@/lib/data/updates/v1-news";
 import { LocaleEnum } from "./enums";
 
 builder.mutationFields((t) => ({
@@ -31,6 +32,16 @@ builder.mutationFields((t) => ({
     args: { locale: t.arg({ type: LocaleEnum, required: false }) },
     resolve: async (_r, { locale }) => {
       await setMyLocale(locale ?? null);
+      return true;
+    },
+  }),
+  markV1NewsSeen: t.field({
+    type: "Boolean",
+    authScopes: { loggedIn: true },
+    description:
+      "Remember that the current user has seen the news of version 1.0, so the panel does not show it again. Returns true.",
+    resolve: async () => {
+      await markV1NewsSeen();
       return true;
     },
   }),

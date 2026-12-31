@@ -29,6 +29,8 @@ async function applyFile(file: string): Promise<void> {
   const sql = readFileSync(path.join(MIG_DIR, file), "utf8");
   if (file.startsWith("0309_"))
     await pg.exec("ALTER TABLE users DROP COLUMN locale");
+  if (file.startsWith("0361_"))
+    await pg.exec("ALTER TABLE users DROP COLUMN v1_seen");
   if (file.startsWith("0175_"))
     await pg.exec("ALTER TABLE users DROP COLUMN can_configure_traefik");
   if (file.startsWith("0335_"))
@@ -87,6 +89,7 @@ before(async () => {
     "ALTER TABLE teams ADD COLUMN suspended_at timestamptz, ADD COLUMN suspended_reason text, ADD COLUMN suspended_pay_url text, ADD COLUMN terminate_after timestamptz, ADD COLUMN closing_since timestamptz, ADD COLUMN delete_when_empty boolean NOT NULL DEFAULT false, ADD COLUMN smtp_open boolean NOT NULL DEFAULT false",
   );
   await pg.exec("ALTER TABLE users ADD COLUMN locale text");
+  await pg.exec("ALTER TABLE users ADD COLUMN v1_seen boolean");
   await seedIdentity(db, {
     users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
   });

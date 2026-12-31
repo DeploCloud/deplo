@@ -757,5 +757,22 @@
       "notifications_add": "Un canal en Notificaciones",
       "search": "Entradas en la búsqueda"
     }
+  },
+  "v1News": {
+    "title": "{brand} 1.0 ya está aquí.",
+    "description": "Seis meses de trabajo y la primera versión hecha para durar.",
+    "seeNew": "Ver las novedades",
+    "apps": {
+      "title": "Apps siempre al día",
+      "body": "Las Apps del App Store se gestionan por defecto. {brand} instala sus actualizaciones de noche."
+    },
+    "backups": {
+      "title": "Copias a las que volver",
+      "body": "Apps y bases de datos, de forma programada. Restaura la que quieras desde el panel."
+    },
+    "api": {
+      "title": "Una API que no cambia",
+      "body": "Lo que conectes hoy seguirá funcionando en todas las versiones 1.x."
+    }
   }
 }

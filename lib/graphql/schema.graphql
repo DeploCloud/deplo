@@ -5483,6 +5483,11 @@ type Mutation {
   manageStoreApp(id: ID!): App
 
   """
+  Remember that the current user has seen the news of version 1.0, so the panel does not show it again. Returns true.
+  """
+  markV1NewsSeen: Boolean
+
+  """
   Mint a single-use registration link. Returns the absolute /register URL.
   """
   mintRegistrationLink(input: MintRegistrationLinkInput!): String

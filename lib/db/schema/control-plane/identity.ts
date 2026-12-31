@@ -40,6 +40,8 @@ export const users = pgTable(
     image: text("image"),
     // Null is automatic: the browser's language, then the instance default (ADR-0054).
     locale: text("locale"),
+    // False only for who was here when the update brought it (0361): a new account never sees the 1.0 news.
+    v1Seen: boolean("v1_seen").notNull().default(true),
     updatedAt: isoTimestamptz("updated_at")
       .notNull()
       .default(sql`now()`),
