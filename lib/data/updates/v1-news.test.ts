@@ -24,8 +24,8 @@ let pg: PGlite;
 const USER_2 = "user_2";
 const as = <T>(userId: string, fn: () => Promise<T>) =>
   runWithIdentity({ userId, teamId: TEAM_A }, fn);
-const shows = (userId: string, version = "1.0.0") =>
-  as(userId, () => showV1News(version));
+const shows = (userId: string, version = "1.0.0", devBuild = false) =>
+  as(userId, () => showV1News(version, devBuild));
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
@@ -76,6 +76,15 @@ test("only 1.0 announces itself, not a candidate nor a later version", async () 
   for (const v of ["0.9.2", "1.0.0-rc.13", "1.1.0", "2.0.0"])
     assert.equal(await shows(USER_1, v), false, v);
   assert.equal(await shows(USER_1, "1.0.3"), true);
+});
+
+test("a developer-mode build shows it before 1.0 is released", async () => {
+  await update();
+  assert.equal(await shows(USER_1, "0.9.2", true), false);
+  assert.equal(await shows(USER_1, "1.1.0-rc.1", true), false);
+  assert.equal(await shows(USER_1, "1.0.0-rc.13", true), true);
+  await as(USER_1, markV1NewsSeen);
+  assert.equal(await shows(USER_1, "1.0.0-rc.13", true), false);
 });
 
 test("a white-labelled instance keeps quiet", async () => {
