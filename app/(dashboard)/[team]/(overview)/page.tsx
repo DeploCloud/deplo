@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { withLogoSrc } from "@/lib/apps/logo-src";
 import { cn } from "@/lib/utils";
+import Link from "@/components/ui/link";
 import { listApps } from "@/lib/data/apps/listing";
 import { listFolders } from "@/lib/data/folders";
 import { listProjects } from "@/lib/data/projects/read";
@@ -20,6 +21,8 @@ import {
   folderIsOwnerOrAdmin,
 } from "@/lib/data/folders/access";
 import { nodeCapabilities } from "@/lib/data/node-access";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OverviewEmpty } from "@/components/apps/overview-empty";
 import { AppsGrid } from "@/components/apps/apps-grid/apps-grid";
 import { getOverviewAppStates } from "@/lib/data/console";
@@ -47,12 +50,8 @@ import { WelcomeGate } from "@/components/shared/welcome-gate";
 import { NetworkSweepNotice } from "@/components/shared/network-sweep-notice";
 import { networkSweepFailures } from "@/lib/deploy/network-migration";
 import { welcomePending } from "@/lib/data/instance-owner";
-import { RecentActivity } from "@/components/activity/recent-activity";
-import {
-  toActivityItem,
-  toAppLinks,
-  toDatabaseLinks,
-} from "@/components/activity/activity-item";
+import { ActivityTimeline } from "@/components/activity/activity-timeline";
+import { toActivityItem } from "@/components/activity/activity-item";
 
 export default async function OverviewPage(props: PageProps<"/[team]">) {
   const {
@@ -299,13 +298,42 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
             />
           )}
           <div className="relative z-20 order-2 hidden space-y-6 2xl:block">
-            <RecentActivity
-              items={activity.map((a) =>
-                toActivityItem(localizeActivity(a, locale)),
-              )}
-              appLinks={toAppLinks(services)}
-              databaseLinks={toDatabaseLinks(activityDatabases)}
-            />
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm lg:text-sm">
+                  {t("recentActivity")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {activity.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("noActivity")}
+                  </p>
+                )}
+                <ActivityTimeline
+                  variant="compact"
+                  showMark={false}
+                  items={activity.map((a) =>
+                    toActivityItem(localizeActivity(a, locale)),
+                  )}
+                  appLinks={Object.fromEntries(
+                    services.map((s) => [
+                      s.id,
+                      { name: s.name, slug: s.slug, logo: s.logo },
+                    ]),
+                  )}
+                  databaseLinks={Object.fromEntries(
+                    activityDatabases.map((d) => [
+                      d.id,
+                      { name: d.name, logo: d.logo, type: d.type },
+                    ]),
+                  )}
+                />
+                <Button variant="outline" size="sm" className="w-full" asChild>
+                  <Link href="/activity">{t("viewAllActivity")}</Link>
+                </Button>
+              </CardContent>
+            </Card>
           </div>
 
           <div className="order-1 space-y-5">

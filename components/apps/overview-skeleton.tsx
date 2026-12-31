@@ -12,6 +12,8 @@ import {
   type OverviewPlace,
   type OverviewShape,
 } from "@/lib/apps/overview-shape";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Bone } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { AddNewMenu } from "@/components/shared/add-new-menu";
@@ -25,13 +27,15 @@ import {
   useCardsSlide,
   useSkeletonSlide,
 } from "@/components/shared/cards-slide";
-import { placeholderActivity } from "@/components/activity/activity-timeline";
-import { RecentActivity } from "@/components/activity/recent-activity";
+import {
+  ActivityTimeline,
+  placeholderActivity,
+} from "@/components/activity/activity-timeline";
 
 const RECENT = placeholderActivity([
-  "Redeployed the app",
+  "Redeployed the app from its latest commit",
   "Added a domain",
-  "Changed a variable",
+  "Changed an environment variable",
   "Deployed a new version",
   "Restarted the app",
   "Backup of database failed: upload to S3 did not complete",
@@ -94,7 +98,27 @@ export function OverviewSkeleton({ cookie }: { cookie: string }) {
   return (
     <div aria-busy className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="relative z-20 order-2 hidden space-y-6 2xl:block">
-        <RecentActivity loading items={RECENT.slice(0, shape.recent)} />
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm lg:text-sm">
+              {t("recentActivity")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {shape.recent === 0 && (
+              <p className="text-xs text-muted-foreground">{t("noActivity")}</p>
+            )}
+            <ActivityTimeline
+              loading
+              variant="compact"
+              showMark={false}
+              items={RECENT.slice(0, shape.recent)}
+            />
+            <Button variant="outline" size="sm" className="w-full" disabled>
+              {t("viewAllActivity")}
+            </Button>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="order-1 space-y-5" inert>

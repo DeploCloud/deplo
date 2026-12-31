@@ -2,7 +2,7 @@ import * as React from "react";
 import { Bone } from "@/components/ui/skeleton";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ActivityWords } from "@/lib/activity-filter";
-import { readerIso } from "@/lib/utils";
+import { cn, readerIso } from "@/lib/utils";
 import type { ActivityType } from "@/lib/types/activity";
 import { type Formatter } from "@/lib/i18n/format";
 import { RunRow } from "./activity-run";
@@ -110,7 +110,9 @@ function DayHeading({
 
 export function ActivityTimeline({
   items,
+  variant = "full",
   showActor = true,
+  showMark = true,
   appLinks,
   databaseLinks,
   extensionNames,
@@ -119,7 +121,9 @@ export function ActivityTimeline({
   local = false,
 }: {
   items: ActivityItem[];
+  variant?: "full" | "compact";
   showActor?: boolean;
+  showMark?: boolean;
   appLinks?: AppLinks;
   databaseLinks?: DatabaseLinks;
   /** By slug, for what an extension did in the log. */
@@ -129,12 +133,14 @@ export function ActivityTimeline({
   /** Days split at the reader's midnight: a client caller passes `useHydrated()`. */
   local?: boolean;
 }) {
+  const full = variant === "full";
+  const size = full ? "lg" : "md";
   const today = dayKey(readerIso(new Date().toISOString(), local));
   const rows: React.ReactNode[] = [];
   let day = "";
   for (const run of foldRuns(items, local)) {
     const key = dayKey(readerIso(run.item.createdAt, local));
-    if (key !== day)
+    if (full && key !== day)
       rows.push(
         <DayHeading
           key={`d-${key}`}
@@ -162,7 +168,9 @@ export function ActivityTimeline({
         key={run.item.id}
         item={run.item}
         repeats={run.items}
+        size={size}
         showActor={showActor}
+        showMark={showMark}
         appLinks={appLinks}
         databaseLinks={databaseLinks}
         extensionNames={extensionNames}
@@ -171,11 +179,13 @@ export function ActivityTimeline({
     );
   }
   return (
-    <ol className="relative space-y-6">
-      <span
-        aria-hidden
-        className="absolute inset-y-0 left-4 w-px -translate-x-1/2 bg-border"
-      />
+    <ol className={cn("relative", full ? "space-y-6" : "space-y-4")}>
+      {full && (
+        <span
+          aria-hidden
+          className="absolute inset-y-0 left-4 w-px -translate-x-1/2 bg-border"
+        />
+      )}
       {rows}
       {children}
     </ol>
