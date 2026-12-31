@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 
 import { createFormatter, createTranslator } from "next-intl";
 import { messagesFor } from "@/lib/i18n/catalog";
@@ -15,6 +16,7 @@ import {
   foldRuns,
 } from "./activity-timeline";
 import { mentionAt } from "./activity-message";
+import { groupByActor, RecentActivity } from "./recent-activity";
 import { type ActivityItem } from "./activity-item";
 import { clock, stamp } from "./activity-clock";
 import { readerIso } from "@/lib/utils";
@@ -185,22 +187,26 @@ test("clock reads the time of day straight off the ISO string", () => {
 
 test("the Activity page puts the time beside the name, not at the far edge", () => {
   const html = renderToStaticMarkup(
-    withIntl(
-      createElement(ActivityRow, { item: row({ id: "a" }), size: "lg" }),
-    ),
+    withIntl(createElement(ActivityRow, { item: row({ id: "a" }) })),
   );
   const header =
     /<p class="[^"]*min-h-8[^"]*">(.*?)<\/p>/.exec(html)?.[1] ?? "";
   assert.match(header, /· 14:32/, "the time sits in the header line");
   assert.doesNotMatch(html, /justify-between/);
-  assert.match(html, /max-w-lg text-balance/, "a long message wraps evenly");
+  assert.match(
+    html,
+    /max-w-lg text-sm text-balance/,
+    "a long message wraps evenly",
+  );
 });
 
 function headerClass(item: ActivityItem, repeats?: ActivityItem[]): string {
   const html = renderToStaticMarkup(
     withIntl(createElement(ActivityRow, { item, repeats })),
   );
-  return /<(?:p|span) class="(flex flex-wrap[^"]*)"/.exec(html)?.[1] ?? "";
+  return (
+    /<(?:p|span) class="(flex min-h-8 flex-wrap[^"]*)"/.exec(html)?.[1] ?? ""
+  );
 }
 
 test("the header line is the same height folded, unfolded or alone", () => {
@@ -216,31 +222,47 @@ test("the header line is the same height folded, unfolded or alone", () => {
   }
 });
 
-test("the compact row rides its own smaller marker", () => {
-  const compact = renderToStaticMarkup(
-    withIntl(
-      createElement(ActivityRow, { item: row({ id: "a" }), size: "md" }),
+const card = (items: ActivityItem[]) =>
+  renderToStaticMarkup(
+    createElement(
+      PathnameContext.Provider,
+      { value: "/acme" },
+      withIntl(createElement(RecentActivity, { items })),
     ),
   );
-  assert.match(compact, /min-h-6/, "the Overview card's marker is size-6");
-  assert.doesNotMatch(compact, /min-h-8/);
+
+test("the Overview card names an actor once for what they did in a row", () => {
+  const items = [
+    row({ id: "a" }),
+    row({ id: "b", message: "Deleted docs", appId: null }),
+    row({ id: "c", actor: "Scheduler", message: "Docker cleanup" }),
+    row({ id: "d" }),
+  ];
+  assert.deepEqual(
+    groupByActor(items).map((g) => g.map((e) => e.item.id)),
+    [["a", "b"], ["c"], ["d"]],
+  );
+  assert.equal(card(items).split("IdraDev").length - 1, 2);
 });
 
-test("the compact row keeps a long message to six lines, with the whole of it on hover", () => {
+test("the Overview card keeps the same name apart when somebody else acted", () => {
+  const groups = groupByActor([
+    row({ id: "a" }),
+    row({ id: "b", message: "Pushed", actorProvider: "github" }),
+    row({ id: "c", message: "Restarted docs", actorExtension: "uptime" }),
+  ]);
+  assert.equal(groups.length, 3);
+});
+
+test("the Overview card counts repeats and keeps a long message on hover", () => {
   const message = `Docker cleanup on eu-main-1 failed: ${"sha256:ce25e092f752 ".repeat(40)}`;
-  const item = row({ id: "a", message, appId: null });
-  const compact = renderToStaticMarkup(
-    withIntl(createElement(ActivityRow, { item, size: "md" })),
-  );
-  assert.match(compact, /line-clamp-6/);
-  assert.ok(
-    compact.includes(`title="${message}"`),
-    "the full text is on hover",
-  );
-  const full = renderToStaticMarkup(
-    withIntl(createElement(ActivityRow, { item, size: "lg" })),
-  );
-  assert.doesNotMatch(full, /line-clamp/, "the Activity page shows it all");
+  const html = card([
+    row({ id: "a", message, appId: null }),
+    row({ id: "b", message, appId: null }),
+  ]);
+  assert.match(html, /2× · /);
+  assert.match(html, /line-clamp-2/);
+  assert.ok(html.includes(`title="${message}"`));
 });
 
 const run = (over: Partial<NonNullable<ActivityItem["run"]>> = {}) => ({

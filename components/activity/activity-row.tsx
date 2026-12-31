@@ -16,18 +16,18 @@ import {
 } from "./activity-item";
 import { messageWithLink } from "./activity-message";
 
-function ActivityMarker({
+export function ActivityMarker({
   item,
-  size,
-  showActor,
+  size = "lg",
+  showActor = true,
   loading,
 }: {
   item: ActivityItem;
-  size: "md" | "lg";
-  showActor: boolean;
+  size?: "xs" | "lg";
+  showActor?: boolean;
   loading: boolean;
 }) {
-  const box = size === "lg" ? "size-8" : "size-6";
+  const box = size === "lg" ? "size-8" : "size-4";
   const rail = size === "lg" ? "ring-4 ring-background" : "";
   if (loading)
     return (
@@ -44,7 +44,7 @@ function ActivityMarker({
       />
     );
   const Icon = ACTIVITY_ICON[item.type] ?? UNKNOWN_ACTIVITY_ICON;
-  const glyph = size === "lg" ? "size-4" : "size-3";
+  const glyph = size === "lg" ? "size-4" : "size-2.5";
   return (
     <span
       className={cn(
@@ -61,9 +61,7 @@ function ActivityMarker({
 export function ActivityRow({
   item,
   repeats,
-  size = "lg",
   showActor = true,
-  showMark = true,
   appLinks,
   databaseLinks,
   extensionNames,
@@ -71,9 +69,7 @@ export function ActivityRow({
 }: {
   item: ActivityItem;
   repeats?: ActivityItem[];
-  size?: "md" | "lg";
   showActor?: boolean;
-  showMark?: boolean;
   appLinks?: AppLinks;
   databaseLinks?: DatabaseLinks;
   extensionNames?: Record<string, string>;
@@ -83,17 +79,10 @@ export function ActivityRow({
   const f = useFormats();
   const entries = repeats ?? [item];
   const many = entries.length > 1;
-  const sentence = messageWithLink(item, appLinks, databaseLinks, showMark);
-  // The full page sits under a day heading, so the time alone dates a row.
-  const full = size === "lg";
-  const meta = cn("text-muted-foreground", full ? "text-sm" : "text-xs");
-  // The compact card keeps a long message (a cleanup error) to six lines; the full text is on hover.
-  const clamp = full ? "max-w-lg text-balance" : "line-clamp-6 break-words";
-  const fullText = full ? undefined : item.message;
-  const headerLine = cn(
-    "flex flex-wrap content-center items-baseline gap-x-1.5 text-sm",
-    size === "lg" ? "min-h-8" : "min-h-6",
-  );
+  const sentence = messageWithLink(item, appLinks, databaseLinks, true);
+  const meta = "text-sm text-muted-foreground";
+  const headerLine =
+    "flex min-h-8 flex-wrap content-center items-baseline gap-x-1.5 text-sm";
   // An extension with nobody behind it is the actor itself: "via" would say its name twice.
   const alone = !item.actorUser && item.actorExtension === item.actor;
   const header = (
@@ -146,7 +135,7 @@ export function ActivityRow({
           {many ? (
             t("times", { count: entries.length })
           ) : (
-            <ActivityClock iso={item.createdAt} full={full} />
+            <ActivityClock iso={item.createdAt} full />
           )}
         </Bone>
       </span>
@@ -154,12 +143,7 @@ export function ActivityRow({
   );
   return (
     <li className="relative flex items-start gap-3">
-      <ActivityMarker
-        item={item}
-        size={size}
-        showActor={showActor}
-        loading={loading}
-      />
+      <ActivityMarker item={item} showActor={showActor} loading={loading} />
       <div className="min-w-0 flex-1">
         {many ? (
           <Details>
@@ -168,13 +152,7 @@ export function ActivityRow({
                 {header}
                 <DetailsChevron className="size-3.5 self-center text-muted-foreground" />
               </span>
-              <span
-                className={cn(
-                  "mt-1 block text-sm text-muted-foreground",
-                  clamp,
-                )}
-                title={fullText}
-              >
+              <span className="mt-1 block max-w-lg text-sm text-balance text-muted-foreground">
                 {sentence}
               </span>
             </summary>
@@ -186,9 +164,9 @@ export function ActivityRow({
                 >
                   <time
                     dateTime={entry.createdAt}
-                    className={cn("shrink-0 tabular-nums", !full && "text-xs")}
+                    className="shrink-0 tabular-nums"
                   >
-                    <ActivityClock iso={entry.createdAt} full={full} />
+                    <ActivityClock iso={entry.createdAt} full />
                   </time>
                 </li>
               ))}
@@ -197,10 +175,7 @@ export function ActivityRow({
         ) : (
           <>
             <p className={headerLine}>{header}</p>
-            <p
-              className={cn("mt-1 text-sm text-muted-foreground", clamp)}
-              title={fullText}
-            >
+            <p className="mt-1 max-w-lg text-sm text-balance text-muted-foreground">
               <Bone loading={loading}>{sentence}</Bone>
             </p>
           </>

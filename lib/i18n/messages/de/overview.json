@@ -3,7 +3,7 @@
     "title": "Übersicht",
     "recentActivity": "Letzte Aktivität",
     "noActivity": "Keine aktuelle Aktivität.",
-    "viewAllActivity": "Alle Aktivitäten ansehen",
+    "viewAllActivity": "Alle ansehen",
     "noCreateApps": "Du hast keine Berechtigung, Apps zu erstellen. Bitte einen Team-Admin um die Berechtigung „{permission}“.",
     "noMatch": "Keine App passt zu deiner Suche",
     "noMatchHint": "Versuche eine andere Suche oder leere sie, um alles zu sehen.",
