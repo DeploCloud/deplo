@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { DatabaseBackup, Plug, RefreshCw } from "lucide-react";
+import { LayoutTemplate, Plug, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { gqlAction } from "@/lib/graphql-client";
 
 const CARDS = [
   { key: "apps", Icon: RefreshCw },
-  { key: "backups", Icon: DatabaseBackup },
+  { key: "store", Icon: LayoutTemplate },
   { key: "api", Icon: Plug },
 ] as const;
 

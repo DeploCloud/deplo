@@ -766,9 +766,9 @@
       "title": "App sempre aggiornate",
       "body": "Le App dell'App Store sono gestite di default. {brand} installa gli aggiornamenti di notte."
     },
-    "backups": {
-      "title": "Backup a cui tornare",
-      "body": "App e database, a orari fissi. Ripristini quello che vuoi dal pannello."
+    "store": {
+      "title": "Un App Store tutto nuovo",
+      "body": "Ridisegnato da cima a fondo. Centinaia di App, ognuna con un clic."
     },
     "api": {
       "title": "Un'API che resta stabile",
