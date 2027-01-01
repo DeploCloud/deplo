@@ -88,7 +88,8 @@ test("garbage is named as garbage", () => {
   );
 });
 
-test("an expired certificate is refused, and so is one dated in the future", () => {
+test("an expired certificate is refused, and so is one dated in the future", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-06-01") });
   assert.throws(
     () => parseCertificate({ certPem: EXPIRED_CERT, keyPem: EXPIRED_KEY }),
     /expired on 2021-01-01/i,
