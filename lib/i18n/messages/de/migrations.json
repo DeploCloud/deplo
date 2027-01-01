@@ -18,8 +18,8 @@
     "migrateBlurb": "Deine Apps und Datenbanken ziehen um, dann verschwindet {panel}."
   },
   "sourceStep": {
-    "title": "Was migrierst du?",
-    "lead": "Kopiere zwischen {brand}-Instanzen oder hol Apps aus einem anderen Panel hierher.",
+    "title": "Move to {brand}",
+    "lead": "Was migrierst du? Kopiere zwischen {brand}-Instanzen oder hol Apps aus einem anderen Panel hierher.",
     "incoming": "Ein Umzug in dieses {brand} läuft gerade.",
     "showProgress": "Fortschritt anzeigen",
     "between": "Zwischen {brand}",

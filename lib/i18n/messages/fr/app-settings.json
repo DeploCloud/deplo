@@ -373,7 +373,8 @@
     },
     "started": "Reconstruction lancée",
     "title": "Reconstruire de zéro",
-    "description": "Les volumes, domaines et données ne sont pas touchés, et la version actuelle continue de servir jusqu'à ce que le nouveau build soit prêt.",
+    "description": "Avec LiveSwap, la version actuelle reste en ligne jusqu'à ce que le nouveau build soit prêt. Les volumes, domaines et données ne sont pas touchés.",
+    "descriptionCompose": "Les volumes, domaines et données ne sont pas touchés. La stack peut être hors ligne un instant pendant son redémarrage.",
     "starting": "Lancement de la reconstruction"
   },
   "updates": {

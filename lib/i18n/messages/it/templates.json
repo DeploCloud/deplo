@@ -1,5 +1,5 @@
 {
-  "title": "App Store",
+  "title": "{brand} App Store",
   "template": "App",
   "lead": "{count, number} App, database e servizi, ognuno con un clic.",
   "allTemplates": "Tutte le App",

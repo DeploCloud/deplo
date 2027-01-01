@@ -36,7 +36,7 @@
     "updated": "Datenbank aktualisiert"
   },
   "dialog": {
-    "title": "Sicherheitsupdates",
+    "title": "SafeCheck",
     "description": "Bekannte Sicherheitslücken in dem, was <strong>{name}</strong> ausführt.",
     "off": "Sicherheitsprüfungen sind in diesem {brand} ausgeschaltet.",
     "checking": "Das neue Deployment wird geprüft",

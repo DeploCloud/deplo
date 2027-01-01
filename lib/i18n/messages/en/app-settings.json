@@ -373,7 +373,8 @@
     },
     "started": "Rebuild started",
     "title": "Rebuild from scratch",
-    "description": "Volumes, domains and data are untouched, and the current release keeps serving until the new build is ready.",
+    "description": "LiveSwap keeps the current release serving until the new build is ready. Volumes, domains and data are untouched.",
+    "descriptionCompose": "Volumes, domains and data are untouched. The stack may be offline for a moment while it restarts.",
     "starting": "Starting rebuild"
   },
   "updates": {

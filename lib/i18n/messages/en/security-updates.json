@@ -36,7 +36,7 @@
     "updated": "Database updated"
   },
   "dialog": {
-    "title": "Security updates",
+    "title": "SafeCheck",
     "description": "Known security flaws in what <strong>{name}</strong> runs.",
     "off": "Security checks are turned off on this {brand}.",
     "checking": "Checking the new deploy",

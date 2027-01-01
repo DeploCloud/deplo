@@ -373,7 +373,8 @@
     },
     "started": "Ricostruzione avviata",
     "title": "Ricostruisci da zero",
-    "description": "Volumi, domini e dati restano intatti, e la versione attuale continua a servire finché la nuova build non è pronta.",
+    "description": "Con LiveSwap la versione attuale resta online finché la nuova build non è pronta. Volumi, domini e dati restano intatti.",
+    "descriptionCompose": "Volumi, domini e dati restano intatti. Lo stack può restare offline un momento mentre si riavvia.",
     "starting": "Avvio della ricostruzione"
   },
   "updates": {

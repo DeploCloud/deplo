@@ -32,7 +32,7 @@
   "nameField": {
     "label": "Domínio",
     "info": "O nome de host que leva a esta App, por ex. app.example.com. Aponte o DNS dele para o servidor para verificar.",
-    "generateInfo": "Gera um endereço .deplo.site gratuito sem mudar as outras configurações. Salve para aplicar.",
+    "generateInfo": "Receba uma Instant URL: um endereço .deplo.site gratuito. As outras configurações não mudam. Salve para aplicar.",
     "generate": "Gerar"
   },
   "config": {

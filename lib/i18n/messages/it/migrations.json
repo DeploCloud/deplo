@@ -18,8 +18,8 @@
     "migrateBlurb": "Le tue App e i database si spostano qui, poi {panel} se ne va."
   },
   "sourceStep": {
-    "title": "Cosa stai migrando?",
-    "lead": "Copia tra istanze di {brand}, o porta qui le App da un altro pannello.",
+    "title": "Move to {brand}",
+    "lead": "Cosa stai migrando? Copia tra istanze di {brand}, o porta qui le App da un altro pannello.",
     "incoming": "È in corso un trasferimento verso questo {brand}.",
     "showProgress": "Mostra l'avanzamento",
     "between": "Tra {brand}",
