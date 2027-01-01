@@ -77,7 +77,6 @@
     "composeApp": "Compose-App",
     "application": "App",
     "noGithubApp": "Keine GitHub App verknüpft - ein privates Repository lässt sich nicht klonen",
-    "on": "auf",
     "noDeployments": "Noch keine Deployments",
     "migrating": "Wird noch von einer Migration übernommen",
     "skeletonCommit": "Erneutes Deployment des letzten Commits"

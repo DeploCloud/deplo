@@ -41,5 +41,5 @@ function useDisplayStatus(fallback: AppStatus): {
 
 export function AppStatusDot({ status }: { status: AppStatus }) {
   const { status: shown, detail } = useDisplayStatus(status);
-  return <StatusIndicator status={shown} detail={detail} badge={false} />;
+  return <StatusIndicator status={shown} detail={detail} />;
 }

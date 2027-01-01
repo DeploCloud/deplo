@@ -6,9 +6,11 @@ import {
   StatusBadge,
   StatusDot,
   statusLabel,
+  statusVariant,
 } from "@/components/shared/status-badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { displayStatus, type DisplayStatus } from "@/lib/apps/display-status";
+import type { DatabaseDisplayStatus } from "@/lib/databases/display-status";
 import type { AppStatus } from "@/lib/types/app";
 import type { AppRuntimeView } from "@/components/apps/use-app-runtime";
 import type { OverviewRuntimeView } from "../apps-grid/overview-state";
@@ -57,14 +59,18 @@ function unhealthyContainerNames(runtime: StatusRuntime): string[] {
         .map((c) => c.service);
 }
 
+/** A healthy App is a quiet dot; anything else says its name, since a colour alone does not. */
+const namesItself = (status: string) =>
+  status !== "not_deployed" && statusVariant(status) !== "success";
+
 export function StatusIndicator({
   status,
   detail,
-  badge,
+  badge = namesItself(status),
 }: {
-  status: DisplayStatus;
+  status: DisplayStatus | DatabaseDisplayStatus;
   detail: string | null;
-  badge: boolean;
+  badge?: boolean;
 }) {
   const t = useTranslations("shared.status");
   const labels = { active: t("online") };
@@ -108,7 +114,6 @@ export function AppStatusIndicator({
           ? t("restartsPaused")
           : detailFor(runtime, t)
       }
-      badge={false}
     />
   );
 }

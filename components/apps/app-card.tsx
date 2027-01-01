@@ -52,18 +52,15 @@ function LiveCardStatusDot({
   const { status, neverDeployed } = cardStatus(project, liveState);
   // DEP-279: a grey dot reads as "stopped"; a suspended App says why.
   if (project.readOnly) return <SuspendedBadge label={t("suspended")} />;
-  const statusLabel = t(neverDeployed ? "notDeployed" : status);
   return (
-    <span title={statusLabel} className="inline-flex items-center">
-      <AppStatusIndicator
-        status={status}
-        runtime={liveState?.runtime ?? null}
-        neverDeployed={neverDeployed}
-        restartsPaused={
-          liveState?.restartsPaused ?? project.restartsPausedAt != null
-        }
-      />
-    </span>
+    <AppStatusIndicator
+      status={status}
+      runtime={liveState?.runtime ?? null}
+      neverDeployed={neverDeployed}
+      restartsPaused={
+        liveState?.restartsPaused ?? project.restartsPausedAt != null
+      }
+    />
   );
 }
 
@@ -247,7 +244,6 @@ export function AppCard({
               </span>
               {project.repo && (
                 <>
-                  <span className="text-muted-foreground/40">{t("on")}</span>
                   <GitBranch className="size-3 shrink-0" />
                   <span className="max-w-32 truncate">{dep.branch}</span>
                 </>
@@ -304,9 +300,6 @@ export function AppCard({
                 </span>
                 {project.repo ? (
                   <>
-                    <span className="shrink-0 text-muted-foreground/40">
-                      {t("on")}
-                    </span>
                     <GitBranch className="size-3 shrink-0" />
                     <span className="min-w-0 truncate">{dep.branch}</span>
                     <span className="shrink-0 text-muted-foreground/40">·</span>

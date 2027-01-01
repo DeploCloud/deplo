@@ -1,7 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { StatusBadge, StatusDot } from "@/components/shared/status-badge";
+import { StatusIndicator } from "@/components/apps/app-status-dot/status-renderer";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useLiveDatabaseStatus } from "@/components/storage/database-live-status";
 import {
@@ -77,12 +78,5 @@ export function DatabaseStatusDot({
   status: DatabaseStatus;
 }) {
   const { status: shown, detail } = useDisplayStatus(status, id);
-  const dot = <StatusDot status={shown} />;
-  return detail ? (
-    <SimpleTooltip content={detail}>
-      <span className="inline-flex">{dot}</span>
-    </SimpleTooltip>
-  ) : (
-    dot
-  );
+  return <StatusIndicator status={shown} detail={detail} />;
 }

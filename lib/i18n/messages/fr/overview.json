@@ -77,7 +77,6 @@
     "composeApp": "App Compose",
     "application": "App",
     "noGithubApp": "Aucune GitHub App n'est liée : un dépôt privé ne sera pas cloné",
-    "on": "sur",
     "noDeployments": "Aucun deploy pour l'instant",
     "migrating": "Encore en cours d'import par une migration",
     "skeletonCommit": "Nouveau deploy du dernier commit"
