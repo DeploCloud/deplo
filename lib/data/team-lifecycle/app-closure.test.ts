@@ -307,7 +307,7 @@ test("reactivating an App whose closure took its team along starts both; a team 
       .where(eq(teamsTable.id, TEAM_A));
     return team.s;
   };
-  await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+  await markTeamDeleteWhenEmpty(TEAM_A, true);
   for (const id of ["prj_web", "prj_other"]) await staff(() => closeApp(id));
   for (const id of ["prj_web", "prj_other"])
     await staff(() => cancelAppClosure(id));
