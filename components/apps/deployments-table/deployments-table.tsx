@@ -397,6 +397,7 @@ export function DeploymentsTable({
               )}
               {showServer && (
                 <SortableHead
+                  className="max-xl:hidden"
                   column="server"
                   sort={columnSort.sort}
                   onSort={columnSort.toggle}
@@ -412,6 +413,7 @@ export function DeploymentsTable({
                 {t("columns.status")}
               </SortableHead>
               <SortableHead
+                className="max-xl:hidden"
                 column="branch"
                 sort={columnSort.sort}
                 onSort={columnSort.toggle}

@@ -139,7 +139,7 @@ export function DeploymentTableRow({
                       : t("select")
             }
           >
-            <span className="inline-flex">
+            <span className="flex w-fit">
               <Bone box loading={loading} className="rounded-sm">
                 <Checkbox
                   checked={checked}
@@ -155,7 +155,7 @@ export function DeploymentTableRow({
         </TableCell>
       )}
 
-      <TableCell className="max-w-[280px] max-md:order-1 max-md:w-[calc(100%-7rem)] max-md:max-w-none max-md:flex-none">
+      <TableCell className="max-md:order-1 max-md:w-[calc(100%-7rem)] max-md:max-w-none max-md:flex-none md:w-full md:max-w-0 md:min-w-48">
         <Link
           href={`/apps/${d.appSlug}/deployments/${d.id}`}
           className="block truncate font-medium text-foreground hover:underline focus-visible:underline"
@@ -180,7 +180,7 @@ export function DeploymentTableRow({
       </TableCell>
 
       {showApp && (
-        <TableCell className="max-md:order-3 max-md:min-w-0 max-md:flex-1 max-md:basis-[40%] max-md:text-sm">
+        <TableCell className="max-md:order-3 max-md:min-w-0 max-md:flex-1 max-md:basis-[40%] max-md:text-sm md:max-w-44">
           <SimpleTooltip content={t("openLogs")}>
             <Link
               href={`/apps/${d.appSlug}/deployments/${d.id}`}
@@ -198,7 +198,7 @@ export function DeploymentTableRow({
       )}
 
       {showServer && (
-        <TableCell className="max-md:hidden">
+        <TableCell className="max-xl:hidden">
           {d.serverName ? (
             <SimpleTooltip
               content={
@@ -233,7 +233,7 @@ export function DeploymentTableRow({
         </span>
       </TableCell>
 
-      <TableCell className="max-md:hidden">
+      <TableCell className="max-w-40 max-xl:hidden">
         {d.branch && (
           <span className="flex items-center gap-1.5 text-muted-foreground">
             <GitBranch className="size-3.5 shrink-0" />
