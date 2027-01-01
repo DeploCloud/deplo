@@ -44,6 +44,7 @@ import {
 } from "../../db/schema/control-plane/projects";
 import { getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
+import { tellStateChanged } from "../../notify/dispatch";
 import { recordActivity } from "../activity";
 import { deleteSchedules, relinkBackupRuns } from "../backups/target-lookup";
 import { databaseUsesInTeam } from "../databases/usage";
@@ -598,6 +599,7 @@ async function moveToTeam(
     },
   );
 
+  tellStateChanged(destTeamId, appId);
   for (const d of databases) await d.finish();
   // Its generated names leave the old team's addresses with it, for the new team's or the server's.
   const addresses = await Promise.all(

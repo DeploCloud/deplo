@@ -20,6 +20,7 @@ import {
 } from "../../db/schema/control-plane/projects";
 import { getCurrentUser } from "../../auth/current-user";
 import { requireInstanceAdmin } from "../../membership";
+import { tellStateChanged } from "../../notify/dispatch";
 import { recordActivity } from "../activity";
 import { activityText, type ActivityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
@@ -99,6 +100,7 @@ export async function deleteUser(
     building,
     heldDns,
     movedDbs,
+    gone,
   } = await getDb().transaction(async (tx) => {
     const target = (
       await tx
@@ -252,8 +254,12 @@ export async function deleteUser(
       building,
       heldDns,
       movedDbs,
+      gone: { teams: deletedTeamIds, apps: [...looseApps.keys()] },
     };
   });
+
+  for (const id of gone.teams) tellStateChanged(id);
+  for (const id of gone.apps) tellStateChanged(null, id);
 
   // A build still going would start its App after the teardown, with no screen left to stop it.
   for (const d of building) void cancelAgentDeploys(d.id);

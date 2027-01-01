@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import Link from "@/components/ui/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { gqlAction } from "@/lib/graphql-client";
-import { alertsOf } from "@/lib/extensions/events";
+import { alertsOf, STATE_EVENTS } from "@/lib/extensions/events";
 import { plainSentences } from "@/lib/extensions/plain";
 import { useFormats } from "@/lib/i18n/format";
 import type { ActivityRun, ActivityRunStep } from "@/lib/types/activity";
@@ -68,6 +68,7 @@ export function RunRow({
   const alerts = useTranslations("integrations.alerts");
   const many = repeats.length > 1;
   const [event] = alertsOf([run.action as EventName]);
+  const changed = STATE_EVENTS.find((e) => e === run.action);
   const started =
     run.trigger === "install"
       ? item.message
@@ -75,7 +76,13 @@ export function RunRow({
           person: item.actor,
           action: event
             ? alerts(`catalog.${event}.label`)
-            : (run.label ?? run.action),
+            : changed
+              ? t(
+                  changed === "app.state_changed"
+                    ? "run.stateChanged.app"
+                    : "run.stateChanged.team",
+                )
+              : (run.label ?? run.action),
         });
   const failure = FAILURES.find((f) => f === run.failure);
   return (

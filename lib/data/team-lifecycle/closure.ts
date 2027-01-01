@@ -17,6 +17,7 @@ import { userError } from "../../i18n/user-error";
 import { actorName, getCurrentUser } from "../../auth/current-user";
 import { nowIso } from "../../ids";
 import { activityText } from "../../i18n/activity-text";
+import { tellStateChanged } from "../../notify/dispatch";
 import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { instanceFrozen } from "../deplo-move/freeze";
@@ -158,6 +159,7 @@ export async function closeTeamLocked(
       .set({ terminateAfter: at, closingSince: nowIso() })
       .where(eq(teamsTable.id, teamId));
     opts.onSaved?.(at);
+    tellStateChanged(teamId);
   } else
     // In one write: a panel that restarts while stopping has not lost the date it promised.
     await suspendLocked(
@@ -256,6 +258,7 @@ export async function cancelScheduledClosure(
       .update(teamsTable)
       .set({ terminateAfter: null, closingSince: null })
       .where(eq(teamsTable.id, teamId));
+    tellStateChanged(teamId);
     await recordActivity(
       "instance",
       activityText("teams.closingCancelled"),

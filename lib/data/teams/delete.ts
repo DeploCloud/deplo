@@ -19,6 +19,7 @@ import { loadAppsByTeam } from "../app-graph-load";
 import { enqueueTeardowns } from "../teardown-queue";
 import { deleteReleasedDns, takeAppDns } from "../dns-providers/provision";
 import { stopInFlight } from "../team-lifecycle/running";
+import { tellStateChanged } from "../../notify/dispatch";
 import { syncSuspendedPagesSoon } from "../team-lifecycle/suspended-page";
 import { mayCreateTeams } from "./index";
 import {
@@ -180,6 +181,7 @@ export async function purgeTeam(
     },
   );
   if (!plan) return false;
+  tellStateChanged(teamId);
   teardownTeamResources(plan);
   if (suspended) void syncSuspendedPagesSoon();
   return true;

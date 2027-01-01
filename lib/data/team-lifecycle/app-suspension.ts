@@ -25,6 +25,7 @@ import { nowIso } from "../../ids";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { hasStack } from "../../deploy/preview-lifecycle/slots";
+import { tellStateChanged } from "../../notify/dispatch";
 import { recordActivity } from "../activity";
 import { assertHostingProfile } from "../hosting/profile";
 import { withKeyedLock } from "../keyed-mutex";
@@ -217,6 +218,7 @@ async function suspendAppLocked(
   });
 
   opts.onSaved?.();
+  tellStateChanged(app.teamId, appId);
   await stopInFlight([appId]);
   const { failed } = await stopRows(await rowsTo("stop", { appId }));
   void syncSuspendedPagesSoon();
@@ -323,6 +325,7 @@ export async function releaseAppSuspension(
       .set({ startFailedAt: null })
       .where(eq(suspensionRunning.appId, appId));
     opts.onSaved?.();
+    tellStateChanged(app.teamId, appId);
     let result: TeamSwitchResult = { failed: [] };
     if ((await teamState(app.teamId)).suspendedAt) {
       // Its team is still suspended: the team's reactivation starts it.
@@ -401,6 +404,7 @@ export async function scheduleAppClosure(
         .set({ terminateAfter: at, closingSince: nowIso() })
         .where(eq(appsTable.id, appId));
       onSaved?.(at);
+      tellStateChanged(app.teamId, appId);
     } else
       await suspendAppLocked(
         appId,
@@ -497,6 +501,7 @@ export async function cancelScheduledAppClosure(
       return true;
     });
     if (!kept) return null;
+    tellStateChanged(app.teamId, appId);
     await recordActivity(
       "instance",
       activityText("apps.closingCancelled", { app: app.name }),

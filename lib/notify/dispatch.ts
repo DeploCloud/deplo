@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { EventName } from "@deplocloud/sdk/manifest";
+
 import { channelsForAlert } from "../data/notifications";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { teamSlugById } from "../data/teams";
@@ -18,6 +20,7 @@ import {
   teamsForInstanceAlerts,
   teamsForServerAlerts,
 } from "./server-teams";
+import { EVENT_OF } from "../extensions/events";
 import type { AlertKey } from "../types/notification";
 import type { Localized } from "./text";
 
@@ -56,16 +59,36 @@ export function dispatchAlert(alert: Alert): void {
   );
 }
 
-// The extensions that subscribe hear of it once, whatever the channels: loaded late, as a worker reaches all of lib/data.
+interface EventIds {
+  teamId?: string | null;
+  appId?: string | null;
+  serverId?: string;
+}
+
+// The extensions that subscribe hear of it once, whatever the channels.
 function tellExtensions(
   { key, dedupe }: Pick<Alert, "key" | "dedupe">,
-  ids: { teamId?: string; appId?: string | null; serverId?: string },
+  ids: EventIds,
 ): void {
-  if (dedupe && isSecondTry(key, dedupe.id)) return;
+  const event = EVENT_OF[key];
+  if (!event || (dedupe && isSecondTry(key, dedupe.id))) return;
+  sendEvent(event, ids);
+}
+
+/** An App, or a whole team when no App is named, was suspended, reactivated, set to close, deleted or moved: call it once that is written. */
+export function tellStateChanged(teamId: string | null, appId?: string): void {
+  sendEvent(appId ? "app.state_changed" : "team.state_changed", {
+    teamId,
+    appId,
+  });
+}
+
+function sendEvent(event: EventName, ids: EventIds): void {
   track(
+    // Loaded late, as a worker reaches all of lib/data.
     import("../extensions/deliver-event")
       .then(({ deliverEvent }) =>
-        deliverEvent(key, {
+        deliverEvent(event, {
           teamId: ids.teamId ?? null,
           appId: ids.appId ?? null,
           serverId: ids.serverId ?? null,

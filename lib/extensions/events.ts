@@ -60,6 +60,12 @@ export const EVENT_OF: Record<AlertKey, EventName | null> = {
   domain_dns_drift: "domain.dns_drift",
 };
 
+/** The events that are no alert: `tellStateChanged` sends them. */
+export const STATE_EVENTS = [
+  "app.state_changed",
+  "team.state_changed",
+] as const satisfies readonly EventName[];
+
 /** The alerts an extension's event names stand for. */
 export const alertsOf = (events: readonly EventName[]): AlertKey[] =>
   ALL_ALERTS.filter((a) => {

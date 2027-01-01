@@ -1,22 +1,22 @@
 import "server-only";
 
-import type { EventPayload, Manifest } from "@deplocloud/sdk/manifest";
+import type {
+  EventName,
+  EventPayload,
+  Manifest,
+} from "@deplocloud/sdk/manifest";
 import { eq } from "drizzle-orm";
 
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { getDb } from "../db/client";
 import { extensionInstallations } from "../db/schema/control-plane/extensions";
-import type { AlertKey } from "../types/notification";
-import { EVENT_OF } from "./events";
 import { runWorker } from "./worker-run";
 
-/** Hands what an alert is about to every extension that subscribes to it: ids only, never the text people read. */
+/** Hands an event to every extension that subscribes to it: ids only, never the text people read. */
 export async function deliverEvent(
-  key: AlertKey,
+  event: EventName,
   ids: Omit<EventPayload, "event" | "at">,
 ): Promise<void> {
-  const event = EVENT_OF[key];
-  if (!event) return;
   const rows = await getDb()
     .select()
     .from(extensionInstallations)

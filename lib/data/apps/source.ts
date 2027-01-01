@@ -44,6 +44,7 @@ import {
 import { hasPendingLock } from "../keyed-mutex";
 import { assertQuotaServer } from "../quotas/placement";
 import { requireAppCapability } from "../node-access";
+import { tellStateChanged } from "../../notify/dispatch";
 import { recordActivity } from "../activity";
 import { activityText } from "../../i18n/activity-text";
 import {
@@ -394,6 +395,7 @@ async function applyAppSource(
       });
     },
   );
+  if (after.moved) tellStateChanged(membership.teamId, id);
   await recordActivity(
     "app",
     move

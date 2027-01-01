@@ -17,6 +17,7 @@ import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { PAY_URL_MAX } from "../../types/team";
 import { hasStack } from "../../deploy/preview-lifecycle/slots";
+import { tellStateChanged } from "../../notify/dispatch";
 import { recordActivity } from "../activity";
 import { assertHostingProfile } from "../hosting/profile";
 import { setAppStatus } from "../apps/lifecycle";
@@ -194,6 +195,7 @@ export async function suspendLocked(
   });
 
   opts.onSaved?.();
+  tellStateChanged(teamId);
   await stopInFlight(apps.map((a) => a.id));
   const { failed } = await stopRows(await rowsTo("stop", { teamId }));
   void syncSuspendedPagesSoon();
@@ -274,6 +276,7 @@ export async function releaseTeamSuspension(
       .set({ startFailedAt: null })
       .where(eq(suspensionRunning.teamId, teamId));
     opts.onSaved?.();
+    tellStateChanged(teamId);
     // Before the Apps start: the page's routers outrank theirs.
     await clearSuspendedPageFor(teamId);
     const { failed } = await startRows(await rowsTo("start", { teamId }));

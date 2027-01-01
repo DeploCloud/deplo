@@ -18,6 +18,7 @@ import { appOwnVolumeNames } from "../backups/project-descriptor";
 import { sweepSupersededAppImages } from "../docker-cleanup/deploy-sweep";
 import { releaseOrphanAddresses } from "../ip-pool/orphans";
 import { teardownOrQueue } from "../teardown-queue";
+import { tellStateChanged } from "../../notify/dispatch";
 import { recordActivity } from "../activity";
 import { deleteStoreCopies } from "../app-store/copy";
 import { activityText } from "../../i18n/activity-text";
@@ -152,6 +153,7 @@ async function removeApp(
     return [];
   });
   await getDb().delete(appsTable).where(eq(appsTable.id, id));
+  tellStateChanged(project.teamId, id);
   const dns = await deleteReleasedDns(heldDns).catch((e) => errMsg(e));
   if (dns) missed.push(dns);
   return { ok, missed };

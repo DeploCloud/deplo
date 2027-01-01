@@ -297,6 +297,10 @@
         "event": "Started after “{action}”.",
         "webhook": "Called from outside, through “{action}”."
       },
+      "stateChanged": {
+        "app": "App state changed",
+        "team": "Team state changed"
+      },
       "failed": "Failed",
       "unchanged": "It changed nothing.",
       "moreChanges": "{count, plural, one {and # more change} other {and # more changes}}"
