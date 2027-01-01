@@ -3,9 +3,9 @@ import "server-only";
 import { blocker, type Note } from "../../migration/note";
 import { sourceClient, type SourceCredential } from "../../migration/source";
 import type { SourceEnvironment, SourceProject } from "../../migration/model";
-import { errorMessage } from "../../utils";
 import type { Report } from "./run-report";
 import { importSharedVars, type SharedIndex } from "./shared-vars-import";
+import { reason, reportText } from "../../migration/report-text";
 
 interface LevelPass {
   c: SourceCredential;
@@ -35,13 +35,13 @@ export async function importSharedLevels(
       {
         secretKeys: team?.secretEnvKeys,
         teamId,
-        label: "Team",
+        label: reportText("label.team"),
         level: "team",
         created,
         environmentIds: [],
         projectIds: [],
         teamWide: true,
-        scopeNote: "Offered to your whole team.",
+        scopeNote: reportText("shared.offered", { scope: "team" }),
         report,
       },
       shared,
@@ -60,7 +60,7 @@ export async function importSharedLevels(
         created,
         environmentIds: [],
         projectIds: [projectId],
-        scopeNote: "Offered to this project.",
+        scopeNote: reportText("shared.offered", { scope: "project" }),
         report,
       },
       shared,
@@ -73,13 +73,12 @@ export async function importSharedLevels(
         {
           secretKeys: machine?.secretEnvKeys,
           teamId,
-          label: `${source.name} (server)`,
+          label: reportText("label.server", { name: source.name }),
           level: "server",
           created,
           environmentIds: [],
           projectIds: projectId ? [projectId] : [],
-          scopeNote:
-            "{panel} shared this across everything on one machine. Deplo has no server scope, so it is offered to this project instead.",
+          scopeNote: reportText("shared.fromServer"),
           report,
         },
         shared,
@@ -110,7 +109,10 @@ export async function importEnvironmentLevel(
       created,
       environmentIds: [environmentId],
       projectIds: [],
-      scopeNote: `Offered to ${env.name}.`,
+      scopeNote: reportText("shared.offered", {
+        scope: "environment",
+        name: env.name,
+      }),
       report,
     },
     shared,
@@ -132,13 +134,16 @@ async function levelRefused(
   name: string,
   e: unknown,
 ): Promise<void> {
-  const why = errorMessage(e, "it refused the request");
   await report.notes(
     "shared-var",
-    level === "team" ? "Team" : name || "Server",
+    level === "team" ? reportText("label.team") : name || "Server",
     [
       blocker(
-        `{panel} would not answer for the ${level} shared variables (${why}). None of them came across - copy them in under Variables.`,
+        reportText("shared.unread", {
+          level,
+          name: name || "{panel}",
+          error: reason(e),
+        }),
       ),
     ],
     { kind: "shared-var" },

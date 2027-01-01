@@ -61,7 +61,7 @@ test("every user landing is the only case that claims identical protection", asy
     importBasicAuth(APP, [{ username: "alice", password: "pw" }], notes),
   );
   assert.deepEqual(await names(), ["alice"]);
-  assert.match(notes.join(" "), /protected exactly as it was/);
+  assert.match(notes.join(" "), /protected exactly as before/);
   assert.equal(notes.some(isBlocking), false, "nothing to fix before it runs");
 });
 
@@ -79,8 +79,8 @@ test("a partial failure names the refused user and never claims identical protec
   );
   assert.deepEqual(await names(), ["alice"]);
   const said = notes.join(" ");
-  assert.match(said, /"bad name"/);
-  assert.doesNotMatch(said, /exactly as it was/);
+  assert.match(said, /The basic-auth user bad name did not come across/);
+  assert.doesNotMatch(said, /exactly as before/);
 });
 
 test("when no user lands the app is locked, not left open", async () => {
@@ -91,7 +91,7 @@ test("when no user lands the app is locked, not left open", async () => {
   assert.deepEqual(await names(), [LOCK_USERNAME]);
   const said = notes.map(noteText).join(" ");
   assert.match(said, /locked/);
-  assert.doesNotMatch(said, /exactly as it was/);
+  assert.doesNotMatch(said, /exactly as before/);
   assert.equal(notes.every(isBlocking), true, "nobody can open it until fixed");
 });
 

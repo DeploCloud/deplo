@@ -19,6 +19,7 @@ import type {
   SourceSchedule,
   SourceServer,
 } from "../model";
+import { reportText } from "../report-text";
 
 const DOKPLOY_DB_KINDS = [
   "postgres",
@@ -61,11 +62,14 @@ async function requestFailed(
   const detail = panelSaid(await res.text().catch(() => ""));
   if (res.status === 429 || (res.status === 401 && wasAccepted(c)))
     return new Error(
-      `Dokploy stopped accepting this API key on ${procedure} (${res.status}). It was accepted moments ago, so it has hit its rate limit or was revoked: open it in Dokploy under Settings, Profile, API/CLI, raise or disable its rate limit, and run the import again.`,
+      reportText("dokploy.keyStopped", { procedure, status: res.status }),
     );
   return new Error(
-    `Dokploy request failed (${res.status}) on ${procedure}` +
-      (detail ? `: ${detail}` : ""),
+    reportText("dokploy.requestFailed", {
+      status: res.status,
+      procedure,
+      said: detail || "none",
+    }),
   );
 }
 

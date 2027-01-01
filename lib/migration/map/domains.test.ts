@@ -92,7 +92,7 @@ test("mapDomains reports a custom certificate resolver it cannot carry", () => {
     { isCompose: false },
   );
   assert.equal(value[0].certProvider, "none");
-  assert.match(notes.join(" "), /custom certificate resolver/);
+  assert.match(notes.join(" "), /a source set up by hand/);
 });
 
 test("mapDomains keeps the compose service and needs a port there", () => {
@@ -160,8 +160,8 @@ test("mapDomains reports a real internal-path rewrite and ignores the default", 
     { isCompose: false },
   );
   const joined = withRewrite.notes.join(" ");
-  assert.doesNotMatch(joined, /shop\.example\.com rewrites/);
-  assert.match(joined, /api\.example\.com rewrites the path to \/internal/);
+  assert.doesNotMatch(joined, /shop\.example\.com changed the path/);
+  assert.match(joined, /api\.example\.com changed the path to \/internal/);
   assert.equal(withRewrite.value.length, 2);
   assert.equal(withRewrite.value[0].pathPrefix, "/shop");
 });
@@ -202,7 +202,7 @@ test("a compose route with no port reads it off the service it names", () => {
   assert.equal(value[0].port, 80);
   assert.equal(value[0].service, "vaultwarden");
   assert.ok(
-    notes.some((n) => /routes it to vaultwarden on port 80/.test(n)),
+    notes.some((n) => /sends it to vaultwarden on port 80/.test(n)),
     notes.join(" | "),
   );
 });

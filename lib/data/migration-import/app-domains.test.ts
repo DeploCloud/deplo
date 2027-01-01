@@ -76,7 +76,9 @@ test("a re-hosted address is one line, not two", async () => {
     .filter((i) => i.sourceId === "dok-app-web")
     .map((i) => i.message ?? "");
 
-  const addressLines = said.filter((m) => /same port, same route/.test(m));
+  const addressLines = said.filter((m) =>
+    /with the same port and path/.test(m),
+  );
   assert.equal(addressLines.length, 1);
   assert.match(addressLines[0], /open its Console/);
   assert.equal(said.filter((m) => /open its Console/.test(m)).length, 1);
@@ -144,7 +146,7 @@ test("the primary domain is the real hostname, not Dokploy's throwaway one", asy
   const report = await asOwner(() => getMigrationRun(runId));
   assert.match(
     report!.items.map((i) => i.message ?? "").join(" "),
-    /blink-web-abc\.traefik\.me was Dokploy's own temporary address/,
+    /blink-web-abc\.traefik\.me was a temporary address of Dokploy/,
   );
 });
 
@@ -183,7 +185,7 @@ test("on a takeover the throwaway address stays, because it names this machine",
     .flatMap((p) => p.environments)
     .flatMap((e) => e.services)
     .find((s) => s.name === "blink-web")!;
-  assert.match(line.notes.join(" "), /stays when the app lands here/);
+  assert.match(line.notes.join(" "), /stays if the app lands here/);
 
   const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
   await importProject(runId, "dok-prj-blink");

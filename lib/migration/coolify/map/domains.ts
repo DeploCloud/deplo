@@ -1,5 +1,6 @@
 import { parseEnvBlob } from "../../map/env";
 import type { SourceDomain } from "../../model";
+import { reportText } from "../../report-text";
 
 function composeDomainPairs(
   raw: string | null | undefined,
@@ -102,10 +103,7 @@ export function parseCoolifyFqdns(
 
   const notes: string[] = [];
   for (const { domain, said } of merged.values())
-    if (!said)
-      notes.push(
-        `{panel} recorded ${domain.host} without http:// or https://, so it comes across on plain http exactly as it answered there. Add a certificate under Domains to serve it over https.`,
-      );
+    if (!said) notes.push(reportText("domain.noScheme", { host: domain.host }));
   return { value: [...merged.values()].map((r) => r.domain), notes };
 }
 

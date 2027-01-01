@@ -249,6 +249,6 @@ test("a bucket that arrives without its keys is not created, and says why", asyn
   assert.ok(!dests.some((d) => d.name === "bucket"));
   assert.match(
     (await blockingLines(runId)).join("\n"),
-    /bucket came across without its access keys/,
+    /bucket did not come across, because .* did not send its access keys/,
   );
 });

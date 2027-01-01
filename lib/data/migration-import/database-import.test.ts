@@ -218,7 +218,7 @@ test("a live copy never stops the source for its port - it takes a free one", as
   assert.ok(row!.exposedPort! >= 20000 && row!.exposedPort! <= 40000);
   assert.match(
     await notesOf(runId),
-    new RegExp(`Published on ${row!.exposedPort} instead of 5432`),
+    new RegExp(`Published on port ${row!.exposedPort} instead of 5432`),
   );
 });
 

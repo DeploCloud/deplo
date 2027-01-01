@@ -5,7 +5,7 @@ import {
   __resetMigrationFetchForTest,
   __setMigrationFetchForTest,
 } from "../transport";
-import { SELF_PANEL_REFUSAL } from "../self";
+import { UserError } from "../../i18n/user-error";
 import { deploClient } from "./adapter";
 import { __resetDeploExportsForTest } from "./client";
 import { deploExport } from "./deplo-test-helpers";
@@ -65,10 +65,10 @@ function serve(
 
 test("connecting a Deplo to itself is refused before anything is read", async (t) => {
   serve(t, deploExport({ instance: instanceFingerprint() }));
-  await assert.rejects(deploClient(cred).assertReadable(), (e: Error) => {
-    assert.equal(e.message, SELF_PANEL_REFUSAL);
-    return true;
-  });
+  await assert.rejects(
+    deploClient(cred).assertReadable(),
+    (e) => e instanceof UserError && e.key === "migrations.report.connect.self",
+  );
 });
 
 test("a token that cannot stop what it moves is refused at Connect", async (t) => {
@@ -111,7 +111,7 @@ test("a Deplo source lists no machines, so nothing is installed on them", async 
   const client = deploClient(cred);
   assert.deepEqual(await client.listServers(), []);
   assert.ok(client.dataExport);
-  assert.equal(client.displayName, "Deplo at old.example");
+  assert.equal(client.displayName, "Deplo (old.example)");
 });
 
 test("the runtime names the volumes the old Deplo keeps on its host", async (t) => {

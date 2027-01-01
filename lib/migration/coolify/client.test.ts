@@ -89,7 +89,7 @@ test("an API somebody turned off says so, and says where to turn it on", async (
 test("an IP allowlist is named as an IP allowlist", async (t) => {
   reset(t);
   refuses(403, "You are not allowed to access the API.");
-  await assert.rejects(listProjects(cred), /allowed IP/);
+  await assert.rejects(listProjects(cred), /IP addresses on its list/);
 });
 
 test("a token short of a permission says which kind is missing", async (t) => {
@@ -179,7 +179,7 @@ test("a transport failure arrives readable, naming Coolify", async (t) => {
   });
   await assert.rejects(listProjects(cred), (e: Error) => {
     assert.match(e.message, /Nothing is listening/);
-    assert.match(e.message, /:8000/);
+    assert.match(e.message, /uses 8000/);
     return true;
   });
 });

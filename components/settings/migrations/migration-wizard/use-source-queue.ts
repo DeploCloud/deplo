@@ -74,6 +74,7 @@ export function useSourceQueue({
     prefill?.kind ?? null,
   );
   const [scanError, setScanError] = React.useState<string | null>(null);
+  const [answeredBy, setAnsweredBy] = React.useState<string>();
   const [rescanning, setRescanning] = React.useState<Record<number, boolean>>(
     {},
   );
@@ -156,6 +157,7 @@ export function useSourceQueue({
   async function identifyAndAdd() {
     setAdding(true);
     setScanError(null);
+    setAnsweredBy(undefined);
     const res = await gqlAction<
       { identifyMigrationSource: SourceTeam },
       SourceTeam
@@ -167,6 +169,7 @@ export function useSourceQueue({
     setAdding(false);
     if (!res.ok) {
       setScanError(res.error);
+      setAnsweredBy(res.panel);
       return;
     }
     if (!res.data) return;
@@ -507,6 +510,7 @@ export function useSourceQueue({
     forcedKind,
     setForcedKind,
     scanError,
+    answeredBy,
     pendingMachines,
     setPendingMachines,
     attemptedMachines,

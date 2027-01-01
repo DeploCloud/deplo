@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage } from "../../utils";
 import { Readable } from "node:stream";
 
 import { archiveExt, removeUploads, storeUpload } from "../../deploy/upload";
@@ -8,6 +7,7 @@ import { blocker, type Note } from "../../migration/note";
 import { sourceClient, type SourceCredential } from "../../migration/source";
 import { setAppUpload } from "../apps/settings";
 import type { SourceService } from "./source-tree";
+import { reason, reportText } from "../../migration/report-text";
 
 // The archive is the app's source, so it lands with the app rather than in the data phase.
 export async function landAppUpload(
@@ -21,7 +21,7 @@ export async function landAppUpload(
   const ext = archiveExt(upload.filename);
   try {
     if (!exportUpload || !ext)
-      throw new Error("it is not an archive Deplo can read");
+      throw new Error(reportText("upload.notAnArchive"));
     const body = Readable.toWeb(
       Readable.from(exportUpload({ kind: svc.kind, id: svc.id })),
     ) as ReadableStream<Uint8Array>;
@@ -38,7 +38,10 @@ export async function landAppUpload(
   } catch (e) {
     notes.push(
       blocker(
-        `${upload.filename} could not be copied from {panel} (${errorMessage(e, String(e))}). Upload it again here before deploying.`,
+        reportText("upload.refused", {
+          file: upload.filename,
+          error: reason(e),
+        }),
       ),
     );
   }

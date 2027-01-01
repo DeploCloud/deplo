@@ -385,7 +385,7 @@ test("a preview variable holding the old address names the new one", async () =>
   const lines = await reportLines(runId);
   assert.ok(
     lines.some((l) =>
-      /preview variable PREVIEW_HOST named the old address/i.test(l),
+      /^Preview variables: PREVIEW_HOST named the old address/.test(l),
     ),
     lines.join("\n"),
   );
@@ -415,7 +415,7 @@ test("a preview variable naming an address another app here answers on is only n
   const lines = await reportLines(runId);
   assert.ok(
     lines.some((l) =>
-      /PREVIEW_HOST names dash\.example\.com.*under Previews/.test(l),
+      /PREVIEW_HOST names dash\.example\.com.*under Pull requests/.test(l),
     ),
     lines.join("\n"),
   );
@@ -452,7 +452,7 @@ test("a cron job's variable holding the old address names the new one", async ()
   });
   const lines = await reportLines(runId);
   assert.ok(
-    lines.some((l) => /Cron "ping".*TARGET named the old address/.test(l)),
+    lines.some((l) => /Cron job "ping".*TARGET named the old address/.test(l)),
     lines.join("\n"),
   );
   assert.deepEqual(await blockingLines(runId), []);
@@ -498,7 +498,7 @@ test("a cron job's variable naming another team's address is left without naming
     ping: { TARGET: "https://dash.example.com/" },
   });
   const lines = await reportLines(runId);
-  const line = lines.find((l) => /Cron "ping"/.test(l));
+  const line = lines.find((l) => /Cron job "ping"/.test(l));
   assert.ok(line, lines.join("\n"));
   assert.match(line, /TARGET/);
   assert.doesNotMatch(line, /dash\.example\.com/);

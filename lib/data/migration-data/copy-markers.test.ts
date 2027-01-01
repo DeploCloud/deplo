@@ -138,7 +138,7 @@ test("a volume missing from a RUNNING service holds the deploy", async () => {
   );
   assert.match(
     String(rows.rows[0].message),
-    /is running, so its data is on a different machine/,
+    /is running, so its data must be on another machine/,
   );
   const app = await db.execute(
     "select data_copy_error from apps where id = 'prj_web'",

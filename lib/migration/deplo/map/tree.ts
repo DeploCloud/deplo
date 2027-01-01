@@ -15,6 +15,7 @@ import {
   type Placement,
   placementOf,
 } from "./placement";
+import { reportText } from "../../report-text";
 
 export function sourceTree(x: DeploExport): SourceProject[] {
   const projects = new Map<string, SourceProject>();
@@ -86,12 +87,12 @@ export function sourceTree(x: DeploExport): SourceProject[] {
   if (tree[0] && x.projects.some((p) => p.color === undefined))
     tree[0].platformNotes = [
       ...(tree[0].platformNotes ?? []),
-      "{panel} is too old to send each project's colour, or each environment's kind and branch, so those were left as Deplo sets them. Update it first to bring them across.",
+      reportText("old.projectDetails"),
     ];
   if (x.withheld > 0 && tree[0])
     tree[0].platformNotes = [
       ...(tree[0].platformNotes ?? []),
-      `${x.withheld} app${x.withheld === 1 ? " is" : "s are"} in folders this token cannot open on {panel}, so ${x.withheld === 1 ? "it was" : "they were"} left out. Share those folders with the token's owner and run the migration again.`,
+      reportText("withheldApps", { count: x.withheld }),
     ];
   return tree;
 }

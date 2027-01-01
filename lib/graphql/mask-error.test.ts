@@ -41,6 +41,12 @@ test("a write whose routing alone failed says it is saved", () => {
   assert.ok(!("saved" in maskError(userError("notFound")).extensions));
 });
 
+test("an address that answered as a Deplo says so to the migration wizard", () => {
+  const self = userError("migrations.report.connect.self");
+  assert.equal(maskError(self).extensions.panel, "deplo");
+  assert.ok(!("panel" in maskError(userError("notFound")).extensions));
+});
+
 test("every error carries a code from the closed set (API-10)", () => {
   const cases: [unknown, ErrorCode][] = [
     [new Error("Unauthorized"), "UNAUTHENTICATED"],

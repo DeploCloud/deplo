@@ -7,7 +7,7 @@ import {
   type SourceDataExport,
 } from "../source";
 import type { SourceAccess, SourceMember, SourceSchedule } from "../model";
-import { SELF_PANEL_REFUSAL } from "../self";
+
 import { translateError, userError } from "../../i18n/user-error";
 import {
   checkData,
@@ -26,6 +26,7 @@ import { sourceDatabase } from "./map/databases";
 import { teamShared } from "./map/env";
 import { backupDestinationsOf } from "./map/schedules";
 import { sourceTree } from "./map/tree";
+import { reportText } from "../report-text";
 
 const STOP_DEADLINE_MS = 120_000;
 const STOP_POLL_MS = 1_500;
@@ -60,7 +61,8 @@ function workloadOf(
 async function assertReadable(c: SourceCredential): Promise<void> {
   forgetExport(c);
   const x = await exportOf(c);
-  if (x.instance === instanceFingerprint()) throw new Error(SELF_PANEL_REFUSAL);
+  if (x.instance === instanceFingerprint())
+    throw userError("migrations.report.connect.self");
   const apps = x.apps.length > 0 && !x.canControl.apps;
   const databases = x.databases.length > 0 && !x.canControl.databases;
   if (apps || databases)
@@ -82,13 +84,9 @@ async function serviceRuntime(
     live ?? ["running", "active", "building"].includes((w.app ?? w.db)!.status);
   const notes: string[] = [];
   if (data.volumes.length + data.hostMounts.length === 0)
-    notes.push(
-      `{panel} says ${svc.appName} mounts nothing, so there is nothing to copy.`,
-    );
+    notes.push(reportText("runtime.noStorage", { service: svc.appName }));
   else if (!running)
-    notes.push(
-      `${svc.appName} is already stopped on {panel}, which is exactly the state its data has to be read in.`,
-    );
+    notes.push(reportText("runtime.alreadyStopped", { service: svc.appName }));
   return { volumes: data.volumes, hostMounts: data.hostMounts, running, notes };
 }
 
@@ -105,7 +103,7 @@ async function stopService(
     if (running === false) return;
     if (Date.now() - started >= STOP_DEADLINE_MS)
       throw new StopAcceptedError(
-        `That Deplo accepted the stop but still reported it running ${STOP_DEADLINE_MS / 1000} seconds later.`,
+        reportText("old.stillStopping", { seconds: STOP_DEADLINE_MS / 1000 }),
       );
     await new Promise((r) => setTimeout(r, STOP_POLL_MS));
   }
@@ -137,14 +135,14 @@ function dataExport(c: SourceCredential): SourceDataExport {
       })(),
     exportImage: (svc, image) =>
       tooOldFor(
-        "the image",
+        "old.image",
         (async function* () {
           yield* streamData(c, { ...(await ref(svc)), image });
         })(),
       ),
     exportDump: (svc, recipient) =>
       tooOldFor(
-        "a database while it keeps running",
+        "old.runningDatabase",
         (async function* () {
           yield* streamData(c, { ...(await ref(svc)), dump: true, recipient });
         })(),
@@ -167,7 +165,7 @@ export function deploClient(c: SourceCredential): MigrationSourceClient {
   return {
     platform: "deplo",
     baseUrl: c.baseUrl,
-    displayName: `Deplo at ${hostOf(c.baseUrl)}`,
+    displayName: `Deplo (${hostOf(c.baseUrl)})`,
 
     assertReadable: () => assertReadable(c),
     listProjects: async () => sourceTree(await exportOf(c)),

@@ -78,7 +78,7 @@ configs:
   assert.equal(doc.services.worker.env_file, "./worker.env");
   assert.equal(doc.secrets.api_key.file, "./api_key.txt");
   assert.equal(doc.configs.cfg.file, "./cfg.yml");
-  assert.equal(changes.filter((c) => c.includes("files directory")).length, 5);
+  assert.equal(changes.filter((c) => c.includes("app's Files here")).length, 5);
 });
 
 test("adaptComposeForDeplo leaves a file reference that is not Dokploy's alone", () => {
@@ -176,7 +176,7 @@ volumes:
   assert.doesNotMatch(compose, /exclude_from_hc|content:|is_directory/);
   assert.match(compose, /target: \/etc\/searxng\/settings\.yml/);
   assert.ok(changes.some((c) => /exclude_from_hc/.test(c)));
-  assert.ok(changes.some((c) => /inline file key/.test(c)));
+  assert.ok(changes.some((c) => /written inside the compose file/.test(c)));
   assert.deepEqual(
     adaptComposeForDeplo("services:\n  a:\n    image: alpine\n").changes,
     [],

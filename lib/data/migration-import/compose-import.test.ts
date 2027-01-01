@@ -120,7 +120,7 @@ test("a stack a Member may not create says what tripped it, and how", async () =
   const line = rows.find((r) => r.sourceName === "other-stack");
   assert.ok(line, rows.map((r) => r.sourceName).join(", "));
   assert.equal(line.outcome, "manual");
-  assert.match(String(line.message), /bind mount of a folder on the server/);
+  assert.match(String(line.message), /uses a folder of the server/);
   assert.match(String(line.message), /Bind server folders/);
 });
 

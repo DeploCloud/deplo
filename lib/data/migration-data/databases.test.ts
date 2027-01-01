@@ -57,7 +57,7 @@ test("nothing is stopped on the source when the volumes are not on that machine"
     false,
     "and the destination must still hold whatever it had",
   );
-  assert.match(res.notes.join(" "), /none of the volumes it names/);
+  assert.match(res.notes.join(" "), /none of its volumes/);
   assert.equal(res.notes.join(" ").includes("{panel}"), false);
 
   const rows = await db.execute(
@@ -68,7 +68,7 @@ test("nothing is stopped on the source when the volumes are not on that machine"
     "select status, data_copy_error from databases where id = 'db_blink'",
   );
   assert.equal(row.rows[0].status, "running", "it was never stopped");
-  assert.match(String(row.rows[0].data_copy_error), /never copied/);
+  assert.match(String(row.rows[0].data_copy_error), /nothing was copied/);
 });
 
 test("a database with nothing to copy is left RUNNING, not stopped", async () => {
@@ -190,7 +190,7 @@ test("a copied database is started again and checked, and the report says what l
     messages.join(" | "),
   );
   assert.ok(
-    messages.some((m) => /is up on the copied data/.test(m)),
+    messages.some((m) => /is running on the copied data/.test(m)),
     messages.join(" | "),
   );
   const running = await db.execute(

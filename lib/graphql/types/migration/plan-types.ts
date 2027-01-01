@@ -103,7 +103,10 @@ const PlanServerRef = builder
       "One machine behind the source instance. The FIRST entry is always the host the source instance itself runs on, whose `sourceId` is the empty string - the same key the server mapping and the data cutover use for it.",
     fields: (t) => ({
       sourceId: t.exposeID("sourceId"),
-      name: t.exposeString("name"),
+      name: t.string({
+        resolve: (s) =>
+          s.sourceId ? s.name : localizeErrorText(currentLocale(), s.name),
+      }),
       ipAddress: t.exposeString("ipAddress", { nullable: true }),
       cloudflare: t.exposeBoolean("cloudflare", {
         description:

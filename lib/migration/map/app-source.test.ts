@@ -110,7 +110,7 @@ test("mapSource falls back to the public host when the provider row is absent", 
 test("mapSource always warns that no git credential came across", () => {
   const { value, notes } = mapSource(app());
   assert.equal(value.kind, "git");
-  assert.match(notes.join(" "), /no credential/);
+  assert.match(notes.join(" "), /its access did not come with it/);
 });
 
 test("mapSource carries the git deploy options", () => {
@@ -136,7 +136,7 @@ test("mapSource takes a docker image and refuses one Deplo would interpolate", (
     kind: "docker-image",
     image: "ghcr.io/acme/api:1.2",
   });
-  assert.match(ok.notes.join(" "), /Pulled from ghcr\.io/);
+  assert.match(ok.notes.join(" "), /Its image comes from ghcr\.io/);
 
   const hub = mapSource(
     app({ sourceType: "docker", dockerImage: "nginx:alpine" }),
@@ -147,7 +147,7 @@ test("mapSource takes a docker image and refuses one Deplo would interpolate", (
     app({ sourceType: "docker", dockerImage: "acme/api:1 && rm -rf /" }),
   );
   assert.deepEqual(bad.value, { kind: "none" });
-  assert.match(bad.notes.join(" "), /not one Deplo accepts/);
+  assert.match(bad.notes.join(" "), /not written in a way Deplo accepts/);
 });
 
 test("mapSource reports a private registry, whose password never leaves Dokploy", () => {
@@ -223,7 +223,7 @@ test("a repository behind a connection still says a credential is needed", () =>
     branch: "main",
   } as Parameters<typeof mapSource>[0]);
   assert.ok(
-    viaProvider.notes.some((n) => /Link a GitHub App/.test(n)),
+    viaProvider.notes.some((n) => /link a GitHub App/.test(n)),
     viaProvider.notes.join(" | "),
   );
   const declared = mapSource({
@@ -235,7 +235,7 @@ test("a repository behind a connection still says a credential is needed", () =>
     customGitBranch: "main",
   } as Parameters<typeof mapSource>[0]);
   assert.ok(
-    declared.notes.some((n) => /Attach a git connection/.test(n)),
+    declared.notes.some((n) => /attach a Git connection/.test(n)),
     declared.notes.join(" | "),
   );
 });
@@ -276,7 +276,7 @@ test("a stack says which registries it pulls from", () => {
   const compose = `services:\n  api:\n    image: ghcr.io/acme/private:latest\n  web:\n    image: nginx:alpine\n  worker:\n    image: ghcr.io/acme/other:1\n`;
   const notes = composeRegistryNotes(compose);
   assert.equal(notes.length, 1);
-  assert.match(notes[0]!, /pulls from ghcr\.io\./);
+  assert.match(notes[0]!, /uses images from ghcr\.io\./);
   assert.deepEqual(
     composeRegistryNotes(`services:\n  web:\n    image: nginx:alpine\n`),
     [],

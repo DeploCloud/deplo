@@ -19,8 +19,8 @@ import { assertImportGate } from "./gates";
 import { appendRunItem, refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
 import { userError } from "../../i18n/user-error";
-import { messageOf } from "../../utils";
 import { activityText } from "../../i18n/activity-text";
+import { reason, reportText } from "../../migration/report-text";
 
 // What the run's log names as left behind is still here, so the run must not read as undone.
 const PARTLY_REVERTED = "partly-reverted";
@@ -125,14 +125,19 @@ async function runRevertMigration(
   const nameOf = (id: string) =>
     rows.find((r) => r.targetId === id)?.sourceName ?? id;
 
-  const failed: string[] = [];
+  const failed: { name: string; message: string }[] = [];
   const result: RevertResultDTO = {
     apps: 0,
     databases: 0,
     environments: 0,
     projects: 0,
     sharedVars: 0,
-    failed,
+    failed: [],
+  };
+  const notRemoved = (id: string, e: unknown) => {
+    const name = nameOf(id);
+    const message = reportText("undo.refused", { name, error: reason(e) });
+    failed.push({ name, message });
   };
 
   const appIds = idsOf("app");
@@ -143,7 +148,10 @@ async function runRevertMigration(
     try {
       result.apps = await deleteApps(appIds);
     } catch (e) {
-      failed.push(`Apps: ${messageOf(e)}`);
+      failed.push({
+        name: "Apps",
+        message: reportText("undo.appsRefused", { error: reason(e) }),
+      });
     }
   }
 
@@ -153,7 +161,7 @@ async function runRevertMigration(
       await deleteDatabase(id);
       result.databases += 1;
     } catch (e) {
-      failed.push(`${nameOf(id)}: ${messageOf(e)}`);
+      notRemoved(id, e);
     }
   }
 
@@ -164,7 +172,7 @@ async function runRevertMigration(
       await deleteProject(id);
       result.projects += 1;
     } catch (e) {
-      failed.push(`${nameOf(id)}: ${messageOf(e)}`);
+      notRemoved(id, e);
     }
   }
 
@@ -177,7 +185,7 @@ async function runRevertMigration(
         await deleteSharedVar(id);
         result.sharedVars += 1;
       } catch (e) {
-        failed.push(`${nameOf(id)}: ${messageOf(e)}`);
+        notRemoved(id, e);
       }
     }
   }
@@ -189,20 +197,19 @@ async function runRevertMigration(
       await deleteEnvironment(id);
       result.environments += 1;
     } catch (e) {
-      failed.push(`${nameOf(id)}: ${messageOf(e)}`);
+      notRemoved(id, e);
     }
   }
 
-  for (const line of failed) {
-    const [head, ...rest] = line.split(": ");
+  for (const { name, message } of failed)
     await appendRunItem(runId, "the panel", {
-      path: `Undo / ${head}`,
+      path: reportText("label.undo", { name }),
       sourceKind: "undo",
-      sourceName: head,
+      sourceName: name,
       outcome: "failed",
-      message: rest.join(": ") || "could not be removed",
+      message,
     });
-  }
+  result.failed = failed.map((f) => f.message);
 
   await getDb()
     .update(runsTable)

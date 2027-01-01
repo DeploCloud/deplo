@@ -4,6 +4,7 @@ import type { SourceDatabase, SourceDbKind } from "../model";
 import { type Mapped, truncate } from "./source-platform";
 import { parseEnvBlob } from "./env";
 import { mapMounts } from "./mounts";
+import { reportText } from "../report-text";
 
 const DB_ENGINE: Record<string, DatabaseType> = {
   postgres: "postgres",
@@ -61,8 +62,11 @@ export function mapDatabase(
   if (!type) {
     notes.push(
       kind === "unknown"
-        ? `${row.name}: {panel} does not say which engine this database runs, so Deplo could not create it. Add it here and copy its data over.`
-        : `${row.name}: Deplo has no ${kind} engine - not imported.`,
+        ? reportText("database.engineUnknown", { name: row.name ?? "" })
+        : reportText("database.engineMissing", {
+            name: row.name ?? "",
+            engine: kind,
+          }),
     );
     return { value: null, notes };
   }
@@ -71,9 +75,7 @@ export function mapDatabase(
   const tag = imageTag(customImage);
   const version = tag ?? "latest";
   if (!tag)
-    notes.push(
-      `{panel} runs ${customImage} with no version pinned, so what it resolves to can change under the data. Pin a version under Advanced.`,
-    );
+    notes.push(reportText("database.noVersion", { image: customImage }));
   const repo = imageRepo(row.dockerImage);
   const canonical =
     !repo ||
@@ -83,13 +85,13 @@ export function mapDatabase(
     (kind === "mongo" && repo === "mongo");
   if (!canonical)
     notes.push(
-      `Runs ${customImage} on {panel} instead of a plain ${type}. Kept as it is - check that it starts.`,
+      reportText("database.otherImage", { image: customImage, engine: type }),
     );
 
   const command = row.command?.trim() || null;
   if (command && /[\r\n\t]/.test(command))
     notes.push(
-      `Custom start command on {panel} ("${truncate(command, 60)}") spans more than one line - set it under Advanced if you still need it.`,
+      reportText("database.command", { command: truncate(command, 60) }),
     );
   const mapped = mapMounts(
     (row.mounts ?? []).filter((m) => m.type === "file"),
@@ -99,11 +101,10 @@ export function mapDatabase(
   const binds = (row.mounts ?? []).filter((m) => m.type === "bind");
   if (binds.length > 0)
     notes.push(
-      `This database bind-mounts ${binds.length === 1 ? "a folder" : "folders"} from its host on {panel} (${binds
-        .map((m) => m.hostPath || m.mountPath)
-        .join(
-          ", ",
-        )}). Deplo databases have no host mounts - move what is in there another way.`,
+      reportText("database.serverFolders", {
+        count: binds.length,
+        paths: binds.map((m) => m.hostPath || m.mountPath).join(", "),
+      }),
     );
 
   const rootPassword =
@@ -112,7 +113,7 @@ export function mapDatabase(
       : null;
   if (rootPassword && row.databaseUser?.trim() !== "root")
     notes.push(
-      `Connects as root, because that is the login Deplo's own backups and console use and the copied data keeps {panel}'s users. "${row.databaseUser?.trim() || "the application user"}" still works from inside the database.`,
+      reportText("database.root", { user: row.databaseUser?.trim() || "none" }),
     );
 
   const carried = new Set(
@@ -128,7 +129,10 @@ export function mapDatabase(
     .map((e) => e.key);
   if (envKeys.length > 0)
     notes.push(
-      `Carried ${envKeys.length} environment variable(s) on {panel} (${envKeys.join(", ")}). A Deplo database has none - fold what matters into the image, the start command or a config file under Settings -> Advanced.`,
+      reportText("database.variables", {
+        count: envKeys.length,
+        names: envKeys.join(", "),
+      }),
     );
 
   return {

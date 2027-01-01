@@ -28,6 +28,7 @@ import {
   machinesHolding,
 } from "../migration-import/source-machines";
 import { servicesOf } from "../migration-import/source-tree";
+import { reason, reportText } from "../../migration/report-text";
 
 /**
  * Which of `names` that host HAS; `null` when it could not say, as an old agent does: never a reason to refuse a copy.
@@ -173,7 +174,7 @@ export async function restartSourcesStoppedByRun(
       restarted++;
     } catch (e) {
       left.push(
-        `${t.name}: ${e instanceof Error ? e.message : "would not start"}`,
+        reportText("cutover.stillStopped", { name: t.name, error: reason(e) }),
       );
     }
   }

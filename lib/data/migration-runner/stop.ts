@@ -15,6 +15,7 @@ import {
   panelNameFor,
   type RunRow,
 } from "./runner-state";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 export async function requestStopMigrationRun(runId: string): Promise<void> {
   const { teamId } = await assertImportGate();
@@ -70,18 +71,13 @@ export async function putSourcesBack(
       keep,
     );
   } catch (e) {
-    back.left.push(e instanceof Error ? e.message : String(e));
+    back.left.push(reportText("run.sourcesNotRestarted", { error: reason(e) }));
   }
-  return [
-    back.restarted > 0
-      ? `${back.restarted} service(s) were started again on {panel}.`
-      : "",
-    back.left.length > 0
-      ? `Still stopped on {panel}: ${back.left.join("; ")}.`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  return lines(
+    back.restarted > 0 &&
+      reportText("run.sourcesRestarted", { count: back.restarted }),
+    ...back.left,
+  );
 }
 
 async function stopRun(runId: string): Promise<void> {
@@ -97,12 +93,16 @@ async function stopRun(runId: string): Promise<void> {
     const back = row ? await putSourcesBack(row) : "";
     if (row && (back || row.phase === "data"))
       await appendRunItem(runId, panelNameFor(row), {
-        path: "Migration",
+        path: reportText("label.migration"),
         sourceKind: "run",
         sourceName: "Migration",
         outcome: "manual",
-        message:
-          `${row.phase === "data" ? "Stopped during the data step, so everything it created here is removed. The copy reads {panel}, it never empties it, so your data is still there." : "Stopped, so everything it created here is removed."} ${back}`.trim(),
+        message: lines(
+          reportText(
+            row.phase === "data" ? "run.stoppedInData" : "run.stoppedEarly",
+          ),
+          back,
+        ),
       });
   }
   await getDb()

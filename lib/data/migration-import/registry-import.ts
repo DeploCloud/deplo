@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage } from "../../utils";
 import { eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
@@ -11,6 +10,7 @@ import { sourceClient, type SourceCredential } from "../../migration/source";
 import type { RegistryType } from "../../types/integration";
 import { addRegistry, dockerConfigKey } from "../registries";
 import type { Report } from "./run-report";
+import { reason, reportText } from "../../migration/report-text";
 
 const TYPES = new Set<RegistryType>(["ghcr", "dockerhub", "gitlab", "generic"]);
 
@@ -43,7 +43,7 @@ export async function importRegistries(
       await report.add({
         ...entry,
         outcome: "skipped",
-        message: `A registry for ${r.registryUrl} with this username is already here.`,
+        message: reportText("here.registry", { url: r.registryUrl }),
       });
       continue;
     }
@@ -53,13 +53,17 @@ export async function importRegistries(
         entry.sourceName,
         [
           blocker(
-            `${r.name} (${r.registryUrl}) did not come across: ${why}. Add it under Registries before deploying an app that pulls a private image from it.`,
+            reportText("registry.refused", {
+              name: r.name,
+              url: r.registryUrl,
+              error: why,
+            }),
           ),
         ],
         { kind: entry.targetKind },
       );
     if (!r.password) {
-      await failed("this token's owner may not see its password on {panel}");
+      await failed(reportText("registry.passwordHidden"));
       continue;
     }
     try {
@@ -75,7 +79,7 @@ export async function importRegistries(
       known.add(keyOf(r));
       await report.add({ ...entry, outcome: "created" });
     } catch (e) {
-      await failed(errorMessage(e, "refused"));
+      await failed(reason(e));
     }
   }
 }

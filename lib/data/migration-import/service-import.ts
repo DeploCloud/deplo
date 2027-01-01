@@ -30,6 +30,7 @@ import {
   type SourceService,
 } from "./source-tree";
 import type { resolvePlacements, resolveServers } from "./target-servers";
+import { reason, reportText } from "../../migration/report-text";
 
 /** What every service of one project's import shares. */
 export interface ProjectPass {
@@ -83,7 +84,10 @@ export async function importService(
       sourceName: unsupportedName,
       outcome: "unsupported",
       targetKind,
-      message: `Deplo has no ${svc.kind} engine.`,
+      message: reportText("database.engineMissing", {
+        name: unsupportedName,
+        engine: svc.kind,
+      }),
     });
     return;
   }
@@ -97,7 +101,7 @@ export async function importService(
       sourceName: svc.name || svc.id,
       outcome: "failed",
       targetKind,
-      message: e instanceof Error ? e.message : "{panel} would not return it.",
+      message: e instanceof Error ? e.message : reportText("app.notHandedOver"),
     });
     return;
   }
@@ -114,7 +118,7 @@ export async function importService(
       sourceName: name,
       outcome: "manual",
       targetKind,
-      message: `Its name is longer than Deplo allows, so it came across as "${name}". Rename it under Settings.`,
+      message: reportText("app.nameTooLong", { name }),
     });
 
   const half = await halfLanded(runId, svc.id);
@@ -176,25 +180,24 @@ export async function importService(
       sourceName: name,
       outcome: "failed",
       targetKind,
-      message: e instanceof Error ? e.message : "Import failed.",
+      message:
+        e instanceof Error
+          ? e.message
+          : reportText("app.failed", { error: reason(e) }),
     });
   }
   if (half) {
     await svcReport.notes(
       svc.kind,
       name,
-      [
-        blocker(
-          `Deplo restarted while it was bringing ${name} over, so some of its settings may be missing: storage, domains, cron jobs. Delete it and import it again, or check each of them before deploying.`,
-        ),
-      ],
+      [blocker(reportText("app.cutShort", { name }))],
       half,
       svc.id,
     );
     if (half.kind === "app")
       await markDataCopyFailed(
         half,
-        `Deplo restarted while it was bringing ${name} over, so its storage may be missing`,
+        reportText("app.storageMayMiss", { name }),
       );
   }
   await getDb()

@@ -17,6 +17,7 @@ import { appEnv } from "./env";
 import { gitCredentialOf, repoFields } from "./git-source";
 import { placementOf } from "./placement";
 import { backupHistoryOf, backupsOf, cronNotes } from "./schedules";
+import { reportText } from "../../report-text";
 
 function domainsOf(
   a: DeploExportApp,
@@ -47,9 +48,7 @@ function domainsOf(
     nativeRules: rulesOf(d),
   }));
   if (a.domains.some((d) => d.securityHeaders === undefined))
-    notes.push(
-      "{panel} is too old to hand over its domains' Middlewares, Allowed origins and Security headers, so they arrive with this Deplo's defaults. Check them under Domains.",
-    );
+    notes.push(reportText("old.domainRules"));
   return { domains, notes };
 }
 
@@ -127,17 +126,12 @@ export function sourceApplication(
   if (a.source === "upload" && !a.upload)
     notes.push(
       a.upload === undefined
-        ? "{panel} is too old to hand over its uploaded archive. Upload it again here before deploying."
-        : "It had no archive uploaded on {panel}. Upload one here before deploying.",
+        ? reportText("old.upload")
+        : reportText("source.noUpload"),
     );
-  if (a.rollbackKeep === undefined)
-    notes.push(
-      "{panel} is too old to hand over its compose flags, rollback count and deploy hook switch, so they start at Deplo's defaults. Check them under Settings.",
-    );
+  if (a.rollbackKeep === undefined) notes.push(reportText("old.ops"));
   if (a.preview === undefined && a.previewEnabled)
-    notes.push(
-      "{panel} is too old to hand over its preview settings, so only previews being on came across. Check them under Previews.",
-    );
+    notes.push(reportText("old.previews"));
   const common = {
     name: a.name,
     appName: a.slug,

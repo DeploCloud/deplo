@@ -1,4 +1,5 @@
 import type { CoolifyApplication } from "../api-types";
+import { reportText } from "../../report-text";
 
 const NOT_TEXT = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/;
 
@@ -28,18 +29,18 @@ export function coolifyNotes(row: CoolifyApplication): string[] {
         : l,
     );
   if (labels.length > 0)
-    notes.push(
-      `Custom container label(s) on {panel} that Deplo does not carry: ${labels.join(", ")}.`,
-    );
+    notes.push(reportText("app.labels", { labels: labels.join(", ") }));
 
   if (row.custom_docker_run_options?.trim())
     notes.push(
-      `Custom docker run options on {panel} ("${row.custom_docker_run_options.trim()}") are not applied here - set what you need under Advanced.`,
+      reportText("app.runOptions", {
+        options: row.custom_docker_run_options.trim(),
+      }),
     );
 
   if (row.custom_network_aliases?.trim())
     notes.push(
-      `Network aliases on {panel} ("${row.custom_network_aliases.trim()}") are dropped - Deplo names every service on its shared network itself.`,
+      reportText("app.aliases", { aliases: row.custom_network_aliases.trim() }),
     );
 
   for (const [value, container, when] of [
@@ -56,21 +57,21 @@ export function coolifyNotes(row: CoolifyApplication): string[] {
   ] as const)
     if (value?.trim())
       notes.push(
-        `A command ran ${when} every deploy on {panel}${container?.trim() ? ` in ${container.trim()}` : ""}: "${value.trim()}". Deplo has no deployment hook - run it from the console or as a cron job.`,
+        reportText("app.deployCommand", {
+          when,
+          service: container?.trim() || "none",
+          command: value.trim(),
+        }),
       );
 
   if (row.redirect === "www" || row.redirect === "non-www")
-    notes.push(
-      `{panel} redirected ${row.redirect === "www" ? "the bare domain to www" : "www to the bare domain"}. Add the other hostname under Domains and point it at this one.`,
-    );
+    notes.push(reportText("app.wwwRedirect", { to: row.redirect }));
 
   if (row.limits_cpuset?.trim())
-    notes.push(
-      `Pinned to CPUs ${row.limits_cpuset.trim()} on {panel} - set it under Resources if it still matters.`,
-    );
+    notes.push(reportText("app.cpuset", { cpus: row.limits_cpuset.trim() }));
   if (row.limits_memory_swap?.trim() && row.limits_memory_swap.trim() !== "0")
     notes.push(
-      `A memory swap limit of ${row.limits_memory_swap.trim()} on {panel} - set it under Resources if it still matters.`,
+      reportText("app.swap", { limit: row.limits_memory_swap.trim() }),
     );
 
   if (
@@ -78,31 +79,24 @@ export function coolifyNotes(row: CoolifyApplication): string[] {
     row.custom_nginx_configuration?.trim() !== undefined &&
     row.custom_nginx_configuration?.trim()
   )
-    notes.push(
-      "A custom web-server configuration on {panel} is not imported - Deplo owns the static server's config.",
-    );
+    notes.push(reportText("app.webServerConfig"));
 
   if (row.build_pack === "dockerfile" && !row.git_repository?.trim())
-    notes.push(
-      "Its Dockerfile was typed into {panel} with no repository behind it - paste it into a file here and build from it.",
-    );
+    notes.push(reportText("app.typedDockerfile"));
 
   if (row.health_check_enabled) {
-    const extra: string[] = [];
+    const also = (what: string, value: string | number) =>
+      notes.push(reportText("app.healthCheck", { what, value }));
     if (row.health_check_method && row.health_check_method !== "GET")
-      extra.push(`method ${row.health_check_method}`);
+      also("method", row.health_check_method);
     if (row.health_check_scheme && row.health_check_scheme !== "http")
-      extra.push(`scheme ${row.health_check_scheme}`);
+      also("scheme", row.health_check_scheme);
     if (row.health_check_host && row.health_check_host !== "localhost")
-      extra.push(`host ${row.health_check_host}`);
+      also("host", row.health_check_host);
     if (row.health_check_return_code && row.health_check_return_code !== 200)
-      extra.push(`expected code ${row.health_check_return_code}`);
+      also("code", row.health_check_return_code);
     if (row.health_check_response_text?.trim())
-      extra.push(`expected text "${row.health_check_response_text.trim()}"`);
-    if (extra.length > 0)
-      notes.push(
-        `Its health check on {panel} also checked ${extra.join(", ")}, which Deplo's does not.`,
-      );
+      also("text", row.health_check_response_text.trim());
   }
 
   return notes;

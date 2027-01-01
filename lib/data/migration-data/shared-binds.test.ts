@@ -85,7 +85,7 @@ test("the plan does not call a bind already in place a clash", async () => {
     planMigrationDataMove({ ...CONNECT, runId }),
   );
   const web = plan.find((s) => s.sourceName === "blink-web")!;
-  assert.match(web.volumes[1].note!, /Already on this machine/);
+  assert.match(web.volumes[1].note!, /is already on this machine/);
   assert.equal(
     web.notes.some((n) => /also mounted/.test(n)),
     false,
@@ -166,7 +166,7 @@ test("two services of one run that bind one directory share it, copied once", as
   );
   assert.match(
     String(items.rows[1].message),
-    /already copied for it in this run/,
+    /already copied for it in this migration/,
   );
 });
 
@@ -200,7 +200,7 @@ test("a bind another team's app also mounts is not wiped", async () => {
   );
   const web = plan.find((s) => s.sourceName === "blink-web");
   assert.ok(
-    web!.notes.some((n) => n.includes("another team's app")),
+    web!.notes.some((n) => n.includes("an app of another team")),
     `the review screen has to say it first: ${web!.notes.join(" | ")}`,
   );
 
@@ -230,7 +230,7 @@ test("a bind another team's app also mounts is not wiped", async () => {
     state.agentCalls.join(" | "),
   );
   const items = await db.execute(
-    "select outcome, message from migration_run_items where message like '%another team''s app%'",
+    "select outcome, message from migration_run_items where message like '%an app of another team%'",
   );
   assert.ok(items.rows.length >= 1, "the report has to name the other app");
   assert.ok(items.rows.every((r) => r.outcome === "manual"));

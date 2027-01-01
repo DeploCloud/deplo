@@ -277,7 +277,7 @@ test("a team whose machines can never be handed over stops instead of waiting fo
     );
     assert.match(
       String((r.rows[0] as { error: string }).error),
-      /could not be handed/,
+      /could not be passed on/,
     );
   } finally {
     await harness.db.execute("delete from servers where id = 'srv_handover'");

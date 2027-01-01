@@ -17,6 +17,7 @@ import {
 import { getServerById } from "../servers/roster";
 import { serverWildcardIp } from "../servers/addresses";
 import type { createApp } from "../apps/create";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 function importedRoute(d: MappedDomain): ImportedRoute {
   return {
@@ -67,7 +68,7 @@ async function addExtraDomain(
     return true;
   } catch (e) {
     notes.push(
-      `${d.host} could not be taken here: ${e instanceof Error ? e.message : "refused"}.`,
+      reportText("domains.refused", { host: d.host, error: reason(e) }),
     );
     return false;
   }
@@ -81,10 +82,7 @@ export async function rehostAppDomains(
 ): Promise<Map<string, string>> {
   const rehosted = new Map<string, string>();
   const rehostNotes: string[] = [];
-  if (domains.value.length === 0)
-    notes.push(
-      "It answered on no address on {panel}, so it arrives with none here either. Add one under Domains if it should be reachable from outside.",
-    );
+  if (domains.value.length === 0) notes.push(reportText("domains.none"));
   if (primary) {
     const landed = await getDb()
       .select({
@@ -114,8 +112,14 @@ export async function rehostAppDomains(
       noteLeftRules(primary, row.name, notes);
       rehostNotes.push(
         primary.generated
-          ? `${primary.host} was {panel}'s own temporary address, so this app answers on ${row.name} here - same port, same route.`
-          : `${primary.host} could not be taken, so the app answers on ${row.name} instead.`,
+          ? reportText("domains.temporary", {
+              host: primary.host,
+              address: row.name,
+            })
+          : reportText("domains.replaced", {
+              host: primary.host,
+              address: row.name,
+            }),
       );
     } else if (row) {
       const patch: DomainPatch = domainRules(primary);
@@ -133,7 +137,11 @@ export async function rehostAppDomains(
           await updateDomain(row.id, patch);
         } catch (e) {
           notes.push(
-            `${primary.host} did not keep its route (${primary.pathPrefix || "/"}, ${primary.certProvider}): ${e instanceof Error ? e.message : "refused"}. Set it under Domains.`,
+            reportText("domains.settingsLost", {
+              host: primary.host,
+              path: primary.pathPrefix || "/",
+              error: reason(e),
+            }),
           );
         }
     }
@@ -148,7 +156,7 @@ export async function rehostAppDomains(
   if (toRehost.length > 0) {
     try {
       const ip = await serverWildcardIp(await getServerById(created.serverId));
-      if (!ip) throw new Error("Deplo doesn't know this server's address");
+      if (!ip) throw new Error(reportText("domains.noServerAddress"));
       const landed = await addImportedDomains(
         created.id,
         toRehost.map(importedRoute),
@@ -164,23 +172,23 @@ export async function rehostAppDomains(
           if (from) noteLeftRules(from, host, notes);
           rehostNotes.push(
             wasThrowaway.has(source)
-              ? `${source} was {panel}'s own temporary address, so it comes across as ${host} here - same port, same route.`
-              : `${source} answers on ${host} here instead - same port, same route. Point it at this server and add it under Domains to use the real name.`,
+              ? reportText("domains.temporary", { host: source, address: host })
+              : reportText("domains.replaced", { host: source, address: host }),
           );
         }
     } catch (e) {
-      notes.push(
-        `The temporary addresses this app answered on were not recreated: ${
-          e instanceof Error ? e.message : "refused"
-        }. Add a domain under Domains.`,
-      );
+      notes.push(reportText("domains.notRecreated", { error: reason(e) }));
     }
   }
 
   if (rehostNotes.length > 0) {
     const landedOn = [...new Set(rehosted.values())].join(", ");
-    rehostNotes[rehostNotes.length - 1] +=
-      ` If it stores its own address (a trusted_domains, a saved site URL), the copied data still holds the old one - open its Console and set it to ${landedOn}.`;
+    rehostNotes.push(
+      lines(
+        rehostNotes.pop(),
+        reportText("domains.ownAddress", { address: landedOn }),
+      ),
+    );
     notes.push(...rehostNotes);
   }
 

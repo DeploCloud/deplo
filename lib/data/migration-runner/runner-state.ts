@@ -6,6 +6,7 @@ import { newId } from "../../ids";
 import { isMigrationPlatform, sourceClient } from "../../migration/source";
 import type { MigrationPlatform } from "../../migration/source";
 import { MIGRATION_HEARTBEAT_STALE_MS } from "../../types/migration";
+import { reportText } from "../../migration/report-text";
 
 export const leaseFor = (runId: string) => `dokploy-migration:${runId}`;
 
@@ -46,10 +47,7 @@ export function panelNameFor(row: {
 }
 
 export async function credentialFor(row: RunRow): Promise<RunCredential> {
-  if (!row.apiKeyEnc)
-    throw new Error(
-      "This run has no stored key, so Deplo cannot carry on with it. Start it again.",
-    );
+  if (!row.apiKeyEnc) throw new Error(reportText("run.cannotResume"));
   return {
     kind: isMigrationPlatform(row.platform) ? row.platform : "dokploy",
     url: row.sourceUrl,

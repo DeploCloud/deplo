@@ -485,7 +485,7 @@ test("the health check comes across, and what does not fit is a note", async () 
   const items = await db.select().from(itemsTable);
   assert.match(
     items.map((i) => i.message ?? "").join("\n"),
-    /also checked method POST/,
+    /also looked at the request method \(POST\)/,
   );
 });
 
@@ -538,7 +538,7 @@ test("only the app that REFERENCED a shared variable is linked to it", async () 
   const items = await db.select().from(itemsTable);
   const messages = items.map((i) => i.message ?? "").join("\n");
   assert.match(messages, /linked to the shared variable of the same name/);
-  assert.match(messages, /cannot be called something else/);
+  assert.match(messages, /keeps the shared variable's own name/);
 });
 
 test("a backup destination comes across and is tried at once", async () => {

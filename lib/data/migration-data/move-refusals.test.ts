@@ -130,7 +130,7 @@ test("a destination that will not stop is never copied into, and the source star
   const rows = await db.execute(
     `select outcome, message from migration_run_items where run_id = '${runId}' and outcome = 'failed'`,
   );
-  assert.match(String(rows.rows[0]?.message), /would not stop here/);
+  assert.match(String(rows.rows[0]?.message), /did not stop here/);
 });
 
 test("a destination never deployed here needs no stop, and is copied into", async () => {

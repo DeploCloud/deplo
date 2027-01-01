@@ -30,6 +30,7 @@ import type { Report } from "./run-report";
 import type { SourceService } from "./source-tree";
 import { landSourceBackups, type LandedDestinations } from "./source-backups";
 import { pausedNote } from "./live-copy-schedules";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 /** The database an earlier import made of this very service here: it may have had to take another name. */
 export async function importedDatabase(
@@ -85,7 +86,9 @@ export async function importDatabaseService(
       sourceName: name,
       outcome: "unsupported",
       targetKind: "database",
-      message: notes.map(noteText).join(" ") || "Deplo has no such engine.",
+      message:
+        lines(...notes.map(noteText)) ||
+        reportText("database.engineMissing", { name, engine: svc.kind }),
     });
     return;
   }
@@ -131,10 +134,10 @@ export async function importDatabaseService(
       outcome: "skipped",
       targetKind: "database",
       targetId: here.id,
-      message: [
-        "A database with this name is already in this environment, so it is the one that is kept - its data is copied again in this same import.",
+      message: lines(
+        reportText("here.database"),
         ...extra.filter((n) => !isBlocking(n)).map(noteText),
-      ].join(" "),
+      ),
     });
     await report.notes(
       svc.kind,
@@ -165,8 +168,14 @@ export async function importDatabaseService(
       candidate = `${base}-${n}`;
     notes.push(
       clash
-        ? `This team already has a database called ${spec.name}, so this one is ${candidate}.`
-        : `The name ${spec.name} is already taken on this server, so this database is ${candidate}.`,
+        ? reportText("database.nameInTeam", {
+            name: spec.name,
+            newName: candidate,
+          })
+        : reportText("database.nameOnServer", {
+            name: spec.name,
+            newName: candidate,
+          }),
     );
     spec.name = candidate;
   }
@@ -192,13 +201,9 @@ export async function importDatabaseService(
   const chosenPort =
     opts.exposedPort !== undefined ? opts.exposedPort : sourcePort;
   if (!opts.mayExposePorts && chosenPort != null)
-    notes.push(
-      `Port ${chosenPort} was not published: you don't have permission to publish ports.`,
-    );
+    notes.push(reportText("database.portNoPermission", { port: chosenPort }));
   else if (chosenPort == null && sourcePort != null)
-    notes.push(
-      `Port ${sourcePort} was not published, as chosen during the import.`,
-    );
+    notes.push(reportText("database.portLeftOut", { port: sourcePort }));
   let publishPort = opts.mayExposePorts ? chosenPort : null;
   const withPort =
     publishPort != null
@@ -207,15 +212,15 @@ export async function importDatabaseService(
 
   const portNote = (why: string) =>
     opts.liveCopy
-      ? `Port ${publishPort} is taken on this server and Deplo found no free one to use instead, so the copy's port was not published. Publish it from the database's Connection settings.`
-      : `Port ${publishPort} was not published (${why}). Publish it from the database's Connection settings once that port is free.`;
+      ? reportText("database.noFreePort", { port: publishPort! })
+      : reportText("database.portRefused", { port: publishPort!, error: why });
 
   let firstError = "";
   const attempt = async (payload: Parameters<typeof createDatabase>[0]) => {
     try {
       return await createDatabase(payload, { imported: true });
     } catch (e) {
-      if (!firstError) firstError = e instanceof Error ? e.message : "refused";
+      if (!firstError) firstError = reason(e);
       return null;
     }
   };
@@ -256,20 +261,18 @@ export async function importDatabaseService(
     if (created) {
       if (publishPort != null) notes.push(portNote(firstError));
       notes.push(
-        blocker(
-          `Password refused (${firstError}), so Deplo made a new one - the imported connection strings still hold the old.`,
-        ),
+        blocker(reportText("database.newPassword", { error: firstError })),
       );
     }
   }
   if (!created) {
-    let message = firstError || "Could not create the database.";
+    let message = reportText("database.refused", { error: firstError });
     if (stoppedThere)
       try {
         await sourceClient(c).startService(svc.kind, svc.id);
         if (report.id) await forgetSourceStopped(report.id, svc.id);
       } catch {
-        message += ` ${name} is still stopped on {panel}: start it there.`;
+        message = lines(message, reportText("database.startThere", { name }));
       }
     await report.add({
       sourceKind: svc.kind,
@@ -318,9 +321,7 @@ export async function importDatabaseService(
       const { updateDatabaseImage } = await import("../databases/settings");
       await updateDatabaseImage(created.id, { customCommand: spec.command });
     } catch (e) {
-      notes.push(
-        `Its start command was not imported: ${e instanceof Error ? e.message : "refused"}. Set it under Settings -> Advanced.`,
-      );
+      notes.push(reportText("database.commandRefused", { error: reason(e) }));
     }
   }
   const dbResources = row.nativeResources
@@ -332,9 +333,7 @@ export async function importDatabaseService(
       const { updateDatabaseResources } = await import("../databases/settings");
       await updateDatabaseResources(created.id, dbResources.value);
     } catch (e) {
-      notes.push(
-        `Its memory and CPU limits were not imported: ${e instanceof Error ? e.message : "refused"}. Set them under Settings -> Resources.`,
-      );
+      notes.push(reportText("settings.limits", { error: reason(e) }));
     }
   }
 
@@ -342,11 +341,7 @@ export async function importDatabaseService(
     try {
       await setDatabaseMounts(created.id, spec.mounts);
     } catch (e) {
-      notes.push(
-        `The engine's config files were not imported: ${
-          e instanceof Error ? e.message : "refused"
-        }. Add them under Settings -> Advanced.`,
-      );
+      notes.push(reportText("database.filesRefused", { error: reason(e) }));
     }
   }
 
@@ -374,11 +369,17 @@ export async function importDatabaseService(
 
   if (publishPort != null && sourcePort != null && publishPort !== sourcePort)
     notes.push(
-      `Published on ${publishPort} instead of ${sourcePort} - update the connection strings that name the old port.`,
+      reportText("database.portMoved", {
+        port: publishPort,
+        oldPort: sourcePort,
+      }),
     );
 
   notes.push(
-    `Empty until the data copy runs, a moment from now in this same import. It answers as "${created.host}", not "${row.appName}", so update the connection strings.`,
+    reportText("database.emptyUntilCopy", {
+      host: created.host,
+      oldHost: row.appName ?? svc.id,
+    }),
   );
   await report.notes(
     svc.kind,

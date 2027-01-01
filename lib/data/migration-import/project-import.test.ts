@@ -56,7 +56,7 @@ test("a name the team already uses elsewhere is said out loud", async () => {
     .join(" | ");
   assert.match(
     said,
-    /already has an app called blink-web\. Both are kept; this one is \/apps\/blink-web-1\./,
+    /already has an app called blink-web\. Both are kept: this one is \/apps\/blink-web-1\./,
   );
   const apps = await db.select().from(appsTable);
   assert.equal(apps.filter((a) => a.name === "blink-web").length, 2);
@@ -226,7 +226,7 @@ test("an engine Deplo does not have is settled without asking Dokploy about it",
 
   const row = result.items.find((i) => i.sourceKind === "libsql")!;
   assert.equal(row.outcome, "unsupported");
-  assert.match(row.message!, /no libsql engine/);
+  assert.match(row.message!, /Deplo has no libsql databases/);
   assert.equal(source.calls.includes("libsql.one"), false);
 });
 
@@ -296,5 +296,5 @@ test("without the grant an app's port is dropped, and the report says why", asyn
   const said = (await asOwner(() => getMigrationRun(runId)))!.items
     .map((i) => i.message ?? "")
     .join(" | ");
-  assert.match(said, /It published 8080 on its host/);
+  assert.match(said, /It published 8080 on its server/);
 });

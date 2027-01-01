@@ -91,7 +91,7 @@ test("a source volume that is not on that host wipes nothing and is not a copy",
     `select outcome, message from migration_run_items where run_id = '${runId}' and source_kind = 'volume'`,
   );
   assert.equal(rows.rows[0].outcome, "skipped");
-  assert.match(String(rows.rows[0].message), /holds nothing on Dokploy/);
+  assert.match(String(rows.rows[0].message), /is empty on Dokploy/);
 });
 
 test("a volume a never-started service has not created yet is not a loss", async () => {
@@ -114,10 +114,7 @@ test("a volume a never-started service has not created yet is not a loss", async
     `select outcome, message from migration_run_items where run_id = '${runId}' and source_kind = 'volume' and source_name = 'blink-web-abc_uploads'`,
   );
   assert.equal(rows.rows[0].outcome, "skipped");
-  assert.match(
-    String(rows.rows[0].message),
-    /may simply never have been started/,
-  );
+  assert.match(String(rows.rows[0].message), /may never have been started/);
 
   const app = await db.execute(
     "select data_copy_error from apps where id = 'prj_web'",

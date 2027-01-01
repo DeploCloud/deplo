@@ -40,7 +40,7 @@ export async function hostPathOwners(
     .filter((r) => r.id !== exceptAppId)
     .map((r) => ({
       ...r,
-      name: teamId && r.teamId !== teamId ? "another team's app" : r.name,
+      name: teamId && r.teamId !== teamId ? "another_team" : r.name,
     }));
   if (mine.length === 0) return [];
   const mounts = await getDb()

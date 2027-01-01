@@ -97,9 +97,7 @@ test("an application's volume backup comes across as an app backup on that desti
     notes.join("\n"),
   );
   assert.ok(
-    notes.some((m) =>
-      /volume uploads, volume cache shared the schedule/.test(m),
-    ),
+    notes.some((m) => /shared the schedule .* \(uploads, cache\)/.test(m)),
     notes.join("\n"),
   );
   const paused = await db.execute(
@@ -233,7 +231,7 @@ test("a second pass lands the schedule the first pass had no destination for", a
   assert.equal(skipped?.outcome, "skipped");
   assert.match(
     skipped?.message ?? "",
-    /already in this environment.*schedule came across: 0 3 \* \* \* to nightly/,
+    /already in this environment[^]*schedule came across: 0 3 \* \* \* to nightly/,
   );
   const third = await asOwner(() => beginMigration({ url: URL_BASE }));
   await importProject(third, "dok-prj-blink");

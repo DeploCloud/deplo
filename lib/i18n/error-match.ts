@@ -38,20 +38,34 @@ export function keyErrorText(text: string): UserError | null {
   return new UserError(m.key as ErrorKey, {
     ...params,
     ...(error !== undefined && {
-      error: (locale: Locale) => localizeErrorText(locale, String(error)),
+      error: (locale: Locale) => localizeReason(locale, String(error)),
     }),
   });
+}
+
+// Inside another sentence a message goes without its full stop, which is put back to find it.
+function localizeReason(locale: Locale, text: string): string {
+  const full = localizeErrorText(locale, `${text}.`);
+  return full === `${text}.`
+    ? localizeErrorText(locale, text)
+    : full.replace(/\.$/, "");
 }
 
 /** A recorded English error in `locale`, one line at a time when it is not one message; what is not ours stays. */
 export function localizeErrorText(locale: Locale, text: string): string {
   if (locale === DEFAULT_LOCALE) return text;
+  const split = text.split("\n");
+  // Lines that are each a message come first: a name in one of them could swallow the next.
+  if (split.length > 1) {
+    const each = split.map(keyErrorText);
+    if (each.every((e) => e !== null))
+      return each
+        .map((e) => translateError(locale, e.key, e.params))
+        .join("\n");
+  }
   const whole = keyErrorText(text);
   if (whole) return translateError(locale, whole.key, whole.params);
-  return text.includes("\n")
-    ? text
-        .split("\n")
-        .map((line) => localizeErrorText(locale, line))
-        .join("\n")
+  return split.length > 1
+    ? split.map((line) => localizeErrorText(locale, line)).join("\n")
     : text;
 }

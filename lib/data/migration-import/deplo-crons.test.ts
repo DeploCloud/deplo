@@ -168,7 +168,7 @@ test("a job from an older Deplo lands with its schedule and says the rest did no
   assert.equal(main.cronEnabled, false);
   assert.match(
     (await reportLines(runId)).join("\n"),
-    /too old to hand over the variables and settings of cron job\(s\) vacuum/,
+    /too old to hand over the variables and settings of vacuum/,
   );
   assert.deepEqual(await blockingLines(runId), [], "the database runs anyway");
 });

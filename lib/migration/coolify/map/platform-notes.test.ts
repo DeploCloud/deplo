@@ -55,9 +55,9 @@ test("coolifyNotes names everything Deplo has nowhere to put", () => {
   assert.match(all, /ran after every deploy/);
   assert.match(all, /bare domain to www/);
   assert.match(all, /CPUs 0-1/);
-  assert.match(all, /memory swap limit of 1G/);
-  assert.match(all, /method POST/);
-  assert.match(all, /expected code 204/);
+  assert.match(all, /swap limit of 1G/);
+  assert.match(all, /request method \(POST\)/);
+  assert.match(all, /response code \(204\)/);
   assert.match(all, /Dockerfile was typed into/);
   assert.doesNotMatch(all, /Dokploy|Coolify/);
 });

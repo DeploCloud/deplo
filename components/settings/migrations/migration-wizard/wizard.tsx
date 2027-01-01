@@ -163,6 +163,7 @@ export function MigrationWizard({
     forcedKind,
     setForcedKind,
     scanError,
+    answeredBy,
     pendingMachines,
     setPendingMachines,
     attemptedMachines,
@@ -493,6 +494,7 @@ export function MigrationWizard({
                     forcedKind={forcedKind}
                     setForcedKind={setForcedKind}
                     scanError={scanError}
+                    answeredBy={answeredBy}
                     queue={queue}
                     targetTeams={targetTeams}
                     adding={adding}

@@ -11,6 +11,7 @@ import {
   type SharedRefLevel,
 } from "../../migration/map/env";
 import { type SharedIndex, sharedEntry } from "./shared-vars-import";
+import { reportText } from "../../migration/report-text";
 
 export function mapAppEnv(
   detail: SourceApplication & SourceCompose,
@@ -60,7 +61,10 @@ export function mapAppEnv(
   const masked = env.filter((e) => e.type === "secret").map((e) => e.key);
   if (masked.length > 0)
     notes.push(
-      `${masked.join(", ")} came across as secrets, as {panel} marked them: write-only here too, and never shown again.`,
+      reportText("env.secrets", {
+        names: masked.join(", "),
+        count: masked.length,
+      }),
     );
   const aliased = refs.filter(
     (r) =>
@@ -70,43 +74,48 @@ export function mapAppEnv(
   );
   if (linkable.length > 0)
     notes.push(
-      `${linkable.map((r) => r.key).join(", ")} read a shared variable on {panel}, so ${
-        linkable.length === 1 ? "it is" : "they are"
-      } linked to the shared variable of the same name here instead of carrying a copy. Unlink under Variables to give this app its own value.`,
+      reportText("env.linked", {
+        names: linkable.map((r) => r.key).join(", "),
+        count: linkable.length,
+      }),
     );
   if (aliased.length > 0)
     notes.push(
-      `${aliased
-        .map((r) => `${r.key} read {{${r.level}.${r.sharedKey}}}`)
-        .join(
-          ", ",
-        )}. A link here injects under the shared variable's own name, so it cannot be called something else - the value {panel} resolved came across instead.`,
+      reportText("env.otherName", {
+        names: aliased
+          .map((r) => `${r.key} (${r.level}.${r.sharedKey})`)
+          .join(", "),
+        count: aliased.length,
+      }),
     );
   if (refResolved.unresolved.length > 0)
     notes.push(
       blocker(
-        `${refResolved.unresolved.join(
-          ", ",
-        )} still read a shared variable {panel} did not answer with the value behind. Put the real values in under Variables.`,
+        reportText("env.unresolved", {
+          names: refResolved.unresolved.join(", "),
+          count: refResolved.unresolved.length,
+        }),
       ),
     );
   const renamed = renameDatabaseHosts(env, home.dbHosts);
   if (renamed.length > 0)
     notes.push(
-      `${renamed.join(", ")} named the database by its {panel} hostname, which does not exist here, so ${
-        renamed.length === 1 ? "it now names" : "they now name"
-      } the one Deplo gave it.`,
+      reportText("env.databaseHost", {
+        names: renamed.join(", "),
+        count: renamed.length,
+      }),
     );
 
   if (argEntries.length > 0)
-    notes.push(
-      `${argEntries.length} build argument(s) became environment variables - that is how Deplo passes values to a build.`,
-    );
+    notes.push(reportText("env.buildArguments", { count: argEntries.length }));
   const interpolated = envNeedsInterpolation(env);
   if (interpolated.length > 0)
     notes.push(
       blocker(
-        `Deplo does not resolve {panel}'s \`\${{...}}\` templating - put the real values in: ${interpolated.join(", ")}.`,
+        reportText("env.template", {
+          names: interpolated.join(", "),
+          count: interpolated.length,
+        }),
       ),
     );
 

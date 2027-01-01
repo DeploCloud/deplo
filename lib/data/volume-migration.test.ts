@@ -156,7 +156,7 @@ test("a destination that writes fewer bytes than were sent is a failure", async 
 
   await assert.rejects(
     () => copyVolumeBetween(from.conn, to.conn, "data"),
-    /truncated/,
+    /was cut short/,
   );
 });
 
@@ -166,7 +166,7 @@ test("a destination whose digest disagrees is a failure", async () => {
 
   await assert.rejects(
     () => copyVolumeBetween(from.conn, to.conn, "data"),
-    /arrived corrupted/,
+    /arrived damaged/,
   );
 });
 
@@ -186,7 +186,7 @@ test("a source that stops answering after the probe never reads as success", asy
 
   await assert.rejects(
     () => copyVolumeBetween(conn, to.conn, "data"),
-    /nothing was copied/,
+    /nothing could be read from/,
   );
 });
 
@@ -264,7 +264,7 @@ test("the dropped entries are not filed under the last kind named", async () => 
   );
   assert.match(
     res.dropped ?? "",
-    /4 entries did not come across: 1 link pointing outside it and 3 devices, sockets or pipes, among them \.\/a-fifo, \.\/deep\/rel-link, \.\/a-blockdev\./,
+    /4 entries did not come across \(links that point outside it, devices, sockets or pipes: \.\/a-fifo, \.\/deep\/rel-link, \.\/a-blockdev\)\./,
   );
 });
 
@@ -282,7 +282,7 @@ test("the socket link MySQL makes at every start is nothing to report", async ()
   assert.equal((await dropped(1, ["./mysql.sock"])) ?? null, null);
   assert.match(
     (await dropped(2, ["./mysql.sock", "./out"])) ?? "",
-    /1 entry did not come across: 1 link pointing outside it \(\.\/out\)\./,
+    /1 entry did not come across \(links that point outside it: \.\/out\)\./,
   );
 });
 
@@ -296,6 +296,6 @@ test("one kind still names its own entries in brackets", async () => {
   );
   assert.match(
     res.dropped ?? "",
-    /1 entry did not come across: 1 device, socket or pipe \(\.\/pipe\)\./,
+    /1 entry did not come across \(devices, sockets or pipes: \.\/pipe\)\./,
   );
 });

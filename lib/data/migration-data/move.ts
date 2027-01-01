@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage } from "../../utils";
 import { blocker, noteText, type Note } from "../../migration/note";
 import { and, eq } from "drizzle-orm";
 
@@ -73,6 +72,7 @@ import { sourceServices, type SourceService } from "./source-services";
 import { userError } from "../../i18n/user-error";
 import { assertTeamWritable } from "../team-lifecycle/bounds";
 import { activityText, namedTarget } from "../../i18n/activity-text";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 interface MoveInput extends ConnectInput {
   runId: string;
@@ -158,7 +158,8 @@ function refusalFor(base: {
 }) {
   return async (r: {
     message: string;
-    reason: string;
+    // What was done about it: for the report, not for the reason the workload keeps.
+    then?: string;
     note?: string;
     sourceGone?: boolean;
   }): Promise<DataMoveResult> => {
@@ -170,11 +171,11 @@ function refusalFor(base: {
       outcome: "failed",
       targetKind: base.landed.targetKind,
       targetId: base.landed.targetId,
-      message: r.message,
+      message: lines(r.message, r.then),
     });
     await markDataCopyFailed(
       { kind: base.landed.targetKind, id: base.landed.targetId },
-      r.reason,
+      base.saidHere(r.message),
       { unlessCopiedIn: base.runId },
     );
     await refreshCounts(base.runId, base.teamId);
@@ -268,14 +269,17 @@ async function runMoveMigrationServiceData(
       await sourceClient(c).startService(input.sourceKind, input.sourceId);
       await forgetSourceStopped(input.runId, input.sourceId);
       stoppedThere = false;
-      return `${svc.name} was started again on {panel}, since none of its data came across.`;
+      return reportText("move.startedAgain", { service: svc.name });
     } catch (e) {
-      return `${svc.name} is still stopped on {panel} (${e instanceof Error ? e.message : "it would not start"}). Start it there yourself until the copy succeeds.`;
+      return reportText("move.stillStopped", {
+        service: svc.name,
+        error: reason(e),
+      });
     }
   };
   // Past a stop the source is down: every way out has to start it again.
   const startIfStopped = async () =>
-    stoppedThere && owedStart ? ` ${await startAgainThere()}` : "";
+    stoppedThere && owedStart ? await startAgainThere() : "";
 
   const binds = pairHostMounts(state.hostMounts, landed.hostMounts);
   const bindOwners = binds.length
@@ -288,7 +292,11 @@ async function runMoveMigrationServiceData(
       !landed.fileMounts.has(normalizePath(m.mountPath))
     )
       notes.push(
-        `${m.hostPath} is mounted at ${m.mountPath} on {panel}, but nothing of ${landed.targetName} mounts that path here - what is in it was not copied.`,
+        reportText("move.pathUnused", {
+          path: m.hostPath,
+          mountPath: m.mountPath,
+          name: landed.targetName,
+        }),
       );
   notes.push(...unfilledStackBinds(landed, binds));
   const mayReadTheServer =
@@ -297,10 +305,10 @@ async function runMoveMigrationServiceData(
     bindsCopyFreely(binds, host.hostsNothing) || mayReadTheServer;
   // The panel names the volumes: on a server that also runs apps, one could be another team's.
   if (paired.value.length > 0 && !host.hostsNothing && !mayReadTheServer) {
-    const message = `${svc.name}'s data is on a server that also runs apps here. Copying it needs instance admin and the host-volumes permission, so nothing was copied.`;
+    const message = reportText("move.sharedServer", { service: svc.name });
     return refuse({
-      message: `${message}${await startIfStopped()}`,
-      reason: message,
+      message,
+      then: await startIfStopped(),
       note: message,
     });
   }
@@ -308,8 +316,8 @@ async function runMoveMigrationServiceData(
   if (paired.value.length === 0 && binds.length === 0) {
     if (paired.unclear.length > 0)
       return refuse({
-        message: `${paired.unclear.join(" ")}${await startIfStopped()}`,
-        reason: withPanel(paired.unclear.join(" "), panel),
+        message: lines(...paired.unclear),
+        then: await startIfStopped(),
       });
     await appendRunItem(input.runId, panel, {
       path,
@@ -319,9 +327,7 @@ async function runMoveMigrationServiceData(
       blocking: state.undetermined ?? false,
       targetKind: landed.targetKind,
       targetId: landed.targetId,
-      message:
-        notes.map(noteText).join(" ") ||
-        "Nothing to move: this service has no data of its own on {panel}.",
+      message: lines(...notes.map(noteText)) || reportText("move.nothing"),
     });
     await refreshCounts(input.runId, teamId);
     return {
@@ -335,8 +341,8 @@ async function runMoveMigrationServiceData(
   // Asked BEFORE the stopService below, which cannot be taken back.
   if (!(await host.reachable())) {
     return refuse({
-      message: `${host.unreachable}${await startIfStopped()}`,
-      reason: `Deplo could not reach the machine ${svc.name}'s data is on, so it was never copied`,
+      message: host.unreachable,
+      then: await startIfStopped(),
       note: host.unreachable,
       sourceGone: true,
     });
@@ -346,10 +352,12 @@ async function runMoveMigrationServiceData(
     const wanted = paired.value.map((p) => p.sourceVolume);
     const present = await host.volumesPresent(wanted);
     if (present && wanted.length > 0 && !wanted.some((n) => present.has(n))) {
-      const message = `${svc.name} is running on {panel}, but none of the volumes it names (${wanted.join(", ")}) are on the machine {panel} says it runs on - so its data is somewhere else. Nothing was stopped and nothing was copied. Correct that machine's address under the Connect step and run the copy again.`;
+      const message = reportText("move.otherMachine", {
+        service: svc.name,
+        volumes: wanted.join(", "),
+      });
       return refuse({
         message,
-        reason: `None of ${svc.name}'s volumes are on the machine ${panel} says it runs on, so its data was never copied`,
         note: message,
       });
     }
@@ -360,8 +368,8 @@ async function runMoveMigrationServiceData(
     const settled = await waitForProvision(landed.targetId, teamId);
     if (!settled)
       return refuse({
-        message: `${landed.targetName} is still being created, so its data was not copied.${await startIfStopped()} Run the copy again once it is up.`,
-        reason: `${landed.targetName} was still being created when the migration reached it, so its data was never copied`,
+        message: reportText("move.stillCreating", { name: landed.targetName }),
+        then: await startIfStopped(),
       });
   }
 
@@ -375,8 +383,7 @@ async function runMoveMigrationServiceData(
     const exportDump = sourceClient(c).dataExport?.exportDump;
     if (!exportDump)
       return refuse({
-        message: `Only another Deplo can hand over ${svc.name} without stopping it, so its data was not copied. Run the copy again with the source stopped.`,
-        reason: `${svc.name} could not be copied without stopping it on ${panel}`,
+        message: reportText("move.onlyDeploLive", { service: svc.name }),
       });
     await markStarted();
     const tally = newCopyTally();
@@ -390,16 +397,17 @@ async function runMoveMigrationServiceData(
         { onBytes: input.onBytes, signal: aborter.signal },
       );
       if (!restored.ok) {
-        const message = `${svc.name}: ${restored.message}`;
         return refuse({
-          message,
-          reason: withPanel(restored.message, panel),
-          note: message,
+          message: restored.message,
+          note: restored.message,
         });
       }
       tally.moved++;
       notes.push(
-        `${landed.targetName} holds a snapshot of ${svc.name} taken while it kept running on {panel}. Anything written there after the copy is not here.`,
+        reportText("move.snapshot", {
+          name: landed.targetName,
+          service: svc.name,
+        }),
       );
     } finally {
       inFlightCopies.delete(input.runId);
@@ -431,7 +439,7 @@ async function runMoveMigrationServiceData(
       stoppedThere = true;
     }
   } catch (e) {
-    const why = e instanceof Error ? e.message : `${panel} refused`;
+    const why = reason(e);
     if (mayRun) {
       if (e instanceof PanelUnreachableError) {
         const undone = await startAgainThere();
@@ -442,31 +450,29 @@ async function runMoveMigrationServiceData(
           input.sourceKind,
         );
         return refuse({
-          message: `{panel} did not confirm that ${svc.name} stopped (${why}), so its data was not copied. ${undone} Run the copy again.`,
-          reason: `${panel} did not confirm that ${svc.name} stopped, so its data was never copied`,
+          message: reportText("move.notConfirmed", {
+            service: svc.name,
+            error: why,
+          }),
+          then: undone,
         });
       }
       let undone = "";
-      if (e instanceof StopAcceptedError)
-        undone = ` ${await startAgainThere()}`;
+      if (e instanceof StopAcceptedError) undone = await startAgainThere();
       else await forgetSourceStopped(input.runId, input.sourceId);
       return refuse({
-        message: `${svc.name} ${state.running ? "is" : "may be"} still running on {panel} and would not stop (${why}), so its data was not copied - copying a volume being written to would arrive corrupted.${undone} Run the copy again.`,
-        reason: `${svc.name} would not stop on ${panel}, so its data was never copied`,
+        message: reportText("move.wouldNotStop", {
+          service: svc.name,
+          running: state.running ? "yes" : "maybe",
+          error: why,
+        }),
+        then: undone,
       });
     }
     notes.push(
-      `{panel} would not stop ${svc.name} (${why}), but nothing of it is running there, so its data was read as it is.`,
+      reportText("move.alreadyDown", { service: svc.name, error: why }),
     );
   }
-  const giveUp = async (what: string, e: unknown): Promise<DataMoveResult> => {
-    const why = errorMessage(e, "it failed");
-    return refuse({
-      message: `${what} (${why}), so ${svc.name}'s data was not copied.${await startIfStopped()} Run the copy again.`,
-      reason: `${what}, so ${svc.name}'s data was never copied`,
-    });
-  };
-
   let connection: Awaited<ReturnType<typeof host.connect>>;
   try {
     // Untarring into a volume a container is still writing to is the same mistake in the other direction.
@@ -480,12 +486,18 @@ async function runMoveMigrationServiceData(
     }
     connection = await host.connect(landed.targetServerId);
   } catch (e) {
-    return giveUp(
-      e instanceof TargetWouldNotStop
-        ? `${landed.targetName} would not stop here, and copying into data it may still be writing would arrive corrupted`
-        : `Deplo could not get ${landed.targetName} ready for the copy`,
-      e instanceof TargetWouldNotStop ? e.cause : e,
-    );
+    const stillRuns = e instanceof TargetWouldNotStop;
+    return refuse({
+      message: reportText(
+        stillRuns ? "move.targetWouldNotStop" : "move.targetNotReady",
+        {
+          name: landed.targetName,
+          service: svc.name,
+          error: reason(stillRuns ? e.cause : e),
+        },
+      ),
+      then: await startIfStopped(),
+    });
   }
 
   await markStarted();
@@ -521,10 +533,10 @@ async function runMoveMigrationServiceData(
   } catch (e) {
     if (isCopyAborted(e)) throw e;
     // Counted as a failure, so the restart below still runs.
-    const message = errorMessage(e, "the copy failed");
+    const message = reportText("move.stoppedPartWay", { error: reason(e) });
     tally.failed++;
     tally.lost.push(message);
-    notes.push(blocker(`The copy stopped part way: ${message}`));
+    notes.push(blocker(message));
   } finally {
     inFlightCopies.delete(input.runId);
     close();
@@ -594,15 +606,23 @@ async function settle(o: {
 
   const marker = { kind: landed.targetKind, id: landed.targetId } as const;
   if (tally.lost.length > 0)
-    await markDataCopyFailed(marker, tally.lost.join(" | "));
+    await markDataCopyFailed(marker, lines(...tally.lost));
   else await clearDataCopyError(marker);
 
-  const stoppedOnBothSides = `${landed.targetName} is stopped on both sides. Press Deploy when the traffic should follow the data.`;
+  const stoppedOnBothSides = reportText("move.stoppedBothSides", {
+    name: landed.targetName,
+  });
   if (tally.moved > 0 && live)
     notes.push(
       landed.targetKind === "app"
-        ? `${svc.name} still serves on {panel}, and ${landed.targetName} here is a copy of it. Press Deploy to start the copy, and move the domains over when you want the traffic to follow.`
-        : `${svc.name} still serves on {panel}. Point your apps at ${landed.targetName} when you switch over.`,
+        ? reportText("move.liveApp", {
+            service: svc.name,
+            name: landed.targetName,
+          })
+        : reportText("move.liveDatabase", {
+            service: svc.name,
+            name: landed.targetName,
+          }),
     );
   else if (
     tally.moved > 0 &&
@@ -613,10 +633,13 @@ async function settle(o: {
   if (tally.empty > 0 && tally.moved === 0)
     notes.push(
       tally.missing === tally.empty && !o.ranBefore
-        ? `Nothing was copied for ${landed.targetName}: it was never started on {panel}, so it has no data there yet. Press Deploy and it starts fresh.`
+        ? reportText("move.neverStarted", { name: landed.targetName })
         : tally.missing === tally.empty
-          ? `Nothing was copied for ${landed.targetName}: none of the volumes {panel} names are on the machine it says ${svc.name} runs on.`
-          : `Nothing was copied for ${landed.targetName}: every volume it has on {panel} is empty.`,
+          ? reportText("move.volumesElsewhere", {
+              name: landed.targetName,
+              service: svc.name,
+            })
+          : reportText("move.allEmpty", { name: landed.targetName }),
     );
   if (
     o.ranBefore &&
@@ -626,7 +649,7 @@ async function settle(o: {
     notes.push(
       landed.targetKind === "app"
         ? stoppedOnBothSides
-        : `${svc.name} is stopped on {panel}.`,
+        : reportText("move.stoppedThere", { service: svc.name }),
     );
 
   await new Report(input.runId, panel, [path]).notes(

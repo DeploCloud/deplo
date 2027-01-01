@@ -119,7 +119,7 @@ test("data that did not copy KEEPS the source, agent and all", async () => {
   const full = await asOwner(() => getMigrationRun(runId));
   assert.match(
     full!.items.find((i) => i.sourceKind === "server")!.message!,
-    /still on dokploy-host: this migration left data that has not been copied/,
+    /still on dokploy-host: some of this migration's data has not been copied yet/,
   );
 });
 

@@ -606,7 +606,7 @@ test("a database keeps its engine, version and credentials", () => {
   assert.equal(db.databasePassword, "pw");
   assert.match(
     db.platformNotes!.join(" "),
-    /too old to hand over the variables and settings of cron job\(s\) vacuum/,
+    /too old to hand over the variables and settings of vacuum/,
   );
 });
 

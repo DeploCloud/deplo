@@ -52,12 +52,12 @@ test("mapResources drops a reservation above the limit rather than losing both",
     memoryReservationMb: null,
     cpuMilli: null,
   });
-  assert.match(notes.join(" "), /above the limit/);
+  assert.match(notes.join(" "), /higher than its memory limit/);
 });
 
 test("mapResources reports a limit it could not read", () => {
   const { notes } = mapResources({ memoryLimit: "loads" });
-  assert.match(notes.join(" "), /set it by hand/);
+  assert.match(notes.join(" "), /Set it under Resources/);
 });
 
 test("`0` in a limit column is no limit, not an unreadable value", () => {

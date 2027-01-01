@@ -5,6 +5,7 @@ import type { SourceApplication, SourceCompose } from "../model";
 
 import { type Mapped, truncate } from "./source-platform";
 import { readComposeDoc, toPlain } from "./compose-yaml";
+import { reportText } from "../report-text";
 
 type MappedSource =
   | { kind: "git"; repo: GitRepo }
@@ -37,7 +38,9 @@ export function composeRegistryNotes(compose: string): string[] {
   return hosts.size === 0
     ? []
     : [
-        `This stack pulls from ${[...hosts].sort().join(", ")}. If any of those images is private, add the registry under Registries - {panel} never exposes the password.`,
+        reportText("source.stackImages", {
+          registries: [...hosts].sort().join(", "),
+        }),
       ];
 }
 
@@ -47,13 +50,11 @@ export function mapSource(app: SourceApplication): Mapped<MappedSource> {
   if (app.sourceType === "docker") {
     const image = app.dockerImage?.trim();
     if (!image) {
-      notes.push("Docker source with no image set on {panel} - pick an image.");
+      notes.push(reportText("source.noImage"));
       return { value: { kind: "none" }, notes };
     }
     if (!IMAGE_REF_RE.test(image)) {
-      notes.push(
-        `Image reference "${truncate(image, 80)}" is not one Deplo accepts - set it by hand.`,
-      );
+      notes.push(reportText("source.badImage", { image: truncate(image, 80) }));
       return { value: { kind: "none" }, notes };
     }
     if (app.registriesCarried) {
@@ -64,53 +65,42 @@ export function mapSource(app: SourceApplication): Mapped<MappedSource> {
       app.username ||
       app.registryUrl
     )
-      notes.push(
-        "From a private registry. Add it under Registries and reselect it - {panel} never exposes the password.",
-      );
+      notes.push(reportText("source.privateRegistry"));
     else if (namedRegistry(image))
       notes.push(
-        `Pulled from ${namedRegistry(image)}. If that image is private, add the registry under Registries and reselect it.`,
+        reportText("source.imageFrom", { registry: namedRegistry(image)! }),
       );
     if (/^(localhost|127\.0\.0\.1|::1|host\.docker\.internal)[:/]/i.test(image))
-      notes.push(
-        `${image} is in a registry on the {panel} machine. Push it somewhere Deplo can reach, or build from source.`,
-      );
+      notes.push(reportText("source.localImage", { image }));
     return { value: { kind: "docker-image", image }, notes };
   }
 
   if (app.sourceType === "drop") {
-    if (app.upload === undefined)
-      notes.push(
-        "Its code is an archive somebody uploaded to {panel}, and the API will not hand the file over. Upload it again here.",
-      );
+    if (app.upload === undefined) notes.push(reportText("source.upload"));
     return { value: { kind: "none" }, notes };
   }
 
   const repo = cloneTarget(app);
   if (!repo) {
-    notes.push(
-      "Could not work out the repository from {panel} - set the source by hand.",
-    );
+    notes.push(reportText("source.noRepo"));
     return { value: { kind: "none" }, notes };
   }
 
   if (app.gitConnection !== undefined) {
     // The source named its credential, so the import brings it or reports it precisely.
-  } else if (app.customGitSSHKeyId)
-    notes.push(
-      "Clones over SSH with a key stored in {panel}. Deplo clones over https, so add a git connection for this host.",
-    );
+  } else if (app.customGitSSHKeyId) notes.push(reportText("source.sshKey"));
   else if (
     app.gitNeedsCredential ||
     CONNECTED_PROVIDER.has(app.sourceType) ||
     /^(ssh:\/\/|[^/\s]+@[^/\s]+:)/.test(repo.url)
   )
     notes.push(
-      `${repo.repo} came from an account connected to {panel}, so no credential came with it. ${
+      reportText(
         repo.provider === "github"
-          ? "Link a GitHub App under the app's Source settings"
-          : "Attach a git connection"
-      } if the repository is private - that also turns on auto-deploy.`,
+          ? "source.accountGithub"
+          : "source.accountGit",
+        { repo: repo.repo },
+      ),
     );
 
   return {

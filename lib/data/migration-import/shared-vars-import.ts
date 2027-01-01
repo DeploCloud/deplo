@@ -10,6 +10,7 @@ import { saveSharedVar } from "../shared-vars/authoring";
 import { tryDecryptSecret } from "../../crypto";
 import { visibleSharedVarsByKey } from "../shared-vars/visibility";
 import type { Report } from "./run-report";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 // Keyed by level and name: a team's X and an environment's X are two variables.
 // varId null: a variable here holds another value, so apps keep the source's as their own.
@@ -84,8 +85,7 @@ export async function importSharedVars(
         sourceName: key,
         outcome: "skipped",
         targetKind: "shared-var",
-        message:
-          "A shared variable with this name and value is already in this team. The apps that referenced it are linked to that one.",
+        message: reportText("here.sharedVariable"),
       });
       continue;
     }
@@ -97,9 +97,9 @@ export async function importSharedVars(
         sourceName: key,
         outcome: "skipped",
         targetKind: "shared-var",
-        message: `A shared variable with this name is already in this team${
-          readable.length === here.length ? " with a different value" : ""
-        }, so it was left as it is. The apps that referenced it on {panel} keep {panel}'s value as their own variable.`,
+        message: reportText("here.otherValue", {
+          different: readable.length === here.length ? "yes" : "no",
+        }),
       });
       continue;
     }
@@ -123,9 +123,7 @@ export async function importSharedVars(
         outcome: "created",
         targetKind: "shared-var",
         targetId: varId,
-        message:
-          (opts.scopeNote ? `${opts.scopeNote} ` : "") +
-          "Only an app that referenced it on {panel} is linked to it - link others under Variables.",
+        message: lines(opts.scopeNote, reportText("shared.linkedOnly")),
       });
     } catch (e) {
       await opts.report.add({
@@ -134,8 +132,7 @@ export async function importSharedVars(
         sourceName: key,
         outcome: "failed",
         targetKind: "shared-var",
-        message:
-          e instanceof Error ? e.message : "Could not create the variable.",
+        message: reportText("shared.refused", { name: key, error: reason(e) }),
       });
     }
   }

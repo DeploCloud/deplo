@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage, plural } from "../../utils";
 import { and, eq } from "drizzle-orm";
 import { blocker, type Note } from "../../migration/note";
 
@@ -24,12 +23,15 @@ import type {
 } from "../../migration/model";
 import type { S3Provider } from "../../types/backup";
 import type { Report } from "./run-report";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 // A destination here, by the source's name for it. `copiedFrom` set: its restore points open here.
 interface LandedDestination {
   id: string;
   copiedFrom: string | null;
   why: string;
+  // They sit on a disk only the source reaches, so that server has to stay.
+  onDisk?: boolean;
 }
 export type LandedDestinations = Map<string, LandedDestination>;
 
@@ -76,36 +78,34 @@ async function landSchedules(
         )
     ).map((b) => `${b.schedule}|${b.destinationId}`),
   );
-  const seen = new Map<string, string[]>();
+  const seen = new Map<
+    string,
+    { schedule: string; names: string[]; count: number }
+  >();
   for (const b of schedules) {
     const schedule = b.schedule!.trim();
     const destName = b.destination?.name?.trim() ?? "";
+    const item = b.volumeName?.trim() || b.serviceName?.trim() || "";
     const what =
       target.kind === "database"
-        ? ""
+        ? "database"
         : b.volumeName?.trim()
-          ? `volume ${b.volumeName.trim()}`
-          : b.serviceName?.trim()
-            ? `a dump of ${b.serviceName.trim()}`
-            : "a dump";
+          ? "volume"
+          : item
+            ? "service"
+            : "dump";
     const key = `${schedule}|${destName.toLowerCase()}`;
-    const folded = seen.get(key);
-    if (folded) {
-      folded.push(what);
-      continue;
-    }
-    seen.set(key, [what]);
+    const folded = seen.get(key) ?? { schedule, names: [], count: 0 };
+    seen.set(key, folded);
+    folded.count++;
+    if (item) folded.names.push(item);
+    if (folded.count > 1) continue;
     const destinationId = destName
       ? destinations?.get(destName.toLowerCase())?.id
       : undefined;
-    const where = `${schedule}${destName ? ` to ${destName}` : ""}`;
-    const subject = what ? `${what} was backed up` : "Backed up";
+    const line = { what, item, schedule, destination: destName || "none" };
     if (!destinationId) {
-      notes.push(
-        blocker(
-          `${subject} on {panel} (${where}), but that destination is not here, so no schedule was set - set one under Backups.`,
-        ),
-      );
+      notes.push(blocker(reportText("backups.noDestination", line)));
       continue;
     }
     if (held.has(`${schedule}|${destinationId}`)) continue;
@@ -126,32 +126,32 @@ async function landSchedules(
         enabled: !paused && !opts.paused,
       });
       landed++;
-      const came = paused
-        ? "Its backup schedule came across paused, as it was"
-        : opts.paused
-          ? "Its backup schedule came across paused"
-          : "Its backup schedule came across";
       notes.push(
-        what
-          ? `${came}: ${where}. Here it backs up every volume of the app, not only ${what}.`
-          : `${came}: ${where}.`,
+        lines(
+          reportText("backups.scheduleKept", {
+            ...line,
+            paused: paused ? "before" : opts.paused ? "now" : "no",
+          }),
+          what !== "database" && reportText("backups.wholeApp", line),
+        ),
       );
     } catch (e) {
       notes.push(
         blocker(
-          `${subject} on {panel} (${where}); the schedule was not set here: ${errorMessage(
-            e,
-            "refused",
-          )}. Set one under Backups.`,
+          reportText("backups.scheduleRefused", { ...line, error: reason(e) }),
         ),
       );
     }
   }
   if (target.kind === "app")
-    for (const [key, whats] of seen)
-      if (whats.length > 1)
+    for (const { schedule, names, count } of seen.values())
+      if (count > 1)
         notes.push(
-          `${whats.join(", ")} shared the schedule ${key.split("|")[0]} on {panel}; one app backup here covers them all.`,
+          reportText("backups.sameSchedule", {
+            count,
+            schedule,
+            names: names.join(", ") || "none",
+          }),
         );
   return landed;
 }
@@ -171,11 +171,17 @@ async function landRestorePoints(
   }
   for (const [name, points] of byDest) {
     const dest = destinations?.get(name.toLowerCase());
-    const count = `${plural(points.length, "restore point", "restore points")} on ${name}`;
+    const at = { count: points.length, destination: name };
     if (!dest?.copiedFrom) {
       notes.push(
         blocker(
-          `${count} did not come across: ${dest?.why ?? "that destination is not here. Restore from {panel}."}`,
+          lines(
+            reportText("backups.pointsLost", {
+              ...at,
+              error: dest?.why ?? reportText("backups.whyNoDestination"),
+            }),
+            dest?.onDisk && reportText("backups.keepServer"),
+          ),
         ),
       );
       continue;
@@ -224,9 +230,7 @@ async function landRestorePoints(
       .sort()
       .at(-1)!
       .slice(0, 10);
-    notes.push(
-      `${count} came across (latest ${latest}). They stay where {panel} wrote them, so removing one here only forgets it.`,
-    );
+    notes.push(reportText("backups.pointsKept", { ...at, date: latest }));
   }
 }
 
@@ -281,11 +285,7 @@ export async function importBackupDestinations(
     await report.notes(
       "destination",
       "backup destinations",
-      [
-        blocker(
-          `{panel} would not answer for its backup stores (${errorMessage(e, "refused")}), so no backup destination came across. Add it under Backups, then the schedules.`,
-        ),
-      ],
+      [blocker(reportText("backups.destinationsUnread", { error: reason(e) }))],
       {
         kind: "destination",
       },
@@ -332,7 +332,7 @@ async function landBucket(
       copiedFrom: sameKey ? ctx.c.baseUrl : null,
       why: sameKey
         ? ""
-        : `${already.name}, the destination here for that bucket, encrypts with a different key, so they would not open here. Restore from {panel}.`,
+        : reportText("backups.whyOtherKey", { name: already.name }),
     });
     await ctx.report.add({
       sourceKind: "destination",
@@ -340,7 +340,7 @@ async function landBucket(
       outcome: "skipped",
       targetKind: "destination",
       targetId: already.id,
-      message: "A backup destination for that bucket is already in this team.",
+      message: reportText("backups.sameBucket"),
     });
     return;
   }
@@ -349,11 +349,7 @@ async function landBucket(
     await ctx.report.notes(
       "destination",
       store.name,
-      [
-        blocker(
-          `${store.name} came across without its access keys: the token's owner may not manage backup destinations on {panel}. Add it under Backups, then the schedules.`,
-        ),
-      ],
+      [blocker(reportText("backups.keysHidden", { name: store.name }))],
       {
         kind: "destination",
       },
@@ -373,15 +369,13 @@ async function landBucket(
       secretKey: secretAccessKey,
     });
     let copiedFrom: string | null = null;
-    let why =
-      "{panel} did not send the key they are encrypted with. Restore from {panel}.";
+    let why = reportText("backups.whyNoKey");
     if (store.ageIdentity !== undefined)
       try {
         await adoptKey(created.id, store.ageIdentity);
         copiedFrom = ctx.c.baseUrl;
       } catch {
-        why =
-          "the key they are encrypted with would not read here. Restore from {panel}.";
+        why = reportText("backups.whyBadKey");
       }
     return { id: created.id, copiedFrom, why, note: null };
   });
@@ -391,18 +385,18 @@ async function landServerStore(
   store: SourceServerDestination,
   ctx: LandContext,
 ): Promise<void> {
-  const host = store.serverName?.trim() || "its server";
-  const why = `they sit on ${host}'s disk, which only {panel} can reach. Restore from {panel}, and keep that server until you no longer need them.`;
+  const server = store.serverName?.trim() || "none";
+  const onDisk = {
+    copiedFrom: null,
+    why: reportText("backups.whyOnDisk", { server }),
+    onDisk: true,
+  };
   const serverId = await ctx.serverFor(store.serverId);
   if (!serverId) {
     await ctx.report.notes(
       "destination",
       store.name,
-      [
-        blocker(
-          `It kept backups on ${host}'s disk on {panel}, and no server here was picked for it. Add a destination on one under Backups, then the schedules.`,
-        ),
-      ],
+      [blocker(reportText("backups.noServer", { server }))],
       {
         kind: "destination",
       },
@@ -418,8 +412,7 @@ async function landServerStore(
   if (already) {
     ctx.byName.set(store.name.toLowerCase(), {
       id: already.id,
-      copiedFrom: null,
-      why,
+      ...onDisk,
     });
     await ctx.report.add({
       sourceKind: "destination",
@@ -427,7 +420,7 @@ async function landServerStore(
       outcome: "skipped",
       targetKind: "destination",
       targetId: already.id,
-      message: "A backup destination on that server is already in this team.",
+      message: reportText("backups.sameServer"),
     });
     return;
   }
@@ -442,9 +435,8 @@ async function landServerStore(
       await adoptKey(created.id, store.ageIdentity).catch(() => {});
     return {
       id: created.id,
-      copiedFrom: null,
-      why,
-      note: `It starts empty here: the restore points already on ${host}'s disk stay with {panel}.`,
+      ...onDisk,
+      note: reportText("backups.startsEmpty", { server }),
     };
   });
 }
@@ -470,9 +462,9 @@ async function createAndProbe(
     let failure: string | null = null;
     try {
       const { report: probe } = await testDestination(landed.id);
-      failure = probe.ok ? null : probe.error || "it did not answer";
+      failure = probe.ok ? null : probe.error || reportText("reason.none");
     } catch (e) {
-      failure = errorMessage(e, "the test did not run");
+      failure = reason(e);
     }
     await ctx.report.add({
       sourceKind: "destination",
@@ -481,11 +473,10 @@ async function createAndProbe(
       targetKind: "destination",
       targetId: landed.id,
       message: failure
-        ? `It came across, but it did not answer: ${failure}. ${
-            store.kind === "server"
-              ? "Check that server under Servers."
-              : "Those credentials were already dead on {panel} - fix them under Backups."
-          }`
+        ? reportText("backups.noAnswer", {
+            error: failure.replace(/\.$/, ""),
+            kind: store.kind ?? "s3",
+          })
         : note,
     });
   } catch (e) {
@@ -494,7 +485,10 @@ async function createAndProbe(
       sourceName: store.name,
       outcome: "failed",
       targetKind: "destination",
-      message: errorMessage(e, "Could not be created."),
+      message: reportText("backups.destinationRefused", {
+        name: store.name,
+        error: reason(e),
+      }),
     });
   }
 }

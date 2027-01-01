@@ -50,12 +50,12 @@ test("a bind mount's host directory is copied too, and says it is a directory", 
   );
   assert.deepEqual(state.hostPaths[SERVER_1]["/etc/dokploy/x"], CONFIG_DIR);
   const items = await db.execute(
-    `select message from migration_run_items where run_id = '${runId}' and message like '%host directory%'`,
+    `select message from migration_run_items where run_id = '${runId}' and message like '%a folder of the server.%'`,
   );
   assert.equal(
     items.rows.length,
     1,
-    "the report has to say it was a host directory",
+    "the report has to say it was a folder of the server",
   );
 });
 
@@ -131,7 +131,7 @@ test("a volume the panel names on a server that runs apps here needs admin", asy
     );
   const res = await copy();
   assert.equal(res.moved, 0);
-  assert.match(res.notes.join(" "), /needs instance admin/);
+  assert.match(res.notes.join(" "), /takes an instance admin/);
   assert.equal(
     state.agentCalls.some((c) => c.includes(":export")),
     false,

@@ -53,7 +53,7 @@ test("a hostname with an untrusted certificate is given the way out", () => {
 
 test("an https IP with a bad certificate keeps the wrong-field lecture", () => {
   const onIp = certFail("https://198.51.100.151");
-  assert.match(onIp, /issued for the panel's NAME/);
+  assert.match(onIp, /issued for a name/);
   assert.match(onIp, /asked for at the next step/);
   assert.doesNotMatch(onIp, /plain http address/);
 

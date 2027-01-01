@@ -2,6 +2,7 @@ import { userError } from "../i18n/user-error";
 import { isInstanceAdmin } from "../membership";
 import { fetchPublic } from "../outbound-url";
 import { messageOf } from "../utils";
+import { reportText } from "./report-text";
 
 export const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -67,12 +68,15 @@ export function describeTransportError(
   baseUrl: string,
   panel: PanelIdentity,
 ): string {
-  const at = `at ${baseUrl}`;
   if (
     err instanceof Error &&
     (err.name === "TimeoutError" || err.name === "AbortError")
   )
-    return `${panel.name} did not answer within ${REQUEST_TIMEOUT_MS / 1000} seconds ${at}. It may be slow, or something on the way is dropping the connection.`;
+    return reportText("connect.timeout", {
+      panel: panel.name,
+      seconds: REQUEST_TIMEOUT_MS / 1000,
+      url: baseUrl,
+    });
 
   const cause =
     err instanceof Error
@@ -84,37 +88,59 @@ export function describeTransportError(
   switch (code) {
     case "ECONNREFUSED":
       return panel.portHint
-        ? `Nothing is listening ${at}. Check the port - ${panel.name} serves ${panel.portHint} unless it is behind a proxy.`
-        : `Nothing is listening ${at}. Check the address.`;
+        ? reportText("connect.refusedPort", {
+            url: baseUrl,
+            panel: panel.name,
+            port: panel.portHint.slice(1),
+          })
+        : reportText("connect.refused", { url: baseUrl });
     case "ENOTFOUND":
     case "EAI_AGAIN":
-      return `That address does not resolve (${baseUrl}). Check the hostname.`;
+      return reportText("connect.unresolved", { url: baseUrl });
     case "ECONNRESET":
     case "EPIPE":
-      return `The connection to ${baseUrl} was cut before ${panel.name} answered. If ${panel.name} is on plain http there, use http:// rather than https://.`;
+      return reportText("connect.cut", { url: baseUrl, panel: panel.name });
     case "EHOSTUNREACH":
     case "ENETUNREACH":
     case "ETIMEDOUT":
     case "UND_ERR_CONNECT_TIMEOUT":
-      return `Could not reach ${baseUrl} - no route to it from this machine. If it is on a private network, an instance admin has to allow that.`;
+      return reportText("connect.noRoute", { url: baseUrl });
     case "CERT_HAS_EXPIRED":
     case "DEPTH_ZERO_SELF_SIGNED_CERT":
     case "SELF_SIGNED_CERT_IN_CHAIN":
     case "UNABLE_TO_VERIFY_LEAF_SIGNATURE":
     case "ERR_TLS_CERT_ALTNAME_INVALID": {
       if (isBareIpHttps(baseUrl))
-        return `${baseUrl} answered with a certificate this machine does not trust (${code}) - which is what an IP address gets, because the certificate is issued for the panel's NAME. Put the address you open ${panel.name} on in your browser here. The machine's own address is asked for at the next step, and it is not this field.`;
+        return reportText("connect.ipCertificate", {
+          url: baseUrl,
+          code,
+          panel: panel.name,
+        });
       if (!panel.portHint)
-        return `The https certificate ${at} is not one this machine trusts (${code}). Use the address you open ${panel.name} on, with a valid certificate.`;
+        return reportText("connect.certificate", {
+          url: baseUrl,
+          code,
+          panel: panel.name,
+        });
       const host = hostOf(baseUrl);
-      const via = host ? `, typically http://${host}${panel.portHint}` : "";
-      return `The https certificate ${at} is not one this machine trusts (${code}). Deplo cannot be told to accept it - use ${panel.name}'s plain http address instead${via}.`;
+
+      return reportText("connect.certificatePlain", {
+        url: baseUrl,
+        code,
+        panel: panel.name,
+        example: host ? `http://${host}${panel.portHint}` : "none",
+      });
     }
     case "ERR_SSL_WRONG_VERSION_NUMBER":
     case "EPROTO":
-      return `${baseUrl} answered, but not over https. Try http:// instead.`;
+      return reportText("connect.notHttps", { url: baseUrl });
     default:
-      return `Could not reach ${panel.name} ${at}${code ? ` (${code})` : ""}: ${message}.`;
+      return reportText("connect.failed", {
+        panel: panel.name,
+        url: baseUrl,
+        code: code || "none",
+        error: message,
+      });
   }
 }
 
@@ -131,9 +157,13 @@ const GATEWAY_STATUS = new Set([
 
 function refuseGateway(res: Response, baseUrl: string): void {
   if (!GATEWAY_STATUS.has(res.status)) return;
-  const front = res.headers.get("cf-ray") ? "Cloudflare" : "A proxy";
+  const front = res.headers.get("cf-ray") ? "Cloudflare" : "proxy";
   throw new PanelUnreachableError(
-    `${front} answered for ${hostOf(baseUrl) || baseUrl}, but nothing is running behind it (${res.status}). Check the panel is up, or point Deplo at its own address.`,
+    reportText("connect.gateway", {
+      front,
+      host: hostOf(baseUrl) || baseUrl,
+      status: res.status,
+    }),
   );
 }
 

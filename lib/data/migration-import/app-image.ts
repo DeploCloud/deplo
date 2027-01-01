@@ -3,10 +3,10 @@ import "server-only";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { DeploTooOldError } from "../../migration/deplo/client";
 import { blocker, type Note } from "../../migration/note";
-import { errorMessage } from "../../utils";
 import { sourceClient, type SourceCredential } from "../../migration/source";
 import { checkImageExists } from "../../registry/client";
 import type { SourceService } from "./source-tree";
+import { reason, reportText } from "../../migration/report-text";
 
 // An image no registry has was built or loaded on the old server itself, so it goes with the app.
 export async function landSourceImage(
@@ -33,20 +33,18 @@ export async function landSourceImage(
     const dest = await connectAgent(app.serverId);
     try {
       const res = await dest.importImage(image, chunks);
-      if (!res.ok) throw new Error(res.error || "the server here refused it");
+      if (!res.ok) throw new Error(res.error || reportText("reason.none"));
     } finally {
       dest.close();
     }
-    notes.push(
-      `${image} is in no registry, only on {panel}'s server, so it was copied to this one. Push it to a registry to deploy it anywhere else.`,
-    );
+    notes.push(reportText("image.copied", { image }));
   } catch (e) {
     const why = refused ?? e;
     notes.push(
       blocker(
         why instanceof DeploTooOldError
-          ? `${image} is in no registry, only on {panel}'s server, and ${why.message}. Push it to a registry and add that under Registries, or update {panel} and run the migration again, before deploying.`
-          : `${image} is in no registry, only on {panel}'s server, and could not be copied here (${errorMessage(why, String(why))}). Push it to a registry and add that under Registries before deploying.`,
+          ? reportText("image.tooOld", { image })
+          : reportText("image.notCopied", { image, error: reason(why) }),
       ),
     );
   }

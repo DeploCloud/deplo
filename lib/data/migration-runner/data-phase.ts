@@ -17,6 +17,7 @@ import {
 import { credentialFor as connectCredential } from "../migration-import/gates";
 import { importRunMembers } from "../migration-import/member-invites";
 import { finishMigration } from "../migration-import/run-lifecycle";
+import { withPanel } from "../../migration/map/source-platform";
 import { appendRunItem } from "../migration-import/run-report";
 import { isCopyAborted } from "../volume-migration";
 import { beat, setProgress } from "./heartbeat";
@@ -28,6 +29,7 @@ import {
   panelNameFor,
 } from "./runner-state";
 import { putSourcesBack, stopped } from "./stop";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 async function markUncopied(
   row: RunRow,
@@ -36,9 +38,13 @@ async function markUncopied(
 ): Promise<void> {
   for (const d of services) {
     const landed = await dataAlreadyCopiedInto(row.id, d.targetId);
-    const reason = `${d.sourceName}'s data was not copied: ${why}`;
+    const error = why.replace(/\.$/, "");
+    const missing = reportText("move.dataMissing", {
+      service: d.sourceName,
+      error,
+    });
     if (!landed)
-      await markDataCopyFailed({ kind: d.targetKind, id: d.targetId }, reason);
+      await markDataCopyFailed({ kind: d.targetKind, id: d.targetId }, missing);
     await appendRunItem(row.id, panelNameFor(row), {
       path: d.path,
       sourceKind: d.sourceKind,
@@ -48,8 +54,15 @@ async function markUncopied(
       targetKind: d.targetKind,
       targetId: d.targetId,
       message: landed
-        ? `${d.sourceName} was read again and ${why} - its data had already been copied into ${d.targetName}, which keeps it.`
-        : `${reason}. ${d.targetName} is running on the empty storage Deplo created for it - bring the data over before anyone uses it, or choose "Deploy anyway" to accept starting without it.`,
+        ? reportText("run.dataKept", {
+            service: d.sourceName,
+            error,
+            target: d.targetName,
+          })
+        : lines(
+            missing,
+            reportText("run.emptyStorage", { target: d.targetName }),
+          ),
     });
   }
 }
@@ -72,11 +85,14 @@ async function noteTightDisks(row: RunRow, serverIds: string[]): Promise<void> {
     if (total <= 0) continue;
     if (free >= DISK_FLOOR_BYTES && free / total >= DISK_FLOOR_RATIO) continue;
     await appendRunItem(row.id, panelNameFor(row), {
-      path: "Data",
+      path: reportText("label.data"),
       sourceKind: "data",
       sourceName: "disk",
       outcome: "manual",
-      message: `The machine receiving this data has ${formatBytes(free)} free of ${formatBytes(total)}. A copy writes a second copy of everything before the old one goes, so free some room first.`,
+      message: reportText("run.tightDisk", {
+        free: formatBytes(free),
+        total: formatBytes(total),
+      }),
     });
   }
 }
@@ -106,7 +122,7 @@ export async function runDataPhase(
   await markUncopied(
     row,
     leftOut,
-    `${panelNameFor(row)} would not say what it mounts`,
+    withPanel(reportText("run.storageUnknown"), panelNameFor(row)),
   );
 
   const planning = planned.filter((d) => d.volumes.length > 0);
@@ -117,14 +133,15 @@ export async function runDataPhase(
   const unreachable = planning.filter((d) => !d.sourceReachable);
   const movable = planning.filter((d) => d.sourceReachable);
   if (unreachable.length > 0) {
-    await markUncopied(
-      row,
-      unreachable,
-      "Deplo has no way to reach the machine it is on",
-    );
+    await markUncopied(row, unreachable, reportText("run.serverUnreachable"));
     if (movable.length === 0)
       throw new Error(
-        `Deplo cannot reach the machine ${unreachable[0].sourceName}'s data is on, so no data was copied and nothing was stopped on ${panelNameFor(row)}.`,
+        withPanel(
+          reportText("run.noDataReachable", {
+            service: unreachable[0].sourceName,
+          }),
+          panelNameFor(row),
+        ),
       );
   }
 
@@ -137,11 +154,7 @@ export async function runDataPhase(
   const deadMachines = new Set<string>();
   for (const [i, d] of movable.entries()) {
     if (deadMachines.has(d.sourceServerId)) {
-      await markUncopied(
-        row,
-        [d],
-        "the machine it is on stopped answering earlier in this run",
-      );
+      await markUncopied(row, [d], reportText("run.serverStopped"));
       failedHere++;
       continue;
     }
@@ -190,33 +203,30 @@ export async function runDataPhase(
   await setProgress(row.id, { doneSteps: movable.length, stepLabel: null });
   if (row.liveCopy)
     await appendRunItem(row.id, panelNameFor(row), {
-      path: "Migration",
+      path: reportText("label.migration"),
       sourceKind: "run",
       sourceName: "Migration",
       outcome: "manual",
-      message:
-        "Nothing was stopped on {panel}, and it still serves everything. What landed here is a copy: deploy it to try it out, and move the domains over when you want the traffic to follow.",
+      message: reportText("run.liveDone"),
     });
   if (failedHere > 0)
     await appendRunItem(row.id, panelNameFor(row), {
-      path: "Migration",
+      path: reportText("label.migration"),
       sourceKind: "run",
       sourceName: "Migration",
       outcome: "manual",
-      message: `${failedHere} service(s) could not have their data cut over. Each is named above and refuses to deploy until you bring its data across yourself or choose "Deploy anyway" on its page.`,
+      message: reportText("run.dataMissing", { count: failedHere }),
     });
   try {
     await importRunMembers(row.id, await connectCredential(c));
   } catch (e) {
     console.error("[migration] bringing the members over failed:", e);
     await appendRunItem(row.id, panelNameFor(row), {
-      path: "Members",
+      path: reportText("label.members"),
       sourceKind: "member",
       sourceName: "Members",
       outcome: "failed",
-      message: `The people on this team could not be brought over: ${
-        e instanceof Error ? e.message : String(e)
-      } Invite them from Members.`,
+      message: reportText("members.notBroughtOver", { error: reason(e) }),
     });
   }
   // What this run stopped and did not copy whole runs again there: nobody comes back for it once the key is gone.
@@ -224,7 +234,7 @@ export async function runDataPhase(
   const back = await putSourcesBack(row, (id) => copied.has(id));
   if (back)
     await appendRunItem(row.id, panelNameFor(row), {
-      path: "Migration",
+      path: reportText("label.migration"),
       sourceKind: "run",
       sourceName: "Migration",
       outcome: "manual",

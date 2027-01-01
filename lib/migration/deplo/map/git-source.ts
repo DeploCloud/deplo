@@ -2,6 +2,7 @@ import type { GitRepo } from "../../../types/build";
 import type { SourceApplication, SourceGitConnection } from "../../model";
 import { blocker, type Note } from "../../note";
 import type { DeploExport } from "../export-shape";
+import { reportText } from "../../report-text";
 
 // Which connection it clones with, from a source that says; the GitHub App never moves between instances.
 export function gitCredentialOf(
@@ -12,31 +13,19 @@ export function gitCredentialOf(
   if (repo.installationId)
     return {
       gitConnection: null,
-      notes: [
-        blocker(
-          `It cloned ${repo.repo} through the GitHub App on {panel}, which cannot move to another Deplo. Link a GitHub App under the app's Source settings before deploying.`,
-        ),
-      ],
+      notes: [blocker(reportText("git.githubApp", { repo: repo.repo }))],
     };
   if (!repo.connectionId) return { gitConnection: null, notes: [] };
   if (!x.gitConnections)
     return {
       gitConnection: null,
-      notes: [
-        blocker(
-          `{panel} is too old to hand over the git connection ${repo.repo} clones with. Attach one under the app's Source settings before deploying.`,
-        ),
-      ],
+      notes: [blocker(reportText("old.gitConnection", { repo: repo.repo }))],
     };
   const conn = x.gitConnections.find((g) => g.id === repo.connectionId);
   if (!conn)
     return {
       gitConnection: null,
-      notes: [
-        blocker(
-          `The git connection ${repo.repo} cloned with on {panel} is gone there. Attach one under the app's Source settings before deploying.`,
-        ),
-      ],
+      notes: [blocker(reportText("git.connectionGone", { repo: repo.repo }))],
     };
   return {
     gitConnection: {

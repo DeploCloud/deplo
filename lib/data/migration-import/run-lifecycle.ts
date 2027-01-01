@@ -15,6 +15,7 @@ import { assertImportGate } from "./gates";
 import { refreshCounts, releaseMigrating } from "./run-report";
 import { removeMigrationSources } from "./source-agents";
 import { userError } from "../../i18n/user-error";
+import { reportText } from "../../migration/report-text";
 
 export async function beginMigration(input: {
   url: string;
@@ -56,14 +57,13 @@ export async function beginMigration(input: {
     .update(runsTable)
     .set({
       status: "failed",
-      error:
-        "Stopped answering, so it was marked failed when the next migration started. Whatever it created is still here - the log says what.",
+      error: reportText("run.stale"),
       finishedAt: now,
     })
     .where(and(eq(runsTable.teamId, teamId), eq(runsTable.status, "running")))
     .returning();
   for (const r of interrupted) {
-    const why = "the migration that made it stopped answering.";
+    const why = reportText("run.whyInterrupted");
     if (r.phase === "data") {
       const { settleCutDataPhase } =
         await import("../migration-runner/run-loop");

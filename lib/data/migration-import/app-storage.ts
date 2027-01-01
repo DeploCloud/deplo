@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage } from "../../utils";
 import { blocker, type Note } from "../../migration/note";
 import { newId } from "../../ids";
 import { canMountHostVolumes } from "../../membership";
@@ -13,6 +12,7 @@ import { composeVolumeMounts } from "../../migration/map/volume-discovery";
 import type { createApp } from "../apps/create";
 import { setAppVolumes } from "../apps/volumes";
 import { writeAppFile } from "../apps/files";
+import { reason, reportText } from "../../migration/report-text";
 
 export async function landAppStorage(
   created: Awaited<ReturnType<typeof createApp>>,
@@ -39,10 +39,10 @@ export async function landAppStorage(
       if (!isCompose)
         notes.push(
           blocker(
-            `${f.filePath} could not be written into this app's Files: ${errorMessage(
-              e,
-              "refused",
-            )}. {panel} still has it - copy it from there into Files, and mount it under Storage.`,
+            reportText("storage.fileNotWritten", {
+              path: f.filePath,
+              error: reason(e),
+            }),
           ),
         );
     }
@@ -81,12 +81,12 @@ export async function landAppStorage(
     !(await canMountHostVolumes())
   ) {
     notes.push(
-      `You don't have permission to mount host folders, so ${volumes
-        .filter((v) => v.type === "host")
-        .map((v) => v.hostPath)
-        .join(
-          ", ",
-        )} did not come across. An admin turns it on with "Bind server folders" in Settings → Users.`,
+      reportText("storage.noPermission", {
+        paths: volumes
+          .filter((v) => v.type === "host")
+          .map((v) => v.hostPath)
+          .join(", "),
+      }),
     );
     // setAppVolumes takes the whole set or nothing, so one refused entry used to leave the app with none.
     volumes = volumes.filter((v) => v.type !== "host");
@@ -100,7 +100,10 @@ export async function landAppStorage(
   });
   if (refusedMounts.length > 0)
     notes.push(
-      `${refusedMounts.join(", ")} ${refusedMounts.length === 1 ? "is a path" : "are paths"} the container runtime owns, so ${refusedMounts.length === 1 ? "it" : "they"} did not come across. Everything else this app mounts did.`,
+      reportText("storage.systemPath", {
+        paths: refusedMounts.join(", "),
+        count: refusedMounts.length,
+      }),
     );
   if (volumes.length > 0) {
     try {
@@ -110,11 +113,7 @@ export async function landAppStorage(
         { imported: true },
       );
     } catch (e) {
-      notes.push(
-        blocker(
-          `Volumes did not come across: ${errorMessage(e, "refused")}. Add them under Storage.`,
-        ),
-      );
+      notes.push(blocker(reportText("storage.refused", { error: reason(e) })));
     }
   }
 }

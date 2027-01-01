@@ -21,6 +21,7 @@ import {
 } from "./client";
 import { coolifyMounts } from "./map/mounts";
 import { resolveGroup } from "./resource-index";
+import { reportText } from "../report-text";
 
 const STOP_BASE_MS = 90_000;
 const STOP_PER_CONTAINER_MS = 20_000;
@@ -74,17 +75,17 @@ export async function serviceRuntime(
     const mountPath = pinnedPaths.get(alias);
     if (!mountPath || volumes.some((v) => v.name === name)) continue;
     notes.push(
-      `The compose file mounts "${name}" at ${mountPath}, but {panel} ignored that and gave ${svc.appName} a volume of its own there - so whatever is in "${name}" was never this stack's data, and Deplo does not copy it.`,
+      reportText("runtime.ownVolume", {
+        volume: name,
+        path: mountPath,
+        service: svc.appName,
+      }),
     );
   }
   if (volumes.length + hostMounts.length === 0)
-    notes.push(
-      `{panel} says ${svc.appName} mounts nothing, so there is nothing to copy.`,
-    );
+    notes.push(reportText("runtime.noStorage", { service: svc.appName }));
   else if (!running)
-    notes.push(
-      `${svc.appName} is already stopped on {panel}, which is exactly the state its data has to be read in.`,
-    );
+    notes.push(reportText("runtime.alreadyStopped", { service: svc.appName }));
 
   return {
     volumes,
@@ -113,7 +114,9 @@ export async function stopService(
       allowed = stopDeadlineMs(composeServiceNames(state.compose).length);
     if (Date.now() - started >= allowed)
       throw new StopAcceptedError(
-        `Coolify accepted the stop for that service but had not reported it stopped ${Math.round(allowed / 1000)} seconds later.`,
+        reportText("coolify.stillStopping", {
+          seconds: Math.round(allowed / 1000),
+        }),
       );
     await new Promise((r) => setTimeout(r, STOP_POLL_MS));
   }

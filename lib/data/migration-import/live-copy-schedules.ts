@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { migrationRuns as runsTable } from "../../db/schema/control-plane/migration";
 import { requireActiveTeamId } from "../../membership";
-import { plural } from "../../utils";
+import { reportText } from "../../migration/report-text";
 
 // A copy that keeps the source running lands every job paused, or both copies would run it.
 export async function isLiveCopy(runId: string | null): Promise<boolean> {
@@ -22,14 +22,12 @@ export function pausedNote(
   name: string,
   landed: { crons?: number; schedules?: number },
 ): string | null {
-  const what = [
-    landed.crons ? plural(landed.crons, "cron", "crons") : "",
-    landed.schedules
-      ? plural(landed.schedules, "backup schedule", "backup schedules")
-      : "",
-  ]
-    .filter(Boolean)
-    .join(" and ");
-  if (!what) return null;
-  return `${what} came across paused: ${name} keeps running on {panel}, and both copies would otherwise run them. Turn them on here when you switch over.`;
+  const { crons = 0, schedules = 0 } = landed;
+  if (!crons && !schedules) return null;
+  return reportText("live.paused", {
+    kind: crons && schedules ? "both" : crons ? "crons" : "schedules",
+    crons,
+    schedules,
+    name,
+  });
 }

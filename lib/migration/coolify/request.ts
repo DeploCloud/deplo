@@ -6,6 +6,7 @@ import {
   REQUEST_TIMEOUT_MS,
   sendRequest,
 } from "../transport";
+import { reportText } from "../report-text";
 
 export const COOLIFY_PANEL: PanelIdentity = {
   name: "Coolify",
@@ -64,20 +65,20 @@ export class CoolifyHttpError extends Error {
 
 function refusalMessage(status: number, body: string): string {
   const said = panelSaid(body);
-  const quoted = said ? ` (Coolify said: ${said})` : "";
 
   if (status === 403 && /API is disabled/i.test(said))
-    return `Coolify's API is turned off on that instance. Turn it on in Settings, then try again.${quoted}`;
+    return reportText("coolify.apiOff", { said });
   if (status === 403 && /not allowed to access the API/i.test(said))
-    return `Coolify only accepts API calls from an allowed IP, and this panel's address is not on that list. Add it in Coolify's settings.${quoted}`;
+    return reportText("coolify.ipNotAllowed", { said });
   if (status === 403 && /Missing required permissions/i.test(said))
-    return `That token does not carry the permissions this needs. Mint one with read and read:sensitive.${quoted}`;
+    return reportText("coolify.missingPermissions", { said });
   if (status === 401)
-    return `Coolify refused the token${quoted}. It may have expired - every token is minted with an expiry - or been revoked: mint a new one under Keys & Tokens.`;
-  if (status === 400) return said || `Coolify refused the token (${status}).`;
+    return reportText("coolify.tokenRefused", { said: said || "none" });
+  if (status === 400)
+    return said || reportText("coolify.refusedStatus", { status });
   if (status === 429)
-    return `Coolify kept rate limiting Deplo (200 requests a minute) through every retry. Something else is using its API: wait for it to quieten down, then try again.${quoted}`;
-  return `Coolify request failed (${status})${quoted}`;
+    return reportText("coolify.rateLimited", { said: said || "none" });
+  return reportText("coolify.requestFailed", { status, said: said || "none" });
 }
 
 function retryAfterMs(res: Response, attempt: number): number {

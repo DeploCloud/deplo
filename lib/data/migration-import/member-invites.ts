@@ -34,6 +34,7 @@ import {
   planAccess,
   type AccessPlan,
 } from "./access-import";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 export interface MigrationInvite {
   email: string;
@@ -119,7 +120,10 @@ async function bringOverRunMembers(
   for (const p of people) {
     const roleNote =
       !plan && p.sourceRole && p.sourceRole !== "member"
-        ? ` Was ${p.sourceRole} on ${panel} - promote them in Members if that should carry over.`
+        ? withPanel(
+            reportText("members.promote", { role: p.sourceRole }),
+            panel,
+          )
         : "";
     const record = async (
       outcome: string,
@@ -143,7 +147,7 @@ async function bringOverRunMembers(
     };
 
     if (p.inTeam) {
-      const message = "Already a member of this team.";
+      const message = reportText("members.already");
       await record("skipped", message, null);
       await report.add({
         sourceKind: "member",
@@ -170,7 +174,7 @@ async function bringOverRunMembers(
         });
       } else if (userId) {
         await addExistingMember({ userId, role: "member" });
-        const message = `Added to the team as a member.${roleNote}`;
+        const message = lines(reportText("members.added"), roleNote);
         await record("created", message, null);
         await report.add({
           sourceKind: "member",
@@ -196,24 +200,28 @@ async function bringOverRunMembers(
               })
             ).id;
         sessionLinks.set(p.email, linkId);
-        const message =
-          (reused
-            ? `They were on more than one team here, so this is the same link - it joins them to all of them.${roleNote}`
-            : `Send them this link to create their account.${roleNote}`) +
-          (plan ? ` ${withPanel(inviteNote(plan, p), panel)}` : "");
+        const message = lines(
+          reportText(reused ? "members.sameLink" : "members.sendLink"),
+          roleNote,
+          plan && withPanel(inviteNote(plan, p), panel),
+        );
         await record("manual", message, linkId);
         await report.add({
           sourceKind: "member",
           sourceName: p.email,
           outcome: "manual",
           targetKind: "registration-link",
-          message: plan
-            ? `A registration link was created for ${p.email}. ${inviteNote(plan, p)}`
-            : `A registration link was created for ${p.email}.${roleNote}`,
+          message: lines(
+            reportText("members.linkCreated", { email: p.email }),
+            plan ? inviteNote(plan, p) : roleNote,
+          ),
         });
       }
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Could not be invited.";
+      const message = withPanel(
+        reportText("members.refused", { email: p.email, error: reason(e) }),
+        panel,
+      );
       await record("failed", message, null);
       await report.add({
         sourceKind: "member",
@@ -257,8 +265,8 @@ async function accessPlanFor(
     outcome: "manual",
     message:
       access === undefined
-        ? "{panel} is too old to send its roles and who could reach which folder, so everyone joined as a member. Update it and run the migration again, or set each person's access in Members."
-        : "The token's owner cannot manage members on {panel}, so its roles and who could reach which folder did not come across, and everyone joined as a member. Set each person's access in Members.",
+        ? reportText("members.tooOld")
+        : reportText("members.hidden"),
   });
   return null;
 }

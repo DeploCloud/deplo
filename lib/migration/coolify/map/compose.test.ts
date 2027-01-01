@@ -128,7 +128,7 @@ test("a dockercompose application's own address gets a service and a port", () =
     [["stack.acme.com", 8000, "web"]],
   );
   assert.equal(value.routingPort, 8000);
-  assert.match(value.platformNotes?.join(" ") ?? "", /routes it to "web"/);
+  assert.match(value.platformNotes?.join(" ") ?? "", /sends it to "web"/);
 });
 
 test("two services exposing a port is a question, not a default", () => {
@@ -154,7 +154,7 @@ test("two services exposing a port is a question, not a default", () => {
   } as CoolifyApplication);
   assert.equal(value.domains?.[0].serviceName, null);
   assert.equal(
-    value.platformNotes?.some((n) => /routes it to/.test(noteText(n))),
+    value.platformNotes?.some((n) => /sends it to/.test(noteText(n))),
     false,
   );
 });

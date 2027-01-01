@@ -11,6 +11,7 @@ import type { CoolifyExtras } from "./extras";
 import { coolifyGitUrl } from "./git-source";
 import { coolifyNotes } from "./platform-notes";
 import type { CoolifyApplication } from "../api-types";
+import { reportText } from "../../report-text";
 
 export function coolifyPorts(
   mappings: string | null | undefined,
@@ -80,7 +81,10 @@ export function coolifyApplication(
       ...(extras.envNotes ?? []),
       ...(!isImage && git.assumed
         ? [
-            `{panel} kept ${row.git_repository?.trim()} without the server it is on, so it arrives as ${git.url}. Change it under Source if the repository lives somewhere else.`,
+            reportText("source.guessedRepo", {
+              repo: row.git_repository?.trim() ?? "",
+              url: git.url ?? "",
+            }),
           ]
         : []),
     ],

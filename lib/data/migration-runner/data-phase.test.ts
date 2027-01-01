@@ -50,7 +50,7 @@ test("a service whose copy failed is in the run's summary, not only on its own l
   );
   assert.match(
     String(summary.rows[0]?.message),
-    /could not have their data cut over/,
+    /The data of 1 service did not come across/,
     JSON.stringify(summary.rows),
   );
 });
@@ -99,7 +99,7 @@ test("a run that ends starts again what it stopped and did not copy", async () =
   );
   assert.match(
     said.rows.map((r) => String(r.message)).join(" | "),
-    /1 service\(s\) were started again/,
+    /1 service was started again/,
   );
   const [run] = await db
     .select()
@@ -124,13 +124,13 @@ test("a service the panel would not describe holds its app, never starts it empt
   );
   assert.match(
     String(app.rows[0].data_copy_error),
-    /was not copied: Dokploy would not say/,
+    /was not copied: Dokploy did not say/,
   );
   const said = await db.execute(
     `select message from migration_run_items where run_id = '${runId}' and outcome = 'failed'`,
   );
   assert.match(
     said.rows.map((r) => String(r.message)).join(" | "),
-    /Dokploy would not say what it mounts/,
+    /Dokploy did not say what storage it uses/,
   );
 });

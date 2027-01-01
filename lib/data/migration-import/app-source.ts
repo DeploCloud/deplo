@@ -42,6 +42,7 @@ import type { Report } from "./run-report";
 import type { SourceService } from "./source-tree";
 import { landGitConnection } from "./app-git";
 import { landingServerId } from "./target-servers";
+import { lines, reportText } from "../../migration/report-text";
 
 export async function loadComposeText(
   c: SourceCredential,
@@ -63,8 +64,8 @@ export async function loadComposeText(
       // That panel keeps every stack's compose on the resource itself and has no resolved-file endpoint.
       message:
         sourceClient(c).platform === "coolify"
-          ? "{panel} handed over no compose file for this stack. A token without root is what usually does that - mint one with it and import again. Otherwise create the app and paste the compose in."
-          : "The compose file is in a git repository and {panel} would not hand over the resolved file. Create the app and paste the compose in.",
+          ? reportText("compose.missingToken")
+          : reportText("compose.missingGit"),
     });
     return null;
   }
@@ -116,15 +117,15 @@ export async function resolveAppSource(
         : {}),
     };
     notes.push(
-      `On {panel} this was a compose file in ${repoTarget.repo}, and all it did was build that repository and run it - so it came across as an app built from ${repoTarget.repo}, not as a stack. Pushing to ${repoTarget.branch} deploys it.`,
+      reportText("compose.becameApp", {
+        repo: repoTarget.repo,
+        branch: repoTarget.branch,
+      }),
     );
   } else if (isCompose) {
     source = "compose";
     const inline = (detail.composeFile ?? "").trim();
-    if (!inline)
-      notes.push(
-        "The compose file is kept inline from now on, so changes in the repository will not follow.",
-      );
+    if (!inline) notes.push(reportText("compose.keptHere"));
     const adapted = adaptComposeForDeplo(yamlText, composePlatform(c, svc));
     const retargeted = retargetPlatformEnvFiles(
       adapted.compose,
@@ -164,33 +165,23 @@ export async function resolveAppSource(
     if (builders.length > 0)
       notes.push(
         blocker(
-          `${builders.join(", ")} ${builders.length === 1 ? "builds" : "build"} from source, and Deplo has no repository for this stack - only the compose file came over. Give ${builders.length === 1 ? "it an" : "them"} image, or split ${builders.length === 1 ? "it" : "them"} out into ${builders.length === 1 ? "its" : "their"} own app built from the repository.`,
+          reportText("compose.builds", {
+            names: builders.join(", "),
+            count: builders.length,
+          }),
         ),
       );
     const services = composeServiceCount(compose);
-    if (services === null)
-      notes.push(
-        blocker(
-          "Its compose file is not valid YAML, so it came across exactly as it is - nothing here rewrote it. Fix it under Compose before deploying.",
-        ),
-      );
+    if (services === null) notes.push(blocker(reportText("compose.invalid")));
     else if (services === 0)
-      notes.push(
-        blocker(
-          "Its compose file declares no services, so there is nothing to deploy yet. Add them under Compose.",
-        ),
-      );
+      notes.push(blocker(reportText("compose.noServices")));
     if (/^\s*env_file\s*:/m.test(compose) && home.serverId) {
       const { serverSupports } =
         await import("../../infra/agent-client/preflight");
       const { COMPOSE_PROJECTDIR_CAPABILITY } =
         await import("../../infra/agent-client/hello-capabilities");
       if (!(await serverSupports(home.serverId, COMPOSE_PROJECTDIR_CAPABILITY)))
-        notes.push(
-          blocker(
-            "Its compose file names an `env_file`, which needs a newer server agent on this server than the one running there. Update the server agent under Servers before deploying.",
-          ),
-        );
+        notes.push(blocker(reportText("compose.oldAgent")));
     }
     const wantedPorts = composeHostPorts(compose);
     if (wantedPorts.length > 0 && home.serverId && (await canExposePorts())) {
@@ -200,15 +191,15 @@ export async function resolveAppSource(
         if (probe.checked && probe.inUse.length > 0)
           notes.push(
             blocker(
-              `It publishes ${probe.inUse.join(", ")} on the host, and ${probe.inUse.length === 1 ? "that port is" : "those ports are"} already taken on this server - the stack will not start until you change ${probe.inUse.length === 1 ? "it" : "them"} under Compose.`,
+              reportText("compose.portsTaken", {
+                ports: probe.inUse.join(", "),
+                count: probe.inUse.length,
+              }),
             ),
           );
       } catch {}
     }
-    if (detail.isolatedDeployment)
-      notes.push(
-        "{panel} isolates this stack's network and volume names. Deplo does that for every stack - check the service names it talks to.",
-      );
+    if (detail.isolatedDeployment) notes.push(reportText("compose.isolated"));
   } else {
     const app = detail as SourceApplication;
     const mapped = mapSource(app);
@@ -235,10 +226,11 @@ export async function resolveAppSource(
       if (app.upload === undefined)
         notes.push(
           blocker(
-            "Set the source under the app's Source settings before deploying." +
-              (watched.length > 0
-                ? ` It only deployed on changes under ${watched.join(", ")} - set those again once the repository is there.`
-                : ""),
+            lines(
+              reportText("source.toSet"),
+              watched.length > 0 &&
+                reportText("source.watchPaths", { paths: watched.join(", ") }),
+            ),
           ),
         );
     }

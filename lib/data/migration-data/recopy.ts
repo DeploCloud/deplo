@@ -19,6 +19,7 @@ import { requireAppCapability } from "../node-access";
 import { appendRunItem } from "../migration-import/run-report";
 import { runTargets } from "./landed-targets";
 import { userError } from "../../i18n/user-error";
+import { lines, reportText } from "../../migration/report-text";
 
 export interface RecopySource {
   runId: string;
@@ -111,7 +112,10 @@ export async function markRunTargetsUncopied(
       (cur.err || (await dataAlreadyCopiedInto(runId, r.targetId)))
     )
       continue;
-    const reason = `${r.sourceName}'s data was not copied: ${why}`;
+    const reason = reportText("move.dataMissing", {
+      service: r.sourceName,
+      error: why.replace(/\.$/, ""),
+    });
     await markDataCopyFailed({ kind: r.targetKind, id: r.targetId }, reason);
     await appendRunItem(runId, "the panel", {
       path: r.path,
@@ -121,7 +125,10 @@ export async function markRunTargetsUncopied(
       outcome: "failed",
       targetKind: r.targetKind,
       targetId: r.targetId,
-      message: `${reason}. It refuses to deploy until the data is brought over, or "Deploy anyway" accepts starting without it.`,
+      message: lines(
+        reason,
+        reportText("move.heldBack", { kind: r.targetKind }),
+      ),
     });
     marked++;
   }

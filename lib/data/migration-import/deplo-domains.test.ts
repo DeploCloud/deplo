@@ -151,12 +151,12 @@ test("a domain that moves to a temporary address names the settings it left behi
   assert.match(
     lines,
     new RegExp(
-      `shop\\.example\\.com's settings did not move to ${moved!.name.replace(/\./g, "\\.")}: Allowed origins \\(https://a\\.example\\.com\\), Security headers off, Behind a proxy, Middlewares \\(auth\\)`,
+      `Some settings of shop\\.example\\.com did not move to ${moved!.name.replace(/\./g, "\\.")}\\. Allowed origins: https://a\\.example\\.com\\. Security headers: off\\. Behind a proxy: on\\. Middlewares: auth\\.`,
     ),
   );
   assert.doesNotMatch(
     (await blockingLines(runId)).join("\n"),
-    /settings did not move/,
+    /Some settings of .* did not move/,
   );
 });
 

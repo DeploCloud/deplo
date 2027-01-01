@@ -9,9 +9,11 @@ import { connectAgent } from "../../infra/agent-client/connect";
 import { publishDatabaseChanged } from "../../graphql/pubsub";
 import type { DatabaseType } from "../../types/database";
 
+import { messageOf } from "../../utils";
 import { startStackOn } from "../volume-migration";
 
 import type { Landed } from "./landed-targets";
+import { reason, reportText } from "../../migration/report-text";
 
 const PROVISION_WAIT_MS = 5 * 60_000;
 const HEALTH_WAIT_MS = 3 * 60_000;
@@ -47,30 +49,30 @@ const CONTENT_COUNT: Partial<
     DatabaseType,
     (a: { username: string; dbName: string }) => {
       command: string;
-      noun: string;
+      says: "verify.upTables" | "verify.upCollections";
     }
   >
 > = {
   postgres: (a) => ({
     command: `psql -U ${a.username} -d ${a.dbName} -tAc "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')"`,
-    noun: "table",
+    says: "verify.upTables",
   }),
   // -D <db> + database() because a single quote cannot be escaped inside single quotes in POSIX sh.
   mysql: (a) => ({
     command: `sh -c 'mysql -u root -p"$MYSQL_ROOT_PASSWORD" -N -B -D ${a.dbName} -e "select count(*) from information_schema.tables where table_schema = database()"'`,
-    noun: "table",
+    says: "verify.upTables",
   }),
   mariadb: (a) => ({
     command: `sh -c 'mariadb -u root -p"$MARIADB_ROOT_PASSWORD" -N -B -D ${a.dbName} -e "select count(*) from information_schema.tables where table_schema = database()"'`,
-    noun: "table",
+    says: "verify.upTables",
   }),
   mongodb: () => ({
     command: `sh -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "db.adminCommand({listDatabases:1}).databases.filter(d=>!/^(admin|local|config)$/.test(d.name)).reduce((a,d)=>a+db.getSiblingDB(d.name).getCollectionNames().length,0)"'`,
-    noun: "collection",
+    says: "verify.upCollections",
   }),
   clickhouse: (a) => ({
     command: `clickhouse-client --query "select count(*) from system.tables where database = '${a.dbName}'"`,
-    noun: "table",
+    says: "verify.upTables",
   }),
 };
 
@@ -79,26 +81,28 @@ export async function startAndVerifyDatabase(
   teamId: string,
   copied: boolean,
 ): Promise<{ ok: boolean; message: string }> {
-  const after = copied
-    ? "The data was copied but "
-    : "Nothing had to be copied, but ";
   try {
     await startStackOn(landed.targetServerId, landed.targetSlug);
   } catch (e) {
-    const why = e instanceof Error ? e.message : "the host refused";
-    if (!/no container/i.test(why))
+    if (!/no container/i.test(messageOf(e)))
       return {
         ok: false,
-        message: `${after}${landed.targetName} would not start: ${why}`,
+        message: reportText("verify.wouldNotStart", {
+          copied: copied ? "yes" : "no",
+          name: landed.targetName,
+          error: reason(e),
+        }),
       };
     try {
       await redeployDatabase(landed.targetId);
     } catch (e2) {
       return {
         ok: false,
-        message: `${after}${landed.targetName} was never set up on its server, and setting it up now failed: ${
-          e2 instanceof Error ? e2.message : "the host refused"
-        }`,
+        message: reportText("verify.neverSetUp", {
+          copied: copied ? "yes" : "no",
+          name: landed.targetName,
+          error: reason(e2),
+        }),
       };
     }
   }
@@ -117,23 +121,28 @@ export async function startAndVerifyDatabase(
         if (!copied)
           return {
             ok: true,
-            message: `${landed.targetName} is back up. Nothing was copied into it, so it is the empty database Deplo created.`,
+            message: reportText("verify.empty", { name: landed.targetName }),
           };
         const counted = await countContent(conn, landed, pick.name, pick.image);
         return {
           ok: true,
-          message: counted
-            ? `${landed.targetName} is up on the copied data - ${counted}.`
-            : `${landed.targetName} is up on the copied data.`,
+          message:
+            counted ?? reportText("verify.up", { name: landed.targetName }),
         };
       }
-      last = pick ? pick.health || pick.state || "starting" : "no container";
+      last = pick ? pick.health || pick.state || "starting" : "none";
       if (Date.now() > deadline)
         return {
           ok: false,
           message: copied
-            ? `The data was copied but ${landed.targetName} did not come up (${last}). Check its logs - a data directory written by a different engine version is the usual cause.`
-            : `${landed.targetName} did not come back up after the copy step (${last}). Nothing was written to it. Check its logs.`,
+            ? reportText("verify.downCopied", {
+                name: landed.targetName,
+                state: last,
+              })
+            : reportText("verify.downEmpty", {
+                name: landed.targetName,
+                state: last,
+              }),
         };
       await sleep(POLL_MS);
     }
@@ -147,19 +156,21 @@ async function countContent(
   landed: Landed,
   container: string,
   image: string,
-): Promise<string> {
-  if (!landed.engine) return "";
+): Promise<string | null> {
+  if (!landed.engine) return null;
   const ask = CONTENT_COUNT[landed.engine.type];
-  if (!ask) return "";
-  const { command, noun } = ask(landed.engine);
+  if (!ask) return null;
+  const { command, says } = ask(landed.engine);
   try {
     const res = await conn.exec(landed.targetId, container, command, image);
     const value = res.stdout.trim().split(/\s+/).pop() ?? "";
-    if (res.code !== 0 || !/^\d+$/.test(value)) return "";
-    const n = Number(value);
-    return `${n} ${noun}${n === 1 ? "" : "s"}`;
+    if (res.code !== 0 || !/^\d+$/.test(value)) return null;
+    return reportText(says, {
+      name: landed.targetName,
+      count: Number(value),
+    });
   } catch {
-    return "";
+    return null;
   }
 }
 

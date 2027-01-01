@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage } from "../../utils";
 import type {
   SourceEnvironment,
   SourceLanding,
@@ -20,6 +19,7 @@ import type { Environment } from "../../types/team";
 import { listProjects } from "../projects/read";
 import { Report } from "./run-report";
 import { folderNamed } from "./source-tree";
+import { reason, reportText } from "../../migration/report-text";
 
 // A project this run created is shaped like the source's; one already here is left as it is.
 interface ProjectLanding {
@@ -43,7 +43,7 @@ export async function ensureProject(
         outcome: "skipped",
         targetKind: "project",
         targetId: p.id,
-        message: "A project with this name is already here.",
+        message: reportText("here.project"),
       });
       return { projectId: p.id, fresh: false, seeded: [], landed: new Map() };
     }
@@ -70,7 +70,10 @@ export async function ensureProject(
       sourceName: source.name,
       outcome: "failed",
       targetKind: "project",
-      message: e instanceof Error ? e.message : "Could not create the project.",
+      message: reportText("project.refused", {
+        name: source.name,
+        error: reason(e),
+      }),
     });
     return null;
   }
@@ -101,7 +104,7 @@ export async function landOutsideProjects(
         outcome: "skipped",
         targetKind: "folder",
         targetId: here.id,
-        message: "A folder with this name is already here.",
+        message: reportText("here.folder"),
       });
       parentId = here.id;
       continue;
@@ -124,10 +127,10 @@ export async function landOutsideProjects(
         sourceName: f.name,
         outcome: "failed",
         targetKind: "folder",
-        message: `The ${f.name} folder could not be created (${errorMessage(
-          e,
-          "Deplo refused it",
-        )}), so nothing in it came across. Create it, then run the migration again.`,
+        message: reportText("project.folderRefused", {
+          name: f.name,
+          error: reason(e),
+        }),
       });
       return null;
     }
@@ -177,7 +180,7 @@ async function landEnvironment(
         outcome: "skipped",
         targetKind: "environment",
         targetId: same.id,
-        message: "This environment already exists in the project.",
+        message: reportText("here.environment"),
       });
       return same.id;
     }
@@ -209,10 +212,10 @@ async function landEnvironment(
       sourceName: env.name,
       outcome: "failed",
       targetKind: "environment",
-      message: `${env.name} could not be created: ${errorMessage(
-        e,
-        "Deplo refused it.",
-      )}`,
+      message: reportText("project.environmentRefused", {
+        name: env.name,
+        error: reason(e),
+      }),
     });
     return null;
   }

@@ -26,7 +26,7 @@ test("mapDatabase maps each engine Deplo has and refuses libsql", () => {
 
   const libsql = mapDatabase("libsql", db());
   assert.equal(libsql.value, null);
-  assert.match(libsql.notes.join(" "), /no libsql engine/);
+  assert.match(libsql.notes.join(" "), /Deplo has no libsql databases/);
 });
 
 test("mapDatabase keeps the original password so imported env vars still match", () => {
@@ -54,7 +54,7 @@ test("mapDatabase pins the source image whatever shape the ref has", () => {
 
 test("mapDatabase warns when the source image has no version pinned", () => {
   const { notes } = mapDatabase("postgres", db({ dockerImage: "postgres" }));
-  assert.match(notes.join(" "), /no version pinned/);
+  assert.match(notes.join(" "), /without a fixed version/);
 });
 
 test("mapDatabase pins a suffixed redis tag instead of re-suffixing it", () => {
@@ -69,9 +69,11 @@ test("mapDatabase keeps a non-canonical image and says so", () => {
   );
   assert.equal(value?.customImage, "pgvector/pgvector:pg16");
   assert.equal(value?.version, "pg16");
-  assert.match(notes.join(" "), /plain postgres/);
+  assert.match(notes.join(" "), /usual postgres image/);
   assert.equal(
-    mapDatabase("postgres", db()).notes.join(" ").includes("plain postgres"),
+    mapDatabase("postgres", db())
+      .notes.join(" ")
+      .includes("usual postgres image"),
     false,
   );
 });
@@ -95,7 +97,7 @@ test("mapDatabase carries the external port and reports what a database cannot t
   assert.equal(value?.exposedPort, 5432);
   assert.equal(value?.command, "postgres -c max_connections=200");
   assert.doesNotMatch(notes.join(" "), /start command/);
-  assert.match(notes.join(" "), /bind-mounts/);
+  assert.match(notes.join(" "), /a folder of its server/);
 });
 
 test("mapDatabase imports the engine's config files", () => {
@@ -121,7 +123,7 @@ test("mapDatabase imports the engine's config files", () => {
     },
   ]);
   assert.equal(
-    notes.join(" ").includes("not imported"),
+    notes.join(" ").includes("did not come across"),
     false,
     notes.join(" "),
   );
@@ -143,7 +145,7 @@ test("mapDatabase does not call the data volume an extra file mount", () => {
     }),
   );
   assert.equal(
-    notes.join(" ").includes("mounted on {panel}"),
+    notes.join(" ").includes("of its server"),
     false,
     notes.join(" "),
   );
@@ -161,7 +163,7 @@ test("mapDatabase imports mysql as root, because that is who Deplo acts as", () 
   );
   assert.equal(value?.username, "root");
   assert.equal(value?.password, "root-pw");
-  assert.match(notes.join(" "), /Connects as root/);
+  assert.match(notes.join(" "), /It connects as root/);
 });
 
 test("mapDatabase says it connects as root even when both passwords match", () => {
@@ -174,7 +176,7 @@ test("mapDatabase says it connects as root even when both passwords match", () =
     }),
   );
   assert.equal(value?.username, "root");
-  assert.match(notes.join(" "), /Connects as root/);
+  assert.match(notes.join(" "), /It connects as root/);
 });
 
 test("mapDatabase says nothing about root when root is already the user", () => {
@@ -186,7 +188,7 @@ test("mapDatabase says nothing about root when root is already the user", () => 
       databaseRootPassword: "root-pw",
     }),
   );
-  assert.equal(notes.join(" ").includes("Connects as root"), false);
+  assert.equal(notes.join(" ").includes("It connects as root"), false);
 });
 
 test("mapDatabase does not count a carried credential as a lost variable", () => {
@@ -230,7 +232,7 @@ test("mapDatabase names the environment variables a Deplo database cannot hold",
 test("mapDatabase still asks for a MULTI-LINE start command by hand", () => {
   const { value, notes } = mapDatabase("postgres", db({ command: "a\nb" }));
   assert.equal(value?.command, null);
-  assert.match(notes.join(" "), /more than one line/);
+  assert.match(notes.join(" "), /longer than one line/);
 });
 
 test("deploEngineFor answers for both platforms' spellings", () => {
@@ -252,5 +254,5 @@ test("mapDatabase refuses an engine Deplo does not have", () => {
     } as SourceDatabase,
   );
   assert.equal(value, null);
-  assert.ok(notes[0].includes("no keydb engine"));
+  assert.ok(notes[0].includes("no keydb databases"));
 });

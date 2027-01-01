@@ -34,6 +34,7 @@ import { appendRunItem, refreshCounts } from "./run-report";
 import { activeMigrationForTeam } from "./run-queries";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
+import { reportText } from "../../migration/report-text";
 
 export async function adoptMigrationSources(
   teamId: string,
@@ -176,10 +177,7 @@ export async function removeMigrationSources(
         sourceKind: "server",
         sourceName: s.name,
         outcome: "manual",
-        message:
-          `Deplo's agent is still on ${s.name}: this migration left data that ` +
-          `has not been copied yet, and its agents are how Deplo reaches it. ` +
-          `Remove it once the copy is done.`,
+        message: reportText("agent.stillNeeded", { server: s.name }),
       });
     return;
   }
@@ -367,7 +365,9 @@ async function attemptSourceUninstall(
       teamId,
       deadlineMs,
     );
-    error = res.removed ? "" : (res.error ?? "the agent is still installed");
+    error = res.removed
+      ? ""
+      : (res.error ?? reportText("agent.stillInstalled"));
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
   }
@@ -402,9 +402,11 @@ async function attemptSourceUninstall(
       sourceKind: "server",
       sourceName: source.name,
       outcome: "manual",
-      message:
-        `Deplo could not remove its own agent from ${source.name} after ` +
-        `${UNINSTALL_ATTEMPTS} tries: ${error}. Remove it from Settings → Servers.`,
+      message: reportText("agent.notRemoved", {
+        server: source.name,
+        count: UNINSTALL_ATTEMPTS,
+        error: error.replace(/\.$/, ""),
+      }),
     });
     await refreshCounts(source.runId, teamId);
   }

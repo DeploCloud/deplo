@@ -38,7 +38,7 @@ test("an invited owner is told which panel they were owner on", async () => {
     importMigrationMembers({ ...CONNECT, runId }),
   );
   const owner = invites.find((i) => i.email === "owner@acme.test")!;
-  assert.match(owner.message ?? "", /Was owner on Dokploy/);
+  assert.match(owner.message ?? "", /Their role on Dokploy was owner/);
   assert.doesNotMatch(owner.message ?? "", /\{panel\}/);
 });
 

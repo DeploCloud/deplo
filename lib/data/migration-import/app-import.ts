@@ -46,6 +46,7 @@ import { landAppExtras } from "./app-extras";
 import { landAppUpload } from "./app-upload";
 import { landSourceImage } from "./app-image";
 import { pausedNote } from "./live-copy-schedules";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 export async function importAppService(
   c: SourceCredential,
@@ -119,12 +120,12 @@ export async function importAppService(
       outcome: "skipped",
       targetKind: "app",
       targetId: match.id,
-      message: [
-        home.environmentId
-          ? "An app with this name is already in this environment."
-          : "An app with this name is already here.",
+      message: lines(
+        reportText("here.app", {
+          place: home.environmentId ? "environment" : "team",
+        }),
         ...extra.filter((n) => !isBlocking(n)).map(noteText),
-      ].join(" "),
+      ),
     });
     await report.notes(
       svc.kind,
@@ -209,9 +210,9 @@ export async function importAppService(
   const claimed = domains.value.filter((d) => !d.generated);
   if (!mayClaimHosts && claimed.length > 0)
     notes.push(
-      `You don't have permission to manage domains, so ${claimed
-        .map((d) => d.host)
-        .join(", ")} came across on a generated address instead.`,
+      reportText("domains.noPermission", {
+        hosts: claimed.map((d) => d.host).join(", "),
+      }),
     );
 
   const grantRefusal = compose
@@ -258,20 +259,19 @@ export async function importAppService(
   if (ports.length > 0) {
     if (!(await canExposePorts()))
       notes.push(
-        `It published ${ports
-          .map((p) => p.published)
-          .join(
-            ", ",
-          )} on its host. You don't have permission to publish ports, so it came across without them - ask an instance admin, then add them under Settings -> Advanced.`,
+        reportText("app.portsNoPermission", {
+          ports: ports.map((p) => p.published).join(", "),
+        }),
       );
     else
       try {
         await setAppPorts(created.id, ports);
       } catch (e) {
         notes.push(
-          `${ports.map((p) => `${p.published}:${p.target}`).join(", ")} could not be published here (${
-            e instanceof Error ? e.message : "the port was refused"
-          }). Set them under Settings -> Advanced.`,
+          reportText("app.portsRefused", {
+            ports: ports.map((p) => `${p.published}:${p.target}`).join(", "),
+            error: reason(e),
+          }),
         );
       }
   }
@@ -287,11 +287,11 @@ export async function importAppService(
 
   if (namesake)
     notes.push(
-      `This team already has an app called ${name}${
-        namesake.environmentName
-          ? ` in the ${namesake.environmentName} environment`
-          : ""
-      }. Both are kept; this one is /apps/${created.slug}.`,
+      reportText("app.namesake", {
+        name,
+        environment: namesake.environmentName ?? "none",
+        path: `/apps/${created.slug}`,
+      }),
     );
 
   const linkRefused: { key: string; value: string; secret: boolean }[] = [];
@@ -310,11 +310,9 @@ export async function importAppService(
   if (linkRefused.length > 0) {
     await addEnv(created.id, linkRefused);
     notes.push(
-      `${linkRefused
-        .map((e) => e.key)
-        .join(
-          ", ",
-        )} could not be linked to the shared variable, so ${linkRefused.length === 1 ? "it kept its" : "they kept their"} own copy of the value.`,
+      reportText("env.linkRefused", {
+        names: linkRefused.map((e) => e.key).join(", "),
+      }),
     );
   }
 
@@ -325,9 +323,11 @@ export async function importAppService(
     outcome: "created",
     targetKind: "app",
     targetId: created.id,
-    message: `${env.length} variable(s), ${
-      linkable.length - linkRefused.length
-    } shared variable(s), ${mounts.value.files.length} config file(s).`,
+    message: reportText("app.counts", {
+      variables: env.length,
+      shared: linkable.length - linkRefused.length,
+      files: mounts.value.files.length,
+    }),
   });
   const target = { kind: "app", id: created.id };
 
@@ -380,9 +380,7 @@ export async function importAppService(
     const pausedLine = pausedNote(name, { crons, schedules });
     if (pausedLine) notes.push(pausedLine);
     if (repo && (detail.autoDeploy ?? true))
-      notes.push(
-        `Deploy on push is off for this copy, so a push to ${repo.repo} still deploys only on {panel}. Turn it on under the app's Deployments settings when you switch over.`,
-      );
+      notes.push(reportText("app.pushOff", { repo: repo.repo }));
   }
 
   await report.notes(svc.kind, name, notes, target, svc.id);

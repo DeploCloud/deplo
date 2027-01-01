@@ -4,6 +4,7 @@ import type { SourceMount } from "../model";
 import { type Mapped, deploFilesPath } from "./source-platform";
 import { composeMountPaths } from "./compose-read";
 import { isDataHostPath, isTextFileContent } from "./volume-discovery";
+import { reportText } from "../report-text";
 
 export interface MappedMounts {
   files: { filePath: string; content: string; mountPath: string }[];
@@ -72,7 +73,9 @@ export function mapMounts(
       if (mountPath && !isDataHostPath(mountPath)) continue;
       if (m.content != null && !isTextFileContent(m.content)) {
         notes.push(
-          `${mountPath || m.filePath} is not a text file, so it does not come across as a config file - its bytes travel with the data.`,
+          reportText("mount.binaryFile", {
+            path: mountPath || m.filePath || "",
+          }),
         );
         continue;
       }
@@ -82,15 +85,13 @@ export function mapMounts(
         .replace(/^\/+|\/+$/g, "");
       const wanted = declared || fileNameFromMountPath(mountPath ?? "");
       if (!wanted || wanted.split("/").includes("..")) {
-        notes.push(
-          "A file mount has no usable path on {panel} - not imported.",
-        );
+        notes.push(reportText("mount.fileNoPath"));
         continue;
       }
       const name = uniqueFilePath(wanted, usedFiles);
       if (name !== wanted)
         notes.push(
-          `Two file mounts are both called ${wanted}, so one of them is ${name} in this app's Files.`,
+          reportText("mount.fileTwice", { file: wanted, renamed: name }),
         );
       files.push({
         filePath: name,
@@ -108,7 +109,7 @@ export function mapMounts(
       continue;
     }
     if (!mountPath) {
-      notes.push("A mount has no container path on {panel} - not imported.");
+      notes.push(reportText("mount.noPath"));
       continue;
     }
     if (m.type === "volume") {
@@ -131,9 +132,7 @@ export function mapMounts(
     }
     const hostPath = m.hostPath?.trim();
     if (!hostPath) {
-      notes.push(
-        `Bind mount at ${mountPath} has no host path on {panel} - not imported.`,
-      );
+      notes.push(reportText("mount.noServerFolder", { path: mountPath }));
       continue;
     }
     const inFilesDir = deploFilesPath(hostPath);
@@ -141,9 +140,7 @@ export function mapMounts(
       if (opts.isCompose) continue;
       const projectPath = inFilesDir.replace(/^\.\/?/, "");
       if (!projectPath) {
-        notes.push(
-          `${mountPath} mounts the whole of this app's directory on {panel} - re-add what it needs under Storage.`,
-        );
+        notes.push(reportText("mount.wholeFolder", { path: mountPath }));
         continue;
       }
       volumes.push({

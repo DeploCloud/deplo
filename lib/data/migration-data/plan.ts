@@ -22,9 +22,6 @@ import { ownRun } from "../migration-import/run-report";
 import { migrationMachines } from "../migration-import/source-machines";
 
 import {
-  UNREACHABLE_SOURCE_AGENT,
-  UNREACHABLE_SOURCE_HOST,
-  UNREACHABLE_SOURCE_PANEL,
   bindNote,
   bindsCopyFreely,
   sharedPathNote,
@@ -35,6 +32,7 @@ import { hostPathOwners, pathsOverlap, runTwinFor } from "./host-path-clashes";
 import { landedFor, runTargets } from "./landed-targets";
 import { sourceServices } from "./source-services";
 import { userError } from "../../i18n/user-error";
+import { reportText } from "../../migration/report-text";
 
 export interface DataMoveVolume {
   sourceVolume: string;
@@ -183,7 +181,10 @@ export async function planMigrationDataMove(
       if (!clash) continue;
       shared.push(
         (await runTwinFor(c, input.runId, svc, clash.appId))
-          ? `${b.targetPath} is shared with ${clash.name}, which mounts the same directory on {panel} - it is copied once, for both.`
+          ? reportText("path.sharedOnce", {
+              path: b.targetPath,
+              app: clash.name,
+            })
           : sharedPathNote(clash, b.targetPath),
       );
     }
@@ -235,10 +236,10 @@ export async function planMigrationDataMove(
           ? []
           : [
               panelData
-                ? UNREACHABLE_SOURCE_PANEL
+                ? reportText("host.panelSilent")
                 : sourceServer
-                  ? UNREACHABLE_SOURCE_AGENT
-                  : UNREACHABLE_SOURCE_HOST,
+                  ? reportText("host.agentSilent")
+                  : userError("migrations.machine.noAgentHost").message,
             ]),
       ].map(said),
     });

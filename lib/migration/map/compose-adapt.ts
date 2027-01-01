@@ -25,6 +25,7 @@ import {
   stripHostNetworkMode,
   stripNetworks,
 } from "./compose-networks";
+import { reportText } from "../report-text";
 
 function stripPanelComposeExtensions(
   serviceName: string,
@@ -33,9 +34,7 @@ function stripPanelComposeExtensions(
 ): void {
   if (holder.has("exclude_from_hc")) {
     holder.delete("exclude_from_hc");
-    changes.push(
-      `${serviceName}: exclude_from_hc is the old panel's own key, which compose refuses - it was removed.`,
-    );
+    changes.push(reportText("compose.panelKey", { service: serviceName }));
   }
   const vols = holder.get("volumes", true);
   if (!isSeq(vols)) return;
@@ -49,9 +48,7 @@ function stripPanelComposeExtensions(
       }
   }
   if (stripped > 0)
-    changes.push(
-      `${serviceName}: ${stripped} inline file key(s) (content, is_directory) are the old panel's own, which compose refuses - the files themselves came across under Files.`,
-    );
+    changes.push(reportText("compose.panelFiles", { service: serviceName }));
 }
 
 const NAMED_VOLUME_SOURCE = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
@@ -85,9 +82,10 @@ function localiseStackVolumes(root: YAMLMap, changes: string[]): void {
     const key = String((item.key as Scalar).value);
     item.value = null;
     changes.push(
-      `${key} pointed at storage outside this stack${
-        typeof device === "string" ? ` (${device} on the server)` : ""
-      } - it is this app's own volume here, which is where its data was copied.`,
+      reportText("compose.outsideVolume", {
+        volume: key,
+        path: typeof device === "string" ? device : "none",
+      }),
     );
   }
 }
@@ -113,7 +111,10 @@ function declareMissingVolumes(
       doc.createNode(Object.fromEntries(missing.map((n) => [n, null]))),
     );
   changes.push(
-    `${missing.join(", ")} ${missing.length === 1 ? "is" : "are"} declared at the top of the compose file - {panel} added that block when it rendered the stack, and without it the stack will not start.`,
+    reportText("compose.volumesDeclared", {
+      names: missing.join(", "),
+      count: missing.length,
+    }),
   );
 }
 
@@ -179,12 +180,13 @@ export function adaptComposeForDeplo(
       if (declared.items.length === 0) root.delete("networks");
     }
     if (platformKeys.size > 0)
-      changes.push(
-        `${platform.name}'s shared network was removed - Deplo attaches the services to its own.`,
-      );
+      changes.push(reportText("compose.sharedNetwork"));
     if (strays.length > 0)
       changes.push(
-        `${strays.join(", ")} ${strays.length === 1 ? "lives" : "live"} on the server rather than in this stack, so Deplo could not bring ${strays.length === 1 ? "it" : "them"} across - apps in the same Environment already share one network.`,
+        reportText("compose.serverNetworks", {
+          names: strays.join(", "),
+          count: strays.length,
+        }),
       );
   }
 
@@ -208,7 +210,10 @@ export function adaptComposeForDeplo(
         const trimmed = trailingSlashOffVolume(source);
         if (trimmed) {
           changes.push(
-            `${source} is a volume name with a slash on the end, which compose refuses - it is ${trimmed} here.`,
+            reportText("compose.volumeSlash", {
+              volume: source,
+              renamed: trimmed,
+            }),
           );
           source = trimmed;
           entry.value = `${source}${rest}`;
@@ -216,7 +221,9 @@ export function adaptComposeForDeplo(
         if (isNamedVolumeSource(source)) mounted.add(source.trim());
         const rewritten = deploFilesPath(source);
         if (rewritten == null) continue;
-        changes.push(`${source} now points at Deplo's files directory.`);
+        changes.push(
+          reportText("compose.filesPath", { path: source, where: "none" }),
+        );
         entry.value = `${rewritten}${rest}`;
       } else if (isMap(entry)) {
         const src = stringScalar(entry, "source");
@@ -224,7 +231,10 @@ export function adaptComposeForDeplo(
         const trimmed = trailingSlashOffVolume(src.value as string);
         if (trimmed) {
           changes.push(
-            `${src.value} is a volume name with a slash on the end, which compose refuses - it is ${trimmed} here.`,
+            reportText("compose.volumeSlash", {
+              volume: src.value as string,
+              renamed: trimmed,
+            }),
           );
           src.value = trimmed;
         }
@@ -236,7 +246,12 @@ export function adaptComposeForDeplo(
           mounted.add((src.value as string).trim());
         const rewritten = deploFilesPath(src.value as string);
         if (rewritten == null) continue;
-        changes.push(`${src.value} now points at Deplo's files directory.`);
+        changes.push(
+          reportText("compose.filesPath", {
+            path: src.value as string,
+            where: "none",
+          }),
+        );
         src.value = rewritten;
       }
     }
@@ -249,7 +264,7 @@ export function adaptComposeForDeplo(
     const rewritten = deploFilesPath(target.value as string);
     if (rewritten == null) continue;
     changes.push(
-      `${target.value} now points at Deplo's files directory (${where}).`,
+      reportText("compose.filesPath", { path: target.value as string, where }),
     );
     target.value = rewritten;
   }
@@ -288,7 +303,10 @@ export function retargetPlatformEnvFiles(
       const next = retarget(target.value as string);
       if (!next) continue;
       changes.push(
-        `${who} reads its variables from ${target.value}, which is the file the other platform wrote. It now reads Deplo's own - the values are this app's variables.`,
+        reportText("compose.envFile", {
+          service: who,
+          file: target.value as string,
+        }),
       );
       target.value = next;
     }

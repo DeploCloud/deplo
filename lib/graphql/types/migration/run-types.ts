@@ -8,6 +8,9 @@ import type { ImportItemDTO } from "@/lib/data/migration-import/run-report";
 import { localizeErrorText } from "@/lib/i18n/error-match";
 import { currentLocale } from "@/lib/i18n/request-locale";
 
+// The labels Deplo writes itself: every other path is made of names from the source.
+const OWN_PATHS = new Set(["run", "data", "member", "shared-var", "undo"]);
+
 const MigrationRunPhaseEnum = builder.enumType("MigrationRunPhase", {
   values: ["config", "data", "done"] as const,
 });
@@ -27,9 +30,13 @@ const ImportItemRef = builder
   .objectRef<ImportItemDTO>("MigrationRunItem")
   .implement({
     fields: (t) => ({
-      path: t.exposeString("path", {
+      path: t.string({
         description:
           "Where it was over there: `Project / Environment / service`.",
+        resolve: (i) =>
+          OWN_PATHS.has(i.sourceKind)
+            ? localizeErrorText(currentLocale(), i.path)
+            : i.path,
       }),
       sourceKind: t.exposeString("sourceKind"),
       sourceName: t.exposeString("sourceName"),
@@ -147,7 +154,11 @@ export const ImportRunRef = builder
       }),
       doneSteps: t.exposeInt("doneSteps"),
       totalSteps: t.exposeInt("totalSteps"),
-      stepLabel: t.exposeString("stepLabel", { nullable: true }),
+      stepLabel: t.string({
+        nullable: true,
+        resolve: (r) =>
+          r.stepLabel && localizeErrorText(currentLocale(), r.stepLabel),
+      }),
       stopRequested: t.exposeBoolean("stopRequested", {
         description:
           "Somebody asked it to stop. The runner notices between steps - never mid-call, because a call already sent finishes on the far side whatever this row says.",
@@ -212,9 +223,11 @@ export const RevertResultRef = builder
       environments: t.exposeInt("environments"),
       projects: t.exposeInt("projects"),
       sharedVars: t.exposeInt("sharedVars"),
-      failed: t.exposeStringList("failed", {
+      failed: t.stringList({
         description:
           "One line per thing that is still here, and why - a host that would not confirm the volume is gone, or a capability the actor does not hold.",
+        resolve: (r) =>
+          r.failed.map((line) => localizeErrorText(currentLocale(), line)),
       }),
     }),
   });

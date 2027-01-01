@@ -49,6 +49,7 @@ import {
   importSharedLevels,
   importEnvironmentLevel,
 } from "./shared-levels";
+import { reportText } from "../../migration/report-text";
 
 export interface ImportProjectResult {
   projectName: string;
@@ -213,7 +214,10 @@ async function runImportMigrationProject(
             svc.kind === "application" || svc.kind === "compose"
               ? "app"
               : "database",
-          message: `${svc.name || svc.id} did not come across: its environment ${env.name} could not be created. Create it in the project, then run the migration again.`,
+          message: reportText("project.noEnvironment", {
+            name: svc.name || svc.id,
+            environment: env.name,
+          }),
         });
       continue;
     }

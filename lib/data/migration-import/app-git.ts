@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage } from "../../utils";
 import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
@@ -10,9 +9,7 @@ import { requireActiveTeamId } from "../../membership";
 import type { SourceGitConnection } from "../../migration/model";
 import { blocker, type Note } from "../../migration/note";
 import { connectGitProvider } from "../git/connections";
-
-const ATTACH =
-  "Attach a git connection under the app's Source settings before deploying.";
+import { reason, reportText } from "../../migration/report-text";
 
 // The connection here with the same account on the same server, else a new one with the source's token.
 export async function landGitConnection(
@@ -21,12 +18,9 @@ export async function landGitConnection(
   notes: Note[],
   opts: { liveCopy?: boolean } = {},
 ): Promise<string | null> {
-  const named = `the ${conn.label} git connection`;
   if (!conn.token) {
     notes.push(
-      blocker(
-        `${repo} clones with ${named} on {panel}, whose token this token's owner may not see there. ${ATTACH}`,
-      ),
+      blocker(reportText("git.tokenHidden", { repo, connection: conn.label })),
     );
     return null;
   }
@@ -59,7 +53,10 @@ export async function landGitConnection(
     } catch (e) {
       notes.push(
         blocker(
-          `${named[0]!.toUpperCase()}${named.slice(1)} did not come across (${errorMessage(e, "refused")}). Add it under Git, then attach it under the app's Source settings before deploying.`,
+          reportText("git.connectionRefused", {
+            connection: conn.label,
+            error: reason(e),
+          }),
         ),
       );
       return null;
@@ -67,8 +64,8 @@ export async function landGitConnection(
   if (!opts.liveCopy)
     notes.push(
       providerFor(conn.provider).api
-        ? `Pushes to ${repo} reach this Deplo through a webhook it adds with ${named}. The old webhook still deploys on {panel} - remove it there once you have moved.`
-        : `Pushes to ${repo} reached {panel} through a webhook on your git server. Point it at this Deplo - the address is under the app's Source settings.`,
+        ? reportText("git.webhookAdded", { repo, connection: conn.label })
+        : reportText("git.webhookByHand", { repo }),
     );
   return id;
 }

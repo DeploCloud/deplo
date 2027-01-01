@@ -8,4 +8,6 @@ export type ActionResult<T = undefined> =
       /** The connection dropped before the answer: the change may have gone in. */
       lost?: boolean;
       appSlug?: string;
+      /** The source panel that gave this answer, when it told who it is. */
+      panel?: string;
     };

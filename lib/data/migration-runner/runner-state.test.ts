@@ -6,7 +6,7 @@ import { panelNameFor } from "./runner-state";
 test("the run report names the source panel, including another Deplo", () => {
   assert.equal(
     panelNameFor({ platform: "deplo", sourceUrl: "https://old.example.com" }),
-    "Deplo at old.example.com",
+    "Deplo (old.example.com)",
   );
   assert.equal(
     panelNameFor({ platform: "coolify", sourceUrl: "https://c.example" }),

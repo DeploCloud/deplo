@@ -16,6 +16,7 @@ import {
   userError,
   type UserError,
 } from "../../i18n/user-error";
+import { reportText } from "../report-text";
 
 const DEPLO_PANEL: PanelIdentity = { name: "Deplo" };
 
@@ -23,7 +24,7 @@ const DEPLO_PANEL: PanelIdentity = { name: "Deplo" };
 export class DeploTooOldError extends Error {}
 
 export function tooOldFor(
-  what: string,
+  key: "old.image" | "old.runningDatabase",
   stream: AsyncIterable<Buffer>,
 ): AsyncIterable<Buffer> {
   return (async function* () {
@@ -31,7 +32,7 @@ export function tooOldFor(
       yield* stream;
     } catch (e) {
       if (e instanceof Error && /Name a volume or a host path/.test(e.message))
-        throw new DeploTooOldError(`{panel} is too old to hand over ${what}`);
+        throw new DeploTooOldError(reportText(key));
       throw e;
     }
   })();

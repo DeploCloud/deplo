@@ -27,7 +27,10 @@ export function assertDataCopyIntact(
 ): void {
   // The copy itself starts and redeploys what it fills.
   if (!dataCopyError || inMigration()) return;
-  throw userError("migrations.dataNotCopied", { name, error: dataCopyError });
+  throw userError("migrations.dataNotCopied", {
+    name,
+    error: dataCopyError.replace(/\.$/, ""),
+  });
 }
 
 const UNFINISHED = "data did not finish copying";

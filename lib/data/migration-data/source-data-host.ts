@@ -7,11 +7,8 @@ import type { SourceCredential } from "../../migration/source";
 import { sourceAgentReachable } from "../servers/agent-reach";
 import { getServerById } from "../servers/roster";
 import { isDeploVolumeName } from "../../migration/map/volume-discovery";
-import {
-  UNREACHABLE_SOURCE_AGENT,
-  UNREACHABLE_SOURCE_PANEL,
-} from "./copy-notes";
 import { resolveSourceServer, volumesOnHost } from "./source-cutover";
+import { reportText } from "../../migration/report-text";
 
 export interface DataSource {
   exportVolume(name: string): AsyncIterable<Buffer>;
@@ -40,7 +37,7 @@ export async function sourceDataHost(
     return {
       serverId: null,
       hostsNothing: true,
-      unreachable: UNREACHABLE_SOURCE_PANEL,
+      unreachable: reportText("host.panelSilent"),
       reachable: () =>
         panel
           .check(svc, [])
@@ -71,7 +68,7 @@ export async function sourceDataHost(
   return {
     serverId,
     hostsNothing: Boolean((await getServerById(serverId))?.importOnly),
-    unreachable: UNREACHABLE_SOURCE_AGENT,
+    unreachable: reportText("host.agentSilent"),
     reachable: () => sourceAgentReachable(serverId),
     volumesPresent: (names) => volumesOnHost(serverId, names.filter(panelOwns)),
     connect: async (targetServerId) => {
@@ -84,9 +81,7 @@ export async function sourceDataHost(
         source: {
           async *exportVolume(name) {
             if (!panelOwns(name))
-              throw new Error(
-                "it is storage Deplo manages, not this service's, so it was not copied",
-              );
+              throw new Error(reportText("copy.managedStorage"));
             yield* agent.exportVolume(name);
           },
           exportHostPath: (path, allowFile) =>

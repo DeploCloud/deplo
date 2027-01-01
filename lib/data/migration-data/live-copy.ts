@@ -1,7 +1,6 @@
 import "server-only";
 
 import { DeploTooOldError } from "../../migration/deplo/client";
-import { errorMessage } from "../../utils";
 import { BackupKind } from "../../agent/gen/index.deplo.agent.v1";
 import { mapBackupUnsupported } from "../../infra/agent-client/errors";
 import { connectBackupAgent } from "../../infra/agent-client/preflight";
@@ -14,6 +13,7 @@ import { resolveTarget } from "../backups/target-descriptor";
 
 import { startAndVerifyDatabase } from "./database-verify";
 import type { Landed } from "./landed-targets";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 type DumpSource = (recipient: string) => AsyncIterable<Buffer>;
 
@@ -28,7 +28,10 @@ export async function restoreDumpInto(
   if (!up.ok)
     return {
       ok: false,
-      message: `${landed.targetName} would not come up to take the copy: ${up.message}`,
+      message: lines(
+        reportText("live.targetDown", { name: landed.targetName }),
+        up.message,
+      ),
     };
 
   const age = await import("age-encryption");
@@ -59,8 +62,11 @@ export async function restoreDumpInto(
   const failed = (why: string) => ({
     ok: false as const,
     message: dumpFailed
-      ? dumpRefusal(dumpFailed)
-      : `the copy of ${landed.targetName} did not restore (${why})`,
+      ? dumpRefusal(landed.targetName, dumpFailed)
+      : reportText("live.restoreFailed", {
+          name: landed.targetName,
+          error: why,
+        }),
   });
   try {
     let result: { ok: boolean; error: string } | null = null;
@@ -76,19 +82,18 @@ export async function restoreDumpInto(
     ))
       if (ev.result) result = { ok: ev.result.ok, error: ev.result.error };
     if (result?.ok && !dumpFailed) return { ok: true };
-    return failed(result?.error || "it ended without a result");
+    return failed(result?.error || reportText("live.noResult"));
   } catch (e) {
     if (isCopyAborted(e)) throw e;
     if (opts.signal?.aborted) throw new CopyAbortedError();
-    return failed(errorMessage(e, "it failed"));
+    return failed(reason(e));
   } finally {
     opts.signal?.removeEventListener("abort", stop);
     conn.close();
   }
 }
 
-function dumpRefusal(e: unknown): string {
-  if (e instanceof DeploTooOldError)
-    return `${e.message}. Update it, or run the copy again without that option.`;
-  return `{panel} could not hand over a copy of it (${errorMessage(e, String(e))})`;
+function dumpRefusal(name: string, e: unknown): string {
+  if (e instanceof DeploTooOldError) return reportText("live.sourceTooOld");
+  return reportText("live.sourceRefused", { name, error: reason(e) });
 }

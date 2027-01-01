@@ -89,7 +89,7 @@ test("mapBuildSettings says replicas arrive as one and where to raise them", () 
   const { notes } = mapBuildSettings(app({ replicas: 3 }));
   assert.equal(
     notes[0],
-    "Runs 3 replicas on {panel}. It arrives with one: raise Replicas under its Advanced settings to run more.",
+    "It ran 3 replicas on {panel} and arrives with one. To run more, raise Replicas under its Advanced settings.",
   );
   assert.equal(notes.length, 1);
   assert.match(notes[0], /3 replicas/);
@@ -177,7 +177,7 @@ test("an image app's command is said, not stored where nothing reads it", () => 
   assert.equal(image.value.startCommand, undefined);
   assert.match(
     image.notes.join(" "),
-    /Ran with the command "redis-server --appendonly yes"/,
+    /it ran the command "redis-server --appendonly yes"/,
   );
   const built = mapBuildSettings(
     app({ buildType: "nixpacks", command: "node server.js" }),

@@ -4,6 +4,7 @@ import { composeTruthy } from "../../deploy/compose-lint/document";
 
 import { DOKPLOY_NETWORK } from "./source-platform";
 import { stringScalar } from "./compose-yaml";
+import { reportText } from "../report-text";
 
 export function platformNetworkKeys(
   doc: { networks?: unknown },
@@ -63,9 +64,7 @@ export function stripHostNetworkMode(
   if (NETWORK_MODE_KEYWORDS.has(value.toLowerCase())) return;
   if (/^(service|container):/i.test(value)) return;
   holder.delete("network_mode");
-  changes.push(
-    `\`network_mode: ${value}\` on ${service} named a network on the server, so it did not come across - the service is on its Environment's network here.`,
-  );
+  changes.push(reportText("compose.networkMode", { mode: value, service }));
 }
 
 export function stripNetworks(holder: YAMLMap, keys: Set<string>): void {

@@ -242,7 +242,7 @@ test("mapMounts drops the machine's own files and anything not text", () => {
     ["/etc/app.conf"],
   );
   assert.deepEqual(mapped.notes, [
-    "/app/data.sqlite is not a text file, so it does not come across as a config file - its bytes travel with the data.",
+    "/app/data.sqlite is not a text file, so it does not come across as a config file: it is copied together with the data.",
   ]);
 });
 

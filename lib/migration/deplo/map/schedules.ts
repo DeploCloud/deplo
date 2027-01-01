@@ -9,6 +9,7 @@ import type {
   DeploExportBackupRun,
   DeploExportCron,
 } from "../export-shape";
+import { reportText } from "../../report-text";
 
 export function backupsOf(rows: DeploExportBackup[]): SourceBackupSchedule[] {
   return rows.map((b) => ({
@@ -27,12 +28,7 @@ export function backupHistoryOf(w: {
 }): { backupRuns?: SourceBackupRun[]; notes: string[] } {
   if (w.backupRuns) return { backupRuns: w.backupRuns, notes: [] };
   return {
-    notes:
-      w.backups.length > 0
-        ? [
-            "{panel} is too old to send its backup history, so its restore points are not listed here. Restore from {panel}, or update it and run the migration again.",
-          ]
-        : [],
+    notes: w.backups.length > 0 ? [reportText("old.backupHistory")] : [],
   };
 }
 
@@ -53,7 +49,10 @@ export function cronNotes(w: { crons: DeploExportCron[] }): string[] {
   const bare = w.crons.filter((j) => j.env === undefined).map((j) => j.name);
   return bare.length > 0
     ? [
-        `{panel} is too old to hand over the variables and settings of cron job(s) ${bare.join(", ")}, so only the schedule and command came across. Check them under Crons.`,
+        reportText("old.cronDetails", {
+          names: bare.join(", "),
+          count: bare.length,
+        }),
       ]
     : [];
 }

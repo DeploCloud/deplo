@@ -64,6 +64,7 @@ import {
   serverOfResource,
   CONCURRENCY,
 } from "./resource-index";
+import { reason, reportText } from "../report-text";
 
 async function tree(c: SourceCredential): Promise<SourceProject[]> {
   const [projects, applications, services, databases, serverOf] =
@@ -91,7 +92,9 @@ async function tree(c: SourceCredential): Promise<SourceProject[]> {
         ),
       );
     } catch (e) {
-      notesByProject.set(p.uuid, [sharedLevelNote("project", p.name ?? "", e)]);
+      notesByProject.set(p.uuid, [
+        sharedLevelNote("project", p.name ?? p.uuid, e),
+      ]);
     }
     await mapLimit(envs, CONCURRENCY, async (e) => {
       const name = e.name?.trim() || String(e.uuid ?? e.id);
@@ -165,13 +168,11 @@ async function tree(c: SourceCredential): Promise<SourceProject[]> {
 }
 
 function sharedLevelNote(
-  level: "team" | "project" | "environment" | "server",
+  level: "project" | "environment",
   name: string,
   e: unknown,
 ): string {
-  const why = e instanceof Error ? e.message : "it refused the request";
-  const what = name ? `${level} "${name}"` : `${level}`;
-  return `{panel} would not answer for the ${what} shared variables (${why}), so none of them came across. Copy them in under Variables.`;
+  return reportText("shared.unread", { level, name, error: reason(e) });
 }
 
 function sharedRead(rows: CoolifyEnv[]): SourceSharedEnv | null {
@@ -197,13 +198,19 @@ async function detail(
     ...(env.unreadableKeys.length > 0
       ? [
           blocker(
-            `${env.unreadableKeys.join(", ")} arrived empty: {panel} shows those values once and does not answer with them again. Set them under Variables before deploying.`,
+            reportText("env.empty", {
+              names: env.unreadableKeys.join(", "),
+              count: env.unreadableKeys.length,
+            }),
           ),
         ]
       : []),
     ...(env.interpolatedKeys.length > 0
       ? [
-          `${env.interpolatedKeys.join(", ")} came across exactly as written, dollar signs included. {panel} had them interpolated at deploy (not marked literal), so the app there may have seen a different value - check them under Variables.`,
+          reportText("env.dollars", {
+            names: env.interpolatedKeys.join(", "),
+            count: env.interpolatedKeys.length,
+          }),
         ]
       : []),
   ];
@@ -224,14 +231,12 @@ async function detail(
     const [schedules, stores] = await Promise.all([
       listDatabaseBackups(c, id).catch((e) => {
         unread.push(
-          `{panel} would not answer for its backup schedules (${e instanceof Error ? e.message : "refused"}), so none came across - set them under Backups.`,
+          reportText("backups.schedulesUnread", { error: reason(e) }),
         );
         return [];
       }),
       listS3Storages(c).catch((e) => {
-        unread.push(
-          `{panel} would not answer for its S3 storages (${e instanceof Error ? e.message : "refused"}), so its backup destination could not be named.`,
-        );
+        unread.push(reportText("backups.storagesUnread", { error: reason(e) }));
         return [];
       }),
     ]);

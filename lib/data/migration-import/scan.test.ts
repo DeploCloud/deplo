@@ -63,7 +63,7 @@ test("scan describes the whole tree without writing anything", async () => {
   );
   assert.deepEqual(
     plan.servers.map((s) => s.name),
-    ["The Dokploy host", "eu-1"],
+    ["The Dokploy server", "eu-1"],
   );
   assert.deepEqual(plan.servers[0].sourceId, "");
   assert.deepEqual(
@@ -113,16 +113,19 @@ test("scan marks a libsql database unsupported and never asks for its detail", a
 test("scan reports the compose rewrite and the missing git credential up front", async () => {
   const plan = await asOwner(() => scanMigrationSource(CONNECT));
   const stack = plan.projects[1].environments[0].services[0];
-  assert.match(stack.notes.join(" "), /shared network was removed/);
+  assert.match(
+    stack.notes.join(" "),
+    /The network all apps share on Dokploy was removed/,
+  );
 
   const web = plan.projects[0].environments[0].services[0];
-  assert.match(web.notes.join(" "), /no credential/);
+  assert.match(web.notes.join(" "), /its access did not come with it/);
   assert.equal(web.notes.join(" ").includes("8080"), false);
   assert.deepEqual(web.domains, [
     "blink-web-abc.traefik.me",
     "blink.acme.test",
   ]);
-  assert.match(web.notes.join(" "), /Dokploy's own temporary address/);
+  assert.match(web.notes.join(" "), /is a temporary address of Dokploy/);
 });
 
 test("scan warns when a hostname already belongs to another team", async () => {
@@ -143,7 +146,7 @@ test("scan warns when a hostname already belongs to another team", async () => {
 
   const plan = await asOwner(() => scanMigrationSource(CONNECT));
   const web = plan.projects[0].environments[0].services[0];
-  assert.match(web.notes.join(" "), /already routed by another team/);
+  assert.match(web.notes.join(" "), /Another team on this Deplo already uses/);
 });
 
 test("scan surfaces the panel's own words when the key is wrong", async () => {
@@ -219,7 +222,7 @@ test("the plan for a team not made yet counts nothing as already here", async ()
   assert.equal(wasHere.exists, true);
   assert.doesNotMatch(
     wasHere.environments[0].services[0].notes.join(" "),
-    /already routed by another team/,
+    /Another team on this Deplo already uses/,
   );
 
   const fresh = await asViewerAdmin(() =>
@@ -233,7 +236,7 @@ test("the plan for a team not made yet counts nothing as already here", async ()
   }
   assert.match(
     blink.environments[0].services[0].notes.join(" "),
-    /already routed by another team/,
+    /Another team on this Deplo already uses/,
   );
 });
 
@@ -245,7 +248,7 @@ test("a machine nothing importable lives on is not a machine to install on", asy
   const plan = await asOwner(() => scanMigrationSource(CONNECT));
   assert.deepEqual(
     plan.servers.map((s) => s.name),
-    ["The Dokploy host"],
+    ["The Dokploy server"],
     "eu-1 holds nothing of this team",
   );
 });

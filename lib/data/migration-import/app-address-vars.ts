@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage } from "../../utils";
 import { eq, inArray, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
@@ -13,6 +12,7 @@ import { blocker, type Note } from "../../migration/note";
 import { setAppEnv } from "../env";
 import { setImportedSharedVarValue } from "../shared-vars/authoring";
 import { type SharedIndex, sharedEntry } from "./shared-vars-import";
+import { reason, reportText } from "../../migration/report-text";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -33,8 +33,9 @@ function renameHost(value: string, hosts: Map<string, string>): string {
 }
 
 const list = (keys: string[]) => keys.join(", ");
-const they = (keys: string[], one: string, many: string) =>
-  keys.length === 1 ? one : many;
+// Where the values sit: it names them in the line, and the tab to change them in.
+export type AddressPlace =
+  { place: "app" | "preview" | "compose" } | { place: "cron"; job: string };
 
 // Old address -> new one, split by whether the old one still answers on this Deplo, and for whom.
 // Another team's address is never named to this one.
@@ -103,17 +104,27 @@ function leftNotes(
   rules: AddressRules,
   named: string[],
   foreign: string[],
-  label: string,
-  where: string,
+  at: AddressPlace,
 ): Note[] {
   const notes: Note[] = [];
   if (named.length > 0)
     notes.push(
-      `${label}${list(named)} ${they(named, "names", "name")} ${list([...rules.carried.keys()])}, which answers for another app here, so ${they(named, "it was", "they were")} left as ${they(named, "it is", "they are")}. If this app should use its own address (${list([...rules.carried.values()])}), change ${they(named, "it", "them")} under ${where}.`,
+      reportText("address.otherApp", {
+        ...at,
+        names: list(named),
+        count: named.length,
+        old: list([...rules.carried.keys()]),
+        address: list([...rules.carried.values()]),
+      }),
     );
   if (foreign.length > 0)
     notes.push(
-      `${label}${list(foreign)} ${they(foreign, "names", "name")} an address this Deplo already serves for someone else, so ${they(foreign, "it was", "they were")} left as ${they(foreign, "it is", "they are")}. If this app should use its own address (${list([...rules.foreign.values()])}), change ${they(foreign, "it", "them")} under ${where}.`,
+      reportText("address.otherTeam", {
+        ...at,
+        names: list(foreign),
+        count: foreign.length,
+        address: list([...rules.foreign.values()]),
+      }),
     );
   return notes;
 }
@@ -122,8 +133,7 @@ function leftNotes(
 export function rehostPairs<T extends { key: string; value: string }>(
   pairs: T[],
   rules: AddressRules,
-  label: (keys: string[]) => string,
-  where: string,
+  at: AddressPlace,
 ): { pairs: T[]; notes: Note[] } {
   const out = pairs.map((p) => ({ ...p, value: rules.rewrite(p.value) }));
   const touched = out
@@ -132,21 +142,17 @@ export function rehostPairs<T extends { key: string; value: string }>(
   const notes: Note[] = [];
   if (touched.length > 0)
     notes.push(
-      `${label(touched)}${list(touched)} named the old address, so ${they(touched, "it now names", "they now name")} the new one.`,
+      reportText("address.moved", {
+        ...at,
+        names: list(touched),
+        count: touched.length,
+      }),
     );
   const named = pairs.filter((p) => rules.named(p.value)).map((p) => p.key);
   const foreign = pairs
     .filter((p) => rules.elsewhere(p.value))
     .map((p) => p.key);
-  notes.push(
-    ...leftNotes(
-      rules,
-      named,
-      foreign,
-      named.length + foreign.length > 0 ? label([...named, ...foreign]) : "",
-      where,
-    ),
-  );
+  notes.push(...leftNotes(rules, named, foreign, at));
   return { pairs: out, notes };
 }
 
@@ -172,15 +178,21 @@ export async function rehostAppVariables(
     try {
       await setAppEnv(appId, rewritten, undefined, { overwriteSecrets: true });
       notes.push(
-        `${list(touched)} named the old address, so ${they(touched, "it now names", "they now name")} the new one.`,
+        reportText("address.moved", {
+          place: "app",
+          names: list(touched),
+          count: touched.length,
+        }),
       );
     } catch (e) {
       notes.push(
         blocker(
-          `${list(touched)} still name the old address, which no longer answers for this app (${errorMessage(
-            e,
-            "refused",
-          )}) - set ${they(touched, "it", "them")} to ${list([...gone.values()])} under Variables.`,
+          reportText("address.notChanged", {
+            names: list(touched),
+            count: touched.length,
+            error: reason(e),
+            address: list([...gone.values()]),
+          }),
         ),
       );
     }
@@ -213,12 +225,19 @@ export async function rehostAppVariables(
   }
   if (movedShared.length > 0)
     notes.push(
-      `The shared ${they(movedShared, "variable", "variables")} ${list(movedShared)} named this app's old address, so ${they(movedShared, "it now names", "they now name")} the new one, for every app linked to ${they(movedShared, "it", "them")}.`,
+      reportText("address.sharedMoved", {
+        names: list(movedShared),
+        count: movedShared.length,
+      }),
     );
   if (stuckShared.length > 0)
     notes.push(
       blocker(
-        `${list(stuckShared)} ${they(stuckShared, "reads a shared variable", "read shared variables")} already in this team that still ${they(stuckShared, "names", "name")} this app's old address, which no longer answers here. Other apps may use ${they(stuckShared, "it", "them")}, so ${they(stuckShared, "it was", "they were")} left as ${they(stuckShared, "it is", "they are")} - unlink under Variables and set ${list([...gone.values()])}.`,
+        reportText("address.sharedStuck", {
+          names: list(stuckShared),
+          count: stuckShared.length,
+          address: list([...gone.values()]),
+        }),
       ),
     );
 
@@ -229,8 +248,7 @@ export async function rehostAppVariables(
       rules,
       [...namedOwn, ...namedShared],
       [...namedForeign, ...foreignShared],
-      "",
-      "Variables",
+      { place: "app" },
     ),
   );
 }
@@ -274,7 +292,11 @@ export function composeAddressNotes(yaml: string, rules: AddressRules): Note[] {
   if (gone.length > 0)
     notes.push(
       blocker(
-        `The compose file sets ${list(gone)} to the old address, which no longer answers for this app. Change ${they(gone, "it", "them")} to ${list([...rules.gone.values()])} under Compose.`,
+        reportText("address.composeOld", {
+          names: list(gone),
+          count: gone.length,
+          address: list([...rules.gone.values()]),
+        }),
       ),
     );
   notes.push(
@@ -282,8 +304,7 @@ export function composeAddressNotes(yaml: string, rules: AddressRules): Note[] {
       rules,
       values.filter((v) => rules.named(v.value)).map((v) => v.name),
       values.filter((v) => rules.elsewhere(v.value)).map((v) => v.name),
-      "The compose file's ",
-      "Compose",
+      { place: "compose" },
     ),
   );
   return notes;

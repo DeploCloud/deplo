@@ -77,7 +77,9 @@ test("adaptComposeForDeplo drops a network made on the source host", () => {
   assert.deepEqual(Object.keys(doc.networks), ["own"]);
   assert.deepEqual(doc.services.app.networks, ["own"]);
   assert.ok(
-    changes.some((c) => c.startsWith("shared-net lives on the server")),
+    changes.some((c) =>
+      c.startsWith("shared-net is a network of the whole server"),
+    ),
   );
 });
 
@@ -169,7 +171,9 @@ test("adaptComposeForDeplo removes a per-resource network pointed at by name", (
   ].join("\n");
 
   const { compose, changes } = adaptComposeForDeplo(source, COOLIFY_PLATFORM);
-  assert.ok(changes.some((c) => c.startsWith("Coolify's shared network")));
+  assert.ok(
+    changes.some((c) => c.startsWith("The network all apps share on {panel}")),
+  );
   const doc = yaml.load(compose) as { networks?: Record<string, unknown> };
   assert.equal(doc.networks, undefined);
 });
@@ -213,7 +217,7 @@ test("adaptComposeForDeplo keeps an internal network that merely shares the name
   assert.deepEqual(Object.keys(doc.networks), ["coolify"]);
 });
 
-test("adaptComposeForDeplo names the platform in its own words", () => {
+test("adaptComposeForDeplo says the panel's shared network is gone", () => {
   const source = [
     "services:",
     "  app:",
@@ -224,5 +228,7 @@ test("adaptComposeForDeplo names the platform in its own words", () => {
   ].join("\n");
 
   const { changes } = adaptComposeForDeplo(source);
-  assert.ok(changes.some((c) => c.startsWith("Dokploy's shared network")));
+  assert.ok(
+    changes.some((c) => c.startsWith("The network all apps share on {panel}")),
+  );
 });

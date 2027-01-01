@@ -21,8 +21,6 @@ import {
   finishMigration,
 } from "../migration-import/run-lifecycle";
 import { planMigrationDataMove } from "./plan";
-import { UNREACHABLE_SOURCE_HOST } from "./copy-notes";
-import { userError } from "../../i18n/user-error";
 
 let db: TestDb;
 
@@ -54,7 +52,7 @@ test("the plan pairs an imported app's volume with the one Deplo will mount", as
       "/etc/dokploy/x->/etc/dokploy/x@/app/config.json",
     ],
   );
-  assert.match(web.volumes[1].note!, /path on the host, not a volume/);
+  assert.match(web.volumes[1].note!, /a folder of the server, not a volume/);
 });
 
 test("a second run still moves the data of what the first one created", async () => {
@@ -113,7 +111,7 @@ test("a database pairs 1:1 and says the data directory moved", async () => {
     database.volumes[0].targetVolume,
     "deplo-db-blink-db_db-blink-db-data",
   );
-  assert.match(database.volumes[0].note!, /data directory moved/);
+  assert.match(database.volumes[0].note!, /data folder has a new place/);
 });
 
 test("the plan reads both sides and writes to neither", async () => {
@@ -140,14 +138,6 @@ test("the plan says so when Deplo has no agent on the machine holding the data",
   );
 });
 
-// The plan's note and the copy's refusal must say the same thing.
-test("the missing-agent note matches the keyed refusal word for word", () => {
-  assert.equal(
-    userError("migrations.machine.noAgentHost").message,
-    UNREACHABLE_SOURCE_HOST,
-  );
-});
-
 test("the plan tells an enrolled-but-unreachable machine apart from a missing one", async () => {
   await seedMigrationHostServer();
   state.unreachableAgents.add("srv_migration_host");
@@ -160,7 +150,9 @@ test("the plan tells an enrolled-but-unreachable machine apart from a missing on
     "a machine that will not answer is not a machine we can read",
   );
   assert.ok(
-    bad.every((svc) => svc.notes.some((n) => /cannot reach the agent/.test(n))),
+    bad.every((svc) =>
+      svc.notes.some((n) => /cannot reach the server agent/.test(n)),
+    ),
     JSON.stringify(bad.map((s) => s.notes)),
   );
   for (const n of bad.flatMap((svc) => svc.notes))
@@ -236,7 +228,7 @@ test("a stopped app's config file is not an unfilled bind", async () => {
     const web = plan.find((s) => s.sourceName === "blink-web")!;
     assert.equal(web.running, false);
     assert.ok(
-      !web.notes.some((n) => /beside this stack's compose file/.test(n)),
+      !web.notes.some((n) => /next to the stack's compose file/.test(n)),
       web.notes.join(" | "),
     );
   } finally {

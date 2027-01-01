@@ -130,7 +130,7 @@ test("a Deplo too old to send them says the deploy settings start at the default
   assert.equal(app.rollbackKeep, DEFAULT_ROLLBACK_KEEP);
   assert.match(
     (await reportLines(runId)).join(" | "),
-    /too old to hand over its compose flags, rollback count and deploy hook/,
+    /too old to hand over its compose flags, its number of rollbacks and its deploy hook switch/,
   );
 });
 
@@ -195,7 +195,7 @@ test("a git token the old Deplo would not reveal leaves the app asking for a con
   assert.equal((await landed("web")).repoConnectionId, null);
   assert.match(
     (await blockingLines(runId)).join(" | "),
-    /Acme git git connection/,
+    /with the Git connection Acme git/,
   );
 });
 
@@ -214,7 +214,7 @@ test("a git connection this Deplo refuses blocks the app with the reason", async
   assert.equal((await landed("web")).repoConnectionId, null);
   assert.match(
     (await blockingLines(runId)).join(" | "),
-    /Acme git git connection did not come across \(Put the token in the token field/,
+    /The Git connection Acme git did not come across \(Put the token in the token field/,
   );
 });
 
@@ -227,7 +227,7 @@ test("a Deplo too old to send its git connections says the app needs one attache
   assert.equal((await landed("web")).repoConnectionId, null);
   assert.match(
     (await blockingLines(runId)).join(" | "),
-    /too old to hand over the git connection acme\/web clones with/,
+    /too old to hand over the Git connection acme\/web is cloned with/,
   );
 });
 
@@ -253,7 +253,7 @@ test("a repository cloned through the GitHub App says the app must be linked aga
 
   assert.match(
     (await blockingLines(runId)).join(" | "),
-    /through the GitHub App on .*, which cannot move/,
+    /through the GitHub App of .*, which cannot move/,
   );
   assert.doesNotMatch(
     (await reportLines(runId)).join(" | "),
@@ -418,7 +418,7 @@ test("a Deplo too old to hand over an image says so, not what it refused", async
     );
     const runId = await importDeploProject("prc_shop");
     const blocking = (await blockingLines(runId)).join(" | ");
-    assert.match(blocking, /acme-api:local .*too old to hand over the image/);
+    assert.match(blocking, /acme-api:local .*too old to hand it over/);
     assert.doesNotMatch(blocking, /Name a volume/);
   } finally {
     restore();

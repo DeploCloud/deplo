@@ -24,6 +24,9 @@ const NOT_APPLIED = new Set<string>([
   "api.routing.notApplied",
 ]);
 
+const SAID_BY_DEPLO =
+  /^migrations\.(deplo\.|detect\.(deploRefused|isDeplo)$|report\.connect\.self$)/;
+
 // The closed set a client may branch on; the message is not contract.
 // https://deplo.build/docs/api-reference/conventions#errors
 export const ERROR_CODES = [
@@ -147,6 +150,10 @@ export function maskError(error: unknown): GraphQLError {
       // The write is in and only the live routing failed: asking again would answer "already there".
       ...(cause instanceof UserError && NOT_APPLIED.has(cause.key)
         ? { saved: true }
+        : {}),
+      // The address answered as a Deplo, so the wizard does not ask which panel it is.
+      ...(cause instanceof UserError && SAID_BY_DEPLO.test(cause.key)
+        ? { panel: "deplo" }
         : {}),
       // The page opens the App that was made, instead of leaving a form that would make another.
       ...(cause instanceof AppCreatedError ? { appSlug: cause.app.slug } : {}),

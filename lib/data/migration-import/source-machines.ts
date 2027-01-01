@@ -21,6 +21,7 @@ import {
 } from "../../deploy/domains";
 import { servicesOf, type SourceService } from "./source-tree";
 import { userError } from "../../i18n/user-error";
+import { reportText } from "../../migration/report-text";
 
 export interface PlanServer {
   sourceId: string;
@@ -235,7 +236,11 @@ export async function planMachines(
   };
 
   const rows = [
-    machine("", `The ${sourceClient(c).displayName} host`, ownAddress),
+    machine(
+      "",
+      reportText("label.panelServer", { panel: sourceClient(c).displayName }),
+      ownAddress,
+    ),
     ...servers.map((s) => machine(s.serverId, s.name, s.ipAddress ?? null)),
   ].filter((m) => !opts.only || opts.only.has(m.sourceId));
 

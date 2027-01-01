@@ -5,6 +5,10 @@ import yaml from "../../yaml";
 import { canExposePorts, canMountHostVolumes } from "../../membership";
 import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
 import {
+  FOREIGN_NETWORK,
+  FOREIGN_VOLUME,
+  HOST_BIND,
+  HOST_BUILD,
   composeHostReach,
   composeUsesExternalMerge,
 } from "../../deploy/compose-lint/host-privileges";
@@ -19,6 +23,7 @@ import {
 import { sourceClient } from "../../migration/source";
 import type { SourceCredential } from "../../migration/source";
 import type { SourcePlatformShape } from "../../migration/map/source-platform";
+import { lines, reportText } from "../../migration/report-text";
 
 export function composePlatform(
   c: SourceCredential,
@@ -55,21 +60,29 @@ export function composeAdvice(compose: string): string[] {
     .map((d) => d.message);
 }
 
+const REACH: Record<string, string> = {
+  [HOST_BIND]: "folder",
+  [FOREIGN_VOLUME]: "volume",
+  [HOST_BUILD]: "build",
+  [FOREIGN_NETWORK]: "network",
+};
+
+// composeHostReach's own phrases by name, or the compose keys it found.
+const reachOf = (found: string) => ({
+  what: REACH[found] ?? "keys",
+  keys: found,
+});
+
 export function composeBlockers(
   compose: string,
   grants: { mayMountHost: boolean; mayExposePorts: boolean },
 ): string[] {
   const out: string[] = [];
   const merge = composeUsesExternalMerge(compose);
-  if (merge)
-    out.push(
-      `Uses \`${merge}\`, which Deplo refuses in a compose file - inline what it pulls in.`,
-    );
+  if (merge) out.push(reportText("compose.loadsFile", { key: merge }));
   const reserved = composeClaimsReservedName(compose);
   if (reserved)
-    out.push(
-      `A service claims the name "${reserved}", which Deplo's own infrastructure answers to on the shared network - rename it (or its \`hostname:\`).`,
-    );
+    out.push(reportText("compose.reservedName", { name: reserved }));
   const filled = composeInterpolatedHostname(compose);
   if (filled) out.push(interpolatedHostnameMessage(filled));
   const named = serviceDeploImage(servicesOf(compose) ?? {});
@@ -82,12 +95,9 @@ export function composeBlockers(
       ),
     );
   if (!grants.mayExposePorts && composePublishesPorts(compose))
-    out.push("Publishes host ports, which needs the expose-ports grant.");
+    out.push(reportText("compose.needsPorts"));
   const reach = grants.mayMountHost ? [] : composeHostReach(compose);
-  if (reach.length > 0)
-    out.push(
-      `Uses ${reach.join(", ")}, which needs the host-volumes grant - without it this stack does not come across at all.`,
-    );
+  out.push(...reach.map((r) => reportText("compose.needsServer", reachOf(r))));
   return out;
 }
 
@@ -97,8 +107,12 @@ export async function composeGrantRefusal(
 ): Promise<string | null> {
   const reach = composeHostReach(compose);
   if (reach.length > 0 && !(await canMountHostVolumes()))
-    return `${name} uses ${reach.join(", ")}, which needs the host-volumes permission, so its stack did not come across. An admin turns it on with "Bind server folders" in Settings -> Users, then import this app again.`;
+    return lines(
+      ...reach.map((r) =>
+        reportText("compose.serverRefused", { name, ...reachOf(r) }),
+      ),
+    );
   if (composePublishesPorts(compose) && !(await canExposePorts()))
-    return `${name} publishes ports on the server, which needs the expose-ports permission, so its stack did not come across. An admin turns it on with "Publish ports" in Settings -> Users, then import this app again.`;
+    return reportText("compose.portsRefused", { name });
   return null;
 }

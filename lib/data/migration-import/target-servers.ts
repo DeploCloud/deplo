@@ -1,11 +1,16 @@
 import "server-only";
 
 import { requireActiveTeamId } from "../../membership";
-import { isValidExposePort } from "../../databases/ports";
+import {
+  isValidExposePort,
+  MAX_PORT,
+  MIN_USER_PORT,
+} from "../../databases/ports";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
 import { withoutRefused } from "../hosting/userns";
 import { capsServerChoice } from "../team-lifecycle/ceiling";
 import type { Report } from "./run-report";
+import { reportText } from "../../migration/report-text";
 
 /** Where an import may land: the team's servers that run Apps. */
 async function importTargets(teamId: string) {
@@ -34,11 +39,12 @@ export async function resolveServers(
       await report.add({
         path: projectName,
         sourceKind: "server",
-        sourceName: from || "the {panel} host",
+        sourceName: from || "{panel}",
         outcome: "manual",
-        message: deploPicks
-          ? "In this team's plan, servers are chosen for you, so the server picked for this {panel} host was not used."
-          : "The server picked for this {panel} host is not one this team can deploy to - Deplo's default server was used instead.",
+        message: reportText(
+          deploPicks ? "target.chosenForYou" : "target.notAllowed",
+          { what: "host" },
+        ),
       });
   }
   return out;
@@ -84,9 +90,10 @@ export async function resolvePlacements(
         sourceKind: "server",
         sourceName: p.serviceId,
         outcome: "manual",
-        message: deploPicks
-          ? "In this team's plan, servers are chosen for you, so the server picked for this app was not used."
-          : "The server picked for this app is not one this team can deploy to - Deplo's default server was used instead.",
+        message: reportText(
+          deploPicks ? "target.chosenForYou" : "target.notAllowed",
+          { what: "app" },
+        ),
       });
       if (!deploPicks) continue;
     }
@@ -99,9 +106,10 @@ export async function resolvePlacements(
           sourceKind: "server",
           sourceName: p.serviceId,
           outcome: "manual",
-          message: deploPicks
-            ? "In this team's plan, servers are chosen for you, so the build server picked for this app was not used."
-            : "The build server picked for this app is not one this team can build on - it builds automatically instead.",
+          message: reportText(
+            deploPicks ? "target.chosenForYou" : "target.noBuild",
+            { what: "build" },
+          ),
         });
     }
     let exposedPort = p.exposedPort;
@@ -111,7 +119,11 @@ export async function resolvePlacements(
         sourceKind: "server",
         sourceName: p.serviceId,
         outcome: "manual",
-        message: `Port ${exposedPort} is not a port a database can publish (1024-65535) - the one it had on {panel} was used instead.`,
+        message: reportText("target.badPort", {
+          port: exposedPort,
+          min: MIN_USER_PORT,
+          max: MAX_PORT,
+        }),
       });
       exposedPort = undefined;
     }

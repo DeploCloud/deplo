@@ -56,7 +56,7 @@ test("a report row about the panel itself names the panel", async () => {
   const row = (await asOwner(() => getMigrationRun(runId)))!.items.find(
     (i) => i.sourceKind === "server",
   )!;
-  assert.equal(row.sourceName, "the Dokploy host");
+  assert.equal(row.sourceName, "Dokploy");
 });
 
 test("a blocked app can say where its data still is", async () => {

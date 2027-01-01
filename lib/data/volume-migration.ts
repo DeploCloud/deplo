@@ -10,6 +10,7 @@ import type {
   DroppedEntries,
 } from "../infra/agent-client/connection";
 import { mapVolumeCopyUnsupported } from "../infra/agent-client/errors";
+import { reportText } from "../migration/report-text";
 
 export async function stopStackOn(
   serverId: string,
@@ -107,9 +108,9 @@ async function carriesOneFile(agent: AgentConnection): Promise<boolean> {
   }
 }
 
-function tooOldForFiles(sourcePath: string, which: string): Error {
+function tooOldForFiles(sourcePath: string, which: "source" | "target"): Error {
   return new Error(
-    `"${sourcePath}" is a single file, and the server agent on the ${which} host is too old to copy one. Update that server's agent and run the copy again.`,
+    reportText("copy.oldAgentFile", { path: sourcePath, which }),
   );
 }
 
@@ -129,19 +130,16 @@ async function droppedNote(
   const total = dropped.links + dropped.special;
   if (total === 0) return null;
   if (!(await hasCapability(dest, DROP_REPORT_CAPABILITY))) return null;
-  const kinds = [
-    dropped.links > 0 &&
-      `${dropped.links} link${dropped.links === 1 ? "" : "s"} pointing outside it`,
-    dropped.special > 0 &&
-      `${dropped.special} device${dropped.special === 1 ? "" : "s"}, socket${dropped.special === 1 ? "" : "s"} or pipe${dropped.special === 1 ? "" : "s"}`,
-  ].filter((x): x is string => Boolean(x));
-  const named = dropped.names.slice(0, 3).join(", ");
-  const which = !named
-    ? ""
-    : kinds.length === 1
-      ? ` (${named})`
-      : `, among them ${named}`;
-  return `${total} entr${total === 1 ? "y" : "ies"} did not come across: ${kinds.join(" and ")}${which}. Deplo does not copy those - re-create them by hand if the app needs them.`;
+  return reportText("copy.leftOut", {
+    count: total,
+    what:
+      dropped.special === 0
+        ? "links"
+        : dropped.links === 0
+          ? "special"
+          : "both",
+    names: dropped.names.slice(0, 3).join(", ") || "none",
+  });
 }
 
 export interface VolumeCopyResult {
@@ -251,9 +249,7 @@ async function sourceHasData(
 
 async function relayArchive(input: {
   dest: AgentConnection;
-  // What the errors call it: `from` was read as a `noun`, `into` is where it lands.
   from: string;
-  noun: string;
   into: string;
   read: () => AsyncIterable<Buffer>;
   write: (chunks: AsyncIterable<Buffer>) => Promise<{
@@ -266,7 +262,7 @@ async function relayArchive(input: {
   onBytes?: OnBytes;
   signal?: AbortSignal;
 }): Promise<VolumeCopyResult> {
-  const { dest, from, noun, into, read, write, onBytes, signal } = input;
+  const { dest, from, into, read, write, onBytes, signal } = input;
   const hash = createHash("sha256");
   let bytes = 0;
   const head: Buffer[] = [];
@@ -292,20 +288,24 @@ async function relayArchive(input: {
     stopIfAborted(signal);
     throw attributeCopyError(e);
   }
-  if (!res.ok) throw new Error(res.error || `agent failed to import ${into}`);
+  if (!res.ok)
+    throw new Error(
+      res.error || reportText("copy.writeFailed", { target: into }),
+    );
 
   const digest = hash.digest("hex");
   if (!(await relayedArchiveHeldEntries(head)))
-    throw new Error(
-      `nothing was copied out of "${from}" - the ${noun} is empty or no longer on that host`,
-    );
+    throw new Error(reportText("copy.nothingOut", { source: from }));
   if (!res.sha256 && (await destMustProveTheCopy(dest)))
-    throw new Error(
-      `the copy of "${from}" arrived unverified: the destination host reported no digest`,
-    );
+    throw new Error(reportText("copy.unverified", { source: from }));
   if (res.sha256 && res.sha256 !== digest)
     throw new Error(
-      `the copy of "${from}" arrived corrupted: ${bytes} bytes sent, digest ${res.sha256} received instead of ${digest}`,
+      reportText("copy.corrupted", {
+        source: from,
+        bytes: String(bytes),
+        received: res.sha256,
+        sent: digest,
+      }),
     );
   if (
     res.bytesWritten != null &&
@@ -313,7 +313,11 @@ async function relayArchive(input: {
     res.bytesWritten !== bytes
   )
     throw new Error(
-      `the copy of "${from}" was truncated: ${bytes} bytes sent, ${res.bytesWritten} written`,
+      reportText("copy.truncated", {
+        source: from,
+        bytes: String(bytes),
+        written: String(res.bytesWritten),
+      }),
     );
 
   return {
@@ -344,8 +348,7 @@ export async function copyVolumeBetween(
   return relayArchive({
     dest,
     from: volumeName,
-    noun: "volume",
-    into: `the data volume "${targetName}"`,
+    into: targetName,
     read: () => source.exportVolume(volumeName),
     write: (chunks) => dest.importVolume(targetName, true, chunks),
     onBytes,
@@ -386,8 +389,7 @@ export async function copyHostPathBetween(
   const copied = await relayArchive({
     dest,
     from: sourcePath,
-    noun: "directory",
-    into: `the directory "${targetPath}"`,
+    into: targetPath,
     read: () => source.exportHostPath(sourcePath, file),
     write: (chunks) => dest.importHostPath(targetPath, true, chunks, file),
     onBytes,
@@ -414,7 +416,7 @@ export async function copyFilesBetween(
   }
   if (!res.ok)
     throw new Error(
-      res.error || `agent failed to import the files dir for "${slug}"`,
+      res.error || reportText("copy.writeFailed", { target: slug }),
     );
   return { empty: false };
 }
@@ -436,7 +438,7 @@ export async function copyImageBetween(
   }
   if (!res.ok)
     throw new Error(
-      res.error || `agent failed to load the image "${imageRef}"`,
+      res.error || reportText("copy.imageFailed", { image: imageRef }),
     );
   return res.bytesWritten;
 }

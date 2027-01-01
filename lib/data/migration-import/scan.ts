@@ -59,6 +59,7 @@ import {
   type PlanServer,
 } from "./source-machines";
 import { planMembers, type PlanMember } from "./source-people";
+import { reportText } from "../../migration/report-text";
 
 type PlanStatus = "new" | "exists" | "unsupported" | "needs_grant";
 
@@ -222,7 +223,12 @@ export async function scanMigrationSource(
           if (line.targetKind === null) {
             line.status = "unsupported";
             line.name = await nameOfService(c, svc);
-            line.notes.push(`Deplo has no ${svc.kind} engine.`);
+            line.notes.push(
+              reportText("database.engineMissing", {
+                name: line.name,
+                engine: svc.kind,
+              }),
+            );
             services[index] = line;
             return;
           }
@@ -233,9 +239,7 @@ export async function scanMigrationSource(
           } catch (e) {
             line.status = "unsupported";
             line.notes.push(
-              e instanceof Error
-                ? e.message
-                : "{panel} would not return this service.",
+              e instanceof Error ? e.message : reportText("app.notHandedOver"),
             );
             services[index] = line;
             return;
@@ -287,11 +291,10 @@ export async function scanMigrationSource(
             .map((r) => r.key);
           if (willLink.length > 0)
             line.notes.push(
-              `${willLink.join(", ")} read a shared variable on {panel}, so ${
-                willLink.length === 1
-                  ? "it becomes a link"
-                  : "they become links"
-              } to the shared variable of the same name here.`,
+              reportText("env.willLink", {
+                names: willLink.join(", "),
+                count: willLink.length,
+              }),
             );
           const refKeys = new Set(scannedRefs.map((r) => r.key));
           const templated = envNeedsInterpolation(scanned).filter(
@@ -299,7 +302,10 @@ export async function scanMigrationSource(
           );
           if (templated.length > 0)
             line.notes.push(
-              `Deplo does not resolve {panel}'s \`\${{...}}\` templating - these arrive as they are written: ${templated.join(", ")}.`,
+              reportText("env.template", {
+                names: templated.join(", "),
+                count: templated.length,
+              }),
             );
           const domains = mapDomains((detail as SourceApplication).domains, {
             isCompose,
@@ -317,14 +323,12 @@ export async function scanMigrationSource(
           ))
             line.notes.push(
               onDeploServer
-                ? `${host} is {panel}'s own temporary address. It names this machine, so it stays when the app lands here; anywhere else the app gets a temporary address of Deplo's instead, with the same routes.`
-                : `${host} is {panel}'s own temporary address - Deplo cannot take it, so this app gets a temporary address of Deplo's instead, with the same routes.`,
+                ? reportText("scan.temporaryHere", { host })
+                : reportText("scan.temporary", { host }),
             );
           for (const host of line.domains)
             if (foreignHosts.has(host))
-              line.notes.push(
-                `${host} is already routed by another team on this Deplo, so this app gets an address of Deplo's instead - same routes.`,
-              );
+              line.notes.push(reportText("scan.otherTeam", { host }));
 
           if (isCompose) {
             const yamlText = (detail as SourceCompose).composeFile ?? "";
@@ -337,9 +341,7 @@ export async function scanMigrationSource(
               mayExposePorts,
             });
             if (!yamlText.trim())
-              line.notes.push(
-                "The compose file lives in a git repository - Deplo will try to fetch the resolved file at import time.",
-              );
+              line.notes.push(reportText("scan.composeInGit"));
             line.notes.push(...adapted.changes);
             line.notes.push(...composeAdvice(adapted.compose));
             if (blocked.length > 0 && line.status === "new") {
@@ -357,11 +359,9 @@ export async function scanMigrationSource(
             if (wantedPorts.value.length > 0 && !mayExposePorts) {
               line.status = line.status === "exists" ? "exists" : "needs_grant";
               line.notes.push(
-                `Publishes ${wantedPorts.value
-                  .map((p) => p.published)
-                  .join(
-                    ", ",
-                  )} on the host, which needs the publish-ports grant - without it the app still comes across, those ports do not.`,
+                reportText("scan.needsPorts", {
+                  ports: wantedPorts.value.map((p) => p.published).join(", "),
+                }),
               );
             }
             line.notes.push(...unsupportedNotes(app));
@@ -370,9 +370,7 @@ export async function scanMigrationSource(
               !mayMountHost
             ) {
               line.status = line.status === "exists" ? "exists" : "needs_grant";
-              line.notes.push(
-                "Has a bind mount of a host folder, which needs the host-volumes grant - without it the app still comes across, that one folder does not.",
-              );
+              line.notes.push(reportText("scan.needsFolder"));
             }
           }
           services[index] = line;

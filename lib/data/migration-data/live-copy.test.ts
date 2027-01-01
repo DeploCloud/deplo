@@ -172,9 +172,9 @@ test("a copy without stopping leaves the app serving over there and says the cop
   const report = (await reportOf(runId)).join("\n");
   assert.match(
     report,
-    /kept running on Deplo at old.deplo.test while it was read/,
+    /kept running on Deplo \(old\.deplo\.test\) during the copy/,
   );
-  assert.match(report, /still serves on Deplo at old.deplo.test/);
+  assert.match(report, /still answers visitors on Deplo \(old\.deplo\.test\)/);
   assert.doesNotMatch(report, /stopped on both sides/);
 });
 
@@ -200,9 +200,12 @@ test("a database copied without stopping comes over as a dump encrypted to a key
     "the database here keeps running to take the dump",
   );
   const report = (await reportOf(runId)).join("\n");
-  assert.match(report, /blink-db is up on the copied data - 7 tables/);
-  assert.match(report, /snapshot of blink-db taken while it kept running/);
-  assert.match(report, /still serves on Deplo at old.deplo.test/);
+  assert.match(report, /blink-db is running on the copied data, with 7 tables/);
+  assert.match(
+    report,
+    /holds the data blink-db had when the copy was made, while it kept running/,
+  );
+  assert.match(report, /still in use on Deplo \(old\.deplo\.test\)/);
 });
 
 test("a dump that does not restore fails the copy and stops nothing over there", async () => {
@@ -228,6 +231,6 @@ test("an old Deplo that cannot dump says so and stops nothing", async () => {
   assert.equal(panel.asked.includes("stop:src_db"), false);
   assert.match(
     res.notes.join(" "),
-    /old.deplo.test is too old to hand over a database while it keeps running/,
+    /old\.deplo\.test\) is too old to copy a database while it keeps running/,
   );
 });

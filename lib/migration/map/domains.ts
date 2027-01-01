@@ -3,6 +3,7 @@ import type { CertProvider, DomainEntrypoint } from "../../types/domain";
 import type { SourceDomain, SourceDomainRules } from "../model";
 
 import type { Mapped } from "./source-platform";
+import { reportText } from "../report-text";
 
 const THROWAWAY_HOST_RE =
   /(^|\.)(traefik\.me|sslip\.io|nip\.io|deplo\.site|localhost)$/i;
@@ -56,22 +57,22 @@ export function mapDomains(
     let certProvider: CertProvider = "none";
     if (d.certificateType === "letsencrypt") certProvider = "letsencrypt";
     else if (d.certificateType === "custom" && !d.nativeRules)
-      notes.push(
-        `${host} uses a custom certificate resolver on {panel}. Imported without a certificate - pick one in Domains.`,
-      );
+      notes.push(reportText("domain.customCertificate", { host }));
 
     const path = (d.path ?? "/").trim();
     const pathPrefix = path === "/" ? "" : path;
     const internal = (d.internalPath ?? "").trim();
     if (internal && internal !== "/")
       notes.push(
-        `${host} rewrites the path to ${internal} before the container sees it. Deplo forwards the path as it is (or strips the prefix), so the app now receives ${pathPrefix || "/"} - check that it serves that.`,
+        reportText("domain.pathRewrite", {
+          host,
+          internal,
+          path: pathPrefix || "/",
+        }),
       );
     const custom = (d.customEntrypoint ?? "").trim();
     if (custom && custom !== "web" && custom !== "websecure")
-      notes.push(
-        `${host} answered on {panel}'s "${custom}" entrypoint. Deplo has only web and websecure, so it comes across on websecure - open that port on this app if it needs one.`,
-      );
+      notes.push(reportText("domain.entrypoint", { host, entrypoint: custom }));
     const service = opts.isCompose ? d.serviceName?.trim() || null : null;
     const read =
       opts.isCompose && service
@@ -81,8 +82,12 @@ export function mapDomains(
     if (opts.isCompose && d.port == null && opts.fallbackPort == null)
       notes.push(
         port == null
-          ? `${host} has no container port set - Deplo needs one for a compose stack.`
-          : `${host} carried no container port on {panel}, so Deplo routes it to ${service} on port ${port} - what that service publishes, or the usual web port. Change it under Domains if it answers somewhere else.`,
+          ? reportText("domain.noPort", { host })
+          : reportText("domain.guessedPort", {
+              host,
+              service: service ?? "",
+              port: String(port),
+            }),
       );
 
     out.push({

@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage } from "../../utils";
 import { isInstanceAdmin, requireActiveTeamId } from "../../membership";
 import type { MappedDomain } from "../../migration/map/domains";
 import type { SourceDomain } from "../../migration/model";
@@ -11,6 +10,11 @@ import { updateDomain } from "../domains/crud";
 import { parseCertificate } from "../certificates/pem";
 import { saveFoundCertificates } from "../certificates/store";
 import { covers, loadCertificates } from "../certificates/uses";
+import {
+  reason,
+  reportText,
+  type ReportKey,
+} from "../../migration/report-text";
 
 // A middleware lives on the proxy, not on the domain: one missing here leaves the domain answering nothing.
 export async function noteDomainMiddlewares(
@@ -21,7 +25,10 @@ export async function noteDomainMiddlewares(
     if (d.middlewares?.length)
       notes.push(
         blocker(
-          `${d.name} uses the Middlewares ${d.middlewares.join(", ")}, which were set up on {panel}'s server. Unless they are set up on this server too, ${d.name} does not answer - set them up, or remove them under Domains.`,
+          reportText("domains.middlewares", {
+            host: d.name,
+            names: d.middlewares.join(", "),
+          }),
         ),
       );
 }
@@ -34,27 +41,27 @@ export function noteLeftRules(
 ): void {
   const r = from.rules;
   if (!r) return;
-  const left = [
-    r.corsOrigins?.length
-      ? `Allowed origins (${r.corsOrigins.join(", ")})`
-      : "",
-    r.securityHeaders === false ? "Security headers off" : "",
-    r.proxied ? "Behind a proxy" : "",
-    r.middlewares?.length ? `Middlewares (${r.middlewares.join(", ")})` : "",
-  ].filter(Boolean);
-  if (left.length > 0)
+  const off = r.securityHeaders === false;
+  if (r.corsOrigins?.length || off || r.proxied || r.middlewares?.length)
     notes.push(
-      `${from.host}'s settings did not move to ${to}: ${left.join(", ")}. Set them on ${to} under Domains if the app needs them there.`,
+      reportText("domains.rulesLeft", {
+        host: from.host,
+        address: to,
+        origins: r.corsOrigins?.join(", ") || "none",
+        headers: off ? "off" : "on",
+        proxied: r.proxied ? "on" : "off",
+        middlewares: r.middlewares?.join(", ") || "none",
+      }),
     );
 }
 
-const WITHHELD: Record<string, string> = {
-  admin:
-    "only an instance admin's token on {panel} hands a certificate's key over",
-  missing: "{panel} no longer has a certificate for it",
-  unreadable: "{panel} could not read its server's certificates",
-  old: "{panel} is too old to hand certificates over",
+const WITHHELD: Record<string, ReportKey> = {
+  admin: "certificate.adminToken",
+  missing: "certificate.gone",
+  unreadable: "certificate.unreadable",
+  old: "certificate.tooOld",
 };
+const withheldWhy = (why: string) => reportText(WITHHELD[why] ?? "reason.none");
 
 // Before the domains land: one with a certificate shared with this team stays "custom", any other lands without one.
 export async function landDomainCertificates(
@@ -66,8 +73,6 @@ export async function landDomainCertificates(
   const teamId = await requireActiveTeamId();
   const admin = await isInstanceAdmin();
   let certs = admin ? await loadCertificates() : [];
-  const upload =
-    "An instance admin can upload it under Settings → Certificates, then set the domain to use it";
   for (const d of wanted) {
     const cert = d.rules!.certificate!;
     if (certs.some((c) => covers(c, d.host, teamId))) {
@@ -75,13 +80,16 @@ export async function landDomainCertificates(
       d.entrypoint = "websecure";
       if ("withheld" in cert)
         notes.push(
-          `${d.host} keeps the certificate this Deplo already has for it; the one on {panel} did not come across (${WITHHELD[cert.withheld]}).`,
+          reportText("certificate.kept", {
+            host: d.host,
+            error: withheldWhy(cert.withheld),
+          }),
         );
       continue;
     }
     let why: string;
-    if ("withheld" in cert) why = WITHHELD[cert.withheld] ?? "refused";
-    else if (!admin) why = "only an instance admin can add a certificate here";
+    if ("withheld" in cert) why = withheldWhy(cert.withheld);
+    else if (!admin) why = reportText("certificate.adminHere");
     else
       try {
         await saveFoundCertificates([parseCertificate(cert)], {
@@ -92,19 +100,15 @@ export async function landDomainCertificates(
         if (certs.some((c) => covers(c, d.host, teamId))) {
           d.certProvider = "custom";
           d.entrypoint = "websecure";
-          notes.push(
-            `${d.host}'s own certificate is now in this Deplo's certificates, shared with this team. Nothing renews it automatically, so upload the next one there when it expires.`,
-          );
+          notes.push(reportText("certificate.saved", { host: d.host }));
           continue;
         }
-        why = "the same certificate is here, but not shared with this team";
+        why = reportText("certificate.notShared");
       } catch (e) {
-        why = errorMessage(e, "refused");
+        why = reason(e);
       }
     notes.push(
-      blocker(
-        `${d.host} served its own certificate on {panel}, and it did not come across (${why}). Until it is here, ${d.host} has no valid certificate. ${upload}.`,
-      ),
+      blocker(reportText("certificate.lost", { host: d.host, error: why })),
     );
   }
 }
@@ -123,19 +127,20 @@ export async function landDomainRedirects(
       (r) => r.name === to && !r.redirectTo,
     );
     const why = !target
-      ? `${to} did not come across under that name`
+      ? reportText("redirect.targetMissing", { host: to })
       : wwwCounterpart(to) !== host
-        ? "Deplo redirects a host only to its www twin"
+        ? reportText("redirect.onlyWww")
         : null;
     try {
       if (why) throw new Error(why);
       await updateDomain(target!.id, { www: "toThis" });
     } catch (e) {
       notes.push(
-        `${host} redirected to ${to} on {panel}, and that redirect did not come across (${errorMessage(
-          e,
-          "refused",
-        )}). Add ${host} under Domains if you still need it.`,
+        reportText("redirect.lost", {
+          host,
+          address: to,
+          error: reason(e),
+        }),
       );
     }
   }

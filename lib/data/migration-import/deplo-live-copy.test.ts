@@ -131,10 +131,10 @@ test("a copy that keeps the source running lands every job already paused, and s
     { crons: ["report:false", "vacuum:false"], backups: ["0 3 * * *:false"] },
     lines,
   );
-  assert.match(lines, /1 cron came across paused: web keeps running/);
+  assert.match(lines, /1 cron job came across paused: web keeps running/);
   assert.match(
     lines,
-    /1 cron and 1 backup schedule came across paused: main keeps running/,
+    /1 cron job and 1 backup schedule came across paused: main keeps running/,
   );
   assert.doesNotMatch((await blockingLines(runId)).join("\n"), /paused/);
 });

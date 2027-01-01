@@ -18,6 +18,7 @@ import type {
 } from "../model";
 
 import { type Mapped, truncate } from "./source-platform";
+import { reportText } from "../report-text";
 
 type ResourceInput = {
   [K in keyof ResourceLimits]?: ResourceLimits[K] | null;
@@ -65,21 +66,17 @@ export function mapBuildSettings(
 
   const command = app.command?.trim();
   if (command && app.sourceType === "docker") {
-    notes.push(
-      `Ran with the command "${truncate(command, 80)}" on {panel}. Deplo runs the image's own command; set it in the image or turn the app into a compose stack to keep it.`,
-    );
+    notes.push(reportText("app.command", { command: truncate(command, 80) }));
   } else if (command) {
     build.startCommand = command;
     if (buildMethod === "dockerfile")
       notes.push(
-        `Container command "${truncate(command, 80)}" became the start command. A Dockerfile keeps its own CMD.`,
+        reportText("app.startCommand", { command: truncate(command, 80) }),
       );
   }
 
   if ((app.replicas ?? 1) > 1)
-    notes.push(
-      `Runs ${app.replicas} replicas on {panel}. It arrives with one: raise Replicas under its Advanced settings to run more.`,
-    );
+    notes.push(reportText("app.replicas", { count: app.replicas ?? 1 }));
 
   return { value: build, notes };
 }
@@ -161,19 +158,17 @@ export function mapResources(row: {
   const memoryReservationMb = parseMemoryMb(row.memoryReservation);
   const cpuMilli = parseCpuMilli(row.cpuLimit);
 
-  for (const [label, raw, parsed] of [
-    ["Memory limit", row.memoryLimit, memoryMb],
-    ["Memory reservation", row.memoryReservation, memoryReservationMb],
-    ["CPU limit", row.cpuLimit, cpuMilli],
+  for (const [what, raw, parsed] of [
+    ["memory", row.memoryLimit, memoryMb],
+    ["reservation", row.memoryReservation, memoryReservationMb],
+    ["cpu", row.cpuLimit, cpuMilli],
   ] as const)
     if (raw?.trim() && parsed == null && !isNoLimit(raw))
-      notes.push(
-        `${label} "${raw.trim()}" is not a value Deplo can read - set it by hand.`,
-      );
+      notes.push(reportText("app.limitUnread", { what, value: raw.trim() }));
 
   if (row.cpuReservation?.trim() && !isNoLimit(row.cpuReservation))
     notes.push(
-      `CPU reservation "${row.cpuReservation.trim()}" is a Swarm placement hint. Deplo has no equivalent, so it is not imported.`,
+      reportText("app.cpuReservation", { value: row.cpuReservation.trim() }),
     );
 
   const reservation =
@@ -183,9 +178,7 @@ export function mapResources(row: {
       ? null
       : memoryReservationMb;
   if (reservation !== memoryReservationMb)
-    notes.push(
-      "Memory reservation is above the limit on {panel} - not imported.",
-    );
+    notes.push(reportText("app.reservationAboveLimit"));
 
   if (memoryMb == null && reservation == null && cpuMilli == null)
     return { value: null, notes };
@@ -214,7 +207,11 @@ export function mapPorts(app: SourceApplication): Mapped<PublishedPort[]> {
     const spec = `${p.publishedPort}->${p.targetPort}/${protocol}`;
     if (!isValidExposePort(published) || !Number.isInteger(target)) {
       notes.push(
-        `${spec} on {panel} is not a port Deplo can publish (${MIN_USER_PORT}-${MAX_PORT}) - add a domain instead, or publish it on a higher port under Settings -> Advanced.`,
+        reportText("app.portRefused", {
+          port: spec,
+          min: String(MIN_USER_PORT),
+          max: String(MAX_PORT),
+        }),
       );
       continue;
     }
@@ -268,25 +265,18 @@ export function swarmHealthCheck(spec: unknown): HealthCheck | null {
 export function unsupportedNotes(app: SourceApplication): string[] {
   const notes: string[] = [];
   if ((app.redirects ?? []).length > 0)
-    notes.push(
-      `${app.redirects!.length} redirect rule(s) on {panel} - Deplo has no redirect list, use a domain per host.`,
-    );
-  const swarm = (
-    [
-      ["healthCheckSwarm", "a health check"],
-      ["placementSwarm", "placement constraints"],
-      ["labelsSwarm", "service labels"],
-      ["ulimitsSwarm", "ulimits"],
-    ] as const
-  ).filter(
-    ([key]) =>
+    notes.push(reportText("app.redirects", { count: app.redirects!.length }));
+  for (const [key, what] of [
+    ["healthCheckSwarm", "health"],
+    ["placementSwarm", "placement"],
+    ["labelsSwarm", "labels"],
+    ["ulimitsSwarm", "ulimits"],
+  ] as const)
+    if (
       hasSwarmValue(app[key]) &&
-      !(key === "healthCheckSwarm" && swarmHealthCheck(app[key])),
-  );
-  if (swarm.length > 0)
-    notes.push(
-      `Swarm settings on {panel} (${swarm.map(([, label]) => label).join(", ")}) have no equivalent here - Deplo runs an app through compose, not Swarm.`,
-    );
+      !(key === "healthCheckSwarm" && swarmHealthCheck(app[key]))
+    )
+      notes.push(reportText("app.swarm", { what }));
   return notes;
 }
 

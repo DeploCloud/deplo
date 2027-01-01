@@ -42,7 +42,7 @@ import {
 import { putSourcesBack, stopWanted, stopped } from "./stop";
 import { instanceFrozen } from "../deplo-move/freeze";
 import { UserError } from "../../i18n/user-error";
-import { errorMessage } from "../../utils";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 let timer: ReturnType<typeof setInterval> | null = null;
 
@@ -52,9 +52,7 @@ const handOverFailures = new Map<string, number>();
 
 class TokenGone extends Error {
   constructor() {
-    super(
-      "The API token that started this migration was revoked, expired or lost access to this team, so Deplo stopped it.",
-    );
+    super(reportText("run.tokenGone"));
   }
 }
 
@@ -63,7 +61,7 @@ async function asActor<T>(
   row: Pick<RunRow, "actorUserId" | "actorTokenId" | "teamId">,
   fn: () => Promise<T>,
 ): Promise<T> {
-  if (!row.actorUserId) throw new Error("This run has no one to act as.");
+  if (!row.actorUserId) throw new Error(reportText("run.cannotResume"));
   if (!row.actorTokenId)
     return runWithIdentity({ userId: row.actorUserId, teamId: row.teamId }, fn);
   const identity = await identityForTokenId(row.actorTokenId, row.teamId);
@@ -122,7 +120,9 @@ async function promoteQueuedRuns(): Promise<void> {
     if (siblings.some((s) => s.status === "running")) continue;
     const before = siblings.filter((s) => s.status !== "queued").pop();
     if (before && before.status !== "done") {
-      const why = `The team before this one ${before.status === "stopped" ? "was stopped" : "did not finish"}, so the rest of the migration did not start.`;
+      const why = reportText("run.teamBefore", {
+        reason: before.status === "stopped" ? "stopped" : "unfinished",
+      });
       await cancelQueuedRuns(sessionId, why);
       if (before.actorUserId)
         await asActor(before, () =>
@@ -133,10 +133,7 @@ async function promoteQueuedRuns(): Promise<void> {
       continue;
     }
     if (!next.actorUserId) {
-      await cancelQueuedRuns(
-        sessionId,
-        "This team was queued by a run Deplo can no longer resume.",
-      );
+      await cancelQueuedRuns(sessionId, reportText("run.cannotResume"));
       continue;
     }
     try {
@@ -155,7 +152,7 @@ async function promoteQueuedRuns(): Promise<void> {
       handOverFailures.delete(next.id);
       await cancelQueuedRuns(
         sessionId,
-        `The machines of the team before could not be handed to this one, so the rest of the migration did not start: ${errorMessage(e, "it was refused")}`,
+        reportText("run.serversNotPassed", { error: reason(e) }),
       );
       continue;
     }
@@ -244,23 +241,22 @@ async function failRun(row: RunRow, why: string): Promise<void> {
   } catch (e) {
     if (e instanceof TokenGone)
       await appendRunItem(row.id, panelNameFor(row), {
-        path: "Migration",
+        path: reportText("label.migration"),
         sourceKind: "run",
         sourceName: "Migration",
         outcome: "manual",
-        message:
-          "Nothing it created here was removed, because the API token that started it no longer works. Delete what you do not want to keep yourself.",
+        message: reportText("run.notUndone"),
       });
     else console.error("[migration] undo after failure", row.id, "failed:", e);
   }
   const back = await sourcesBackAsActor(row);
   if (back)
     await appendRunItem(row.id, panelNameFor(row), {
-      path: "Migration",
+      path: reportText("label.migration"),
       sourceKind: "run",
       sourceName: "Migration",
       outcome: "manual",
-      message: back.trim(),
+      message: back,
     });
 }
 
@@ -279,13 +275,15 @@ export async function settleCutDataPhase(
   const copied = await servicesCopiedInRun(row.id);
   const back = await sourcesBackAsActor(row, (id) => copied.has(id));
   await appendRunItem(row.id, panelNameFor(row), {
-    path: "Migration",
+    path: reportText("label.migration"),
     sourceKind: "run",
     sourceName: "Migration",
     outcome: "manual",
-    message: held
-      ? `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. The lines above name every service whose data did not come across; each one refuses to deploy until you bring its data over yourself or choose "Deploy anyway" on its page.${back}`
-      : `The data step stopped: ${why} Everything already created here was kept - nothing was rolled back. Deplo could not hold back the services whose data did not come across, so they can deploy on empty storage: bring their data over before anyone deploys them.${back}`,
+    message: lines(
+      reportText("run.dataCut", { error: why.replace(/\.$/, "") }),
+      reportText(held ? "run.held" : "run.notHeld"),
+      back,
+    ),
   });
 }
 
@@ -294,15 +292,13 @@ async function sourcesBackAsActor(
   keep?: (serviceId: string) => boolean,
 ): Promise<string> {
   // The key is the panel's own, so a token revoked here does not leave the old side down.
-  const back = await asActor(row, () => putSourcesBack(row, keep)).catch(() =>
+  return asActor(row, () => putSourcesBack(row, keep)).catch(() =>
     putSourcesBack(row, keep),
   );
-  return back && ` ${back}`;
 }
 
 async function advance(row: RunRow): Promise<void> {
-  if (!row.actorUserId)
-    throw new Error("This run was started before Deplo could resume one.");
+  if (!row.actorUserId) throw new Error(reportText("run.cannotResume"));
   await beat(row.id);
   const heart = setInterval(() => {
     void beat(row.id).catch(() => {});

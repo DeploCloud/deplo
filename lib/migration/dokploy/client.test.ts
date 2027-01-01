@@ -84,7 +84,7 @@ test("a network the PANEL attached is reported, not silently dropped", async (t)
   });
   const stack = await dokployClient(cred).getService("compose", "c1");
   assert.deepEqual(stack.platformNotes, [
-    "Attached on {panel} to shared-net, a network on the server rather than part of this app - here every app in the same Environment already shares one network.",
+    "On {panel} it was attached to shared-net, a network of the whole server and not of this app. Here every app in the same Environment already shares one network.",
   ]);
 
   routes({
@@ -269,7 +269,7 @@ test("a connection failure says which one it was", () => {
     );
 
   assert.match(withCode("ECONNREFUSED"), /Nothing is listening/);
-  assert.match(withCode("ECONNREFUSED"), /:3000/);
+  assert.match(withCode("ECONNREFUSED"), /uses 3000/);
   assert.match(withCode("ENOTFOUND"), /does not resolve/);
   assert.match(withCode("ERR_SSL_WRONG_VERSION_NUMBER"), /not over https/);
   assert.match(withCode("CERT_HAS_EXPIRED"), /certificate/);
@@ -304,7 +304,7 @@ test("an https IP with a bad certificate is told it is the wrong field", () => {
     );
 
   const onIp = certFail("https://198.51.100.151");
-  assert.match(onIp, /issued for the panel's NAME/);
+  assert.match(onIp, /issued for a name/);
   assert.match(onIp, /asked for at the next step/);
 
   const onName = certFail("https://dokploy.acme.com");

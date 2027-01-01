@@ -2,6 +2,7 @@ import { parseEnvBlob } from "../../map/env";
 import type { SourceDatabase, SourceDbKind } from "../../model";
 import type { CoolifyExtras } from "./extras";
 import type { CoolifyDatabase } from "../api-types";
+import { reportText } from "../../report-text";
 
 const DB_KIND: Record<string, SourceDbKind> = {
   postgresql: "postgres",
@@ -118,9 +119,7 @@ export function coolifyDatabase(
   const conf = (row as Record<string, unknown>)[`${kind}_conf`];
   const confNote =
     typeof conf === "string" && conf.trim()
-      ? [
-          `Ran with a custom ${kind} configuration on {panel} that did not come across. Add it under Settings > Advanced once the database is here.`,
-        ]
+      ? [reportText("database.config", { engine: kind })]
       : [];
   return {
     [`${kind}Id`]: row.uuid,

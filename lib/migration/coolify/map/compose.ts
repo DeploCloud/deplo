@@ -9,6 +9,7 @@ import type { CoolifyExtras } from "./extras";
 import { coolifyGitUrl } from "./git-source";
 import { coolifyNotes } from "./platform-notes";
 import type { CoolifyApplication, CoolifyService } from "../api-types";
+import { reportText } from "../../report-text";
 
 function fileNamesFromCompose(compose: string | null): Map<string, string> {
   const out = new Map<string, string>();
@@ -46,10 +47,7 @@ export function coolifyCompose(
   const notes: string[] = [];
   const raw = row.docker_compose_raw?.trim() ? row.docker_compose_raw : null;
   const parsed = row.docker_compose?.trim() ? row.docker_compose : null;
-  if (!raw && parsed)
-    notes.push(
-      "The compose file that came across is {panel}'s rendered copy, not the one you wrote - read it before deploying.",
-    );
+  if (!raw && parsed) notes.push(reportText("compose.rendered"));
   const app = row as CoolifyApplication;
   // A one-click service has no fqdn column at all: its address lives in the SERVICE_FQDN_* variables.
   const magic = coolifyServiceFqdns(
@@ -69,7 +67,10 @@ export function coolifyCompose(
   );
   if (app.fqdn?.trim() && onCompose.service)
     notes.push(
-      `{panel} kept this stack's address on the application rather than on a service, so Deplo routes it to "${onCompose.service}"${onCompose.port ? ` on port ${onCompose.port}` : ""} - the only one that exposes a port. Change it under Domains if that is the wrong container.`,
+      reportText("compose.stackAddress", {
+        service: onCompose.service,
+        port: onCompose.port ? String(onCompose.port) : "none",
+      }),
     );
   return {
     value: {

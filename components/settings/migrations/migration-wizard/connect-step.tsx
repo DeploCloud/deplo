@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { Server as ServerIcon, TriangleAlert, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { SELF_PANEL_REFUSAL } from "@/lib/migration/self";
 import { docsUrl } from "@/lib/docs";
 import { useBrand } from "@/components/brand/brand-provider";
 import { Button } from "@/components/ui/button";
@@ -74,6 +73,7 @@ export function ConnectStep({
   forcedKind,
   setForcedKind,
   scanError,
+  answeredBy,
   queue,
   targetTeams,
   adding,
@@ -95,6 +95,7 @@ export function ConnectStep({
   forcedKind: SourceKind | null;
   setForcedKind: (v: SourceKind | null) => void;
   scanError: string | null;
+  answeredBy?: string;
   queue: QueuedTeam[];
   targetTeams: TargetTeam[];
   adding: boolean;
@@ -311,8 +312,7 @@ export function ConnectStep({
                 hidden={
                   takeover ||
                   queue.length > 0 ||
-                  scanError === SELF_PANEL_REFUSAL ||
-                  /^That (is a )?Deplo\b/.test(scanError) ||
+                  answeredBy === "deplo" ||
                   /^deplo_/.test(apiKey.trim())
                 }
               >

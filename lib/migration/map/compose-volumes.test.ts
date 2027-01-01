@@ -45,7 +45,7 @@ test("adaptComposeForDeplo declares a volume the file only mounts", () => {
   assert.match(compose, /^volumes:\n  data: null$/m);
   assert.equal(compose.match(/- data:\/data/g)?.length, 1);
   assert.equal(changes.length, 1);
-  assert.match(changes[0], /^data is declared at the top/);
+  assert.match(changes[0], /^data is now declared at the end/);
   assert.doesNotMatch(compose, /\n {2}\.\/conf:/);
   assert.doesNotMatch(compose, /\n {2}\/var:/);
 });

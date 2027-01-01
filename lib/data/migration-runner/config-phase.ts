@@ -17,6 +17,7 @@ import { beat, setProgress } from "./heartbeat";
 import type { RunCredential, RunRow } from "./runner-state";
 import { panelNameFor } from "./runner-state";
 import { stopped } from "./stop";
+import { reason, reportText } from "../../migration/report-text";
 
 async function assertMachinesAnswer(row: RunRow): Promise<void> {
   const ids = new Set(
@@ -32,16 +33,16 @@ async function assertMachinesAnswer(row: RunRow): Promise<void> {
     (await listServersForTeam(row.teamId)).map((s) => [s.id, s.name]),
   );
   for (const id of ids) {
-    if (!known.has(id))
-      throw new Error(
-        "A machine this run was given is no longer this team's. Nothing was created.",
-      );
+    if (!known.has(id)) throw new Error(reportText("run.serverGone"));
     const server = await probeServerHealth(id, { force: true });
     if (server.status !== "online")
       throw new Error(
-        `${known.get(id) ?? "A machine"} is not answering: ${
-          server.statusMessage || "no answer"
-        }. Nothing was created.`,
+        reportText("run.serverDown", {
+          server: known.get(id)!,
+          error: server.statusMessage
+            ? reason(new Error(server.statusMessage))
+            : reportText("reason.none"),
+        }),
       );
   }
 }
@@ -120,8 +121,7 @@ export async function runConfigPhase(
     sourceKind: "organization",
     sourceName: row.orgName || "{panel}",
     outcome: "skipped",
-    message:
-      "An API key belongs to one organization, so this import covers that one only. Anything under another organization on {panel} needs a second import with a key from it.",
+    message: reportText("run.oneOrganization"),
   });
 
   for (const g of pending) {
@@ -152,9 +152,7 @@ export async function runConfigPhase(
         message: why,
       });
       if (++inARow >= 2)
-        throw new Error(
-          `Two projects in a row failed the same way, so Deplo stopped. Last error: ${why}`,
-        );
+        throw new Error(reportText("run.twoFailed", { error: reason(e) }));
     }
     done += g.rowIds.length;
     await setProgress(row.id, { doneSteps: done });
@@ -174,15 +172,12 @@ export async function runConfigPhase(
       ),
     )
     .limit(1);
-  if (!landed)
-    throw new Error(
-      "Nothing came across, so Deplo stopped before touching any data. The report says what refused.",
-    );
+  if (!landed) throw new Error(reportText("run.nothingCame"));
 
   if (await stopped(row.id)) return;
   await setProgress(row.id, {
     phase: "data",
     doneSteps: 0,
-    stepLabel: "Reading the volumes",
+    stepLabel: reportText("label.readingStorage"),
   });
 }

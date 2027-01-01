@@ -249,7 +249,7 @@ test("a custom role comes across, and members already here get it and their fold
     [["folder", big.id, ["deploy_apps", "view"]]],
   );
   const lines = (await reportLines(runId)).join("\n");
-  assert.match(lines, /Frank.*Deployers/);
+  assert.match(lines, /Frank[^]*Deployers/);
   assert.doesNotMatch(lines, /Dana[^\n]*restor/);
 });
 
@@ -347,7 +347,7 @@ test("an older Deplo that sends no access says so", async () => {
   await bringMembers(runId);
   assert.match(
     (await reportLines(runId)).join("\n"),
-    /too old to send its roles/,
+    /too old to hand over its roles/,
   );
 });
 

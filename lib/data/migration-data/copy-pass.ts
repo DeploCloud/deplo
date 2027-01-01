@@ -23,6 +23,8 @@ import { copiedInRun, pathsOverlap, runTwinFor } from "./host-path-clashes";
 import type { Landed } from "./landed-targets";
 import type { DataSource } from "./source-data-host";
 import type { SourceService } from "./source-services";
+import { lines, reason, reportText } from "../../migration/report-text";
+import { withPanel } from "../../migration/map/source-platform";
 
 export interface CopyTally {
   moved: number;
@@ -98,7 +100,12 @@ async function recordEmpty(
   if (copied.missing && ctx.running) {
     ctx.tally.notCopied++;
     ctx.tally.lost.push(
-      `${sourceName} (${mountPath}): not on the machine ${ctx.panel} says ${ctx.svc.name} runs on`,
+      reportText("copy.notThere", {
+        source: sourceName,
+        path: mountPath,
+        panel: ctx.panel,
+        service: ctx.svc.name,
+      }),
     );
   }
   await record(
@@ -117,11 +124,17 @@ async function recordCopied(
   message: string,
 ): Promise<void> {
   ctx.tally.moved++;
-  const live =
-    ctx.live && ctx.running
-      ? ` ${ctx.svc.name} kept running on {panel} while it was read, so anything written to it during the copy may be missing or half-written here.`
-      : "";
-  await record(ctx, sourceName, "created", message + live);
+  await record(
+    ctx,
+    sourceName,
+    "created",
+    lines(
+      message,
+      ctx.live &&
+        ctx.running &&
+        reportText("copy.live", { service: ctx.svc.name }),
+    ),
+  );
 }
 
 async function recordFailure(
@@ -133,9 +146,13 @@ async function recordFailure(
   if (isCopyAborted(e)) throw e;
   ctx.tally.failed++;
   if (isHostGone(e)) ctx.tally.sourceGone = true;
-  const message = e instanceof Error ? e.message : "the copy failed";
-  ctx.notes.push(`${sourceName}: ${message}`);
-  ctx.tally.lost.push(`${sourceName} (${mountPath}): ${message}`);
+  const message = reportText("copy.failed", {
+    source: sourceName,
+    path: mountPath,
+    error: reason(e),
+  });
+  ctx.notes.push(message);
+  ctx.tally.lost.push(withPanel(message, ctx.panel));
   await record(ctx, sourceName, "failed", message);
 }
 
@@ -165,16 +182,26 @@ export async function copyPairedVolumes(
           pair.sourceVolume,
           pair.mountPath,
           copied,
-          `${pair.sourceVolume} holds nothing on {panel}, so ${pair.targetVolume} (${pair.mountPath}) was left as it is.`,
+          reportText("copy.empty", {
+            source: pair.sourceVolume,
+            target: pair.targetVolume,
+            path: pair.mountPath,
+          }),
         );
         continue;
       }
       await recordCopied(
         ctx,
         pair.sourceVolume,
-        `Copied ${formatBytes(copied.bytes)} (compressed) into ${pair.targetVolume} (${pair.mountPath}).` +
-          (pair.note ? ` ${pair.note}` : "") +
-          (copied.dropped ? ` ${copied.dropped}` : ""),
+        lines(
+          reportText("copy.done", {
+            size: formatBytes(copied.bytes),
+            target: pair.targetVolume,
+            path: pair.mountPath,
+          }),
+          pair.note,
+          copied.dropped,
+        ),
       );
     } catch (e) {
       await recordFailure(ctx, pair.sourceVolume, pair.mountPath, e);
@@ -191,9 +218,12 @@ export async function copyBindMounts(
   for (const bind of binds) {
     // The source path is the panel's word even when it lands under the stack.
     if (!mayCopyHostPaths) {
-      const message = `${bind.sourcePath} is a host directory (mounted at ${bind.mountPath}). Copying one needs instance admin and the host-volumes permission, so its contents did not come over.`;
+      const message = reportText("path.needsAdmin", {
+        path: bind.sourcePath,
+        mountPath: bind.mountPath,
+      });
       ctx.tally.notCopied++;
-      ctx.tally.lost.push(`${bind.sourcePath} (${bind.mountPath}): ${message}`);
+      ctx.tally.lost.push(message);
       await record(ctx, bind.sourcePath, "manual", message);
       continue;
     }
@@ -205,7 +235,7 @@ export async function copyBindMounts(
         ctx,
         bind.sourcePath,
         "skipped",
-        `${bind.sourcePath} is already on this machine at the same path - nothing to copy.`,
+        reportText("path.samePlace", { path: bind.sourcePath }),
       );
       continue;
     }
@@ -219,7 +249,10 @@ export async function copyBindMounts(
           ctx,
           bind.sourcePath,
           "skipped",
-          `${bind.targetPath} is shared with ${clash.name} and was already copied for it in this run.`,
+          reportText("path.sharedCopied", {
+            path: bind.targetPath,
+            app: clash.name,
+          }),
         );
         continue;
       }
@@ -227,7 +260,7 @@ export async function copyBindMounts(
       ctx.tally.notCopied++;
       const message = sharedPathNote(clash, bind.targetPath);
       ctx.notes.push(blocker(message));
-      ctx.tally.lost.push(`${bind.sourcePath} (${bind.mountPath}): ${message}`);
+      ctx.tally.lost.push(message);
       await record(ctx, bind.sourcePath, "manual", message, true);
       continue;
     }
@@ -246,15 +279,26 @@ export async function copyBindMounts(
           bind.sourcePath,
           bind.mountPath,
           copied,
-          `${bind.sourcePath} is empty on {panel}, so ${bind.targetPath} was left as it is.`,
+          reportText("copy.empty", {
+            source: bind.sourcePath,
+            target: bind.targetPath,
+            path: bind.mountPath,
+          }),
         );
         continue;
       }
       await recordCopied(
         ctx,
         bind.sourcePath,
-        `Copied ${formatBytes(copied.bytes)} (compressed) into ${bind.targetPath} (${bind.mountPath}), a host ${copied.file ? "file" : "directory"}.` +
-          (copied.dropped ? ` ${copied.dropped}` : ""),
+        lines(
+          reportText("copy.donePath", {
+            size: formatBytes(copied.bytes),
+            target: bind.targetPath,
+            path: bind.mountPath,
+            kind: copied.file ? "file" : "folder",
+          }),
+          copied.dropped,
+        ),
       );
     } catch (e) {
       await recordFailure(ctx, bind.sourcePath, bind.mountPath, e);

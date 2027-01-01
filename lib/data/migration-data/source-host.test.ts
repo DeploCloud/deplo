@@ -48,7 +48,7 @@ test("a stop Dokploy refuses does not end the run when nothing is running", asyn
   );
   assert.equal(res.moved, 2, "the copy still ran");
   assert.equal(res.failed, 0);
-  assert.match(res.notes.join(" "), /would not stop/);
+  assert.match(res.notes.join(" "), /Dokploy did not stop blink-web/);
 });
 
 test("a stop Dokploy refuses on a RUNNING service copies nothing", async () => {
@@ -108,7 +108,7 @@ test("a stop nobody confirms copies nothing, and the source is started now and a
   );
   assert.match(
     failure?.message ?? "",
-    /did not confirm that blink-web stopped.*was started again/,
+    /did not confirm that blink-web stopped[^]*was started again/,
   );
 });
 
@@ -220,7 +220,7 @@ test("a source that is enrolled but will not answer US stops nothing and copies 
 
   const items = await db.select().from(itemsTable);
   const failure = items.find((i) => i.outcome === "failed");
-  assert.match(failure?.message ?? "", /cannot reach the agent/);
+  assert.match(failure?.message ?? "", /cannot reach the server agent/);
   assert.match(failure?.message ?? "", /on and connected to the internet/);
   assert.doesNotMatch(
     failure?.message ?? "",

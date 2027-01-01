@@ -66,7 +66,10 @@ test("a run started by a member who is not an admin still checks its machines", 
 });
 
 test("a machine the team no longer holds stops the run before anything is made", async () => {
-  await assert.rejects(runOnto("srv_elsewhere"), /no longer this team's/);
+  await assert.rejects(
+    runOnto("srv_elsewhere"),
+    /no longer available to this team/,
+  );
 });
 
 test("a run cut while it brought an app over picks up after the last one it finished", async () => {

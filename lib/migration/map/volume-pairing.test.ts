@@ -100,7 +100,7 @@ test("pairVolumes reports both kinds of leftover", () => {
   );
   assert.deepEqual(value, []);
   assert.equal(notes.length, 2);
-  assert.match(notes[0], /no volume of this app mounts that path/);
+  assert.match(notes[0], /no volume of this app is mounted there/);
   assert.match(notes[1], /stays empty/);
 });
 
@@ -112,8 +112,8 @@ test("pairVolumes pairs a database 1:1 even when the data dir moved", () => {
   );
   assert.equal(value.length, 1);
   assert.equal(value[0].sourceVolume, "dok_pg");
-  assert.match(value[0].note!, /data directory moved/);
-  assert.match(value[0].note!, /pins the engine's data path/);
+  assert.match(value[0].note!, /data folder has a new place/);
+  assert.match(value[0].note!, /tells the database to read this one/);
   assert.deepEqual(notes, []);
 });
 
@@ -151,7 +151,7 @@ test("pairVolumes says why a standalone Mongo's configdb has no twin", () => {
     { singleData: true },
   );
   assert.equal(notes.length, 1);
-  assert.match(notes[0], /sharded cluster/);
+  assert.match(notes[0], /only in a cluster/);
 });
 
 test("pairHostMounts drops what belongs to the MACHINE, not to the app", () => {

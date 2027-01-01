@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage } from "../../utils";
 import { blocker, type Note } from "../../migration/note";
 import { randomToken } from "../../crypto";
 import type { SourceCredential } from "../../migration/source";
@@ -22,6 +21,7 @@ import { landNativeOps } from "./app-ops";
 import { type AddressRules, rehostPairs } from "./app-address-vars";
 import { importCrons } from "./cron-import";
 import type { SourceService } from "./source-tree";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 export const LOCK_USERNAME = "migration-lock";
 
@@ -37,19 +37,25 @@ export async function importBasicAuth(
     try {
       await addBasicAuthUser(appId, s.username, s.password, { imported: true });
     } catch (e) {
-      refused.push(`"${s.username}" (${errorMessage(e, "refused")})`);
+      refused.push(
+        reportText("basicAuth.userRefused", {
+          user: s.username,
+          error: reason(e),
+        }),
+      );
     }
   }
   const landed = security.length - refused.length;
   if (refused.length === 0) {
-    notes.push(
-      `${landed === 1 ? "Its basic-auth password came" : `Its ${landed} basic-auth passwords came`} across unchanged, so the app is protected exactly as it was. ${landed === 1 ? "It was" : "They were"} never checked against Deplo's password rules - rotate ${landed === 1 ? "it" : "them"} under Access when the migration is done.`,
-    );
+    notes.push(reportText("basicAuth.kept", { count: landed }));
     return;
   }
   if (landed > 0) {
     notes.push(
-      `Basic-auth user(s) ${refused.join(", ")} did not come across, so they cannot sign in. The app is still password-protected by the other ${landed}. Add them again under Access.`,
+      lines(
+        ...refused,
+        reportText("basicAuth.stillProtected", { count: landed }),
+      ),
     );
     return;
   }
@@ -59,12 +65,18 @@ export async function importBasicAuth(
     });
   } catch (e) {
     throw new Error(
-      `It was password-protected over there, and none of its basic-auth users could be added here (${refused.join(", ")}; the lock: ${errorMessage(e, "refused")}). Do not deploy it until it has a password under Access.`,
+      lines(
+        ...refused,
+        reportText("basicAuth.unprotected", { error: reason(e) }),
+      ),
     );
   }
   notes.push(
     blocker(
-      `None of its basic-auth users came across (${refused.join(", ")}). So it is not left open, it is locked behind a "${LOCK_USERNAME}" user whose password nobody knows - add the real users under Access, then remove that one.`,
+      lines(
+        ...refused,
+        reportText("basicAuth.locked", { user: LOCK_USERNAME }),
+      ),
     ),
   );
 }
@@ -80,10 +92,7 @@ async function landNativePreview(
   // A new app starts with previews off; saying so again would only log a "Disabled" Activity line.
   const { baseDomain, serverId, enabled, ...rest } = preview;
   const server = serverId ? servers.get(serverId) : undefined;
-  if (serverId && !server)
-    notes.push(
-      "Its previews ran on a server of their own on {panel}, which has no counterpart here, so they run on the app's server. Pick another under Previews.",
-    );
+  if (serverId && !server) notes.push(reportText("previews.server"));
   try {
     await writeAppPreviewSettings(appId, {
       ...rest,
@@ -91,16 +100,17 @@ async function landNativePreview(
       ...(server ? { serverId: server } : {}),
     });
   } catch (e) {
-    notes.push(
-      `Its preview settings did not come across: ${errorMessage(e, "refused")}. Set them under Previews.`,
-    );
+    notes.push(reportText("previews.settingsRefused", { error: reason(e) }));
   }
   if (!baseDomain) return;
   try {
     await writeAppPreviewSettings(appId, { baseDomain });
   } catch (e) {
     notes.push(
-      `Its preview domain ${baseDomain} did not come across: ${errorMessage(e, "refused")}. Set one under Previews.`,
+      reportText("previews.domainRefused", {
+        host: baseDomain,
+        error: reason(e),
+      }),
     );
   }
 }
@@ -130,9 +140,7 @@ export async function landAppExtras(
     try {
       await updateAppResources(created.id, resources.value);
     } catch (e) {
-      notes.push(
-        `Resource limits were not imported: ${e instanceof Error ? e.message : "refused"}.`,
-      );
+      notes.push(reportText("settings.limits", { error: reason(e) }));
     }
   }
 
@@ -144,9 +152,7 @@ export async function landAppExtras(
     try {
       await updateAppHealthCheck(created.id, health);
     } catch (e) {
-      notes.push(
-        `Its health check was not imported: ${e instanceof Error ? e.message : "refused"}. Set one under Advanced.`,
-      );
+      notes.push(reportText("settings.healthCheck", { error: reason(e) }));
     }
   }
 
@@ -180,22 +186,16 @@ export async function landAppExtras(
           ...(base ? { baseDomain: base } : {}),
         });
       } catch (e) {
-        notes.push(
-          `Preview deployments were on over there but did not come across: ${e instanceof Error ? e.message : "refused"}. Turn them on under Previews.`,
-        );
+        notes.push(reportText("previews.notOn", { error: reason(e) }));
       }
     }
     let previewVars = (
       app.previewEnvEntries ?? parseEnvBlob(app.previewEnv)
     ).filter((v) => v.key);
     if (shape.address) {
-      const moved = rehostPairs(
-        previewVars,
-        shape.address,
-        (keys) =>
-          `The preview ${keys.length === 1 ? "variable" : "variables"} `,
-        "Previews",
-      );
+      const moved = rehostPairs(previewVars, shape.address, {
+        place: "preview",
+      });
       previewVars = moved.pairs;
       notes.push(...moved.notes);
     }
@@ -217,18 +217,18 @@ export async function landAppExtras(
           landed.push(v.key);
         } catch (e) {
           refused.push(
-            `${v.key} (${e instanceof Error ? e.message : "refused"})`,
+            reportText("previews.variableRefused", {
+              name: v.key,
+              error: reason(e),
+            }),
           );
         }
       }
       if (landed.length > 0)
         notes.push(
-          `Preview-only variable(s) came across as this app's preview variables: ${landed.join(", ")}.`,
+          reportText("previews.variables", { names: landed.join(", ") }),
         );
-      if (refused.length > 0)
-        notes.push(
-          `Preview-only variable(s) that did not come across: ${refused.join("; ")}. Set them under Previews.`,
-        );
+      if (refused.length > 0) notes.push(lines(...refused));
     }
   }
 

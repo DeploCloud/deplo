@@ -246,7 +246,7 @@ test("a rate limit while probing a service is raised, never read as `not a servi
   });
   await assert.rejects(
     () => coolifyClient(cred).getService("compose", "svc-gitea"),
-    /rate limiting/i,
+    /at most 200 requests a minute/,
   );
   assert.ok(hits > 0);
 });
@@ -282,7 +282,7 @@ test("a shared-variable level the panel refuses is a note, not a silence", async
   const [project] = await coolifyClient(cred).listProjects();
   assert.match(
     (project.platformNotes ?? []).join("\n"),
-    /would not answer for the project "acme" shared variables/,
+    /did not hand over the shared variables of the project acme/,
   );
   assert.equal(project.environments?.length, 1);
 });
@@ -404,7 +404,7 @@ test("a volume the panel renamed out from under the compose is named, not copied
     { name: "svc-gitea_r9ext", mountPath: "/data/ext" },
   ]);
   assert.deepEqual(state.notes, [
-    'The compose file mounts "r9-cool-external" at /data/ext, but {panel} ignored that and gave gitea a volume of its own there - so whatever is in "r9-cool-external" was never this stack\'s data, and Deplo does not copy it.',
+    'The compose file mounts "r9-cool-external" at /data/ext, but {panel} ignored that and gave gitea a volume of its own there. Whatever is in "r9-cool-external" was never this stack\'s data, so Deplo does not copy it.',
   ]);
 });
 

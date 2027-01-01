@@ -2,6 +2,7 @@ import type { HostMount, NamedVolume } from "../model";
 
 import type { Mapped } from "./source-platform";
 import { isAnonymousVolume, isDataHostPath } from "./volume-discovery";
+import { reportText } from "../report-text";
 
 export interface VolumePair {
   sourceVolume: string;
@@ -74,11 +75,6 @@ function volumeCarriesAlias(volumeName: string, alias: string): boolean {
   return tail === `_${alias}` || tail === `-${alias}`;
 }
 
-const EMPTY_BY_DESIGN: Record<string, string> = {
-  "/data/configdb":
-    "MongoDB only writes it as part of a sharded cluster, so a standalone leaves it empty.",
-};
-
 export function pairVolumes(
   source: NamedVolume[],
   target: NamedVolume[],
@@ -128,7 +124,7 @@ export function pairVolumes(
     // Guessing here would hand one service of the stack another one's data.
     if (rivals.length > 1 || fits.length > 1) {
       unclear.push(
-        `${s.name} is mounted at ${s.mountPath} on {panel}, where more than one service of this stack keeps a volume, and nothing tells which of them it is here - it was not copied.`,
+        reportText("volume.unclear", { volume: s.name, path: s.mountPath }),
       );
       takenSource.add(s.name);
       continue;
@@ -153,9 +149,10 @@ export function pairVolumes(
       sourceVolume: source[0].name,
       targetVolume: target[0].name,
       mountPath: target[0].mountPath,
-      note:
-        `The data directory moved: {panel} mounted it at ${source[0].mountPath}, Deplo mounts ${target[0].mountPath}. ` +
-        "The copy is still the right one - one data volume on each side, and Deplo pins the engine's data path to where it mounts it.",
+      note: reportText("volume.dataMoved", {
+        from: source[0].mountPath,
+        to: target[0].mountPath,
+      }),
     });
   }
 
@@ -166,15 +163,16 @@ export function pairVolumes(
       !isAnonymousVolume(s.name)
     )
       notes.push(
-        `${s.name} is mounted at ${s.mountPath} on {panel}, but no volume of this app mounts that path.` +
-          (EMPTY_BY_DESIGN[s.mountPath]
-            ? ` ${EMPTY_BY_DESIGN[s.mountPath]}`
-            : ""),
+        reportText("volume.unmatched", {
+          volume: s.name,
+          path: s.mountPath,
+          reason: s.mountPath === "/data/configdb" ? "mongo" : "none",
+        }),
       );
   for (const t of target)
     if (!pairs.some((p) => p.targetVolume === t.name))
       notes.push(
-        `${t.name} (${t.mountPath}) stays empty - nothing on {panel} is mounted there.`,
+        reportText("volume.staysEmpty", { volume: t.name, path: t.mountPath }),
       );
 
   return { value: pairs, notes, unclear };

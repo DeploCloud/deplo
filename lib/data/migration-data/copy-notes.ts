@@ -1,34 +1,31 @@
 import "server-only";
 
-import { LINK_OFFLINE_MESSAGE } from "../../agent-reachability";
 import { normalizePath } from "../../migration/map/volume-discovery";
 import type { PairedHostMount } from "../../migration/map/volume-pairing";
 
 import type { Landed } from "./landed-targets";
-
-export const UNREACHABLE_SOURCE_HOST =
-  "Deplo has no agent on the machine this service's data is on, so its data cannot be copied. Add that machine as a server first - the Connect step lists it and installs the agent for you.";
-
-export const UNREACHABLE_SOURCE_AGENT = `Deplo cannot reach the agent on the machine this service's data is on, so nothing was stopped and no data was copied. ${LINK_OFFLINE_MESSAGE} Then run the copy again.`;
-
-export const UNREACHABLE_SOURCE_PANEL =
-  "{panel} could not reach the server this service runs on, so nothing was stopped and no data was copied. Check that server is online over there, then run the copy again.";
+import { reportText } from "../../migration/report-text";
 
 export function missingVolumeMessage(
   name: string,
   serviceName: string,
   running: boolean,
 ): string {
-  return running
-    ? `Deplo asked the machine {panel} says it runs ${serviceName} on for ${name}, and there is no such volume there - ${serviceName} is running, so its data is on a different machine. Correct that machine's address and run the copy again.`
-    : `Deplo asked the machine {panel} says it runs ${serviceName} on for ${name}, and there is no such volume there. ${serviceName} is stopped over there, so it may simply never have been started - check before anyone uses it.`;
+  return reportText(running ? "host.volumeGone" : "host.volumeNeverMade", {
+    volume: name,
+    service: serviceName,
+  });
 }
 
 export function sharedPathNote(
   owner: { name: string; path: string },
   targetPath: string,
 ): string {
-  return `${targetPath} is also mounted by ${owner.name} on this machine (${owner.path}). Copying into it would erase what that app has there, so nothing was written - give one of them its own directory, then copy the data again.`;
+  return reportText("path.clash", {
+    path: targetPath,
+    app: owner.name,
+    appPath: owner.path,
+  });
 }
 
 // Binds beside the stack need no host grant only when no server of this Deplo holds them.
@@ -44,14 +41,11 @@ export function bindNote(
   inPlace: boolean,
   copiesFreely: boolean,
 ): string {
-  if (inPlace)
-    return "Already on this machine at the same path - nothing to copy.";
-  const what = bind.stackRelative
-    ? "A path the stack binds beside its own compose file, not a volume."
-    : "A path on the host, not a volume.";
-  return copiesFreely
-    ? what
-    : `${what} Copying it needs instance admin and the host-volumes permission.`;
+  if (inPlace) return reportText("path.samePlace", { path: bind.sourcePath });
+  return reportText("path.kind", {
+    where: bind.stackRelative ? "stack" : "server",
+    allowed: copiesFreely ? "yes" : "no",
+  });
 }
 
 export function unfilledStackBinds(
@@ -65,8 +59,5 @@ export function unfilledStackBinds(
         !binds.some((b) => b.targetPath === m.hostPath) &&
         !landed.fileMounts.has(normalizePath(m.mountPath)),
     )
-    .map(
-      (m) =>
-        `${m.mountPath} is bound to a directory beside this stack's compose file, and {panel} named no path for it - nothing was copied into it. Start the stack on {panel} and run the copy again if it holds data.`,
-    );
+    .map((m) => reportText("path.stackFolderUnknown", { path: m.mountPath }));
 }

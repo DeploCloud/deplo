@@ -1,6 +1,5 @@
 import "server-only";
 
-import { errorMessage, plural } from "../../utils";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../../db/client";
@@ -21,6 +20,7 @@ import { createRole } from "../roles/role-editing";
 import { setMemberAccess } from "../users/access";
 import { type NodeGrantInput } from "../users/node-grants";
 import type { Report } from "./run-report";
+import { lines, reason, reportText } from "../../migration/report-text";
 
 type NodeKind = "project" | "environment" | "folder" | "app";
 
@@ -211,19 +211,12 @@ export async function planAccess(
         targetKind: "role",
         targetId: created.id,
         message:
-          [
-            name !== r.name
-              ? `This team already had a different role called ${r.name}, so it came across as ${name}.`
-              : null,
-            lost
-              ? "Some of what it reached on {panel} did not come across, so here it reaches only what did."
-              : null,
-            dropped
-              ? "Some of its Capabilities do not exist in this Deplo and were left out."
-              : null,
-          ]
-            .filter(Boolean)
-            .join(" ") || null,
+          lines(
+            name !== r.name &&
+              reportText("role.renamed", { role: r.name, name }),
+            lost && reportText("role.narrowed"),
+            dropped && reportText("role.permissionsLost"),
+          ) || null,
       });
     } catch (e) {
       roles.set(r.id, null);
@@ -233,10 +226,7 @@ export async function planAccess(
         sourceName: r.name,
         outcome: "failed",
         targetKind: "role",
-        message: `The ${r.name} role could not be created here: ${errorMessage(
-          e,
-          "Deplo refused it.",
-        )}`,
+        message: reportText("role.refused", { role: r.name, error: reason(e) }),
       });
     }
   }
@@ -256,17 +246,14 @@ function mapIds(
   });
 }
 
-function described(m: SourceMemberAccess, plan: AccessPlan): string {
+// What they could do on the source, to give back by hand.
+function hadThere(m: SourceMemberAccess | undefined, plan: AccessPlan): string {
+  if (!m) return reportText("access.hadUnknown");
   const role = plan.access.roles.find((r) => r.id === m.roleId);
-  const nodes = m.grants.length;
-  return [
-    role ? `the ${role.name} role` : "their own set of Capabilities",
-    nodes > 0
-      ? `their own access to ${plural(nodes, "folder, project or app", "folders, projects or apps")}`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" and ");
+  const count = m.grants.length;
+  return role
+    ? reportText("access.hadRole", { role: role.name, count })
+    : reportText("access.hadOwn", { count });
 }
 
 function accessOfPerson(
@@ -287,14 +274,17 @@ export async function landMemberAccess(
   const who = `${person.name || person.email} (${person.email})`;
   const viewOnly = (why: string) => ({
     restored: false,
-    message: `${who} joined able to view only: ${why} On {panel} they had ${m ? described(m, plan) : "access this Deplo was not told about"}. Give them that in Members.`,
+    message: lines(
+      reportText("access.viewOnly", { who, error: why }),
+      hadThere(m, plan),
+    ),
   });
-  if (!m) return viewOnly("{panel} did not say what they could do.");
+  if (!m) return viewOnly(reportText("access.whyUnknown"));
 
   const role = m.roleId
     ? plan.roles.get(m.roleId)
     : { id: plan.viewerRoleId, name: "Viewer", narrowed: false };
-  if (!role) return viewOnly("their role could not be created here.");
+  if (!role) return viewOnly(reportText("access.whyRole"));
 
   const grants: NodeGrantInput[] = [];
   let narrowed = role.narrowed;
@@ -304,8 +294,8 @@ export async function landMemberAccess(
     if (!node.created || g.kind === "environment")
       return viewOnly(
         g.kind === "environment"
-          ? "access to a single environment cannot be given here yet."
-          : "part of their access was on something that was already here.",
+          ? reportText("access.whyEnvironment")
+          : reportText("access.whyNotNew"),
       );
     const { caps, dropped } = known(g.capabilities);
     narrowed ||= dropped;
@@ -327,18 +317,19 @@ export async function landMemberAccess(
       capabilities: own?.caps,
     });
   } catch (e) {
-    return viewOnly(
-      `${e instanceof Error ? e.message.replace(/\.?$/, ".") : "Deplo refused it."}`,
-    );
+    return viewOnly(reason(e));
   }
   if (narrowed)
     return {
       restored: false,
-      message: `${who} joined with the ${role.name} role, but some of their access on {panel} did not come across. Check it in Members.`,
+      message: reportText("access.narrowed", { who, role: role.name }),
     };
   return {
     restored: true,
-    message: `Added to the team with the ${role.name} role${grants.length > 0 ? ` and their own access to ${grants.length} folder(s), project(s) or app(s)` : ""}, as on {panel}.`,
+    message: reportText("access.restored", {
+      role: role.name,
+      count: grants.length,
+    }),
   };
 }
 
@@ -347,7 +338,12 @@ export function inviteNote(
   person: { email: string; name: string },
 ): string {
   const m = accessOfPerson(plan, person.email);
-  return `${person.name || person.email} (${person.email}) joins able to view only once they register. On {panel} they had ${m ? described(m, plan) : "access this Deplo was not told about"}. Give them that in Members after they join.`;
+  return lines(
+    reportText("access.onceRegistered", {
+      who: `${person.name || person.email} (${person.email})`,
+    }),
+    hadThere(m, plan),
+  );
 }
 
 // A private folder is the owner's: one that now belongs to someone else is named, so it can be shared back.
@@ -361,7 +357,9 @@ export async function folderOwnerNotes(
     const owner = email.toLowerCase();
     if (!node?.created || owner === me) return [];
     return [
-      `${names.get(owner) || owner} (${owner}) owned a folder on {panel} that is yours here, so they cannot see it until you share it with them.`,
+      reportText("access.folderOwner", {
+        who: `${names.get(owner) || owner} (${owner})`,
+      }),
     ];
   });
 }

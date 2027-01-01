@@ -36,6 +36,7 @@ import {
   sourceVolumesFrom,
 } from "../map/volume-discovery";
 import type { HostMount, NamedVolume, SourceBackupSchedule } from "../model";
+import { reportText } from "../report-text";
 
 async function panelNetworkNotes(
   c: SourceCredential,
@@ -54,7 +55,10 @@ async function panelNetworkNotes(
     (id) => known.find((n) => n.networkId === id)?.name ?? id,
   );
   return [
-    `Attached on {panel} to ${names.join(", ")}, ${names.length === 1 ? "a network" : "networks"} on the server rather than part of this app - here every app in the same Environment already shares one network.`,
+    reportText("dokploy.serverNetworks", {
+      names: names.join(", "),
+      count: names.length,
+    }),
   ];
 }
 
@@ -87,7 +91,9 @@ function customMiddlewareNotes(
       if (typeof m === "string" && !own.has(m)) names.add(m);
   return [...names].map((name) => {
     const kind = Object.keys(defined[name] ?? {})[0];
-    return `Its Traefik file on {panel} carries a custom middleware, ${name}${kind ? ` (${kind})` : ""}, which did not come across. A domain here takes a middleware by name, so define it in the proxy's configuration first, then add it to the domain.`;
+    return reportText("dokploy.middleware", {
+      name: kind ? `${name} (${kind})` : name,
+    });
   });
 }
 
@@ -134,12 +140,8 @@ async function serviceRuntime(
         svc.declaredVolumes.length + svc.declaredBindMounts.length === 0,
       notes:
         svc.declaredVolumes.length + svc.declaredBindMounts.length > 0
-          ? [
-              `${svc.appName} is stopped on Dokploy, so its data comes from what Dokploy says it mounts rather than from a live container.`,
-            ]
-          : [
-              `Dokploy has no container for ${svc.appName} and names nothing it mounts, so Deplo cannot tell what its data is. If it had any, start it again on Dokploy and run the copy from here - a running stack names its own volumes. Do not deploy this one until you have.`,
-            ],
+          ? [reportText("dokploy.stoppedThere", { service: svc.appName })]
+          : [reportText("dokploy.dataUnknown", { service: svc.appName })],
     };
 
   const volumes: NamedVolume[] = [];
@@ -154,7 +156,7 @@ async function serviceRuntime(
     );
     if (!info) {
       runningUnknown = true;
-      notes.push(`Dokploy would not inspect container ${ct.containerId}.`);
+      notes.push(reportText("dokploy.notInspected", { id: ct.containerId }));
       return;
     }
     if (info.State?.Running) running = true;
