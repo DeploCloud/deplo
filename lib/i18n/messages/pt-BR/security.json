@@ -47,7 +47,7 @@
     "passkeyCarrying": "Sua chave de acesso já é seu segundo fator. Um app autenticador é uma reserva.",
     "passkeyIdle": "Sua chave de acesso conta como segundo fator, mas esta sessão entrou com sua senha.",
     "passkeyFirst": "Entre com sua chave de acesso para ativá-la.",
-    "passwordOnly": "Sua senha é a única coisa que protege esta conta.",
+    "passwordOnly": "Um código do seu celular, além da senha.",
     "turnOn": "Ativar",
     "newCodes": "Novos códigos de recuperação",
     "newCodesTitle": "Gerar novos códigos de recuperação",

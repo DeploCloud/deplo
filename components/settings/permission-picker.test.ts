@@ -9,6 +9,7 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { withIntl } from "@/lib/i18n/render-test-helpers";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
 import { PermissionPicker } from "./permission-picker";
 
@@ -70,4 +71,26 @@ test("the count and Clear all cover the extensions' permissions too", () => {
   assert.ok(clear);
   (clear.onClick as () => void)();
   assert.deepEqual(granted, []);
+});
+
+test("collapsible groups start closed, and still count and select", () => {
+  const html = (collapsible: boolean) =>
+    renderToStaticMarkup(
+      withIntl(
+        createElement(
+          TooltipProvider,
+          null,
+          createElement(PermissionPicker, {
+            capabilities: ["view", "deploy_apps"],
+            onChange: () => {},
+            collapsible,
+          }),
+        ),
+      ),
+    );
+  assert.match(html(true), /aria-expanded="false"/);
+  assert.doesNotMatch(html(true), /aria-expanded="true"/);
+  assert.match(html(true), />1\/\d+</);
+  assert.match(html(true), /Select all/);
+  assert.doesNotMatch(html(false), /aria-expanded/);
 });

@@ -47,7 +47,7 @@
     "passkeyCarrying": "Your passkey is already your second factor. An authenticator app is a spare.",
     "passkeyIdle": "Your passkey counts as a second factor, but this session signed in with your password.",
     "passkeyFirst": "Sign in with your passkey to turn this on.",
-    "passwordOnly": "Your password is the only thing protecting this account.",
+    "passwordOnly": "A code from your phone, on top of your password.",
     "turnOn": "Turn on",
     "newCodes": "New recovery codes",
     "newCodesTitle": "Generate new recovery codes",

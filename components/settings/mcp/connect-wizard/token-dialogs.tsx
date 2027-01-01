@@ -100,6 +100,7 @@ export function PermissionsDialog({
               </Select>
             </div>
             <PermissionPicker
+              collapsible
               capabilities={caps}
               onChange={onCaps}
               scroll

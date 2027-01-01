@@ -79,7 +79,14 @@ export function PasskeysRow({
     blockedKey && t(`blocked.${blockedKey}`, { url: panelUrl ?? "" });
 
   const addButton = (
-    <Button size="sm" disabled={blocked !== null}>
+    // The page has one next step: two-factor first, a passkey once that is on.
+    <Button
+      size="sm"
+      variant={
+        twoFactorEnabled && passkeys.length === 0 ? "default" : "outline"
+      }
+      disabled={blocked !== null}
+    >
       <Plus className="size-4" />
       {t("add")}
     </Button>

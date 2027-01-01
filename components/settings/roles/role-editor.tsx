@@ -335,6 +335,7 @@ export function RoleEditor({
         <Card>
           <CardContent className="pt-6">
             <PermissionPicker
+              collapsible
               loading={loading}
               capabilities={caps}
               onChange={setCaps}

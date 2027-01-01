@@ -382,6 +382,7 @@ export function TokenEditor({
               </Select>
             </div>
             <PermissionPicker
+              collapsible
               loading={loading}
               capabilities={caps}
               onChange={setCaps}

@@ -47,7 +47,7 @@
     "passkeyCarrying": "Dein Passkey ist schon dein zweiter Faktor. Eine Authenticator-App dient nur als Reserve.",
     "passkeyIdle": "Dein Passkey zählt als zweiter Faktor, aber diese Sitzung wurde mit deinem Passwort angemeldet.",
     "passkeyFirst": "Melde dich mit deinem Passkey an, um sie zu aktivieren.",
-    "passwordOnly": "Dein Passwort ist das Einzige, was dieses Konto schützt.",
+    "passwordOnly": "Ein Code von deinem Handy, zusätzlich zum Passwort.",
     "turnOn": "Aktivieren",
     "newCodes": "Neue Wiederherstellungscodes",
     "newCodesTitle": "Neue Wiederherstellungscodes generieren",

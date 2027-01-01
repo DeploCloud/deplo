@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Bone } from "@/components/ui/skeleton";
 import { InfoTip } from "@/components/ui/info-tip";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { ExpandChevron } from "@/components/motion/expand-chevron";
+import { Collapse } from "@/components/shared/collapse";
 import { cn } from "@/lib/utils";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
 import {
@@ -43,6 +45,106 @@ export function sameNames(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((n) => b.includes(n));
 }
 
+/** A group's name and count stay in sight; its permissions open under them. */
+function Group({
+  label,
+  icon,
+  description,
+  granted,
+  total,
+  open,
+  onToggle,
+  action,
+  loading = false,
+  children,
+}: {
+  label: string;
+  icon?: React.ReactNode;
+  description?: string;
+  granted: number;
+  total: number;
+  open: boolean;
+  /** Without it the group is always open. */
+  onToggle?: () => void;
+  action?: React.ReactNode;
+  loading?: boolean;
+  children: React.ReactNode;
+}) {
+  const id = React.useId();
+  const heading = (
+    <>
+      {onToggle && (
+        <ExpandChevron
+          open={open}
+          className="size-4 shrink-0 text-muted-foreground"
+        />
+      )}
+      {icon}
+      <span className="min-w-0 truncate text-sm font-medium">{label}</span>
+      <Bone box loading={loading}>
+        <Badge
+          variant={granted === 0 ? "muted" : "secondary"}
+          className="tabular-nums"
+        >
+          {granted}/{total}
+        </Badge>
+      </Bone>
+      {description && (
+        <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block">
+          {description}
+        </span>
+      )}
+    </>
+  );
+  const row = "flex min-w-0 flex-1 items-center gap-2 py-2 ps-3 text-start";
+  return (
+    <section className="overflow-hidden rounded-lg border border-border">
+      <div className="flex items-center gap-2 bg-surface pe-3">
+        <h4 className="flex min-w-0 flex-1">
+          {onToggle ? (
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={id}
+              onClick={onToggle}
+              className={cn(
+                row,
+                "rounded-lg transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
+              )}
+            >
+              {heading}
+            </button>
+          ) : (
+            <span className={row}>{heading}</span>
+          )}
+        </h4>
+        {action}
+      </div>
+      <Collapse open={open}>
+        <div
+          id={id}
+          className="divide-y divide-border/60 border-t border-border"
+        >
+          {children}
+        </div>
+      </Collapse>
+    </section>
+  );
+}
+
+function SelectAll({ on, onClick }: { on: boolean; onClick: () => void }) {
+  const t = useTranslations("permissions.picker");
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="shrink-0 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      {on ? t("unselectAll") : t("selectAll")}
+    </button>
+  );
+}
+
 export function PermissionPicker({
   capabilities,
   onChange,
@@ -52,6 +154,7 @@ export function PermissionPicker({
   unavailable,
   extensions,
   scroll = false,
+  collapsible = false,
   loading = false,
 }: {
   extensions?: ExtensionPicks;
@@ -61,6 +164,8 @@ export function PermissionPicker({
   disabled?: boolean;
   hint?: string;
   scroll?: boolean;
+  /** Groups start closed, and a search opens the ones it matches. */
+  collapsible?: boolean;
   muted?: { caps: Capability[]; reason: string };
   /** What can't be ticked here; the team picker defaults to what its plan leaves out. */
   unavailable?: readonly Capability[];
@@ -74,6 +179,7 @@ export function PermissionPicker({
     [blockedKey],
   );
   const [query, setQuery] = React.useState("");
+  const [opened, setOpened] = React.useState<readonly string[]>([]);
   const enabled = React.useMemo(() => new Set(capabilities), [capabilities]);
   const mutedKey = muted?.caps.join(",") ?? "";
   const silenced = React.useMemo(
@@ -92,6 +198,18 @@ export function PermissionPicker({
     },
     [terms, t],
   );
+
+  const groupState = (key: string) => {
+    if (!collapsible || terms.length > 0) return { open: true };
+    const open = opened.includes(key);
+    return {
+      open,
+      onToggle: () =>
+        setOpened((was) =>
+          open ? was.filter((k) => k !== key) : [...was, key],
+        ),
+    };
+  };
 
   const sections = CAPABILITY_CATEGORIES.map((cat) => ({
     ...cat,
@@ -231,116 +349,96 @@ export function PermissionPicker({
               .filter((c) => !blocked.has(c))
               .every((c) => enabled.has(c));
             return (
-              <section
+              <Group
                 key={cat.key}
-                className="overflow-hidden rounded-lg border border-border"
-              >
-                <header className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
-                  <h4 className="text-sm font-medium">
-                    {t(`categories.${cat.key}.label`)}
-                  </h4>
-                  <Bone box loading={loading}>
-                    <Badge
-                      variant={granted === 0 ? "muted" : "secondary"}
-                      className="tabular-nums"
-                    >
-                      {granted}/{cat.caps.length}
-                    </Badge>
-                  </Bone>
-                  <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block">
-                    {t(`categories.${cat.key}.description`)}
-                  </span>
-                  {!disabled && (
-                    <Bone box loading={loading} className="ml-auto shrink-0">
-                      <button
-                        type="button"
+                {...groupState(cat.key)}
+                label={t(`categories.${cat.key}.label`)}
+                description={t(`categories.${cat.key}.description`)}
+                granted={granted}
+                total={cat.caps.length}
+                loading={loading}
+                action={
+                  !disabled && (
+                    <Bone box loading={loading} className="shrink-0">
+                      <SelectAll
+                        on={allShownOn}
                         onClick={() => setMany(cat.shown, !allShownOn)}
-                        className="ml-auto shrink-0 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                      >
-                        {allShownOn
-                          ? t("picker.unselectAll")
-                          : t("picker.selectAll")}
-                      </button>
+                      />
                     </Bone>
-                  )}
-                </header>
-                <div className="divide-y divide-border/60">
-                  {cat.shown.map((cap) => {
-                    const meta = CAPABILITY_META[cap];
-                    const id = `perm-${cap}`;
-                    const off = blocked.has(cap);
-                    const why = off
-                      ? outside
-                      : silenced.has(cap)
-                        ? muted?.reason
-                        : undefined;
-                    return (
-                      <label
-                        key={cap}
-                        htmlFor={id}
-                        className={cn(
-                          "flex items-start gap-3 px-3 py-2.5 transition-colors",
-                          disabled || off
-                            ? "cursor-default"
-                            : "cursor-pointer hover:bg-accent",
-                        )}
-                      >
-                        <Bone
-                          box
-                          loading={loading}
-                          className="mt-0.5 rounded-sm"
-                        >
-                          <Checkbox
-                            id={id}
-                            checked={enabled.has(cap)}
-                            disabled={disabled || off}
-                            onCheckedChange={(v) => toggle(cap, v === true)}
-                            className={loading ? undefined : "mt-0.5"}
-                          />
-                        </Bone>
-                        <span className="min-w-0">
-                          <span className="flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={cn(
-                                "text-sm leading-tight font-medium",
-                                why &&
-                                  "text-muted-foreground line-through decoration-muted-foreground/60",
-                              )}
-                            >
-                              {t(`caps.${cap}.label`)}
-                            </span>
-                            {why && (
-                              <SimpleTooltip content={why}>
-                                <span className="leading-none text-muted-foreground">
-                                  <Ban
-                                    className="size-3.5"
-                                    aria-label={
-                                      off ? outside : t("picker.outOfReach")
-                                    }
-                                  />
-                                </span>
-                              </SimpleTooltip>
+                  )
+                }
+              >
+                {cat.shown.map((cap) => {
+                  const meta = CAPABILITY_META[cap];
+                  const id = `perm-${cap}`;
+                  const off = blocked.has(cap);
+                  const why = off
+                    ? outside
+                    : silenced.has(cap)
+                      ? muted?.reason
+                      : undefined;
+                  return (
+                    <label
+                      key={cap}
+                      htmlFor={id}
+                      className={cn(
+                        "flex items-start gap-3 px-3 py-2.5 transition-colors",
+                        disabled || off
+                          ? "cursor-default"
+                          : "cursor-pointer hover:bg-accent",
+                      )}
+                    >
+                      <Bone box loading={loading} className="mt-0.5 rounded-sm">
+                        <Checkbox
+                          id={id}
+                          checked={enabled.has(cap)}
+                          disabled={disabled || off}
+                          onCheckedChange={(v) => toggle(cap, v === true)}
+                          className={loading ? undefined : "mt-0.5"}
+                        />
+                      </Bone>
+                      <span className="min-w-0">
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={cn(
+                              "text-sm leading-tight font-medium",
+                              why &&
+                                "text-muted-foreground line-through decoration-muted-foreground/60",
                             )}
-                            {meta.sensitive && (
-                              <SimpleTooltip content={t("picker.sensitiveTip")}>
-                                <span className="leading-none text-amber-500">
-                                  <ShieldAlert
-                                    className="size-3.5"
-                                    aria-label={t("picker.sensitive")}
-                                  />
-                                </span>
-                              </SimpleTooltip>
-                            )}
+                          >
+                            {t(`caps.${cap}.label`)}
                           </span>
-                          <span className="block text-xs leading-snug text-balance text-muted-foreground">
-                            {t(`caps.${cap}.description`)}
-                          </span>
+                          {why && (
+                            <SimpleTooltip content={why}>
+                              <span className="leading-none text-muted-foreground">
+                                <Ban
+                                  className="size-3.5"
+                                  aria-label={
+                                    off ? outside : t("picker.outOfReach")
+                                  }
+                                />
+                              </span>
+                            </SimpleTooltip>
+                          )}
+                          {meta.sensitive && (
+                            <SimpleTooltip content={t("picker.sensitiveTip")}>
+                              <span className="leading-none text-amber-500">
+                                <ShieldAlert
+                                  className="size-3.5"
+                                  aria-label={t("picker.sensitive")}
+                                />
+                              </span>
+                            </SimpleTooltip>
+                          )}
                         </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </section>
+                        <span className="block text-xs leading-snug text-balance text-muted-foreground">
+                          {t(`caps.${cap}.description`)}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </Group>
             );
           })}
           {viewShown && (
@@ -385,118 +483,108 @@ export function PermissionPicker({
               extensionGranted.has(p.name),
             );
             return (
-              <section
+              <Group
                 key={g.slug}
-                className="overflow-hidden rounded-lg border border-border"
-              >
-                <header className="flex flex-wrap items-center gap-2 border-b border-border bg-surface px-3 py-2">
+                {...groupState(g.slug)}
+                label={g.name}
+                icon={
                   <ExtensionIcon
                     url={g.iconUrl}
                     className="size-4 shrink-0 text-muted-foreground"
                   />
-                  <h4 className="min-w-0 truncate text-sm font-medium">
-                    {g.name}
-                  </h4>
-                  <Badge
-                    variant={granted === 0 ? "muted" : "secondary"}
-                    className="tabular-nums"
-                  >
-                    {granted}/{givable.length}
-                  </Badge>
-                  {!disabled && shownGivable.length > 0 && (
-                    <button
-                      type="button"
+                }
+                granted={granted}
+                total={givable.length}
+                action={
+                  !disabled &&
+                  shownGivable.length > 0 && (
+                    <SelectAll
+                      on={allShownOn}
                       onClick={() =>
                         setExtensions(
                           shownGivable.map((p) => p.name),
                           !allShownOn,
                         )
                       }
-                      className="ms-auto shrink-0 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    >
-                      {allShownOn
-                        ? t("picker.unselectAll")
-                        : t("picker.selectAll")}
-                    </button>
-                  )}
-                </header>
-                <div className="divide-y divide-border/60">
-                  {g.shown.map((p) => {
-                    const id = `perm-${p.name}`;
-                    const off = extensionMuted.has(p.name);
-                    if (p.reach === "instance")
-                      return (
-                        <div
-                          key={p.name}
-                          className="flex items-start gap-3 px-3 py-2.5"
-                        >
-                          <Checkbox
-                            checked={false}
-                            disabled
-                            aria-label={p.label}
-                            className="mt-0.5"
-                          />
-                          <span className="min-w-0">
-                            <span className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-sm leading-tight font-medium text-balance text-muted-foreground">
-                                {p.label}
-                              </span>
-                              <Lock
-                                className="size-3.5 text-muted-foreground"
-                                aria-hidden
-                              />
-                            </span>
-                            <span className="block text-xs leading-snug text-balance text-muted-foreground">
-                              {t("picker.instanceOnly")}
-                            </span>
-                          </span>
-                        </div>
-                      );
+                    />
+                  )
+                }
+              >
+                {g.shown.map((p) => {
+                  const id = `perm-${p.name}`;
+                  const off = extensionMuted.has(p.name);
+                  if (p.reach === "instance")
                     return (
-                      <label
+                      <div
                         key={p.name}
-                        htmlFor={id}
-                        className={cn(
-                          "flex items-center gap-3 px-3 py-2.5 transition-colors",
-                          disabled
-                            ? "cursor-default"
-                            : "cursor-pointer hover:bg-accent",
-                        )}
+                        className="flex items-start gap-3 px-3 py-2.5"
                       >
                         <Checkbox
-                          id={id}
-                          checked={extensionGranted.has(p.name)}
-                          disabled={disabled}
-                          onCheckedChange={(v) =>
-                            setExtensions([p.name], v === true)
-                          }
+                          checked={false}
+                          disabled
+                          aria-label={p.label}
+                          className="mt-0.5"
                         />
-                        <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-                          <span
-                            className={cn(
-                              "text-sm leading-tight font-medium text-balance",
-                              off &&
-                                "text-muted-foreground line-through decoration-muted-foreground/60",
-                            )}
-                          >
-                            {p.label}
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-sm leading-tight font-medium text-balance text-muted-foreground">
+                              {p.label}
+                            </span>
+                            <Lock
+                              className="size-3.5 text-muted-foreground"
+                              aria-hidden
+                            />
                           </span>
-                          {off && muted && (
-                            <SimpleTooltip content={muted.reason}>
-                              <span className="leading-none text-muted-foreground">
-                                <Ban
-                                  className="size-3.5"
-                                  aria-label={t("picker.outOfReach")}
-                                />
-                              </span>
-                            </SimpleTooltip>
-                          )}
+                          <span className="block text-xs leading-snug text-balance text-muted-foreground">
+                            {t("picker.instanceOnly")}
+                          </span>
                         </span>
-                      </label>
+                      </div>
                     );
-                  })}
-                </div>
-              </section>
+                  return (
+                    <label
+                      key={p.name}
+                      htmlFor={id}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-2.5 transition-colors",
+                        disabled
+                          ? "cursor-default"
+                          : "cursor-pointer hover:bg-accent",
+                      )}
+                    >
+                      <Checkbox
+                        id={id}
+                        checked={extensionGranted.has(p.name)}
+                        disabled={disabled}
+                        onCheckedChange={(v) =>
+                          setExtensions([p.name], v === true)
+                        }
+                      />
+                      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                        <span
+                          className={cn(
+                            "text-sm leading-tight font-medium text-balance",
+                            off &&
+                              "text-muted-foreground line-through decoration-muted-foreground/60",
+                          )}
+                        >
+                          {p.label}
+                        </span>
+                        {off && muted && (
+                          <SimpleTooltip content={muted.reason}>
+                            <span className="leading-none text-muted-foreground">
+                              <Ban
+                                className="size-3.5"
+                                aria-label={t("picker.outOfReach")}
+                              />
+                            </span>
+                          </SimpleTooltip>
+                        )}
+                      </span>
+                    </label>
+                  );
+                })}
+              </Group>
             );
           })}
         </div>

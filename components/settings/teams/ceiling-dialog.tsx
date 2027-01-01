@@ -111,6 +111,7 @@ export function CeilingDialog({
           </p>
         ) : (
           <PermissionPicker
+            collapsible
             capabilities={caps}
             onChange={setCaps}
             unavailable={[]}

@@ -47,7 +47,7 @@
     "passkeyCarrying": "Tu llave de acceso ya es tu segundo factor. Una app de autenticación sirve de respaldo.",
     "passkeyIdle": "Tu llave de acceso cuenta como segundo factor, pero esta sesión se inició con tu contraseña.",
     "passkeyFirst": "Inicia sesión con tu llave de acceso para activarla.",
-    "passwordOnly": "Tu contraseña es lo único que protege esta cuenta.",
+    "passwordOnly": "Un código de tu teléfono, además de tu contraseña.",
     "turnOn": "Activar",
     "newCodes": "Nuevos códigos de recuperación",
     "newCodesTitle": "Generar nuevos códigos de recuperación",

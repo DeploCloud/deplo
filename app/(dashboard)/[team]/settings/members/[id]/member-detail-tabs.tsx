@@ -351,6 +351,7 @@ export function MemberDetailTabs({
             <Card>
               <CardContent className="space-y-3 pt-6">
                 <PermissionPicker
+                  collapsible
                   loading={loading}
                   capabilities={caps}
                   onChange={setCaps}

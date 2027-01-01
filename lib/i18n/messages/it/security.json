@@ -47,7 +47,7 @@
     "passkeyCarrying": "La tua passkey è già il tuo secondo fattore. Un'app di autenticazione fa da riserva.",
     "passkeyIdle": "La tua passkey vale come secondo fattore, ma in questa sessione hai usato la password.",
     "passkeyFirst": "Accedi con la tua passkey per attivarla.",
-    "passwordOnly": "La password è l'unica cosa che protegge questo account.",
+    "passwordOnly": "Un codice dal tuo telefono, oltre alla password.",
     "turnOn": "Attiva",
     "newCodes": "Nuovi codici di recupero",
     "newCodesTitle": "Genera nuovi codici di recupero",
