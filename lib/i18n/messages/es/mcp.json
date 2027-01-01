@@ -20,7 +20,7 @@
       "hint": "Inclúyelo en el archivo y todos los proyectos que abras en Cursor podrán usar {brand}."
     },
     "vscode": {
-      "blurb": "Agente de Copilot, en todo VS Code.",
+      "blurb": "Modo agente de Copilot, en todo VS Code.",
       "hint": "Ejecuta MCP: Open User Configuration desde la Command Palette, inclúyelo ahí y luego inícialo desde MCP: List Servers."
     },
     "windsurf": {
@@ -41,7 +41,7 @@
     },
     "other": {
       "label": "Otro agente",
-      "blurb": "Cualquier otro cliente MCP, a mano.",
+      "blurb": "Cualquier otro cliente MCP, configurado a mano.",
       "hint": "Las dos líneas que pide cualquier cliente MCP. {brand} usa Streamable HTTP, revisión del protocolo 2026-07-28."
     }
   },

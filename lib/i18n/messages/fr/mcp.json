@@ -41,7 +41,7 @@
     },
     "other": {
       "label": "Autre chose",
-      "blurb": "Tout autre client MCP, configuré à la main.",
+      "blurb": "Tout autre client MCP, à configurer à la main.",
       "hint": "Les deux lignes que demande tout client MCP. {brand} utilise Streamable HTTP, révision du protocole 2026-07-28."
     }
   },
