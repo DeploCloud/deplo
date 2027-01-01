@@ -338,7 +338,7 @@ export default async function OverviewPage(props: PageProps<"/[team]">) {
 
           <div className="order-1 space-y-5">
             <PageHeader
-              title={t("title")}
+              title={openFolder?.name ?? openProject?.name ?? t("title")}
               actions={
                 <AddNewMenu
                   canCreateApp={canDeploy}

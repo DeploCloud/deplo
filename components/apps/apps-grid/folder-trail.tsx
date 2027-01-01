@@ -15,6 +15,7 @@ function allAppsHref(view: "grid" | "list"): string {
   return view === "list" ? "/?view=list" : "/";
 }
 
+/** The way back out; the page's title already names where you are. */
 export function FolderTrail({
   path,
   view,
@@ -35,24 +36,17 @@ export function FolderTrail({
         <ChevronLeft className="size-4" />
         {t("overview")}
       </Link>
-      {path.map((seg, i) => {
-        const last = i === path.length - 1;
-        return (
-          <React.Fragment key={seg.id}>
-            <span className="text-muted-foreground/50">/</span>
-            {last ? (
-              <span className="font-medium">{seg.name}</span>
-            ) : (
-              <Link
-                href={seg.href ?? folderHref(seg.id, view)}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                {seg.name}
-              </Link>
-            )}
-          </React.Fragment>
-        );
-      })}
+      {path.slice(0, -1).map((seg) => (
+        <React.Fragment key={seg.id}>
+          <span className="text-muted-foreground/50">/</span>
+          <Link
+            href={seg.href ?? folderHref(seg.id, view)}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            {seg.name}
+          </Link>
+        </React.Fragment>
+      ))}
     </div>
   );
 }

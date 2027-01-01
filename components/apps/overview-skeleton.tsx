@@ -123,7 +123,7 @@ export function OverviewSkeleton({ cookie }: { cookie: string }) {
 
       <div className="order-1 space-y-5" inert>
         <PageHeader
-          title={t("title")}
+          title={<Bone loading={drilled && !flat}>{t("title")}</Bone>}
           actions={
             <Bone box>
               <AddNewMenu
