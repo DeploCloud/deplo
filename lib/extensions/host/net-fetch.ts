@@ -10,9 +10,6 @@ import { UserError } from "../../i18n/user-error";
 import { fetchPublic } from "../../outbound-url";
 import { V1Error } from "./v1";
 
-// Under the 10 s of a run, so a slow host answers the worker instead of ending it.
-const TIMEOUT_MS = 8_000;
-
 async function readCapped(
   res: Response,
 ): Promise<Pick<FetchResponse, "body" | "truncated">> {
@@ -39,6 +36,8 @@ export async function netFetch(
   send = fetchPublic,
 ): Promise<FetchResponse> {
   const { url, method = "GET", headers, body } = input;
+  // Under the 10 s of a run, so a slow host answers the worker instead of ending it.
+  const timeoutMs = input.timeoutMs ?? FETCH_LIMITS.timeoutMs;
   if (body !== undefined && (method === "GET" || method === "HEAD"))
     throw new V1Error("BAD_INPUT", `A ${method} request has no body.`);
   try {
@@ -49,7 +48,7 @@ export async function netFetch(
         headers,
         body,
         redirect: "manual",
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       },
       opts,
     );
@@ -66,7 +65,7 @@ export async function netFetch(
     if (e instanceof UserError || cause instanceof UserError)
       throw new V1Error("FORBIDDEN", "The address is private or internal.");
     if ((e as Error).name === "TimeoutError")
-      throw new V1Error("TIMEOUT", `No answer in ${TIMEOUT_MS / 1000} s.`);
+      throw new V1Error("TIMEOUT", `No answer in ${timeoutMs / 1000} s.`);
     const code = (cause as { code?: unknown } | undefined)?.code;
     throw new V1Error(
       "UNAVAILABLE",

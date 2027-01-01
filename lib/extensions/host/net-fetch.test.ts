@@ -104,3 +104,16 @@ test("a failed request answers a fixed code, an internal address FORBIDDEN", asy
     "TIMEOUT",
   );
 });
+
+test("a request waits as long as it says", async () => {
+  const hangs = ((_url: string, init: RequestInit) =>
+    new Promise((_, fail) =>
+      init.signal!.addEventListener("abort", () => fail(init.signal!.reason)),
+    )) as unknown as typeof fetchPublic;
+  const began = Date.now();
+  assert.equal(
+    await code(netFetch({ url, timeoutMs: 500 }, { privateToo: false }, hangs)),
+    "TIMEOUT",
+  );
+  assert.ok(Date.now() - began < 4_000);
+});
