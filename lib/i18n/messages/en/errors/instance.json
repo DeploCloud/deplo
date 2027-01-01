@@ -7,14 +7,14 @@
     "runningBy": "{brand} is already updating to {kind, select, commit {commit {ref}} other {v{ref}}}, started by {actor}. Wait for it to finish.",
     "hostNotServer": "The machine {brand} runs on is not one of its servers, so {brand} cannot update itself here.",
     "startFailed": "{brand} could not start the update",
-    "startFailedHere": "{brand} could not start the update on this host",
+    "startFailedHere": "{brand} could not start the update on this server",
     "checkFailed": "Update check failed",
     "changelogUnreadable": "Could not read the changelog",
     "commitsUnreadable": "Could not read the commits",
     "didNotStart": "The new version did not start, so {product} went back to the one that was running.",
     "stoppedEarly": "The update stopped before the new version ran.",
     "unfinished": "The update did not finish.",
-    "unfinishedLog": "The update did not finish. The machine wrote the run to {path}."
+    "unfinishedLog": "The update did not finish. The machine wrote the log to {path}."
   },
   "developerMode": {
     "needsCanary": "Developer mode needs Canary releases turned on first.",
@@ -31,7 +31,7 @@
   "panelAddress": {
     "notAddress": "\"{raw}\" is not an address. Use a domain like deplo.example.com",
     "credentials": "The panel address cannot carry a username or password",
-    "path": "The panel address is a host, without a path after it",
+    "path": "The panel address is only a domain or an IP address, without a path after it",
     "ip": "The panel address is a domain name, not an IP address. {brand} generates one for you if you have none.",
     "hostname": "\"{host}\" is not a valid hostname",
     "answered": "{url} answered {status}, it does not reach {brand} yet",
@@ -46,11 +46,11 @@
     "routeRefused": "The proxy on this server refused the change",
     "newAddressRefused": "The proxy on this server refused the new panel address",
     "fallbackInUse": "{domain} is the panel's own address right now. Give the panel a domain first.",
-    "notAdoptable": "This panel is published by its own container, from before {brand} could manage it, and {brand} cannot tell where it listens. Re-run the installer to hand it over.",
+    "notAdoptable": "This panel was set up before {brand} could manage it, and {brand} cannot tell which port it listens on. Run the installer again to hand it over.",
     "stillOn": "{error}. The panel is still on {address}."
   },
   "tunnel": {
-    "servesPanel": "The panel is served through a Cloudflare Tunnel. Change it or turn it off under Advanced, Panel access.",
+    "servesPanel": "The panel is served through a Cloudflare Tunnel. Change it or turn it off in Settings → Platform, under Cloudflare Tunnel.",
     "servesHttps": "Cloudflare serves the panel's HTTPS through the tunnel, so there is nothing to change here.",
     "noProxy": "{brand} did not install the proxy on this server, so it cannot run a tunnel here.",
     "off": "The panel is not served through a Cloudflare Tunnel",
@@ -75,7 +75,7 @@
     "signatureTooLong": "The signature can be at most {max} characters",
     "badUrl": "\"{url}\" is not a link. Use one that starts with https://, http:// or mailto:",
     "badAddress": "\"{address}\" is not an email address",
-    "imageUnsupported": "Upload a PNG, JPEG, WebP, SVG, GIF or ICO image of 2 MB or less"
+    "imageUnsupported": "Upload a PNG, JPEG, WebP, SVG, GIF or ICO image of 2 MiB or less"
   },
   "zoneInvalid": "Type a domain like apps.example.com.",
   "email": {
@@ -93,7 +93,7 @@
     "installed": "{name} is already installed: uninstall it first.",
     "notFound": "Extension installation not found",
     "notStaged": "That upload expired or was already installed. Upload the package again.",
-    "storageChanged": "{name} has data from an earlier install that this version would drop or change: {changes}. Delete it under Data of removed extensions to install this version.",
+    "storageChanged": "{name} has data from an earlier install that this version would drop or change: {changes}. To install this version, delete that data first from the list of removed extensions' data in this tab.",
     "dataNotFound": "That data was already deleted or belongs to an installed extension.",
     "notNewer": "{name} {installed} is installed, and {version} is not newer. To go back to an earlier version, uninstall it first: its data is kept.",
     "updateStorageChanged": "{name} {version} would drop or change data the installed version keeps: {changes}. An update can only add data.",

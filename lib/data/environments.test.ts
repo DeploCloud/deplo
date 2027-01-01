@@ -151,11 +151,11 @@ test("a taken environment name is refused by name, on create and on rename", asy
   await seedProjectWith("environ_prod");
   await assert.rejects(
     () => asUser1(() => createEnvironment(PRC, "environ_dev")),
-    /already has an environment called “environ_dev”/,
+    /already has an environment called "environ_dev"/,
   );
   await assert.rejects(
     () => asUser1(() => renameEnvironment("environ_stage", "environ_dev")),
-    /already has an environment called “environ_dev”/,
+    /already has an environment called "environ_dev"/,
   );
   await asUser1(() => renameEnvironment("environ_dev", "environ_dev"));
 });

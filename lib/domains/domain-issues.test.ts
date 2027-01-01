@@ -27,6 +27,6 @@ test("each warning says which service and why nothing serves the domain", () => 
     return t(w.key, { service: w.service });
   };
   assert.match(say(""), /doesn't name a service/);
-  assert.match(say("deplo"), /“deplo” is a name Deplo's own network uses/);
-  assert.match(say("removed"), /no longer has a service “removed”/);
+  assert.match(say("deplo"), /"deplo" is a name Deplo's own network uses/);
+  assert.match(say("removed"), /no longer has a service "removed"/);
 });

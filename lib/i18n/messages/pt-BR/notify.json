@@ -16,41 +16,41 @@
   "apps": {
     "crashLoop": {
       "title": "{name} não para de reiniciar",
-      "body": "Ele inicia, para e inicia de novo. Os logs mostram o motivo."
+      "body": "O App inicia, para e inicia de novo. Os logs mostram o motivo."
     },
     "crashRecovered": {
       "title": "{name} está em execução de novo",
-      "body": "Ele parou de reiniciar e está no ar."
+      "body": "O App parou de reiniciar e está no ar."
     },
     "outOfMemory": {
       "title": "{name} ficou sem memória",
-      "body": "Ele usou toda a memória permitida e foi encerrado. Dê mais memória a ele em Recursos ou procure um vazamento nos logs."
+      "body": "O App usou toda a memória permitida e foi encerrado. Dê mais memória a ele em Recursos ou procure um vazamento nos logs."
     },
     "unresponsive": {
       "title": "{name} parou de responder",
-      "body": "Ele estava no ar, mas não respondeu por {seconds} s, então o {brand} o reiniciou."
+      "body": "O App estava no ar, mas não respondeu por {seconds} s, então o {brand} o reiniciou."
     },
     "restartsPaused": {
       "title": "{name} continua sem responder",
-      "body": "O {brand} o reiniciou várias vezes sem sucesso, então parou de tentar. O App continua em execução. Os logs mostram o motivo."
+      "body": "O {brand} reiniciou o App várias vezes sem sucesso, então parou de tentar. Ele continua em execução. Os logs mostram o motivo."
     },
     "answering": {
       "title": "{name} está em execução de novo",
-      "body": "Ele voltou a responder."
+      "body": "O App voltou a responder."
     },
     "loopStopped": {
       "title": "{name} foi parado",
-      "body": "Ele reiniciou {count, plural, one {# vez} other {# vezes}} em meia hora, então o {brand} o parou. Os logs mostram o motivo."
+      "body": "O App reiniciou {count, plural, one {# vez} other {# vezes}} em meia hora, então o {brand} o parou. Os logs mostram o motivo."
     },
     "storeUpdated": {
       "title": "{name} foi atualizado para {version}",
-      "body": "Ele estava na versão {previous}. Uma cópia dos dados anteriores fica guardada por 7 dias: para voltar a eles, escolha Voltar versão nas configurações do App."
+      "body": "A versão anterior era a {previous}. Uma cópia dos dados dela fica guardada por 7 dias: para voltar a eles, escolha Voltar versão nas configurações do App."
     },
     "storeUpdateFailed": {
       "title": "A atualização de {name} para {version} falhou",
-      "body": "Ele está de novo na versão {previous}, com os dados dele. {error}",
+      "body": "O App está de novo na versão {previous}, com os dados dele. {error}",
       "safe": "Os dados que {name} tinha antes da atualização ainda não voltaram. A cópia está segura: abra as configurações do App e escolha Voltar versão.",
-      "kept": "Ele continua na versão {previous}. {error}"
+      "kept": "O App continua na versão {previous}. {error}"
     },
     "storeGoBackFailed": {
       "title": "Não foi possível voltar {name} para {version}"
@@ -71,14 +71,14 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# deploy foi interrompido} other {# deploys foram interrompidos}}",
-      "body": "O {brand} reiniciou durante o build deles. Faça deploy de novo quando quiser."
+      "body": "O {brand} reiniciou durante o build. Faça deploy de novo quando quiser."
     }
   },
   "crons": {
     "lost": {
       "title": "Cron job “{name}” perdido: o servidor dele parou",
       "body": "{reason} O comando pode ter ficado pela metade. O {brand} não o executa de novo por conta própria: use Executar agora se ele precisar rodar.",
-      "reason": "O servidor dele parou enquanto o comando estava em execução."
+      "reason": "O servidor do cron job parou enquanto o comando estava em execução."
     },
     "finished": {
       "title": "Cron job “{name}” concluído",
@@ -99,18 +99,18 @@
   "databases": {
     "failed": {
       "title": "Não foi possível preparar o banco de dados {name}",
-      "body": "Ele foi criado, mas a preparação no servidor dele nunca terminou: {reason}"
+      "body": "O banco de dados foi criado, mas a preparação no servidor dele nunca terminou: {reason}"
     },
     "ready": {
       "title": "O banco de dados {name} está pronto",
-      "body": "A preparação terminou e ele aceita conexões."
+      "body": "A preparação terminou e o banco de dados aceita conexões."
     }
   },
   "backups": {
     "failed": "O backup de {label} falhou",
     "missed": {
       "title": "Backup agendado de {label} perdido",
-      "body": "{why, select, down {Não havia nada em execução no horário, então nada foi salvo. Inicie de novo e o próximo backup roda como planejado.} restore {Uma restauração estava em andamento no horário. O próximo backup roda como planejado.} other {Outro backup ainda estava em andamento no horário. O próximo roda como planejado.}}"
+      "body": "{why, select, down {O App ou o banco de dados não estava em execução no horário, então nada foi salvo. Inicie de novo e o próximo backup roda como planejado.} restore {Uma restauração estava em andamento no horário. O próximo backup roda como planejado.} other {Outro backup ainda estava em andamento no horário. O próximo roda como planejado.}}"
     },
     "done": {
       "title": "Backup de {label} concluído",
@@ -118,7 +118,7 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# backup foi interrompido} other {# backups foram interrompidos}}",
-      "body": "O {brand} reiniciou enquanto eles rodavam. Eles foram marcados como falha."
+      "body": "O {brand} reiniciou antes do fim. Um backup interrompido é marcado como falha."
     },
     "restoreFailed": "A restauração de {label} falhou",
     "restoreInterrupted": "O painel reiniciou antes do fim da restauração. Restaure de novo.",
@@ -135,7 +135,7 @@
   "servers": {
     "online": {
       "title": "{name} está online de novo",
-      "body": "O {brand} voltou a se conectar a ele."
+      "body": "O {brand} voltou a se conectar ao servidor."
     },
     "unmanageable": {
       "title": "{name} não consegue executar Apps",
@@ -180,9 +180,9 @@
   "domains": {
     "drift": {
       "title": "{name} não aponta mais para cá",
-      "pending": "Ele parou de resolver. O tráfego e as renovações de certificado vão falhar.",
-      "stray": "O registro {type} dele agora aponta para {address}, não para o servidor de {app}.",
-      "elsewhere": "O DNS dele agora responde com um endereço que não é o servidor de {app}."
+      "pending": "O DNS do domínio não responde mais. O tráfego e as renovações de certificado vão falhar.",
+      "stray": "O registro {type} do domínio agora aponta para {address}, não para o servidor de {app}.",
+      "elsewhere": "O DNS do domínio agora responde com um endereço que não é o do servidor de {app}."
     },
     "certificate": {
       "expired": "O certificado de {subject} expirou",
@@ -198,7 +198,7 @@
     },
     "expiring": {
       "title": "A conexão Git {label} expira em breve",
-      "body": "O token dela expira em {date}. Substitua-o em Configurações → Git."
+      "body": "O token da conexão expira em {date}. Substitua-o em Configurações → Git."
     },
     "missing": {
       "connection": "Falta uma permissão na conexão Git {label}",
@@ -213,7 +213,7 @@
     },
     "updates": {
       "title": "{count, plural, one {Atualização de segurança} other {Atualizações de segurança}} para {name}",
-      "body": "{count, plural, one {# atualização de segurança} other {# atualizações de segurança}} para aplicar{exploited, plural, =0 {.} one {, # já usada em ataques.} other {, # já usadas em ataques.}}"
+      "body": "{count, plural, one {# atualização de segurança} other {# atualizações de segurança}} para aplicar{exploited, plural, =0 {.} one {, # para uma falha já usada em ataques.} other {, # para falhas já usadas em ataques.}}"
     }
   },
   "updates": {
@@ -227,11 +227,11 @@
     },
     "updated": {
       "title": "O {product} se atualizou para a {version}",
-      "body": "Estava na {previous}."
+      "body": "A versão anterior era a {previous}."
     },
     "held": {
       "title": "{product} {version} precisa ser instalado manualmente",
-      "body": "Abra a aba Atualizações para instalá-lo."
+      "body": "Abra a aba Atualizações para instalar a nova versão."
     },
     "didNotTake": {
       "title": "A atualização automática para a {version} não deu certo",
@@ -266,24 +266,24 @@
   "extensions": {
     "paused": {
       "title": "A extensão {name} está pausada",
-      "body": "Ela não parava de falhar, então o {brand} parou de executá-la. Mais tarde ela tenta de novo sozinha, ou você pode reativá-la agora."
+      "body": "A extensão não parava de falhar, então o {brand} parou de executá-la. Mais tarde ela tenta de novo sozinha, ou você pode reativá-la agora."
     },
     "logFull": {
       "title": "O registro de extensões passou de 1 GB",
-      "body": "Só restam decisões importantes, e o {brand} nunca as apaga, então ele continua crescendo. As extensões continuam funcionando."
+      "body": "Só restam decisões importantes no registro, e o {brand} nunca as apaga, então ele continua crescendo. As extensões continuam funcionando."
     }
   },
   "teamUsage": {
     "disk": {
       "title": "Sua equipe está ficando sem espaço em disco",
-      "body": "Ela usou pelo menos 80% do espaço em disco do plano. Exclua o que não precisa mais ou peça um plano maior."
+      "body": "Sua equipe usou pelo menos 80% do espaço em disco do plano. Exclua o que não precisa mais ou peça um plano maior."
     },
     "backup": {
       "title": "Sua equipe está ficando sem espaço de backup",
-      "body": "Ela usou pelo menos 80% do espaço de backup do plano. Exclua os backups de que não precisa mais ou peça um plano maior."
+      "body": "Sua equipe usou pelo menos 80% do espaço de backup do plano. Exclua os backups de que não precisa mais ou peça um plano maior."
     },
     "limit": {
-      "body": "Ela usou pelo menos 80% do limite de disco. Exclua o que não precisa mais ou peça mais espaço a um administrador."
+      "body": "Sua equipe usou pelo menos 80% do limite de disco. Exclua o que não precisa mais ou peça mais espaço a um administrador."
     }
   }
 }

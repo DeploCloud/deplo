@@ -2,7 +2,11 @@ import "server-only";
 
 import { installationCloneUrl } from "../github/repos";
 import { readGitCredential } from "../data/git/connections";
-import { assertSafeOutboundHost, assertSafeOutboundUrl } from "../outbound-url";
+import {
+  addressLabel,
+  assertSafeOutboundHost,
+  assertSafeOutboundUrl,
+} from "../outbound-url";
 import type { GitRepo } from "../types/build";
 import { userError } from "../i18n/user-error";
 
@@ -18,7 +22,7 @@ export async function assertCloneTargetSafe(
   // `git@[::1]:o/r.git` is scp syntax too: the address is the whole bracketed part.
   const scp = /^[\w.-]+@(\[[^\]]*\]|[^:/[\]]+):/.exec(raw);
   if (scp) {
-    await assertSafeOutboundHost(scp[1], "The repository address");
+    await assertSafeOutboundHost(scp[1], addressLabel("repository"));
     return;
   }
   let parsed: URL;
@@ -28,13 +32,13 @@ export async function assertCloneTargetSafe(
     throw userError("integrations.git.repoAddressInvalid");
   }
   if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-    await assertSafeOutboundUrl(raw, "The repository address", {
+    await assertSafeOutboundUrl(raw, addressLabel("repository"), {
       allowHttp: true,
     });
     return;
   }
   if (parsed.protocol === "ssh:" || parsed.protocol === "git:") {
-    await assertSafeOutboundHost(parsed.hostname, "The repository address");
+    await assertSafeOutboundHost(parsed.hostname, addressLabel("repository"));
     return;
   }
   throw userError("integrations.git.repoAddressScheme");

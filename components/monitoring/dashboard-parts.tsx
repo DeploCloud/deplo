@@ -45,9 +45,9 @@ export function newestRows<T extends { serverId: string; ts: number }>(
 }
 
 export const WINDOWS = [
-  { label: "1m", ms: 60_000 },
-  { label: "5m", ms: 300_000 },
-  { label: "15m", ms: 900_000 },
+  { ms: 60_000 },
+  { ms: 300_000 },
+  { ms: 900_000 },
 ] as const;
 
 export function WindowSelector({
@@ -62,7 +62,7 @@ export function WindowSelector({
     <SlidingButtonGroup aria-label={t("window")}>
       {WINDOWS.map((w) => (
         <button
-          key={w.label}
+          key={w.ms}
           type="button"
           onClick={() => onChange(w.ms)}
           aria-pressed={windowMs === w.ms}
@@ -73,7 +73,7 @@ export function WindowSelector({
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          {t("last", { window: w.label })}
+          {t("last", { minutes: w.ms / 60_000 })}
         </button>
       ))}
     </SlidingButtonGroup>

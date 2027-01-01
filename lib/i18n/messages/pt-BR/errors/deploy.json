@@ -12,7 +12,7 @@
     "linkRedirects": "{file} redireciona vezes demais.",
     "linkMissing": "{host} não tem nenhum arquivo neste endereço.",
     "linkNoServices": "Este arquivo não é um arquivo Compose: ele não tem serviços.",
-    "linkBuilds": "O serviço \"{service}\" é compilado do código-fonte e precisa do repositório. Faça o deploy do repositório pelo Git."
+    "linkBuilds": "O serviço “{service}” é compilado do código-fonte e precisa do repositório. Faça o deploy do repositório pelo Git."
   },
   "nameClash": {
     "message": "{owner} já responde a `{claim}` nessa rede, e as conexões seriam divididas entre os dois. Renomeie em {subject} (o serviço, ou o `hostname:` dele) - `{free}` está livre - ou escolha outro Environment.",
@@ -29,7 +29,7 @@
   "panel": {
     "domainMissing": "É preciso um domínio para publicar o painel do {brand}",
     "backupEmpty": "O endereço reserva do painel não pode ficar vazio",
-    "invalidHostname": "\"{host}\" não é um nome de host válido",
+    "invalidHostname": "“{host}” não é um nome de host válido",
     "noTarget": "O {brand} não sabe para onde o proxy dele deve enviar o painel neste servidor"
   },
   "proxy": {
@@ -53,6 +53,6 @@
     "anotherApps": "O nome do Traefik `{name}` é de outro App ou de um domínio que este App não tem mais. Use um nome que não comece com `deplo-`."
   },
   "volumes": {
-    "serviceMissing": "O volume \"{volume}\" está configurado para ser montado no serviço Compose \"{service}\", que este arquivo Compose não define. Escolha um serviço existente em Configurações → Armazenamento."
+    "serviceMissing": "O volume “{volume}” está configurado para ser montado no serviço Compose “{service}”, que este arquivo Compose não define. Escolha um serviço existente em Configurações → Armazenamento."
   }
 }

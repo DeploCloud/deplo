@@ -53,5 +53,5 @@
     "needsDomain": "{brand} doesn't know {server}'s address, so its previews need a preview domain. Set one in the app's preview settings.",
     "thisServer": "this server"
   },
-  "hostReachRevoked": "{app}'s compose reaches past its container, and whoever saved it no longer has permission to let an app reach the server. An admin restores it with \"Bind server folders\" in Settings → Users, or someone who has it saves the compose again."
+  "hostReachRevoked": "{app}'s compose gives access to the server, and whoever saved it no longer has permission to let an app do that. An admin restores it with \"Bind server folders\" in Settings → Users, or someone who has it saves the compose again."
 }

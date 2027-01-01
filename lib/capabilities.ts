@@ -211,7 +211,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   },
 
   manage_registries: {
-    label: "Manage container registries",
+    label: "Manage image registries",
     description: "Connect and remove private image registries.",
     keywords: "docker ghcr image credentials pull",
   },

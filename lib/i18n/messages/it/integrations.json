@@ -2,14 +2,14 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Collega gli host Git del tuo codice, per importarlo e fare il deploy automatico."
+      "description": "Collega i provider Git del tuo codice, per importarlo e fare il deploy automatico."
     },
     "connect": "Collega",
     "working": "{name} funziona",
     "sampleApp": "GitHub App di {brand}",
     "sampleAccount": "account",
-    "emptyTitle": "Nessun host Git collegato",
-    "emptyDescription": "Collega un host per importare i suoi repository e fare il deploy a ogni push.",
+    "emptyTitle": "Nessun provider Git collegato",
+    "emptyDescription": "Collega un provider per importare i suoi repository e fare il deploy a ogni push.",
     "removeAppTitle": "Rimuovere la GitHub App?",
     "removeAppDescription": "Le App che usano questa GitHub App non fanno più il deploy a ogni push, e i clone privati falliscono finché non la ricolleghi.",
     "appRemoved": "GitHub App rimossa",
@@ -29,7 +29,7 @@
     "failingFallback": "Il provider ha rifiutato il token salvato.",
     "replaceToken": "Sostituisci il token",
     "tokenMissingAccess": "A questo token mancano dei permessi su {name}",
-    "tokenMissingNote": "Crea un nuovo token con queste voci spuntate, poi incollalo qui.",
+    "tokenMissingNote": "Crea un nuovo token con queste voci selezionate, poi incollalo qui.",
     "checked": "Verificata {when}",
     "connected": "Collegata",
     "tokenExpires": "Il token scade il {date}",
@@ -407,7 +407,7 @@
       },
       "git_access_missing": {
         "label": "Al provider Git mancano dei permessi",
-        "description": "Un host Git non consente più qualcosa che serve a {brand}."
+        "description": "Un provider Git non consente più qualcosa che serve a {brand}."
       },
       "domain_dns_drift": {
         "label": "Il dominio punta altrove",

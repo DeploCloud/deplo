@@ -374,7 +374,7 @@
     "offerDescription": "Backups hier sind verschlüsselt. Dieser Schlüssel ist der einzige Weg, sie zu lesen, wenn du diese Instanz verlierst.",
     "download": "Herunterladen",
     "file": {
-      "title": "{brand}-Backups - Wiederherstellungsschlüssel für das Ziel \"{name}\"",
+      "title": "{brand}-Backups - Wiederherstellungsschlüssel für das Ziel „{name}“",
       "keep": "Bewahre diese Datei außerhalb von {brand} auf. Ohne sie lassen sich die Backups an diesem Ziel nicht lesen, wenn diese Instanz verloren geht.",
       "where": "Die Backups liegen hier: {where}",
       "named": "Jedes heißt {path}",

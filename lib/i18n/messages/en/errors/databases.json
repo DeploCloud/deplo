@@ -28,7 +28,7 @@
     "noAlphanumeric": "Name must contain at least one letter or number."
   },
   "image": {
-    "deploNamespace": "This database uses `{image}`, a name under `deplo/`, where {brand} keeps the images it builds for apps on this server. Use an image from a registry, or let {brand} build this one from its source.",
+    "deploNamespace": "This database uses `{image}`, a name under `deplo/`, where {brand} keeps the images it builds for apps on this server. Use an image from a registry instead.",
     "deploVariable": "This database takes its image name from a variable, so {brand} cannot tell whether it is one of the images {brand} builds for apps (under `deplo/`). Write the image name out; a variable in the tag is fine."
   },
   "port": {
@@ -46,20 +46,20 @@
     "notProvisioned": "Server {server} is not provisioned yet"
   },
   "delete": {
-    "notRemoved": "{db} was NOT deleted: {server} could not remove it: {error}. Nothing has been removed from {brand}. Try again, or delete it anyway and {brand} will keep retrying the teardown on that host.",
-    "unreachable": "{db} was NOT deleted: {server} could not be reached ({error}). Nothing has been removed from {brand}. Try again once {server} is back online, or delete it anyway and {brand} will keep retrying the teardown on that host.",
+    "notRemoved": "{db} was NOT deleted: {server} could not remove it: {error}. Nothing has been removed from {brand}. Try again, or delete it anyway and {brand} will keep retrying the teardown on that server.",
+    "unreachable": "{db} was NOT deleted: {server} could not be reached ({error}). Nothing has been removed from {brand}. Try again once {server} is back online, or delete it anyway and {brand} will keep retrying the teardown on that server.",
     "itsServer": "its server"
   },
   "files": {
     "relative": "The file name must be relative, for example \"postgresql.conf\": \"{path}\"",
     "chars": "A file name cannot contain spaces, \":\" or \"$\": \"{path}\"",
     "dotDot": "A file name cannot contain \"..\": \"{path}\"",
-    "mountInvalid": "The path in the container must be absolute, with no spaces, \":\" or \"$\": \"{path}\"",
-    "mountDotDot": "The path in the container cannot contain \"..\": \"{path}\"",
+    "mountInvalid": "The path in the database must be absolute, with no spaces, \":\" or \"$\": \"{path}\"",
+    "mountDotDot": "The path in the database cannot contain \"..\": \"{path}\"",
     "insideData": "{path} is inside this engine's data directory ({dataDir}). A file there would be stored with the data and backed up with it - put the configuration somewhere else.",
     "tooLarge": "{path} is too large to save (1 MiB max).",
     "duplicateName": "Duplicate file name: \"{path}\"",
-    "duplicateMount": "Duplicate path in the container: \"{path}\"",
+    "duplicateMount": "Duplicate path in the database: \"{path}\"",
     "notApplied": "The files were saved but the database could not be updated: {error}. Press Redeploy to try again.",
     "agentRefused": "the agent refused the change"
   },
@@ -93,5 +93,5 @@
     "otherServer": "{db} runs on another server than {app} and is not publicly reachable. Move one of them next to the other, or turn on public access for {db}.",
     "otherEnvironment": "{db} is {dbPlace, select, none {outside any environment} other {in {dbPlace}}} and {app} is {appPlace, select, none {outside any environment} other {in {appPlace}}}. To reach it, {db} has to be {appPlace, select, none {outside any environment, like {app}} other {in {appPlace}, the same environment as {app}}}{apart, select, yes {, on the same server} other {}}, or have public access turned on."
   },
-  "agentFailed": "agent failed to {action, select, start {start} stop {stop} redeploy {redeploy} remove {tear down} other {re-provision}} the database"
+  "agentFailed": "agent failed to {action, select, start {start} stop {stop} redeploy {redeploy} remove {tear down} other {set up again}} the database"
 }

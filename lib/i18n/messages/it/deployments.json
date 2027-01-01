@@ -37,7 +37,7 @@
     },
     "redeploy": "Rifai il deploy dell'anteprima",
     "needsApproval": "Da approvare",
-    "evicted": "Fermata al limite di {max} anteprime perché era quella usata meno di recente. Rifai il deploy per riattivarla allo stesso indirizzo.",
+    "evicted": "Fermata al limite di {max} anteprime: era quella senza attività da più tempo. Rifai il deploy per riattivarla allo stesso indirizzo.",
     "offline": "Offline: il suo server si è fermato",
     "review": "Controlla e fai il deploy",
     "open": "Apri l'anteprima",
@@ -59,7 +59,7 @@
     "openPullRequest": "Apri la pull request",
     "destroyed": "Anteprima eliminata",
     "destroy": "Elimina anteprima",
-    "atLimit": "Al limite di {max} anteprime attive. La prossima pull request ne riceve comunque una: l'anteprima usata meno di recente viene fermata per fare spazio.",
+    "atLimit": "Al limite di {max} anteprime attive. La prossima pull request ne riceve comunque una: l'anteprima senza attività da più tempo viene fermata per fare spazio.",
     "columns": {
       "pr": "Pull request",
       "status": "Stato",
@@ -228,7 +228,7 @@
       "appsOnServers": "{apps} su {servers}",
       "thisApp": "questa App",
       "allApps": "tutte le tue App",
-      "matching": "che corrispondono a \"{query}\"",
+      "matching": "che corrispondono a “{query}”",
       "qualified": "{who} ({qualifiers})"
     }
   },

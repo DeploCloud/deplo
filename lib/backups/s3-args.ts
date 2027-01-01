@@ -69,7 +69,7 @@ export function validateS3Args(
     case "tooMany":
       return `That is ${p.count} flags - ${p.max} is the most a destination can take.`;
     case "tooLong":
-      return `"${p.start}…" is longer than ${p.max} characters.`;
+      return `The argument that starts with "${p.start}" is longer than ${p.max} characters.`;
     case "notPlain":
       return `"${p.token}" isn't a plain flag. Write each one separately as --flag=value, with no quotes and no shell syntax.`;
     case "noValue":

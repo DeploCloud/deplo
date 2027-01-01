@@ -228,7 +228,7 @@
       "appsOnServers": "{apps} em {servers}",
       "thisApp": "este App",
       "allApps": "todos os seus Apps",
-      "matching": "que correspondem a \"{query}\"",
+      "matching": "que correspondem a “{query}”",
       "qualified": "{who} ({qualifiers})"
     }
   },
@@ -290,12 +290,12 @@
     "redeployCommit": "Novo deploy do último commit",
     "redeployImage": "Novo deploy da imagem mais recente",
     "redeployUpload": "Novo deploy do arquivo compactado enviado",
-    "redeployStack": "Novo deploy do stack do Compose",
+    "redeployStack": "Novo deploy da stack do Compose",
     "freshBase": "Novo build com uma imagem base atualizada",
     "initial": "Primeiro deploy",
     "rebuild": "Novo build do zero",
     "repull": "Baixar a imagem de novo e recriar",
-    "recreateStack": "Recriar todo o stack",
+    "recreateStack": "Recriar toda a stack",
     "moveServer": "Mudança para outro servidor",
     "updateTo": "Atualização para {version}",
     "pullRequest": "Pull request #{number}"

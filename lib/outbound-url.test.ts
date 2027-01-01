@@ -7,11 +7,13 @@ import { networkInterfaces } from "node:os";
 import {
   __resetDnsLookupForTest,
   __setDnsLookupForTest,
+  addressLabel,
   assertSafeOutboundHost,
   assertSafeOutboundUrl,
   fetchPublic,
   isOwnNetwork,
 } from "./outbound-url";
+import { runWithLocale } from "./i18n/request-locale";
 
 // Every IPv6 spelling of an internal IPv4 - v4-mapped, NAT64, 6to4, Teredo - is judged as that IPv4.
 before(() => {
@@ -110,6 +112,19 @@ test("a name no resolver answers for is refused, not waved through", async () =>
   await assert.rejects(
     () => assertSafeOutboundUrl("https://nxdomain.example/hook", "Webhook"),
     /Webhook could not be looked up/,
+  );
+});
+
+test("a label of ours reads in the reader's language, English in the message", async () => {
+  await assert.rejects(
+    runWithLocale("it", () =>
+      assertSafeOutboundHost("10.0.0.1", addressLabel("smtpHost")),
+    ),
+    {
+      message: "SMTP host must not point at a private or internal address",
+      localized:
+        "L'host SMTP non deve puntare a un indirizzo privato o interno",
+    },
   );
 });
 

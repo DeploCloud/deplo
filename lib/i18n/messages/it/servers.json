@@ -40,7 +40,7 @@
     },
     "import": {
       "label": "Origine della migrazione",
-      "title": "L'host di un'altra piattaforma. {brand} ci ha installato il suo agente del server per leggere i dati da importare, e lo rimuove a migrazione finita."
+      "title": "Un server di un'altra piattaforma. {brand} ci ha installato il suo agente del server per leggere i dati da importare, e lo rimuove a migrazione finita."
     }
   },
   "roles": {
@@ -148,7 +148,7 @@
     "commandNote": "Il comando contiene un token monouso che scade in circa un'ora. Viene mostrato solo ora; se lo perdi, generane un altro dal menu del server.",
     "httpWarning": "Questo pannello è su un indirizzo http, quindi l'installer viene scaricato su una connessione non cifrata. Dai a {brand} un dominio con HTTPS prima di aggiungere server su una rete non affidabile.",
     "nameLabel": "Nome visualizzato",
-    "roleInfo": "Cambia cosa installa il comando sull'host. Per quasi tutti i server va bene Tutto.",
+    "roleInfo": "Cambia cosa installa il comando sul server. Per quasi tutti i server va bene Tutto.",
     "roleLabel": "Tipo di server",
     "unencryptedLabel": "Ho capito che questo server si installa su una connessione non cifrata",
     "unencryptedHint": "Questo {brand} è su un indirizzo http, quindi chiunque si trovi tra il server e {brand} può sostituire l'installer o rubarne il token. Su una rete non affidabile, dai prima a {brand} un dominio con HTTPS.",
@@ -174,13 +174,13 @@
       "agent": "Agente",
       "docker": "Docker",
       "routing": "Routing",
-      "capacity": "Capacità dell'host",
+      "capacity": "Capacità del server",
       "build": "Metodi di build",
       "config": "Configurazione di {brand}"
     },
     "groupInfo": {
-      "routing": "{brand} cerca un container attivo con \"traefik\" nell'immagine o nel nome, e prova le porte 80 e 443 sull'host. Non può sapere se è quello installato da {brand}.",
-      "capacity": "Misurata sul filesystem root dell'host, quello su cui gira l'agente del server. Se le immagini di Docker stanno su un volume separato, questo dato non lo riguarda.",
+      "routing": "{brand} cerca un container attivo con “traefik” nell'immagine o nel nome, e prova le porte 80 e 443 del server. Non può sapere se è quello installato da {brand}.",
+      "capacity": "Misurata sul filesystem root del server, quello su cui gira l'agente del server. Se le immagini di Docker stanno su un volume separato, questo dato non lo riguarda.",
       "build": "Supportato vuol dire che l'agente di questo server sa usare il metodo di build. Immagini e binari si scaricano alla prima build che lo usa: {brand} non può verificare da qui se ci sono già."
     },
     "title": "{serverName} è pronto per il deploy?",
@@ -229,7 +229,7 @@
       "provisioning": "In preparazione"
     },
     "checked": "Controllato {ago}",
-    "provisioningTip": "In attesa che l'agente di questo server si connetta. Esegui il comando di installazione sull'host.",
+    "provisioningTip": "In attesa che l'agente di questo server si connetta. Esegui il comando di installazione sul server.",
     "checkingTip": "Controllo dell'agente di questo server",
     "staleTip": "Ultimo controllo {ago}. Il suo stato potrebbe essere cambiato da allora.",
     "neverTip": "Questo server non è ancora stato controllato.",
@@ -325,19 +325,19 @@
     }
   },
   "remove": {
-    "removed": "{name} rimosso - ora pulisci l'host",
+    "removed": "{name} rimosso - ora pulisci il server",
     "finishTitle": "Completa la pulizia su {name}",
-    "finishDescription": "{brand} non si fida più di questo server, ma <strong>il suo agente del server è ancora attivo lì</strong>. Esegui questo comando sull'host, come root.",
+    "finishDescription": "{brand} non si fida più di questo server, ma <strong>il suo agente del server è ancora attivo lì</strong>. Esegui questo comando sul server, come root.",
     "uninstallLabel": "Comando di disinstallazione",
     "uninstallNote": "Rimuove l'agente del server, i suoi certificati, il container <code>{proxy}</code> e la rete di {brand}. <strong>I tuoi dati restano</strong> - aggiungi <code>{flag}</code> per eliminarli, per sempre.",
     "rowHost": "Il server su cui gira {brand} non può essere rimosso.",
-    "rowOther": "{brand} smette di gestire questo server. Ricevi il comando per pulire l'host.",
+    "rowOther": "{brand} smette di gestire questo server. Ricevi il comando per pulirlo.",
     "confirmTitle": "Rimuovere {name}?",
     "blocked": "Questi elementi lo usano ancora. Prima <strong>spostali o rimuovili tutti</strong>.",
     "clear": "Scollega l'agente del server e <strong>dimentica il server</strong>.",
     "checking": "Controllo di cosa gira ancora qui",
     "copying": "{names} {count, plural, one {copia ancora i suoi} other {copiano ancora i loro}} dati da questo server. Se lo rimuovi ora, quei dati restano lì.",
-    "nothingUninstalled": "Dall'host non viene disinstallato nulla: l'agente del server, Traefik e la rete di {brand} restano attivi. Il comando per rimuoverli arriva dopo.",
+    "nothingUninstalled": "Dal server non viene disinstallato nulla: l'agente del server, Traefik e la rete di {brand} restano attivi. Il comando per rimuoverli arriva dopo.",
     "removing": "Rimozione"
   },
   "blockers": {
@@ -439,7 +439,7 @@
     "processor": "Processore",
     "processorValue": "{count, plural, one {# core} other {# core}} · {arch}",
     "uptime": "Attivo da",
-    "hostUnavailable": "Dettagli dell'host non disponibili",
+    "hostUnavailable": "Dettagli del server non disponibili",
     "moreDetails": "Altri dettagli",
     "machine": {
       "title": "Informazioni su {name}",

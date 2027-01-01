@@ -489,7 +489,7 @@
     },
     "docsLinks": {
       "title": "Links to the manual",
-      "description": "Every “Learn more” opens the {product} manual. Turn this off to hide them all."
+      "description": "Every \"Learn more\" opens the {product} manual. Turn this off to hide them all."
     },
     "upload": "Upload",
     "replace": "Replace",
@@ -652,7 +652,7 @@
       "cron": "Runs on its own on a schedule",
       "toast": "Shows short messages in the panel",
       "fetch": "Calls {host}",
-      "fetchConfigurable": "Calls the address set in “{setting}”",
+      "fetchConfigurable": "Calls the address set in \"{setting}\"",
       "events": "Is told when {event} happens",
       "slot": "Shows in the panel · {place}",
       "unknown": "{name}"
@@ -674,21 +674,21 @@
       "quota": "May keep up to {after} MB of data, was {before} MB",
       "settingsTitle": "It needs its settings",
       "settingsBody": "After the update, fill in {labels} in its settings. Until then it may not work.",
-      "wasLabel": "Was “{label}”",
+      "wasLabel": "Was \"{label}\"",
       "before": "Before:",
       "now": "Now:",
-      "function": "Function “{name}”",
-      "schedule": "Runs on its own: “{id}”",
-      "page": "Page “{title}”",
+      "function": "Function \"{name}\"",
+      "schedule": "Runs on its own: \"{id}\"",
+      "page": "Page \"{title}\"",
       "db": {
-        "table": "New data table “{table}”",
-        "column": "New field “{column}” in “{table}”",
-        "optional": "“{column}” in “{table}” becomes optional",
-        "index": "Faster lookups in “{table}”"
+        "table": "New data table \"{table}\"",
+        "column": "New field \"{column}\" in \"{table}\"",
+        "optional": "\"{column}\" in \"{table}\" becomes optional",
+        "index": "Faster lookups in \"{table}\""
       },
       "confirm": "Update",
       "done": "{name} updated to {version}",
-      "webhook": "Can be called from outside: “{label}”",
+      "webhook": "Can be called from outside: \"{label}\"",
       "check": "Check for updates",
       "none": "{name} {version} is the newest version"
     },
@@ -724,8 +724,8 @@
       "open": "Open",
       "found": {
         "title": "Where you find it",
-        "team": "“{title}” in the team menu",
-        "instance": "“{title}” in Settings, under System",
+        "team": "\"{title}\" in the team menu",
+        "instance": "\"{title}\" in Settings, under System",
         "schedule": "Works on its own · {when}",
         "none": "It adds nothing to the panel."
       },
@@ -737,7 +737,7 @@
         "of": "{used} of {max}",
         "none": "It keeps no data of its own."
       },
-      "activityEmpty": "What {name} does in this team shows up here. The rest is under “{filter}”."
+      "activityEmpty": "What {name} does in this team shows up here. The rest is under \"{filter}\"."
     },
     "by": "{version} by {author}",
     "places": {

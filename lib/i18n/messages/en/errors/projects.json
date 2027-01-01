@@ -14,7 +14,7 @@
       "tooLong": "Environment name must be {max} characters or fewer."
     },
     "limit": "A project can have at most {max} environments.",
-    "nameTaken": "This project already has an environment called “{name}”",
+    "nameTaken": "This project already has an environment called \"{name}\"",
     "deleteDefault": "Can't delete the default environment - pick another default first.",
     "keepOne": "A project must keep at least one environment."
   }

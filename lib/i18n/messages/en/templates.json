@@ -6,10 +6,10 @@
   "allSubtitle": "{count, plural, one {# app} other {# apps}}, A to Z",
   "browseByCategory": "Browse by category",
   "results": "{count, plural, one {# app} other {# apps}}",
-  "resultsFor": "{count, plural, one {# app} other {# apps}} for “{query}”",
+  "resultsFor": "{count, plural, one {# app} other {# apps}} for \"{query}\"",
   "all": "All",
   "seeAll": "See all",
-  "inCollection": "{count, plural, one {# app} other {# apps}} in “{title}”",
+  "inCollection": "{count, plural, one {# app} other {# apps}} in \"{title}\"",
   "scrollLeft": "Scroll left",
   "scrollRight": "Scroll right",
   "deploy": "Deploy",
@@ -33,7 +33,7 @@
   },
   "search": {
     "label": "Search apps",
-    "seeAll": "See all {count, number} results",
+    "seeAll": "{count, plural, one {See # result} other {See all # results}}",
     "clear": "Clear search",
     "popular": "Popular searches"
   },

@@ -7,7 +7,7 @@
     "folder": "Folder",
     "subfolder": "Subfolder",
     "project": "Project",
-    "subfolderDescription": "This folder will be created inside “{name}”. Apps are moved into it afterward from the grid."
+    "subfolderDescription": "This folder will be created inside \"{name}\". Apps are moved into it afterward from the grid."
   },
   "beta": "Beta",
   "copyToClipboard": "Copy to clipboard",

@@ -1,6 +1,6 @@
 {
   "compose": {
-    "tooLarge": "Le fichier compose est trop volumineux (256 Kio maximum).",
+    "tooLarge": "Le fichier compose est trop volumineux (256 KiB maximum).",
     "tooManyEntries": "Une fois ses ancres YAML développées, le fichier compose contient trop d'entrées. Remplacez les ancres par leur contenu.",
     "invalid": "Fichier docker-compose invalide : {error}",
     "noServices": "Le fichier compose ne contient aucun service à lancer",
@@ -8,7 +8,7 @@
     "linkTimeout": "{host} a mis trop de temps à répondre.",
     "linkUnreachable": "{brand} n'a pas pu joindre {host}.",
     "linkStatus": "{host} a répondu {status} pour {file}.",
-    "linkTooLarge": "{file} est trop volumineux ({max} Kio maximum).",
+    "linkTooLarge": "{file} est trop volumineux ({max} KiB maximum).",
     "linkRedirects": "{file} redirige trop de fois.",
     "linkMissing": "{host} n'a aucun fichier à cette adresse.",
     "linkNoServices": "Ce fichier n'est pas un fichier compose : il ne contient aucun service.",
@@ -47,7 +47,7 @@
     "tooMany": "Utilisez au plus 256 labels Traefik par service",
     "invalid": "Label Traefik invalide : {key}. Pour le routage, utilisez traefik.http, traefik.tcp ou traefik.udp.",
     "duplicate": "Label Traefik en double : {key}",
-    "tooLarge": "Les labels Traefik doivent tenir dans 64 Kio et ne contenir ni saut de ligne ni octet nul",
+    "tooLarge": "Les labels Traefik doivent tenir dans 64 KiB et ne contenir ni saut de ligne ni octet nul",
     "interpolated": "Écrivez directement les valeurs des labels Traefik ; utilisez $$ pour un signe dollar littéral. Les variables d'environnement ne peuvent pas changer les autorisations du proxy.",
     "valueMissing": "Écrivez une valeur pour le label Traefik {key}",
     "anotherApps": "Le nom Traefik `{name}` appartient à une autre App ou à un domaine que celle-ci n'a plus. Utilisez un nom qui ne commence pas par `deplo-`."

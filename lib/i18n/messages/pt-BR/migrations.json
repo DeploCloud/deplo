@@ -144,7 +144,7 @@
     "showLog": "Ver o log"
   },
   "removeSources": {
-    "failed": "{count} não puderam ser removidos",
+    "failed": "{count, plural, one {# servidor não pôde ser removido} other {# servidores não puderam ser removidos}}",
     "title": "Agente ainda instalado",
     "untracked": "O {brand} não acompanha mais essas máquinas e não pode mais remover os agentes delas por você.",
     "stuck": "{count, plural, one {O {brand} tentou três vezes remover o agente do servidor da máquina de onde importou, sem conseguir.} other {O {brand} tentou três vezes remover o agente do servidor das máquinas de onde importou, sem conseguir.}}",

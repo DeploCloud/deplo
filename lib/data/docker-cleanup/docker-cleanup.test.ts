@@ -140,7 +140,7 @@ test("runCleanupNow answers `running` at once and records the failure in the bac
   assert.ok(run.finishedAt, "a failed run is finished, not left hanging");
   assert.match(
     run.error ?? "",
-    /not provisioned yet/,
+    /not set up yet/,
     "the failure text is the one the operator can act on",
   );
 });
@@ -227,7 +227,7 @@ test("reconcileInFlightCleanupRuns fails a stranded run and leaves a fresh one a
   assert.equal(strandedRow!.status, "failed");
   assert.match(
     strandedRow!.error ?? "",
-    /Interrupted by a control-plane restart/,
+    /Interrupted by a restart of the panel/,
   );
   assert.ok(strandedRow!.finishedAt);
 

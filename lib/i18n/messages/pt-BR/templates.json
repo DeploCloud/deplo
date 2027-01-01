@@ -33,7 +33,7 @@
   },
   "search": {
     "label": "Pesquisar Apps",
-    "seeAll": "Ver todos os {count, number} resultados",
+    "seeAll": "{count, plural, one {Ver # resultado} other {Ver todos os # resultados}}",
     "clear": "Limpar a pesquisa",
     "popular": "Pesquisas populares"
   },

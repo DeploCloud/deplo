@@ -52,7 +52,7 @@
     "reactivated": "Cuenta reactivada",
     "ownerLocked": "Esta cuenta es la propietaria de la instancia. Solo quien la usa puede cambiarla: ningún otro administrador puede degradarla, suspenderla, restablecerla ni eliminarla. La propiedad solo cambia si su propietario la transfiere.",
     "passwordInfo": "Opcional: déjala en blanco para conservar la actual. La contraseña nueva se aplica en cuanto guardas y nadie recibe un correo, así que comunícasela tú.",
-    "passwordOwnerOnly": "Solo el propietario de la instancia puede restablecer su propia contraseña",
+    "passwordOwnerOnly": "Nadie más puede restablecer la contraseña del propietario de la instancia",
     "passwordKeep": "Déjala en blanco para conservar la contraseña actual",
     "saveChanges": "Guardar cambios",
     "suspended": "Suspendida",

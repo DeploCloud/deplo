@@ -701,7 +701,7 @@
       "removed": "Wird beim Speichern entfernt",
       "keep": "Behalten",
       "allowPrivate": "Private Adresse erlauben",
-      "allowPrivateInfo": "Für einen Server in deinem eigenen Netz. Die Adresse und die Dienste von {brand} bleiben gesperrt.",
+      "allowPrivateInfo": "Für einen Server in deinem eigenen Netzwerk. Die Adresse und die Dienste von {brand} bleiben gesperrt.",
       "missingTitle": "Sie wartet auf ihre Einstellungen",
       "missingBody": "Fülle {labels} aus, damit sie funktioniert.",
       "open": "Einstellungen öffnen",
@@ -730,7 +730,7 @@
         "none": "Sie fügt dem Panel nichts hinzu."
       },
       "edit": "Bearbeiten",
-      "notSet": "Nicht gesetzt",
+      "notSet": "Nicht festgelegt",
       "data": {
         "title": "Daten",
         "used": "Belegter Speicher",

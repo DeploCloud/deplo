@@ -75,7 +75,7 @@
     "containerInfo": "Which service of this app serves this domain.",
     "selectContainer": "Select a service",
     "port": "Application port",
-    "portInfo": "The port your app listens on. Defaults to the app's port.",
+    "portInfo": "The port your app listens on. Leave it empty to use the one in the app's settings.",
     "portInfoCompose": "The port the selected service listens on.",
     "portPlaceholder": "e.g. 8080",
     "tunnelNote": "Cloudflare serves this domain through a tunnel, HTTPS included: it needs no certificate of its own.",
@@ -97,7 +97,7 @@
     "noRedirect": "No redirect",
     "wwwAdded": "<mono>{host}</mono> is added as a domain of this app. Point its DNS at this server too - it is checked automatically and appears in the list with its own status.",
     "path": "Internal path",
-    "pathInfo": "Only requests under this path are routed to this target. Leave blank to route the whole host.",
+    "pathInfo": "Only requests under this path are routed to this target. Leave blank to route the whole domain.",
     "strip": "Strip path before forwarding",
     "stripInfo": "Removes the internal path prefix from the request before forwarding, so the app receives the path without it (Traefik <code>stripprefix</code>).",
     "middlewares": "Middlewares",
@@ -130,7 +130,7 @@
     "pointA": "Point its <b>A record</b> (and AAAA for IPv6) at the server this app is deployed on. It's re-checked automatically.",
     "orBehindProxy": "Or turn on <b>Behind a proxy</b> if a CDN or another proxy answers for it.",
     "notSet": "Not set",
-    "composeService": "Service “{service}” of this app",
+    "composeService": "Service \"{service}\" of this app",
     "singleContainer": "This app runs a single service",
     "checkAgain": "Check this domain's DNS again",
     "verifyAria": "Verify {name}",
@@ -153,8 +153,8 @@
   },
   "routing": {
     "noContainer": "This domain doesn't name a service, so nothing serves it. Edit the domain to pick one.",
-    "reserved": "“{service}” is a name {brand}'s own network uses, so nothing serves this domain. Rename the service in the compose file, or point this domain at another one.",
-    "missing": "This app no longer has a service “{service}”, so nothing serves this domain. Edit the domain to pick one."
+    "reserved": "\"{service}\" is a name {brand}'s own network uses, so nothing serves this domain. Rename the service in the compose file, or point this domain at another one.",
+    "missing": "This app no longer has a service \"{service}\", so nothing serves this domain. Edit the domain to pick one."
   },
   "badges": {
     "primary": "Primary",

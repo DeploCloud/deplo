@@ -50,8 +50,8 @@
       "lockedDescription": "Non hai il permesso di leggere i log di questo database. Chiedi a un amministratore del team il permesso “{permission}”."
     },
     "cronJobs": {
-      "lockedTitle": "Qui non puoi gestire i cron job",
-      "lockedDescription": "Un cron job esegue comandi dentro il database, quindi servono entrambi i permessi \"{cron}\" e \"{console}\". Chiedi a un amministratore del team."
+      "lockedTitle": "Nessun accesso ai cron job",
+      "lockedDescription": "Un cron job esegue comandi dentro il database, quindi servono entrambi i permessi “{cron}” e “{console}”. Chiedi a un amministratore del team."
     },
     "advancedInfo": "Attiva le funzioni avanzate, sostituisci l'immagine o il comando del motore, ricostruisci il database da zero oppure eliminalo.",
     "consoleFeature": "Apri un terminale nel database ed esegui <mono>psql</mono>, <mono>redis-cli</mono> o qualsiasi altro client. SSH non serve.",
@@ -237,10 +237,10 @@
   "configFiles": {
     "problem": {
       "noName": "Dai un nome al file.",
-      "relative": "Il nome del file è relativo, per esempio \"postgresql.conf\".",
-      "fileChars": "Il nome del file non può contenere spazi, \":\" o \"$\".",
+      "relative": "Il nome del file è relativo, per esempio “postgresql.conf”.",
+      "fileChars": "Il nome del file non può contenere spazi, “:” o “$”.",
       "absolute": "Il percorso nel database deve essere assoluto, come /etc/postgresql.conf.",
-      "pathChars": "Il percorso nel database non può contenere spazi, \":\" o \"$\".",
+      "pathChars": "Il percorso nel database non può contenere spazi, “:” o “$”.",
       "dataDir": "{dir} contiene i dati stessi. Un file lì finisce nel backup con loro e può impedire l'avvio del motore."
     },
     "title": "File di configurazione",

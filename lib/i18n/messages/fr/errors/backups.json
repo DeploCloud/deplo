@@ -67,7 +67,7 @@
     "test": {
       "failed": "Le test de la destination a échoué.",
       "noServer": "Cette destination n'a pas de serveur.",
-      "noProvisioned": "Aucun serveur provisionné n'est disponible pour vérifier le bucket.",
+      "noProvisioned": "Aucun serveur n'est prêt à vérifier le bucket.",
       "noAgent": "Aucun agent capable de faire des sauvegardes n'a pu vérifier le bucket.",
       "folderUntested": "« {name} » n'a pas encore été testée. Lancez le test pour préparer le dossier de sauvegarde et vérifier qu'il est accessible en écriture.",
       "bucketUntested": "« {name} » n'a pas encore été testée. Lancez le test pour vérifier le bucket.",

@@ -73,7 +73,7 @@
     }
   },
   "source": {
-    "imageRef": "Gib eine gültige Image-Referenz ein (z. B. nginx:1.27 oder ghcr.io/org/app).",
+    "imageRef": "Gib eine gültige Image-Referenz ein, z. B. nginx:1.27 oder ghcr.io/org/app:1.0.",
     "repoMissing": "Wähle das Repository, aus dem diese App deployt wird.",
     "composeMissing": "Füge die Compose-Datei ein, die diese App ausführt.",
     "rootOutsideRepo": "Das Stammverzeichnis muss ein Ordner im Repository sein, ohne „..“.",

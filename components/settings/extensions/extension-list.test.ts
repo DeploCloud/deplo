@@ -187,8 +187,8 @@ test("the overview says where it shows, what it can do, its settings and its dat
     quotaMb: 25,
     dataBytes: 1024 * 1024,
   });
-  assert.match(full, /“Uptime” in the team menu/);
-  assert.match(full, /“Plans” in Settings, under System/);
+  assert.match(full, /&quot;Uptime&quot; in the team menu/);
+  assert.match(full, /&quot;Plans&quot; in Settings, under System/);
   assert.match(full, /A row on each App(&#x27;|')s page/);
   assert.match(full, /A line on each server(&#x27;|')s card/);
   assert.match(full, /Works on its own · Every minute/);
@@ -357,15 +357,15 @@ test("the update confirm shows both versions, what it adds and removes, and stop
   assert.match(more, /It asks for more than before/);
   assert.match(
     more,
-    /What asks for more: • Calls the address set in “Report target” • Mute alerts Until you update, 1\.0\.0 stays installed and keeps running/,
+    /What asks for more: • Calls the address set in &quot;Report target&quot; • Mute alerts Until you update, 1\.0\.0 stays installed and keeps running/,
   );
   assert.match(
     more,
-    /What it adds Show details Calls the address set in “Report target” .* Function “uptime\.mute” view · app: appId New field “note” in “probes”/,
+    /What it adds Show details Calls the address set in &quot;Report target&quot; .* Function &quot;uptime\.mute&quot; view · app: appId New field &quot;note&quot; in &quot;probes&quot;/,
   );
   assert.match(
     more,
-    /What it changes Mute alerts Was “Mute” Before: One app, database or project · Given to Owner Now: Whole team · Given to Owner ext\.uptime\.mute May keep up to 100 MB of data, was 25 MB storage\.quotaMb What it removes Deletes apps/,
+    /What it changes Mute alerts Was &quot;Mute&quot; Before: One app, database or project · Given to Owner Now: Whole team · Given to Owner ext\.uptime\.mute May keep up to 100 MB of data, was 25 MB storage\.quotaMb What it removes Deletes apps/,
   );
   const same = flat(
     renderToStaticMarkup(

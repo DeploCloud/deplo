@@ -59,7 +59,7 @@
       "storage": "Datenbanken, Backup-Ziele & Backups",
       "variables": "App-, geteilte & globale Umgebungsvariablen",
       "templates": "Apps zum Deployen mit einem Klick",
-      "activity": "Audit-Log aller Ereignisse im Team",
+      "activity": "Log von allem, was im Team passiert",
       "monitoring": "Server-Metriken in Echtzeit",
       "toAllApps": "Zurück zu allen Apps",
       "appOverview": "App-Übersicht",
@@ -181,7 +181,7 @@
     "thisExtension": "Diese Erweiterung",
     "members": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
     "createTeam": "Team erstellen",
-    "workspace": "Arbeitsbereich",
+    "workspace": "Team",
     "thisPhone": "Dieses Handy"
   },
   "phone": {

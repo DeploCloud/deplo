@@ -52,7 +52,7 @@
     "reactivated": "Compte réactivé",
     "ownerLocked": "Ce compte possède l'instance. Seul son propriétaire peut le modifier : aucun autre administrateur ne peut le rétrograder, le suspendre, le réinitialiser ou le supprimer. La propriété ne change que si le propriétaire la transfère.",
     "passwordInfo": "Facultatif : laissez vide pour garder l'actuel. Un nouveau mot de passe s'applique dès l'enregistrement et personne n'est prévenu par e-mail : transmettez-le vous-même.",
-    "passwordOwnerOnly": "Seul le propriétaire de l'instance peut réinitialiser son propre mot de passe",
+    "passwordOwnerOnly": "Personne d'autre ne peut réinitialiser le mot de passe du propriétaire de l'instance",
     "passwordKeep": "Laissez vide pour garder le mot de passe actuel",
     "saveChanges": "Enregistrer les modifications",
     "suspended": "Suspendu",

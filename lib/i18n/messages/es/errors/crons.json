@@ -4,7 +4,7 @@
   "runFinished": "Esta ejecución ya terminó",
   "switchedOff": "Aquí los cron jobs están desactivados. Actívalos primero en Configuración.",
   "tooMany": "Como máximo {max} cron jobs por App o base de datos.",
-  "nameTaken": "Ya existe aquí un cron job llamado \"{name}\"",
+  "nameTaken": "Ya existe aquí un cron job llamado “{name}”",
   "rootNeedsHostFolders": "Esta App accede al servidor, así que ejecutar un job como root requiere el permiso “Vincular carpetas del servidor”. Ejecútalo con otro usuario.",
   "name": {
     "required": "Ponle un nombre al cron job",
@@ -16,10 +16,10 @@
   },
   "schedule": {
     "required": "Elige una programación para el cron job",
-    "invalid": "\"{cron}\" no es una expresión cron válida. Usa 5 campos (minuto, hora, día, mes y día de la semana), por ejemplo \"{example}\" para cada día a las 03:00 UTC.",
+    "invalid": "“{cron}” no es una expresión cron válida. Usa 5 campos (minuto, hora, día, mes y día de la semana), por ejemplo “{example}” para cada día a las 03:00 UTC.",
     "never": "Esta programación no se ejecutaría nunca: revisa el día y el mes"
   },
-  "timezone": "\"{timezone}\" no es una zona horaria. Elige una de la lista, como \"Europe/Rome\".",
+  "timezone": "“{timezone}” no es una zona horaria. Elige una de la lista, como “Europe/Rome”.",
   "shell": "La shell debe ser sh o bash",
   "overlap": "La superposición debe ser skip o allow",
   "keepRuns": "Guarda entre {min} y {max} ejecuciones en el historial",
@@ -30,30 +30,30 @@
   "overBudget": "{attempts} intentos de {minutes} minutos podrían durar {hours} horas. Baja el tiempo límite o los intentos para que quepan en 24 horas.",
   "env": {
     "tooMany": "El job puede tener como máximo {max} variables",
-    "nameInvalid": "\"{key}\" no es un nombre de variable válido: usa letras, dígitos y guiones bajos",
-    "reserved": "\"{key}\" está reservado: ponle otro nombre a la variable",
-    "multiline": "\"{key}\" debe ocupar una sola línea",
-    "duplicate": "\"{key}\" aparece dos veces",
-    "valueMissing": "Escribe un valor para \"{key}\""
+    "nameInvalid": "“{key}” no es un nombre de variable válido: usa letras, dígitos y guiones bajos",
+    "reserved": "“{key}” está reservado: ponle otro nombre a la variable",
+    "multiline": "“{key}” debe ocupar una sola línea",
+    "duplicate": "“{key}” aparece dos veces",
+    "valueMissing": "Escribe un valor para “{key}”"
   },
   "service": {
     "database": "Una base de datos no tiene servicios entre los que elegir: deja el campo vacío",
-    "unknown": "No hay ningún servicio llamado \"{service}\" en esta App"
+    "unknown": "No hay ningún servicio llamado “{service}” en esta App"
   },
   "run": {
     "unreachable": "No se pudo conectar con el servidor: {error}",
-    "serviceStopped": "El contenedor \"{service}\" no estaba en ejecución.",
-    "stopped": "El contenedor no estaba en ejecución.",
+    "serviceStopped": "El servicio “{service}” no estaba en ejecución.",
+    "stopped": "La App no estaba en ejecución.",
     "maybeRan": "{error} Puede que el comando se haya ejecutado.",
     "timedOutUnreachable": "{error} Esta ejecución superó su tiempo límite mientras no se podía conectar con el servidor.",
-    "notRetried": "No se volvió a intentar: {why, select, suspended {su equipo o App se suspendió} other {su tarea se desactivó}}.",
-    "notRetriedAfter": "{error} No se volvió a intentar: {why, select, suspended {su equipo o App se suspendió} other {su tarea se desactivó}}.",
+    "notRetried": "No se volvió a intentar: {why, select, suspended {su equipo o App se suspendió} other {su cron job se desactivó}}.",
+    "notRetriedAfter": "{error} No se volvió a intentar: {why, select, suspended {su equipo o App se suspendió} other {su cron job se desactivó}}.",
     "neverStarted": "{brand} se detuvo antes de que esta ejecución pudiera empezar.",
     "agentRestarted": "El agente del servidor se reinició durante esta ejecución.",
     "timedOut": "El comando seguía en ejecución tras {seconds} segundos y se detuvo.",
     "notStarted": "No se pudo iniciar el comando.",
     "previousRunning": "La ejecución anterior seguía en curso.",
-    "alreadyStarting": "Ya se está iniciando una ejecución de esta tarea",
+    "alreadyStarting": "Ya se está iniciando una ejecución de este cron job",
     "stoppedBy": "Detenida por {actor}.",
     "stoppedByUnsure": "Detenida por {actor}, pero su servidor no respondió, así que el comando puede seguir en ejecución."
   }

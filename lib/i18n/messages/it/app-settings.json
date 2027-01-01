@@ -49,7 +49,7 @@
   },
   "rootDirectory": {
     "label": "Cartella radice",
-    "info": "Per un monorepo, es. \"apps/web\". Lascia ./ per fare la build dalla radice del repository.",
+    "info": "Per un monorepo, es. “apps/web”. Lascia ./ per fare la build dalla radice del repository.",
     "hint": "La cartella da cui si fa la build dell'App."
   },
   "source": {
@@ -123,7 +123,7 @@
     "info": "Copie dell'App su questo server, con i visitatori divisi tra loro.",
     "saved": "{count, plural, one {# replica} other {# repliche}} dal prossimo deploy",
     "memoryNote": "Durante un deploy la memoria usata raddoppia per poco, mentre si avviano le nuove repliche.",
-    "agentTooOld": "L'agente di questo server è troppo vecchio per eseguire più di una replica di un'App. {brand} lo aggiorna da solo."
+    "agentTooOld": "L'agente di questo server è troppo vecchio per eseguire più di una replica di un'App. {brand} lo aggiorna automaticamente."
   },
   "buildCache": {
     "title": "Cache della build",
@@ -240,7 +240,7 @@
     "rebuild": "Rifai la build a ogni commit",
     "rebuildInfo": "Se disattivato, la build di un'anteprima si fa una volta sola e solo Rifai il deploy la aggiorna. Utile con build pesanti o a consumo.",
     "live": "Anteprime attive",
-    "liveInfo": "Quante anteprime possono essere attive insieme. Al limite, una nuova pull request sostituisce quella usata meno di recente, e Rifai il deploy la riporta online.",
+    "liveInfo": "Quante anteprime possono essere attive insieme. Al limite, una nuova pull request sostituisce quella senza attività da più tempo, e Rifai il deploy la riporta online.",
     "portInfo": "La porta su cui risponde un'anteprima. Lasciala vuota per usare quella dell'App ({port}), così l'anteprima resta fedele alla produzione.",
     "portPlaceholder": "Come l'App ({port})",
     "labels": "Solo pull request con etichetta",
@@ -316,9 +316,9 @@
       "swap": "Limite di swap",
       "swapInfo": "Limite totale di memoria + swap. Richiede un limite di memoria e non può essere inferiore (la differenza è lo swap che l'App può usare).",
       "cpuShares": "Quote CPU",
-      "cpuSharesInfo": "Peso CPU relativo quando l'host è occupato (predefinito 1024) - 2048 ottiene il doppio di 1024. Non limita l'uso quando l'host è libero.",
+      "cpuSharesInfo": "Peso CPU relativo quando il server è occupato (predefinito 1024) - 2048 ottiene il doppio di 1024. Non limita l'uso quando il server è libero.",
       "cpuset": "Core CPU fissi",
-      "cpusetInfo": "Fissa l'App su core specifici dell'host, es. \"0\", \"0,1\" o \"0-3\". Lascia vuoto per girare su qualsiasi core.",
+      "cpusetInfo": "Fissa l'App su core specifici del server, es. “0”, “0,1” o “0-3”. Lascia vuoto per girare su qualsiasi core.",
       "pids": "Limite di processi",
       "pidsInfo": "Numero massimo di processi/thread che l'App può avviare - una difesa contro le fork bomb e i processi fuori controllo.",
       "nofile": "File aperti",
@@ -328,10 +328,10 @@
       "shm": "Memoria condivisa",
       "shmInfo": "Dimensione di /dev/shm (segmento di memoria condivisa). Di default è 64 MB; aumentala per le App che ne richiedono di più (alcuni database, Chromium/Puppeteer).",
       "disk": "Quota disco",
-      "diskInfo": "Limita il livello scrivibile, non l'archiviazione dei Volume. Richiede supporto dell'host (XFS + pquota o devicemapper), altrimenti il deploy viene rifiutato.",
+      "diskInfo": "Limita il livello scrivibile, non l'archiviazione dei Volume. Il server deve supportarlo (XFS + pquota o devicemapper), altrimenti il deploy viene rifiutato.",
       "oom": "Priorità OOM",
-      "oomInfoProtect": "Da -1000 a 1000. Se l'host resta senza memoria, i punteggi più alti vengono terminati per primi - un valore negativo protegge questa App.",
-      "oomInfo": "Da -1000 a 1000. I punteggi più alti vengono terminati per primi quando l'host resta senza memoria. I negativi richiedono il permesso “Collegare cartelle del server”.",
+      "oomInfoProtect": "Da -1000 a 1000. Se il server resta senza memoria, i punteggi più alti vengono terminati per primi - un valore negativo protegge questa App.",
+      "oomInfo": "Da -1000 a 1000. I punteggi più alti vengono terminati per primi quando il server resta senza memoria. I negativi richiedono il permesso “Collegare cartelle del server”.",
       "oomNegative": "I valori negativi richiedono il permesso “Collegare cartelle del server”."
     }
   },

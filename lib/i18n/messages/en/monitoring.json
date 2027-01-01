@@ -80,7 +80,7 @@
   },
   "live": {
     "window": "Chart time window",
-    "last": "Last {window}",
+    "last": "{minutes, plural, one {Last minute} other {Last # min}}",
     "stale": "Not answering - showing data up to {time}",
     "streaming": "Live · streaming"
   },
@@ -161,7 +161,7 @@
     "timeline": {
       "last30Minutes": "Last 30 minutes",
       "lastHour": "Last hour",
-      "lastDay": "Last day",
+      "lastDay": "Last 24 hours",
       "lastDays": "{count, plural, one {Last # day} other {Last # days}}",
       "range": "Time range",
       "needsUpdate": "Filtering logs by time range comes with this server's next update, which {brand} installs on its own",
@@ -226,7 +226,7 @@
       "showMore": "Show {count} more"
     },
     "title": "Activity",
-    "description": "A log of everything happening across your workspace.",
+    "description": "A log of everything that happens in your team.",
     "noMatchTitle": "No matching activity",
     "noneTitle": "No activity yet",
     "noMatch": "Nothing like that happened in this period. Widen the filters to see more.",
@@ -292,10 +292,10 @@
         "exception": "The run stopped with an error."
       },
       "trigger": {
-        "ui": "{person} used “{action}”.",
+        "ui": "{person} used \"{action}\".",
         "cron": "Started on its own, on schedule.",
-        "event": "Started after “{action}”.",
-        "webhook": "Called from outside, through “{action}”."
+        "event": "Started after \"{action}\".",
+        "webhook": "Called from outside, through \"{action}\"."
       },
       "stateChanged": {
         "app": "App state changed",

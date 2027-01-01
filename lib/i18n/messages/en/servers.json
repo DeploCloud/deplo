@@ -40,7 +40,7 @@
     },
     "import": {
       "label": "Migration source",
-      "title": "Another platform's host. {brand} installed its server agent there to read the data being imported, and removes it when the migration is done."
+      "title": "A server of another platform. {brand} installed its server agent there to read the data being imported, and removes it when the migration is done."
     }
   },
   "roles": {
@@ -108,7 +108,7 @@
       "restarting": "restarting",
       "removing": "removing",
       "exited": "exited",
-      "dead": "dead",
+      "dead": "stuck",
       "healthy": "healthy",
       "unhealthy": "unhealthy",
       "starting": "starting"
@@ -148,7 +148,7 @@
     "commandNote": "The command contains a single-use token that expires in about an hour. It is shown only now; if you lose it, get another one from the server’s menu.",
     "httpWarning": "This panel is on an http address, so the installer is downloaded over an unencrypted connection. Give {brand} a domain with HTTPS before adding servers over an untrusted network.",
     "nameLabel": "Display name",
-    "roleInfo": "Changes what the install command sets up on the host. Most servers should do everything.",
+    "roleInfo": "Changes what the install command sets up on the server. Most servers should do everything.",
     "roleLabel": "Server type",
     "unencryptedLabel": "I understand this server installs over an unencrypted connection",
     "unencryptedHint": "This {brand} is on an http address, so anyone between the server and {brand} can swap the installer or take its token. On a network you do not trust, give {brand} a domain with HTTPS first.",
@@ -174,14 +174,14 @@
       "agent": "Agent",
       "docker": "Docker",
       "routing": "Routing",
-      "capacity": "Host capacity",
+      "capacity": "Server capacity",
       "build": "Build methods",
       "config": "{brand} configuration"
     },
     "groupInfo": {
-      "routing": "{brand} looks for a running container whose image or name contains \"traefik\", and bind-tests ports 80 and 443 on the host. It cannot tell whether that container is the one it installed.",
-      "capacity": "Measured on the host's root filesystem - the one the server agent runs from. If Docker's images live on a separate volume, this does not describe it.",
-      "build": "Supported means this server's agent knows how to run the build method. The images and binaries it needs are fetched on the first build that uses it - {brand} cannot check from here that they are already on the host."
+      "routing": "{brand} looks for a running container with \"traefik\" in its image or name, and tests ports 80 and 443 on the server. It cannot tell whether it is the one {brand} installed.",
+      "capacity": "Measured on the server's root filesystem - the one the server agent runs from. If Docker's images live on a separate volume, this does not describe it.",
+      "build": "Supported means this server's agent knows how to run the build method. The images and binaries it needs are fetched on the first build that uses it - {brand} cannot check from here that they are already there."
     },
     "title": "Deploy readiness for {serverName}",
     "description": "What this server can actually do, asked live. <strong>Nothing is stored</strong> - re-run it whenever you like.",
@@ -229,7 +229,7 @@
       "provisioning": "Provisioning"
     },
     "checked": "Checked {ago}",
-    "provisioningTip": "Waiting for this server's agent to connect. Run the install command on the host.",
+    "provisioningTip": "Waiting for this server's agent to connect. Run the install command on the server.",
     "checkingTip": "Checking this server's agent",
     "staleTip": "Last checked {ago}. Its status may have changed since.",
     "neverTip": "This server hasn't been checked yet.",
@@ -325,19 +325,19 @@
     }
   },
   "remove": {
-    "removed": "{name} removed - now clean up the host",
+    "removed": "{name} removed - now clean up the server",
     "finishTitle": "Finish the cleanup on {name}",
-    "finishDescription": "{brand} no longer trusts this server, but <strong>its server agent is still running there</strong>. Run this on the host, as root.",
+    "finishDescription": "{brand} no longer trusts this server, but <strong>its server agent is still running there</strong>. Run this on the server, as root.",
     "uninstallLabel": "Uninstall command",
     "uninstallNote": "Removes the server agent, its certificates, the <code>{proxy}</code> container and the {brand} network. <strong>Your data survives</strong> - add <code>{flag}</code> to delete it too, irreversibly.",
     "rowHost": "The server running {brand} cannot be removed.",
-    "rowOther": "{brand} stops managing this server. You get the command to clean up the host.",
+    "rowOther": "{brand} stops managing this server. You get the command to clean it up.",
     "confirmTitle": "Remove {name}?",
     "blocked": "These still use it. <strong>Move or remove each one</strong> first.",
     "clear": "This cuts the server agent off and <strong>forgets the server</strong>.",
     "checking": "Checking what still runs here",
     "copying": "{names} still {count, plural, one {copies its} other {copy their}} data off this server. Removing it now leaves that data behind.",
-    "nothingUninstalled": "Nothing on the host is uninstalled: the server agent, Traefik and the {brand} network keep running. The command to remove them comes next.",
+    "nothingUninstalled": "Nothing on the server is uninstalled: the server agent, Traefik and the {brand} network keep running. The command to remove them comes next.",
     "removing": "Removing"
   },
   "blockers": {
@@ -439,7 +439,7 @@
     "processor": "Processor",
     "processorValue": "{count, plural, one {# core} other {# cores}} · {arch}",
     "uptime": "Uptime",
-    "hostUnavailable": "Host details unavailable",
+    "hostUnavailable": "Server details unavailable",
     "moreDetails": "More details",
     "machine": {
       "title": "About {name}",

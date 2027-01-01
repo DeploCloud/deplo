@@ -78,7 +78,16 @@
     "scheme": "{label} muss eine {scheme}-URL sein",
     "internal": "{label} darf nicht auf eine private oder interne Adresse zeigen",
     "invalidHost": "{label} muss ein gültiger Hostname sein",
-    "unresolved": "{label} konnte nicht gefunden werden. Prüfe den Namen oder versuche es gleich noch einmal"
+    "unresolved": "{label} konnte nicht gefunden werden. Prüfe den Namen oder versuche es gleich noch einmal",
+    "labels": {
+      "address": "Die Adresse",
+      "repository": "Die Adresse des Repositorys",
+      "smtpHost": "Der SMTP-Host",
+      "discord": "Die Webhook-URL von Discord",
+      "slack": "Die Webhook-URL von Slack",
+      "webhook": "Die Webhook-URL",
+      "msteams": "Die Webhook-URL von Microsoft Teams"
+    }
   },
   "letsencryptLimit": "Dieses Team hat sein Limit von {max} Let's-Encrypt-Domains erreicht. Entferne zuerst eine Domain mit Zertifikat oder füge die neue ohne Zertifikat hinzu.",
   "importedNoCertificate": "{name} kommt ohne Zertifikat an: Dieses Team hat sein Limit von {max} Let's-Encrypt-Domains erreicht."

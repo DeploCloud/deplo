@@ -523,6 +523,6 @@ test("a person reads an alert in their own language, a team channel in the insta
   );
   assert.deepEqual(capture.calls.find((c) => c.url.includes("slack"))!.body, {
     username: "Deplo",
-    text: "*Database orders is ready*\nIt finished setting up and is accepting connections.",
+    text: "*Database orders is ready*\nThe database finished setting up and is accepting connections.",
   });
 });

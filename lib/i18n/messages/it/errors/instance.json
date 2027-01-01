@@ -18,7 +18,7 @@
   },
   "developerMode": {
     "needsCanary": "Per la modalità sviluppatore devi prima attivare le versioni canary.",
-    "branchInvalid": "\"{branch}\" non è un nome di branch.",
+    "branchInvalid": "“{branch}” non è un nome di branch.",
     "off": "La modalità sviluppatore è disattivata.",
     "branchMissing": "{repo} non ha un branch chiamato {branch}."
   },
@@ -29,11 +29,11 @@
     "days": "Ignora per 30, 90 o 180 giorni"
   },
   "panelAddress": {
-    "notAddress": "\"{raw}\" non è un indirizzo. Usa un dominio come deplo.example.com",
+    "notAddress": "“{raw}” non è un indirizzo. Usa un dominio come deplo.example.com",
     "credentials": "L'indirizzo del pannello non può contenere un nome utente o una password",
-    "path": "L'indirizzo del pannello è solo un host, senza un percorso dopo",
+    "path": "L'indirizzo del pannello è solo un dominio o un indirizzo IP, senza un percorso dopo",
     "ip": "L'indirizzo del pannello è un nome di dominio, non un indirizzo IP. {brand} ne genera uno per te se non ne hai.",
-    "hostname": "\"{host}\" non è un hostname valido",
+    "hostname": "“{host}” non è un hostname valido",
     "answered": "{url} ha risposto {status}: non arriva ancora a {brand}",
     "somethingElse": "Qualcosa ha risposto su {url}, ma non è questa istanza di {brand}",
     "silent": "{url} non ha risposto ({reason})",
@@ -50,7 +50,7 @@
     "stillOn": "{error}. Il pannello è ancora su {address}."
   },
   "tunnel": {
-    "servesPanel": "Il pannello è servito tramite un Cloudflare Tunnel. Modificalo o disattivalo in Avanzate, Accesso al pannello.",
+    "servesPanel": "Il pannello è servito tramite un Cloudflare Tunnel. Modificalo o disattivalo in Impostazioni → Piattaforma, alla voce Cloudflare Tunnel.",
     "servesHttps": "Cloudflare serve l'HTTPS del pannello tramite il tunnel, quindi qui non c'è nulla da cambiare.",
     "noProxy": "{brand} non ha installato il proxy su questo server, quindi non può eseguire un tunnel qui.",
     "off": "Il pannello non è servito tramite un Cloudflare Tunnel",
@@ -73,9 +73,9 @@
     "nameTooLong": "Il nome può avere al massimo {max} caratteri",
     "textTooLong": "Questo campo può avere al massimo {max} caratteri",
     "signatureTooLong": "La firma può avere al massimo {max} caratteri",
-    "badUrl": "\"{url}\" non è un link. Usane uno che inizia con https://, http:// o mailto:",
-    "badAddress": "\"{address}\" non è un indirizzo email",
-    "imageUnsupported": "Carica un'immagine PNG, JPEG, WebP, SVG, GIF o ICO di 2 MB al massimo"
+    "badUrl": "“{url}” non è un link. Usane uno che inizia con https://, http:// o mailto:",
+    "badAddress": "“{address}” non è un indirizzo email",
+    "imageUnsupported": "Carica un'immagine PNG, JPEG, WebP, SVG, GIF o ICO di 2 MiB al massimo"
   },
   "zoneInvalid": "Scrivi un dominio come apps.example.com.",
   "email": {
@@ -93,7 +93,7 @@
     "installed": "{name} è già installata: disinstallala prima.",
     "notFound": "Installazione dell'estensione non trovata",
     "notStaged": "Il caricamento è scaduto o è già stato installato. Carica di nuovo il pacchetto.",
-    "storageChanged": "{name} ha dati di un'installazione precedente che questa versione eliminerebbe o cambierebbe: {changes}. Eliminali in “Dati di estensioni rimosse” per installare questa versione.",
+    "storageChanged": "{name} ha dati di un'installazione precedente che questa versione eliminerebbe o cambierebbe: {changes}. Per installare questa versione, elimina prima quei dati dall'elenco dei dati di estensioni rimosse in questa scheda.",
     "dataNotFound": "Quei dati sono già stati eliminati o appartengono a un'estensione installata.",
     "notNewer": "È installata {name} {installed}, e la versione {version} non è più recente. Per tornare a una versione precedente, prima disinstallala: i suoi dati restano.",
     "updateStorageChanged": "{name} {version} eliminerebbe o cambierebbe dati che la versione installata conserva: {changes}. Un aggiornamento può solo aggiungere dati.",
@@ -143,6 +143,6 @@
     "appUpdate": "Un'App era in fase di aggiornamento",
     "cleanup": "Era in corso la pulizia di un server",
     "migration": "Era in corso una migrazione",
-    "move": "Era in corso uno spostamento di {product}"
+    "move": "Era in corso un trasferimento di {product}"
   }
 }

@@ -57,9 +57,9 @@
     "notRecognised": "L'App n'a pas été reconnue",
     "stopped": "Réponse interrompue en cours de route : {servers}. Seule une partie de leurs lignes est ici.",
     "lost": "Sur {servers}, certaines lignes des jours recherchés n'ont pas pu être gardées. Il peut manquer quelque chose ici.",
-    "trimmed": "Sur {servers}, le log a atteint 10 Go : ses jours les plus anciens ont été supprimés avant la fin de la durée choisie.",
-    "unseen": "Cette adresse n'est pas sur {servers}, souvent parce que le fournisseur la traduit en une autre. Impossible de s'en servir pour chercher dans ce log.",
-    "addedLater": "{ip} a été marquée sur {servers} après ce moment-là. Elle était peut-être ailleurs à l'époque.",
+    "trimmed": "Sur {servers}, le log a atteint 10 GB : ses jours les plus anciens ont été supprimés avant la fin de la durée choisie.",
+    "unseen": "{servers} ne voit jamais cette adresse, souvent parce que le fournisseur la traduit en une autre. Impossible de s'en servir pour chercher dans ce log.",
+    "addedLater": "{ip} a été ajoutée à {servers} après ce moment-là. Elle était peut-être sur un autre serveur à l'époque.",
     "col": {
       "time": "Heure",
       "server": "Serveur",

@@ -108,7 +108,7 @@
       "restarting": "reiniciando",
       "removing": "sendo removido",
       "exited": "encerrado",
-      "dead": "morto",
+      "dead": "travado",
       "healthy": "saudável",
       "unhealthy": "com problemas",
       "starting": "iniciando"
@@ -179,7 +179,7 @@
       "config": "Configuração do {brand}"
     },
     "groupInfo": {
-      "routing": "O {brand} procura um contêiner rodando com \"traefik\" na imagem ou no nome, e testa as portas 80 e 443 do servidor. Ele não sabe dizer se é o que instalou.",
+      "routing": "O {brand} procura um contêiner em execução com “traefik” na imagem ou no nome e testa as portas 80 e 443 do servidor. Não dá para saber se é o que o {brand} instalou.",
       "capacity": "Medida no sistema de arquivos raiz do servidor, onde o agente do servidor roda. Se as imagens do Docker ficam em outro volume, esse volume não entra na conta.",
       "build": "Suportado quer dizer que o agente deste servidor sabe usar o método de build. O necessário é baixado no primeiro build: o {brand} não consegue verificar isso daqui."
     },

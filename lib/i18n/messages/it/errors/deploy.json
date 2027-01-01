@@ -12,7 +12,7 @@
     "linkRedirects": "{file} ha troppi reindirizzamenti.",
     "linkMissing": "{host} non ha nessun file a questo indirizzo.",
     "linkNoServices": "Questo non è un file compose: non contiene servizi.",
-    "linkBuilds": "Il servizio \"{service}\" richiede una build dal codice sorgente, quindi serve il repository. Fai invece il deploy del repository da Git."
+    "linkBuilds": "Il servizio “{service}” richiede una build dal codice sorgente, quindi serve il repository. Fai invece il deploy del repository da Git."
   },
   "nameClash": {
     "message": "A `{claim}` risponde già {owner} su quella rete, e le connessioni verrebbero divise tra i due. Per {subject} usa un altro nome (quello del servizio, o il suo `hostname:`) - `{free}` è libero - oppure scegli un altro Environment.",
@@ -29,7 +29,7 @@
   "panel": {
     "domainMissing": "Serve un dominio per pubblicare il pannello di {brand}",
     "backupEmpty": "L'indirizzo di riserva del pannello non può essere vuoto",
-    "invalidHostname": "\"{host}\" non è un hostname valido",
+    "invalidHostname": "“{host}” non è un hostname valido",
     "noTarget": "{brand} non sa a quale indirizzo il suo proxy deve inoltrare il pannello su questo server"
   },
   "proxy": {
@@ -53,6 +53,6 @@
     "anotherApps": "Il nome Traefik `{name}` è di un'altra App o di un dominio che questa non ha più. Usa un nome che non inizi con `deplo-`."
   },
   "volumes": {
-    "serviceMissing": "Il volume \"{volume}\" è impostato per il servizio compose \"{service}\", che questo file compose non definisce. Scegli un servizio esistente in Impostazioni → Archiviazione."
+    "serviceMissing": "Il volume “{volume}” è impostato per il servizio compose “{service}”, che questo file compose non definisce. Scegli un servizio esistente in Impostazioni → Archiviazione."
   }
 }

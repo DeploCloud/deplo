@@ -67,10 +67,10 @@
     "test": {
       "failed": "Die Prüfung des Ziels ist fehlgeschlagen.",
       "noServer": "Dieses Ziel hat keinen Server.",
-      "noProvisioned": "Kein eingerichteter Server ist verfügbar, um den Bucket zu prüfen.",
+      "noProvisioned": "Kein Server ist bereit, um den Bucket zu prüfen.",
       "noAgent": "Kein Agent, der Backups beherrscht, konnte den Bucket prüfen.",
-      "folderUntested": "\"{name}\" wurde noch nicht getestet. Führe den Test aus, um den Backup-Ordner einzurichten und zu prüfen, ob er beschreibbar ist.",
-      "bucketUntested": "\"{name}\" wurde noch nicht getestet. Führe den Test aus, um den Bucket zu prüfen.",
+      "folderUntested": "„{name}“ wurde noch nicht getestet. Führe den Test aus, um den Backup-Ordner einzurichten und zu prüfen, ob er beschreibbar ist.",
+      "bucketUntested": "„{name}“ wurde noch nicht getestet. Führe den Test aus, um den Bucket zu prüfen.",
       "folderReady": "Der Ordner ist bereit und beschreibbar ({ms} ms)",
       "bucketReady": "Der Bucket ist erreichbar und beschreibbar ({ms} ms)",
       "failedAfter": "Test nach {ms} ms fehlgeschlagen"
@@ -93,12 +93,12 @@
     "noReason": "er hat keinen Grund genannt",
     "destinationRejected": "der Zielserver hat das Backup abgelehnt",
     "serverOffline": "{server}, {role, select, source {die Quelle} other {das Ziel}} dieses Backups, ist offline. Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist.",
-    "reservedVolume": "Die App \"{slug}\" legt den Volume-Namen \"{name}\" fest, der für {brand} reserviert ist (alle mit \"deplo-\" am Anfang). Nutze einen eigenen Namen oder lass ihn weg, dann bildet {brand} einen pro App.",
-    "volumeVariable": "Die App \"{slug}\" hat ein Volume, dessen Name \"{name}\" eine Compose-Variable nutzt, die {brand} für ein Backup nicht auflösen kann. Schreib in der Compose-Datei einen festen Namen bei name: oder lass ihn weg, dann bildet {brand} ihn.",
-    "volumeInvalid": "Die App \"{slug}\" hat ein Volume, dessen Name \"{name}\" für Docker ungültig ist. Nutze Buchstaben, Ziffern, '_', '.' oder '-' (am Anfang ein Buchstabe oder eine Ziffer)."
+    "reservedVolume": "Die App „{slug}“ legt den Volume-Namen „{name}“ fest, der für {brand} reserviert ist (alle mit „deplo-“ am Anfang). Nutze einen eigenen Namen oder lass ihn weg, dann bildet {brand} einen pro App.",
+    "volumeVariable": "Die App „{slug}“ hat ein Volume, dessen Name „{name}“ eine Compose-Variable nutzt, die {brand} für ein Backup nicht auflösen kann. Schreib in der Compose-Datei einen festen Namen bei name: oder lass ihn weg, dann bildet {brand} ihn.",
+    "volumeInvalid": "Die App „{slug}“ hat ein Volume, dessen Name „{name}“ für Docker ungültig ist. Nutze Buchstaben, Ziffern, '_', '.' oder '-' (am Anfang ein Buchstabe oder eine Ziffer)."
   },
   "recoveryKey": {
-    "bucket": "Bucket \"{bucket}\" bei {endpoint}",
+    "bucket": "Bucket „{bucket}“ bei {endpoint}",
     "folder": "{gone, select, yes {ein Server, der nicht mehr zur Flotte gehört} other {{server}}}, in {folder}",
     "managedFolder": "{gone, select, yes {ein Server, der nicht mehr zur Flotte gehört} other {{server}}}, im Backup-Ordner, den der Agent verwaltet"
   }

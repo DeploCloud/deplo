@@ -7,7 +7,7 @@ import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { getCurrentUser, actorName } from "../../auth/current-user";
 import { decryptSecretOrThrow, encryptSecret } from "../../crypto";
 import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
-import { assertSafeOutboundHost } from "../../outbound-url";
+import { addressLabel, assertSafeOutboundHost } from "../../outbound-url";
 import { publicBaseUrl } from "../../public-url";
 import { activityText } from "../../i18n/activity-text";
 import { saveInstanceSettings } from "./save";
@@ -86,7 +86,7 @@ export async function updateInstanceEmail(
   if (smtp && !host) throw userError("instance.email.hostMissing");
   if (port != null && (!Number.isInteger(port) || port < 1 || port > 65535))
     throw userError("instance.email.portInvalid");
-  if (host) await assertSafeOutboundHost(host, "SMTP host");
+  if (host) await assertSafeOutboundHost(host, addressLabel("smtpHost"));
   const fresh = input.secret?.trim() || null;
   // A key kept across a new provider or host would be sent somewhere it was never meant for.
   const moved =

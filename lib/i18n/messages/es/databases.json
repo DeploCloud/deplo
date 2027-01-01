@@ -50,8 +50,8 @@
       "lockedDescription": "No tienes permiso para leer los logs de esta base de datos. Pide a un administrador del equipo el permiso “{permission}”."
     },
     "cronJobs": {
-      "lockedTitle": "No puedes gestionar cron jobs aquí",
-      "lockedDescription": "Un cron job ejecuta comandos dentro de la base de datos, así que necesita los permisos \"{cron}\" y \"{console}\". Pídeselos a un administrador del equipo."
+      "lockedTitle": "Sin acceso a los cron jobs",
+      "lockedDescription": "Un cron job ejecuta comandos dentro de la base de datos, así que necesita los permisos “{cron}” y “{console}”. Pídeselos a un administrador del equipo."
     },
     "advancedInfo": "Activa las funciones avanzadas, cambia la imagen o el comando del motor, reconstruye la base de datos desde cero o elimínala.",
     "consoleFeature": "Abre una terminal en la base de datos y ejecuta <mono>psql</mono>, <mono>redis-cli</mono> o cualquier otro cliente. Sin SSH.",
@@ -237,10 +237,10 @@
   "configFiles": {
     "problem": {
       "noName": "Ponle un nombre al archivo.",
-      "relative": "El nombre del archivo es una ruta relativa, por ejemplo \"postgresql.conf\".",
-      "fileChars": "El nombre del archivo no puede contener espacios, \":\" ni \"$\".",
+      "relative": "El nombre del archivo es una ruta relativa, por ejemplo “postgresql.conf”.",
+      "fileChars": "El nombre del archivo no puede contener espacios, “:” ni “$”.",
       "absolute": "La ruta en la base de datos debe ser absoluta, como /etc/postgresql.conf.",
-      "pathChars": "La ruta en la base de datos no puede contener espacios, \":\" ni \"$\".",
+      "pathChars": "La ruta en la base de datos no puede contener espacios, “:” ni “$”.",
       "dataDir": "{dir} contiene los propios datos. Un archivo ahí se incluye en sus copias de seguridad y puede impedir que el motor arranque."
     },
     "title": "Archivos de configuración",

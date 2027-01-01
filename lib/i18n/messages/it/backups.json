@@ -322,7 +322,7 @@
     "lastTested": "Ultimo test {when} - apri il log della connessione",
     "openConnectionLog": "Apri il log della connessione",
     "notEncryptedTip": "I backup qui non sono cifrati. Aggiungi di nuovo questa destinazione per averne una cifrata.",
-    "keyNotSavedTip": "La chiave di recupero non è mai stata scaricata. Clicca per salvarla fuori da {brand}.",
+    "keyNotSavedTip": "La chiave di recupero non è mai stata scaricata. Fai clic per salvarla fuori da {brand}.",
     "openLogLabel": "Apri log della connessione",
     "keySavedTip": "I backup qui sono cifrati, e la chiave di recupero è stata salvata."
   },
@@ -374,7 +374,7 @@
     "offerDescription": "I backup qui sono cifrati. Questa chiave è l'unico modo per leggerli se perdi questa istanza.",
     "download": "Scarica",
     "file": {
-      "title": "Backup di {brand} - chiave di recupero della destinazione \"{name}\"",
+      "title": "Backup di {brand} - chiave di recupero della destinazione “{name}”",
       "keep": "Conserva questo file fuori da {brand}. Senza, i backup in questa destinazione non si possono leggere se perdi questa istanza.",
       "where": "I backup si trovano qui: {where}",
       "named": "Ognuno si chiama {path}",

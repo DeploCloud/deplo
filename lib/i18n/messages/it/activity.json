@@ -132,7 +132,7 @@
     "consoleOn": "Console attivata per {app}",
     "consoleOff": "Console disattivata per {app}",
     "serviceRenamed": "Il nome `{from}` è già in uso nella rete di questo Environment, quindi qui il servizio di questo stack si chiama `{to}`. Tutto ciò che lo nominava è stato aggiornato.",
-    "hostnameRenamed": "Il suo `hostname: {from}` è già in uso nella rete di questo Environment, quindi qui è `{to}`.",
+    "hostnameRenamed": "Il nome `{from}` è già in uso nella rete di questo Environment, quindi qui `hostname:` è diventato `{to}`.",
     "storeAutoOn": "Aggiornamenti automatici di {app} attivati",
     "storeAutoOff": "Aggiornamenti automatici di {app} disattivati",
     "storeLeft": "{app} personalizzata: non riceve più aggiornamenti dall'App Store",
@@ -207,7 +207,7 @@
     "appMovedOut": "App {app} rimossa dalla sua cartella",
     "manyMoved": "{count, plural, one {# App spostata} other {# App spostate}} in {folder}",
     "manyMovedOut": "{count, plural, one {# App rimossa dalla sua cartella} other {# App rimosse dalla loro cartella}}",
-    "lostNeighbours": "{app} è stata spostata e non raggiunge più {names}, a cui si collega. Sposta nello stesso posto anche {count, plural, one {quello} other {quelli}}, o al prossimo deploy l'App fallirà con \"cannot resolve host\"."
+    "lostNeighbours": "{app} è stata spostata e non raggiunge più {names}, a cui si collega. Sposta nello stesso posto anche {count, plural, one {quello} other {quelli}}, o al prossimo deploy l'App fallirà con “cannot resolve host”."
   },
   "projects": {
     "created": "Project {name} creato",
@@ -307,7 +307,7 @@
     "netAppFailed": "Isolamento di rete: impossibile spostare questa App sulla rete del suo Environment: {error}",
     "netApplied": "Isolamento di rete applicato: ogni App e database è sulla rete del proprio Environment",
     "netAppliedPartly": "Isolamento di rete applicato, {count, plural, one {# stack è rimasto} other {# stack sono rimasti}} sulla vecchia rete: uno fermo si sposta al prossimo avvio",
-    "netDatabaseShared": "Isolamento di rete: {host} è usato da più punti, quindi è rimasto al livello principale del team: le App dentro un Environment non lo raggiungeranno più per nome. Spostalo o sposta il database per metterli insieme."
+    "netDatabaseShared": "Isolamento di rete: {host} è usato da più punti, quindi è rimasto al livello principale del team: le App dentro un Environment non lo raggiungeranno più per nome. Sposta le App o il database per metterli insieme."
   },
   "backups": {
     "paused": "Pianificazione di backup {name} messa in pausa",

@@ -18,7 +18,7 @@
     "nameRequired": "Give the role a name",
     "nameTooLong": "Keep the role name under {max} characters",
     "descriptionTooLong": "Keep the description under {max} characters",
-    "nameTaken": "This team already has a role called “{name}”",
+    "nameTaken": "This team already has a role called \"{name}\"",
     "twoFactorSelfFirst": "You hold this role, so turn on two-factor authentication for your own account first.",
     "beyondYours": "You can only give a {subject, select, token {token} other {role}} permissions you hold yourself: {permissions}",
     "ownerLocked": "The Owner role always has full access and can't be edited.",

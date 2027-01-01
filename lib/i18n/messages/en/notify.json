@@ -16,41 +16,41 @@
   "apps": {
     "crashLoop": {
       "title": "{name} keeps restarting",
-      "body": "It starts, exits and starts again. The logs have why."
+      "body": "The app starts, exits and starts again. The logs have why."
     },
     "crashRecovered": {
       "title": "{name} is running again",
-      "body": "It stopped restarting and is up."
+      "body": "The app stopped restarting and is up."
     },
     "outOfMemory": {
       "title": "{name} ran out of memory",
-      "body": "It used all the memory it is allowed and was stopped. Give it more under Resources, or look for a leak in the logs."
+      "body": "The app used all the memory it is allowed and was stopped. Give it more under Resources, or look for a leak in the logs."
     },
     "unresponsive": {
       "title": "{name} stopped answering",
-      "body": "It was up but did not answer for {seconds} s, so {brand} restarted it."
+      "body": "The app was up but did not answer for {seconds} s, so {brand} restarted it."
     },
     "restartsPaused": {
       "title": "{name} is still not answering",
-      "body": "{brand} restarted it several times and it did not help, so it stopped restarting it. The app is still running. The logs have why."
+      "body": "{brand} restarted the app several times without success, so it stopped trying. The app is still running. The logs have why."
     },
     "answering": {
       "title": "{name} is running again",
-      "body": "It answers again."
+      "body": "The app answers again."
     },
     "loopStopped": {
       "title": "{name} was stopped",
-      "body": "It restarted {count, plural, one {# time} other {# times}} in half an hour, so {brand} stopped it. The logs have why."
+      "body": "The app restarted {count, plural, one {# time} other {# times}} in half an hour, so {brand} stopped it. The logs have why."
     },
     "storeUpdated": {
       "title": "{name} was updated to {version}",
-      "body": "It was on {previous}. A copy of its earlier data is kept for 7 days: to return to it, choose Go back in the app's settings."
+      "body": "The previous version was {previous}. A copy of its data is kept for 7 days: to return to it, choose Go back in the app's settings."
     },
     "storeUpdateFailed": {
       "title": "The update of {name} to {version} failed",
-      "body": "It is on {previous} again, with its data. {error}",
+      "body": "The app is on {previous} again, with its data. {error}",
       "safe": "The data {name} had before the update isn't back yet. Its copy is safe: open its settings and choose Go back.",
-      "kept": "It is still on {previous}. {error}"
+      "kept": "The app is still on {previous}. {error}"
     },
     "storeGoBackFailed": {
       "title": "{name} could not go back to {version}"
@@ -71,14 +71,14 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# deployment was interrupted} other {# deployments were interrupted}}",
-      "body": "{brand} restarted while they were building. Redeploy when ready."
+      "body": "{brand} restarted during the build. Redeploy when ready."
     }
   },
   "crons": {
     "lost": {
       "title": "Cron job \"{name}\" was lost: its server stopped",
       "body": "{reason} The command may be half done. {brand} does not run it again on its own: use Run now if it should run.",
-      "reason": "Its server stopped while the command was running."
+      "reason": "The job's server stopped while the command was running."
     },
     "finished": {
       "title": "Cron job \"{name}\" finished",
@@ -99,18 +99,18 @@
   "databases": {
     "failed": {
       "title": "Database {name} could not be set up",
-      "body": "It was created but never finished provisioning on its server: {reason}"
+      "body": "The database was created but never finished setting up on its server: {reason}"
     },
     "ready": {
       "title": "Database {name} is ready",
-      "body": "It finished setting up and is accepting connections."
+      "body": "The database finished setting up and is accepting connections."
     }
   },
   "backups": {
     "failed": "Backup of {label} failed",
     "missed": {
       "title": "Scheduled backup of {label} missed",
-      "body": "{why, select, down {It was not running at its time, so nothing was saved. Start it again and the next one runs as planned.} restore {A restore of it was running at its time. The next one runs as planned.} other {Another backup of it was still running at its time. The next one runs as planned.}}"
+      "body": "{why, select, down {The app or database was not running at the scheduled time, so nothing was saved. Start it again and the next backup runs as planned.} restore {A restore was running at the scheduled time. The next backup runs as planned.} other {Another backup was still running at the scheduled time. The next one runs as planned.}}"
     },
     "done": {
       "title": "Backed up {label}",
@@ -118,7 +118,7 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# backup run was interrupted} other {# backup runs were interrupted}}",
-      "body": "{brand} restarted while they were running. They are marked failed."
+      "body": "{brand} restarted before the end. An interrupted backup is marked as failed."
     },
     "restoreFailed": "Restore of {label} failed",
     "restoreInterrupted": "The panel restarted before the restore finished. Restore it again.",
@@ -135,7 +135,7 @@
   "servers": {
     "online": {
       "title": "{name} is back online",
-      "body": "{brand} can reach it again."
+      "body": "{brand} can reach the server again."
     },
     "unmanageable": {
       "title": "{name} cannot run apps",
@@ -151,7 +151,7 @@
     },
     "agentTooOld": {
       "title": "{name} is unusable until its server agent updates",
-      "body": "Its server agent is too old for this version of {brand}, and the update failed: {error}"
+      "body": "The server agent is too old for this version of {brand}, and the update failed: {error}"
     },
     "keyNotRenewed": {
       "title": "Could not renew the agent's key on {name}",
@@ -180,9 +180,9 @@
   "domains": {
     "drift": {
       "title": "{name} no longer points here",
-      "pending": "It stopped resolving. Traffic and certificate renewals will fail.",
-      "stray": "Its {type} record now points at {address}, not {app}'s server.",
-      "elsewhere": "Its DNS now answers with an address that is not {app}'s server."
+      "pending": "The domain's DNS no longer answers. Traffic and certificate renewals will fail.",
+      "stray": "The domain's {type} record now points at {address}, not {app}'s server.",
+      "elsewhere": "The domain's DNS now answers with an address that is not {app}'s server."
     },
     "certificate": {
       "expired": "The certificate for {subject} has expired",
@@ -198,7 +198,7 @@
     },
     "expiring": {
       "title": "The {label} Git connection expires soon",
-      "body": "Its token expires on {date}. Replace it in Settings → Git."
+      "body": "The connection's token expires on {date}. Replace it in Settings → Git."
     },
     "missing": {
       "connection": "The {label} Git connection is missing access",
@@ -213,7 +213,7 @@
     },
     "updates": {
       "title": "{count, plural, one {Security update} other {Security updates}} for {name}",
-      "body": "{count, plural, one {# security update} other {# security updates}} to apply{exploited, plural, =0 {.} other {, # already used in attacks.}}"
+      "body": "{count, plural, one {# security update} other {# security updates}} to apply{exploited, plural, =0 {.} one {, # for a flaw already used in attacks.} other {, # for flaws already used in attacks.}}"
     }
   },
   "updates": {
@@ -227,11 +227,11 @@
     },
     "updated": {
       "title": "{product} updated itself to {version}",
-      "body": "It was on {previous}."
+      "body": "The previous version was {previous}."
     },
     "held": {
       "title": "{product} {version} has to be installed by hand",
-      "body": "Open the Updates tab to install it."
+      "body": "Open the Updates tab to install the new version."
     },
     "didNotTake": {
       "title": "The automatic update to {version} did not work",
@@ -266,24 +266,24 @@
   "extensions": {
     "paused": {
       "title": "The {name} extension is paused",
-      "body": "It kept failing, so {brand} stopped running it. It tries again on its own later, or you can turn it back on now."
+      "body": "The extension kept failing, so {brand} stopped running it. It tries again on its own later, or you can turn it back on now."
     },
     "logFull": {
       "title": "The extension log is over 1 GB",
-      "body": "Only important decisions are left in it and {brand} never deletes those, so it keeps growing. Extensions keep running."
+      "body": "Only important decisions are left in the log and {brand} never deletes those, so it keeps growing. Extensions keep running."
     }
   },
   "teamUsage": {
     "disk": {
       "title": "Your team is running low on disk space",
-      "body": "It has used at least 80% of the disk space in its plan. Delete what you no longer need, or ask for a bigger plan."
+      "body": "Your team has used at least 80% of the disk space in its plan. Delete what you no longer need, or ask for a bigger plan."
     },
     "backup": {
       "title": "Your team is running low on backup space",
-      "body": "It has used at least 80% of the backup space in its plan. Delete backups you no longer need, or ask for a bigger plan."
+      "body": "Your team has used at least 80% of the backup space in its plan. Delete backups you no longer need, or ask for a bigger plan."
     },
     "limit": {
-      "body": "It has used at least 80% of its disk limit. Delete what you no longer need, or ask an admin for more."
+      "body": "Your team has used at least 80% of its disk limit. Delete what you no longer need, or ask an admin for more."
     }
   }
 }

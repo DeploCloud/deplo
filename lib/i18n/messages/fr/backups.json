@@ -181,7 +181,7 @@
   "skeleton": {
     "ago": "il y a 1 jour",
     "runLine": "3 nov., 03:00 · Stockage des sauvegardes",
-    "size": "12 Mo",
+    "size": "12 MB",
     "name": "Sauvegarde nocturne",
     "destination": "Stockage des sauvegardes",
     "schedule": "Tous les jours, 03:00 Europe/Rome",

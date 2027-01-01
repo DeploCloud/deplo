@@ -228,11 +228,11 @@
     "start": "Commencer"
   },
   "status": {
-    "ready": "Prête",
+    "ready": "Prêt",
     "running": "En cours d'exécution",
     "online": "En ligne",
     "valid": "Valide",
-    "connected": "Connecté",
+    "connected": "Connectée",
     "active": "En cours d'exécution",
     "success": "Réussi",
     "building": "Build en cours",
@@ -242,7 +242,7 @@
     "restoring": "Restauration",
     "provisioning": "En préparation",
     "pending": "En attente",
-    "unverified": "Non vérifié",
+    "unverified": "Non vérifiée",
     "blocked": "Approbation requise",
     "evicted": "Limite dépassée",
     "cloudflare": "Proxifié",

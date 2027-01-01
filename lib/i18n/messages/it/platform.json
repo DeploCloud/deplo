@@ -427,7 +427,7 @@
     "reveal": "Mostra il link di registrazione",
     "hide": "Nascondi il link di registrazione",
     "expiredHint": "Questo link è scaduto. Revocalo e creane uno nuovo.",
-    "oldHint": "Questo link è stato creato quando i link non si potevano ancora mostrare di nuovo. Revocalo e creane uno nuovo.",
+    "oldHint": "Questo link è stato creato prima che i link si potessero mostrare di nuovo. Revocalo e creane uno nuovo.",
     "expired": "Scaduto {ago} - crea un nuovo link",
     "expires": "Scade tra <b>{left}</b> · {at}",
     "atToday": "oggi, {day} alle {time}",
@@ -498,8 +498,8 @@
       "nameTooLong": "Il nome può avere al massimo {max} caratteri",
       "textTooLong": "Questo campo può avere al massimo {max} caratteri",
       "signatureTooLong": "La firma può avere al massimo {max} caratteri",
-      "badUrl": "\"{url}\" non è un link. Usane uno che inizia con https://, http:// o mailto:",
-      "badAddress": "\"{address}\" non è un indirizzo email"
+      "badUrl": "“{url}” non è un link. Usane uno che inizia con https://, http:// o mailto:",
+      "badAddress": "“{address}” non è un indirizzo email"
     }
   },
   "generatedZone": {

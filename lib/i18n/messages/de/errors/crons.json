@@ -42,18 +42,18 @@
   },
   "run": {
     "unreachable": "Der Server war nicht erreichbar: {error}",
-    "serviceStopped": "Der Container \"{service}\" lief nicht.",
-    "stopped": "Der Container lief nicht.",
+    "serviceStopped": "Der Dienst „{service}“ lief nicht.",
+    "stopped": "Die App lief nicht.",
     "maybeRan": "{error} Der Befehl wurde möglicherweise ausgeführt.",
     "timedOutUnreachable": "{error} Dieser Lauf hat sein Zeitlimit überschritten, während der Server nicht erreichbar war.",
-    "notRetried": "Es wurde nicht erneut versucht: {why, select, suspended {Das Team oder die App wurde gesperrt} other {Der Job wurde ausgeschaltet}}.",
-    "notRetriedAfter": "{error} Es wurde nicht erneut versucht: {why, select, suspended {Das Team oder die App wurde gesperrt} other {Der Job wurde ausgeschaltet}}.",
+    "notRetried": "Es wurde nicht erneut versucht: {why, select, suspended {Das Team oder die App wurde gesperrt} other {Der Cronjob wurde deaktiviert}}.",
+    "notRetriedAfter": "{error} Es wurde nicht erneut versucht: {why, select, suspended {Das Team oder die App wurde gesperrt} other {Der Cronjob wurde deaktiviert}}.",
     "neverStarted": "{brand} wurde beendet, bevor dieser Lauf starten konnte.",
     "agentRestarted": "Der Server-Agent wurde während dieses Laufs neu gestartet.",
     "timedOut": "Der Befehl lief nach {seconds} Sekunden noch und wurde gestoppt.",
     "notStarted": "Der Befehl konnte nicht gestartet werden.",
     "previousRunning": "Der vorherige Lauf war noch nicht beendet.",
-    "alreadyStarting": "Ein Lauf dieses Jobs startet bereits",
+    "alreadyStarting": "Ein Lauf dieses Cronjobs startet bereits",
     "stoppedBy": "Gestoppt von {actor}.",
     "stoppedByUnsure": "Gestoppt von {actor}, aber der Server hat nicht geantwortet. Der Befehl läuft daher möglicherweise noch."
   }

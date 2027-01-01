@@ -27,7 +27,7 @@
     "pwned": "This password has appeared in a data breach. Choose a different one."
   },
   "instanceOwner": {
-    "none": "This instance has no owner to transfer. Recover ownership from the host with `deplo recover owner`.",
+    "none": "This instance has no owner to transfer. Recover ownership from the server with `deplo recover owner`.",
     "ownerOnly": "Only the instance owner can transfer ownership",
     "alreadyYours": "You already own this instance",
     "suspended": "You can't transfer ownership to a suspended account",

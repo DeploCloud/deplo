@@ -289,13 +289,13 @@ test("a run leads with its extension, and says what started it", () => {
       run: run({ trigger: "ui", label: "Check now" }),
     }),
   );
-  assert.match(click, /Uptime.*Ada used “Check now”/);
+  assert.match(click, /Uptime.*Ada used &quot;Check now&quot;/);
 });
 
 test("a refused click says it was denied, apart from one that ran", () => {
   const click = { trigger: "ui", label: "Check now" };
   const denied = ran({ id: "b", run: run({ ...click, denied: true }) });
-  assert.match(render(denied), /Denied.*used “Check now”/);
+  assert.match(render(denied), /Denied.*used &quot;Check now&quot;/);
   assert.doesNotMatch(render(denied), /It changed nothing/);
   assert.equal(foldRuns([ran({ id: "a", run: run(click) }), denied]).length, 2);
 });

@@ -108,7 +108,7 @@
       "restarting": "redémarrage",
       "removing": "suppression",
       "exited": "terminé",
-      "dead": "mort",
+      "dead": "bloqué",
       "healthy": "en bon état",
       "unhealthy": "en erreur",
       "starting": "démarrage"

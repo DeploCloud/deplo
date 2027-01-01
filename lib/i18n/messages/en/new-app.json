@@ -25,7 +25,7 @@
   },
   "wizard": {
     "sourceDescription": "Where does your code live? {brand} takes it from there and puts it online.",
-    "cloneDescription": "{brand} copies this project into your Git account, then puts it online.",
+    "cloneDescription": "{brand} copies this code into your Git account, then puts it online.",
     "creatingIn": "Creating in <place></place>",
     "folderSkeleton": "Folder name",
     "chooseGitAccount": "Choose a Git account for the new repository",
@@ -82,7 +82,7 @@
   },
   "details": {
     "deployFrom": "Deploy from {source}",
-    "hostAccess": "This stack reaches the server itself, so it needs the “Bind server folders” permission.",
+    "hostAccess": "This stack reaches the server itself, so it needs the \"Bind server folders\" permission.",
     "templateIntro": "{brand} sets it up on your server and gives it an address.",
     "skeletonName": "App name",
     "skeletonDescription": "What this app does and what people use it for, in one short line of plain text.",

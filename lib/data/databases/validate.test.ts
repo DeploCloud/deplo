@@ -25,11 +25,12 @@ test("a database refusal reads in the panel's language and keeps English as its 
   });
 });
 
-// lib/deploy still words this in English: the keyed copy must say the same.
-test("a database image under deplo/ says what deploImageMessage says", () => {
+test("a database image under deplo/ is refused, and not told to build from source", () => {
   assert.throws(() => assertCustomImage("deplo/x:1"), {
-    message: deploImageMessage("deplo/x:1", "deplo", "This database"),
+    message:
+      "This database uses `deplo/x:1`, a name under `deplo/`, where Deplo keeps the images it builds for apps on this server. Use an image from a registry instead.",
   });
+  // lib/deploy still words this one in English: the keyed copy must say the same.
   assert.equal(
     userError("databases.image.deploVariable", { image: "$X" }).message,
     deploImageMessage("$X", "unknown", "This database"),

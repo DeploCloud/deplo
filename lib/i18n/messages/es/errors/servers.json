@@ -4,7 +4,7 @@
     "tooLong": "El nombre del servidor debe tener {max} caracteres como máximo."
   },
   "role": {
-    "unknown": "Rol de servidor desconocido \"{role}\". Elige \"everything\", \"build\" o \"storage\".",
+    "unknown": "Rol de servidor desconocido “{role}”. Elige “everything”, “build” o “storage”.",
     "importOnly": "{server} se instaló solo para importar desde otra plataforma. Para usarlo como un servidor normal, vuelve a ejecutar en él el comando de instalación.",
     "importByWizard": "Los orígenes de migración los crea el asistente de importación, que instala por ti el agente en el servidor de la otra plataforma.",
     "storageOnly": "Este servidor se instaló solo para guardar copias de seguridad y no puede ejecutar Apps. Para cambiarlo, vuelve a ejecutar en él el comando de instalación.",
@@ -14,8 +14,8 @@
   "backupsOnlyBuild": "{server} solo guarda copias de seguridad: no puede compilar.",
   "migrationSource": "{server} es un origen de migración. {brand} solo lee de él, no lo gestiona.",
   "concurrency": {
-    "min": "La concurrencia debe ser un número entero, como mínimo 1",
-    "max": "No se admite una concurrencia superior a 50"
+    "min": "El número de deploys a la vez debe ser un entero, como mínimo 1",
+    "max": "Un servidor puede ejecutar como máximo 50 deploys a la vez"
   },
   "removal": {
     "apps": "Estas Apps todavía están en este servidor: {names}{more, plural, =0 {} one { y otra más} other { y # más}}. Muévelas o elimínalas primero.",
@@ -36,7 +36,7 @@
     "foundByDeplo": "{brand} encuentra solo las direcciones de un servidor. Para escribir la que usan sus dominios generados, abre su pestaña Avanzado.",
     "required": "La dirección es obligatoria",
     "invalid": "Escribe una dirección IP o un hostname, como 203.0.113.10, 2001:db8::1 o server.example.com.",
-    "familyUnknown": "Tipo de dirección desconocido \"{family}\". Elige \"ipv4\" o \"ipv6\".",
+    "familyUnknown": "Tipo de dirección desconocido “{family}”. Elige “ipv4” o “ipv6”.",
     "familyMissing": "{server} no tiene una dirección {family} que {brand} pueda usar, así que sus dominios generados no pueden apuntar a ella.",
     "manualInvalid": "Escribe una dirección IPv4 como 203.0.113.7 o una dirección IPv6 pública como 2001:db8::1."
   },
@@ -47,8 +47,8 @@
     "certUnreadable": "{brand} no pudo leer el certificado de su propia dirección ({origin}), así que el comando de instalación crearía un agente que no se inicia. Comprueba que {host} responda en el puerto {port} desde esta máquina y vuelve a intentarlo."
   },
   "timezone": {
-    "invalid": "{timezone} no es una zona horaria. Elige una de la lista, como \"Europe/Rome\".",
-    "empty": "Eso no es una zona horaria. Elige una de la lista, como \"Europe/Rome\"."
+    "invalid": "{timezone} no es una zona horaria. Elige una de la lista, como “Europe/Rome”.",
+    "empty": "Eso no es una zona horaria. Elige una de la lista, como “Europe/Rome”."
   },
   "traefikRestartFailed": "No se pudo reiniciar Traefik en {server}",
   "panelRestart": {
@@ -58,7 +58,7 @@
   "cleanup": {
     "migrationSource": "{server} es un origen de migración: {brand} no libera espacio en una máquina de la que solo importa.",
     "running": "Ya hay una limpieza en curso en {server}",
-    "neverProvisioned": "{server} aún no está aprovisionado: su agente nunca se ha conectado. Termina de aprovisionar el servidor y luego limpia Docker.",
+    "neverProvisioned": "{server} aún no está preparado: su agente nunca se ha conectado. Termina de preparar el servidor y luego limpia Docker.",
     "agentFailed": "el agente informó de una limpieza fallida",
     "scopeUnreported": "El agente del servidor no informó sobre esta parte de la limpieza",
     "scopeNeedsUpdate": "Actualiza el agente del servidor para usar esta limpieza con seguridad",
@@ -98,10 +98,10 @@
   },
   "health": {
     "untrusted": "El certificado del agente no es el que {brand} reconoce para este servidor. Genera un comando de instalación nuevo y ejecútalo en el servidor para volver a configurarlo.",
-    "certExpired": "El certificado del agente caducó (o aún no es válido). La máquina está encendida: vuelve a ejecutar en ella el comando de instalación para renovar el certificado.",
+    "certExpired": "El certificado del agente caducó (o aún no es válido). El servidor está encendido: vuelve a ejecutar en él el comando de instalación para obtener un certificado nuevo.",
     "timedOut": "Este servidor no respondió a tiempo: puede estar sobrecargado o inaccesible.",
     "offline": "Este servidor está sin conexión. Comprueba que la máquina esté encendida y conectada a internet.",
-    "contract": "Este servidor tiene una versión con la que {brand} no puede comunicarse. {brand} lo actualiza por su cuenta.",
+    "contract": "Este servidor tiene una versión con la que {brand} no puede comunicarse. {brand} lo actualiza automáticamente.",
     "agentError": "El servidor respondió con un error. Comprueba de nuevo; si sigue fallando, mira el estado del servidor en Servidores.",
     "dockerDown": "El agente está activo, pero no se puede acceder a Docker: los deploys en este servidor fallarán."
   },
@@ -127,7 +127,7 @@
     "usual": "{address} no puede ser de un solo equipo: {server} y todos los equipos sin dirección propia salen a internet con ella.",
     "notASubnet": "{cidr} no es una subred. Escríbela como 203.0.113.0/29, de /16 a /32, o como 2001:db8::/64, de /32 a /128.",
     "subnetOverlaps": "{cidr} se solapa con {other}, que está en {server}.",
-    "subnetInUse": "{count, plural, one {# dirección de {cidr} está} other {# direcciones de {cidr} están}} en uso. Recupéralas primero.",
+    "subnetInUse": "{count, plural, one {# dirección de {cidr} está en uso. Recupérala} other {# direcciones de {cidr} están en uso. Recupéralas}} primero.",
     "subnetFull": "Este equipo ya usa {max} direcciones en este servidor, el máximo permitido.",
     "notYours": "{address} no está en una subred de este equipo, o este equipo no puede usarla.",
     "wholeTeamOnly": "Solo quien tiene acceso a todo el equipo puede asignarle una dirección. Elige una sola App."
@@ -153,21 +153,21 @@
       "disk": "Espacio libre en disco",
       "build": "Métodos de build",
       "image": "Imagen ya compilada",
-      "stack": "Stack de Compose",
+      "stack": "Stack de compose",
       "teamAccess": "Acceso de equipos",
       "concurrency": "Deploys simultáneos"
     },
     "supported": {
       "dockerfile": "El agente admite builds con Dockerfile.",
       "image": "El agente admite ejecutar una imagen ya compilada tal cual.",
-      "compose": "El agente admite stacks de Compose con varios servicios.",
+      "compose": "El agente admite stacks de compose con varios servicios.",
       "composeSource": "El agente admite compilar y ejecutar el archivo de Docker Compose de tu repositorio.",
-      "railpack": "El agente admite builds con Railpack. Railpack y BuildKit se ejecutan en contenedores temporales, descargados en el primer build - no se instala nada en el host."
+      "railpack": "El agente admite builds con Railpack. Railpack y BuildKit se ejecutan en contenedores temporales, descargados en el primer build: no se instala nada en el servidor."
     },
     "features": {
-      "metrics": "métricas del host",
+      "metrics": "métricas del servidor",
       "containerStats": "monitoreo por App",
-      "checkport": "comprobación de puertos del host",
+      "checkport": "comprobación de puertos del servidor",
       "backup": "copias de seguridad",
       "selfUpdate": "actualización automática del agente",
       "volumeCopy": "mover datos entre servidores",
@@ -176,68 +176,68 @@
       "registryAuth": "registros privados de imágenes"
     },
     "messages": {
-      "notProvisioned": "Este servidor aún no tiene un agente instalado: nada se ha conectado todavía, así que no hay nada que comprobar en el host.",
+      "notProvisioned": "Este servidor aún no tiene un agente instalado, así que no hay nada que comprobar.",
       "contract": "El agente usa una versión del protocolo no compatible, así que el resto de lo que informa no es fiable.",
       "agentError": "El servidor respondió con un error. Repite la comprobación; si sigue fallando, mira el estado del servidor en Servidores.",
       "offline": "Este servidor está sin conexión.",
       "timedOut": "El agente no respondió dentro del plazo de la comprobación.",
       "featuresUnknown": "Este agente no indica qué funciones admite: es anterior a la lista de funciones.",
       "dockerDown": "El agente está activo, pero Docker no respondió. En este servidor no se puede compilar ni ejecutar nada.",
-      "traefikDown": "No se encontró ningún contenedor de Traefik en ejecución en este host. Las Apps con deploy aquí se inician, pero sus dominios no responden.",
+      "traefikDown": "No se encontró ningún contenedor de Traefik en ejecución en este servidor. Las Apps de este servidor se inician, pero sus dominios no responden.",
       "traefikUnknown": "No se puede acceder a Docker, así que el agente no pudo ver si hay un contenedor de Traefik en ejecución.",
-      "metricsUnavailable": "El agente no envió las métricas del host, así que no se comprobó el espacio libre en disco.",
-      "diskUnmeasured": "El agente no pudo medir el sistema de archivos del host, así que no se comprobó el espacio libre en disco.",
+      "metricsUnavailable": "El agente no envió las métricas del servidor, así que no se comprobó el espacio libre en disco.",
+      "diskUnmeasured": "El agente no pudo medir el sistema de archivos del servidor, así que no se comprobó el espacio libre en disco.",
       "noTeamAccess": "Ningún equipo puede hacer deploy en este servidor: el acceso está restringido y no se ha dado a ningún equipo."
     },
     "hints": {
-      "installAgent": "Ejecuta el comando de instalación en el host (Acciones del servidor → Mostrar el comando de instalación). El agente se conecta y se configura solo.",
-      "reissue": "Vuelve a generar el comando de instalación de este servidor (Acciones del servidor → Reinstalar el agente del servidor) y ejecútalo en el host.",
+      "installAgent": "Ejecuta el comando de instalación en el servidor (Acciones del servidor → Mostrar comando de instalación). El agente se conecta y se configura solo.",
+      "reissue": "Vuelve a generar el comando de instalación de este servidor (Acciones del servidor → Reinstalar agente del servidor) y ejecútalo allí.",
       "agentLogs": "Comprueba que la máquina está encendida y conectada a internet, y que el servicio deplo-agent está en ejecución.",
       "offline": "Comprueba que la máquina esté encendida y conectada a internet.",
-      "updateAgent": "{brand} actualiza este servidor por su cuenta; repite la comprobación cuando termine.",
-      "startDocker": "Instala Docker en el host, o inícialo (systemctl start docker), y repite la comprobación.",
-      "installTraefik": "Es normal si el host solo tiene bases de datos o tareas en segundo plano. Si no, vuelve a ejecutar el comando de instalación en el host: inicia Traefik.",
-      "publishWebPorts": "Traefik está en ejecución pero no publica los puertos web. Revisa sus puertos en el host y vuelve a ejecutar el comando de instalación para que los abra.",
-      "freeWebPort": "Detén lo que ocupa el puerto en el host y vuelve a ejecutar el comando de instalación para que Traefik pueda usarlo.",
-      "freeDisk": "Libera espacio en el host: elimina las imágenes y cachés de build sin usar (docker system prune -af).",
-      "retry": "Repite la comprobación; si sigue fallando, mira los logs del agente en el host.",
+      "updateAgent": "{brand} actualiza este servidor automáticamente; repite la comprobación cuando termine.",
+      "startDocker": "Instala Docker en el servidor, o inícialo (systemctl start docker), y repite la comprobación.",
+      "installTraefik": "Es normal si el servidor solo tiene bases de datos o tareas en segundo plano. Si no, vuelve a ejecutar el comando de instalación en el servidor: inicia Traefik.",
+      "publishWebPorts": "Traefik está en ejecución pero no publica los puertos web. Revisa sus puertos en el servidor y vuelve a ejecutar el comando de instalación para que los abra.",
+      "freeWebPort": "Detén lo que ocupa el puerto en el servidor y vuelve a ejecutar el comando de instalación para que Traefik pueda usarlo.",
+      "freeDisk": "Libera espacio en el servidor: elimina las imágenes y cachés de build sin usar (docker system prune -af).",
+      "retry": "Repite la comprobación; si sigue fallando, mira los logs del agente en el servidor.",
       "grantTeamAccess": "Da acceso a un equipo (Acciones del servidor → Acceso de equipos) o abre el servidor a todos los equipos."
     },
     "details": {
       "helloOk": "El agente respondió en vivo por su conexión fijada y autenticada en ambos sentidos.",
       "contractOk": "El agente usa el protocolo V1, el que se espera aquí.",
       "versionUnreported": "El agente no indicó ninguna versión.",
-      "versionUncomparable": "El agente indica la versión \"{version}\".",
+      "versionUncomparable": "El agente indica la versión “{version}”.",
       "versionRunning": "El agente ejecuta la v{version}.",
-      "featuresAllSupported": "Este agente admite todas las funciones que usa {brand}: copias de seguridad, métricas del host, comprobación de puertos, actualización automática del agente y mover datos entre servidores.",
-      "featuresMissing": "Este agente no admite {count, plural, one {# función} other {# funciones}} que usa {brand} ({names}). Las Apps siguen pudiendo hacer deploy aquí, pero {count, plural, one {esa función no va} other {esas funciones no van}} a funcionar en este servidor.",
-      "dockerOk": "Docker respondió en el host.",
-      "dockerOkVersion": "Docker respondió en el host - versión {version}.",
+      "featuresAllSupported": "Este agente admite todas las funciones que usa {brand}: copias de seguridad, métricas del servidor, comprobación de puertos, actualización automática del agente y mover datos entre servidores.",
+      "featuresMissing": "Este agente no admite {count, plural, one {# función} other {# funciones}} que usa {brand} ({names}). El deploy de las Apps sigue funcionando aquí, pero {count, plural, one {esa función no va} other {esas funciones no van}} a funcionar en este servidor.",
+      "dockerOk": "Docker respondió en el servidor.",
+      "dockerOkVersion": "Docker respondió en el servidor (versión {version}).",
       "dockerSkippedStorageOnly": "Este servidor solo guarda copias de seguridad, así que Docker no está instalado. Aquí no se hace ningún deploy.",
       "traefikSkippedBuildOnly": "Este servidor solo compila imágenes, así que no tiene proxy. Aquí no llega tráfico.",
-      "traefikOk": "En este host se ejecuta un contenedor con \"traefik\" en su imagen o nombre: puede ser un proxy que lleva las Apps a sus dominios. Desde aquí {brand} no puede comprobar que sea el que instaló ni que esté en la red de {brand}.",
-      "portHeldWithTraefik": "El puerto {port} está en uso en el host y hay un contenedor de Traefik en ejecución: lo normal es que lo use Traefik.",
-      "portHeldNoTraefik": "El puerto {port} ya está en uso en el host, pero no hay ningún contenedor de Traefik en ejecución. Otro proceso ocupa el puerto web, así que Traefik no puede usarlo.",
-      "portHeldTraefikUnknown": "El puerto {port} está en uso en el host.",
+      "traefikOk": "En este servidor se ejecuta un contenedor con “traefik” en su imagen o nombre: puede ser un proxy que lleva las Apps a sus dominios. Desde aquí {brand} no puede comprobar que sea el que instaló ni que esté en la red de {brand}.",
+      "portHeldWithTraefik": "El puerto {port} está en uso en el servidor y hay un contenedor de Traefik en ejecución: lo normal es que lo use Traefik.",
+      "portHeldNoTraefik": "El puerto {port} ya está en uso en el servidor, pero no hay ningún contenedor de Traefik en ejecución. Otro proceso ocupa el puerto web, así que Traefik no puede usarlo.",
+      "portHeldTraefikUnknown": "El puerto {port} está en uso en el servidor.",
       "portFreeWithTraefik": "Nada escucha en el puerto {port}, aunque hay un contenedor de Traefik en ejecución: está activo pero no publica los puertos web, así que los dominios de las Apps de este servidor no responden.",
-      "portFreeNoTraefik": "Nada escucha en el puerto {port}: es lo esperado, porque en este host no hay ningún contenedor de Traefik en ejecución.",
+      "portFreeNoTraefik": "Nada escucha en el puerto {port}: es lo esperado, porque en este servidor no hay ningún contenedor de Traefik en ejecución.",
       "portFreeTraefikUnknown": "Nada escucha en el puerto {port}.",
-      "portUnsupported": "El agente de este servidor es demasiado antiguo para probar los puertos del host, así que no se comprobó el puerto {port}.",
-      "portFailed": "No se pudo comprobar el puerto {port} en el host.",
+      "portUnsupported": "El agente de este servidor es demasiado antiguo para probar los puertos, así que no se comprobó el puerto {port}.",
+      "portFailed": "No se pudo comprobar el puerto {port} en el servidor.",
       "portSkipped": "No se comprobó el puerto {port}.",
-      "diskOk": "El sistema de archivos raíz del host está al {pct} % ({free} libres).",
-      "diskLow": "El sistema de archivos raíz del host está al {pct} % ({free} libres). Los builds y las descargas de imágenes pueden empezar a fallar.",
-      "diskCritical": "El sistema de archivos raíz del host está al {pct} % ({free} libres). Un build o la descarga de una imagen fallará casi con seguridad.",
+      "diskOk": "El sistema de archivos raíz del servidor está al {pct} % ({free} libres).",
+      "diskLow": "El sistema de archivos raíz del servidor está al {pct} % ({free} libres). Los builds y las descargas de imágenes pueden empezar a fallar.",
+      "diskCritical": "El sistema de archivos raíz del servidor está al {pct} % ({free} libres). Un build o la descarga de una imagen fallará casi con seguridad.",
       "buildMissing": "El agente de este servidor no admite builds de tipo {label}: es anterior a esta función. Una App de este servidor que use este método fallará.",
       "teamsAll": "Todos los equipos pueden hacer deploy en este servidor.",
       "teamsSome": "{count, plural, one {# equipo puede} other {# equipos pueden}} hacer deploy en este servidor.",
       "concurrency": "Este servidor ejecuta {count, plural, one {un deploy} other {hasta # deploys}} a la vez."
     },
     "summary": {
-      "provisioning": "Ningún agente se ha conectado aún para este servidor: ejecuta su comando de instalación en el host.",
-      "notReady": "No está listo para deploy: {count, plural, one {# comprobación fallida} other {# comprobaciones fallidas}}.",
+      "provisioning": "Ningún agente se ha conectado aún para este servidor: ejecuta en él el comando de instalación.",
+      "notReady": "No está listo para hacer deploy: {count, plural, one {# comprobación fallida} other {# comprobaciones fallidas}}.",
       "degraded": "Los deploys funcionarán, pero {count, plural, one {# comprobación requiere} other {# comprobaciones requieren}} atención.",
-      "ready": "Listo para deploy: todas las comprobaciones superadas.",
+      "ready": "Listo para hacer deploy: todas las comprobaciones superadas.",
       "readySkipped": "Los deploys deberían funcionar: {passes, plural, one {# comprobación superada} other {# comprobaciones superadas}}, {skips, plural, one {# no se pudo hacer} other {# no se pudieron hacer}}."
     }
   },

@@ -5,7 +5,7 @@
     "high": "Importante"
   },
   "shield": "{count, plural, one {# actualización de seguridad} other {# actualizaciones de seguridad}}",
-  "shieldExploited": "{count, plural, one {# actualización de seguridad} other {# actualizaciones de seguridad}}, {exploited, plural, one {# ya usada en ataques} other {# ya usadas en ataques}}",
+  "shieldExploited": "{count, plural, one {# actualización de seguridad} other {# actualizaciones de seguridad}}, {exploited, plural, one {# para un fallo ya usado en ataques} other {# para fallos ya usados en ataques}}",
   "subjects": {
     "apps": "{count, plural, one {# App necesita} other {# Apps necesitan}} actualizaciones de seguridad",
     "databases": "{count, plural, one {# base de datos necesita} other {# bases de datos necesitan}} actualizaciones de seguridad",
@@ -20,7 +20,7 @@
   "andMore": "y {count} más",
   "banner": {
     "available": "{count, plural, one {# actualización de seguridad disponible} other {# actualizaciones de seguridad disponibles}}",
-    "exploited": "{count, plural, one {# ya se está usando} other {# ya se están usando}} en ataques.",
+    "exploited": "{count, plural, one {# corrige un fallo ya usado} other {# corrigen fallos ya usados}} en ataques.",
     "applyIt": "Aplícala para cerrar un fallo de seguridad conocido.",
     "applyThem": "Aplícalas para cerrar fallos de seguridad conocidos.",
     "update": "Actualizar",

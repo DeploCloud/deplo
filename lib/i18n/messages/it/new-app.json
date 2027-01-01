@@ -25,7 +25,7 @@
   },
   "wizard": {
     "sourceDescription": "Dove si trova il tuo codice? {brand} lo prende da lì e lo mette online.",
-    "cloneDescription": "{brand} copia questo progetto nel tuo account Git, poi lo mette online.",
+    "cloneDescription": "{brand} copia questo codice nel tuo account Git, poi lo mette online.",
     "creatingIn": "Creazione in <place></place>",
     "folderSkeleton": "Nome della cartella",
     "chooseGitAccount": "Scegli un account Git per il nuovo repository",
@@ -330,13 +330,13 @@
   },
   "upload": {
     "art": "Un archivio che cade in un vassoio aperto",
-    "saved": "Archivio salvato - clicca Deploy per metterlo online",
+    "saved": "Archivio salvato - fai clic su Deploy per metterlo online",
     "failed": "Caricamento non riuscito",
     "uploaded": "{size} · caricato {time}",
     "ready": "{size} · pronto per il deploy",
     "uploading": "Caricamento {progress}%",
     "replace": "Sostituisci con un nuovo archivio",
-    "drop": "Trascina un archivio o clicca per sfogliare",
+    "drop": "Trascina un archivio o fai clic per sfogliare",
     "formats": ".tar.gz, .tgz, .tar o .zip · fino a {size}",
     "hint": "{brand} ne fa la build come per un repository."
   },

@@ -60,7 +60,7 @@
     "ungrouped": "Sem pasta",
     "ungroupedTip": "Voltar para o nível superior (sem pasta)",
     "moveInto": "Mover para {name}",
-    "moveToEnvironment": "Mover para outro Environment",
+    "moveToEnvironment": "Mover para um Environment",
     "moveToEnvironmentTip": "Mover este App para outro Environment deste Project",
     "moveTo": "Mover para {name}",
     "outOfProject": "Tirar do Project",

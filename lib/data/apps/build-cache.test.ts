@@ -174,7 +174,7 @@ test("a container port that no container can listen on is refused", async () => 
   for (const port of [0, 70000])
     await assert.rejects(
       asUser1(() => updateAppBuild("prj_1", { port })),
-      /not a port inside the container/,
+      /not a valid port inside the app/,
     );
   assert.equal((await loadAppGraph("prj_1"))?.build.port, before);
 });

@@ -12,7 +12,7 @@
     "linkRedirects": "{file} tiene demasiadas redirecciones.",
     "linkMissing": "{host} no tiene ningún archivo en esta dirección.",
     "linkNoServices": "Este archivo no es un archivo compose: no tiene servicios.",
-    "linkBuilds": "El servicio \"{service}\" se compila desde el código fuente y necesita el repositorio. Haz deploy del repositorio desde Git."
+    "linkBuilds": "El servicio “{service}” se compila desde el código fuente y necesita el repositorio. Haz deploy del repositorio desde Git."
   },
   "nameClash": {
     "message": "En esa red, {owner} ya responde a `{claim}`, y las conexiones se repartirían entre los dos. Cambia el nombre en {subject} (el servicio, o su `hostname:`): `{free}` está libre. O elige otro Environment.",
@@ -29,7 +29,7 @@
   "panel": {
     "domainMissing": "Se necesita un dominio para publicar el panel de {brand}",
     "backupEmpty": "La dirección de respaldo del panel no puede estar vacía",
-    "invalidHostname": "\"{host}\" no es un hostname válido",
+    "invalidHostname": "“{host}” no es un hostname válido",
     "noTarget": "{brand} no sabe a dónde debe dirigir el proxy el tráfico del panel en este servidor"
   },
   "proxy": {
@@ -53,6 +53,6 @@
     "anotherApps": "El nombre de Traefik `{name}` es de otra App o de un dominio que esta ya no tiene. Usa un nombre que no empiece por `deplo-`."
   },
   "volumes": {
-    "serviceMissing": "El volumen \"{volume}\" está configurado para montarse en el servicio \"{service}\", que no está en este archivo compose. Elige un servicio existente en Configuración → Almacenamiento."
+    "serviceMissing": "El volumen “{volume}” está configurado para montarse en el servicio “{service}”, que no está en este archivo compose. Elige un servicio existente en Configuración → Almacenamiento."
   }
 }

@@ -359,7 +359,7 @@
       },
       "extension_log_full": {
         "label": "Journal des extensions plein",
-        "description": "Le journal des décisions des extensions dépasse sa limite de 1 Go et il ne reste que des lignes importantes."
+        "description": "Le journal des décisions des extensions dépasse sa limite de 1 GB et il ne reste que des lignes importantes."
       },
       "member_joined": {
         "label": "Nouveau membre",

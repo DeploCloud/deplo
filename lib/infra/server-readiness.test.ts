@@ -714,7 +714,10 @@ test("a supported build method NEVER claims the tool is installed on the host", 
       c.detail.startsWith("The agent supports "),
       `a build row must say what the flag PROVES: ${c.detail}`,
     );
-    const claimed = c.detail.replace(/nothing is installed on the host/gi, "");
+    const claimed = c.detail.replace(
+      /nothing is installed on the server/gi,
+      "",
+    );
     assert.ok(
       !/\binstalled on (the|this) host\b/i.test(claimed),
       `a Hello flag is not proof of an installed binary: ${c.detail}`,

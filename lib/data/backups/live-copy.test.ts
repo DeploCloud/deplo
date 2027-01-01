@@ -299,13 +299,13 @@ test("a scheduled backup missed for another one, a restore or a crash alerts onc
     await runScheduledBackup(schedule);
     await __settleAlertsForTest();
     assert.equal(capture.calls.length, 1, bodies().join("\n"));
-    assert.match(bodies()[0]!, /Another backup of it was still running/);
+    assert.match(bodies()[0]!, /Another backup was still running/);
 
     await db.delete(backupRuns);
     await withKeyedLock("restore:prj_1", () => runScheduledBackup(schedule));
     await __settleAlertsForTest();
     assert.equal(capture.calls.length, 2);
-    assert.match(bodies()[1]!, /A restore of it was running/);
+    assert.match(bodies()[1]!, /A restore was running/);
 
     agent({ running: false, archive: FULL });
     await db.update(apps).set({ status: "idle" });
@@ -318,7 +318,7 @@ test("a scheduled backup missed for another one, a restore or a crash alerts onc
     await runScheduledBackup(schedule);
     await __settleAlertsForTest();
     assert.equal(capture.calls.length, 3, "a down one alerts, once");
-    assert.match(bodies()[2]!, /It was not running at its time/);
+    assert.match(bodies()[2]!, /was not running at the scheduled time/);
 
     agent({ running: true, archive: FULL });
     await runScheduledBackup(schedule);

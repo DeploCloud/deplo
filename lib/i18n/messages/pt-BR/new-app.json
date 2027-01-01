@@ -1,7 +1,7 @@
 {
   "title": "Novo App",
   "backToTemplates": "Voltar à App Store",
-  "deploy": "Deploy",
+  "deploy": "Fazer deploy",
   "next": "Avançar",
   "reset": "Redefinir",
   "dismiss": "Dispensar",
@@ -25,7 +25,7 @@
   },
   "wizard": {
     "sourceDescription": "Onde está o seu código? O {brand} cuida do resto e coloca no ar.",
-    "cloneDescription": "O {brand} copia este projeto para a sua conta Git e depois coloca no ar.",
+    "cloneDescription": "O {brand} copia este código para a sua conta Git e depois o coloca no ar.",
     "creatingIn": "Criando em <place></place>",
     "folderSkeleton": "Nome da pasta",
     "chooseGitAccount": "Escolha uma conta Git para o repositório novo",
@@ -330,7 +330,7 @@
   },
   "upload": {
     "art": "Um arquivo compactado caindo em uma bandeja aberta",
-    "saved": "Arquivo salvo - clique em Deploy para colocá-lo no ar",
+    "saved": "Arquivo salvo - clique em Fazer deploy para colocá-lo no ar",
     "failed": "O envio falhou",
     "uploaded": "{size} · enviado {time}",
     "ready": "{size} · pronto para deploy",

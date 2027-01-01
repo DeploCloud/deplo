@@ -131,8 +131,8 @@
     "received": "{app} recebido de {team}",
     "consoleOn": "Console ativado para {app}",
     "consoleOff": "Console desativado para {app}",
-    "serviceRenamed": "Já existe outro `{from}` na rede deste Environment, então aqui o serviço desta stack se chama `{to}`: tudo o que o citava foi atualizado.",
-    "hostnameRenamed": "O `hostname: {from}` já está em uso na rede deste Environment, então aqui ele é `{to}`.",
+    "serviceRenamed": "O nome `{from}` já está em uso na rede deste Environment, então aqui o serviço desta stack se chama `{to}`. Tudo o que o citava foi atualizado.",
+    "hostnameRenamed": "O nome `{from}` já está em uso na rede deste Environment, então aqui `hostname:` passou a ser `{to}`.",
     "storeAutoOn": "Atualizações automáticas de {app} ativadas",
     "storeAutoOff": "Atualizações automáticas de {app} desativadas",
     "storeLeft": "{app} personalizado: ele não recebe mais atualizações da App Store",
@@ -207,7 +207,7 @@
     "appMovedOut": "{app} movido para fora da pasta",
     "manyMoved": "{count, plural, one {# App movido} other {# Apps movidos}} para {folder}",
     "manyMovedOut": "{count, plural, one {# App movido} other {# Apps movidos}} para fora da pasta",
-    "lostNeighbours": "{app} foi movido e não consegue mais se conectar a {names}, que ele usa. {count, plural, one {Mova-o} other {Mova-os}} para o mesmo lugar, ou o App vai falhar com \"cannot resolve host\" no próximo deploy."
+    "lostNeighbours": "{app} foi movido e não consegue mais se conectar a {names}, que ele usa. {count, plural, one {Mova-o} other {Mova-os}} para o mesmo lugar, ou o App vai falhar com “cannot resolve host” no próximo deploy."
   },
   "projects": {
     "created": "Project {name} criado",
@@ -307,7 +307,7 @@
     "netAppFailed": "Isolamento de rede: não foi possível mover este App para a rede do seu Environment: {error}",
     "netApplied": "Isolamento de rede aplicado: cada App e banco de dados está na rede do seu próprio Environment",
     "netAppliedPartly": "Isolamento de rede aplicado, {count, plural, one {# stack ficou} other {# stacks ficaram}} na rede antiga: uma stack parada muda de rede quando for iniciada",
-    "netDatabaseShared": "Isolamento de rede: {host} é usado em mais de um lugar, então ficou no nível principal da equipe: os Apps dentro de um Environment não vão mais se conectar a ele pelo nome. Mova o App ou o banco de dados para juntá-los."
+    "netDatabaseShared": "Isolamento de rede: {host} é usado em mais de um lugar, então ficou no nível principal da equipe: os Apps dentro de um Environment não vão mais se conectar a ele pelo nome. Mova os Apps ou o banco de dados para juntá-los."
   },
   "backups": {
     "paused": "Agendamento de backup {name} pausado",

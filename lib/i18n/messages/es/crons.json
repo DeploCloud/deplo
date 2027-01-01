@@ -19,8 +19,8 @@
     "serverLost": "Puede que el comando quedara a medias. {brand} nunca repite por su cuenta una ejecución perdida: usa Ejecutar ahora si es seguro repetirla."
   },
   "page": {
-    "lockedTitle": "No puedes gestionar cron jobs",
-    "lockedDescription": "Pide a un administrador el permiso \"{permission}\" en esta App."
+    "lockedTitle": "Sin acceso a los cron jobs",
+    "lockedDescription": "Pide a un administrador el permiso “{permission}” en esta App."
   },
   "list": {
     "description": "Cada job ejecuta un comando con su propia programación y su propia zona horaria.",

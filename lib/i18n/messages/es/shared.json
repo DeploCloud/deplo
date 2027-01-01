@@ -228,7 +228,7 @@
     "start": "Empezar"
   },
   "status": {
-    "ready": "Lista",
+    "ready": "Listo",
     "running": "En ejecución",
     "online": "En línea",
     "valid": "Válido",

@@ -55,7 +55,7 @@
     "adminOnlyTeam": "Closing this would leave an instance admin without a team. Create another team for them first, then try again."
   },
   "ceiling": {
-    "unknown": "“{capability}” is not a permission",
+    "unknown": "\"{capability}\" is not a permission",
     "serverChoice": "In this team's plan, servers are chosen for you, so they can't be picked or changed here.",
     "serverDestination": "In this team's plan, backups can't be kept on a server's disk. Use an S3 destination."
   },

@@ -16,41 +16,41 @@
   "apps": {
     "crashLoop": {
       "title": "{name} startet immer wieder neu",
-      "body": "Sie startet, beendet sich und startet erneut. Die Logs sagen, warum."
+      "body": "Die App startet, beendet sich und startet erneut. Die Logs sagen, warum."
     },
     "crashRecovered": {
       "title": "{name} läuft wieder",
-      "body": "Sie startet nicht mehr ständig neu und ist erreichbar."
+      "body": "Die App startet nicht mehr ständig neu und ist erreichbar."
     },
     "outOfMemory": {
       "title": "{name} ist der Arbeitsspeicher ausgegangen",
-      "body": "Sie hat den gesamten erlaubten Arbeitsspeicher verbraucht und wurde beendet. Gib ihr unter „Ressourcen“ mehr oder suche in den Logs nach einem Speicherleck."
+      "body": "Die App hat den gesamten erlaubten Arbeitsspeicher verbraucht und wurde beendet. Gib ihr unter „Ressourcen“ mehr oder suche in den Logs nach einem Speicherleck."
     },
     "unresponsive": {
       "title": "{name} antwortet nicht mehr",
-      "body": "Sie lief, hat aber {seconds} Sekunden lang nicht geantwortet, darum hat {brand} sie neu gestartet."
+      "body": "Die App lief, hat aber {seconds} Sekunden lang nicht geantwortet, darum hat {brand} sie neu gestartet."
     },
     "restartsPaused": {
       "title": "{name} antwortet immer noch nicht",
-      "body": "{brand} hat sie mehrmals neu gestartet, ohne Erfolg, und startet sie darum nicht mehr neu. Die App läuft weiter. Die Logs sagen, warum."
+      "body": "{brand} hat die App mehrmals ohne Erfolg neu gestartet und versucht es nicht mehr. Sie läuft weiter. Die Logs sagen, warum."
     },
     "answering": {
       "title": "{name} läuft wieder",
-      "body": "Sie antwortet wieder."
+      "body": "Die App antwortet wieder."
     },
     "loopStopped": {
       "title": "{name} wurde gestoppt",
-      "body": "Sie ist in einer halben Stunde {count, plural, one {einmal} other {#-mal}} neu gestartet, darum hat {brand} sie gestoppt. Die Logs sagen, warum."
+      "body": "Die App ist in einer halben Stunde {count, plural, one {einmal} other {#-mal}} neu gestartet, darum hat {brand} sie gestoppt. Die Logs sagen, warum."
     },
     "storeUpdated": {
       "title": "{name} wurde auf {version} aktualisiert",
-      "body": "Vorher lief {previous}. Eine Kopie der früheren Daten wird 7 Tage aufbewahrt: Um dorthin zurückzukehren, wähle „Zurückkehren“ in den Einstellungen der App."
+      "body": "Die vorherige Version war {previous}. Eine Kopie ihrer Daten wird 7 Tage aufbewahrt: Um dorthin zurückzukehren, wähle „Zurückkehren“ in den Einstellungen der App."
     },
     "storeUpdateFailed": {
       "title": "Das Update von {name} auf {version} ist fehlgeschlagen",
-      "body": "Sie läuft wieder auf {previous}, mit ihren Daten. {error}",
+      "body": "Die App läuft wieder auf {previous}, mit ihren Daten. {error}",
       "safe": "Die Daten von {name} von vor dem Update fehlen noch. Ihre Kopie ist sicher: Wähle in den Einstellungen der App „Zurückkehren“.",
-      "kept": "Sie läuft weiter auf {previous}. {error}"
+      "kept": "Die App läuft weiter auf {previous}. {error}"
     },
     "storeGoBackFailed": {
       "title": "{name} konnte nicht auf {version} zurückgesetzt werden"
@@ -78,7 +78,7 @@
     "lost": {
       "title": "Lauf des Cronjobs „{name}“ verloren: Sein Server wurde gestoppt",
       "body": "{reason} Der Befehl ist vielleicht nur halb erledigt. {brand} startet ihn nicht von selbst neu: Nutze „Jetzt ausführen“, wenn er noch einmal laufen soll.",
-      "reason": "Sein Server wurde gestoppt, während der Befehl lief."
+      "reason": "Der Server des Cronjobs wurde gestoppt, während der Befehl lief."
     },
     "finished": {
       "title": "Cronjob „{name}“ abgeschlossen",
@@ -99,11 +99,11 @@
   "databases": {
     "failed": {
       "title": "Datenbank {name} konnte nicht eingerichtet werden",
-      "body": "Sie wurde angelegt, aber die Einrichtung auf ihrem Server wurde nie fertig: {reason}"
+      "body": "Die Datenbank wurde angelegt, aber die Einrichtung auf ihrem Server wurde nie fertig: {reason}"
     },
     "ready": {
       "title": "Datenbank {name} ist bereit",
-      "body": "Sie ist fertig eingerichtet und nimmt Verbindungen an."
+      "body": "Die Datenbank ist fertig eingerichtet und nimmt Verbindungen an."
     }
   },
   "backups": {
@@ -118,7 +118,7 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# Backup wurde unterbrochen} other {# Backups wurden unterbrochen}}",
-      "body": "{brand} wurde neu gestartet, während sie liefen. Sie sind als fehlgeschlagen markiert."
+      "body": "{brand} wurde vor dem Ende neu gestartet. Ein unterbrochenes Backup gilt als fehlgeschlagen."
     },
     "restoreFailed": "Wiederherstellung von {label} fehlgeschlagen",
     "restoreInterrupted": "Das Panel wurde neu gestartet, bevor die Wiederherstellung fertig war. Starte sie erneut.",
@@ -135,7 +135,7 @@
   "servers": {
     "online": {
       "title": "{name} ist wieder online",
-      "body": "{brand} erreicht ihn wieder."
+      "body": "{brand} erreicht den Server wieder."
     },
     "unmanageable": {
       "title": "{name} kann keine Apps ausführen",
@@ -151,7 +151,7 @@
     },
     "agentTooOld": {
       "title": "{name} ist nicht nutzbar, bis sein Server-Agent aktualisiert ist",
-      "body": "Sein Server-Agent ist zu alt für diese Version von {brand}, und das Update ist fehlgeschlagen: {error}"
+      "body": "Der Server-Agent ist zu alt für diese Version von {brand}, und das Update ist fehlgeschlagen: {error}"
     },
     "keyNotRenewed": {
       "title": "Der Schlüssel des Server-Agents auf {name} konnte nicht erneuert werden",
@@ -181,8 +181,8 @@
     "drift": {
       "title": "{name} zeigt nicht mehr hierher",
       "pending": "Die Domain wird nicht mehr aufgelöst. Traffic und Zertifikatserneuerungen schlagen fehl.",
-      "stray": "Ihr {type}-Eintrag zeigt jetzt auf {address}, nicht auf den Server von {app}.",
-      "elsewhere": "Ihr DNS verweist jetzt auf eine Adresse, die nicht zum Server von {app} gehört."
+      "stray": "Der {type}-Eintrag der Domain zeigt jetzt auf {address}, nicht auf den Server von {app}.",
+      "elsewhere": "Das DNS der Domain verweist jetzt auf eine Adresse, die nicht zum Server von {app} gehört."
     },
     "certificate": {
       "expired": "Das Zertifikat für {subject} ist abgelaufen",
@@ -198,7 +198,7 @@
     },
     "expiring": {
       "title": "Die Git-Verbindung {label} läuft bald ab",
-      "body": "Ihr Token läuft am {date} ab. Ersetze es unter Einstellungen → Git."
+      "body": "Das Token der Verbindung läuft am {date} ab. Ersetze es unter Einstellungen → Git."
     },
     "missing": {
       "connection": "Der Git-Verbindung {label} fehlt eine Berechtigung",
@@ -227,11 +227,11 @@
     },
     "updated": {
       "title": "{product} hat sich auf {version} aktualisiert",
-      "body": "Vorher lief {previous}."
+      "body": "Die vorherige Version war {previous}."
     },
     "held": {
       "title": "{product} {version} muss von Hand installiert werden",
-      "body": "Öffne den Tab „Updates“, um die Version zu installieren."
+      "body": "Öffne den Tab „Updates“, um die neue Version zu installieren."
     },
     "didNotTake": {
       "title": "Das automatische Update auf {version} hat nicht geklappt",
@@ -266,11 +266,11 @@
   "extensions": {
     "paused": {
       "title": "Die Erweiterung {name} ist pausiert",
-      "body": "Sie ist immer wieder fehlgeschlagen, darum führt {brand} sie nicht mehr aus. Ein neuer Versuch folgt später von selbst, oder du schaltest sie jetzt wieder ein."
+      "body": "Die Erweiterung ist immer wieder fehlgeschlagen, darum führt {brand} sie nicht mehr aus. Ein neuer Versuch folgt später von selbst, oder du schaltest sie jetzt wieder ein."
     },
     "logFull": {
       "title": "Das Erweiterungsprotokoll ist größer als 1 GB",
-      "body": "Es enthält nur noch wichtige Entscheidungen, die {brand} nie löscht, also wächst es weiter. Die Erweiterungen laufen weiter."
+      "body": "Das Protokoll enthält nur noch wichtige Entscheidungen, die {brand} nie löscht, also wächst es weiter. Die Erweiterungen laufen weiter."
     }
   },
   "teamUsage": {

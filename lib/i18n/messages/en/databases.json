@@ -26,13 +26,13 @@
       "databasesTitle": "No databases yet",
       "databasesNoServer": "{brand} runs databases on a server, and this team has none yet. {hint}.",
       "databasesCreate": "Create a managed database to connect to your apps.",
-      "databasesNoPermission": "You don't have permission to create databases. Ask a team admin for the “{permission}” permission.",
+      "databasesNoPermission": "You don't have permission to create databases. Ask a team admin for the \"{permission}\" permission.",
       "destinationsTitle": "No backup destinations",
       "destinationsCreate": "Pick a server to keep backups on, or connect an S3 bucket.",
-      "destinationsNoPermission": "You don't have permission to add backup destinations. Ask a team admin for the “{permission}” permission.",
+      "destinationsNoPermission": "You don't have permission to add backup destinations. Ask a team admin for the \"{permission}\" permission.",
       "backupsTitle": "No backups scheduled",
       "backupsCreate": "Schedule automatic backups of your databases and apps.",
-      "backupsNoPermission": "You don't have permission to schedule backups. Ask a team admin for the “{permission}” permission."
+      "backupsNoPermission": "You don't have permission to schedule backups. Ask a team admin for the \"{permission}\" permission."
     }
   },
   "layout": {
@@ -43,14 +43,14 @@
     "monitoringDescription": "Real-time CPU, memory, disk and network for this database.",
     "console": {
       "lockedTitle": "No access to the console",
-      "lockedDescription": "You don't have permission to open a console into this database. Ask a team admin for the “{permission}” permission."
+      "lockedDescription": "You don't have permission to open a console into this database. Ask a team admin for the \"{permission}\" permission."
     },
     "logs": {
       "lockedTitle": "No access to logs",
-      "lockedDescription": "You don't have permission to read this database's logs. Ask a team admin for the “{permission}” permission."
+      "lockedDescription": "You don't have permission to read this database's logs. Ask a team admin for the \"{permission}\" permission."
     },
     "cronJobs": {
-      "lockedTitle": "You cannot manage cron jobs here",
+      "lockedTitle": "No access to cron jobs",
       "lockedDescription": "A cron job runs commands inside the database, so it needs both the \"{cron}\" and \"{console}\" permissions. Ask a team admin."
     },
     "advancedInfo": "Turn on the advanced features, override the engine image or command, rebuild the database from scratch, or delete it.",
@@ -92,7 +92,7 @@
     "databaseName": "Database name",
     "passwordPlaceholder": "auto-generated",
     "server": "Server",
-    "hostPortInfo": "The port on the server clients connect to. Use an unprivileged port (1024-65535) that is free on the host, or click Generate."
+    "hostPortInfo": "The port on the server clients connect to. Use an unprivileged port (1024-65535) that is free there, or click Generate."
   },
   "exposure": {
     "portProblem": "Pick a port between {min} and {max}, or click Generate.",
@@ -188,7 +188,7 @@
   },
   "connectionSettings": {
     "network": "Network",
-    "networkDescription": "Publish the database on a host port. Any save re-applies the database's current settings.",
+    "networkDescription": "Publish the database on a port of the server. Any save re-applies the database's current settings.",
     "rotated": "Password rotated",
     "rotate": "Rotate password",
     "rotateDescription": "Generate a new engine password (or set your own) and re-issue the connection string. The database must be running.",
@@ -215,7 +215,7 @@
   },
   "linkForm": {
     "search": "{noun, select, app {Search apps} other {Search databases}}",
-    "noMatch": "{noun, select, app {No apps match “{query}”.} other {No databases match “{query}”.}}",
+    "noMatch": "{noun, select, app {No apps match \"{query}\".} other {No databases match \"{query}\".}}",
     "blocked": "{reach, select, otherServer {{name} is on another server.} otherTeam {{name} is in another team.} other {{name} is in another environment.}}",
     "reach": {
       "internal": "Private network",
@@ -239,22 +239,22 @@
       "noName": "Give the file a name.",
       "relative": "The file name is relative, for example \"postgresql.conf\".",
       "fileChars": "A file name cannot contain spaces, \":\" or \"$\".",
-      "absolute": "The path in the container must be absolute, like /etc/postgresql.conf.",
-      "pathChars": "The path in the container cannot contain spaces, \":\" or \"$\".",
+      "absolute": "The path in the database must be absolute, like /etc/postgresql.conf.",
+      "pathChars": "The path in the database cannot contain spaces, \":\" or \"$\".",
       "dataDir": "{dir} holds the data itself. A file there is backed up with it and can stop the engine from starting."
     },
     "title": "Config files",
-    "description": "Files {brand} writes next to the database and mounts into its container. Saving applies them: the container is <strong>recreated</strong>.",
+    "description": "Files {brand} writes next to the database and mounts into it. Saving applies them: the database is <strong>recreated</strong>.",
     "empty": "No config files. The engine runs on its own defaults.",
     "fileName": "File name",
     "fileNameInfo": "The file's name in this database's files directory on the server.",
-    "mountPath": "Path in the container",
-    "mountPathInfo": "Where the engine reads it inside the container. Anything under {dir} is refused - that is the data itself.",
+    "mountPath": "Path in the database",
+    "mountPathInfo": "Where the engine reads the file. Anything under {dir} is refused - that is the data itself.",
     "content": "What's in the file",
     "contentInfo": "What {brand} writes into the file.",
     "add": "Add file",
     "confirmTitle": "Apply the config files?",
-    "confirmDescription": "{brand} writes the files and recreates the database's container.",
+    "confirmDescription": "{brand} writes the files and recreates the database.",
     "confirmConsequence": "The database restarts, so connected apps lose their connection for a few seconds.",
     "confirm": "Save and restart"
   },
@@ -267,7 +267,7 @@
     "customImageInfo": "Runs instead of the standard engine image, e.g. timescale/timescaledb:2.15-pg16. Leave empty for the standard image.",
     "customImagePlaceholder": "default: {type} {version}",
     "customCommand": "Custom command",
-    "customCommandInfo": "Replaces the container's start command verbatim. Leave empty to use the image default.",
+    "customCommandInfo": "Replaces the database's start command verbatim. Leave empty to use the image default.",
     "customCommandPlaceholder": "image default",
     "redisWarning": "This command replaces Redis's default, which sets <code>--requirepass</code>. Without it the database has no password and the stored connection string and backups will stop authenticating. Add <code>{flag}</code> unless you configure auth another way."
   },

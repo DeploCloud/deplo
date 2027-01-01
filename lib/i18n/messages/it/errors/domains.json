@@ -8,9 +8,9 @@
   "route": {
     "containerRequired": "Scegli il servizio a cui punta questo dominio",
     "containerUnsupported": "Scegliere un servizio è possibile solo per gli stack compose - un'App a immagine singola ne ha esattamente uno, quindi usa il campo Porta dell'App.",
-    "containerMissing": "Nessun servizio chiamato \"{service}\" nel file compose",
+    "containerMissing": "Nessun servizio chiamato “{service}” nel file compose",
     "middlewareInvalid": "Nome di middleware non valido: {name}",
-    "originInvalid": "\"{origin}\" non è un'origine - scrivila come https://app.acme.com, senza percorso.",
+    "originInvalid": "“{origin}” non è un'origine - scrivila come https://app.acme.com, senza percorso.",
     "originsTooMany": "Al massimo {max} origini consentite per dominio."
   },
   "claim": {
@@ -78,7 +78,16 @@
     "scheme": "{label} deve essere un URL {scheme}",
     "internal": "{label} non deve puntare a un indirizzo privato o interno",
     "invalidHost": "{label} deve essere un hostname valido",
-    "unresolved": "Non è stato possibile trovare {label}. Controlla il nome o riprova tra poco"
+    "unresolved": "{label} non risulta nel DNS. Controlla il nome o riprova tra poco",
+    "labels": {
+      "address": "L'indirizzo",
+      "repository": "L'indirizzo del repository",
+      "smtpHost": "L'host SMTP",
+      "discord": "L'URL del webhook di Discord",
+      "slack": "L'URL del webhook di Slack",
+      "webhook": "L'URL del webhook",
+      "msteams": "L'URL del webhook di Microsoft Teams"
+    }
   },
   "letsencryptLimit": "Questo team ha raggiunto il limite di {max} domini Let's Encrypt. Rimuovi un dominio con certificato, oppure aggiungi il dominio senza certificato, prima di aggiungerne un altro.",
   "importedNoCertificate": "{name} arriva senza certificato: questo team ha raggiunto il limite di {max} domini Let's Encrypt."

@@ -11,7 +11,7 @@
   "serviceGone": "Esse serviço não está mais na instância do {panel}.",
   "nothingLanded": "Esta importação não criou nada para {service}, então não há nada aqui para onde copiar os dados. Importe primeiro a configuração.",
   "stillMigrating": "{name} ainda está chegando por uma migração. Espere terminar, ou pare-a em Configurações → Plataforma → Migrações - até lá, só a migração pode alterar {what, select, app {este App} database {este banco de dados} project {este Project} environment {este Environment} other {este {what}}}.",
-  "dataNotCopied": "Os dados de {name} não chegaram: {error}. Iniciá-lo agora o faria rodar com o armazenamento vazio. Traga os dados você mesmo, ou escolha \"Fazer deploy assim mesmo\" na página dele para aceitar iniciar sem eles.",
+  "dataNotCopied": "Os dados de {name} não chegaram: {error}. Iniciá-lo agora o faria rodar com o armazenamento vazio. Traga os dados você mesmo, ou escolha “Fazer deploy assim mesmo” na página dele para aceitar iniciar sem eles.",
   "start": {
     "nothingSelected": "Nada está selecionado, então não há nada para migrar.",
     "liveCopyDeploOnly": "Uma cópia que mantém a origem rodando só é oferecida em uma transferência de outro {brand}.",

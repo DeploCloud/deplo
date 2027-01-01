@@ -18,6 +18,9 @@ import {
   focusQuietly,
 } from "./tabs";
 
+const label = (ms: number) =>
+  ms === 60_000 ? "Last minute" : `Last ${ms / 60_000} min`;
+
 test("every chart window remains selectable with exactly one pressed option", () => {
   for (const selected of WINDOWS) {
     const html = renderToStaticMarkup(
@@ -41,10 +44,9 @@ test("every chart window remains selectable with exactly one pressed option", ()
     assert.equal((html.match(/aria-pressed="true"/g) ?? []).length, 1);
     assert.match(
       html,
-      new RegExp(`aria-pressed="true"[^>]*>Last ${selected.label}<`),
+      new RegExp(`aria-pressed="true"[^>]*>${label(selected.ms)}<`),
     );
-    for (const window of WINDOWS)
-      assert.ok(html.includes(`Last ${window.label}`));
+    for (const window of WINDOWS) assert.ok(html.includes(label(window.ms)));
   }
 });
 

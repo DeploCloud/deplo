@@ -25,7 +25,7 @@
   },
   "wizard": {
     "sourceDescription": "Wo liegt dein Code? {brand} holt ihn dort ab und bringt ihn online.",
-    "cloneDescription": "{brand} kopiert dieses Projekt in dein Git-Konto und bringt es dann online.",
+    "cloneDescription": "{brand} kopiert diesen Code in dein Git-Konto und bringt ihn dann online.",
     "creatingIn": "Wird erstellt in <place></place>",
     "folderSkeleton": "Ordnername",
     "chooseGitAccount": "Wähle ein Git-Konto für das neue Repository",

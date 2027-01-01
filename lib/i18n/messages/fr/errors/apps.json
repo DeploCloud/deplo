@@ -16,7 +16,7 @@
     "pathMissing": "Donnez à chaque fichier de configuration un chemin dans les fichiers de l'App",
     "outsideFiles": "Le chemin d'un fichier de configuration doit rester dans les fichiers de l'App : {path}",
     "badCharacter": "Le chemin d'un fichier de configuration ne peut pas contenir ce caractère : {path}",
-    "tooLarge": "{path} est trop volumineux pour un fichier de configuration (1 Mio maximum)"
+    "tooLarge": "{path} est trop volumineux pour un fichier de configuration (1 MiB maximum)"
   },
   "server": {
     "notInTeam": "Ce serveur n'est pas disponible pour cette équipe.",
@@ -73,7 +73,7 @@
     }
   },
   "source": {
-    "imageRef": "Saisissez une référence d'image valide (par exemple nginx:1.27 ou ghcr.io/org/app@sha256:abc123).",
+    "imageRef": "Saisissez une référence d'image valide, par ex. nginx:1.27 ou ghcr.io/org/app:1.0.",
     "repoMissing": "Choisissez le dépôt dont part le deploy de cette App.",
     "composeMissing": "Collez le fichier compose que cette App exécute.",
     "rootOutsideRepo": "Le dossier racine doit être un dossier du dépôt, sans « .. ».",
@@ -139,7 +139,7 @@
   "files": {
     "envFile": "Le fichier .env est écrit par {brand} à partir des variables de l'App. Modifiez-les dans Variables.",
     "traversal": "Le chemin ne peut pas sortir des fichiers de l'App",
-    "tooLarge": "Le fichier est trop volumineux pour être enregistré (1 Mio maximum)",
+    "tooLarge": "Le fichier est trop volumineux pour être enregistré (1 MiB maximum)",
     "serverSilent": "Le serveur qui exécute cette App n'a pas répondu : {brand} n'a pas pu lire ce fichier. Il est peut-être hors ligne.",
     "readFailed": "{brand} n'a pas pu lire ce fichier depuis le serveur qui exécute cette App.",
     "pathRequired": "Indiquez un chemin dans les fichiers de cette App"

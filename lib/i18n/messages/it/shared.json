@@ -119,7 +119,7 @@
     "hidden": "Valore segreto, nascosto",
     "reveal": "Mostra il valore",
     "hide": "Nascondi il valore",
-    "clickToReveal": "Clicca per mostrare"
+    "clickToReveal": "Fai clic per mostrare"
   },
   "saveBar": {
     "unsaved": "Non salvato",
@@ -228,11 +228,11 @@
     "start": "Inizia"
   },
   "status": {
-    "ready": "Pronta",
+    "ready": "Pronto",
     "running": "In esecuzione",
     "online": "Online",
     "valid": "Valido",
-    "connected": "Collegato",
+    "connected": "Collegata",
     "active": "In esecuzione",
     "success": "Riuscito",
     "building": "Build in corso",
@@ -242,7 +242,7 @@
     "restoring": "Ripristino",
     "provisioning": "In preparazione",
     "pending": "In attesa",
-    "unverified": "Non verificato",
+    "unverified": "Non verificata",
     "blocked": "Da approvare",
     "evicted": "Oltre il limite",
     "cloudflare": "Tramite proxy",
@@ -258,7 +258,7 @@
     "down": "Offline",
     "unreachable": "Offline",
     "idle": "Ferma",
-    "stopped": "Ferma",
+    "stopped": "Fermo",
     "canceled": "Annullato",
     "notDeployed": "Nessun deploy",
     "suspended": "Sospesa"

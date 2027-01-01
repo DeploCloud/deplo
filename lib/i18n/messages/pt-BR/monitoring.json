@@ -80,7 +80,7 @@
   },
   "live": {
     "window": "Janela de tempo do gráfico",
-    "last": "Últimos {window}",
+    "last": "{minutes, plural, one {Último minuto} other {Últimos # min}}",
     "stale": "Sem resposta - dados até {time}",
     "streaming": "Ao vivo · transmitindo"
   },
@@ -161,7 +161,7 @@
     "timeline": {
       "last30Minutes": "Últimos 30 minutos",
       "lastHour": "Última hora",
-      "lastDay": "Último dia",
+      "lastDay": "Últimas 24 horas",
       "lastDays": "{count, plural, one {Último dia} other {Últimos # dias}}",
       "range": "Intervalo de tempo",
       "needsUpdate": "A filtragem de logs por intervalo de tempo chega com a próxima atualização deste servidor, que o {brand} instala sozinho",

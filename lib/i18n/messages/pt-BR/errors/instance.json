@@ -8,7 +8,7 @@
     "hostNotServer": "A máquina onde o {brand} roda não é um dos servidores dele, então o {brand} não consegue se atualizar aqui.",
     "startFailed": "O {brand} não conseguiu iniciar a atualização",
     "startFailedHere": "O {brand} não conseguiu iniciar a atualização neste servidor",
-    "checkFailed": "Falha ao buscar atualizações",
+    "checkFailed": "Não foi possível verificar se há atualizações",
     "changelogUnreadable": "Não foi possível ler o histórico de versões",
     "commitsUnreadable": "Não foi possível ler os commits",
     "didNotStart": "A nova versão não iniciou, então o {product} voltou para a que estava em uso.",
@@ -18,7 +18,7 @@
   },
   "developerMode": {
     "needsCanary": "Ative primeiro as versões canary para usar o modo desenvolvedor.",
-    "branchInvalid": "\"{branch}\" não é um nome de branch.",
+    "branchInvalid": "“{branch}” não é um nome de branch.",
     "off": "O modo desenvolvedor está desativado.",
     "branchMissing": "{repo} não tem um branch chamado {branch}."
   },
@@ -29,15 +29,15 @@
     "days": "Ignorar por 30, 90 ou 180 dias"
   },
   "panelAddress": {
-    "notAddress": "\"{raw}\" não é um endereço. Use um domínio como deplo.example.com",
+    "notAddress": "“{raw}” não é um endereço. Use um domínio como deplo.example.com",
     "credentials": "O endereço do painel não pode ter um nome de usuário ou uma senha",
-    "path": "O endereço do painel é só um nome de host, sem caminho depois dele",
+    "path": "O endereço do painel é só um domínio ou um endereço IP, sem caminho depois dele",
     "ip": "O endereço do painel é um nome de domínio, não um endereço IP. O {brand} gera um para você se você não tiver nenhum.",
-    "hostname": "\"{host}\" não é um nome de host válido",
+    "hostname": "“{host}” não é um nome de host válido",
     "answered": "{url} respondeu {status}: ainda não chega ao {brand}",
     "somethingElse": "Algo respondeu em {url}, mas não é este {brand}",
     "silent": "{url} não respondeu ({reason})",
-    "oldTunnel": "O Cloudflare ainda tem o túnel antigo de {hostname}: {reason}. Exclua-o lá."
+    "oldTunnel": "A Cloudflare ainda tem o túnel antigo de {hostname}: {reason}. Exclua-o lá."
   },
   "panel": {
     "notRouted": "Este painel não é servido por um proxy que o {brand} gerencia. Primeiro dê a ele um endereço com domínio, acima.",
@@ -50,7 +50,7 @@
     "stillOn": "{error}. O painel continua em {address}."
   },
   "tunnel": {
-    "servesPanel": "O painel é servido por um Cloudflare Tunnel. Altere-o ou desative-o em Avançado, Acesso ao painel.",
+    "servesPanel": "O painel é servido por um Cloudflare Tunnel. Altere-o ou desative-o em Configurações → Plataforma, em Cloudflare Tunnel.",
     "servesHttps": "A Cloudflare serve o HTTPS do painel pelo túnel, então não há nada para mudar aqui.",
     "noProxy": "O {brand} não instalou o proxy neste servidor, então não consegue executar um túnel aqui.",
     "off": "O painel não é servido por um Cloudflare Tunnel",
@@ -73,9 +73,9 @@
     "nameTooLong": "O nome pode ter no máximo {max} caracteres",
     "textTooLong": "Este campo pode ter no máximo {max} caracteres",
     "signatureTooLong": "A assinatura pode ter no máximo {max} caracteres",
-    "badUrl": "\"{url}\" não é um link. Use um que comece com https://, http:// ou mailto:",
-    "badAddress": "\"{address}\" não é um endereço de e-mail",
-    "imageUnsupported": "Envie uma imagem PNG, JPEG, WebP, SVG, GIF ou ICO de até 2 MB"
+    "badUrl": "“{url}” não é um link. Use um que comece com https://, http:// ou mailto:",
+    "badAddress": "“{address}” não é um endereço de e-mail",
+    "imageUnsupported": "Envie uma imagem PNG, JPEG, WebP, SVG, GIF ou ICO de até 2 MiB"
   },
   "zoneInvalid": "Digite um domínio como apps.example.com.",
   "email": {
@@ -93,7 +93,7 @@
     "installed": "{name} já está instalada: desinstale-a primeiro.",
     "notFound": "Instalação da extensão não encontrada",
     "notStaged": "O envio expirou ou já foi instalado. Envie o pacote de novo.",
-    "storageChanged": "{name} tem dados de uma instalação anterior que esta versão excluiria ou mudaria: {changes}. Exclua-os em Dados de extensões removidas para instalar esta versão.",
+    "storageChanged": "{name} tem dados de uma instalação anterior que esta versão excluiria ou mudaria: {changes}. Para instalar esta versão, exclua antes esses dados na lista de dados de extensões removidas desta aba.",
     "dataNotFound": "Esses dados já foram excluídos ou pertencem a uma extensão instalada.",
     "notNewer": "{name} {installed} está instalada, e a versão {version} não é mais nova. Para voltar a uma versão anterior, desinstale-a primeiro: os dados dela são mantidos.",
     "updateStorageChanged": "{name} {version} apagaria ou alteraria dados que a versão instalada guarda: {changes}. Uma atualização só pode adicionar dados.",
@@ -129,7 +129,7 @@
   },
   "devBuild": {
     "unchecked": "Não foi possível verificar o que o commit {commit} precisa antes de ser instalado.",
-    "older": "O commit {commit} é o {product} {version}, mais antigo que a {running} em uso aqui. Siga outra branch ou espere esta se atualizar.",
+    "older": "O commit {commit} é o {product} {version}, mais antigo que a {running} em uso aqui. Siga outro branch ou espere este se atualizar.",
     "stopFirst": "O commit {commit} precisa vir depois da {stop}, pela qual esta instância ainda não passou.",
     "databaseUnchecked": "Não foi possível verificar se {kind, select, commit {o commit {ref}} other {o {product} {ref}}} funciona com este banco de dados.",
     "databaseNewer": "Este banco de dados foi alterado por um commit mais recente que {kind, select, commit {o commit {ref}} other {o {product} {ref}}}. Instale um commit mais recente ou espere a próxima versão."
@@ -137,12 +137,12 @@
   "busy": {
     "restore": "Uma restauração estava em andamento",
     "database": "Um banco de dados estava sendo alterado",
-    "app": "Uma App estava sendo alterada",
+    "app": "Um App estava sendo alterado",
     "deploy": "Um deploy estava em andamento",
     "backup": "Um backup estava em andamento",
-    "appUpdate": "Uma App estava sendo atualizada",
+    "appUpdate": "Um App estava sendo atualizado",
     "cleanup": "Uma limpeza de servidor estava em andamento",
     "migration": "Uma migração estava em andamento",
-    "move": "Uma mudança do {product} estava em andamento"
+    "move": "Uma transferência do {product} estava em andamento"
   }
 }

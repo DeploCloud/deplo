@@ -76,7 +76,7 @@ test("testDestinations probes every destination and records each verdict", async
         "error",
         `${d.id} should be repainted from the live probe`,
       );
-      assert.match(d.lastTestError ?? "", /No provisioned server is available/);
+      assert.match(d.lastTestError ?? "", /No server is ready/);
       assert.ok(d.lastTestAt, "the probe stamps when it ran");
     }
   });

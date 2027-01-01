@@ -1,4 +1,8 @@
-import { assertSafeOutboundUrl, fetchPublic } from "../../outbound-url";
+import {
+  addressLabel,
+  assertSafeOutboundUrl,
+  fetchPublic,
+} from "../../outbound-url";
 import { HOSTS } from "./hosts";
 import type { GitCredential, GitProviderApi } from "./types";
 import { UserError, userError } from "../../i18n/user-error";
@@ -31,7 +35,9 @@ async function timedFetch(
   timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<Response> {
   if (!HOSTS[c.provider]?.apiBaseUrl && !c.allowPrivate)
-    await assertSafeOutboundUrl(c.baseUrl, "Address", { allowHttp: true });
+    await assertSafeOutboundUrl(c.baseUrl, addressLabel("address"), {
+      allowHttp: true,
+    });
   try {
     return await (c.allowPrivate ? fetch : fetchPublic)(target, {
       ...init,

@@ -32,7 +32,7 @@
     },
     "restartsPaused": {
       "title": "{name} ne répond toujours pas",
-      "body": "{brand} l'a redémarrée plusieurs fois sans succès, puis a cessé d'essayer. L'App tourne toujours. La cause est dans les logs."
+      "body": "{brand} a redémarré l'App plusieurs fois sans succès, puis a cessé d'essayer. Elle tourne toujours. La cause est dans les logs."
     },
     "answering": {
       "title": "{name} fonctionne de nouveau",
@@ -78,7 +78,7 @@
     "lost": {
       "title": "Tâche cron « {name} » perdue : son serveur s'est arrêté",
       "body": "{reason} La commande est peut-être à moitié faite. {brand} ne la relance pas de lui-même : utilisez « Exécuter maintenant » s'il faut la relancer.",
-      "reason": "Son serveur s'est arrêté pendant l'exécution de la commande."
+      "reason": "Le serveur de la tâche cron s'est arrêté pendant l'exécution de la commande."
     },
     "finished": {
       "title": "Tâche cron « {name} » terminée",
@@ -99,11 +99,11 @@
   "databases": {
     "failed": {
       "title": "Impossible de préparer la base de données {name}",
-      "body": "Elle a été créée, mais sa préparation sur son serveur ne s'est jamais terminée : {reason}"
+      "body": "La base de données a été créée, mais sa préparation sur son serveur ne s'est jamais terminée : {reason}"
     },
     "ready": {
       "title": "La base de données {name} est prête",
-      "body": "Sa préparation est terminée et elle accepte les connexions."
+      "body": "La base de données est prête et accepte les connexions."
     }
   },
   "backups": {
@@ -135,7 +135,7 @@
   "servers": {
     "online": {
       "title": "{name} est de nouveau en ligne",
-      "body": "{brand} peut de nouveau le joindre."
+      "body": "{brand} peut de nouveau joindre le serveur."
     },
     "unmanageable": {
       "title": "{name} ne peut pas exécuter d'Apps",
@@ -151,7 +151,7 @@
     },
     "agentTooOld": {
       "title": "{name} est inutilisable tant que son agent n'est pas mis à jour",
-      "body": "Son agent est trop ancien pour cette version de {brand}, et la mise à jour a échoué : {error}"
+      "body": "L'agent du serveur est trop ancien pour cette version de {brand}, et la mise à jour a échoué : {error}"
     },
     "keyNotRenewed": {
       "title": "Impossible de renouveler la clé de l'agent de {name}",
@@ -181,8 +181,8 @@
     "drift": {
       "title": "{name} ne pointe plus ici",
       "pending": "Le DNS ne trouve plus ce domaine. Le trafic et le renouvellement des certificats vont échouer.",
-      "stray": "Son enregistrement {type} pointe maintenant vers {address}, pas vers le serveur de {app}.",
-      "elsewhere": "Son DNS répond maintenant avec une adresse qui n'est pas celle du serveur de {app}."
+      "stray": "L'enregistrement {type} du domaine pointe maintenant vers {address}, pas vers le serveur de {app}.",
+      "elsewhere": "Le DNS du domaine répond maintenant avec une adresse qui n'est pas celle du serveur de {app}."
     },
     "certificate": {
       "expired": "Le certificat de {subject} a expiré",
@@ -198,7 +198,7 @@
     },
     "expiring": {
       "title": "La connexion Git {label} expire bientôt",
-      "body": "Son jeton expire le {date}. Remplacez-le dans Paramètres → Git."
+      "body": "Le jeton de la connexion expire le {date}. Remplacez-le dans Paramètres → Git."
     },
     "missing": {
       "connection": "La connexion Git {label} n'a pas tous les accès nécessaires",
@@ -231,7 +231,7 @@
     },
     "held": {
       "title": "{product} {version} doit être installé à la main",
-      "body": "Ouvrez l'onglet Mises à jour pour l'installer."
+      "body": "Ouvrez l'onglet Mises à jour pour installer la nouvelle version."
     },
     "didNotTake": {
       "title": "La mise à jour automatique vers {version} n'a pas abouti",
@@ -266,24 +266,24 @@
   "extensions": {
     "paused": {
       "title": "L'extension {name} est en pause",
-      "body": "Elle échouait sans cesse : {brand} a cessé de l'exécuter. Un nouvel essai aura lieu automatiquement plus tard, ou vous pouvez la réactiver maintenant."
+      "body": "L'extension échouait sans cesse : {brand} a cessé de l'exécuter. Un nouvel essai aura lieu automatiquement plus tard, ou vous pouvez la réactiver maintenant."
     },
     "logFull": {
-      "title": "Le journal des extensions dépasse 1 Go",
-      "body": "Il ne contient plus que des décisions importantes, que {brand} ne supprime jamais : il continue donc de grossir. Les extensions continuent de fonctionner."
+      "title": "Le journal des extensions dépasse 1 GB",
+      "body": "Le journal ne contient plus que des décisions importantes, que {brand} ne supprime jamais : il continue de grossir. Les extensions continuent de fonctionner."
     }
   },
   "teamUsage": {
     "disk": {
       "title": "Il reste peu d'espace disque à votre équipe",
-      "body": "Elle a utilisé au moins 80 % de l'espace disque de son offre. Supprimez ce dont vous n'avez plus besoin, ou demandez une offre plus grande."
+      "body": "Votre équipe a utilisé au moins 80 % de l'espace disque de son offre. Supprimez ce dont vous n'avez plus besoin, ou demandez une offre plus grande."
     },
     "backup": {
       "title": "Il reste peu d'espace de sauvegarde à votre équipe",
-      "body": "Elle a utilisé au moins 80 % de l'espace de sauvegarde de son offre. Supprimez les sauvegardes dont vous n'avez plus besoin, ou demandez une offre plus grande."
+      "body": "Votre équipe a utilisé au moins 80 % de l'espace de sauvegarde de son offre. Supprimez les sauvegardes dont vous n'avez plus besoin, ou demandez une offre plus grande."
     },
     "limit": {
-      "body": "Elle a utilisé au moins 80 % de sa limite de disque. Supprimez ce dont vous n'avez plus besoin, ou demandez à un administrateur de l'augmenter."
+      "body": "Votre équipe a utilisé au moins 80 % de sa limite de disque. Supprimez ce dont vous n'avez plus besoin, ou demandez à un administrateur de l'augmenter."
     }
   }
 }

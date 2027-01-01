@@ -5,7 +5,7 @@
   "copyBlocked": "Copie impossible : sélectionnez le texte et copiez-le à la main",
   "fileIsBinary": "Ce fichier n'est pas du texte : il ne peut pas être modifié ici. Il reste monté tel quel.",
   "fileIsFolder": "Ce chemin est un dossier, pas un fichier. Il reste monté tel quel.",
-  "fileTooLarge": "Ce fichier est trop volumineux pour être modifié ici (1 Mio max.). Il reste monté tel quel.",
+  "fileTooLarge": "Ce fichier est trop volumineux pour être modifié ici (1 MiB max.). Il reste monté tel quel.",
   "fileUnwritable": "Impossible d'écrire à ce chemin depuis ici. Il reste monté tel quel.",
   "githubHourlyLimit": "La limite horaire de GitHub est atteinte. Réessayez dans {time}.",
   "healthCommandMissing": "Indiquez la commande à exécuter, ou passez la vérification en HTTP.",

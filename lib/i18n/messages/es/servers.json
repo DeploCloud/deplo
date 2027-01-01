@@ -108,7 +108,7 @@
       "restarting": "reiniciándose",
       "removing": "eliminándose",
       "exited": "terminado",
-      "dead": "muerto",
+      "dead": "bloqueado",
       "healthy": "en buen estado",
       "unhealthy": "con problemas",
       "starting": "iniciándose"
@@ -179,7 +179,7 @@
       "config": "Configuración de {brand}"
     },
     "groupInfo": {
-      "routing": "{brand} busca un contenedor activo con \"traefik\" en su imagen o nombre, y prueba los puertos 80 y 443 del servidor. No puede saber si es el que instaló.",
+      "routing": "{brand} busca un contenedor activo con “traefik” en su imagen o nombre, y prueba los puertos 80 y 443 del servidor. No puede saber si es el que instaló.",
       "capacity": "Medido en el sistema de archivos raíz del servidor, desde el que se ejecuta el agente del servidor. Si las imágenes de Docker están en otro volumen, no lo describe.",
       "build": "Compatible significa que el agente de este servidor sabe usar el método de build. Lo que necesita se descarga en el primer build que lo usa: {brand} no puede comprobarlo desde aquí."
     },

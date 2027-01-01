@@ -52,7 +52,7 @@
     "reactivated": "Account reactivated",
     "ownerLocked": "This account owns the instance. Only its owner can change it - no other admin can demote, suspend, reset or delete them. Ownership moves only when the owner transfers it.",
     "passwordInfo": "Optional: leave it blank to keep the current one. A new password applies the moment you save, and nobody is emailed about it, so hand it over yourself.",
-    "passwordOwnerOnly": "Only the instance owner can reset their own password",
+    "passwordOwnerOnly": "Nobody else can reset the instance owner's password",
     "passwordKeep": "Leave blank to keep the current password",
     "saveChanges": "Save changes",
     "suspended": "Suspended",

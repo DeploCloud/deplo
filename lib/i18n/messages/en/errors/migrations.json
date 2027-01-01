@@ -30,9 +30,9 @@
     "notReady": "Nothing was started: {machines}. {brand} reads a service's data off the machine it runs on, so every machine has to answer first. Check that each one is on and connected to the internet, then open the wizard's Connect step: it lists them and checks each one again.",
     "noAgent": "{name} has no agent",
     "silent": "{name} does not answer",
-    "panelHost": "the panel's own host",
+    "panelHost": "the panel's own machine",
     "panelCantReach": "Nothing was started: {panel} could not reach the server {services} {count, plural, one {runs} other {run}} on. Check those servers are online over there, then start again.",
-    "gone": "{panel} no longer lists the machine this service runs on, so {brand} cannot tell which host holds its data.",
+    "gone": "{panel} no longer lists the machine this service runs on, so {brand} cannot tell which machine holds its data.",
     "noAgentHost": "{brand} has no agent on the machine this service's data is on, so its data cannot be copied. Add that machine as a server first - the Connect step lists it and installs the agent for you."
   },
   "deplo": {

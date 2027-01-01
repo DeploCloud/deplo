@@ -49,7 +49,7 @@
   },
   "rootDirectory": {
     "label": "Dossier racine",
-    "info": "Pour un monorepo, par ex. \"apps/web\". Laissez ./ pour compiler depuis la racine du dépôt.",
+    "info": "Pour un monorepo, par ex. « apps/web ». Laissez ./ pour compiler depuis la racine du dépôt.",
     "hint": "Le dossier depuis lequel l'App est compilée."
   },
   "source": {
@@ -123,7 +123,7 @@
     "info": "Des copies de l'App sur ce serveur, qui se partagent les visiteurs.",
     "saved": "{count, plural, one {# réplique} other {# répliques}} à partir du prochain deploy",
     "memoryNote": "Un deploy utilise brièvement deux fois plus de mémoire pendant que les nouvelles répliques démarrent.",
-    "agentTooOld": "L'agent de ce serveur est trop ancien pour exécuter plus d'une réplique d'une App. {brand} le met à jour tout seul."
+    "agentTooOld": "L'agent de ce serveur est trop ancien pour exécuter plus d'une réplique d'une App. {brand} le met à jour automatiquement."
   },
   "buildCache": {
     "title": "Cache de build",
@@ -167,7 +167,7 @@
     "info": "Compiler sur un autre serveur libère de cette charge celui qui exécute l'App. Seul un serveur avec la même architecture CPU peut compiler pour lui.",
     "always": "Toujours compilée sur {server}, où elle tourne.",
     "auto": "Utilise automatiquement un serveur de build.",
-    "noBuildServer": "Pas encore de serveur de build dans cette flotte : l'App est donc compilée sur {server}.",
+    "noBuildServer": "Aucun serveur de build dans cette flotte pour l'instant : l'App est compilée sur {server}.",
     "elsewhere": "Compilée sur {builder}, puis exécutée sur {server}.",
     "self": "{server} (le serveur de cette App)",
     "archUnknown": "architecture inconnue",
@@ -318,7 +318,7 @@
       "cpuShares": "Parts de CPU",
       "cpuSharesInfo": "Poids CPU relatif quand le serveur est chargé (1024 par défaut) : 2048 reçoit deux fois la part de 1024. Sans effet quand le CPU est libre.",
       "cpuset": "Cœurs attribués",
-      "cpusetInfo": "Limite l'App à des cœurs précis du serveur, par ex. \"0\", \"0,1\" ou \"0-3\". Laissez vide pour qu'elle tourne sur n'importe quel cœur.",
+      "cpusetInfo": "Limite l'App à des cœurs précis du serveur, par ex. « 0 », « 0,1 » ou « 0-3 ». Laissez vide pour qu'elle tourne sur n'importe quel cœur.",
       "pids": "Limite de processus",
       "pidsInfo": "Nombre maximum de processus/threads que l'App peut lancer : une protection contre les fork bombs et les processus incontrôlés.",
       "nofile": "Fichiers ouverts",

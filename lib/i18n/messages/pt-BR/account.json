@@ -52,7 +52,7 @@
     "reactivated": "Conta reativada",
     "ownerLocked": "Esta conta é a proprietária da instância. Só o proprietário pode alterá-la: nenhum outro administrador pode rebaixar, suspender, redefinir ou excluir essa conta. A propriedade só muda quando o proprietário a transfere.",
     "passwordInfo": "Opcional: deixe em branco para manter a atual. A nova senha vale assim que você salva. Ninguém é avisado por e-mail, então é você quem precisa passá-la à pessoa.",
-    "passwordOwnerOnly": "Só o proprietário da instância pode redefinir a própria senha",
+    "passwordOwnerOnly": "Ninguém mais pode redefinir a senha do proprietário da instância",
     "passwordKeep": "Deixe em branco para manter a senha atual",
     "saveChanges": "Salvar alterações",
     "suspended": "Suspensa",

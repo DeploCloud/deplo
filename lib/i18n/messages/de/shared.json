@@ -202,12 +202,12 @@
     "restartDescription": "Startet sie auf dem gewählten Server neu und <strong>kopiert ihre Daten mit</strong>.",
     "consequence": "{name} ist während der Kopie offline. Schlägt die Kopie fehl, bleibt sie auf {server}.",
     "moveTo": "Verschieben auf",
-    "pick": "Server wählen",
+    "pick": "Server auswählen",
     "neighbours": "Sie erreicht {names} nicht mehr über den Namen, weil diese auf {server} {count, plural, one {bleibt} other {bleiben}}.",
     "usedBy": "{names} {count, plural, one {erreicht} other {erreichen}} sie nicht mehr über den Namen und {count, plural, one {bleibt} other {bleiben}} auf {server}."
   },
   "serverRole": {
-    "host": "{brand}-Host",
+    "host": "{brand}-Server",
     "remote": "Remote"
   },
   "view": {

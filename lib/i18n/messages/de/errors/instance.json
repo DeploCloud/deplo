@@ -14,7 +14,7 @@
     "didNotStart": "Die neue Version ist nicht gestartet, daher ist {product} zur vorher laufenden zurückgekehrt.",
     "stoppedEarly": "Das Update wurde abgebrochen, bevor die neue Version lief.",
     "unfinished": "Das Update wurde nicht abgeschlossen.",
-    "unfinishedLog": "Das Update wurde nicht abgeschlossen. Die Maschine hat das Protokoll in {path} geschrieben."
+    "unfinishedLog": "Das Update wurde nicht abgeschlossen. Die Maschine hat das Log nach {path} geschrieben."
   },
   "developerMode": {
     "needsCanary": "Für den Entwicklermodus müssen zuerst Canary-Versionen eingeschaltet sein.",
@@ -50,7 +50,7 @@
     "stillOn": "{error}. Das Panel ist weiterhin unter {address} erreichbar."
   },
   "tunnel": {
-    "servesPanel": "Das Panel wird über einen Cloudflare Tunnel ausgeliefert. Ändere oder deaktiviere ihn unter Erweitert, Zugang zum Panel.",
+    "servesPanel": "Das Panel wird über einen Cloudflare Tunnel ausgeliefert. Ändere ihn oder schalte ihn aus unter Einstellungen → Plattform, bei „Cloudflare Tunnel“.",
     "servesHttps": "Cloudflare liefert das HTTPS des Panels über den Tunnel aus, daher gibt es hier nichts zu ändern.",
     "noProxy": "{brand} hat den Proxy auf diesem Server nicht installiert und kann hier daher keinen Tunnel betreiben.",
     "off": "Das Panel wird nicht über einen Cloudflare Tunnel ausgeliefert",
@@ -75,7 +75,7 @@
     "signatureTooLong": "Die Signatur darf höchstens {max} Zeichen lang sein",
     "badUrl": "„{url}“ ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
     "badAddress": "„{address}“ ist keine E-Mail-Adresse",
-    "imageUnsupported": "Lade ein PNG-, JPEG-, WebP-, SVG-, GIF- oder ICO-Bild bis 2 MB hoch"
+    "imageUnsupported": "Lade ein PNG-, JPEG-, WebP-, SVG-, GIF- oder ICO-Bild bis 2 MiB hoch"
   },
   "zoneInvalid": "Gib eine Domain wie apps.example.com ein.",
   "email": {
@@ -93,7 +93,7 @@
     "installed": "{name} ist bereits installiert: Deinstalliere die Erweiterung zuerst.",
     "notFound": "Diese Erweiterung ist nicht installiert",
     "notStaged": "Der Upload ist abgelaufen oder wurde schon installiert. Lade das Paket noch einmal hoch.",
-    "storageChanged": "{name} hat Daten aus einer früheren Installation, die diese Version löschen oder ändern würde: {changes}. Lösche sie bei den Daten entfernter Erweiterungen, um diese Version zu installieren.",
+    "storageChanged": "{name} hat Daten aus einer früheren Installation, die diese Version löschen oder ändern würde: {changes}. Lösche diese Daten zuerst in der Liste der Daten entfernter Erweiterungen in diesem Tab, um diese Version zu installieren.",
     "dataNotFound": "Diese Daten wurden schon gelöscht oder gehören zu einer installierten Erweiterung.",
     "notNewer": "{name} {installed} ist installiert, und {version} ist nicht neuer. Um zu einer früheren Version zurückzugehen, deinstalliere die Erweiterung zuerst: Ihre Daten bleiben erhalten.",
     "updateStorageChanged": "{name} {version} würde Daten löschen oder ändern, die die installierte Version speichert: {changes}. Ein Update kann nur Daten hinzufügen.",

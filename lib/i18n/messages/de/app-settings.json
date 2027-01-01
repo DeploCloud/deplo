@@ -123,7 +123,7 @@
     "info": "Kopien der App auf diesem Server, auf die sich die Besucher verteilen.",
     "saved": "{count, plural, one {# Replikat} other {# Replikate}} ab dem nächsten Deployment",
     "memoryNote": "Ein Deployment braucht beim Start der neuen Replikate kurz doppelt so viel Arbeitsspeicher.",
-    "agentTooOld": "Der Server-Agent auf diesem Server ist zu alt, um mehr als eine Replik einer App auszuführen. {brand} aktualisiert ihn selbst."
+    "agentTooOld": "Der Server-Agent auf diesem Server ist zu alt, um mehr als ein Replikat einer App auszuführen. {brand} aktualisiert ihn selbst."
   },
   "buildCache": {
     "title": "Build-Cache",

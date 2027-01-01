@@ -1,7 +1,7 @@
 {
   "create": {
     "title": "Create a new team",
-    "description": "An isolated workspace for apps, domains, databases and members. <strong>You'll be its owner.</strong>",
+    "description": "An isolated space for apps, domains, databases and members. <strong>You'll be its owner.</strong>",
     "nameLabel": "Team name",
     "namePlaceholder": "Acme Inc",
     "submit": "Create team",

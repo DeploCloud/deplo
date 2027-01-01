@@ -126,10 +126,10 @@
     "permissionsTitleAny": "Cosa può fare questo agente",
     "permissionsLead": "Parti da un template, poi seleziona esattamente ciò che gli serve.",
     "templateInfo": "Un insieme di partenza che puoi modificare. Personalizzato compare quando la selezione non corrisponde più a un template.",
-    "permissionsHint": "Spunta esattamente ciò che questo agente deve poter fare. Un segreto non si può mai leggere tramite MCP, qualunque cosa sia spuntata qui.",
+    "permissionsHint": "Seleziona esattamente ciò che questo agente deve poter fare. Un segreto non si può mai leggere tramite MCP, qualunque cosa selezioni qui.",
     "accessTitle": "A cosa può accedere {agent}",
     "accessTitleAny": "A cosa può accedere questo agente",
-    "accessBody": "<strong>Nessuna spunta significa ogni team</strong> a cui puoi collegare agenti. Spuntane uno per limitarlo.",
-    "accessInfo": "Dove può lavorare questo agente. Senza spunte, in ogni team a cui puoi collegare agenti; con una spunta, solo lì."
+    "accessBody": "<strong>Se non selezioni nulla, vale per ogni team</strong> a cui puoi collegare agenti. Selezionane uno per limitarlo.",
+    "accessInfo": "Dove può lavorare questo agente. Se non selezioni nulla, in ogni team a cui puoi collegare agenti; altrimenti solo in quelli selezionati."
   }
 }

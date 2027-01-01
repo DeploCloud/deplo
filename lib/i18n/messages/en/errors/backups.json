@@ -58,19 +58,19 @@
     "filesNotDeleted": "Could not delete {count, plural, one {# backup file} other {# backup files}}. The destination was not removed.",
     "s3Args": {
       "tooMany": "That is {count} flags - {max} is the most a destination can take.",
-      "tooLong": "\"{start}…\" is longer than {max} characters.",
+      "tooLong": "The argument that starts with \"{start}\" is longer than {max} characters.",
       "notPlain": "\"{token}\" isn't a plain flag. Write each one separately as --flag=value, with no quotes and no shell syntax.",
       "noValue": "\"{token}\" needs a value, like {token}=true.",
       "unknown": "{brand} doesn't know \"{name}\". The flags it applies are: {allowed}.",
       "notBoolean": "\"{name}\" takes true or false, not \"{value}\"."
     },
     "test": {
-      "failed": "The destination probe failed.",
+      "failed": "The destination test failed.",
       "noServer": "This destination has no server.",
-      "noProvisioned": "No provisioned server is available to verify the bucket.",
+      "noProvisioned": "No server is ready to verify the bucket.",
       "noAgent": "No backup-capable agent could verify the bucket.",
       "folderUntested": "\"{name}\" has not been tested yet. Run the test to set up the backup folder and check it is writable.",
-      "bucketUntested": "\"{name}\" has not been tested yet. Run the test to probe the bucket.",
+      "bucketUntested": "\"{name}\" has not been tested yet. Run the test to check the bucket.",
       "folderReady": "Folder is ready and writable ({ms} ms)",
       "bucketReady": "Bucket is reachable and writable ({ms} ms)",
       "failedAfter": "Test failed after {ms} ms"
@@ -82,7 +82,7 @@
     "failed": "the agent reported a failed backup",
     "movedAway": "canceled by the move of {label} to {server}",
     "canceledBy": "Canceled by {actor}",
-    "interrupted": "Interrupted by a control-plane restart and marked failed.",
+    "interrupted": "Interrupted by a restart of the panel and marked failed.",
     "targetDeleted": "Its App or database was deleted",
     "deletedWhileRunning": "its App or database was deleted while it ran",
     "noRoom": "{server} has {free} free, too little for this backup (about {needed}) and a tenth of its disk free, so it did not start",
@@ -93,9 +93,9 @@
     "noReason": "it gave no reason",
     "destinationRejected": "the destination server rejected the backup",
     "serverOffline": "{server}, this backup's {role, select, source {source} other {destination}}, is offline. Check that the machine is on and connected to the internet.",
-    "reservedVolume": "App \"{slug}\" pins a volume name \"{name}\" inside {brand}'s reserved namespace (\"deplo-…\"). Use a name of your own, or omit the explicit name so {brand} derives a per-app one.",
-    "volumeVariable": "App \"{slug}\" declares a volume whose host name \"{name}\" uses a compose variable ($'{'...'}') that {brand} can't resolve for a backup. Give that volume a literal name: in the compose, or remove the explicit name so {brand} derives it.",
-    "volumeInvalid": "App \"{slug}\" declares a volume whose host name \"{name}\" is not a valid Docker volume name. Rename it to letters, digits, '_', '.' or '-' (starting with a letter or digit)."
+    "reservedVolume": "App \"{slug}\" gives a volume the name \"{name}\", which is reserved for {brand} (names that start with \"deplo-\"). Use a name of your own, or omit the explicit name so {brand} derives a per-app one.",
+    "volumeVariable": "App \"{slug}\" declares a volume whose name \"{name}\" uses a compose variable ($'{'...'}') that {brand} can't resolve for a backup. Give that volume a literal name: in the compose, or remove the explicit name so {brand} derives it.",
+    "volumeInvalid": "App \"{slug}\" declares a volume whose name \"{name}\" is not a valid Docker volume name. Rename it to letters, digits, '_', '.' or '-' (starting with a letter or digit)."
   },
   "recoveryKey": {
     "bucket": "bucket \"{bucket}\" at {endpoint}",

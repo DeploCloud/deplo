@@ -1,7 +1,11 @@
 import "server-only";
 
 import { gunzip, tarEntries } from "../infra/tar-stream";
-import { assertSafeOutboundUrl, fetchPublic } from "../outbound-url";
+import {
+  addressLabel,
+  assertSafeOutboundUrl,
+  fetchPublic,
+} from "../outbound-url";
 import { cloneHostLabel, type CloneSource } from "./clone-source";
 import { ANON, GithubLimitedError, githubRequest, RAW } from "../github/limit";
 import { userError } from "../i18n/user-error";
@@ -48,7 +52,7 @@ async function getJson<T>(
   headers: Record<string, string>,
   bucket: string | null = null,
 ): Promise<{ status: number; body: T | null }> {
-  await assertSafeOutboundUrl(url, "The repository address");
+  await assertSafeOutboundUrl(url, addressLabel("repository"));
   const res = await request(
     url,
     {
@@ -180,7 +184,7 @@ export async function readSourceFiles(
   ref: string,
 ): Promise<SourceFile[]> {
   const url = archiveUrl(source, ref);
-  await assertSafeOutboundUrl(url, "The repository address");
+  await assertSafeOutboundUrl(url, addressLabel("repository"));
   const host = new URL(url).host;
   const res = await request(
     url,

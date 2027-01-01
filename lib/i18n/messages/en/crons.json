@@ -19,7 +19,7 @@
     "serverLost": "The command may be half done. {brand} never runs a lost run again on its own: use Run now if it is safe to repeat."
   },
   "page": {
-    "lockedTitle": "You cannot manage cron jobs",
+    "lockedTitle": "No access to cron jobs",
     "lockedDescription": "Ask an admin for the \"{permission}\" permission on this app."
   },
   "list": {

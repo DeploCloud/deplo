@@ -195,7 +195,7 @@ test("a migration source is not a role anyone can pick, and not one it can leave
     for (const role of ["everything", "build", "storage"] as const) {
       await assert.rejects(
         () => setServerRole(src.id, role),
-        /Re-run the install command/,
+        /Run the install command on it again/,
         `a migration source was promoted to ${role}`,
       );
     }

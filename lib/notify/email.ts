@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isIP } from "node:net";
-import { assertSafeOutboundHost } from "../outbound-url";
+import { addressLabel, assertSafeOutboundHost } from "../outbound-url";
 import { userError } from "../i18n/user-error";
 
 const SMTP_TIMEOUT_MS = 10_000;
@@ -54,7 +54,10 @@ export async function sendEmail(
   }
 
   // Without this, SMTP is the one channel that can dial the control plane's own network.
-  const address = await assertSafeOutboundHost(cfg.host, "SMTP host");
+  const address = await assertSafeOutboundHost(
+    cfg.host,
+    addressLabel("smtpHost"),
+  );
   const name = cfg.host.trim();
   const { createTransport } = await import("nodemailer");
   try {

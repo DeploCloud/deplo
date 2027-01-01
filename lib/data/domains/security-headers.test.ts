@@ -133,7 +133,7 @@ test("the www host that takes over serving keeps the same headers and origins", 
 });
 
 test("a domain on a port no container can listen on is refused", async () => {
-  const refused = /not a port inside the container/;
+  const refused = /not a valid port inside the app/;
   await assert.rejects(
     asUser1(() => addDomain("prj_1", "example.com", { port: 70000 })),
     refused,

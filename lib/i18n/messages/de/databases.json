@@ -50,7 +50,7 @@
       "lockedDescription": "Du darfst die Logs dieser Datenbank nicht lesen. Bitte einen Team-Admin um die Berechtigung „{permission}“."
     },
     "cronJobs": {
-      "lockedTitle": "Du darfst hier keine Cronjobs verwalten",
+      "lockedTitle": "Kein Zugriff auf Cronjobs",
       "lockedDescription": "Ein Cronjob führt Befehle in der Datenbank aus, daher brauchst du die Berechtigungen „{cron}“ und „{console}“. Frag einen Team-Admin."
     },
     "advancedInfo": "Schalte erweiterte Funktionen ein, ersetze Image oder Befehl der Engine, baue die Datenbank neu auf oder lösche sie.",

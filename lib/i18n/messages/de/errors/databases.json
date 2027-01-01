@@ -28,7 +28,7 @@
     "noAlphanumeric": "Der Name muss mindestens einen Buchstaben oder eine Ziffer enthalten."
   },
   "image": {
-    "deploNamespace": "Diese Datenbank verwendet `{image}`. Unter `deplo/` legt {brand} die Images ab, die es für Apps auf diesem Server baut. Verwende ein Image aus einer Registry oder lass {brand} das Image aus dem Quellcode bauen.",
+    "deploNamespace": "Diese Datenbank verwendet `{image}`. Unter `deplo/` legt {brand} die Images ab, die es für Apps auf diesem Server baut. Verwende stattdessen ein Image aus einer Registry.",
     "deploVariable": "Diese Datenbank bezieht ihren Image-Namen aus einer Variable, daher kann {brand} nicht erkennen, ob es eines der Images ist, die {brand} für Apps baut (unter `deplo/`). Schreib den Image-Namen aus; eine Variable im Tag ist in Ordnung."
   },
   "port": {
@@ -93,5 +93,5 @@
     "otherServer": "{db} läuft auf einem anderen Server als {app} und ist nicht öffentlich erreichbar. Verschiebe eine von beiden auf den Server der anderen oder schalte den öffentlichen Zugriff für {db} ein.",
     "otherEnvironment": "{db} ist {dbPlace, select, none {in keinem Environment} other {in {dbPlace}}} und {app} ist {appPlace, select, none {in keinem Environment} other {in {appPlace}}}. Damit {app} sie erreicht, muss {db} {appPlace, select, none {wie {app} außerhalb jedes Environments sein} other {in {appPlace} sein (demselben Environment wie {app})}}{apart, select, yes { und auf demselben Server laufen} other {}}, oder der öffentliche Zugriff muss eingeschaltet sein."
   },
-  "agentFailed": "der Agent konnte die Datenbank nicht {action, select, start {starten} stop {stoppen} redeploy {erneut deployen} remove {entfernen} other {erneut bereitstellen}}"
+  "agentFailed": "der Agent konnte die Datenbank nicht {action, select, start {starten} stop {stoppen} redeploy {erneut deployen} remove {entfernen} other {erneut einrichten}}"
 }

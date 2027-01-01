@@ -62,7 +62,7 @@
   },
   "registries": {
     "title": "Registries",
-    "description": "Container image registries used to pull and push images.",
+    "description": "Image registries used to pull and push images.",
     "add": "Add registry",
     "emptyTitle": "No registry connected",
     "emptyDescription": "Connect one and its private images are yours to deploy, with the credentials kept here.",

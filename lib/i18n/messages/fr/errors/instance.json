@@ -14,7 +14,7 @@
     "didNotStart": "La nouvelle version n'a pas démarré : {product} est revenu à celle qui était en place.",
     "stoppedEarly": "La mise à jour s'est arrêtée avant le démarrage de la nouvelle version.",
     "unfinished": "La mise à jour ne s'est pas terminée.",
-    "unfinishedLog": "La mise à jour ne s'est pas terminée. La machine a écrit le journal dans {path}."
+    "unfinishedLog": "La mise à jour ne s'est pas terminée. La machine a écrit le log dans {path}."
   },
   "developerMode": {
     "needsCanary": "Pour le mode développeur, activez d'abord les versions canary.",
@@ -31,7 +31,7 @@
   "panelAddress": {
     "notAddress": "« {raw} » n'est pas une adresse. Utilisez un domaine comme deplo.example.com",
     "credentials": "L'adresse du panneau ne peut pas contenir de nom d'utilisateur ni de mot de passe",
-    "path": "L'adresse du panneau est un hôte, sans chemin après",
+    "path": "L'adresse du panneau est un domaine ou une adresse IP, sans chemin après",
     "ip": "L'adresse du panneau est un nom de domaine, pas une adresse IP. {brand} en génère un pour vous si vous n'en avez pas.",
     "hostname": "« {host} » n'est pas un nom d'hôte valide",
     "answered": "{url} a répondu {status} : elle ne mène pas encore à {brand}",
@@ -50,7 +50,7 @@
     "stillOn": "{error}. Le panneau est toujours sur {address}."
   },
   "tunnel": {
-    "servesPanel": "Le panneau est servi par un Cloudflare Tunnel. Modifiez-le ou désactivez-le dans Avancé, Accès au panneau.",
+    "servesPanel": "Le panneau est servi par un Cloudflare Tunnel. Modifiez-le ou désactivez-le dans Paramètres → Plateforme, sous « Cloudflare Tunnel ».",
     "servesHttps": "Cloudflare assure le HTTPS du panneau par le tunnel : il n'y a rien à changer ici.",
     "noProxy": "{brand} n'a pas installé le proxy de ce serveur : il ne peut pas y faire tourner de tunnel.",
     "off": "Le panneau n'est pas servi par un Cloudflare Tunnel",
@@ -75,7 +75,7 @@
     "signatureTooLong": "La signature peut contenir au plus {max} caractères",
     "badUrl": "« {url} » n'est pas un lien. Utilisez un lien qui commence par https://, http:// ou mailto:",
     "badAddress": "« {address} » n'est pas une adresse e-mail",
-    "imageUnsupported": "Téléversez une image PNG, JPEG, WebP, SVG, GIF ou ICO de 2 Mo au plus"
+    "imageUnsupported": "Téléversez une image PNG, JPEG, WebP, SVG, GIF ou ICO de 2 MiB au plus"
   },
   "zoneInvalid": "Saisissez un domaine comme apps.example.com.",
   "email": {
@@ -93,7 +93,7 @@
     "installed": "{name} est déjà installée : désinstallez-la d'abord.",
     "notFound": "Installation de l'extension introuvable",
     "notStaged": "Ce paquet a expiré ou a déjà été installé. Téléversez-le à nouveau.",
-    "storageChanged": "{name} a des données d'une installation précédente que cette version supprimerait ou modifierait : {changes}. Supprimez-les dans « Données des extensions retirées » pour installer cette version.",
+    "storageChanged": "{name} a des données d'une installation précédente que cette version supprimerait ou modifierait : {changes}. Pour installer cette version, supprimez d'abord ces données dans la liste des données des extensions retirées, dans cet onglet.",
     "dataNotFound": "Ces données ont déjà été supprimées ou appartiennent à une extension installée.",
     "notNewer": "{name} {installed} est installée, et la version {version} n'est pas plus récente. Pour revenir à une version précédente, désinstallez-la d'abord : ses données sont conservées.",
     "updateStorageChanged": "{name} {version} supprimerait ou modifierait des données de la version installée : {changes}. Une mise à jour ne peut qu'ajouter des données.",
@@ -143,6 +143,6 @@
     "appUpdate": "Une App était en cours de mise à jour",
     "cleanup": "Le nettoyage d'un serveur était en cours",
     "migration": "Une migration était en cours",
-    "move": "Un déplacement de {product} était en cours"
+    "move": "Un transfert de {product} était en cours"
   }
 }

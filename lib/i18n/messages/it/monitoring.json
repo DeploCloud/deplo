@@ -80,7 +80,7 @@
   },
   "live": {
     "window": "Intervallo di tempo del grafico",
-    "last": "Periodo: {window}",
+    "last": "{minutes, plural, one {Ultimo minuto} other {Ultimi # min}}",
     "stale": "Non risponde - dati fino alle {time}",
     "streaming": "Live · in streaming"
   },
@@ -112,7 +112,7 @@
   "status": {
     "help": {
       "offline": "La macchina è spenta o ha perso la connessione a internet. Accendila o ricollegala: torna online automaticamente.",
-      "disk": "Un amministratore apre il server, sceglie <strong>Disco</strong> e clicca <strong>Pulisci</strong>. Ancora pieno? Rimuovi i dati che non ti servono più, o ingrandisci il disco.",
+      "disk": "Un amministratore apre il server, sceglie <strong>Disco</strong> e fa clic su <strong>Pulisci</strong>. Ancora pieno? Rimuovi i dati che non ti servono più, o ingrandisci il disco.",
       "memory": "Apri il server e scegli <strong>Memoria</strong> per trovare l'App. Dalle un limite di memoria, spostala su un altro server o aggiungi memoria.",
       "cpu": "Una build può tenere occupato un server per un minuto. Se continua, apri il server e scegli <strong>CPU</strong> per trovare l'App, poi limitala o spostala."
     },
@@ -161,7 +161,7 @@
     "timeline": {
       "last30Minutes": "Ultimi 30 minuti",
       "lastHour": "Ultima ora",
-      "lastDay": "Ultimo giorno",
+      "lastDay": "Ultime 24 ore",
       "lastDays": "{count, plural, one {Ultimo giorno} other {Ultimi # giorni}}",
       "range": "Intervallo di tempo",
       "needsUpdate": "Il filtro dei log per intervallo di tempo arriva con il prossimo aggiornamento di questo server, che {brand} installa automaticamente",
@@ -226,7 +226,7 @@
       "showMore": "Mostra altri {count}"
     },
     "title": "Attività",
-    "description": "Un registro di tutto quello che succede nel tuo workspace.",
+    "description": "Un registro di tutto quello che succede nel tuo team.",
     "noMatchTitle": "Nessuna attività corrispondente",
     "noneTitle": "Ancora nessuna attività",
     "noMatch": "In questo intervallo non è successo niente del genere. Allarga i filtri per vedere di più.",
@@ -274,7 +274,7 @@
       "extension": "Estensione",
       "anyExtension": "Qualsiasi estensione"
     },
-    "clearFilters": "Cancella filtri",
+    "clearFilters": "Rimuovi filtri",
     "times": "{count, plural, one {# volta} other {# volte}}",
     "via": "tramite",
     "today": "Oggi",

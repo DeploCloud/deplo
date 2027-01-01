@@ -43,7 +43,7 @@
   },
   "ports": {
     "publishedRange": "A published port must be between {min} and {max}: {port}",
-    "targetInvalid": "That is not a port inside the container: {port}",
+    "targetInvalid": "That is not a valid port inside the app: {port}",
     "duplicate": "This app publishes {port} twice.",
     "tooMany": "An app can publish at most {max} ports.",
     "composeOwns": "A compose stack publishes its ports in its own compose file.",
@@ -73,7 +73,7 @@
     }
   },
   "source": {
-    "imageRef": "Enter a valid image reference (e.g. nginx:1.27 or ghcr.io/org/app@sha256:…).",
+    "imageRef": "Enter a valid image reference, for example nginx:1.27 or ghcr.io/org/app:1.0.",
     "repoMissing": "Choose the repository this app deploys from.",
     "composeMissing": "Paste the compose file this app runs.",
     "rootOutsideRepo": "The root directory must be a folder inside the repository, without \"..\".",
@@ -93,17 +93,17 @@
     "deploNamespace": "Service `{service}` uses `{image}`, a name under `deplo/`, where {brand} keeps the images it builds for apps on this server. Use an image from a registry, or let {brand} build this one from its source.",
     "deploVariable": "Service `{service}` takes its image name from a variable, so {brand} cannot tell whether it is one of the images {brand} builds for apps (under `deplo/`). Write the image name out; a variable in the tag is fine.",
     "externalMerge": "`{key}` merges configuration from another file, which {brand} can't inspect before it deploys - it could pull in host access or another team's hostname past the checks here. Inline what you need into this compose file instead.",
-    "reservedName": "`{name}` is a name {brand}'s own infrastructure answers to, and the proxy resolves it from inside your network - two containers claiming one name split the traffic between them. Rename the service, or its `hostname:` if that is what this names.",
-    "hostnameFromVariable": "`hostname` on service `{service}` is filled in from a variable, so {brand} cannot tell which name that container answers to on its network. Write the value in the compose file.",
-    "swappableEnvFile": "Service `{service}` reads its env file `{file}` from `./{folder}`, which service `{writer}` can write to, so a container could swap that file for a link to a secret on the server. Mount that folder read-only (`:ro`), or keep the env file outside it.",
+    "reservedName": "`{name}` is a name {brand}'s own infrastructure answers to, and the proxy resolves it from inside your network - two services claiming one name split the traffic between them. Rename the service, or its `hostname:` if that is what this names.",
+    "hostnameFromVariable": "`hostname` on service `{service}` is filled in from a variable, so {brand} cannot tell which name the service answers to on its network. Write the value in the compose file.",
+    "swappableEnvFile": "Service `{service}` reads its env file `{file}` from `./{folder}`, which service `{writer}` can write to, so it could swap that file for a link to a secret on the server. Mount that folder read-only (`:ro`), or keep the env file outside it.",
     "portNeedsDedicatedIp": "Service `{service}` publishes a port, and that needs a dedicated IP. Ask your provider for one.",
     "portAddressNotYours": "Service `{service}` publishes a port on {address}, which is not one of your team's addresses. Leave the address out and {brand} uses yours.",
     "portAddressFromVariable": "Service `{service}` takes the address of a port from a variable, so {brand} cannot tell whether it is yours. Write the address out, or leave it out."
   },
   "composeArgs": {
     "tooMany": "That is {count} arguments. The most you can add is {max}.",
-    "flagFirst": "Extra flags only: \"{token}\" isn't one. {brand} already supplies \"docker compose … up -d\", so start with a flag like --pull.",
-    "tooLong": "\"{start}…\" is longer than {max} characters.",
+    "flagFirst": "Extra flags only: \"{token}\" isn't one. {brand} already writes the start command, so begin with a flag like --pull.",
+    "tooLong": "The argument that starts with \"{start}\" is longer than {max} characters.",
     "notPlain": "\"{token}\" isn't a plain flag or value. Write each one separately, with no quotes, and no shell syntax - the command is run directly, not through a shell.",
     "reserved": "{brand} sets \"{name}\" itself - it decides which stack comes up.",
     "unknownFlag": "\"{name}\" isn't a flag of compose up. Write each flag in full, like --wait or --timeout=60."

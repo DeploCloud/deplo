@@ -221,7 +221,7 @@ test("refuses to remove the host running Deplo itself", async () => {
   await assert.rejects(
     () => asAdmin(() => removeServer("srv_self")),
     (e: Error) => {
-      assert.match(e.message, /host running Deplo itself/i);
+      assert.match(e.message, /server Deplo itself runs on/i);
       assert.match(e.message, /this-host/);
       return true;
     },

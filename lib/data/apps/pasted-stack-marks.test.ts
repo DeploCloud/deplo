@@ -124,5 +124,5 @@ test("a pasted stack still stops when its author lost either grant", async () =>
     .update(apps)
     .set({ traefikLabelsBy: USER_1 })
     .where(eq(apps.id, APP));
-  await assert.rejects(deploy, /reaches past its container/);
+  await assert.rejects(deploy, /gives access to the server/);
 });

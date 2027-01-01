@@ -37,7 +37,7 @@
     },
     "redeploy": "Redeploy preview",
     "needsApproval": "Needs approval",
-    "evicted": "Stopped at the limit of {max} previews, as the least recently touched one. Redeploy brings it back on the same address.",
+    "evicted": "Stopped at the limit of {max} previews: it had no activity for the longest time. Redeploy brings it back on the same address.",
     "offline": "Offline: its server stopped",
     "review": "Review and deploy",
     "open": "Open preview",
@@ -59,7 +59,7 @@
     "openPullRequest": "Open pull request",
     "destroyed": "Preview destroyed",
     "destroy": "Destroy preview",
-    "atLimit": "At the limit of {max} live previews. The next pull request still gets one: the least recently touched preview is stopped to make room.",
+    "atLimit": "At the limit of {max} live previews. The next pull request still gets one: the preview with no activity for the longest time is stopped to make room.",
     "columns": {
       "pr": "Pull request",
       "status": "Status",
@@ -268,7 +268,7 @@
     "deleteAll": "Delete all",
     "stopAllTitle": "{count, plural, one {Stop # running build?} other {Stop # running builds?}}",
     "stopAllDescription": "Every queued or building deployment for <strong>{scope}</strong> is canceled.",
-    "stopAllConsequence": "A build already running on its host may finish in the background, but its result won't be deployed."
+    "stopAllConsequence": "A build already running on its server may finish in the background, but its result won't be deployed."
   },
   "row": {
     "migrating": "This app is still being brought over by a migration",

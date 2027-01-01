@@ -114,7 +114,7 @@
       "install": "Installazione",
       "review": "Riepilogo",
       "people": "Persone",
-      "takeover": "Subentro",
+      "takeover": "Presa di controllo",
       "done": "Fatto"
     },
     "badge": {
@@ -144,16 +144,16 @@
     "showLog": "Mostra il log"
   },
   "removeSources": {
-    "failed": "{count} non rimossi",
+    "failed": "{count, plural, one {# server non rimosso} other {# server non rimossi}}",
     "title": "Agente ancora installato",
     "untracked": "{brand} non tiene più traccia di queste macchine e non può più rimuoverne gli agenti al posto tuo.",
     "stuck": "{count, plural, one {{brand} ha provato tre volte a togliere il suo agente del server dalla macchina da cui ha importato, senza riuscirci.} other {{brand} ha provato tre volte a togliere il suo agente del server dalle macchine da cui ha importato, senza riuscirci.}}",
     "remove": "Rimuovi da {brand}",
     "confirmTitle": "{count, plural, one {Rimuovere il server?} other {Rimuovere i server?}}",
     "confirmBody": "{brand} si disinstalla da <strong>{names}</strong> e non tiene più traccia di {count, plural, one {quella macchina} other {quelle macchine}}.",
-    "consequence": "I dati rimasti lì non si potranno più copiare, quindi prima finisci l'importazione. Dove un host non risponde, ti resta il comando qui sotto.",
+    "consequence": "I dati rimasti lì non si potranno più copiare, quindi prima finisci l'importazione. Dove un server non risponde, ti resta il comando qui sotto.",
     "leftover": "Macchina non più tracciata. L'agente del server è ancora installato lì.",
-    "command": "Esegui questo su ciascuno di quegli host, come root, per togliere l'agente del server."
+    "command": "Esegui questo su ciascuno di quei server, come root, per togliere l'agente del server."
   },
   "log": {
     "outcome": "Esito",
@@ -210,7 +210,7 @@
     "nothingTitle": "Niente da portare",
     "nothingDescription": "Non ci sono progetti su {panel}, o il token non riesce a vederli.",
     "onPanel": "su {panel}",
-    "teamSkipped": "Qui non è spuntato niente, quindi questo team viene saltato.",
+    "teamSkipped": "Qui non è selezionato niente, quindi questo team viene saltato.",
     "teamEmpty": "Niente da portare da questo team.",
     "liveCopySummary": "Lascialo in funzione",
     "liveCopy": "Lascia tutto in funzione su {panel}",

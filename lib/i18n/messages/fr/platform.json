@@ -245,7 +245,7 @@
     "branch": {
       "title": "Branche",
       "required": "Indiquez une branche.",
-      "info": "Ce serveur compile lui-même chaque commit, avec jusqu'à 5 Go de mémoire.",
+      "info": "Ce serveur compile lui-même chaque commit, avec jusqu'à 5 GB de mémoire.",
       "description": "La branche du dépôt de {product} d'où viennent ses commits."
     }
   },
@@ -372,11 +372,11 @@
     },
     "connections": {
       "title": "Connexions",
-      "info": "Les adresses auxquelles les Apps se connectent, jusqu'à 10 Go sur chaque serveur."
+      "info": "Les adresses auxquelles les Apps se connectent, jusqu'à 10 GB sur chaque serveur."
     },
     "access": {
       "title": "Visites",
-      "info": "Qui a visité les Apps, jusqu'à 10 Go sur chaque serveur."
+      "info": "Qui a visité les Apps, jusqu'à 10 GB sur chaque serveur."
     },
     "notApplied": "Pas encore changé sur {servers} : le changement s'appliquera quand chacun se reconnectera."
   },
@@ -671,7 +671,7 @@
       "changed": "Ce qui change",
       "removed": "Ce qu'elle retire",
       "takenFromAll": "Retirée de tous les rôles et membres",
-      "quota": "Peut garder jusqu'à {after} Mo de données, au lieu de {before} Mo",
+      "quota": "Peut garder jusqu'à {after} MB de données, au lieu de {before} MB",
       "settingsTitle": "Elle a besoin de ses paramètres",
       "settingsBody": "Après la mise à jour, remplissez {labels} dans ses paramètres. D'ici là, elle peut ne pas fonctionner.",
       "wasLabel": "Avant : « {label} »",

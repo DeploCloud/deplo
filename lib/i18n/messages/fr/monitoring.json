@@ -80,7 +80,7 @@
   },
   "live": {
     "window": "Période du graphique",
-    "last": "Dernières {window}",
+    "last": "{minutes, plural, one {Dernière minute} other {# dernières min}}",
     "stale": "Ne répond pas : données jusqu'à {time}",
     "streaming": "En direct · en continu"
   },

@@ -168,7 +168,7 @@ test("a bad endpoint fails before the bucket is ever touched", () => {
 test("no agent to run the probe is a verdict, blamed on the agent step", () => {
   const r = report({
     ok: false,
-    error: "No provisioned server is available to verify the bucket.",
+    error: "No server is ready to verify the bucket.",
     serverName: "",
   });
   assert.equal(statusOf(r, "agent"), "failed");

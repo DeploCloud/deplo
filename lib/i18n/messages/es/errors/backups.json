@@ -16,9 +16,9 @@
   "artifactsNotDeleted": "No se {count, plural, one {pudo eliminar # archivo de copia} other {pudieron eliminar # archivos de copia}}.",
   "targetNotDeleted": "No se pudieron eliminar todas las copias de seguridad (falló en {count, plural, one {# destino} other {# destinos}}). {kind, select, app {La App no se eliminó} other {La base de datos no se eliminó}}: comprueba que el destino sea accesible y vuelve a intentarlo.",
   "schedule": {
-    "invalid": "\"{cron}\" no es una expresión cron válida. Usa 5 campos (minuto, hora, día, mes y día de la semana), por ejemplo \"{example}\" para cada día a las 03:00 UTC.",
-    "tooFrequent": "Una copia puede ejecutarse como máximo cada 15 minutos. Elige minutos concretos, por ejemplo \"0,30 * * * *\".",
-    "timezone": "\"{timezone}\" no es una zona horaria que {brand} reconozca"
+    "invalid": "“{cron}” no es una expresión cron válida. Usa 5 campos (minuto, hora, día, mes y día de la semana), por ejemplo “{example}” para cada día a las 03:00 UTC.",
+    "tooFrequent": "Una copia puede ejecutarse como máximo cada 15 minutos. Elige minutos concretos, por ejemplo “0,30 * * * *”.",
+    "timezone": "“{timezone}” no es una zona horaria que {brand} reconozca"
   },
   "restore": {
     "running": "Ya hay una restauración en curso para {kind, select, app {esta App} other {esta base de datos}}. Espera a que termine.",
@@ -58,19 +58,19 @@
     "filesNotDeleted": "No se {count, plural, one {pudo eliminar # archivo de copia} other {pudieron eliminar # archivos de copia}}. El destino no se quitó.",
     "s3Args": {
       "tooMany": "Son {count} flags. Un destino admite {max} como máximo.",
-      "tooLong": "El argumento que empieza por \"{start}\" supera los {max} caracteres.",
-      "notPlain": "\"{token}\" no es un flag simple. Escribe cada uno por separado como --flag=value, sin comillas ni sintaxis de shell.",
-      "noValue": "\"{token}\" necesita un valor, como {token}=true.",
-      "unknown": "{brand} no conoce \"{name}\". Los flags que aplica son: {allowed}.",
-      "notBoolean": "\"{name}\" admite true o false, no \"{value}\"."
+      "tooLong": "El argumento que empieza por “{start}” supera los {max} caracteres.",
+      "notPlain": "“{token}” no es un flag simple. Escribe cada uno por separado como --flag=value, sin comillas ni sintaxis de shell.",
+      "noValue": "“{token}” necesita un valor, como {token}=true.",
+      "unknown": "{brand} no conoce “{name}”. Los flags que aplica son: {allowed}.",
+      "notBoolean": "“{name}” admite true o false, no “{value}”."
     },
     "test": {
       "failed": "La prueba del destino falló.",
       "noServer": "Este destino no tiene servidor.",
-      "noProvisioned": "No hay ningún servidor aprovisionado para verificar el bucket.",
+      "noProvisioned": "No hay ningún servidor listo para verificar el bucket.",
       "noAgent": "Ningún agente capaz de hacer copias de seguridad pudo verificar el bucket.",
-      "folderUntested": "\"{name}\" aún no se ha probado. Ejecuta la prueba para preparar la carpeta de copias de seguridad y comprobar que se puede escribir en ella.",
-      "bucketUntested": "\"{name}\" aún no se ha probado. Ejecuta la prueba para comprobar el bucket.",
+      "folderUntested": "“{name}” aún no se ha probado. Ejecuta la prueba para preparar la carpeta de copias de seguridad y comprobar que se puede escribir en ella.",
+      "bucketUntested": "“{name}” aún no se ha probado. Ejecuta la prueba para comprobar el bucket.",
       "folderReady": "La carpeta está lista y se puede escribir en ella ({ms} ms)",
       "bucketReady": "El bucket responde y se puede escribir en él ({ms} ms)",
       "failedAfter": "La prueba falló tras {ms} ms"
@@ -93,12 +93,12 @@
     "noReason": "no dio ningún motivo",
     "destinationRejected": "el servidor de destino rechazó la copia de seguridad",
     "serverOffline": "{server}, {role, select, source {el origen} other {el destino}} de esta copia de seguridad, está sin conexión. Comprueba que la máquina está encendida y conectada a internet.",
-    "reservedVolume": "La App \"{slug}\" fija para un volumen el nombre \"{name}\", reservado a {brand} (los que empiezan por \"deplo-\"). Usa un nombre propio, o quita el explícito para que {brand} cree uno por App.",
-    "volumeVariable": "La App \"{slug}\" declara un volumen cuyo nombre \"{name}\" usa una variable de Compose que {brand} no puede resolver para una copia de seguridad. Pon un nombre literal en name: del archivo compose, o quítalo para que {brand} lo cree.",
-    "volumeInvalid": "La App \"{slug}\" declara un volumen cuyo nombre \"{name}\" no es válido en Docker. Usa letras, dígitos, '_', '.' o '-' (y empieza por una letra o un dígito)."
+    "reservedVolume": "La App “{slug}” fija para un volumen el nombre “{name}”, reservado a {brand} (los que empiezan por “deplo-”). Usa un nombre propio, o quita el explícito para que {brand} cree uno por App.",
+    "volumeVariable": "La App “{slug}” declara un volumen cuyo nombre “{name}” usa una variable de Compose que {brand} no puede resolver para una copia de seguridad. Pon un nombre literal en name: del archivo compose, o quítalo para que {brand} lo cree.",
+    "volumeInvalid": "La App “{slug}” declara un volumen cuyo nombre “{name}” no es válido en Docker. Usa letras, dígitos, '_', '.' o '-' (y empieza por una letra o un dígito)."
   },
   "recoveryKey": {
-    "bucket": "bucket \"{bucket}\" en {endpoint}",
+    "bucket": "bucket “{bucket}” en {endpoint}",
     "folder": "{gone, select, yes {un servidor que ya no está en la flota} other {{server}}}, en {folder}",
     "managedFolder": "{gone, select, yes {un servidor que ya no está en la flota} other {{server}}}, en la carpeta de copias de seguridad que gestiona el agente"
   }

@@ -52,7 +52,7 @@
     "reactivated": "Account riattivato",
     "ownerLocked": "Questo account possiede l'istanza. Solo il proprietario può modificarlo: nessun altro amministratore può declassarlo, sospenderlo, reimpostarlo o eliminarlo. La proprietà passa solo se il proprietario la trasferisce.",
     "passwordInfo": "Facoltativa: lasciala vuota per tenere quella attuale. Una nuova password vale appena salvi e nessuno riceve un'email, quindi comunicala tu.",
-    "passwordOwnerOnly": "Solo il proprietario dell'istanza può reimpostare la propria password",
+    "passwordOwnerOnly": "Nessun altro può reimpostare la password del proprietario dell'istanza",
     "passwordKeep": "Lascia vuoto per tenere la password attuale",
     "saveChanges": "Salva modifiche",
     "suspended": "Sospeso",

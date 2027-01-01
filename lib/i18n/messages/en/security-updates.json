@@ -5,7 +5,7 @@
     "high": "Important"
   },
   "shield": "{count, plural, one {# security update} other {# security updates}}",
-  "shieldExploited": "{count, plural, one {# security update} other {# security updates}}, {exploited, plural, other {# already used in attacks}}",
+  "shieldExploited": "{count, plural, one {# security update} other {# security updates}}, {exploited, plural, one {# for a flaw already used in attacks} other {# for flaws already used in attacks}}",
   "subjects": {
     "apps": "{count, plural, one {# app needs} other {# apps need}} security updates",
     "databases": "{count, plural, one {# database needs} other {# databases need}} security updates",
@@ -20,7 +20,7 @@
   "andMore": "and {count} more",
   "banner": {
     "available": "{count, plural, one {# security update} other {# security updates}} available",
-    "exploited": "{count, plural, one {# is} other {# are}} already being used in attacks.",
+    "exploited": "{count, plural, one {# fixes a flaw} other {# fix flaws}} already used in attacks.",
     "applyIt": "Apply it to close a known security flaw.",
     "applyThem": "Apply them to close known security flaws.",
     "update": "Update",

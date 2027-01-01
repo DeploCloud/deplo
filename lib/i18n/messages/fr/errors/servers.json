@@ -15,7 +15,7 @@
   "migrationSource": "{server} est une source de migration : {brand} ne fait qu'y lire des données et ne le gère pas.",
   "concurrency": {
     "min": "Le nombre de deploys simultanés doit être un nombre entier d'au moins 1",
-    "max": "Plus de 50 deploys simultanés ne sont pas pris en charge"
+    "max": "Un serveur peut exécuter au maximum 50 deploys simultanés"
   },
   "removal": {
     "apps": "Ces Apps sont encore sur ce serveur : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Déplacez-les ou supprimez-les d'abord.",
@@ -30,7 +30,7 @@
     "beingCreated": "Encore en cours de création"
   },
   "teamAccess": {
-    "stillUsed": "Ces équipes ont encore des Apps, des bases de données ou des destinations de sauvegarde sur ce serveur : {teams}. Déplacez-les ou supprimez-les avant de retirer l'accès de l'équipe."
+    "stillUsed": "Ces équipes ont encore des Apps, des bases de données ou des destinations de sauvegarde sur ce serveur : {teams}. Déplacez-les ou supprimez-les avant de retirer l'accès à ces équipes."
   },
   "address": {
     "foundByDeplo": "{brand} trouve lui-même les adresses d'un serveur. Pour saisir celle qu'utilisent ses domaines générés, ouvrez son onglet Avancé.",
@@ -58,7 +58,7 @@
   "cleanup": {
     "migrationSource": "{server} est une source de migration : {brand} ne libère pas d'espace sur une machine dont il ne fait qu'importer les données.",
     "running": "Un nettoyage est déjà en cours sur {server}",
-    "neverProvisioned": "{server} n'est pas encore provisionné : son agent ne s'est jamais connecté. Terminez le provisionnement du serveur, puis nettoyez Docker.",
+    "neverProvisioned": "{server} n'est pas encore prêt : son agent ne s'est jamais connecté. Terminez la préparation du serveur, puis nettoyez Docker.",
     "agentFailed": "l'agent a signalé l'échec du nettoyage",
     "scopeUnreported": "L'agent du serveur n'a rien indiqué sur cette partie du nettoyage",
     "scopeNeedsUpdate": "Mettez à jour l'agent du serveur pour utiliser ce nettoyage sans risque",
@@ -98,10 +98,10 @@
   },
   "health": {
     "untrusted": "Le certificat de l'agent n'est pas celui auquel {brand} fait confiance pour ce serveur. Générez une nouvelle commande d'installation et exécutez-la sur le serveur pour le configurer à nouveau.",
-    "certExpired": "Le certificat de l'agent a expiré (ou n'est pas encore valide). Le serveur est en ligne : relancez-y la commande d'installation pour renouveler le certificat.",
+    "certExpired": "Le certificat de l'agent a expiré (ou n'est pas encore valide). Le serveur est en ligne : relancez-y la commande d'installation pour obtenir un nouveau certificat.",
     "timedOut": "Ce serveur n'a pas répondu à temps. Il est peut-être surchargé ou injoignable.",
     "offline": "Ce serveur est hors ligne. Vérifiez que la machine est allumée et connectée à internet.",
-    "contract": "Ce serveur a une version avec laquelle {brand} ne peut pas communiquer. {brand} le met à jour tout seul.",
+    "contract": "Ce serveur a une version avec laquelle {brand} ne peut pas communiquer. {brand} le met à jour automatiquement.",
     "agentError": "Le serveur a répondu par une erreur. Vérifiez de nouveau ; si l'erreur persiste, regardez l'état du serveur dans Serveurs.",
     "dockerDown": "L'agent est actif, mais Docker est injoignable : les deploys sur ce serveur échoueront."
   },
@@ -162,12 +162,12 @@
       "image": "L'agent sait exécuter telle quelle une image déjà prête.",
       "compose": "L'agent prend en charge les stacks Compose à plusieurs services.",
       "composeSource": "L'agent sait compiler et exécuter le fichier Docker Compose de votre dépôt.",
-      "railpack": "L'agent prend en charge les builds Railpack. Railpack et BuildKit tournent dans des conteneurs temporaires, téléchargés au premier build - rien n'est installé sur l'hôte."
+      "railpack": "L'agent prend en charge les builds Railpack. Railpack et BuildKit tournent dans des conteneurs temporaires, téléchargés au premier build : rien n'est installé sur le serveur."
     },
     "features": {
-      "metrics": "métriques de l'hôte",
+      "metrics": "métriques du serveur",
       "containerStats": "supervision par App",
-      "checkport": "vérification des ports de l'hôte",
+      "checkport": "vérification des ports du serveur",
       "backup": "sauvegardes",
       "selfUpdate": "mise à jour automatique de l'agent",
       "volumeCopy": "déplacement de données entre serveurs",
@@ -176,31 +176,31 @@
       "registryAuth": "registres d'images privés"
     },
     "messages": {
-      "notProvisioned": "Aucun agent n'est encore installé sur ce serveur : rien ne s'est connecté, il n'y a donc rien à vérifier sur l'hôte.",
+      "notProvisioned": "Aucun agent n'est encore installé sur ce serveur : il n'y a rien à vérifier.",
       "contract": "L'agent utilise une version du protocole non prise en charge : le reste de ce qu'il indique n'est pas fiable.",
       "agentError": "Le serveur a répondu par une erreur. Relancez la vérification ; si elle échoue encore, regardez l'état du serveur dans Serveurs.",
       "offline": "Ce serveur est hors ligne.",
       "timedOut": "L'agent n'a pas répondu dans le délai de la vérification.",
       "featuresUnknown": "Cet agent n'indique pas les fonctions qu'il prend en charge : il est antérieur à la liste des fonctions.",
       "dockerDown": "L'agent est actif, mais Docker n'a pas répondu. Rien ne peut être compilé ni exécuté sur ce serveur.",
-      "traefikDown": "Aucun conteneur Traefik actif sur cet hôte. Les Apps déployées ici démarrent, mais leurs domaines ne répondent pas.",
+      "traefikDown": "Aucun conteneur Traefik actif sur ce serveur. Les Apps de ce serveur démarrent, mais leurs domaines ne répondent pas.",
       "traefikUnknown": "Docker est injoignable : l'agent n'a pas pu voir si un conteneur Traefik est actif.",
-      "metricsUnavailable": "L'agent n'a pas envoyé les métriques de l'hôte : l'espace disque libre n'a pas été vérifié.",
-      "diskUnmeasured": "L'agent n'a pas pu mesurer le système de fichiers de l'hôte : l'espace disque libre n'a pas été vérifié.",
-      "noTeamAccess": "Aucune équipe ne peut faire un deploy sur ce serveur : l'accès est restreint et aucune équipe ne l'a encore."
+      "metricsUnavailable": "L'agent n'a pas envoyé les métriques du serveur : l'espace disque libre n'a pas été vérifié.",
+      "diskUnmeasured": "L'agent n'a pas pu mesurer le système de fichiers du serveur : l'espace disque libre n'a pas été vérifié.",
+      "noTeamAccess": "Aucune équipe ne peut lancer un deploy sur ce serveur : l'accès est restreint et aucune équipe ne l'a encore."
     },
     "hints": {
-      "installAgent": "Lancez la commande d'installation sur l'hôte (Actions du serveur → Afficher la commande d'installation). L'agent se connecte et se configure tout seul.",
-      "reissue": "Générez de nouveau la commande d'installation de ce serveur (Actions du serveur → Réinstaller l'agent du serveur) et lancez-la sur l'hôte.",
+      "installAgent": "Lancez la commande d'installation sur le serveur (Actions du serveur → Afficher la commande d'installation). L'agent se connecte et se configure tout seul.",
+      "reissue": "Générez de nouveau la commande d'installation de ce serveur (Actions du serveur → Réinstaller l'agent du serveur) et lancez-la sur la machine.",
       "agentLogs": "Vérifiez que la machine est allumée et connectée à internet, et que le service deplo-agent y est actif.",
       "offline": "Vérifiez que la machine est allumée et connectée à internet.",
-      "updateAgent": "{brand} met à jour ce serveur tout seul ; relancez la vérification une fois que c'est fait.",
-      "startDocker": "Installez Docker sur l'hôte, ou démarrez-le (systemctl start docker), puis relancez la vérification.",
-      "installTraefik": "Normal pour un hôte qui n'a que des bases de données ou des tâches de fond. Sinon, relancez la commande d'installation sur l'hôte : elle démarre Traefik.",
-      "publishWebPorts": "Traefik est actif mais ne publie pas les ports web. Vérifiez ses ports sur l'hôte, puis relancez la commande d'installation pour qu'il les ouvre.",
-      "freeWebPort": "Arrêtez ce qui occupe le port sur l'hôte, puis relancez la commande d'installation pour que Traefik puisse l'utiliser.",
-      "freeDisk": "Libérez de l'espace sur l'hôte : supprimez les images et caches de build inutilisés (docker system prune -af).",
-      "retry": "Relancez la vérification ; si elle échoue encore, consultez les logs de l'agent sur l'hôte.",
+      "updateAgent": "{brand} met à jour ce serveur automatiquement ; relancez la vérification une fois que c'est fait.",
+      "startDocker": "Installez Docker sur le serveur, ou démarrez-le (systemctl start docker), puis relancez la vérification.",
+      "installTraefik": "Normal pour un serveur qui n'a que des bases de données ou des tâches de fond. Sinon, relancez la commande d'installation sur le serveur : elle démarre Traefik.",
+      "publishWebPorts": "Traefik est actif mais ne publie pas les ports web. Vérifiez ses ports sur le serveur, puis relancez la commande d'installation pour qu'il les ouvre.",
+      "freeWebPort": "Arrêtez ce qui occupe le port sur le serveur, puis relancez la commande d'installation pour que Traefik puisse l'utiliser.",
+      "freeDisk": "Libérez de l'espace sur le serveur : supprimez les images et caches de build inutilisés (docker system prune -af).",
+      "retry": "Relancez la vérification ; si elle échoue encore, consultez les logs de l'agent sur le serveur.",
       "grantTeamAccess": "Donnez l'accès à une équipe (Actions du serveur → Accès des équipes), ou ouvrez le serveur à toutes les équipes."
     },
     "details": {
@@ -209,35 +209,35 @@
       "versionUnreported": "L'agent n'a indiqué aucune version.",
       "versionUncomparable": "L'agent indique la version « {version} ».",
       "versionRunning": "L'agent utilise la v{version}.",
-      "featuresAllSupported": "Cet agent prend en charge toutes les fonctions utilisées par {brand} : sauvegardes, métriques de l'hôte, vérification des ports, mise à jour automatique de l'agent et déplacement de données entre serveurs.",
+      "featuresAllSupported": "Cet agent prend en charge toutes les fonctions utilisées par {brand} : sauvegardes, métriques du serveur, vérification des ports, mise à jour automatique de l'agent et déplacement de données entre serveurs.",
       "featuresMissing": "Cet agent ne prend pas en charge {count, plural, one {# fonction utilisée} other {# fonctions utilisées}} par {brand} ({names}). Les deploys d'Apps marchent quand même ici, mais pas {count, plural, one {cette fonction} other {ces fonctions}}.",
-      "dockerOk": "Docker a répondu sur l'hôte.",
-      "dockerOkVersion": "Docker a répondu sur l'hôte - version {version}.",
+      "dockerOk": "Docker a répondu sur le serveur.",
+      "dockerOkVersion": "Docker a répondu sur le serveur (version {version}).",
       "dockerSkippedStorageOnly": "Ce serveur ne conserve que des sauvegardes : Docker n'est pas installé. Aucun deploy n'a lieu ici.",
       "traefikSkippedBuildOnly": "Ce serveur ne fait que compiler des images : aucun proxy n'est installé. Aucun trafic n'arrive ici.",
-      "traefikOk": "Un conteneur avec « traefik » dans son image ou son nom est actif sur cet hôte : il peut s'agir d'un proxy qui relie les Apps à leurs domaines. {brand} ne peut pas vérifier d'ici que c'est celui qu'il a installé, ni qu'il est sur le réseau de {brand}.",
-      "portHeldWithTraefik": "Le port {port} est utilisé sur l'hôte et un conteneur Traefik est actif : c'est sans doute Traefik qui l'utilise.",
-      "portHeldNoTraefik": "Le port {port} est déjà utilisé sur l'hôte, mais aucun conteneur Traefik n'est actif. Un autre processus occupe le port web : Traefik ne peut pas l'utiliser.",
-      "portHeldTraefikUnknown": "Le port {port} est utilisé sur l'hôte.",
-      "portFreeWithTraefik": "Rien n'écoute sur le port {port}, alors qu'un conteneur Traefik est actif : il ne publie pas les ports web, donc les domaines des Apps de ce serveur ne répondent pas.",
-      "portFreeNoTraefik": "Rien n'écoute sur le port {port} : c'est normal, aucun conteneur Traefik n'est actif sur cet hôte.",
+      "traefikOk": "Un conteneur avec « traefik » dans son image ou son nom est actif sur ce serveur : il peut s'agir d'un proxy qui relie les Apps à leurs domaines. {brand} ne peut pas vérifier d'ici que c'est celui qu'il a installé, ni qu'il est sur le réseau de {brand}.",
+      "portHeldWithTraefik": "Le port {port} est utilisé sur le serveur et un conteneur Traefik est actif : c'est sans doute Traefik qui l'utilise.",
+      "portHeldNoTraefik": "Le port {port} est déjà utilisé sur le serveur, mais aucun conteneur Traefik n'est actif. Un autre processus occupe le port web : Traefik ne peut pas l'utiliser.",
+      "portHeldTraefikUnknown": "Le port {port} est utilisé sur le serveur.",
+      "portFreeWithTraefik": "Rien n'écoute sur le port {port}, alors qu'un conteneur Traefik est actif : il ne publie pas les ports web et les domaines des Apps de ce serveur ne répondent pas.",
+      "portFreeNoTraefik": "Rien n'écoute sur le port {port} : c'est normal, aucun conteneur Traefik n'est actif sur ce serveur.",
       "portFreeTraefikUnknown": "Rien n'écoute sur le port {port}.",
-      "portUnsupported": "L'agent de ce serveur est trop ancien pour tester les ports de l'hôte : le port {port} n'a pas été vérifié.",
-      "portFailed": "Le port {port} n'a pas pu être vérifié sur l'hôte.",
+      "portUnsupported": "L'agent de ce serveur est trop ancien pour tester les ports : le port {port} n'a pas été vérifié.",
+      "portFailed": "Le port {port} n'a pas pu être vérifié sur le serveur.",
       "portSkipped": "Le port {port} n'a pas été vérifié.",
-      "diskOk": "Le système de fichiers racine de l'hôte est plein à {pct} % ({free} libres).",
-      "diskLow": "Le système de fichiers racine de l'hôte est plein à {pct} % ({free} libres). Les builds et les téléchargements d'images risquent d'échouer.",
-      "diskCritical": "Le système de fichiers racine de l'hôte est plein à {pct} % ({free} libres). Un build ou le téléchargement d'une image échouera presque à coup sûr.",
+      "diskOk": "Le système de fichiers racine du serveur est plein à {pct} % ({free} libres).",
+      "diskLow": "Le système de fichiers racine du serveur est plein à {pct} % ({free} libres). Les builds et les téléchargements d'images risquent d'échouer.",
+      "diskCritical": "Le système de fichiers racine du serveur est plein à {pct} % ({free} libres). Un build ou le téléchargement d'une image échouera presque à coup sûr.",
       "buildMissing": "L'agent de ce serveur ne prend pas en charge les builds de type {label} : il est antérieur à cette fonction. Une App de ce serveur qui utilise cette méthode échouera.",
-      "teamsAll": "Toutes les équipes peuvent faire un deploy sur ce serveur.",
-      "teamsSome": "{count, plural, one {# équipe peut} other {# équipes peuvent}} faire un deploy sur ce serveur.",
+      "teamsAll": "Toutes les équipes peuvent lancer un deploy sur ce serveur.",
+      "teamsSome": "{count, plural, one {# équipe peut} other {# équipes peuvent}} lancer un deploy sur ce serveur.",
       "concurrency": "Ce serveur exécute {count, plural, one {un deploy} other {jusqu'à # deploys}} à la fois."
     },
     "summary": {
-      "provisioning": "Aucun agent ne s'est encore connecté pour ce serveur : lancez sa commande d'installation sur l'hôte.",
-      "notReady": "Pas prêt pour le deploy : {count, plural, one {# vérification en échec} other {# vérifications en échec}}.",
+      "provisioning": "Aucun agent ne s'est encore connecté pour ce serveur : lancez-y la commande d'installation.",
+      "notReady": "Pas prêt pour un deploy : {count, plural, one {# vérification en échec} other {# vérifications en échec}}.",
       "degraded": "Les deploys fonctionneront, mais {count, plural, one {# vérification demande} other {# vérifications demandent}} votre attention.",
-      "ready": "Prêt pour le deploy : toutes les vérifications ont réussi.",
+      "ready": "Prêt pour un deploy : toutes les vérifications ont réussi.",
       "readySkipped": "Les deploys devraient fonctionner : {passes, plural, one {# vérification réussie} other {# vérifications réussies}}, {skips, plural, one {# impossible à faire} other {# impossibles à faire}}."
     }
   },

@@ -19,7 +19,7 @@ import {
   refuseNarrowedToken,
   requireTeamWide,
 } from "../../membership";
-import { assertSafeOutboundUrl } from "../../outbound-url";
+import { addressLabel, assertSafeOutboundUrl } from "../../outbound-url";
 import {
   PUBLIC_URL_PLACEHOLDER,
   resolveManifestBaseUrl,
@@ -205,7 +205,9 @@ async function cleanBaseUrl(
     throw userError("integrations.git.tokenInAddress");
   }
   if (!allowPrivate)
-    await assertSafeOutboundUrl(u.origin, "Address", { allowHttp: true });
+    await assertSafeOutboundUrl(u.origin, addressLabel("address"), {
+      allowHttp: true,
+    });
   return u.origin;
 }
 

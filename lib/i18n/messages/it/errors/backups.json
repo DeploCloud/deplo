@@ -58,7 +58,7 @@
     "filesNotDeleted": "Non è stato possibile eliminare {count, plural, one {# file di backup} other {# file di backup}}. La destinazione non è stata rimossa.",
     "s3Args": {
       "tooMany": "Sono {count} flag - una destinazione ne accetta al massimo {max}.",
-      "tooLong": "L'argomento che inizia con \"{start}\" supera i {max} caratteri.",
+      "tooLong": "L'argomento che inizia con “{start}” supera i {max} caratteri.",
       "notPlain": "“{token}” non è un semplice flag. Scrivili uno per uno come --flag=value, senza virgolette né sintassi della shell.",
       "noValue": "“{token}” ha bisogno di un valore, come {token}=true.",
       "unknown": "{brand} non conosce “{name}”. I flag che applica sono: {allowed}.",
@@ -67,10 +67,10 @@
     "test": {
       "failed": "Il test della destinazione non è riuscito.",
       "noServer": "Questa destinazione non ha un server.",
-      "noProvisioned": "Nessun server configurato è disponibile per verificare il bucket.",
+      "noProvisioned": "Nessun server è pronto per verificare il bucket.",
       "noAgent": "Nessun agente in grado di fare backup ha potuto verificare il bucket.",
-      "folderUntested": "\"{name}\" non è ancora stata provata. Esegui il test per preparare la cartella dei backup e verificare che sia scrivibile.",
-      "bucketUntested": "\"{name}\" non è ancora stata provata. Esegui il test per verificare il bucket.",
+      "folderUntested": "“{name}” non è ancora stata provata. Esegui il test per preparare la cartella dei backup e verificare che sia scrivibile.",
+      "bucketUntested": "“{name}” non è ancora stata provata. Esegui il test per verificare il bucket.",
       "folderReady": "La cartella è pronta e scrivibile ({ms} ms)",
       "bucketReady": "Il bucket è raggiungibile e scrivibile ({ms} ms)",
       "failedAfter": "Test non riuscito dopo {ms} ms"
@@ -93,12 +93,12 @@
     "noReason": "non ha dato un motivo",
     "destinationRejected": "il server di destinazione ha rifiutato il backup",
     "serverOffline": "{server}, {role, select, source {l'origine} other {la destinazione}} di questo backup, è offline. Verifica che la macchina sia accesa e connessa a internet.",
-    "reservedVolume": "L'App \"{slug}\" fissa per un volume il nome \"{name}\", tra quelli riservati a {brand} (che iniziano con \"deplo-\"). Usa un nome tuo, o togli quello esplicito: {brand} ne ricava uno per App.",
-    "volumeVariable": "L'App \"{slug}\" ha un volume il cui nome \"{name}\" usa una variabile Compose che {brand} non può risolvere per un backup. Scrivi un nome fisso in name: nel file compose, o toglilo: {brand} lo ricava da solo.",
-    "volumeInvalid": "L'App \"{slug}\" ha un volume il cui nome \"{name}\" non è valido per Docker. Usa lettere, cifre, '_', '.' o '-' (e inizia con una lettera o una cifra)."
+    "reservedVolume": "L'App “{slug}” fissa per un volume il nome “{name}”, tra quelli riservati a {brand} (che iniziano con “deplo-”). Usa un nome tuo, o togli quello esplicito: {brand} ne ricava uno per App.",
+    "volumeVariable": "L'App “{slug}” ha un volume il cui nome “{name}” usa una variabile Compose che {brand} non può risolvere per un backup. Scrivi un nome fisso in name: nel file compose, o toglilo: {brand} lo ricava automaticamente.",
+    "volumeInvalid": "L'App “{slug}” ha un volume il cui nome “{name}” non è valido per Docker. Usa lettere, cifre, '_', '.' o '-' (e inizia con una lettera o una cifra)."
   },
   "recoveryKey": {
-    "bucket": "bucket \"{bucket}\" su {endpoint}",
+    "bucket": "bucket “{bucket}” su {endpoint}",
     "folder": "{gone, select, yes {un server che non c'è più} other {{server}}}, in {folder}",
     "managedFolder": "{gone, select, yes {un server che non c'è più} other {{server}}}, nella cartella dei backup gestita dall'agente"
   }

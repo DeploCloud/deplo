@@ -80,7 +80,7 @@
   },
   "live": {
     "window": "Zeitfenster des Diagramms",
-    "last": "Letzte {window}",
+    "last": "{minutes, plural, one {Letzte Minute} other {Letzte # Min.}}",
     "stale": "Antwortet nicht - Daten bis {time}",
     "streaming": "Live · wird übertragen"
   },
@@ -161,7 +161,7 @@
     "timeline": {
       "last30Minutes": "Letzte 30 Minuten",
       "lastHour": "Letzte Stunde",
-      "lastDay": "Letzter Tag",
+      "lastDay": "Letzte 24 Stunden",
       "lastDays": "{count, plural, one {Letzter Tag} other {Letzte # Tage}}",
       "range": "Zeitraum",
       "needsUpdate": "Logs nach Zeitraum filtern kannst du nach dem nächsten Update dieses Servers, das {brand} von selbst installiert",

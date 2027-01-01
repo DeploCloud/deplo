@@ -49,7 +49,7 @@
   },
   "rootDirectory": {
     "label": "Pasta raiz",
-    "info": "Para um monorepo, ex.: \"apps/web\". Deixe ./ para fazer o build a partir da raiz do repositório.",
+    "info": "Para um monorepo, ex.: “apps/web”. Deixe ./ para fazer o build a partir da raiz do repositório.",
     "hint": "A pasta a partir da qual o build do App é feito."
   },
   "source": {
@@ -123,7 +123,7 @@
     "info": "Cópias do App neste servidor, com os visitantes divididos entre elas.",
     "saved": "{count, plural, one {# réplica} other {# réplicas}} a partir do próximo deploy",
     "memoryNote": "Durante o deploy, o App usa por pouco tempo o dobro da memória enquanto as novas réplicas iniciam.",
-    "agentTooOld": "O agente deste servidor é antigo demais para executar mais de uma réplica de uma App. O {brand} o atualiza sozinho."
+    "agentTooOld": "O agente deste servidor é antigo demais para executar mais de uma réplica de um App. O {brand} o atualiza sozinho."
   },
   "buildCache": {
     "title": "Cache de build",
@@ -318,7 +318,7 @@
       "cpuShares": "Cotas de CPU",
       "cpuSharesInfo": "Peso relativo de CPU quando o servidor está ocupado (padrão 1024) - 2048 recebe o dobro de 1024. Não limita o uso quando há CPU livre.",
       "cpuset": "Fixação de CPU",
-      "cpusetInfo": "Fixa o App em núcleos específicos do servidor, ex.: \"0\", \"0,1\" ou \"0-3\". Deixe vazio para usar qualquer núcleo.",
+      "cpusetInfo": "Fixa o App em núcleos específicos do servidor, ex.: “0”, “0,1” ou “0-3”. Deixe vazio para usar qualquer núcleo.",
       "pids": "Limite de processos",
       "pidsInfo": "Número máximo de processos/threads que o App pode criar - uma proteção contra fork bombs e processos fora de controle.",
       "nofile": "Arquivos abertos",
@@ -331,8 +331,8 @@
       "diskInfo": "Limita a camada gravável, não o armazenamento dos Volumes. Precisa de suporte do servidor (XFS + pquota ou devicemapper), senão o deploy é recusado.",
       "oom": "Prioridade OOM",
       "oomInfoProtect": "De -1000 a 1000. Se o servidor ficar sem memória, as pontuações mais altas são encerradas primeiro - um valor negativo protege este App.",
-      "oomInfo": "De -1000 a 1000. As pontuações mais altas são encerradas primeiro quando o servidor fica sem memória. Valores negativos exigem a permissão \"Vincular pastas do servidor\".",
-      "oomNegative": "Valores negativos exigem a permissão \"Vincular pastas do servidor\"."
+      "oomInfo": "De -1000 a 1000. As pontuações mais altas são encerradas primeiro quando o servidor fica sem memória. Valores negativos exigem a permissão “Vincular pastas do servidor”.",
+      "oomNegative": "Valores negativos exigem a permissão “Vincular pastas do servidor”."
     }
   },
   "transfer": {

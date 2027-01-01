@@ -131,8 +131,8 @@
     "received": "{app} recibida de {team}",
     "consoleOn": "Consola activada para {app}",
     "consoleOff": "Consola desactivada para {app}",
-    "serviceRenamed": "Otra cosa ya responde a `{from}` en la red de este Environment, así que el servicio de este stack aquí se llama `{to}`: todo lo que lo nombraba se actualizó.",
-    "hostnameRenamed": "Otra cosa ya responde a su `hostname: {from}` en la red de este Environment, así que aquí es `{to}`.",
+    "serviceRenamed": "El nombre `{from}` ya está en uso en la red de este Environment, así que aquí el servicio de este stack se llama `{to}`. Todo lo que lo nombraba se actualizó.",
+    "hostnameRenamed": "El nombre `{from}` ya está en uso en la red de este Environment, así que aquí `hostname:` pasó a ser `{to}`.",
     "storeAutoOn": "Actualizaciones automáticas de {app} activadas",
     "storeAutoOff": "Actualizaciones automáticas de {app} desactivadas",
     "storeLeft": "{app} personalizada: ya no recibe actualizaciones de la App Store",
@@ -207,7 +207,7 @@
     "appMovedOut": "{app} sacada de su carpeta",
     "manyMoved": "{count, plural, one {# App movida} other {# Apps movidas}} a {folder}",
     "manyMovedOut": "{count, plural, one {# App sacada} other {# Apps sacadas}} de su carpeta",
-    "lostNeighbours": "{app} se movió y ya no puede conectarse a {names}, que usa en sus variables. {count, plural, one {Muévela} other {Muévelas}} al mismo sitio, o la App fallará con \"cannot resolve host\" en su próximo deploy."
+    "lostNeighbours": "{app} se movió y ya no puede conectarse a {names}, que usa en sus variables. {count, plural, one {Muévela} other {Muévelas}} al mismo sitio, o la App fallará con “cannot resolve host” en su próximo deploy."
   },
   "projects": {
     "created": "Project {name} creado",
@@ -307,7 +307,7 @@
     "netAppFailed": "Aislamiento de red: no se pudo mover esta App a la red de su Environment: {error}",
     "netApplied": "Aislamiento de red aplicado: cada App y base de datos está en la red de su propio Environment",
     "netAppliedPartly": "Aislamiento de red aplicado, {count, plural, one {# stack se quedó} other {# stacks se quedaron}} en la red antigua: un stack detenido se mueve cuando vuelve a iniciarse",
-    "netDatabaseShared": "Aislamiento de red: {host} se usa desde más de un sitio, así que se quedó en el nivel superior del equipo: las Apps dentro de un Environment ya no podrán conectarse a ella por su nombre. Mueve la App o la base de datos para juntarlas."
+    "netDatabaseShared": "Aislamiento de red: {host} se usa desde más de un sitio, así que se quedó en el nivel superior del equipo: las Apps dentro de un Environment ya no podrán conectarse a ella por su nombre. Mueve las Apps o la base de datos para juntarlas."
   },
   "backups": {
     "paused": "Programación de copias {name} pausada",

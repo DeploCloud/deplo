@@ -78,7 +78,16 @@
     "scheme": "{label} must be an {scheme} URL",
     "internal": "{label} must not point at a private or internal address",
     "invalidHost": "{label} must be a valid host name",
-    "unresolved": "{label} could not be looked up. Check the name, or try again in a moment"
+    "unresolved": "{label} could not be looked up. Check the name, or try again in a moment",
+    "labels": {
+      "address": "Address",
+      "repository": "The repository address",
+      "smtpHost": "SMTP host",
+      "discord": "Discord webhook URL",
+      "slack": "Slack webhook URL",
+      "webhook": "Webhook URL",
+      "msteams": "Microsoft Teams webhook URL"
+    }
   },
   "letsencryptLimit": "This team has reached its limit of {max} Let's Encrypt domains. Remove a certificate-backed domain, or add the domain with no certificate, before adding another.",
   "importedNoCertificate": "{name} comes across with no certificate: this team has reached its limit of {max} Let's Encrypt domains."

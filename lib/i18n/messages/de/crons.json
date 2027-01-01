@@ -19,7 +19,7 @@
     "serverLost": "Der Befehl ist vielleicht nur halb erledigt. {brand} startet einen verlorenen Lauf nie von selbst neu: Nutze „Jetzt ausführen“, wenn du ihn gefahrlos wiederholen kannst."
   },
   "page": {
-    "lockedTitle": "Du darfst keine Cronjobs verwalten",
+    "lockedTitle": "Kein Zugriff auf Cronjobs",
     "lockedDescription": "Bitte einen Admin um die Berechtigung „{permission}“ für diese App."
   },
   "list": {

@@ -763,14 +763,14 @@ test("the team hears of an update it did not ask for, and of any that failed", a
   const dataBack = async () =>
     (await asOwner(() => getStoreApp(appId)))!.last!.dataBack;
   // Its data was never put back, as it was never touched.
-  assert.match((await heard())[0]!, /It is still on 3\.0\.0/);
+  assert.match((await heard())[0]!, /The app is still on 3\.0\.0/);
   assert.equal(await dataBack(), false);
   box.at = { deploy: boom };
   await update();
   const [failed] = await heard();
   assert.match(
     failed!,
-    /store_app_update_failed.*It is on 3\.0\.0 again, with its data/,
+    /store_app_update_failed.*The app is on 3\.0\.0 again, with its data/,
   );
   assert.equal(await dataBack(), true);
 

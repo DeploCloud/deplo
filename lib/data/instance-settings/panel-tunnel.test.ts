@@ -214,7 +214,7 @@ test("a panel in a container that answers nowhere Deplo knows is still refused, 
   __setRunsInContainerForTest(true);
   try {
     host.yaml = TRAEFIK_STACK;
-    await assert.rejects(turnOn(), /Re-run the installer/);
+    await assert.rejects(turnOn(), /Run the installer again/);
     assert.equal(cf.tunnels.size, 0);
     assert.equal(host.applied, 0);
   } finally {

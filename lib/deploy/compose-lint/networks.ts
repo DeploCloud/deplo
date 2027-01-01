@@ -196,7 +196,7 @@ export function composeInterpolatedHostname(
 export function interpolatedHostnameMessage(service: string): string {
   return (
     `\`hostname\` on service \`${service}\` is filled in from a variable, so ${brandName()} ` +
-    `cannot tell which name that container answers to on its network. Write the ` +
+    `cannot tell which name the service answers to on its network. Write the ` +
     `value in the compose file.`
   );
 }

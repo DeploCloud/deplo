@@ -144,16 +144,16 @@
     "showLog": "Show log"
   },
   "removeSources": {
-    "failed": "{count} could not be removed",
+    "failed": "{count, plural, one {# server could not be removed} other {# servers could not be removed}}",
     "title": "Agent still installed",
     "untracked": "{brand} has stopped tracking these machines and can no longer remove their agents for you.",
     "stuck": "{count, plural, one {{brand} tried three times to remove its server agent from the machine it imported from, and could not.} other {{brand} tried three times to remove its server agent from the machines it imported from, and could not.}}",
     "remove": "Remove from {brand}",
     "confirmTitle": "{count, plural, one {Remove server?} other {Remove servers?}}",
     "confirmBody": "{brand} uninstalls itself from <strong>{names}</strong> and stops tracking {count, plural, one {that machine} other {those machines}}.",
-    "consequence": "Data still there can no longer be copied, so finish importing first. Where a host cannot be reached, the command below is left for you.",
+    "consequence": "Data still there can no longer be copied, so finish importing first. Where a server cannot be reached, the command below is left for you.",
     "leftover": "No longer tracked. Its server agent is still on that machine.",
-    "command": "Run this on each of those hosts, as root, to remove the server agent."
+    "command": "Run this on each of those servers, as root, to remove the server agent."
   },
   "log": {
     "outcome": "Outcome",
@@ -261,7 +261,7 @@
     "buildAllHint": "Build every app on this server",
     "buildAll": "Build all on",
     "buildAllLabel": "Build everything on",
-    "noMatch": "Nothing matches “{query}”.",
+    "noMatch": "Nothing matches \"{query}\".",
     "emptyProject": "Empty project",
     "empty": "Empty",
     "status": {

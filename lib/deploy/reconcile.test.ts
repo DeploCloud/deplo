@@ -135,7 +135,7 @@ test("reconcile errors orphaned building deploys but leaves queued durable", asy
     .from(deploymentLogs)
     .where(eq(deploymentLogs.deploymentId, "dpl_a"));
   assert.equal(logsA.length, 1);
-  assert.match(logsA[0]!.text, /interrupted by a control-plane restart/);
+  assert.match(logsA[0]!.text, /interrupted by a restart of the panel/);
   const logsB = await db
     .select()
     .from(deploymentLogs)

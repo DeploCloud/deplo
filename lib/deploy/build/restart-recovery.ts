@@ -248,7 +248,7 @@ async function failOrphaned(orphaned: OrphanedDeploy[]): Promise<void> {
     log(
       dep.id,
       "error",
-      "Deployment interrupted by a control-plane restart and marked failed.",
+      "Deployment interrupted by a restart of the panel and marked failed.",
     );
   }
   await Promise.all(orphaned.map((d) => finalizeDeploymentLogs(d.id)));

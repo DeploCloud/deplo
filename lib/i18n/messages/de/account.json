@@ -52,7 +52,7 @@
     "reactivated": "Konto reaktiviert",
     "ownerLocked": "Diesem Konto gehört die Instanz. Nur sein Inhaber kann es ändern: Kein anderer Admin kann es herabstufen, sperren, zurücksetzen oder löschen. Die Inhaberschaft wechselt nur, wenn der Inhaber sie überträgt.",
     "passwordInfo": "Optional: Lass das Feld leer, um das aktuelle zu behalten. Ein neues Passwort gilt sofort nach dem Speichern. Niemand bekommt dazu eine E-Mail, also gib es selbst weiter.",
-    "passwordOwnerOnly": "Nur der Inhaber der Instanz kann sein eigenes Passwort zurücksetzen",
+    "passwordOwnerOnly": "Das Passwort des Inhabers der Instanz kann niemand sonst zurücksetzen",
     "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten",
     "saveChanges": "Änderungen speichern",
     "suspended": "Gesperrt",

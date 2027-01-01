@@ -59,7 +59,7 @@
       "storage": "Databases, backup destinations & backups",
       "variables": "App, shared & global environment variables",
       "templates": "Apps to deploy in one click",
-      "activity": "Audit log of workspace events",
+      "activity": "Log of everything that happens in the team",
       "monitoring": "Real-time server metrics",
       "toAllApps": "Return to all apps",
       "appOverview": "App overview",
@@ -95,7 +95,7 @@
       "members": "People in this team",
       "roles": "What a member can do in this team",
       "notifications": "Alerts & delivery channels",
-      "registries": "Container image registries",
+      "registries": "Image registries",
       "git": "Connected Git providers",
       "account": "Your personal account",
       "preferences": "How {brand} looks for you",
@@ -181,7 +181,7 @@
     "thisExtension": "This extension",
     "members": "{count, plural, one {# member} other {# members}}",
     "createTeam": "Create team",
-    "workspace": "Workspace",
+    "workspace": "Team",
     "thisPhone": "This phone"
   },
   "phone": {

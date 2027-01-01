@@ -58,8 +58,8 @@
     "stopped": "Pararam de responder no meio: {servers}. Só algumas das linhas deles estão aqui.",
     "lost": "Em {servers}, algumas linhas dos dias pesquisados não puderam ser guardadas. Pode faltar algo aqui.",
     "trimmed": "Em {servers}, o log chegou a 10 GB, então os dias mais antigos foram removidos antes do que você escolheu.",
-    "unseen": "Este endereço não está em {servers}, muitas vezes porque o provedor o traduz para outro. Não dá para pesquisar por ele no log de lá.",
-    "addedLater": "{ip} foi marcado em {servers} depois daquele momento. Na época podia estar em outro lugar.",
+    "unseen": "{servers} nunca vê este endereço, muitas vezes porque o provedor o traduz para outro. Não dá para pesquisar por ele no log de lá.",
+    "addedLater": "{ip} foi adicionado a {servers} depois daquele momento. Na época podia estar em outro servidor.",
     "col": {
       "time": "Hora",
       "server": "Servidor",

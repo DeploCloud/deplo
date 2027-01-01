@@ -28,7 +28,7 @@
     "noAlphanumeric": "Le nom doit contenir au moins une lettre ou un chiffre."
   },
   "image": {
-    "deploNamespace": "Cette base de données utilise `{image}`, un nom sous `deplo/`, où {brand} range les images qu'il compile pour les Apps de ce serveur. Utilisez une image d'un registre, ou laissez {brand} compiler celle-ci depuis son code source.",
+    "deploNamespace": "Cette base de données utilise `{image}`, un nom sous `deplo/`, où {brand} range les images qu'il compile pour les Apps de ce serveur. Utilisez plutôt une image d'un registre.",
     "deploVariable": "Cette base de données tire le nom de son image d'une variable : impossible de savoir si c'est l'une des images que {brand} compile pour les Apps (sous `deplo/`). Écrivez le nom de l'image en entier ; une variable dans le tag ne pose pas de problème."
   },
   "port": {
@@ -57,7 +57,7 @@
     "mountInvalid": "Le chemin dans la base de données doit être absolu, sans espaces, « : » ni « $ » : « {path} »",
     "mountDotDot": "Le chemin dans la base de données ne peut pas contenir « .. » : « {path} »",
     "insideData": "{path} se trouve dans le dossier de données de ce moteur ({dataDir}). Un fichier placé là serait stocké et sauvegardé avec les données. Mettez la configuration ailleurs.",
-    "tooLarge": "{path} est trop volumineux pour être enregistré (1 Mio maximum).",
+    "tooLarge": "{path} est trop volumineux pour être enregistré (1 MiB maximum).",
     "duplicateName": "Nom de fichier en double : « {path} »",
     "duplicateMount": "Chemin en double dans la base de données : « {path} »",
     "notApplied": "Les fichiers ont été enregistrés mais la base de données n'a pas pu être mise à jour : {error}. Cliquez sur Relancer le deploy pour réessayer.",
@@ -93,5 +93,5 @@
     "otherServer": "{db} tourne sur un autre serveur que {app} et n'est pas accessible publiquement. Placez-les sur le même serveur, ou activez l'accès public pour {db}.",
     "otherEnvironment": "{db} est {dbPlace, select, none {hors de tout Environment} other {dans {dbPlace}}} et {app} est {appPlace, select, none {hors de tout Environment} other {dans {appPlace}}}. Pour que l'App y accède, {db} doit être {appPlace, select, none {hors de tout Environment, comme {app}} other {dans {appPlace}, le même Environment que {app}}}{apart, select, yes {, sur le même serveur} other {}}, ou avoir l'accès public activé."
   },
-  "agentFailed": "l'agent n'a pas réussi à {action, select, start {démarrer} stop {arrêter} redeploy {refaire le deploy de} remove {supprimer} other {provisionner de nouveau}} la base de données"
+  "agentFailed": "l'agent n'a pas réussi à {action, select, start {démarrer} stop {arrêter} redeploy {relancer le deploy de} remove {supprimer} other {préparer de nouveau}} la base de données"
 }

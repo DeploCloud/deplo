@@ -88,7 +88,7 @@ export function lintCompose(
         severity: "error",
         rule: "top-level-map",
         message:
-          "Top level of a compose file must be a mapping (services, networks, …).",
+          "Top level of a compose file must be a mapping (services, networks and so on).",
         line: 1,
       },
     ];
@@ -148,7 +148,7 @@ export function lintCompose(
         severity: "error",
         rule: "service-shape",
         params: { name },
-        message: `App \`${name}\` must be a mapping (image, ports, environment, …).`,
+        message: `Service \`${name}\` must be a mapping (image, ports, environment and so on).`,
         line: svcLine,
       });
       continue;
@@ -188,7 +188,7 @@ function checkTopLevelStorage(
       severity: "warning",
       rule: "foreign-volume",
       params: { key },
-      message: `Volume \`${key}\` points at storage outside this app (an existing volume, or a path on the server). This needs the host-volume permission.`,
+      message: `Volume \`${key}\` points at storage outside this app (an existing volume, or a path on the server). This needs the "Bind server folders" permission.`,
       line: lineOfTopKey(lines, "volumes"),
     });
   }
@@ -204,7 +204,7 @@ function checkTopLevelStorage(
         severity: "warning",
         rule: "host-file-source",
         params: { key: `${block}.${key}` },
-        message: `\`${block}.${key}\` reads a file from the server into the container. This needs the host-volume permission.`,
+        message: `\`${block}.${key}\` reads a file from the server into the container. This needs the "Bind server folders" permission.`,
         line: lineOfTopKey(lines, block),
       });
     }
@@ -232,7 +232,7 @@ function checkWholeStack(
       severity: "warning",
       rule: "foreign-network",
       message:
-        "A service here joins a network this app doesn't own (an existing network by name, one bridged onto the server, or one on public addresses). That reaches other stacks' private services. This needs the host-volume permission.",
+        "A service here joins a network this app doesn't own (an existing network by name, one bridged onto the server, or one on public addresses). That reaches other stacks' private services. This needs the \"Bind server folders\" permission.",
       line: lineOfTopKey(lines, "networks"),
     });
   }
@@ -241,7 +241,7 @@ function checkWholeStack(
       severity: "warning",
       rule: "build-host-context",
       message:
-        "A `build:` here reaches a path on the server (an absolute or `..` context/dockerfile, an SSH key, host networking, or a privileged build). This needs the host-volume permission.",
+        'A `build:` here reaches a path on the server (an absolute or `..` context/dockerfile, an SSH key, the server\'s network, or a privileged build). This needs the "Bind server folders" permission.',
       line: 1,
     });
   }

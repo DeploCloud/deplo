@@ -31,7 +31,7 @@
     "limitedTip": "Their {role} role only reaches part of this team",
     "limitedTipNoRole": "Their assigned role only reaches part of this team",
     "tokens": "{tokens, plural, one {# token} other {# tokens}}{agents, plural, =0 {} one { · # agent} other { · # agents}}",
-    "tokensTip": "Their personal API tokens that can act in this team. To cut them off, remove the member or take away the “Use API tokens” or “Connect AI agents” permission."
+    "tokensTip": "Their personal API tokens that can act in this team. To cut them off, remove the member or take away the \"Use API tokens\" or \"Connect AI agents\" permission."
   },
   "delta": {
     "less": "Less than role",
@@ -296,7 +296,7 @@
     "generate": "Generate link"
   },
   "team": {
-    "description": "Your workspace details.",
+    "description": "Your team's details.",
     "outsideDescription": "Your role gives access to only part of this team, so you can't see its settings.",
     "title": "Team",
     "changePicture": "Change the team picture",

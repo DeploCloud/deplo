@@ -112,7 +112,7 @@ function checkImage(
       severity: "error",
       rule: "no-image-or-build",
       params: { name },
-      message: `App \`${name}\` has neither \`image:\` nor \`build:\`. It cannot start.`,
+      message: `Service \`${name}\` has neither \`image:\` nor \`build:\`. It cannot start.`,
       line: svcLine,
     });
   }
@@ -261,7 +261,7 @@ function checkVolumes({
           severity: "warning",
           rule: "bind-mount-interpolated",
           params: { name, source: src },
-          message: `\`${name}\` mounts \`${src}\`, whose path is filled in from a variable at \`compose up\`. ${brand} can't tell where that points, so it counts as a host bind mount and needs the host-volume permission. Write the path here instead.`,
+          message: `\`${name}\` mounts \`${src}\`, whose path is filled in from a variable at \`compose up\`. ${brand} can't tell where that points, so it counts as a server folder and needs the "Bind server folders" permission. Write the path here instead.`,
           line: volLine,
         });
       } else if (isFilesConventionSource(src)) {
@@ -269,7 +269,7 @@ function checkVolumes({
           severity: "info",
           rule: "bind-mount-files-note",
           params: { name, source: src },
-          message: `\`${name}\` mounts \`${src}\` - ${brand} rewrites this to your project's isolated files directory at deploy time, and creates it there if it is missing: as a file when the name looks like one (config.yml), else as a folder.`,
+          message: `\`${name}\` mounts \`${src}\` - ${brand} redirects it to this app's own files folder at deploy time, and creates it there if it is missing: as a file when the name looks like one (config.yml), else as a folder.`,
           line: volLine,
         });
       } else if (isEscapingSource(src)) {
@@ -277,7 +277,7 @@ function checkVolumes({
           severity: "warning",
           rule: "bind-mount-escapes-sandbox",
           params: { name, source: src },
-          message: `\`${name}\` mounts \`${src}\`, which uses \`..\` to climb out of your project's files directory. This is treated as a host bind mount and needs the host-volume permission. Use a \`./\`-relative path to stay inside the project.`,
+          message: `\`${name}\` mounts \`${src}\`, which uses \`..\` to climb out of this app's files folder. This counts as a server folder and needs the "Bind server folders" permission. Use a \`./\`-relative path to stay inside the app.`,
           line: volLine,
         });
       } else if (isHostBindSource(src)) {
@@ -285,7 +285,7 @@ function checkVolumes({
           severity: "warning",
           rule: "bind-mount-absolute",
           params: { name, source: src },
-          message: `\`${name}\` bind-mounts host path \`${src}\` - it must exist on the deploy host and isn't isolated per project. Prefer a Volume (storage ${brand} creates and keeps).`,
+          message: `\`${name}\` mounts the server path \`${src}\` - it must exist on the server this app runs on and isn't isolated per app. Prefer a Volume (storage ${brand} creates and keeps).`,
           line: volLine,
         });
       }
@@ -374,7 +374,7 @@ function checkHostPrivileges({
       severity: "warning",
       rule: "host-privileges",
       params: { name, key },
-      message: `\`${name}\` sets \`${key}\`, which takes the container out of its sandbox and gives it access to the server itself. This needs the host-volume permission.`,
+      message: `\`${name}\` sets \`${key}\`, which takes the container out of its isolation and gives it access to the server itself. This needs the "Bind server folders" permission.`,
       line: lineOfServiceField(lines, svcLine, key),
     });
   }
@@ -415,7 +415,7 @@ function checkListOrMap(
         severity: "error",
         rule: `${key}-shape`,
         params: { name },
-        message: `\`${name}.${key}\` must be a list (\`- KEY=value\`) or a mapping.`,
+        message: `\`${name}.${key}\` must be a list (\`- ${key === "networks" ? "my-network" : "KEY=value"}\`) or a mapping.`,
         line: lineOfServiceField(lines, svcLine, key),
       });
     }

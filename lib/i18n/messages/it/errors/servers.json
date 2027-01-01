@@ -4,18 +4,18 @@
     "tooLong": "Il nome del server deve avere al massimo {max} caratteri."
   },
   "role": {
-    "unknown": "Ruolo del server \"{role}\" sconosciuto. Scegli \"everything\", \"build\" o \"storage\".",
-    "importOnly": "{server} è stato installato solo per importare da un'altra piattaforma. Esegui di nuovo il comando di installazione sull'host per usarlo come server normale.",
-    "importByWizard": "Le origini della migrazione le crea la procedura di importazione, che installa al posto tuo l'agente sull'host dell'altra piattaforma.",
-    "storageOnly": "Questo server è stato installato solo per conservare backup e non può eseguire App. Esegui di nuovo il comando di installazione sull'host per cambiarlo.",
+    "unknown": "Ruolo del server “{role}” sconosciuto. Scegli “everything”, “build” o “storage”.",
+    "importOnly": "{server} è stato installato solo per importare da un'altra piattaforma. Esegui di nuovo il comando di installazione lì per usarlo come server normale.",
+    "importByWizard": "Le origini della migrazione le crea la procedura di importazione, che installa al posto tuo l'agente sul server dell'altra piattaforma.",
+    "storageOnly": "Questo server è stato installato solo per conservare backup e non può eseguire App. Esegui di nuovo il comando di installazione lì per cambiarlo.",
     "previews": "Queste App eseguono le anteprime su questo server: {names}{more, plural, =0 {} one { e un'altra} other { e altre #}}. Prima assegna loro un altro server per le anteprime.",
     "builds": "Queste App fanno le build su questo server: {names}{more, plural, =0 {} one { e un'altra} other { e altre #}}. Prima assegna loro un altro server di build."
   },
   "backupsOnlyBuild": "{server} conserva solo backup - non può fare build.",
   "migrationSource": "{server} è un'origine della migrazione - {brand} legge soltanto da lì, non lo gestisce.",
   "concurrency": {
-    "min": "La concorrenza deve essere un numero intero di almeno 1",
-    "max": "Una concorrenza superiore a 50 non è supportata"
+    "min": "Il numero di deploy contemporanei deve essere un intero, almeno 1",
+    "max": "Un server può eseguire al massimo 50 deploy contemporanei"
   },
   "removal": {
     "apps": "Queste App sono ancora su questo server: {names}{more, plural, =0 {} one { e un'altra} other { e altre #}}. Prima spostale o eliminale.",
@@ -30,29 +30,29 @@
     "beingCreated": "Ancora in creazione"
   },
   "teamAccess": {
-    "stillUsed": "Questi team hanno ancora App, database o destinazioni dei backup su questo server: {teams}. Spostali o eliminali prima di togliere l'accesso al team."
+    "stillUsed": "Questi team hanno ancora App, database o destinazioni dei backup su questo server: {teams}. Spostali o eliminali prima di togliere l'accesso ai team."
   },
   "address": {
     "foundByDeplo": "{brand} trova automaticamente gli indirizzi di un server. Per scrivere quello usato dai suoi domini generati, apri la sua scheda Avanzate.",
     "required": "L'indirizzo è obbligatorio",
     "invalid": "Inserisci un indirizzo IP o un hostname, come 203.0.113.10, 2001:db8::1 o server.example.com.",
-    "familyUnknown": "Tipo di indirizzo \"{family}\" sconosciuto. Scegli \"ipv4\" o \"ipv6\".",
+    "familyUnknown": "Tipo di indirizzo “{family}” sconosciuto. Scegli “ipv4” o “ipv6”.",
     "familyMissing": "{server} non ha un indirizzo {family} che {brand} possa usare, quindi i suoi domini generati non possono puntare lì.",
     "manualInvalid": "Inserisci un indirizzo IPv4 come 203.0.113.7 o un indirizzo IPv6 pubblico come 2001:db8::1."
   },
   "enroll": {
     "unencrypted": "Questo {brand} è su un indirizzo http, quindi il comando di installazione viaggia non cifrato. Conferma che ti va bene, o prima dai a {brand} un dominio con HTTPS.",
-    "thisMachine": "Quell'indirizzo è la macchina su cui gira {brand}. Un'origine della migrazione è l'host dell'altra piattaforma, e qui l'agente è già installato.",
+    "thisMachine": "Quell'indirizzo è la macchina su cui gira {brand}. Un'origine della migrazione è il server dell'altra piattaforma, e qui l'agente è già installato.",
     "sourceBusy": "Una migrazione di un altro team sta leggendo {server}.",
     "certUnreadable": "{brand} non è riuscito a leggere il certificato servito dal suo indirizzo ({origin}), quindi il comando di installazione produrrebbe un agente che non si avvia. Controlla che {host} risponda sulla porta {port} da questa macchina, poi riprova."
   },
   "timezone": {
-    "invalid": "{timezone} non è un fuso orario. Scegline uno dall'elenco, come \"Europe/Rome\".",
-    "empty": "Questo non è un fuso orario. Scegline uno dall'elenco, come \"Europe/Rome\"."
+    "invalid": "{timezone} non è un fuso orario. Scegline uno dall'elenco, come “Europe/Rome”.",
+    "empty": "Questo non è un fuso orario. Scegline uno dall'elenco, come “Europe/Rome”."
   },
   "traefikRestartFailed": "Impossibile riavviare Traefik su {server}",
   "panelRestart": {
-    "notDeploHost": "{server} non esegue il pannello di {brand} - solo l'host su cui gira {brand} può riavviarlo.",
+    "notDeploHost": "{server} non esegue il pannello di {brand} - solo il server su cui gira può riavviarlo.",
     "failed": "Non è stato possibile riavviare {brand} su questa macchina"
   },
   "cleanup": {
@@ -78,7 +78,7 @@
     "old": {
       "network": "L'agente di questo server è troppo vecchio per dare a uno stack la sua rete. {brand} aggiorna automaticamente questo server; quando ha finito, rifai il deploy.",
       "selfUpdate": "L'agente di questo server è troppo vecchio per aggiornarsi da remoto (versione di destinazione v{version}). Esegui di nuovo il comando di installazione per aggiornarlo.",
-      "uninstall": "L'agente di questo server è troppo vecchio per disinstallarsi da solo. Esegui invece il comando di disinstallazione sull'host.",
+      "uninstall": "L'agente di questo server è troppo vecchio per disinstallarsi da solo. Esegui invece il comando di disinstallazione sul server.",
       "backups": "L'agente di questo server è troppo vecchio per fare backup. {brand} aggiorna automaticamente questo server; riprova quando ha finito.",
       "backupDisk": "L'agente di questo server è troppo vecchio per conservare backup sul suo disco. {brand} aggiorna automaticamente questo server; riprova quando ha finito.",
       "backupEncrypt": "L'agente di questo server è troppo vecchio per cifrare i backup inviati a un bucket, e {brand} non li salva senza cifrarli. {brand} aggiorna automaticamente questo server; riprova quando ha finito.",
@@ -90,18 +90,18 @@
       "volumeCopy": "L'agente del server {which, select, source {di origine} other {di destinazione}} è troppo vecchio per copiare dati tra server. {brand} aggiorna automaticamente quel server; riprova quando ha finito.",
       "cleanup": "L'agente di questo server è troppo vecchio per liberare spazio su disco. {brand} aggiorna automaticamente questo server; riprova quando ha finito.",
       "cron": "L'agente di questo server è troppo vecchio per eseguire cron job. {brand} aggiorna automaticamente questo server; riprova quando ha finito.",
-      "hostOps": "L'agente di questo server è troppo vecchio per la gestione dell'host. {brand} aggiorna automaticamente questo server; riprova quando ha finito.",
+      "hostOps": "L'agente di questo server è troppo vecchio per gestire il server. {brand} aggiorna automaticamente questo server; riprova quando ha finito.",
       "controlPlaneUpdate": "L'agente di questo server è troppo vecchio per aggiornare {brand}. {brand} aggiorna prima questo server, automaticamente. Per non aspettare, esegui il comando qui sotto sulla macchina.",
-      "canary": "L'agente sull'host di {brand} è troppo vecchio per installare una versione canary. {brand} aggiorna automaticamente quel server; riprova quando ha finito.",
-      "commit": "L'agente sull'host di {brand} è troppo vecchio per fare la build di un commit. {brand} aggiorna automaticamente quel server; riprova quando ha finito."
+      "canary": "L'agente sul server di {brand} è troppo vecchio per installare una versione canary. {brand} aggiorna automaticamente quel server; riprova quando ha finito.",
+      "commit": "L'agente sul server di {brand} è troppo vecchio per fare la build di un commit. {brand} aggiorna automaticamente quel server; riprova quando ha finito."
     }
   },
   "health": {
     "untrusted": "Il certificato dell'agente non è quello che {brand} considera attendibile per questo server. Genera un nuovo comando di installazione ed eseguilo sul server per configurarlo di nuovo.",
-    "certExpired": "Il certificato dell'agente è scaduto (o non è ancora valido). La macchina risponde - esegui di nuovo il comando di installazione su questo server per rinnovare il certificato.",
+    "certExpired": "Il certificato dell'agente è scaduto (o non è ancora valido). Il server risponde: esegui lì di nuovo il comando di installazione per avere un nuovo certificato.",
     "timedOut": "Questo server non ha risposto in tempo - potrebbe essere sovraccarico o irraggiungibile.",
     "offline": "Questo server è offline. Controlla che la macchina sia accesa e connessa a internet.",
-    "contract": "Questo server ha una versione con cui {brand} non può comunicare. {brand} lo aggiorna da solo.",
+    "contract": "Questo server ha una versione con cui {brand} non può comunicare. {brand} lo aggiorna automaticamente.",
     "agentError": "Il server ha risposto con un errore. Controlla di nuovo; se continua a fallire, guarda lo stato del server in Server.",
     "dockerDown": "L'agente è attivo ma Docker non è raggiungibile: i deploy su questo server falliranno."
   },
@@ -162,12 +162,12 @@
       "image": "L'agente supporta l'esecuzione di un'immagine già pronta così com'è.",
       "compose": "L'agente supporta gli stack Compose con più servizi.",
       "composeSource": "L'agente supporta la build e l'esecuzione del file Docker Compose nel tuo repository.",
-      "railpack": "L'agente supporta le build con Railpack. Railpack e BuildKit girano in container temporanei, scaricati alla prima build - sull'host non viene installato niente."
+      "railpack": "L'agente supporta le build con Railpack. Railpack e BuildKit girano in container temporanei, scaricati alla prima build: sul server non viene installato niente."
     },
     "features": {
-      "metrics": "metriche dell'host",
+      "metrics": "metriche del server",
       "containerStats": "monitoraggio per App",
-      "checkport": "controllo delle porte dell'host",
+      "checkport": "controllo delle porte del server",
       "backup": "backup",
       "selfUpdate": "aggiornamento automatico dell'agente",
       "volumeCopy": "spostamento dei dati tra server",
@@ -176,65 +176,65 @@
       "registryAuth": "registry privati di immagini"
     },
     "messages": {
-      "notProvisioned": "Su questo server non è ancora stato installato un agente: nessuno si è collegato, quindi sull'host non c'è niente da controllare.",
+      "notProvisioned": "Su questo server non c'è ancora un agente installato, quindi non c'è niente da controllare.",
       "contract": "L'agente usa una versione del protocollo non supportata, quindi il resto di quello che riporta non è affidabile.",
       "agentError": "Il server ha risposto con un errore. Ripeti il controllo; se continua a fallire, guarda lo stato del server in Server.",
       "offline": "Questo server è offline.",
       "timedOut": "L'agente non ha risposto entro il tempo previsto dal controllo.",
       "featuresUnknown": "Questo agente non dice quali funzioni supporta: è precedente all'elenco delle funzioni.",
       "dockerDown": "L'agente è attivo, ma Docker non ha risposto. Su questo server non si può fare la build né eseguire niente.",
-      "traefikDown": "Su questo host non c'è un container Traefik in esecuzione. Le App con deploy qui si avviano, ma i loro domini non rispondono.",
+      "traefikDown": "Su questo server non c'è un container Traefik in esecuzione. Le App su questo server si avviano, ma i loro domini non rispondono.",
       "traefikUnknown": "Docker non è raggiungibile, quindi l'agente non ha potuto vedere se c'è un container Traefik in esecuzione.",
-      "metricsUnavailable": "L'agente non ha inviato le metriche dell'host, quindi lo spazio libero su disco non è stato controllato.",
-      "diskUnmeasured": "L'agente non è riuscito a misurare il filesystem dell'host, quindi lo spazio libero su disco non è stato controllato.",
+      "metricsUnavailable": "L'agente non ha inviato le metriche del server, quindi lo spazio libero su disco non è stato controllato.",
+      "diskUnmeasured": "L'agente non è riuscito a misurare il filesystem del server, quindi lo spazio libero su disco non è stato controllato.",
       "noTeamAccess": "Nessun team può fare il deploy su questo server: l'accesso è limitato e nessun team lo ha ancora."
     },
     "hints": {
-      "installAgent": "Esegui il comando di installazione sull'host (Azioni del server → Mostra il comando di installazione). L'agente si collega e si configura da solo.",
-      "reissue": "Genera di nuovo il comando di installazione di questo server (Azioni del server → Reinstalla l'agente del server) ed eseguilo sull'host.",
+      "installAgent": "Esegui il comando di installazione sul server (Azioni del server → Mostra comando di installazione). L'agente si collega e si configura da solo.",
+      "reissue": "Genera di nuovo il comando di installazione di questo server (Azioni del server → Reinstalla agente del server) ed eseguilo lì.",
       "agentLogs": "Verifica che la macchina sia accesa e connessa a internet, e che il servizio deplo-agent sia in esecuzione.",
       "offline": "Controlla che la macchina sia accesa e connessa a internet.",
-      "updateAgent": "{brand} aggiorna questo server da solo; ripeti il controllo quando ha finito.",
-      "startDocker": "Installa Docker sull'host, o avvialo (systemctl start docker), poi ripeti il controllo.",
-      "installTraefik": "È normale se l'host ospita solo database o lavori in background. Altrimenti esegui di nuovo il comando di installazione sull'host: avvia Traefik.",
-      "publishWebPorts": "Traefik è in esecuzione ma non pubblica le porte web. Controlla le sue porte sull'host, poi esegui di nuovo il comando di installazione perché le apra.",
-      "freeWebPort": "Ferma ciò che occupa la porta sull'host, poi esegui di nuovo il comando di installazione perché Traefik possa usarla.",
-      "freeDisk": "Libera spazio sull'host: rimuovi le immagini e le cache di build inutilizzate (docker system prune -af).",
-      "retry": "Ripeti il controllo; se continua a fallire, guarda i log dell'agente sull'host.",
+      "updateAgent": "{brand} aggiorna questo server automaticamente; ripeti il controllo quando ha finito.",
+      "startDocker": "Installa Docker sul server, o avvialo (systemctl start docker), poi ripeti il controllo.",
+      "installTraefik": "È normale se il server ospita solo database o lavori in background. Altrimenti esegui di nuovo il comando di installazione sul server: avvia Traefik.",
+      "publishWebPorts": "Traefik è in esecuzione ma non pubblica le porte web. Controlla le sue porte sul server, poi esegui di nuovo il comando di installazione perché le apra.",
+      "freeWebPort": "Ferma ciò che occupa la porta sul server, poi esegui di nuovo il comando di installazione perché Traefik possa usarla.",
+      "freeDisk": "Libera spazio sul server: rimuovi le immagini e le cache di build inutilizzate (docker system prune -af).",
+      "retry": "Ripeti il controllo; se continua a fallire, guarda i log dell'agente sul server.",
       "grantTeamAccess": "Dai l'accesso a un team (Azioni del server → Accesso dei team), o apri il server a tutti i team."
     },
     "details": {
       "helloOk": "L'agente ha risposto ora, sulla sua connessione fissata e autenticata da entrambe le parti.",
       "contractOk": "L'agente usa il protocollo V1, quello previsto qui.",
       "versionUnreported": "L'agente non ha indicato una versione.",
-      "versionUncomparable": "L'agente indica la versione \"{version}\".",
+      "versionUncomparable": "L'agente indica la versione “{version}”.",
       "versionRunning": "L'agente usa la v{version}.",
-      "featuresAllSupported": "Questo agente supporta tutte le funzioni che {brand} usa: backup, metriche dell'host, controllo delle porte, aggiornamento automatico dell'agente e spostamento dei dati tra server.",
+      "featuresAllSupported": "Questo agente supporta tutte le funzioni che {brand} usa: backup, metriche del server, controllo delle porte, aggiornamento automatico dell'agente e spostamento dei dati tra server.",
       "featuresMissing": "Questo agente non supporta {count, plural, one {# funzione} other {# funzioni}} che {brand} usa ({names}). Il deploy delle App funziona comunque, ma {count, plural, one {quella funzione non va} other {quelle funzioni non vanno}} su questo server.",
-      "dockerOk": "Docker ha risposto sull'host.",
-      "dockerOkVersion": "Docker ha risposto sull'host - versione {version}.",
+      "dockerOk": "Docker ha risposto sul server.",
+      "dockerOkVersion": "Docker ha risposto sul server (versione {version}).",
       "dockerSkippedStorageOnly": "Questo server conserva solo i backup, quindi Docker non è installato. Qui non si fa nessun deploy.",
       "traefikSkippedBuildOnly": "Questo server fa solo le build delle immagini, quindi non c'è un proxy. Qui non arriva traffico.",
-      "traefikOk": "Su questo host c'è in esecuzione un container con \"traefik\" nell'immagine o nel nome: può essere un proxy che collega le App ai loro domini. Da qui {brand} non può verificare che sia quello che ha installato, né che sia sulla rete di {brand}.",
-      "portHeldWithTraefik": "La porta {port} è in uso sull'host e c'è un container Traefik in esecuzione: con ogni probabilità la usa Traefik.",
-      "portHeldNoTraefik": "La porta {port} è già in uso sull'host, ma non c'è un container Traefik in esecuzione. La porta web è di un altro processo, quindi Traefik non può usarla.",
-      "portHeldTraefikUnknown": "La porta {port} è in uso sull'host.",
+      "traefikOk": "Su questo server c'è in esecuzione un container con “traefik” nell'immagine o nel nome: può essere un proxy che collega le App ai loro domini. Da qui {brand} non può verificare che sia quello che ha installato, né che sia sulla rete di {brand}.",
+      "portHeldWithTraefik": "La porta {port} è in uso sul server e c'è un container Traefik in esecuzione: con ogni probabilità la usa Traefik.",
+      "portHeldNoTraefik": "La porta {port} è già in uso sul server, ma non c'è un container Traefik in esecuzione. La porta web è di un altro processo, quindi Traefik non può usarla.",
+      "portHeldTraefikUnknown": "La porta {port} è in uso sul server.",
       "portFreeWithTraefik": "Sulla porta {port} non c'è niente in ascolto, anche se c'è un container Traefik in esecuzione: è attivo ma non pubblica le porte web, quindi i domini delle App su questo server non rispondono.",
-      "portFreeNoTraefik": "Sulla porta {port} non c'è niente in ascolto: è normale, perché su questo host non c'è un container Traefik in esecuzione.",
+      "portFreeNoTraefik": "Sulla porta {port} non c'è niente in ascolto: è normale, perché su questo server non c'è un container Traefik in esecuzione.",
       "portFreeTraefikUnknown": "Sulla porta {port} non c'è niente in ascolto.",
-      "portUnsupported": "L'agente di questo server è troppo vecchio per provare le porte dell'host, quindi la porta {port} non è stata controllata.",
-      "portFailed": "Non è stato possibile controllare la porta {port} sull'host.",
+      "portUnsupported": "L'agente di questo server è troppo vecchio per provare le porte, quindi la porta {port} non è stata controllata.",
+      "portFailed": "Non è stato possibile controllare la porta {port} sul server.",
       "portSkipped": "La porta {port} non è stata controllata.",
-      "diskOk": "Il filesystem root dell'host è pieno al {pct}% ({free} liberi).",
-      "diskLow": "Il filesystem root dell'host è pieno al {pct}% ({free} liberi). Le build e i download delle immagini potrebbero iniziare a fallire.",
-      "diskCritical": "Il filesystem root dell'host è pieno al {pct}% ({free} liberi). Una build o il download di un'immagine fallirà quasi di sicuro.",
+      "diskOk": "Il filesystem root del server è pieno al {pct}% ({free} liberi).",
+      "diskLow": "Il filesystem root del server è pieno al {pct}% ({free} liberi). Le build e i download delle immagini potrebbero iniziare a fallire.",
+      "diskCritical": "Il filesystem root del server è pieno al {pct}% ({free} liberi). Una build o il download di un'immagine fallirà quasi di sicuro.",
       "buildMissing": "L'agente di questo server non supporta le build di tipo {label}: è precedente a questa funzione. Un'App su questo server che usa questo metodo fallirà.",
       "teamsAll": "Tutti i team possono fare il deploy su questo server.",
       "teamsSome": "{count, plural, one {# team può} other {# team possono}} fare il deploy su questo server.",
       "concurrency": "Questo server esegue {count, plural, one {un deploy} other {fino a # deploy}} alla volta."
     },
     "summary": {
-      "provisioning": "Nessun agente si è ancora collegato per questo server: esegui il comando di installazione sull'host.",
+      "provisioning": "Nessun agente si è ancora collegato per questo server: esegui lì il comando di installazione.",
       "notReady": "Non pronto per il deploy: {count, plural, one {# controllo non superato} other {# controlli non superati}}.",
       "degraded": "I deploy funzionano, ma {count, plural, one {# controllo richiede} other {# controlli richiedono}} attenzione.",
       "ready": "Pronto per il deploy: tutti i controlli superati.",

@@ -9,7 +9,25 @@ import { domainToASCII } from "node:url";
 import { Agent, buildConnector, fetch as undiciFetch } from "undici";
 import undiciPackage from "undici/package.json";
 
-import { userError } from "./i18n/user-error";
+import type { Locale } from "./i18n/locales";
+import { translateError, userError } from "./i18n/user-error";
+
+// What the refused address is, at the start of the sentence: a person's own words, or a label in their language.
+type AddressLabel = string | ((locale: Locale) => string);
+type LabelKey =
+  | "address"
+  | "repository"
+  | "smtpHost"
+  | "discord"
+  | "slack"
+  | "webhook"
+  | "msteams";
+
+export const addressLabel =
+  (key: LabelKey): AddressLabel =>
+  (locale) =>
+    translateError(locale, `domains.address.labels.${key}`);
+
 let dnsLookup: (host: string) => Promise<{ address: string }[]> = (host) =>
   lookup(host, { all: true });
 
@@ -25,7 +43,7 @@ export function __resetDnsLookupForTest(): void {
 
 export async function assertSafeOutboundUrl(
   raw: string,
-  label: string,
+  label: AddressLabel,
   opts?: { allowHttp?: boolean },
 ): Promise<void> {
   let url: URL;
@@ -48,7 +66,7 @@ export async function assertSafeOutboundUrl(
 // Answers the address it judged, so a caller can dial that one instead of resolving again.
 export async function assertSafeOutboundHost(
   raw: string,
-  label: string,
+  label: AddressLabel,
 ): Promise<string> {
   const host = raw
     .trim()

@@ -31,7 +31,11 @@ import {
   savePushSubscription,
   type PushSubscriptionInput,
 } from "../notify/web-push";
-import { assertSafeOutboundHost, assertSafeOutboundUrl } from "../outbound-url";
+import {
+  addressLabel,
+  assertSafeOutboundHost,
+  assertSafeOutboundUrl,
+} from "../outbound-url";
 import { rateLimit } from "../security";
 import { recordActivity } from "./activity";
 import { activityText } from "../i18n/activity-text";
@@ -198,12 +202,7 @@ export function parseChannelInput(
   };
 }
 
-const URL_LABEL: Partial<Record<NotificationChannel, string>> = {
-  discord: "Discord webhook URL",
-  slack: "Slack webhook URL",
-  webhook: "Webhook URL",
-  msteams: "Microsoft Teams webhook URL",
-};
+const WEBHOOK_KINDS = ["discord", "slack", "webhook", "msteams"] as const;
 
 export async function saveNotificationChannel(
   id: string | null,
@@ -224,10 +223,11 @@ export async function saveNotificationChannel(
   // A token read the URL masked; sending the mask back unchanged keeps the stored one.
   if (prev?.url && next.url === maskUrl(prev.url)) next.url = prev.url;
 
-  const label = URL_LABEL[next.kind];
-  if (label && next.url) await assertSafeOutboundUrl(next.url, label);
+  const webhook = WEBHOOK_KINDS.find((kind) => kind === next.kind);
+  if (webhook && next.url)
+    await assertSafeOutboundUrl(next.url, addressLabel(webhook));
   if (next.kind === "email" && next.emailProvider === "smtp" && next.smtpHost)
-    await assertSafeOutboundHost(next.smtpHost, "SMTP host");
+    await assertSafeOutboundHost(next.smtpHost, addressLabel("smtpHost"));
 
   if (!prev) await assertRoomForOneMore(teamId);
 

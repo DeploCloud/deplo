@@ -274,7 +274,7 @@ test("data with no installation on record is refused pointing at the card", asyn
   const refused = await stage(notes(null, { version: "2.0.0" }));
   assert.match(
     !refused.ok ? refused.message : "",
-    /^Notes has data from an earlier install .*table "user" is dropped.*Delete it under Data of removed extensions/,
+    /^Notes has data from an earlier install .*table "user" is dropped.*delete that data first/,
   );
   await assert.rejects(
     asAdmin(() => installExtension(early.ok ? early.staged.stagedId : "")),

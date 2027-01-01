@@ -75,7 +75,7 @@
     "containerInfo": "Qual serviço deste App atende este domínio.",
     "selectContainer": "Selecione um serviço",
     "port": "Porta do App",
-    "portInfo": "A porta em que o seu App escuta. O padrão é a porta do App.",
+    "portInfo": "A porta em que o seu App escuta. Deixe vazio para usar a das configurações do App.",
     "portInfoCompose": "A porta em que o serviço selecionado escuta.",
     "portPlaceholder": "ex.: 8080",
     "tunnelNote": "A Cloudflare atende este domínio por um túnel, com HTTPS incluído: ele não precisa de certificado próprio.",

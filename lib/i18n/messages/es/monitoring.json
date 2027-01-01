@@ -80,7 +80,7 @@
   },
   "live": {
     "window": "Intervalo del gráfico",
-    "last": "Últimos {window}",
+    "last": "{minutes, plural, one {Último minuto} other {Últimos # min}}",
     "stale": "No responde: datos hasta las {time}",
     "streaming": "En vivo"
   },
@@ -161,7 +161,7 @@
     "timeline": {
       "last30Minutes": "Últimos 30 minutos",
       "lastHour": "Última hora",
-      "lastDay": "Último día",
+      "lastDay": "Últimas 24 horas",
       "lastDays": "{count, plural, one {Último día} other {Últimos # días}}",
       "range": "Intervalo de tiempo",
       "needsUpdate": "Para filtrar los logs por intervalo de tiempo hace falta la próxima actualización de este servidor, que {brand} instala por su cuenta",
@@ -226,7 +226,7 @@
       "showMore": "Mostrar {count} más"
     },
     "title": "Actividad",
-    "description": "Un registro de todo lo que pasa en tu espacio de trabajo.",
+    "description": "Un registro de todo lo que pasa en tu equipo.",
     "noMatchTitle": "Ninguna actividad coincide",
     "noneTitle": "Todavía no hay actividad",
     "noMatch": "En este intervalo no pasó nada así. Amplía los filtros para ver más.",

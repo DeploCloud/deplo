@@ -58,8 +58,8 @@
     "stopped": "Mittendrin keine Antwort mehr von: {servers}. Hier steht nur ein Teil ihrer Zeilen.",
     "lost": "Auf {servers} konnten einige Zeilen der durchsuchten Tage nicht behalten werden. Hier kann etwas fehlen.",
     "trimmed": "Auf {servers} hat das Log 10 GB erreicht, daher wurden die ältesten Tage früher entfernt als eingestellt.",
-    "unseen": "Diese Adresse liegt nicht auf {servers} selbst, oft weil der Anbieter sie in eine andere übersetzt. Das Log dort lässt sich nicht nach ihr durchsuchen.",
-    "addedLater": "{ip} wurde auf {servers} erst nach dieser Zeit erfasst. Damals kann sie woanders gewesen sein.",
+    "unseen": "{servers} sieht diese Adresse nie, oft weil der Anbieter sie in eine andere übersetzt. Das Log dort lässt sich nicht nach ihr durchsuchen.",
+    "addedLater": "{ip} wurde erst nach dieser Zeit zu {servers} hinzugefügt. Damals kann die Adresse auf einem anderen Server gewesen sein.",
     "col": {
       "time": "Zeit",
       "server": "Server",

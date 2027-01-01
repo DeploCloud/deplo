@@ -50,8 +50,8 @@
       "lockedDescription": "Você não tem permissão para ler os logs deste banco de dados. Peça a um administrador da equipe a permissão “{permission}”."
     },
     "cronJobs": {
-      "lockedTitle": "Você não pode gerenciar cron jobs aqui",
-      "lockedDescription": "Um cron job executa comandos dentro do banco de dados, então precisa das permissões \"{cron}\" e \"{console}\". Peça a um administrador da equipe."
+      "lockedTitle": "Sem acesso aos cron jobs",
+      "lockedDescription": "Um cron job executa comandos dentro do banco de dados, então precisa das permissões “{cron}” e “{console}”. Peça a um administrador da equipe."
     },
     "advancedInfo": "Ative os recursos avançados, substitua a imagem ou o comando do motor, recrie o banco de dados do zero ou exclua-o.",
     "consoleFeature": "Abra um terminal no banco de dados e execute <mono>psql</mono>, <mono>redis-cli</mono> ou qualquer outro cliente. Não precisa de SSH.",
@@ -237,10 +237,10 @@
   "configFiles": {
     "problem": {
       "noName": "Dê um nome ao arquivo.",
-      "relative": "O nome do arquivo precisa ser relativo, por exemplo \"postgresql.conf\".",
-      "fileChars": "Um nome de arquivo não pode conter espaços, \":\" ou \"$\".",
+      "relative": "O nome do arquivo precisa ser relativo, por exemplo “postgresql.conf”.",
+      "fileChars": "Um nome de arquivo não pode conter espaços, “:” ou “$”.",
       "absolute": "O caminho no banco de dados precisa ser absoluto, como /etc/postgresql.conf.",
-      "pathChars": "O caminho no banco de dados não pode conter espaços, \":\" ou \"$\".",
+      "pathChars": "O caminho no banco de dados não pode conter espaços, “:” ou “$”.",
       "dataDir": "{dir} guarda os próprios dados. Um arquivo ali entra no backup junto com eles e pode impedir o motor de iniciar."
     },
     "title": "Arquivos de configuração",

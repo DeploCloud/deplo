@@ -39,6 +39,10 @@ the source; a key exists in every language or falls back to English.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
 - In ICU plurals, always include a `one` branch when the verb or pronoun changes (`one {# läuft} other {# laufen}`) and omit `#` after a singular definite article (`one {die App}`, never `one {die # App}`). Git tags are neuter (**das Tag**, not _der Tag_).
+- An alert body names its subject ("Die App antwortet wieder"): it is read without its title.
+- "Has no effect" is "ohne Wirkung". Minutes are "Min.", a percentage is "80 %" with a no-break space.
+- Units are never translated: a fixed one reads as the formatter prints it beside it, MB and GB for disk, memory and log limits in Monitoring and Settings, KiB, MiB and GiB for file sizes.
+- A path to a screen uses the labels of this language: Einstellungen → Server.
 
 ## Words to avoid
 
@@ -51,105 +55,124 @@ the source; a key exists in every language or falls back to English.
 
 ## Terms
 
-| English                         | Deutsch                                                             |
-| ------------------------------- | ------------------------------------------------------------------- |
-| App                             | App                                                                 |
-| Environment                     | Environment                                                         |
-| Project                         | Project                                                             |
-| deploy (verb)                   | deployen                                                            |
-| deploy, deployment (noun)       | Deployment (n.), Deployments                                        |
-| redeploy                        | erneut deployen                                                     |
-| redeploy (noun)                 | erneutes Deployment                                                 |
-| auto-deploy                     | Auto-Deploy                                                         |
-| deploy source                   | Deploy-Quelle                                                       |
-| production deployment           | Produktions-Deployment; Production: die Produktion                  |
-| Team                            | Team (n.)                                                           |
-| active team                     | aktives Team                                                        |
-| member                          | Mitglied                                                            |
-| role                            | Rolle                                                               |
-| permission (Capability in code) | Berechtigung                                                        |
-| owner                           | Inhaber                                                             |
-| ownership                       | Inhaberschaft                                                       |
-| instance                        | Instanz                                                             |
-| instance admin                  | Instanz-Admin                                                       |
-| server                          | Server (m.)                                                         |
-| host (the machine), host port   | Server, Server-Port                                                 |
-| dedicated / shared IP           | dedizierte / geteilte IP                                            |
-| build fallback                  | Ersatz-Build-Server                                                 |
-| server agent                    | Server-Agent                                                        |
-| folder                          | Ordner                                                              |
-| domain                          | Domain (f.)                                                         |
-| certificate                     | Zertifikat                                                          |
-| database                        | Datenbank                                                           |
-| backup (noun)                   | Backup (n.)                                                         |
-| back up (verb)                  | sichern                                                             |
-| restore                         | wiederherstellen                                                    |
-| backup destination              | Backup-Ziel                                                         |
-| rollback / roll back            | Rollback / auf diese Version zurück                                 |
-| kept (backups, runs, versions)  | aufbewahrt, aufbewahren                                             |
-| build (noun, verb)              | Build (m.), bauen                                                   |
-| logs                            | Logs                                                                |
-| health check                    | Health-Check (m.)                                                   |
-| replica                         | Replikat (n.), Replikate                                            |
-| restart loop                    | Neustartschleife                                                    |
-| timeout                         | Timeout (n.)                                                        |
-| image                           | Image (n.)                                                          |
-| tag (Git, image)                | Tag (n.)                                                            |
-| variable                        | Variable                                                            |
-| shared variable                 | geteilte Variable                                                   |
-| unlink (a shared variable)      | Verknüpfung lösen                                                   |
-| source (of a variable)          | Quelle                                                              |
-| environment variable (generic)  | Umgebungsvariable                                                   |
-| secret (a secret value)         | Secret (n.)                                                         |
-| API token                       | API-Token (n.), API-Tokens                                          |
-| sensitive (permission)          | sensibel                                                            |
-| deploy hook                     | Deploy-Hook                                                         |
-| webhook                         | Webhook                                                             |
-| pull request preview            | Pull-Request-Vorschau                                               |
-| preview                         | Vorschau                                                            |
-| App Store (the section)         | App Store (der App Store)                                           |
-| an entry in the App Store       | App                                                                 |
-| template (token preset)         | Vorlage                                                             |
-| one-click App                   | App mit einem Klick                                                 |
-| Git connection                  | Git-Verbindung                                                      |
-| repository                      | Repository (n.)                                                     |
-| branch                          | Branch (m.)                                                         |
-| commit                          | Commit                                                              |
-| volume                          | Volume (n.)                                                         |
-| storage                         | Speicher                                                            |
-| disk                            | Festplatte                                                          |
-| memory (RAM)                    | Arbeitsspeicher                                                     |
-| memory limit / reservation      | RAM-Limit / RAM-Reservierung                                        |
-| CPU                             | CPU (f.)                                                            |
-| monitoring                      | Monitoring                                                          |
-| activity                        | Aktivität                                                           |
-| overview                        | Übersicht                                                           |
-| settings                        | Einstellungen                                                       |
-| preferences                     | Einstellungen (persönlich)                                          |
-| account                         | Konto                                                               |
-| notification                    | Benachrichtigung                                                    |
-| alert                           | Warnung                                                             |
-| update (Deplo)                  | Update (n.)                                                         |
-| canary release                  | Canary-Version                                                      |
-| developer mode                  | Entwicklermodus                                                     |
-| security update                 | Sicherheitsupdate                                                   |
-| usage report                    | Nutzungsbericht                                                     |
-| passkey                         | Passkey (m.)                                                        |
-| two-factor authentication       | Zwei-Faktor-Authentifizierung; as a short label 2FA                 |
-| password                        | Passwort                                                            |
-| credentials                     | Zugangsdaten; one basic auth login: Zugang                          |
-| sign in / sign out              | Anmelden / Abmelden                                                 |
-| invite                          | Einladung, einladen                                                 |
-| MCP server                      | MCP-Server                                                          |
-| connected client (MCP)          | verbundener Client                                                  |
-| cron job                        | Cronjob                                                             |
-| console                         | Konsole                                                             |
-| health / healthy / unhealthy    | Zustand / fehlerfrei / fehlerhaft                                   |
-| port                            | Port                                                                |
-| read-only                       | Schreibgeschützt (a file or volume), Nur Lesezugriff (a permission) |
-| from scratch                    | von Grund auf                                                       |
-| address (URL, IP)               | Adresse                                                             |
-| Learn more                      | Mehr erfahren                                                       |
+| English                               | Deutsch                                                               |
+| ------------------------------------- | --------------------------------------------------------------------- |
+| App                                   | App                                                                   |
+| Environment                           | Environment                                                           |
+| Project                               | Project                                                               |
+| deploy (verb)                         | deployen                                                              |
+| deploy, deployment (noun)             | Deployment (n.), Deployments                                          |
+| redeploy                              | erneut deployen                                                       |
+| redeploy (noun)                       | erneutes Deployment                                                   |
+| auto-deploy                           | Auto-Deploy                                                           |
+| deploy source                         | Deploy-Quelle                                                         |
+| production deployment                 | Produktions-Deployment; Production: die Produktion                    |
+| Team                                  | Team (n.)                                                             |
+| active team                           | aktives Team                                                          |
+| member                                | Mitglied                                                              |
+| role                                  | Rolle                                                                 |
+| permission (Capability in code)       | Berechtigung                                                          |
+| owner                                 | Inhaber                                                               |
+| ownership                             | Inhaberschaft                                                         |
+| instance                              | Instanz                                                               |
+| instance admin                        | Instanz-Admin                                                         |
+| server                                | Server (m.)                                                           |
+| host (the machine), host port         | Server, Server-Port                                                   |
+| dedicated / shared IP                 | dedizierte / geteilte IP                                              |
+| build fallback                        | Ersatz-Build-Server                                                   |
+| server agent                          | Server-Agent                                                          |
+| folder                                | Ordner                                                                |
+| domain                                | Domain (f.)                                                           |
+| certificate                           | Zertifikat                                                            |
+| database                              | Datenbank                                                             |
+| backup (noun)                         | Backup (n.)                                                           |
+| back up (verb)                        | sichern                                                               |
+| restore                               | wiederherstellen                                                      |
+| backup destination                    | Backup-Ziel                                                           |
+| rollback / roll back                  | Rollback / auf diese Version zurück                                   |
+| kept (backups, runs, versions)        | aufbewahrt, aufbewahren                                               |
+| build (noun, verb)                    | Build (m.), bauen                                                     |
+| logs                                  | Logs                                                                  |
+| health check                          | Health-Check (m.)                                                     |
+| replica                               | Replikat (n.), Replikate                                              |
+| restart loop                          | Neustartschleife                                                      |
+| timeout                               | Timeout (n.)                                                          |
+| image                                 | Image (n.)                                                            |
+| tag (Git, image)                      | Tag (n.)                                                              |
+| variable                              | Variable                                                              |
+| shared variable                       | geteilte Variable                                                     |
+| unlink (a shared variable)            | Verknüpfung lösen                                                     |
+| source (of a variable)                | Quelle                                                                |
+| environment variable (generic)        | Umgebungsvariable                                                     |
+| secret (a secret value)               | Secret (n.)                                                           |
+| API token                             | API-Token (n.), API-Tokens                                            |
+| sensitive (permission)                | sensibel                                                              |
+| deploy hook                           | Deploy-Hook                                                           |
+| webhook                               | Webhook                                                               |
+| pull request preview                  | Pull-Request-Vorschau                                                 |
+| preview                               | Vorschau                                                              |
+| App Store (the section)               | App Store (der App Store)                                             |
+| an entry in the App Store             | App                                                                   |
+| template (token preset)               | Vorlage                                                               |
+| one-click App                         | App mit einem Klick                                                   |
+| Git connection                        | Git-Verbindung                                                        |
+| repository                            | Repository (n.)                                                       |
+| branch                                | Branch (m.)                                                           |
+| commit                                | Commit                                                                |
+| volume                                | Volume (n.)                                                           |
+| storage                               | Speicher                                                              |
+| disk                                  | Festplatte                                                            |
+| memory (RAM)                          | Arbeitsspeicher                                                       |
+| memory limit / reservation            | RAM-Limit / RAM-Reservierung                                          |
+| CPU                                   | CPU (f.)                                                              |
+| monitoring                            | Monitoring                                                            |
+| activity                              | Aktivität                                                             |
+| overview                              | Übersicht                                                             |
+| settings                              | Einstellungen                                                         |
+| preferences                           | Einstellungen (persönlich)                                            |
+| account                               | Konto                                                                 |
+| notification                          | Benachrichtigung                                                      |
+| alert                                 | Warnung                                                               |
+| update (Deplo)                        | Update (n.)                                                           |
+| canary release                        | Canary-Version                                                        |
+| developer mode                        | Entwicklermodus                                                       |
+| security update                       | Sicherheitsupdate                                                     |
+| usage report                          | Nutzungsbericht                                                       |
+| passkey                               | Passkey (m.)                                                          |
+| two-factor authentication             | Zwei-Faktor-Authentifizierung; as a short label 2FA                   |
+| password                              | Passwort                                                              |
+| credentials                           | Zugangsdaten; one basic auth login: Zugang                            |
+| sign in / sign out                    | Anmelden / Abmelden                                                   |
+| invite                                | Einladung, einladen                                                   |
+| MCP server                            | MCP-Server                                                            |
+| connected client (MCP)                | verbundener Client                                                    |
+| cron job                              | Cronjob                                                               |
+| console                               | Konsole                                                               |
+| health / healthy / unhealthy          | Zustand / fehlerfrei / fehlerhaft                                     |
+| port                                  | Port                                                                  |
+| read-only                             | Schreibgeschützt (a file or volume), Nur Lesezugriff (a permission)   |
+| from scratch                          | von Grund auf                                                         |
+| address (URL, IP)                     | Adresse                                                               |
+| Learn more                            | Mehr erfahren                                                         |
+| plan (hosting)                        | Tarif                                                                 |
+| staff account                         | Mitarbeiterkonto                                                      |
+| service (Compose)                     | Dienst                                                                |
+| image reference                       | Image-Referenz                                                        |
+| traffic                               | Traffic (visitors, usage); Datenverkehr for what a connection carries |
+| network                               | Netzwerk, never Netz                                                  |
+| installer                             | Installer                                                             |
+| suspended, suspension                 | gesperrt, Sperre                                                      |
+| unusable                              | nicht nutzbar                                                         |
+| uptime                                | Betriebszeit                                                          |
+| runtime                               | Runtime                                                               |
+| top level                             | oberste Ebene                                                         |
+| security advisory                     | Sicherheitshinweis                                                    |
+| flaw used in attacks                  | Lücke, die schon für Angriffe genutzt wird                            |
+| release notes                         | Versionshinweise                                                      |
+| given to                              | Vergeben an                                                           |
+| connection string                     | Verbindungs-String                                                    |
+| {brand} host                          | {brand}-Server; in a sentence "der Server von {brand}"                |
+| Owner, Member, Viewer (default roles) | Owner, Member, Viewer, as the role is named                           |
 
 ## Actions
 
@@ -204,3 +227,5 @@ the source; a key exists in every language or falls back to English.
 | Canceled            | Abgebrochen             |
 | Online / Offline    | Online / Offline        |
 | Unhealthy           | Fehlerhaft              |
+| Not set             | Nicht festgelegt        |
+| No access to X      | Kein Zugriff auf X      |

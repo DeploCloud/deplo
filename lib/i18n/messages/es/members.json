@@ -296,7 +296,7 @@
     "generate": "Generar enlace"
   },
   "team": {
-    "description": "Los datos de tu espacio de trabajo.",
+    "description": "Los datos de tu equipo.",
     "outsideDescription": "Tu rol solo abarca una parte de este equipo, así que no puedes ver su configuración.",
     "title": "Equipo",
     "changePicture": "Cambiar la imagen del equipo",

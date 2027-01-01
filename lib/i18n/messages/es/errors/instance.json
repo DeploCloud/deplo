@@ -14,11 +14,11 @@
     "didNotStart": "La nueva versión no se inició, así que {product} volvió a la que estaba en uso.",
     "stoppedEarly": "La actualización se detuvo antes de que se iniciara la nueva versión.",
     "unfinished": "La actualización no terminó.",
-    "unfinishedLog": "La actualización no terminó. La máquina guardó el registro en {path}."
+    "unfinishedLog": "La actualización no terminó. La máquina guardó el log en {path}."
   },
   "developerMode": {
     "needsCanary": "Para usar el modo desarrollador, activa primero las versiones canary.",
-    "branchInvalid": "\"{branch}\" no es un nombre de rama.",
+    "branchInvalid": "“{branch}” no es un nombre de rama.",
     "off": "El modo desarrollador está desactivado.",
     "branchMissing": "{repo} no tiene ninguna rama llamada {branch}."
   },
@@ -29,11 +29,11 @@
     "days": "Ignorar durante 30, 90 o 180 días"
   },
   "panelAddress": {
-    "notAddress": "\"{raw}\" no es una dirección válida. Usa un dominio como deplo.example.com",
+    "notAddress": "“{raw}” no es una dirección válida. Usa un dominio como deplo.example.com",
     "credentials": "La dirección del panel no puede incluir un nombre de usuario ni una contraseña",
     "path": "La dirección del panel es solo un nombre de dominio, sin una ruta detrás",
     "ip": "La dirección del panel es un nombre de dominio, no una dirección IP. Si no tienes ninguno, {brand} genera uno por ti.",
-    "hostname": "\"{host}\" no es un hostname válido",
+    "hostname": "“{host}” no es un hostname válido",
     "answered": "{url} respondió {status}: todavía no llega a {brand}",
     "somethingElse": "Algo respondió en {url}, pero no es este {brand}",
     "silent": "{url} no respondió ({reason})",
@@ -50,7 +50,7 @@
     "stillOn": "{error}. El panel sigue en {address}."
   },
   "tunnel": {
-    "servesPanel": "El panel se publica a través de un Cloudflare Tunnel. Cámbialo o desactívalo en Avanzado, Acceso al panel.",
+    "servesPanel": "El panel se publica a través de un Cloudflare Tunnel. Cámbialo o desactívalo en Configuración → Plataforma, en Cloudflare Tunnel.",
     "servesHttps": "Cloudflare se encarga del HTTPS del panel a través del túnel, así que aquí no hay nada que cambiar.",
     "noProxy": "{brand} no instaló el proxy de este servidor, así que no puede ejecutar un túnel en él.",
     "off": "El panel no se publica a través de un Cloudflare Tunnel",
@@ -73,9 +73,9 @@
     "nameTooLong": "El nombre puede tener como máximo {max} caracteres",
     "textTooLong": "Este campo puede tener como máximo {max} caracteres",
     "signatureTooLong": "La firma puede tener como máximo {max} caracteres",
-    "badUrl": "\"{url}\" no es un enlace. Usa uno que empiece por https://, http:// o mailto:",
-    "badAddress": "\"{address}\" no es una dirección de correo",
-    "imageUnsupported": "Sube una imagen PNG, JPEG, WebP, SVG, GIF o ICO de 2 MB como máximo"
+    "badUrl": "“{url}” no es un enlace. Usa uno que empiece por https://, http:// o mailto:",
+    "badAddress": "“{address}” no es una dirección de correo",
+    "imageUnsupported": "Sube una imagen PNG, JPEG, WebP, SVG, GIF o ICO de 2 MiB como máximo"
   },
   "zoneInvalid": "Escribe un dominio como apps.example.com.",
   "email": {
@@ -93,7 +93,7 @@
     "installed": "{name} ya está instalada: desinstálala primero.",
     "notFound": "Instalación de la extensión no encontrada",
     "notStaged": "Ese paquete caducó o ya se instaló. Vuelve a subirlo.",
-    "storageChanged": "{name} tiene datos de una instalación anterior que esta versión eliminaría o cambiaría: {changes}. Elimínalos en Datos de extensiones desinstaladas para instalar esta versión.",
+    "storageChanged": "{name} tiene datos de una instalación anterior que esta versión eliminaría o cambiaría: {changes}. Para instalar esta versión, elimina antes esos datos en la lista de datos de extensiones desinstaladas de esta pestaña.",
     "dataNotFound": "Esos datos ya se eliminaron o pertenecen a una extensión instalada.",
     "notNewer": "{name} {installed} está instalada, y la {version} no es más reciente. Para volver a una versión anterior, desinstálala primero: sus datos se conservan.",
     "updateStorageChanged": "{name} {version} eliminaría o cambiaría datos que guarda la versión instalada: {changes}. Una actualización solo puede añadir datos.",

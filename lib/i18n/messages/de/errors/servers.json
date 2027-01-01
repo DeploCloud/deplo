@@ -14,8 +14,8 @@
   "backupsOnlyBuild": "{server} speichert nur Backups - er kann nichts bauen.",
   "migrationSource": "{server} ist eine Migrationsquelle. {brand} liest nur davon und verwaltet sie nicht.",
   "concurrency": {
-    "min": "Die Parallelität muss eine ganze Zahl von mindestens 1 sein",
-    "max": "Eine Parallelität über 50 wird nicht unterstützt"
+    "min": "Die Zahl der gleichzeitigen Deployments muss eine ganze Zahl ab 1 sein",
+    "max": "Ein Server kann höchstens 50 Deployments gleichzeitig ausführen"
   },
   "removal": {
     "apps": "Diese Apps sind noch auf diesem Server: {names}{more, plural, =0 {} one { und eine weitere} other { und # weitere}}. Verschiebe oder lösche sie zuerst.",
@@ -30,7 +30,7 @@
     "beingCreated": "Wird noch erstellt"
   },
   "teamAccess": {
-    "stillUsed": "Diese Teams haben noch Apps, Datenbanken oder Backup-Ziele auf diesem Server: {teams}. Verschiebe oder lösche sie, bevor du dem Team den Zugriff entziehst."
+    "stillUsed": "Diese Teams haben noch Apps, Datenbanken oder Backup-Ziele auf diesem Server: {teams}. Verschiebe oder lösche diese, bevor du den Teams den Zugriff entziehst."
   },
   "address": {
     "foundByDeplo": "{brand} findet die Adressen eines Servers selbst. Die Adresse für seine generierten Domains kannst du in seinem Tab „Erweitert“ eingeben.",
@@ -92,16 +92,16 @@
       "cron": "Der Agent dieses Servers ist zu alt für Cronjobs. {brand} aktualisiert diesen Server selbst; versuche es erneut, sobald das passiert ist.",
       "hostOps": "Der Agent auf diesem Server ist zu alt für die Server-Verwaltung. {brand} aktualisiert diesen Server selbst; versuche es erneut, sobald das passiert ist.",
       "controlPlaneUpdate": "Der Agent auf diesem Server ist zu alt, um {brand} selbst zu aktualisieren. {brand} aktualisiert zuerst von allein diesen Server. Wenn du nicht warten willst, führe den Befehl unten auf der Maschine aus.",
-      "canary": "Der Agent auf dem {brand}-Host ist zu alt, um eine Canary-Version zu installieren. {brand} aktualisiert diesen Server selbst; versuche es danach noch einmal.",
-      "commit": "Der Agent auf dem {brand}-Host ist zu alt, um einen Commit zu bauen. {brand} aktualisiert diesen Server selbst; versuche es danach noch einmal."
+      "canary": "Der Agent auf dem Server von {brand} ist zu alt, um eine Canary-Version zu installieren. {brand} aktualisiert diesen Server selbst; versuche es danach noch einmal.",
+      "commit": "Der Agent auf dem Server von {brand} ist zu alt, um einen Commit zu bauen. {brand} aktualisiert diesen Server selbst; versuche es danach noch einmal."
     }
   },
   "health": {
     "untrusted": "Das Zertifikat des Agents ist nicht das, dem {brand} für diesen Server vertraut. Erstelle einen neuen Installationsbefehl und führe ihn auf dem Server aus, um ihn neu einzurichten.",
-    "certExpired": "Das Zertifikat des Agents ist abgelaufen (oder noch nicht gültig). Der Server läuft - führe dort den Installationsbefehl erneut aus, um ein neues Zertifikat einzurichten.",
+    "certExpired": "Das Zertifikat des Agents ist abgelaufen (oder noch nicht gültig). Der Server läuft: Führe dort den Installationsbefehl erneut aus, um ein neues Zertifikat zu bekommen.",
     "timedOut": "Dieser Server hat nicht rechtzeitig geantwortet - er ist vielleicht überlastet oder nicht erreichbar.",
     "offline": "Dieser Server ist offline. Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist.",
-    "contract": "Dieser Server läuft mit einer Version, mit der {brand} nicht kommunizieren kann. {brand} aktualisiert ihn selbst.",
+    "contract": "Dieser Server läuft mit einer Version, mit der {brand} nicht kommunizieren kann. {brand} aktualisiert ihn automatisch.",
     "agentError": "Der Server hat mit einem Fehler geantwortet. Prüfe erneut; schlägt es weiter fehl, sieh dir den Status des Servers unter Server an.",
     "dockerDown": "Der Agent läuft, aber Docker ist nicht erreichbar: Deployments auf diesen Server schlagen fehl."
   },
@@ -162,12 +162,12 @@
       "image": "Der Agent unterstützt das direkte Ausführen eines fertigen Images.",
       "compose": "Der Agent unterstützt Compose-Stacks mit mehreren Diensten.",
       "composeSource": "Der Agent kann die Docker-Compose-Datei in deinem Repository bauen und ausführen.",
-      "railpack": "Der Agent unterstützt Railpack-Builds. Railpack und BuildKit laufen in temporären Containern, die beim ersten Build geladen werden - auf dem Host wird nichts installiert."
+      "railpack": "Der Agent unterstützt Railpack-Builds. Railpack und BuildKit laufen in temporären Containern, die beim ersten Build geladen werden: Auf dem Server wird nichts installiert."
     },
     "features": {
-      "metrics": "Host-Metriken",
+      "metrics": "Server-Metriken",
       "containerStats": "Monitoring pro App",
-      "checkport": "Portprüfung auf dem Host",
+      "checkport": "Portprüfung auf dem Server",
       "backup": "Backups",
       "selfUpdate": "automatische Agent-Updates",
       "volumeCopy": "Daten zwischen Servern verschieben",
@@ -176,65 +176,65 @@
       "registryAuth": "private Image-Registrys"
     },
     "messages": {
-      "notProvisioned": "Für diesen Server ist noch kein Agent eingerichtet: Es hat sich noch keiner gemeldet, also gibt es auf dem Host nichts zu prüfen.",
+      "notProvisioned": "Auf diesem Server ist noch kein Agent installiert, also gibt es nichts zu prüfen.",
       "contract": "Der Agent nutzt eine nicht unterstützte Protokollversion, daher ist auf seine übrigen Angaben kein Verlass.",
       "agentError": "Der Server hat mit einem Fehler geantwortet. Führe die Prüfung erneut aus; schlägt sie weiter fehl, sieh dir den Status des Servers unter Server an.",
       "offline": "Dieser Server ist offline.",
       "timedOut": "Der Agent hat nicht innerhalb der Frist dieser Prüfung geantwortet.",
       "featuresUnknown": "Dieser Agent meldet nicht, welche Funktionen er unterstützt: Er ist älter als die Funktionsliste.",
       "dockerDown": "Der Agent läuft, aber Docker hat nicht geantwortet. Auf diesem Server kann nichts gebaut oder ausgeführt werden.",
-      "traefikDown": "Auf diesem Host läuft kein Traefik-Container. Apps, die hier deployt werden, starten, sind aber unter ihren Domains nicht erreichbar.",
+      "traefikDown": "Auf diesem Server läuft kein Traefik-Container. Apps, die hier deployt werden, starten, sind aber unter ihren Domains nicht erreichbar.",
       "traefikUnknown": "Docker ist nicht erreichbar, daher konnte der Agent nicht sehen, ob ein Traefik-Container läuft.",
-      "metricsUnavailable": "Der Agent hat keine Host-Metriken gemeldet, daher wurde der freie Speicherplatz nicht geprüft.",
-      "diskUnmeasured": "Der Agent konnte das Dateisystem des Hosts nicht messen, daher wurde der freie Speicherplatz nicht geprüft.",
+      "metricsUnavailable": "Der Agent hat keine Server-Metriken gemeldet, daher wurde der freie Speicherplatz nicht geprüft.",
+      "diskUnmeasured": "Der Agent konnte das Dateisystem des Servers nicht messen, daher wurde der freie Speicherplatz nicht geprüft.",
       "noTeamAccess": "Kein Team kann auf diesen Server deployen: Der Zugriff ist eingeschränkt, aber noch kein Team hat ihn."
     },
     "hints": {
-      "installAgent": "Führe den Installationsbefehl auf dem Host aus (Server-Aktionen → Installationsbefehl anzeigen). Der Agent meldet sich und richtet sich selbst ein.",
-      "reissue": "Erzeuge den Installationsbefehl für diesen Server neu (Server-Aktionen → Server-Agent neu installieren) und führe ihn auf dem Host aus.",
+      "installAgent": "Führe den Installationsbefehl auf dem Server aus (Server-Aktionen → Installationsbefehl anzeigen). Der Agent meldet sich und richtet sich selbst ein.",
+      "reissue": "Erzeuge den Installationsbefehl für diesen Server neu (Server-Aktionen → Server-Agent neu installieren) und führe ihn dort aus.",
       "agentLogs": "Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist und ob der Dienst deplo-agent darauf läuft.",
       "offline": "Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist.",
-      "updateAgent": "{brand} aktualisiert diesen Server selbst; führe die Prüfung erneut aus, sobald das passiert ist.",
-      "startDocker": "Installiere Docker auf dem Host oder starte es (systemctl start docker) und führe die Prüfung erneut aus.",
-      "installTraefik": "Normal bei einem Host nur für Datenbanken oder Hintergrundaufgaben. Führe sonst den Installationsbefehl auf dem Host erneut aus: Er startet Traefik.",
-      "publishWebPorts": "Traefik läuft, veröffentlicht aber die Web-Ports nicht. Prüfe seine Ports auf dem Host und führe den Installationsbefehl erneut aus, damit er sie öffnet.",
-      "freeWebPort": "Stoppe, was den Port auf dem Host belegt, und führe den Installationsbefehl erneut aus, damit Traefik ihn nutzen kann.",
-      "freeDisk": "Schaffe Platz auf dem Host: Entferne ungenutzte Images und Build-Caches (docker system prune -af).",
-      "retry": "Führe die Prüfung erneut aus; schlägt sie weiter fehl, sieh dir die Logs des Agents auf dem Host an.",
+      "updateAgent": "{brand} aktualisiert diesen Server automatisch; führe die Prüfung erneut aus, sobald das passiert ist.",
+      "startDocker": "Installiere Docker auf dem Server oder starte es (systemctl start docker) und führe die Prüfung erneut aus.",
+      "installTraefik": "Normal bei einem Server nur für Datenbanken oder Hintergrundaufgaben. Führe sonst den Installationsbefehl auf dem Server erneut aus: Er startet Traefik.",
+      "publishWebPorts": "Traefik läuft, veröffentlicht aber die Web-Ports nicht. Prüfe seine Ports auf dem Server und führe den Installationsbefehl erneut aus, damit er sie öffnet.",
+      "freeWebPort": "Stoppe, was den Port auf dem Server belegt, und führe den Installationsbefehl erneut aus, damit Traefik ihn nutzen kann.",
+      "freeDisk": "Schaffe Platz auf dem Server: Entferne ungenutzte Images und Build-Caches (docker system prune -af).",
+      "retry": "Führe die Prüfung erneut aus; schlägt sie weiter fehl, sieh dir die Logs des Agents auf dem Server an.",
       "grantTeamAccess": "Gib einem Team Zugriff (Server-Aktionen → Team-Zugriff) oder öffne den Server für alle Teams."
     },
     "details": {
       "helloOk": "Der Agent hat live über seine fest hinterlegte, beidseitig authentifizierte Verbindung geantwortet.",
       "contractOk": "Der Agent nutzt das hier erwartete Protokoll V1.",
       "versionUnreported": "Der Agent hat keine Version gemeldet.",
-      "versionUncomparable": "Der Agent meldet Version \"{version}\".",
+      "versionUncomparable": "Der Agent meldet Version „{version}“.",
       "versionRunning": "Der Agent läuft mit v{version}.",
-      "featuresAllSupported": "Dieser Agent unterstützt alle Funktionen, die {brand} nutzt: Backups, Host-Metriken, Portprüfung, automatische Agent-Updates und das Verschieben von Daten zwischen Servern.",
+      "featuresAllSupported": "Dieser Agent unterstützt alle Funktionen, die {brand} nutzt: Backups, Server-Metriken, Portprüfung, automatische Agent-Updates und das Verschieben von Daten zwischen Servern.",
       "featuresMissing": "Dieser Agent unterstützt {count, plural, one {# Funktion} other {# Funktionen}} nicht, die {brand} nutzt ({names}). Apps lassen sich hier trotzdem deployen, aber {count, plural, one {diese Funktion geht} other {diese Funktionen gehen}} auf diesem Server nicht.",
-      "dockerOk": "Docker hat auf dem Host geantwortet.",
-      "dockerOkVersion": "Docker hat auf dem Host geantwortet - Version {version}.",
+      "dockerOk": "Docker hat auf dem Server geantwortet.",
+      "dockerOkVersion": "Docker hat auf dem Server geantwortet (Version {version}).",
       "dockerSkippedStorageOnly": "Dieser Server speichert nur Backups, daher ist Docker nicht installiert. Hier wird nichts deployt.",
       "traefikSkippedBuildOnly": "Dieser Server baut nur Images, daher ist kein Proxy installiert. Hierher wird nichts geleitet.",
-      "traefikOk": "Auf diesem Host läuft ein Container mit \"traefik\" im Image oder Namen: Das passt zu einem Proxy, der Apps unter ihren Domains erreichbar macht. {brand} kann von hier nicht prüfen, ob es der selbst installierte ist und ob er im Netzwerk von {brand} ist.",
-      "portHeldWithTraefik": "Port {port} ist auf dem Host belegt und ein Traefik-Container läuft: Das passt dazu, dass Traefik ihn bedient.",
-      "portHeldNoTraefik": "Port {port} ist auf dem Host bereits belegt, aber es läuft kein Traefik-Container. Ein anderer Prozess nutzt den Web-Port, daher kann Traefik ihn nicht öffnen.",
-      "portHeldTraefikUnknown": "Port {port} ist auf dem Host belegt.",
+      "traefikOk": "Auf diesem Server läuft ein Container mit „traefik“ im Image oder Namen: Das passt zu einem Proxy, der Apps unter ihren Domains erreichbar macht. {brand} kann von hier nicht prüfen, ob es der selbst installierte ist und ob er im Netzwerk von {brand} ist.",
+      "portHeldWithTraefik": "Port {port} ist auf dem Server belegt und ein Traefik-Container läuft: Das passt dazu, dass Traefik ihn bedient.",
+      "portHeldNoTraefik": "Port {port} ist auf dem Server bereits belegt, aber es läuft kein Traefik-Container. Ein anderer Prozess nutzt den Web-Port, daher kann Traefik ihn nicht öffnen.",
+      "portHeldTraefikUnknown": "Port {port} ist auf dem Server belegt.",
       "portFreeWithTraefik": "Auf Port {port} lauscht nichts, obwohl ein Traefik-Container läuft: Er ist aktiv, veröffentlicht aber die Web-Ports nicht, daher sind Apps hier unter ihren Domains nicht erreichbar.",
-      "portFreeNoTraefik": "Auf Port {port} lauscht nichts: Das passt dazu, dass auf diesem Host kein Traefik-Container läuft.",
+      "portFreeNoTraefik": "Auf Port {port} lauscht nichts: Das passt dazu, dass auf diesem Server kein Traefik-Container läuft.",
       "portFreeTraefikUnknown": "Auf Port {port} lauscht nichts.",
-      "portUnsupported": "Der Agent dieses Servers ist zu alt, um Ports auf dem Host zu testen, daher wurde Port {port} nicht geprüft.",
-      "portFailed": "Port {port} konnte auf dem Host nicht geprüft werden.",
+      "portUnsupported": "Der Agent dieses Servers ist zu alt, um Ports zu testen, daher wurde Port {port} nicht geprüft.",
+      "portFailed": "Port {port} konnte auf dem Server nicht geprüft werden.",
       "portSkipped": "Port {port} wurde nicht geprüft.",
-      "diskOk": "Das Root-Dateisystem des Hosts ist zu {pct} % voll ({free} frei).",
-      "diskLow": "Das Root-Dateisystem des Hosts ist zu {pct} % voll ({free} frei). Builds und Image-Downloads könnten bald fehlschlagen.",
-      "diskCritical": "Das Root-Dateisystem des Hosts ist zu {pct} % voll ({free} frei). Ein Build oder Image-Download schlägt fast sicher fehl.",
+      "diskOk": "Das Root-Dateisystem des Servers ist zu {pct} % voll ({free} frei).",
+      "diskLow": "Das Root-Dateisystem des Servers ist zu {pct} % voll ({free} frei). Builds und Image-Downloads könnten bald fehlschlagen.",
+      "diskCritical": "Das Root-Dateisystem des Servers ist zu {pct} % voll ({free} frei). Ein Build oder Image-Download schlägt fast sicher fehl.",
       "buildMissing": "Der Agent dieses Servers unterstützt Builds vom Typ {label} nicht: Er ist älter als diese Funktion. Eine App auf diesem Server mit dieser Methode schlägt fehl.",
       "teamsAll": "Jedes Team kann auf diesen Server deployen.",
       "teamsSome": "{count, plural, one {# Team kann} other {# Teams können}} auf diesen Server deployen.",
       "concurrency": "Dieser Server führt {count, plural, one {ein Deployment} other {bis zu # Deployments}} gleichzeitig aus."
     },
     "summary": {
-      "provisioning": "Für diesen Server hat sich noch kein Agent gemeldet: Führe den Installationsbefehl auf dem Host aus.",
+      "provisioning": "Für diesen Server hat sich noch kein Agent gemeldet: Führe dort den Installationsbefehl aus.",
       "notReady": "Nicht bereit für Deployments: {count, plural, one {# Prüfung fehlgeschlagen} other {# Prüfungen fehlgeschlagen}}.",
       "degraded": "Deployments laufen, aber {count, plural, one {# Prüfung braucht} other {# Prüfungen brauchen}} Aufmerksamkeit.",
       "ready": "Bereit für Deployments: alle Prüfungen bestanden.",

@@ -296,7 +296,7 @@
     "generate": "Gerar link"
   },
   "team": {
-    "description": "Os dados do seu espaço de trabalho.",
+    "description": "Os dados da sua equipe.",
     "outsideDescription": "Sua função só dá acesso a parte desta equipe, então você não pode ver as configurações dela.",
     "title": "Equipe",
     "changePicture": "Mudar a imagem da equipe",

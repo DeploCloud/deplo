@@ -144,7 +144,7 @@
     "showLog": "Afficher le log"
   },
   "removeSources": {
-    "failed": "Retrait impossible ({count})",
+    "failed": "{count, plural, one {# serveur n'a pas pu être retiré} other {# serveurs n'ont pas pu être retirés}}",
     "title": "Agent toujours installé",
     "untracked": "{brand} ne suit plus ces machines et ne peut plus retirer leur agent à votre place.",
     "stuck": "{count, plural, one {{brand} a essayé trois fois de retirer son agent de la machine dont il a importé les données, sans y parvenir.} other {{brand} a essayé trois fois de retirer son agent des machines dont il a importé les données, sans y parvenir.}}",

@@ -94,9 +94,9 @@
     "listAndClone": "elencare e clonare i tuoi repository",
     "registerHook": "registrare il webhook dei push, così un push fa partire il deploy",
     "appCannotSee": "La GitHub App collegata a questa App non vede {repo}. Aggiungi il repository a quell'installazione su GitHub, o scegli un'altra GitHub App nelle impostazioni della sorgente del deploy.",
-    "connectionCannotSee": "La connessione git collegata a questa App non vede {repo}. Dai al suo token l'accesso al repository, o scegli un'altra connessione nelle impostazioni della sorgente del deploy.",
+    "connectionCannotSee": "La connessione Git collegata a questa App non vede {repo}. Dai al suo token l'accesso al repository, o scegli un'altra connessione nelle impostazioni della sorgente del deploy.",
     "notPublic": "{repo} non si può clonare in modo anonimo: è privato o non esiste più, e questa App non ha una GitHub App collegata. Collegane una nelle impostazioni della sorgente del deploy.",
-    "webhookNeedsPublicUrl": "Imposta DEPLO_PUBLIC_URL su un indirizzo pubblico, così il tuo provider git può raggiungere questa istanza.",
+    "webhookNeedsPublicUrl": "Imposta DEPLO_PUBLIC_URL su un indirizzo pubblico, così il tuo provider Git può raggiungere questa istanza.",
     "cloneLimited": "GitHub ha rifiutato il clone: ne sono arrivati troppi da questa istanza."
   }
 }

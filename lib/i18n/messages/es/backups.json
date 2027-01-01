@@ -65,7 +65,7 @@
     "appDescription": "Guarda ahora en un destino los volúmenes, los archivos, el archivo compose y las variables de esta App, sin programación.",
     "databaseDescription": "Guarda ahora una copia de esta base de datos en un destino, sin programación.",
     "start": "Iniciar copia",
-    "finished": "Copia terminada"
+    "finished": "Copia de seguridad terminada"
   },
   "fields": {
     "name": "Nombre",
@@ -374,7 +374,7 @@
     "offerDescription": "Las copias de este destino están cifradas. Esta clave es la única forma de leerlas si pierdes esta instancia.",
     "download": "Descargar",
     "file": {
-      "title": "Copias de seguridad de {brand} - clave de recuperación del destino \"{name}\"",
+      "title": "Copias de seguridad de {brand} - clave de recuperación del destino “{name}”",
       "keep": "Guarda este archivo fuera de {brand}. Sin él, las copias de seguridad de este destino no se pueden leer si se pierde esta instancia.",
       "where": "Las copias de seguridad están en: {where}",
       "named": "Cada una se llama {path}",

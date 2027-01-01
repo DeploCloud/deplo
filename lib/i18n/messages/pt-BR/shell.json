@@ -59,7 +59,7 @@
       "storage": "Bancos de dados, destinos de backup e backups",
       "variables": "Variáveis de ambiente dos Apps, compartilhadas e globais",
       "templates": "Apps prontos para deploy com um clique",
-      "activity": "Registro de auditoria dos eventos da equipe",
+      "activity": "Registro de tudo o que acontece na equipe",
       "monitoring": "Métricas do servidor em tempo real",
       "toAllApps": "Voltar para todos os Apps",
       "appOverview": "Visão geral do App",
@@ -181,7 +181,7 @@
     "thisExtension": "Esta extensão",
     "members": "{count, plural, one {# membro} other {# membros}}",
     "createTeam": "Criar equipe",
-    "workspace": "Espaço de trabalho",
+    "workspace": "Equipe",
     "thisPhone": "Este celular"
   },
   "phone": {

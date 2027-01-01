@@ -144,7 +144,7 @@
     "showLog": "Ver log"
   },
   "removeSources": {
-    "failed": "No se pudieron quitar: {count}",
+    "failed": "{count, plural, one {No se pudo quitar # servidor} other {No se pudieron quitar # servidores}}",
     "title": "El agente sigue instalado",
     "untracked": "{brand} ya no sigue estas máquinas y no puede quitar sus agentes por ti.",
     "stuck": "{count, plural, one {{brand} intentó tres veces quitar su agente de la máquina desde la que importó, y no pudo.} other {{brand} intentó tres veces quitar su agente de las máquinas desde las que importó, y no pudo.}}",
@@ -349,7 +349,7 @@
     "showLog": "Ver log",
     "again": "Migrar otro panel",
     "open": "Abrir {brand}",
-    "finish": "Terminar"
+    "finish": "Finalizar"
   },
   "queue": {
     "pasteKey": "Primero pega la clave.",
