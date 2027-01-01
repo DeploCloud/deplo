@@ -2,7 +2,7 @@
   "name": "deplo",
   "version": "1.0.0",
   "deplo": {
-    "agent": "1.0.0",
+    "agent": "1.0.1",
     "agentMin": "0.5.5",
     "updateStop": false,
     "requiresStop": "0.6.0",
@@ -120,7 +120,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@deplocloud/extension-hosting": "https://github.com/DeploCloud/extension-hosting/releases/download/v0.2.2/hosting.tgz",
+    "@deplocloud/extension-hosting": "https://github.com/DeploCloud/extension-hosting/releases/download/v0.2.3/hosting.tgz",
     "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
