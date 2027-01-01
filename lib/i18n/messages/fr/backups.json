@@ -372,7 +372,14 @@
     "nudgeDescription": "Ces sauvegardes sont chiffrées. Sans cette clé, elles sont illisibles si vous perdez cette instance.",
     "saveFor": "Enregistrez la clé de récupération de {name}",
     "offerDescription": "Ces sauvegardes sont chiffrées. Cette clé est le seul moyen de les lire si vous perdez cette instance.",
-    "download": "Télécharger"
+    "download": "Télécharger",
+    "file": {
+      "title": "Sauvegardes de {brand} - clé de récupération de la destination « {name} »",
+      "keep": "Gardez ce fichier en dehors de {brand}. Sans lui, les sauvegardes de cette destination sont illisibles si cette instance est perdue.",
+      "where": "Les sauvegardes se trouvent ici : {where}",
+      "named": "Chacune s'appelle {path}",
+      "app": "La sauvegarde d'une App s'extrait dans volumes/, files/ et snapshot/ (compose.yml, env)."
+    }
   },
   "restore": {
     "pickFile": "Choisissez un fichier de sauvegarde à restaurer",

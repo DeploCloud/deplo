@@ -155,7 +155,9 @@ export async function serverRemovalBlockers(
         logoTone: asLogoTone(a.logoTone),
         engine: null,
         moveTo: a.deletingAt ? [] : await targets(a.teamId),
-        note: a.deletingAt ? "Being deleted" : "",
+        note: a.deletingAt
+          ? userError("servers.removal.beingDeleted").message
+          : "",
       })),
     ),
     databases: await Promise.all(
@@ -168,7 +170,10 @@ export async function serverRemovalBlockers(
         logoTone: null,
         engine: d.engine,
         moveTo: d.status === "provisioning" ? [] : await targets(d.teamId),
-        note: d.status === "provisioning" ? "Still being created" : "",
+        note:
+          d.status === "provisioning"
+            ? userError("servers.removal.beingCreated").message
+            : "",
       })),
     ),
     // One that keeps nothing goes with the server (removeServer).

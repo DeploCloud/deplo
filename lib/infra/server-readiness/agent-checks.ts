@@ -5,6 +5,7 @@ import {
   READINESS_DETAILS,
   READINESS_HINTS,
   READINESS_MESSAGES,
+  readinessText,
 } from "./messages";
 import type { ReadinessCheck } from "./types";
 
@@ -20,56 +21,71 @@ export const BUILD_METHODS: readonly BuildMethodSpec[] = [
     id: "build.dockerfile",
     capability: "deploy.dockerfile",
     label: "Dockerfile",
-    supported: "The agent supports Dockerfile builds.",
+    get supported() {
+      return readinessText("supported.dockerfile");
+    },
   },
   {
     id: "build.image",
     capability: "deploy.image",
-    label: "Prebuilt image",
-    supported: "The agent supports running a prebuilt image as-is.",
+    get label() {
+      return readinessText("labels.image");
+    },
+    get supported() {
+      return readinessText("supported.image");
+    },
   },
   {
     id: "build.compose",
     capability: "deploy.compose.multi",
-    label: "Compose stack",
-    supported: "The agent supports multi-service Compose stacks.",
+    get label() {
+      return readinessText("labels.stack");
+    },
+    get supported() {
+      return readinessText("supported.compose");
+    },
   },
   {
     id: "build.compose-source",
     capability: "deploy.compose.source",
     label: "Docker Compose",
-    supported:
-      "The agent supports building and running the Docker Compose file in your repository.",
+    get supported() {
+      return readinessText("supported.composeSource");
+    },
   },
   {
     id: "build.railpack",
     capability: "deploy.railpack",
     label: "Railpack",
-    supported:
-      "The agent supports Railpack builds. Railpack and BuildKit run in throwaway containers, pulled on the first build - nothing is installed on the host.",
+    get supported() {
+      return readinessText("supported.railpack");
+    },
   },
 ] as const;
 
 const PLATFORM_FEATURES: readonly {
   capability: string;
-  name: string;
+  feature: Parameters<typeof readinessText>[0];
 }[] = [
-  { capability: "metrics", name: "host metrics" },
-  { capability: "container-stats", name: "per-app monitoring" },
-  { capability: "checkport", name: "host port checks" },
-  { capability: "backup", name: "backups" },
-  { capability: "self-update", name: "in-place agent updates" },
-  { capability: "volume-copy", name: "moving data between servers" },
-  { capability: "volume-copy-hardened", name: "hardened data import" },
-  { capability: "files-copy", name: "moving app files between servers" },
-  { capability: "deploy.registry-auth", name: "private image registries" },
+  { capability: "metrics", feature: "features.metrics" },
+  { capability: "container-stats", feature: "features.containerStats" },
+  { capability: "checkport", feature: "features.checkport" },
+  { capability: "backup", feature: "features.backup" },
+  { capability: "self-update", feature: "features.selfUpdate" },
+  { capability: "volume-copy", feature: "features.volumeCopy" },
+  {
+    capability: "volume-copy-hardened",
+    feature: "features.volumeCopyHardened",
+  },
+  { capability: "files-copy", feature: "features.filesCopy" },
+  { capability: "deploy.registry-auth", feature: "features.registryAuth" },
 ] as const;
 
 export function helloFailure(err: unknown): ReadinessCheck {
   const row = (detail: string, hint: string): ReadinessCheck => ({
     id: "agent.hello",
     group: "agent",
-    label: "Agent handshake",
+    label: readinessText("labels.handshake"),
     severity: "fail",
     detail,
     hint,
@@ -91,7 +107,7 @@ export function versionCheck(agentVersion: string): ReadinessCheck {
   const base = {
     id: "agent.version",
     group: "agent" as const,
-    label: "Agent version",
+    label: readinessText("labels.version"),
   };
   if (!agentVersion)
     return {
@@ -116,7 +132,7 @@ export function featuresCheck(capabilities: string[]): ReadinessCheck {
   const base = {
     id: "agent.features",
     group: "agent" as const,
-    label: "Agent features",
+    label: readinessText("labels.features"),
   };
   if (capabilities.length === 0)
     return {
@@ -137,7 +153,9 @@ export function featuresCheck(capabilities: string[]): ReadinessCheck {
   return {
     ...base,
     severity: "warn",
-    detail: READINESS_DETAILS.featuresMissing(missing.map((f) => f.name)),
+    detail: READINESS_DETAILS.featuresMissing(
+      missing.map((f) => readinessText(f.feature)),
+    ),
     hint: READINESS_HINTS.updateAgent,
   };
 }
@@ -148,7 +166,7 @@ export function buildChecks(capabilities: string[]): ReadinessCheck[] {
       {
         id: "build.unknown",
         group: "build",
-        label: "Build methods",
+        label: readinessText("labels.build"),
         severity: "skip",
         detail: READINESS_MESSAGES.featuresUnknown,
         hint: READINESS_HINTS.updateAgent,

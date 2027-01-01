@@ -1,7 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 
-import { withRedeployMessages } from "./redeploy-message";
+import { createTranslator } from "next-intl";
+
+import { messagesFor } from "../i18n/catalog";
+import { deploymentTitle, withRedeployMessages } from "./redeploy-message";
 
 describe("withRedeployMessages", () => {
   const row = (id: string, commitSha: string, commitMessage: string) => ({
@@ -35,5 +38,32 @@ describe("withRedeployMessages", () => {
       { ...row("d1", "abc", "feat: other app"), appId: "prj_b" },
     ]);
     assert.equal(redeploy.commitMessage, "Redeploy of latest commit");
+  });
+});
+
+describe("deploymentTitle", () => {
+  const title = (locale: "en" | "it", commitMessage: string, commitSha = "") =>
+    deploymentTitle(
+      createTranslator({
+        locale,
+        messages: messagesFor(locale),
+        namespace: "deployments.titles",
+      }) as never,
+      { commitMessage, commitSha },
+    );
+
+  test("every title of Deplo's own is its English message, translated elsewhere", () => {
+    const own = Object.values(messagesFor("en").deployments.titles).map((m) =>
+      m.replace("{version}", "2.1.0").replace("{number}", "7"),
+    );
+    for (const m of own) assert.equal(title("en", m), m);
+    assert.equal(title("it", "Initial deployment"), "Primo deploy");
+    assert.equal(title("it", "Update to 2.1.0"), "Aggiornamento a 2.1.0");
+  });
+
+  test("a commit's message is never translated", () => {
+    assert.equal(title("it", "Update to 2.1.0", "abc"), "Update to 2.1.0");
+    assert.equal(title("it", "fix: rebuild"), "fix: rebuild");
+    assert.equal(title("it", "constructor"), "constructor");
   });
 });

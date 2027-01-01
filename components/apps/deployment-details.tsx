@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { useFormats } from "@/lib/i18n/format";
 import { type DeploymentDomain, DomainAlert } from "./deployment-domains";
 import { SHORTCUTS } from "./deployment-shortcuts";
+import { deploymentTitle } from "@/lib/deploy/redeploy-message";
 
 const row = "flex min-w-0 items-center gap-1.5";
 const icon = "size-3.5 shrink-0 text-muted-foreground";
@@ -86,6 +87,7 @@ export function DeploymentDetailsCard({
 }) {
   const t = useTranslations("deployments.details");
   const ts = useTranslations("shared.status");
+  const titles = useTranslations("deployments.titles");
   const f = useFormats();
   const [first, ...more] = domains;
   return (
@@ -230,7 +232,7 @@ export function DeploymentDetailsCard({
                     className="font-mono text-[13px]"
                   />
                 )}
-                <span className="truncate">{d.commitMessage}</span>
+                <span className="truncate">{deploymentTitle(titles, d)}</span>
               </p>
             </div>
           </Cell>

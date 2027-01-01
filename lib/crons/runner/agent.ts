@@ -6,6 +6,7 @@ import {
   AgentUnreachableError,
 } from "../../infra/agent-client/errors";
 import { connectCronAgent } from "../../infra/agent-client/preflight";
+import { userError } from "../../i18n/user-error";
 
 let connector: (serverId: string) => Promise<AgentConnection> =
   connectCronAgent;
@@ -27,6 +28,6 @@ export function __resetCronConnector(): void {
 export function agentMessage(e: unknown): string {
   if (e instanceof AgentCronUnsupportedError) return e.message;
   if (e instanceof AgentUnreachableError)
-    return `The server could not be reached: ${e.message}`;
+    return userError("crons.run.unreachable", { error: e.message }).message;
   return e instanceof Error ? e.message : String(e);
 }

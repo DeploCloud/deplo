@@ -27,6 +27,8 @@ import {
   type MoveStatusWorkload,
 } from "@/lib/data/deplo-move/target-status";
 import { resumeMoveSchedules } from "@/lib/data/deplo-move/schedules";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 // ADR-0035. The move code itself never authenticates anything here: only /api/deplo-move/* reads it.
 
@@ -125,10 +127,12 @@ const ReadinessRef = builder
     description: "Whether this Deplo can receive a Deplo move right now.",
     fields: (t) => ({
       ready: t.exposeBoolean("ready"),
-      reason: t.exposeString("reason", {
+      reason: t.string({
         nullable: true,
         description:
           "Why not, in one sentence: a move only goes into a fresh Deplo, one at a time.",
+        resolve: (r) =>
+          r.reason && localizeErrorText(currentLocale(), r.reason),
       }),
     }),
   });
@@ -220,10 +224,12 @@ const PreviewServerRef = builder
         description:
           "The servers here it may land on: one that runs apps for a workload server, one that builds for a build server, any for a storage one. Empty for a migration source.",
       }),
-      problem: t.exposeString("problem", {
+      problem: t.string({
         nullable: true,
         description:
           "What keeps the move from starting because of this server, in one sentence.",
+        resolve: (r) =>
+          r.problem && localizeErrorText(currentLocale(), r.problem),
       }),
     }),
   });
@@ -251,11 +257,15 @@ const PreviewRef = builder
           "This Deplo's servers an old server can land on. One the old Deplo also uses is never offered.",
         resolve: (p) => p.targets,
       }),
-      problems: t.exposeStringList("problems", {
+      problems: t.stringList({
+        resolve: (r) =>
+          r.problems.map((n) => localizeErrorText(currentLocale(), n)),
         description:
           "Everything that blocks the move with each server's `target`, each naming its server. startDeploMove refuses while any remains; a database clash goes with a map that separates them.",
       }),
-      warnings: t.exposeStringList("warnings", {
+      warnings: t.stringList({
+        resolve: (r) =>
+          r.warnings.map((n) => localizeErrorText(currentLocale(), n)),
         description: "Worth knowing, never blocking.",
       }),
       canStart: t.exposeBoolean("canStart"),
@@ -321,9 +331,10 @@ const StatusWorkloadRef = builder
         type: DeploMoveWorkloadStateEnum,
         resolve: (w) => w.state,
       }),
-      error: t.exposeString("error", {
+      error: t.string({
         description:
           "Why it failed or was left out, or for a copied one what was not copied. Empty otherwise.",
+        resolve: (r) => localizeErrorText(currentLocale(), r.error),
       }),
     }),
   });
@@ -334,9 +345,10 @@ const StatusRef = builder.objectRef<MoveStatus>("DeploMoveStatus").implement({
   fields: (t) => ({
     id: t.exposeID("id", { nullable: false }),
     state: t.field({ type: DeploMoveStateEnum, resolve: (s) => s.state }),
-    error: t.exposeString("error", {
+    error: t.string({
       description:
         "Why the move stopped, or a note left by a cancel or by finishing without the old Deplo. Empty otherwise.",
+      resolve: (r) => localizeErrorText(currentLocale(), r.error),
     }),
     steps: t.field({ type: [StepRef], resolve: (s) => s.steps }),
     servers: t.field({

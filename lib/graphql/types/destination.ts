@@ -28,6 +28,8 @@ import type {
 } from "@/lib/data/destinations/s3-test-report";
 import type { DestinationKind, S3Provider } from "@/lib/types/backup";
 import { destinationWhere } from "../../data/destinations/dto";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const DestinationStatusEnum = builder.enumType("DestinationStatus", {
   values: ["connected", "error", "unverified"] as const,
@@ -62,7 +64,12 @@ const BackupDestinationRef = builder
       }),
       createdAt: t.exposeString("createdAt"),
       lastTestAt: t.exposeString("lastTestAt", { nullable: true }),
-      lastTestError: t.exposeString("lastTestError", { nullable: true }),
+      lastTestError: t.string({
+        nullable: true,
+        resolve: (r) =>
+          r.lastTestError &&
+          localizeErrorText(currentLocale(), r.lastTestError),
+      }),
 
       provider: t.field({
         type: S3ProviderEnum,
@@ -193,7 +200,9 @@ const S3TestLogLineRef = builder
       "A line of the connection-test log, with the level to render it at.",
     fields: (t) => ({
       level: t.exposeString("level"),
-      text: t.exposeString("text"),
+      text: t.string({
+        resolve: (r) => localizeErrorText(currentLocale(), r.text),
+      }),
     }),
   });
 
@@ -207,7 +216,9 @@ const S3TestReportRef = builder
     fields: (t) => ({
       ok: t.exposeBoolean("ok"),
       never: t.exposeBoolean("never"),
-      error: t.exposeString("error"),
+      error: t.string({
+        resolve: (r) => localizeErrorText(currentLocale(), r.error),
+      }),
       startedAt: t.exposeString("startedAt"),
       durationMs: t.exposeInt("durationMs"),
       serverName: t.exposeString("serverName"),

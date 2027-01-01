@@ -8,7 +8,7 @@ import {
 interface NodeVersionInputProps {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
+  placeholder: string;
   id?: string;
   className?: string;
 }
@@ -30,7 +30,7 @@ async function loadNodeVersions(): Promise<VersionItem[]> {
 export function NodeVersionInput({
   value,
   onChange,
-  placeholder = "Default (auto-detect)",
+  placeholder,
   id,
   className,
 }: NodeVersionInputProps) {

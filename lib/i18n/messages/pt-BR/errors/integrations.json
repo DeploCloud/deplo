@@ -18,7 +18,8 @@
       "email": "Adicione primeiro um endereço de e-mail",
       "resend": "Adicione primeiro uma chave de API do Resend",
       "smtp": "Adicione primeiro um host SMTP"
-    }
+    },
+    "unreachable": "Não foi possível acessar o canal"
   },
   "push": {
     "badSubscription": "O navegador não devolveu uma assinatura utilizável",
@@ -63,7 +64,11 @@
     "refusedDetail": "O GitHub recusou a solicitação ({status}): {detail}",
     "repoTaken": "{owner} já tem um repositório chamado {name}, ou o GitHub recusou o nome. Escolha outro nome.",
     "publicUrlMissing": "Defina DEPLO_PUBLIC_URL com uma URL pública e acessível de fora (não localhost) para que o GitHub consiga acessar esta instância antes de conectar.",
-    "appNotFound": "GitHub App não encontrado"
+    "appNotFound": "GitHub App não encontrado",
+    "limited": "{who, select, anon {O limite por hora do GitHub para esta instância acabou.} raw {O GitHub está limitando os downloads desta instância.} user {O limite por hora do GitHub para a sua conta do GitHub acabou.} other {O limite por hora do GitHub para este GitHub App acabou.}}",
+    "limitedFor": "{who, select, anon {O limite por hora do GitHub para esta instância acabou.} raw {O GitHub está limitando os downloads desta instância.} user {O limite por hora do GitHub para a sua conta do GitHub acabou.} other {O limite por hora do GitHub para este GitHub App acabou.}} Ele é redefinido em {minutes, plural, one {# minuto} other {# minutos}}.",
+    "apiReturned": "A API do GitHub respondeu {status}",
+    "noAnswer": "O GitHub não respondeu."
   },
   "clone": {
     "unreachable": "O {brand} não conseguiu acessar {host}.",
@@ -76,5 +81,22 @@
     "downloadStatus": "{host} respondeu {status} quando o {brand} baixou o código.",
     "tooLargeDownload": "Este repositório é grande demais para copiar (no máximo {max} MiB de download).",
     "empty": "{repo} não tem arquivos em {ref}."
+  },
+  "access": {
+    "seeRepos": "ver seus repositórios",
+    "cloneCode": "clonar seu código para o build",
+    "deployOnPush": "fazer deploy automático quando você faz push",
+    "postPreview": "publicar o endereço da prévia na pull request",
+    "buildPreview": "criar uma prévia quando uma pull request é aberta",
+    "createRepo": "criar um novo repositório quando você faz deploy de um projeto por um botão Deploy",
+    "putCode": "colocar o código do projeto nesse novo repositório",
+    "listAndHook": "listar seus projetos e registrar o webhook de push",
+    "listAndClone": "listar e clonar seus repositórios",
+    "registerHook": "registrar o webhook de push para que um push faça deploy",
+    "appCannotSee": "O GitHub App vinculado a esta App não consegue ver {repo}. Adicione o repositório a essa instalação no GitHub, ou escolha outro GitHub App nas configurações da origem do deploy.",
+    "connectionCannotSee": "A conexão git vinculada a esta App não consegue ver {repo}. Dê ao token dela acesso ao repositório, ou escolha outra conexão nas configurações da origem do deploy.",
+    "notPublic": "{repo} não pode ser clonado de forma anônima: é privado ou não existe mais, e esta App não tem um GitHub App vinculado. Vincule um nas configurações da origem do deploy.",
+    "webhookNeedsPublicUrl": "Defina DEPLO_PUBLIC_URL com um endereço público para que seu provedor git consiga acessar esta instância.",
+    "cloneLimited": "O GitHub recusou o clone: vieram muitos desta instância."
   }
 }

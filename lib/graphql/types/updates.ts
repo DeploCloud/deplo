@@ -48,6 +48,8 @@ import {
 } from "@/lib/data/updates/auto";
 import { setCanaryReleases } from "@/lib/data/updates/release-channel";
 import { bareVersion } from "@/lib/version";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const StrandedServerRef = builder
   .objectRef<StrandedServer>("StrandedServer")
@@ -68,9 +70,10 @@ const UpdateStopRef = builder
       "A release this instance must install, and whose conditions it must meet, before it can update past it (ADR-0041).",
     fields: (t) => ({
       version: t.exposeString("version"),
-      reason: t.exposeString("reason", {
+      reason: t.string({
         description:
           "One plain sentence saying why Update offers what it does.",
+        resolve: (r) => localizeErrorText(currentLocale(), r.reason),
       }),
       waiting: t.exposeBoolean("waiting", {
         description:
@@ -96,9 +99,10 @@ const RefusedUpdateRef = builder
         description:
           "The version that was rolled back, `v`-prefixed. Null when the installer could not tell.",
       }),
-      reason: t.exposeString("reason", {
+      reason: t.string({
         description:
           "One plain sentence: the update stop to install first, or that the new version did not start.",
+        resolve: (r) => localizeErrorText(currentLocale(), r.reason),
       }),
       at: t.exposeString("at", {
         nullable: true,
@@ -207,9 +211,11 @@ const DevUpdateRef = builder.objectRef<DevUpdate>("DevUpdate").implement({
       description:
         "package.json's version at that commit, which it installs as.",
     }),
-    blocked: t.exposeString("blocked", {
+    blocked: t.string({
       nullable: true,
       description: "Why Update cannot install it yet. Null when it can.",
+      resolve: (r) =>
+        r.blocked && localizeErrorText(currentLocale(), r.blocked),
     }),
   }),
 });
@@ -280,7 +286,10 @@ const UpdateInfoRef = builder.objectRef<UpdateInfo>("UpdateInfo").implement({
       description:
         "Whether canary (pre-release) versions count as updates. Off: only stable releases do.",
     }),
-    error: t.exposeString("error", { nullable: true }),
+    error: t.string({
+      nullable: true,
+      resolve: (r) => r.error && localizeErrorText(currentLocale(), r.error),
+    }),
     dev: t.field({
       type: DevUpdateRef,
       nullable: true,
@@ -361,7 +370,10 @@ const ChangelogRef = builder
         type: [DeploReleaseRef],
         resolve: (c) => c.releases,
       }),
-      error: t.exposeString("error", { nullable: true }),
+      error: t.string({
+        nullable: true,
+        resolve: (r) => r.error && localizeErrorText(currentLocale(), r.error),
+      }),
     }),
   });
 
@@ -493,9 +505,11 @@ const UpdateLogEntryRef = builder
         nullable: true,
         description: "Who clicked Update. Null when no person did.",
       }),
-      reason: t.exposeString("reason", {
+      reason: t.string({
         nullable: true,
         description: "Why it rolled back or failed, in one plain sentence.",
+        resolve: (r) =>
+          r.reason && localizeErrorText(currentLocale(), r.reason),
       }),
       at: t.exposeString("at", { description: "When it started (ISO 8601)." }),
       finishedAt: t.exposeString("finishedAt", { nullable: true }),

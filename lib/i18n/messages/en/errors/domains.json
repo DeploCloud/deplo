@@ -80,5 +80,6 @@
     "invalidHost": "{label} must be a valid host name",
     "unresolved": "{label} could not be looked up. Check the name, or try again in a moment"
   },
-  "letsencryptLimit": "This team has reached its limit of {max} Let's Encrypt domains. Remove a certificate-backed domain, or add the domain with no certificate, before adding another."
+  "letsencryptLimit": "This team has reached its limit of {max} Let's Encrypt domains. Remove a certificate-backed domain, or add the domain with no certificate, before adding another.",
+  "importedNoCertificate": "{name} comes across with no certificate: this team has reached its limit of {max} Let's Encrypt domains."
 }

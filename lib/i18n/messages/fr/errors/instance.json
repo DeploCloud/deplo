@@ -7,7 +7,14 @@
     "runningBy": "{brand} est déjà en cours de mise à jour vers {kind, select, commit {le commit {ref}} other {la v{ref}}}, lancée par {actor}. Attendez la fin.",
     "hostNotServer": "La machine sur laquelle tourne {brand} ne fait pas partie de ses serveurs : {brand} ne peut pas se mettre à jour ici.",
     "startFailed": "{brand} n'a pas pu lancer la mise à jour",
-    "startFailedHere": "{brand} n'a pas pu lancer la mise à jour sur cette machine"
+    "startFailedHere": "{brand} n'a pas pu lancer la mise à jour sur cette machine",
+    "checkFailed": "La recherche de mises à jour a échoué",
+    "changelogUnreadable": "Impossible de lire l'historique des versions",
+    "commitsUnreadable": "Impossible de lire les commits",
+    "didNotStart": "La nouvelle version n'a pas démarré : {product} est revenu à celle qui était en place.",
+    "stoppedEarly": "La mise à jour s'est arrêtée avant le démarrage de la nouvelle version.",
+    "unfinished": "La mise à jour ne s'est pas terminée.",
+    "unfinishedLog": "La mise à jour ne s'est pas terminée. La machine a écrit le journal dans {path}."
   },
   "developerMode": {
     "needsCanary": "Pour le mode développeur, activez d'abord les versions canary.",
@@ -26,7 +33,11 @@
     "credentials": "L'adresse du panneau ne peut pas contenir de nom d'utilisateur ni de mot de passe",
     "path": "L'adresse du panneau est un hôte, sans chemin après",
     "ip": "L'adresse du panneau est un nom de domaine, pas une adresse IP. {brand} en génère un pour vous si vous n'en avez pas.",
-    "hostname": "« {host} » n'est pas un nom d'hôte valide"
+    "hostname": "« {host} » n'est pas un nom d'hôte valide",
+    "answered": "{url} a répondu {status} : elle ne mène pas encore à {brand}",
+    "somethingElse": "Quelque chose a répondu sur {url}, mais ce n'est pas cette instance de {brand}",
+    "silent": "{url} n'a pas répondu ({reason})",
+    "oldTunnel": "Cloudflare a encore l'ancien tunnel de {hostname} : {reason}. Supprimez-le là-bas."
   },
   "panel": {
     "notRouted": "Ce panneau n'est pas servi par un proxy que {brand} gère. Donnez-lui d'abord une adresse avec un domaine, ci-dessus.",
@@ -51,7 +62,12 @@
   "autoUpdates": {
     "hour": "Choisissez une heure entre 00:00 et 23:00.",
     "nothingToPostpone": "Il n'y a aucune mise à jour à reporter.",
-    "prereleaseLocked": "Choisissez d'abord le canal Canary : c'est le seul où les versions canary et les commits s'installent automatiquement."
+    "prereleaseLocked": "Choisissez d'abord le canal Canary : c'est le seul où les versions canary et les commits s'installent automatiquement.",
+    "gaveUp": "Elle a échoué {count, plural, one {# fois} other {# fois}} : {product} attend une version plus récente. Cliquez sur Mettre à jour pour réessayer.",
+    "skippedToday": "{error}. {product} réessaie à {time}.",
+    "skippedTomorrow": "{error}. {product} réessaie demain à {time}.",
+    "skippedOn": "{error}. {product} réessaie le {day} {month, select, Jan {janv.} Feb {févr.} Mar {mars} Apr {avr.} May {mai} Jun {juin} Jul {juil.} Aug {août} Sept {sept.} Oct {oct.} Nov {nov.} Dec {déc.} other {{month}}} à {time}.",
+    "skipsNight": "Saute la nuit du {day} {month, select, Jan {janv.} Feb {févr.} Mar {mars} Apr {avr.} May {mai} Jun {juin} Jul {juil.} Aug {août} Sept {sept.} Oct {oct.} Nov {nov.} Dec {déc.} other {{month}}} à {time} ({timezone})."
   },
   "branding": {
     "nameTooLong": "Le nom peut contenir au plus {max} caractères",
@@ -100,5 +116,33 @@
   },
   "betaOff": "« {label} » est une fonctionnalité bêta désactivée. Un administrateur de l'instance l'active dans Paramètres → Plateforme.",
   "networkLogDays": "Indiquez un nombre entier de jours de conservation des logs réseau, au moins 1.",
-  "betaUnknown": "Cette fonctionnalité bêta n'existe pas."
+  "betaUnknown": "Cette fonctionnalité bêta n'existe pas.",
+  "updateStop": {
+    "goalWaits": "{product} {goal} sera disponible dès que {here} aura fini de se préparer.",
+    "nextWaits": "La prochaine mise à jour attend que {here} ait fini de se préparer.",
+    "notAStop": "{product} {goal} doit venir après {stop}, qui ne peut pas y préparer {product}.",
+    "unchecked": "Impossible de vérifier ce qu'il faut à {product} {version} avant de l'installer.",
+    "stopFirst": "{product} {goal} doit venir après {stop} : Mettre à jour installe donc d'abord {stop}.",
+    "skipped": "{product} {goal} doit venir après {stop}, que cette instance a sautée.",
+    "unpublished": "{product} {goal} doit venir après {stop}, qui n'est pas publiée.",
+    "noPath": "{product} {goal} indique un chemin de mise à jour que {product} ne peut pas suivre."
+  },
+  "devBuild": {
+    "unchecked": "Impossible de vérifier ce qu'il faut au commit {commit} avant de l'installer.",
+    "older": "Le commit {commit} correspond à {product} {version}, plus ancien que {running}, la version en place ici. Suivez une autre branche, ou attendez que celle-ci rattrape son retard.",
+    "stopFirst": "Le commit {commit} doit venir après {stop}, que cette instance n'a pas encore passée.",
+    "databaseUnchecked": "Impossible de vérifier que {kind, select, commit {le commit {ref}} other {{product} {ref}}} fonctionne avec cette base de données.",
+    "databaseNewer": "Cette base de données a été modifiée par un commit plus récent que {kind, select, commit {le commit {ref}} other {{product} {ref}}}. Installez un commit plus récent, ou attendez la prochaine version."
+  },
+  "busy": {
+    "restore": "Une restauration était en cours",
+    "database": "Une base de données était en cours de modification",
+    "app": "Une App était en cours de modification",
+    "deploy": "Un deploy était en cours",
+    "backup": "Une sauvegarde était en cours",
+    "appUpdate": "Une App était en cours de mise à jour",
+    "cleanup": "Le nettoyage d'un serveur était en cours",
+    "migration": "Une migration était en cours",
+    "move": "Un déplacement de {product} était en cours"
+  }
 }

@@ -16,6 +16,7 @@ import {
 } from "../../version";
 import { readRefusedNote } from "../update-stops/refused";
 import { readUpdateStep, type UpdateStep } from "../update-stops/step";
+import { userError } from "../../i18n/user-error";
 
 // button: an admin clicked Update. host: the installer ran on the machine, outside Deplo.
 type UpdateTrigger = "button" | "automatic" | "host";
@@ -371,8 +372,9 @@ export function effectiveEntry(row: Row, now = Date.now()): UpdateLogEntry {
     ...entry,
     outcome: "failed",
     reason: row.logPath
-      ? `The update did not finish. The machine wrote the run to ${row.logPath}.`
-      : "The update did not finish.",
+      ? userError("instance.update.unfinishedLog", { path: row.logPath })
+          .message
+      : userError("instance.update.unfinished").message,
   };
 }
 

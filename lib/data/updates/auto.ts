@@ -11,7 +11,8 @@ import { requireActiveTeamId, requireInstanceAdmin } from "../../membership";
 import { installsAt } from "../../auto-updates/decide";
 import {
   nextSlotAt,
-  wallClock,
+  dayAndMonth,
+  daysAndClock,
   windowEndAfter,
 } from "../../auto-updates/window";
 import { canonicalTimezone } from "../servers/maintenance";
@@ -356,7 +357,11 @@ export async function postponeAutoUpdate(): Promise<UpdateInfo> {
     to: next,
     trigger: "automatic",
     actor: by.name,
-    reason: `Skips the night of ${wallClock(skipped, plan.timezone)} (${plan.timezone}).`,
+    reason: userError("instance.autoUpdates.skipsNight", {
+      ...dayAndMonth(skipped, plan.timezone),
+      time: daysAndClock(skipped, now, plan.timezone).time,
+      timezone: plan.timezone,
+    }).message,
   });
   return getUpdateInfo();
 }

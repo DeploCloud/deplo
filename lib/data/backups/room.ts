@@ -14,6 +14,7 @@ import {
 } from "../destinations/credentials";
 import { getServerById } from "../servers/roster";
 import { formatBytes } from "./format-bytes";
+import { userError } from "../../i18n/user-error";
 
 /** What a backup will write: an App's volumes as they are now, or a database's last dump. */
 async function expectedBytes(
@@ -77,8 +78,9 @@ export async function roomForBackup(
   if (check.freeBytes - need >= check.totalBytes / 10) return null;
   const name =
     (await getServerById(serverId))?.name ?? "The destination server";
-  return (
-    `${name} has ${formatBytes(check.freeBytes)} free, too little for this backup ` +
-    `(about ${formatBytes(need)}) and a tenth of its disk free, so it did not start`
-  );
+  return userError("backups.run.noRoom", {
+    server: name,
+    free: formatBytes(check.freeBytes),
+    needed: formatBytes(need),
+  }).message;
 }

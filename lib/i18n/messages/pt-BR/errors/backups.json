@@ -23,7 +23,10 @@
   "restore": {
     "running": "Já há uma restauração em andamento para {kind, select, app {este App} other {este banco de dados}} - espere terminar",
     "busy": "{kind, select, app {Este App está ocupado} other {Este banco de dados está ocupado}} com um deploy, uma mudança de servidor ou outra alteração - tente de novo quando terminar",
-    "neverDeployed": "Este App nunca teve um deploy no servidor dele, então não há onde restaurar. Faça deploy uma vez e depois restaure o backup por cima."
+    "neverDeployed": "Este App nunca teve um deploy no servidor dele, então não há onde restaurar. Faça deploy uma vez e depois restaure o backup por cima.",
+    "failed": "o agente informou que a restauração falhou",
+    "noResult": "o agente encerrou a restauração sem um resultado",
+    "interrupted": "a restauração foi interrompida antes de terminar"
   },
   "artifact": {
     "empty": "Esse arquivo está vazio.",
@@ -60,6 +63,43 @@
       "noValue": "\"{token}\" precisa de um valor, como {token}=true.",
       "unknown": "O {brand} não conhece \"{name}\". As flags que ele aplica são: {allowed}.",
       "notBoolean": "\"{name}\" aceita true ou false, não \"{value}\"."
+    },
+    "test": {
+      "failed": "O teste do destino falhou.",
+      "noServer": "Este destino não tem um servidor.",
+      "noProvisioned": "Nenhum servidor provisionado está disponível para verificar o bucket.",
+      "noAgent": "Nenhum agente capaz de fazer backups conseguiu verificar o bucket.",
+      "folderUntested": "\"{name}\" ainda não foi testado. Execute o teste para preparar a pasta de backup e verificar se dá para gravar nela.",
+      "bucketUntested": "\"{name}\" ainda não foi testado. Execute o teste para verificar o bucket.",
+      "folderReady": "A pasta está pronta e aceita gravação ({ms} ms)",
+      "bucketReady": "O bucket está acessível e aceita gravação ({ms} ms)",
+      "failedAfter": "O teste falhou após {ms} ms"
     }
+  },
+  "run": {
+    "noFile": "os dados da App não têm nenhum arquivo neste servidor, então o arquivo compactado não é um backup",
+    "emptyArchive": "o arquivo compactado não tem nenhum arquivo dos dados de {label}, então não é um backup",
+    "failed": "o agente informou que o backup falhou",
+    "movedAway": "cancelado pela mudança de {label} para {server}",
+    "canceledBy": "Cancelado por {actor}",
+    "interrupted": "Uma reinicialização do painel interrompeu a operação, marcada como falha.",
+    "targetDeleted": "A App ou o banco de dados dele foi excluído",
+    "deletedWhileRunning": "a App ou o banco de dados dele foi excluído durante a execução",
+    "noRoom": "{server} tem {free} livres, pouco para este backup (cerca de {needed}) e para deixar um décimo do disco livre, então ele não começou",
+    "noResult": "o agente encerrou o backup sem um resultado",
+    "corrupted": "O backup chegou corrompido: o que a origem gerou não corresponde ao que o servidor de destino guardou. Nada foi mantido.",
+    "incomplete": "O backup chegou incompleto: {sent} bytes foram enviados, mas {landed} chegaram.",
+    "destinationStopped": "o servidor de destino parou de receber o backup: {error}",
+    "noReason": "ele não informou o motivo",
+    "destinationRejected": "o servidor de destino recusou o backup",
+    "serverOffline": "{server}, {role, select, source {a origem} other {o destino}} deste backup, está offline. Verifique se a máquina está ligada e conectada à internet.",
+    "reservedVolume": "A App \"{slug}\" fixa o nome de volume \"{name}\", reservado ao {brand} (os que começam com \"deplo-\"). Use um nome seu, ou remova o nome explícito para que o {brand} crie um por App.",
+    "volumeVariable": "A App \"{slug}\" declara um volume cujo nome \"{name}\" usa uma variável do Compose que o {brand} não consegue resolver para um backup. Dê um nome literal em name: no arquivo compose, ou remova-o para que o {brand} o crie.",
+    "volumeInvalid": "A App \"{slug}\" declara um volume cujo nome \"{name}\" não é válido no Docker. Use letras, dígitos, '_', '.' ou '-' (começando com uma letra ou um dígito)."
+  },
+  "recoveryKey": {
+    "bucket": "bucket \"{bucket}\" em {endpoint}",
+    "folder": "{gone, select, yes {um servidor que não está mais na frota} other {{server}}}, em {folder}",
+    "managedFolder": "{gone, select, yes {um servidor que não está mais na frota} other {{server}}}, na pasta de backups gerenciada pelo agente"
   }
 }

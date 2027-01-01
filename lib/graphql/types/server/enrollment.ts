@@ -9,6 +9,8 @@ import {
   type ServerUninstall,
 } from "@/lib/data/servers/removal";
 import type { Server } from "@/lib/types/server";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 interface AddServerPayload {
   server: Server;
@@ -62,10 +64,11 @@ const ServerUninstallRef = builder
         description:
           "The host-side command, returned in both cases: on success so the operator can verify, on failure because it is then the only way through.",
       }),
-      error: t.exposeString("error", {
+      error: t.string({
         nullable: true,
         description:
           "Why the uninstall did not happen, or null. Surface it verbatim.",
+        resolve: (r) => r.error && localizeErrorText(currentLocale(), r.error),
       }),
       warning: t.exposeString("warning", {
         nullable: true,

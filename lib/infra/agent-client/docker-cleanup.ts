@@ -14,6 +14,7 @@ import {
   CLEANUP_SAFE_PRUNE_CAPABILITY,
   DOCKER_CLEANUP_CAPABILITY,
 } from "./hello-capabilities";
+import { userError } from "../../i18n/user-error";
 
 // An agent that ignores keep_per_slug falls back on the scalar and deletes the images rollback keeps.
 export function compensateKeepPerSlug(
@@ -105,13 +106,13 @@ export function normalizeCleanupResponse(
       items: [],
       skipped: true,
       error: sent.scopes.includes(scope)
-        ? "The server agent did not report this cleanup scope"
-        : "Update the server agent to enable this cleanup safely",
+        ? userError("servers.cleanup.scopeUnreported").message
+        : userError("servers.cleanup.scopeNeedsUpdate").message,
     });
   }
   const failures = results
     .filter((r) => r.error || r.skipped)
-    .map((r) => r.error || "A cleanup scope was skipped");
+    .map((r) => r.error || userError("servers.cleanup.scopeSkipped").message);
   return {
     ...response,
     results,

@@ -6,6 +6,7 @@ import { getDb } from "../../db/client";
 import { dockerCleanupRuns } from "../../db/schema/control-plane/docker-cleanup";
 import { nowIso } from "../../ids";
 import type { CleanupRunStatus, CleanupTrigger } from "./scopes";
+import { userError } from "../../i18n/user-error";
 
 export interface CleanupRunDTO {
   id: string;
@@ -89,7 +90,7 @@ export async function reconcileInFlightCleanupRuns(
     .update(dockerCleanupRuns)
     .set({
       status: "failed",
-      error: "Interrupted by a control-plane restart and marked failed.",
+      error: userError("backups.run.interrupted").message,
       finishedAt: nowIso(),
     })
     .where(

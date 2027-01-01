@@ -8,5 +8,6 @@
   "teamsLeft": "Quella migrazione ha ancora dei team da portare qui dal pannello. Completali prima: prendere le porte ferma quel pannello per sempre, e un token legge un solo team.",
   "dataLoss": "{count, plural, one {# servizio è arrivato senza i suoi dati} other {# servizi sono arrivati senza i loro dati}} ({services}). La presa di controllo ferma il vecchio pannello per sempre - i suoi volumi restano sul disco, ma nessuno li legge - quindi copia di nuovo i dati prima, o conferma che possono andare persi.",
   "portsTaken": "Le porte sono già di {brand}, quindi non c'è niente da restituire.",
-  "stopMigrationFirst": "Una migrazione è ancora in corso. Fermala prima, poi annulla la presa di controllo."
+  "stopMigrationFirst": "Una migrazione è ancora in corso. Fermala prima, poi annulla la presa di controllo.",
+  "agentSilent": "l'agente non ha risposto"
 }

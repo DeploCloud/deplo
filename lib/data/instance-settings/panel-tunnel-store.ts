@@ -7,6 +7,7 @@ import { decryptSecretOrThrow } from "../../crypto";
 import { getDb } from "../../db/client";
 import { instanceSettings } from "../../db/schema/control-plane/instance";
 import { saveInstanceSettings } from "./save";
+import { userError } from "../../i18n/user-error";
 
 const SETTINGS_ID = "default";
 
@@ -83,6 +84,9 @@ export async function retirePanelTunnel(
     return null;
   } catch (e) {
     const reason = e instanceof Error ? e.message : String(e);
-    return `Cloudflare still has the old tunnel for ${old.hostname}: ${reason}. Delete it there.`;
+    return userError("instance.panelAddress.oldTunnel", {
+      hostname: old.hostname,
+      reason,
+    }).message;
   }
 }

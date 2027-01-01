@@ -372,7 +372,14 @@
     "nudgeDescription": "Diese Backups sind verschlüsselt. Ohne diesen Schlüssel lassen sie sich nicht lesen, wenn du diese Instanz verlierst.",
     "saveFor": "Sichere den Wiederherstellungsschlüssel für {name}",
     "offerDescription": "Backups hier sind verschlüsselt. Dieser Schlüssel ist der einzige Weg, sie zu lesen, wenn du diese Instanz verlierst.",
-    "download": "Herunterladen"
+    "download": "Herunterladen",
+    "file": {
+      "title": "{brand}-Backups - Wiederherstellungsschlüssel für das Ziel \"{name}\"",
+      "keep": "Bewahre diese Datei außerhalb von {brand} auf. Ohne sie lassen sich die Backups an diesem Ziel nicht lesen, wenn diese Instanz verloren geht.",
+      "where": "Die Backups liegen hier: {where}",
+      "named": "Jedes heißt {path}",
+      "app": "Ein App-Backup wird nach volumes/, files/ und snapshot/ entpackt (compose.yml, env)."
+    }
   },
   "restore": {
     "pickFile": "Wähle eine Backup-Datei zum Wiederherstellen",

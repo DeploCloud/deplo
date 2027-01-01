@@ -109,7 +109,10 @@ export function EnvironmentCombobox({
       disabled={disabled}
       getKey={(r) => r.key}
       selectable={(r) => r.kind !== "project"}
-      matches={(r, q) => r.search.includes(q)}
+      matches={(r, q) =>
+        r.search.includes(q) ||
+        (r.kind === "none" && t("none").toLowerCase().includes(q))
+      }
       displayValue={(r) =>
         r.kind === "env" ? `${r.projectName} / ${r.name}` : t("none")
       }

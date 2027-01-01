@@ -132,7 +132,9 @@ async function probeAndRecord(
     .set({
       status,
       lastTestAt: startedAt,
-      lastTestError: ok ? null : error || "The destination probe failed.",
+      lastTestError: ok
+        ? null
+        : error || userError("backups.destination.test.failed").message,
       lastTestServerId: serverId,
       lastTestMs: durationMs,
       lastFreeBytes: freeBytes ?? d.lastFreeBytes,
@@ -205,7 +207,7 @@ async function checkStoreOnItsServer(d: BackupDestination): Promise<{
   if (!d.serverId) {
     return {
       ok: false,
-      error: "This destination has no server.",
+      error: userError("backups.destination.test.noServer").message,
       freeBytes: null,
       totalBytes: null,
       root: "",
@@ -243,7 +245,7 @@ async function checkOnAnyBackupAgent(
   );
   if (servers.length === 0) {
     throw new AgentUnreachableError(
-      "No provisioned server is available to verify the bucket.",
+      userError("backups.destination.test.noProvisioned").message,
     );
   }
   let lastUnsupported: Error | null = null;
@@ -284,7 +286,7 @@ async function checkOnAnyBackupAgent(
     lastUnsupported ??
     lastUnreachable ??
     new AgentUnreachableError(
-      "No backup-capable agent could verify the bucket.",
+      userError("backups.destination.test.noAgent").message,
     )
   );
 }

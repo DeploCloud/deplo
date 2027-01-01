@@ -491,7 +491,10 @@ export function deliveryReason(e: unknown): string {
       if (part && !seen.includes(part)) seen.push(part);
     cur = (cur as { cause?: unknown }).cause;
   }
-  return seen.join(" - ") || "The channel could not be reached";
+  return (
+    seen.join(" - ") ||
+    userError("integrations.notifications.unreachable").message
+  );
 }
 
 // Any member may know whether the team sends phone alerts; the channel itself stays behind manage_notifications.

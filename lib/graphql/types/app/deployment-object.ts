@@ -13,6 +13,8 @@ import {
 import { rollbackModeFor } from "@/lib/data/deployments/rollback";
 import { screenshotCapturedAt } from "@/lib/data/deployments/screenshot";
 import type { Deployment, LogLine } from "@/lib/types/deployment";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const LogLevelEnum = builder.enumType("LogLevel", {
   values: ["info", "warn", "error", "debug", "command", "success"] as const,
@@ -85,9 +87,11 @@ export const DeploymentRef = builder
         description:
           "While `queued` because GitHub held it up: when the queue starts it again by itself. A cancel drops the wait.",
       }),
-      waitReason: t.exposeString("waitReason", {
+      waitReason: t.string({
         nullable: true,
         description: "What GitHub said when it held this deployment up.",
+        resolve: (r) =>
+          r.waitReason && localizeErrorText(currentLocale(), r.waitReason),
       }),
       readyAt: t.exposeString("readyAt", { nullable: true }),
       buildDurationMs: t.exposeInt("buildDurationMs", { nullable: true }),

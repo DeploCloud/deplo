@@ -122,7 +122,8 @@
     "title": "Réplicas",
     "info": "Copias de la App en este servidor, con los visitantes repartidos entre ellas.",
     "saved": "{count, plural, one {# réplica} other {# réplicas}} desde el próximo deploy",
-    "memoryNote": "Durante un momento, un deploy usa el doble de memoria mientras arrancan las réplicas nuevas."
+    "memoryNote": "Durante un momento, un deploy usa el doble de memoria mientras arrancan las réplicas nuevas.",
+    "agentTooOld": "El agente de este servidor es demasiado antiguo para ejecutar más de una réplica de una App. {brand} lo actualiza por su cuenta."
   },
   "buildCache": {
     "title": "Caché del build",

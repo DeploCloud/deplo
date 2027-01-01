@@ -8,5 +8,6 @@
   "teamsLeft": "Bei dieser Migration sind noch Teams aus dem Panel zu übernehmen. Schließe sie zuerst ab: Die Übernahme der Ports stoppt dieses Panel endgültig, und ein Token liest nur ein Team.",
   "dataLoss": "{count, plural, one {# Dienst ist ohne seine Daten angekommen} other {# Dienste sind ohne ihre Daten angekommen}} ({services}). Die Übernahme stoppt das alte Panel endgültig - seine Volumes bleiben auf der Festplatte, aber nichts liest sie mehr. Kopiere die Daten zuerst erneut oder bestätige, dass sie verloren gehen dürfen.",
   "portsTaken": "Die Ports gehören schon {brand}, also gibt es nichts zurückzugeben.",
-  "stopMigrationFirst": "Eine Migration läuft noch. Stoppe sie zuerst und brich dann die Übernahme ab."
+  "stopMigrationFirst": "Eine Migration läuft noch. Stoppe sie zuerst und brich dann die Übernahme ab.",
+  "agentSilent": "der Agent hat nicht geantwortet"
 }

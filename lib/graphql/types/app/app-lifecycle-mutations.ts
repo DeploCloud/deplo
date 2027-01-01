@@ -6,6 +6,8 @@ import { stopApp, startApp, rebuildApp } from "@/lib/data/apps/lifecycle";
 import { DELETE_EMPTY_TEAM } from "../delete-empty-team";
 import { transferAppToTeam } from "@/lib/data/apps/team-transfer";
 import { reloadApp as reapplyRouting } from "@/lib/data/deployments/stack-actions";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const BulkAppActionEnum = builder.enumType("BulkAppAction", {
   description:
@@ -26,7 +28,10 @@ const BulkAppActionResultRef = builder
     fields: (t) => ({
       ok: t.exposeInt("ok"),
       failed: t.exposeInt("failed"),
-      error: t.exposeString("error", { nullable: true }),
+      error: t.string({
+        nullable: true,
+        resolve: (r) => r.error && localizeErrorText(currentLocale(), r.error),
+      }),
     }),
   });
 

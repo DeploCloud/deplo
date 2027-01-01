@@ -25,7 +25,9 @@
     "deploHost": "{server} é o servidor onde o próprio {brand} roda. Ele não pode ser removido, porque isso deixaria este painel sem o servidor dele.",
     "failed": "Não foi possível remover {server}, que continua conectado: {error}",
     "notMigrationSource": "{server} é um servidor da sua frota, não uma origem de migração. Remova-o na página dele se quiser excluí-lo.",
-    "stranded": "{names}{more, plural, =0 {} one { e mais um} other { e mais #}} {count, plural, one {ainda estava sendo movido} other {ainda estavam sendo movidos}} de {server}: os dados ainda estão nesse servidor e o {brand} não os acompanha mais. Copie-os para outro lugar antes de desinstalar com --purge-data."
+    "stranded": "{names}{more, plural, =0 {} one { e mais um} other { e mais #}} {count, plural, one {ainda estava sendo movido} other {ainda estavam sendo movidos}} de {server}: os dados ainda estão nesse servidor e o {brand} não os acompanha mais. Copie-os para outro lugar antes de desinstalar com --purge-data.",
+    "beingDeleted": "Sendo excluído",
+    "beingCreated": "Ainda sendo criado"
   },
   "teamAccess": {
     "stillUsed": "Estas equipes ainda têm Apps, bancos de dados ou destinos de backup neste servidor: {teams}. Mova ou exclua tudo isso antes de revogar o acesso da equipe."
@@ -55,7 +57,12 @@
   },
   "cleanup": {
     "migrationSource": "{server} é uma origem de migração - o {brand} não libera espaço em uma máquina da qual só está importando.",
-    "running": "Já há uma limpeza em andamento em {server}"
+    "running": "Já há uma limpeza em andamento em {server}",
+    "neverProvisioned": "{server} ainda não foi provisionado: o agente nunca se conectou. Termine de provisionar o servidor e depois limpe o Docker.",
+    "agentFailed": "o agente informou que a limpeza falhou",
+    "scopeUnreported": "O agente do servidor não informou sobre esta parte da limpeza",
+    "scopeNeedsUpdate": "Atualize o agente do servidor para usar esta limpeza com segurança",
+    "scopeSkipped": "Uma parte da limpeza foi pulada"
   },
   "agent": {
     "notProvisioned": "Este servidor ainda não está configurado. Conclua a configuração antes de atualizar o agente dele.",
@@ -93,7 +100,10 @@
     "untrusted": "O certificado do agente não é aquele em que o {brand} confia para este servidor. Gere um novo comando de instalação e execute-o no servidor para configurá-lo de novo.",
     "certExpired": "O certificado do agente expirou (ou ainda não é válido). O servidor está no ar - execute o comando de instalação nele de novo para renovar o certificado.",
     "timedOut": "Este servidor não respondeu a tempo - ele pode estar sobrecarregado ou inacessível.",
-    "offline": "Este servidor está offline. Verifique se a máquina está ligada e conectada à internet."
+    "offline": "Este servidor está offline. Verifique se a máquina está ligada e conectada à internet.",
+    "contract": "Este servidor tem uma versão com a qual o {brand} não consegue se comunicar. O {brand} o atualiza sozinho.",
+    "agentError": "O servidor respondeu com um erro. Verifique de novo; se continuar falhando, veja o status do servidor em Servidores.",
+    "dockerDown": "O agente está ativo, mas o Docker está inacessível: os deploys neste servidor vão falhar."
   },
   "readinessMigrationSource": "{server} é uma origem de migração - nenhum deploy é feito nele, então não há prontidão para verificar.",
   "hosting": {
@@ -128,5 +138,117 @@
     "time": "Informe uma data e hora válidas.",
     "window": "Pesquise de 1 minuto a 24 horas antes e depois.",
     "port": "Uma porta é um número de 1 a 65535."
-  }
+  },
+  "readiness": {
+    "labels": {
+      "agentInstalled": "Agente instalado",
+      "handshake": "Resposta do agente",
+      "protocol": "Protocolo do agente",
+      "version": "Versão do agente",
+      "features": "Recursos do agente",
+      "docker": "Docker Engine",
+      "traefik": "Proxy Traefik",
+      "port80": "Porta 80 (HTTP)",
+      "port443": "Porta 443 (HTTPS)",
+      "disk": "Espaço livre em disco",
+      "build": "Métodos de build",
+      "image": "Imagem pronta",
+      "stack": "Stack do Compose",
+      "teamAccess": "Acesso das equipes",
+      "concurrency": "Deploys simultâneos"
+    },
+    "supported": {
+      "dockerfile": "O agente suporta builds com Dockerfile.",
+      "image": "O agente suporta executar uma imagem pronta do jeito que ela está.",
+      "compose": "O agente suporta stacks do Compose com vários serviços.",
+      "composeSource": "O agente suporta fazer build e executar o arquivo do Docker Compose do seu repositório.",
+      "railpack": "O agente suporta builds com Railpack. O Railpack e o BuildKit rodam em contêineres temporários, baixados no primeiro build - nada é instalado no host."
+    },
+    "features": {
+      "metrics": "métricas do host",
+      "containerStats": "monitoramento por App",
+      "checkport": "verificação de portas do host",
+      "backup": "backups",
+      "selfUpdate": "atualização automática do agente",
+      "volumeCopy": "mover dados entre servidores",
+      "volumeCopyHardened": "importação protegida de dados",
+      "filesCopy": "mover arquivos das Apps entre servidores",
+      "registryAuth": "registries privados de imagens"
+    },
+    "messages": {
+      "notProvisioned": "Este servidor ainda não tem um agente instalado: nada se conectou ainda, então não há o que verificar no host.",
+      "contract": "O agente usa uma versão do protocolo sem suporte, então o resto do que ele informa não é confiável.",
+      "agentError": "O servidor respondeu com um erro. Rode a verificação de novo; se continuar falhando, veja o status do servidor em Servidores.",
+      "offline": "Este servidor está offline.",
+      "timedOut": "O agente não respondeu dentro do prazo da verificação.",
+      "featuresUnknown": "Este agente não informa quais recursos suporta: ele é anterior à lista de recursos.",
+      "dockerDown": "O agente está ativo, mas o Docker não respondeu. Não dá para fazer build nem executar nada neste servidor.",
+      "traefikDown": "Nenhum contêiner do Traefik em execução foi encontrado neste host. As Apps com deploy aqui iniciam, mas os domínios delas não respondem.",
+      "traefikUnknown": "O Docker está inacessível, então o agente não conseguiu ver se há um contêiner do Traefik em execução.",
+      "metricsUnavailable": "O agente não enviou as métricas do host, então o espaço livre em disco não foi verificado.",
+      "diskUnmeasured": "O agente não conseguiu medir o sistema de arquivos do host, então o espaço livre em disco não foi verificado.",
+      "noTeamAccess": "Nenhuma equipe pode fazer deploy neste servidor: o acesso é restrito e nenhuma equipe o recebeu ainda."
+    },
+    "hints": {
+      "installAgent": "Execute o comando de instalação no host (Ações do servidor → Mostrar o comando de instalação). O agente se conecta e se configura sozinho.",
+      "reissue": "Gere de novo o comando de instalação deste servidor (Ações do servidor → Reinstalar o agente do servidor) e execute-o no host.",
+      "agentLogs": "Verifique se a máquina está ligada e conectada à internet, e se o serviço deplo-agent está em execução nela.",
+      "offline": "Verifique se a máquina está ligada e conectada à internet.",
+      "updateAgent": "O {brand} atualiza este servidor sozinho; rode a verificação de novo quando terminar.",
+      "startDocker": "Instale o Docker no host, ou inicie-o (systemctl start docker), e rode a verificação de novo.",
+      "installTraefik": "Normal em um host só de bancos de dados ou tarefas em segundo plano. Caso contrário, execute de novo o comando de instalação no host: ele inicia o Traefik.",
+      "publishWebPorts": "O Traefik está em execução, mas não publica as portas web. Confira as portas dele no host e execute de novo o comando de instalação para que ele as abra.",
+      "freeWebPort": "Pare o que ocupa a porta no host e execute de novo o comando de instalação para que o Traefik possa usá-la.",
+      "freeDisk": "Libere espaço no host: remova imagens e caches de build sem uso (docker system prune -af).",
+      "retry": "Rode a verificação de novo; se continuar falhando, veja os logs do agente no host.",
+      "grantTeamAccess": "Dê acesso a uma equipe (Ações do servidor → Acesso das equipes) ou abra o servidor para todas as equipes."
+    },
+    "details": {
+      "helloOk": "O agente respondeu ao vivo pela conexão fixada e autenticada dos dois lados.",
+      "contractOk": "O agente usa o protocolo V1, o esperado aqui.",
+      "versionUnreported": "O agente não informou a versão.",
+      "versionUncomparable": "O agente informa a versão \"{version}\".",
+      "versionRunning": "O agente usa a v{version}.",
+      "featuresAllSupported": "Este agente suporta todos os recursos que o {brand} usa: backups, métricas do host, verificação de portas, atualização automática do agente e mover dados entre servidores.",
+      "featuresMissing": "Este agente não suporta {count, plural, one {# recurso} other {# recursos}} que o {brand} usa ({names}). O deploy das Apps continua funcionando aqui, mas {count, plural, one {esse recurso não funciona} other {esses recursos não funcionam}} neste servidor.",
+      "dockerOk": "O Docker respondeu no host.",
+      "dockerOkVersion": "O Docker respondeu no host - versão {version}.",
+      "dockerSkippedStorageOnly": "Este servidor só guarda backups, então o Docker não está instalado. Nenhum deploy é feito aqui.",
+      "traefikSkippedBuildOnly": "Este servidor só faz build de imagens, então não há proxy instalado. Nenhum tráfego chega aqui.",
+      "traefikOk": "Há um contêiner com \"traefik\" na imagem ou no nome em execução neste host: pode ser um proxy que liga as Apps aos domínios delas. Daqui o {brand} não consegue verificar se é o que ele instalou nem se está na rede do {brand}.",
+      "portHeldWithTraefik": "A porta {port} está em uso no host e há um contêiner do Traefik em execução: é provável que seja o Traefik usando-a.",
+      "portHeldNoTraefik": "A porta {port} já está em uso no host, mas não há contêiner do Traefik em execução. Outro processo ocupa a porta web, então o Traefik não pode usá-la.",
+      "portHeldTraefikUnknown": "A porta {port} está em uso no host.",
+      "portFreeWithTraefik": "Nada está escutando na porta {port}, embora haja um contêiner do Traefik em execução: ele está ativo, mas não publica as portas web, então os domínios das Apps deste servidor não respondem.",
+      "portFreeNoTraefik": "Nada está escutando na porta {port}: é o esperado, porque não há contêiner do Traefik em execução neste host.",
+      "portFreeTraefikUnknown": "Nada está escutando na porta {port}.",
+      "portUnsupported": "O agente deste servidor é antigo demais para testar as portas do host, então a porta {port} não foi verificada.",
+      "portFailed": "Não foi possível verificar a porta {port} no host.",
+      "portSkipped": "A porta {port} não foi verificada.",
+      "diskOk": "O sistema de arquivos raiz do host está {pct}% cheio ({free} livres).",
+      "diskLow": "O sistema de arquivos raiz do host está {pct}% cheio ({free} livres). Builds e downloads de imagens podem começar a falhar.",
+      "diskCritical": "O sistema de arquivos raiz do host está {pct}% cheio ({free} livres). Um build ou o download de uma imagem quase certamente vai falhar.",
+      "buildMissing": "O agente deste servidor não suporta builds do tipo {label}: ele é anterior a esse recurso. Uma App deste servidor que use esse método vai falhar.",
+      "teamsAll": "Todas as equipes podem fazer deploy neste servidor.",
+      "teamsSome": "{count, plural, one {# equipe pode} other {# equipes podem}} fazer deploy neste servidor.",
+      "concurrency": "Este servidor executa {count, plural, one {um deploy} other {até # deploys}} por vez."
+    },
+    "summary": {
+      "provisioning": "Nenhum agente se conectou ainda para este servidor: execute o comando de instalação dele no host.",
+      "notReady": "Não está pronto para deploy: {count, plural, one {# verificação falhou} other {# verificações falharam}}.",
+      "degraded": "Os deploys vão funcionar, mas {count, plural, one {# verificação precisa} other {# verificações precisam}} de atenção.",
+      "ready": "Pronto para deploy: todas as verificações passaram.",
+      "readySkipped": "Os deploys devem funcionar: {passes, plural, one {# verificação passou} other {# verificações passaram}}, {skips, plural, one {# não pôde ser feita} other {# não puderam ser feitas}}."
+    }
+  },
+  "agentUpdate": {
+    "deployRunning": "Há um deploy em andamento nele; o {brand} o atualiza quando terminar.",
+    "releaseNotReady": "O agente do servidor a instalar ainda não está pronto.",
+    "copyRunning": "Há um backup, uma restauração ou uma cópia em andamento nele; o {brand} o atualiza quando terminar.",
+    "stillOld": "{seconds, plural, one {# segundo} other {# segundos}} depois de receber a v{target} ele ainda usava a v{before}, então o novo agente do servidor não iniciou ou voltou atrás. O {brand} parou de atualizar os outros servidores.",
+    "noAnswer": "Ele recebeu o novo agente do servidor, mas não respondeu em {seconds, plural, one {# segundo} other {# segundos}}. O {brand} parou de atualizar os outros servidores.",
+    "wrongVersion": "Ele voltou na v{version}, não na v{target}.",
+    "didNotHold": "Ele voltou na v{version}, mas {answered, select, no {parou de responder} other {respondeu na v{answered}, não na v{version},}} no primeiro minuto. O {brand} parou de atualizar os outros servidores."
+  },
+  "restartedHalfway": "parou, mas não iniciou de novo: {error}"
 }

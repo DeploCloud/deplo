@@ -40,6 +40,8 @@ import {
 import type { ResourceLimitsInput } from "@/lib/data/apps/resources";
 import { hasCapability, memberHoldsTeamWide } from "@/lib/membership";
 import { userError } from "../../i18n/user-error";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 export const DatabaseStatusEnum = builder.enumType("DatabaseStatus", {
   values: ["running", "stopped", "provisioning", "error"] as const,
@@ -65,9 +67,10 @@ export const DatabaseRef = builder
           "Uploaded display logo as an image data-URI, or null to fall back to " +
           "the engine's own brand mark (which is what the UI draws by default).",
       }),
-      dataCopyError: t.exposeString("dataCopyError", {
+      dataCopyError: t.string({
         description:
           "Why this database's data did not arrive, when a migration tried to copy it and could not. Empty in the common case. While it is set, restarting and redeploying are refused: an engine started on the emptied volume initialises a NEW database over the old one's place. `startWithoutMigratedData` accepts that; `wipeDatabase` also clears it, since a factory reset makes the empty volume the intended state.",
+        resolve: (r) => localizeErrorText(currentLocale(), r.dataCopyError),
       }),
       type: t.field({ type: DatabaseTypeEnum, resolve: (d) => d.type }),
       version: t.exposeString("version"),
@@ -211,9 +214,11 @@ const HostPortCheckRef = builder
       inUse: t.exposeIntList("inUse", {
         description: "The subset of the requested ports that is taken.",
       }),
-      reason: t.exposeString("reason", {
+      reason: t.string({
         nullable: true,
         description: "Why the check could not run. Null when it did.",
+        resolve: (r) =>
+          r.reason && localizeErrorText(currentLocale(), r.reason),
       }),
     }),
   });

@@ -80,5 +80,6 @@
     "invalidHost": "{label} doit être un nom d'hôte valide",
     "unresolved": "{label} : adresse introuvable. Vérifiez le nom ou réessayez dans un instant"
   },
-  "letsencryptLimit": "Cette équipe a atteint sa limite de {max} domaines Let's Encrypt. Pour en ajouter un autre, retirez d'abord un domaine avec certificat, ou ajoutez le nouveau sans certificat."
+  "letsencryptLimit": "Cette équipe a atteint sa limite de {max} domaines Let's Encrypt. Pour en ajouter un autre, retirez d'abord un domaine avec certificat, ou ajoutez le nouveau sans certificat.",
+  "importedNoCertificate": "{name} arrive sans certificat : cette équipe a atteint sa limite de {max} domaines Let's Encrypt."
 }

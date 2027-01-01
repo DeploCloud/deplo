@@ -100,7 +100,19 @@
     "loading": "Carregando Apps",
     "hideContainers": "Ocultar contêineres",
     "showContainers": "Mostrar contêineres",
-    "app": "App"
+    "app": "App",
+    "containerStates": {
+      "created": "criado",
+      "running": "em execução",
+      "paused": "pausado",
+      "restarting": "reiniciando",
+      "removing": "sendo removido",
+      "exited": "encerrado",
+      "dead": "morto",
+      "healthy": "saudável",
+      "unhealthy": "com problemas",
+      "starting": "iniciando"
+    }
   },
   "usage": {
     "cpu": "CPU",

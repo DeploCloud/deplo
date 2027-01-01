@@ -44,15 +44,14 @@ export async function downloadRecoveryKey(
     );
     const key = data.destinationRecoveryKey;
     const body =
-      `# Deplo backups - recovery key for the destination "${key.name}"\n` +
-      `# Keep this somewhere outside Deplo. Without it, the backups at this\n` +
-      `# destination cannot be read if this instance is lost.\n` +
+      `# ${t("file.title", { name: key.name })}\n` +
+      `# ${t("file.keep")}\n` +
       `#\n` +
       `#   age -d -i deplo-recovery-key.txt backup.tar.gz.age > backup.tar.gz\n` +
       `#\n` +
-      `# The backups are kept at: ${key.where}\n` +
-      `# Each one is named deplo/<team>/<app|database>/<id>/<when>-<run>.<ext>.age\n` +
-      `# An app backup unpacks to volumes/, files/ and snapshot/ (compose.yml, env).\n` +
+      `# ${t("file.where", { where: key.where })}\n` +
+      `# ${t("file.named", { path: "deplo/<team>/<app|database>/<id>/<when>-<run>.<ext>.age" })}\n` +
+      `# ${t("file.app")}\n` +
       `#\n` +
       `# public key: ${key.recipient}\n` +
       `${key.identity}\n`;

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Rocket } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import {
@@ -12,7 +12,10 @@ import {
 } from "@/lib/data/git/connections";
 import { providerFor } from "@/lib/git/providers/registry";
 import { gitProviderChoices } from "@/lib/git/provider-choices";
-import { requiredAccess } from "@/lib/git/provider-access";
+import {
+  requiredAccess,
+  type AccessRequirement,
+} from "@/lib/git/provider-access";
 import { repoCloneRefusal } from "@/lib/git/repo-access";
 import {
   canExposePorts,
@@ -29,6 +32,7 @@ import { DeploymentSettingsForm } from "@/components/apps/settings/deployment-se
 import { CapabilityFieldset } from "@/components/apps/app-capabilities";
 import { appBuildsItsOwnImage, usesComposeStack } from "@/lib/utils";
 import type { GitProviderId } from "@/lib/types/git";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 
 export async function generateMetadata() {
   const t = await getTranslations("appSettings");
@@ -63,7 +67,15 @@ export default async function AppDeploymentSettingsPage(
     );
 
   const installations = await listGithubInstallations();
-  const connections = await listGitConnections();
+  const locale = await getLocale();
+  const inLocale = (r: AccessRequirement) => ({
+    ...r,
+    unlocks: localizeErrorText(locale, r.unlocks),
+  });
+  const connections = (await listGitConnections()).map((c) => ({
+    ...c,
+    healthError: localizeErrorText(locale, c.healthError),
+  }));
 
   const providerTriggers =
     project.source === "github" ||
@@ -123,16 +135,28 @@ export default async function AppDeploymentSettingsPage(
           connections={connections}
           providers={gitProviderChoices()}
           isInstanceAdmin={await isInstanceAdmin()}
-          webhook={webhook}
-          repoAccess={repoAccess}
-          cloneRefusal={cloneRefusal}
+          webhook={
+            webhook && {
+              ...webhook,
+              error: localizeErrorText(locale, webhook.error),
+            }
+          }
+          repoAccess={
+            repoAccess && {
+              ...repoAccess,
+              missing: repoAccess.missing.map(inLocale),
+            }
+          }
+          cloneRefusal={cloneRefusal && localizeErrorText(locale, cloneRefusal)}
           canManageGit={canManageGit}
           rollbackKeep={
             appBuildsItsOwnImage(project) ? project.rollbackKeep : null
           }
           connectionAccess={
             project.repo?.connectionId
-              ? requiredAccess(project.repo.provider as GitProviderId)
+              ? requiredAccess(project.repo.provider as GitProviderId).map(
+                  inLocale,
+                )
               : []
           }
           needsDedicatedIp={needsDedicatedIp}

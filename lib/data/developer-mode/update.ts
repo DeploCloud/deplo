@@ -14,6 +14,7 @@ import {
 import { behindDatabase } from "./release-fit";
 import { developerMode } from "./settings";
 import type { DeploRead } from "../updates/deplo-github";
+import { userError } from "../../i18n/user-error";
 
 let devBuild = DEPLO_DEV_BUILD;
 
@@ -40,7 +41,10 @@ async function devView(read: DeploRead): Promise<DevView | null> {
   if (!mode.enabled && !devBuild) return null;
   const listed = mode.enabled
     ? await listDevBuilds(mode.branch, read).catch((e: unknown) => ({
-        error: e instanceof Error ? e.message : "Could not read the commits",
+        error:
+          e instanceof Error
+            ? e.message
+            : userError("instance.update.commitsUnreadable").message,
       }))
     : { builds: [], order: [] };
   const ok = "error" in listed ? { builds: [], order: [] } : listed;

@@ -56,6 +56,7 @@ import {
   NewRepoGoneArt,
   NewTemplateGoneArt,
 } from "@/components/art/apps";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 
 export async function generateMetadata() {
   const t = await getTranslations("newApp");
@@ -237,7 +238,12 @@ export default async function NewAppPage(props: PageProps<"/[team]/new">) {
     listServerChoices(),
     listBuildServerChoices(),
     listGithubInstallations(),
-    listGitConnections(),
+    listGitConnections().then((all) =>
+      all.map((c) => ({
+        ...c,
+        healthError: localizeErrorText(locale, c.healthError),
+      })),
+    ),
     listSharedVars().catch(() => []),
     isInstanceAdmin(),
     cloneSource

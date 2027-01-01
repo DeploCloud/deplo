@@ -76,7 +76,10 @@
     "serverFor": "Server hier für {name}",
     "chooseServer": "Server auswählen",
     "thisMachine": "{name} (diese Maschine)",
-    "staysOld": "Bleibt beim alten {brand}"
+    "staysOld": "Bleibt beim alten {brand}",
+    "clashDatabase": "{database} (auf {server})",
+    "clash": "Die Datenbanken {databases} antworten {count, plural, =2 {beide} other {alle}} unter {host} und können sich {server} daher nicht teilen: Wähle hier einen anderen Server für {from}.",
+    "oneServerHere": "einen Server hier"
   },
   "progress": {
     "title": {

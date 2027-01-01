@@ -60,21 +60,17 @@ export function daysAndClock(
   };
 }
 
-/** "at 03:00", "tomorrow at 02:00", "on 6 Nov at 02:00": English, for the log's own text. */
-export function describeAt(at: Date, now: Date, tz: string): string {
-  const { days, time } = daysAndClock(at, now, tz);
-  if (days <= 0) return `at ${time}`;
-  if (days === 1) return `tomorrow at ${time}`;
-  return `on ${wallClock(at, tz)}`;
-}
-
-/** "6 Nov at 02:00": for text that is read long after it was written. */
-export function wallClock(at: Date, tz: string): string {
-  const p = zoneParts(at, tz);
-  const day = new Intl.DateTimeFormat("en-GB", {
+/** "6" and "Nov", for text that is read long after it was written. */
+export function dayAndMonth(
+  at: Date,
+  tz: string,
+): { day: string; month: string } {
+  const [day, month] = new Intl.DateTimeFormat("en-GB", {
     timeZone: tz,
     day: "numeric",
     month: "short",
-  }).format(at);
-  return `${day} at ${pad(p.H)}:${pad(p.M)}`;
+  })
+    .format(at)
+    .split(" ");
+  return { day: day!, month: month! };
 }

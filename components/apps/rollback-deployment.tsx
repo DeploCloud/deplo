@@ -17,6 +17,7 @@ import {
 } from "@/components/apps/app-capabilities";
 import { CompactLabel } from "@/components/shared/compact-label";
 import { gqlAction } from "@/lib/graphql-client";
+import { deploymentTitle } from "@/lib/deploy/redeploy-message";
 
 export function RollbackDialog({
   open,
@@ -36,11 +37,14 @@ export function RollbackDialog({
   rebuild?: boolean;
 }) {
   const t = useTranslations("app.rollback");
+  const titles = useTranslations("deployments.titles");
   const router = useRouter();
   const commit = commitSha ? (
     <>
       <span className="font-mono">{commitSha.slice(0, 7)}</span>
-      {commitMessage ? ` ${commitMessage}` : ""}
+      {commitMessage
+        ? ` ${deploymentTitle(titles, { commitMessage, commitSha })}`
+        : ""}
     </>
   ) : null;
 

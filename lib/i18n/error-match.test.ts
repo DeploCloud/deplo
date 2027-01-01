@@ -34,6 +34,24 @@ describe("error-match", () => {
     );
   });
 
+  test("a skipped night reads in the viewer's language, its work and its month too", () => {
+    const english = userError("instance.autoUpdates.skippedOn", {
+      error: userError("instance.busy.backup").message,
+      product: "Deplo",
+      day: "6",
+      month: "Nov",
+      time: "02:00",
+    }).message;
+    assert.equal(
+      english,
+      "A backup was running. Deplo tries again on 6 Nov at 02:00.",
+    );
+    assert.equal(
+      localizeErrorText("es", english),
+      "Había una copia de seguridad en curso. Deplo lo intenta de nuevo el 6 nov a las 02:00.",
+    );
+  });
+
   test("what a program wrote stays as it is", () => {
     const raw = 'ERROR: relation "users" does not exist\nexit 1';
     assert.equal(localizeErrorText("it", raw), raw);

@@ -36,7 +36,8 @@
     "invalid": "El puerto {port} no es válido: elige un puerto sin privilegios ({min}-{max})",
     "taken": "El puerto {port} ya está en uso en {server}. Elige otro puerto.",
     "noneFree": "No se pudo encontrar automáticamente un puerto libre en este servidor. Escribe uno a mano.",
-    "needsDedicatedIp": "Una base de datos pública necesita una IP dedicada. Pide una a tu proveedor para su servidor."
+    "needsDedicatedIp": "Una base de datos pública necesita una IP dedicada. Pide una a tu proveedor para su servidor.",
+    "notChecked": "{brand} no pudo comprobar los puertos de este servidor."
   },
   "server": {
     "noneAvailable": "No hay ningún servidor disponible",
@@ -91,5 +92,6 @@
     "otherTeam": "{db} pertenece a otro equipo. Conecta una de las bases de datos de este equipo.",
     "otherServer": "{db} se ejecuta en un servidor distinto del de {app} y no es accesible públicamente. Mueve una de las dos al servidor de la otra, o activa el acceso público de {db}.",
     "otherEnvironment": "{db} está {dbPlace, select, none {fuera de cualquier Environment} other {en {dbPlace}}} y {app} está {appPlace, select, none {fuera de cualquier Environment} other {en {appPlace}}}. Para que se puedan conectar, {db} tiene que estar {appPlace, select, none {fuera de cualquier Environment, como {app}} other {en {appPlace}, el mismo Environment que {app}}}{apart, select, yes {, en el mismo servidor} other {}}, o tener el acceso público activado."
-  }
+  },
+  "agentFailed": "el agente no pudo {action, select, start {iniciar} stop {detener} redeploy {volver a hacer deploy de} remove {eliminar} other {volver a aprovisionar}} la base de datos"
 }

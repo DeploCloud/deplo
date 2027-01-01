@@ -4,6 +4,7 @@ import { get as httpGet } from "node:http";
 import { get as httpsGet } from "node:https";
 
 import { requireInstanceAdmin } from "../../membership";
+import { userError } from "../../i18n/user-error";
 
 export type PanelReachability = {
   url: string;
@@ -22,7 +23,10 @@ export async function probePanel(url: string): Promise<PanelReachability> {
       return {
         url,
         ok: false,
-        error: `${url} answered ${res.status}, it does not reach Deplo yet`,
+        error: userError("instance.panelAddress.answered", {
+          url,
+          status: res.status,
+        }).message,
       };
     const body = (() => {
       try {
@@ -35,7 +39,8 @@ export async function probePanel(url: string): Promise<PanelReachability> {
       return {
         url,
         ok: false,
-        error: `Something answered on ${url}, but it is not this Deplo`,
+        error: userError("instance.panelAddress.somethingElse", { url })
+          .message,
       };
     return { url, ok: true, error: null };
   } catch (e) {
@@ -44,7 +49,7 @@ export async function probePanel(url: string): Promise<PanelReachability> {
     return {
       url,
       ok: false,
-      error: `${url} did not answer (${reason})`,
+      error: userError("instance.panelAddress.silent", { url, reason }).message,
       ...(typeof code === "string" ? { code } : {}),
     };
   }

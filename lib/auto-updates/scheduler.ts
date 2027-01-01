@@ -45,6 +45,8 @@ import { localized } from "../notify/text";
 import { teamsForInstanceAlerts } from "../notify/server-teams";
 import { decideAutoUpdate, type AutoUpdateStep } from "./decide";
 import { currentSlot } from "./window";
+import { localizeErrorText } from "../i18n/error-match";
+import { userError, type ErrorKey } from "../i18n/user-error";
 
 const MINUTE_MS = 60_000;
 const TICK_MINUTES = 5;
@@ -67,16 +69,19 @@ const state: SchedulerState = (g[STATE_KEY] ??= {
   extensionSlot: 0,
 });
 
+const busy = (key: Extract<ErrorKey, `instance.busy.${string}`>): string =>
+  userError(key, { product: "Deplo" }).message;
+
 /** Work a restart of Deplo would break, named for the log. Queued deploys survive a restart. */
 export async function workInProgress(): Promise<string | null> {
   // Neither has a row that says so: cut short, both leave the data wiped or stopped halfway.
-  if (hasPendingLockLike(/^restore:/)) return "A restore was running";
-  if (hasPendingLockLike(/^db_/)) return "A database was being changed";
-  if (hasPendingLockLike(/^app-lifecycle:/)) return "An app was being changed";
+  if (hasPendingLockLike(/^restore:/)) return busy("instance.busy.restore");
+  if (hasPendingLockLike(/^db_/)) return busy("instance.busy.database");
+  if (hasPendingLockLike(/^app-lifecycle:/)) return busy("instance.busy.app");
   const db = getDb();
   const probes: [string, () => Promise<unknown[]>][] = [
     [
-      "A deploy was running",
+      busy("instance.busy.deploy"),
       () =>
         db
           .select({ id: deployments.id })
@@ -85,7 +90,7 @@ export async function workInProgress(): Promise<string | null> {
           .limit(1),
     ],
     [
-      "A backup was running",
+      busy("instance.busy.backup"),
       () =>
         db
           .select({ id: backupRuns.id })
@@ -94,7 +99,7 @@ export async function workInProgress(): Promise<string | null> {
           .limit(1),
     ],
     [
-      "An app was being updated",
+      busy("instance.busy.appUpdate"),
       () =>
         db
           .select({ id: appStoreUpdates.id })
@@ -103,7 +108,7 @@ export async function workInProgress(): Promise<string | null> {
           .limit(1),
     ],
     [
-      "A server cleanup was running",
+      busy("instance.busy.cleanup"),
       () =>
         db
           .select({ id: dockerCleanupRuns.id })
@@ -112,7 +117,7 @@ export async function workInProgress(): Promise<string | null> {
           .limit(1),
     ],
     [
-      "A migration was running",
+      busy("instance.busy.migration"),
       () =>
         db
           .select({ id: migrationRuns.id })
@@ -121,7 +126,7 @@ export async function workInProgress(): Promise<string | null> {
           .limit(1),
     ],
     [
-      "A Deplo move was running",
+      busy("instance.busy.move"),
       () =>
         db
           .select({ id: deploMoves.id })
@@ -167,21 +172,25 @@ function announcement(e: UpdateLogEntry) {
   if (e.outcome === "held")
     return {
       key: "deplo_auto_update_stopped" as const,
-      ...localized((t) => ({
+      ...localized((t, locale) => ({
         title: t("updates.held.title", {
           product: "Deplo",
           version: e.toVersion,
         }),
-        body: e.reason ?? t("updates.held.body"),
+        body: e.reason
+          ? localizeErrorText(locale, e.reason)
+          : t("updates.held.body"),
       })),
       path: "/settings/platform?tab=updates",
     };
   return {
     key: "deplo_auto_update_stopped" as const,
-    ...localized((t) => ({
+    ...localized((t, locale) => ({
       title: t("updates.didNotTake.title", { version: e.toVersion }),
       body: t("updates.didNotTake.body", {
-        reason: e.reason ?? t("updates.didNotTake.reason"),
+        reason: e.reason
+          ? localizeErrorText(locale, e.reason)
+          : t("updates.didNotTake.reason"),
         product: "Deplo",
       }),
     })),

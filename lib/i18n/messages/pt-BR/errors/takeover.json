@@ -8,5 +8,6 @@
   "teamsLeft": "Essa migração ainda tem equipes para trazer do painel. Traga-as primeiro: assumir as portas desliga esse painel de vez, e um token lê uma só equipe.",
   "dataLoss": "{count, plural, one {# serviço chegou sem os dados} other {# serviços chegaram sem os dados}} ({services}). Assumir a máquina desliga o painel antigo de vez - os volumes dele ficam no disco, mas nada os lê - então copie os dados de novo primeiro, ou confirme que eles podem ser perdidos.",
   "portsTaken": "As portas já são do {brand}, então não há nada para devolver.",
-  "stopMigrationFirst": "Uma migração ainda está em andamento. Pare-a primeiro e depois cancele a troca."
+  "stopMigrationFirst": "Uma migração ainda está em andamento. Pare-a primeiro e depois cancele a troca.",
+  "agentSilent": "o agente não respondeu"
 }

@@ -3,7 +3,7 @@ import "server-only";
 import { status as GrpcStatus } from "@grpc/grpc-js";
 import { count, eq, inArray, sql } from "drizzle-orm";
 
-import { plural, withDeadline, messageOf } from "../../utils";
+import { withDeadline, messageOf } from "../../utils";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { deployments as deploymentsTable } from "../../db/schema/control-plane/deployments";
@@ -50,9 +50,9 @@ import {
 } from "./agent-update-state";
 import { listAllServers } from "./roster";
 import { instanceFrozen } from "../deplo-move/freeze";
-import { brandName } from "../../branding/current";
 import { activityText } from "../../i18n/activity-text";
 import { saveInstanceSettings } from "../instance-settings/save";
+import { userError } from "../../i18n/user-error";
 
 const TICK_MS = 60_000;
 const FIRST_RUN_MS = 20_000;
@@ -227,14 +227,9 @@ async function helloVersion(serverId: string): Promise<string> {
 async function confirmUpdated(
   serverId: string,
   before: string,
-): Promise<{ version: string | null; back: boolean; seconds: string }> {
+): Promise<{ version: string | null; back: boolean; seconds: number }> {
   const start = Date.now();
-  const seconds = () =>
-    plural(
-      Math.max(1, Math.round((Date.now() - start) / 1000)),
-      "second",
-      "seconds",
-    );
+  const seconds = () => Math.max(1, Math.round((Date.now() - start) / 1000));
   let down = false;
   for (let i = 0; i < rolloutTiming.confirmTries; i++) {
     await sleep(rolloutTiming.confirmDelayMs);
@@ -253,7 +248,7 @@ async function confirmUpdated(
   return { version: null, back: false, seconds: seconds() };
 }
 
-/** Why the server did not hold on `version` for its first minute, or null: it answers on it. */
+/** The version it answers on when not `version`, "no" when it stopped answering, null when it held its first minute. */
 async function heldOn(server: Server, version: string): Promise<string | null> {
   let silent = 0;
   const end = Date.now() + rolloutTiming.holdMs;
@@ -261,10 +256,10 @@ async function heldOn(server: Server, version: string): Promise<string | null> {
     await rolloutTiming.holdWait(rolloutTiming.holdEveryMs);
     try {
       const now = await withDeadline(helloVersion(server.id), 5000);
-      if (now !== version) return `it answered on v${now}, not v${version}`;
+      if (now !== version) return now;
       silent = 0;
     } catch {
-      if (++silent >= 2) return "it stopped answering";
+      if (++silent >= 2) return "no";
     }
   }
   return null;
@@ -338,7 +333,7 @@ export async function attemptAgentUpdate(
     if (await serverBusy(server.id))
       return fail(
         "busy",
-        `A deploy is running on it; ${brandName()} updates it once the deploy ends.`,
+        userError("servers.agentUpdate.deployRunning").message,
       );
     let before: string;
     try {
@@ -348,7 +343,10 @@ export async function attemptAgentUpdate(
     }
     const release = await fleetAgentRelease();
     if (!release)
-      return fail("error", "The server agent to install is not ready yet.");
+      return fail(
+        "error",
+        userError("servers.agentUpdate.releaseNotReady").message,
+      );
     const target = release.version;
     if (!agentBehind(before, target)) {
       await markServerSeen(server.id, before);
@@ -365,7 +363,7 @@ export async function attemptAgentUpdate(
       if ((e as { code?: unknown } | null)?.code === GrpcStatus.ABORTED)
         return fail(
           "busy",
-          `A backup, a restore or a copy is running on it; ${brandName()} updates it once that ends.`,
+          userError("servers.agentUpdate.copyRunning").message,
         );
       return fail("error", messageOf(e));
     }
@@ -374,16 +372,25 @@ export async function attemptAgentUpdate(
       return fail(
         "no_return",
         back
-          ? `It still ran v${before} ${seconds} after taking v${target}, so the new server agent did not start or went back. ${brandName()} stopped updating the other servers.`
-          : `It took the new server agent but did not answer on it within ${seconds}. ${brandName()} stopped updating the other servers.`,
+          ? userError("servers.agentUpdate.stillOld", {
+              before,
+              seconds,
+              target,
+            }).message
+          : userError("servers.agentUpdate.noAnswer", { seconds }).message,
       );
     if (agentBehind(version, target))
-      return fail("error", `It came back on v${version}, not v${target}.`);
-    const why = await heldOn(server, version);
-    if (why)
+      return fail(
+        "error",
+        userError("servers.agentUpdate.wrongVersion", { version, target })
+          .message,
+      );
+    const answered = await heldOn(server, version);
+    if (answered)
       return fail(
         "no_return",
-        `It came back on v${version}, but ${why} within its first minute. ${brandName()} stopped updating the other servers.`,
+        userError("servers.agentUpdate.didNotHold", { version, answered })
+          .message,
       );
     await clearAgentUpdate(server.id);
     await recordActivity(

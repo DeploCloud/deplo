@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Server as ServerIcon, TriangleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,6 +73,7 @@ export function MovePreview({
 }) {
   const t = useTranslations("move.preview");
   const tc = useTranslations("common");
+  const format = useFormatter();
   // Server problems show on their row; a database clash follows the map as it is chosen now.
   const nameOf = (id: string) =>
     preview.targets.find((t) => t.id === id)?.name ?? "one server here";
@@ -81,7 +82,24 @@ export function MovePreview({
   const asPreviewed = clashesWith(
     (from) => preview.servers.find((s) => s.id === from)?.target,
   );
-  const clashes = clashesWith((from) => map[from]);
+  const clashes = databaseClashes(
+    preview.servers,
+    (from) => map[from],
+    (id) =>
+      preview.targets.find((x) => x.id === id)?.name ?? t("oneServerHere"),
+    (c) =>
+      t("clash", {
+        databases: format.list(
+          c.databases.map((d) =>
+            t("clashDatabase", { database: d.name, server: d.server }),
+          ),
+        ),
+        count: c.databases.length,
+        host: c.host,
+        server: c.target,
+        from: format.list(c.from, { type: "disjunction" }),
+      }),
+  );
   const otherProblems = preview.problems.filter(
     (p) =>
       !preview.servers.some((s) => s.problem === p) && !asPreviewed.includes(p),

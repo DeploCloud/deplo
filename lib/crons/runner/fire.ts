@@ -14,6 +14,7 @@ import type { InFlightRun, SchedulableJob } from "./targets";
 import { listSchedulableJobs, serverOf } from "./targets";
 import { publishTeamChanged } from "../../graphql/pubsub";
 import { mapLimit } from "../../utils";
+import { userError } from "../../i18n/user-error";
 
 async function hasOtherRunningRun(
   jobId: string,
@@ -142,7 +143,7 @@ async function claimDue(
     await settle(
       r,
       "skipped",
-      { error: "The previous run was still in progress." },
+      { error: userError("crons.run.previousRunning").message },
       now,
     );
     return null;
@@ -189,7 +190,7 @@ export async function runJobNow(
     actor,
     dedupeKey: `manual:${at.toISOString()}`,
   });
-  if (!r) throw new Error("A run for this job is already starting");
+  if (!r) throw userError("crons.run.alreadyStarting");
 
   if (
     schedulable.job.overlap === "skip" &&
@@ -198,7 +199,7 @@ export async function runJobNow(
     await settle(
       r,
       "skipped",
-      { error: "The previous run was still in progress." },
+      { error: userError("crons.run.previousRunning").message },
       at,
     );
     return r;
@@ -238,9 +239,10 @@ export async function cancelRun(r: InFlightRun, actor: string): Promise<void> {
     }
   }
   await settle(r, "failed", {
-    error: stopped
-      ? `Stopped by ${actor}.`
-      : `Stopped by ${actor}, but its server did not answer, so the command may still be running.`,
+    error: userError(
+      stopped ? "crons.run.stoppedBy" : "crons.run.stoppedByUnsure",
+      { actor },
+    ).message,
     quiet: true,
   });
 }

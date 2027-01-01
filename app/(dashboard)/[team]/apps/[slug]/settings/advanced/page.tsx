@@ -2,7 +2,7 @@ import { TraefikLabelsForm } from "@/components/apps/settings/traefik-labels-for
 import { getAppTraefikLabels } from "@/lib/data/apps/traefik-labels";
 import { canConfigureTraefik } from "@/lib/membership";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { Hammer, SlidersHorizontal, Sparkles } from "lucide-react";
 import { getAppBySlug } from "@/lib/data/apps/listing";
@@ -26,6 +26,7 @@ import { RestartLoopForm } from "@/components/apps/settings/restart-loop-form";
 import { ReplicasForm } from "@/components/apps/settings/replicas-form";
 import { StickySessionsForm } from "@/components/apps/settings/sticky-sessions-form";
 import { serverLacks } from "@/lib/infra/agent-client/preflight";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 import { stackReplicas } from "@/lib/deploy/compose-stack/stand-in";
 import { REPLICAS_CAPABILITY, replicasRefusal } from "@/lib/deploy/replicas";
 import { ScreenshotsForm } from "@/components/apps/settings/screenshots-form";
@@ -81,6 +82,7 @@ export default async function AppAdvancedSettingsPage(
   );
 
   const isComposeStack = usesComposeStack(project);
+  const refusal = replicasRefusal(project, 2);
   const buildsOwnImage = appBuildsItsOwnImage(project);
   const providerTriggers =
     project.source === "github" ||
@@ -161,7 +163,7 @@ export default async function AppAdvancedSettingsPage(
             <ReplicasForm
               appId={project.id}
               replicas={project.replicas}
-              refusal={replicasRefusal(project, 2)}
+              refusal={refusal && localizeErrorText(await getLocale(), refusal)}
               agentTooOld={await serverLacks(
                 project.serverId,
                 REPLICAS_CAPABILITY,

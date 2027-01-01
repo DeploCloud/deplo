@@ -10,6 +10,7 @@ import {
   READINESS_DETAILS,
   READINESS_HINTS,
   READINESS_MESSAGES,
+  readinessText,
 } from "./messages";
 import {
   HTTPS_PORT,
@@ -32,7 +33,7 @@ export function classifyServerReadiness(
     checks.push({
       id: "agent.bootstrap",
       group: "agent",
-      label: "Agent installed",
+      label: readinessText("labels.agentInstalled"),
       severity: "warn",
       detail: READINESS_MESSAGES.notProvisioned,
       hint: READINESS_HINTS.installAgent,
@@ -52,7 +53,7 @@ export function classifyServerReadiness(
   checks.push({
     id: "agent.hello",
     group: "agent",
-    label: "Agent handshake",
+    label: readinessText("labels.handshake"),
     severity: "pass",
     detail: READINESS_DETAILS.helloOk,
   });
@@ -61,7 +62,7 @@ export function classifyServerReadiness(
     checks.push({
       id: "agent.contract",
       group: "agent",
-      label: "Agent protocol",
+      label: readinessText("labels.protocol"),
       severity: "fail",
       detail: READINESS_MESSAGES.contract,
       hint: READINESS_HINTS.updateAgent,
@@ -73,7 +74,7 @@ export function classifyServerReadiness(
   checks.push({
     id: "agent.contract",
     group: "agent",
-    label: "Agent protocol",
+    label: readinessText("labels.protocol"),
     severity: "pass",
     detail: READINESS_DETAILS.contractOk,
   });
@@ -85,7 +86,7 @@ export function classifyServerReadiness(
       ? {
           id: "docker.available",
           group: "docker",
-          label: "Docker engine",
+          label: readinessText("labels.docker"),
           severity: "pass",
           detail: READINESS_DETAILS.dockerOk(hello.dockerVersion),
         }
@@ -93,14 +94,14 @@ export function classifyServerReadiness(
         ? {
             id: "docker.available",
             group: "docker",
-            label: "Docker engine",
+            label: readinessText("labels.docker"),
             severity: "skip",
             detail: READINESS_DETAILS.dockerSkippedStorageOnly,
           }
         : {
             id: "docker.available",
             group: "docker",
-            label: "Docker engine",
+            label: readinessText("labels.docker"),
             severity: "fail",
             detail: READINESS_MESSAGES.dockerDown,
             hint: READINESS_HINTS.startDocker,
@@ -115,7 +116,7 @@ export function classifyServerReadiness(
   checks.push(
     portCheck(
       "routing.port80",
-      "Port 80 (HTTP)",
+      readinessText("labels.port80"),
       HTTP_PORT,
       probe.port80,
       traefik,
@@ -124,7 +125,7 @@ export function classifyServerReadiness(
   checks.push(
     portCheck(
       "routing.port443",
-      "Port 443 (HTTPS)",
+      readinessText("labels.port443"),
       HTTPS_PORT,
       probe.port443,
       traefik,
@@ -146,7 +147,7 @@ function configChecks(probe: ReadinessProbe): ReadinessCheck[] {
     ? {
         id: "config.teamAccess",
         group: "config",
-        label: "Team access",
+        label: readinessText("labels.teamAccess"),
         severity: "info",
         detail: READINESS_DETAILS.teamsAll,
       }
@@ -154,14 +155,14 @@ function configChecks(probe: ReadinessProbe): ReadinessCheck[] {
       ? {
           id: "config.teamAccess",
           group: "config",
-          label: "Team access",
+          label: readinessText("labels.teamAccess"),
           severity: "info",
           detail: READINESS_DETAILS.teamsSome(grantedTeamCount),
         }
       : {
           id: "config.teamAccess",
           group: "config",
-          label: "Team access",
+          label: readinessText("labels.teamAccess"),
           severity: "fail",
           detail: READINESS_MESSAGES.noTeamAccess,
           hint: READINESS_HINTS.grantTeamAccess,
@@ -171,7 +172,7 @@ function configChecks(probe: ReadinessProbe): ReadinessCheck[] {
     {
       id: "config.deployConcurrency",
       group: "config",
-      label: "Deploy concurrency",
+      label: readinessText("labels.concurrency"),
       severity: "info",
       detail: READINESS_DETAILS.concurrency(server.deployConcurrency),
     },

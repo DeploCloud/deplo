@@ -173,7 +173,9 @@
     "signOutBody": "{device} tendrá que volver a iniciar sesión. Si no lo reconoces, cambia también tu contraseña.",
     "signItOut": "Cerrar su sesión",
     "thisDevice": "Este dispositivo",
-    "signedInAgo": "sesión iniciada {when}"
+    "signedInAgo": "sesión iniciada {when}",
+    "browserOn": "{browser} en {os}",
+    "unknownDevice": "Dispositivo desconocido"
   },
   "lock": {
     "title": "Verificación en dos pasos obligatoria",

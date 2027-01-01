@@ -22,6 +22,8 @@ export interface LintDiagnostic {
   severity: LintSeverity;
   message: string;
   rule: string;
+  /** What `app.composeLint.rules.<rule>` needs to say `message` in the reader's language. */
+  params?: Record<string, string | number>;
   line: number;
   column?: number;
 }

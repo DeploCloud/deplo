@@ -18,6 +18,8 @@ import {
   type DatabaseAppLink,
   type DatabaseLinkOption,
 } from "@/lib/data/databases/link-options";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const DatabaseReachEnum = builder.enumType("DatabaseReach", {
   description:
@@ -44,10 +46,11 @@ const DatabaseLinkOptionRef = builder
       logo: t.exposeString("logo", { nullable: true }),
       place: t.exposeString("place"),
       reach: t.field({ type: DatabaseReachEnum, resolve: (d) => d.reach }),
-      hint: t.exposeString("hint", {
+      hint: t.string({
         nullable: true,
         description:
           "Why it cannot be connected, naming both places and the fix. Null when reachable.",
+        resolve: (r) => r.hint && localizeErrorText(currentLocale(), r.hint),
       }),
       connectedKeys: t.exposeStringList("connectedKeys", {
         description: "This app's variables already connected to it.",
@@ -66,10 +69,11 @@ const AppLinkOptionRef = builder
       logo: t.exposeString("logo", { nullable: true }),
       place: t.exposeString("place"),
       reach: t.field({ type: DatabaseReachEnum, resolve: (a) => a.reach }),
-      hint: t.exposeString("hint", {
+      hint: t.string({
         nullable: true,
         description:
           "Why it cannot be connected, naming both places and the fix. Null when reachable.",
+        resolve: (r) => r.hint && localizeErrorText(currentLocale(), r.hint),
       }),
     }),
   });
@@ -91,10 +95,11 @@ const DatabaseAppLinkRef = builder
         description: "The Environment the app is in, null outside any.",
       }),
       reach: t.field({ type: DatabaseReachEnum, resolve: (l) => l.reach }),
-      hint: t.exposeString("hint", {
+      hint: t.string({
         nullable: true,
         description:
           "Why it cannot be connected, naming both places and the fix. Null when reachable.",
+        resolve: (r) => r.hint && localizeErrorText(currentLocale(), r.hint),
       }),
     }),
   });

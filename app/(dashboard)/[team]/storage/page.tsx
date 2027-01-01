@@ -51,6 +51,8 @@ import {
   NoDatabasesArt,
   NoDestinationsArt,
 } from "@/components/art/data";
+import { getLocale } from "next-intl/server";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 
 export async function generateMetadata() {
   const t = await getTranslations("shell.nav.label");
@@ -92,6 +94,7 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
 
   await ensureDefaultDestination();
 
+  const locale = await getLocale();
   const [
     databases,
     destinations,
@@ -114,7 +117,13 @@ export default async function StoragePage(props: PageProps<"/[team]/storage">) {
     deploPicks,
   ] = await Promise.all([
     listDatabases().then((rows) => withLogoSrc("database", rows)),
-    listDestinations(),
+    listDestinations().then((rows) =>
+      rows.map((d) => ({
+        ...d,
+        lastTestError:
+          d.lastTestError && localizeErrorText(locale, d.lastTestError),
+      })),
+    ),
     listBackups(),
     listServersForCurrentTeam(),
     listApps().then((rows) => withLogoSrc("app", rows)),

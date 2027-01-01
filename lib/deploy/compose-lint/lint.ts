@@ -72,6 +72,7 @@ export function lintCompose(
       {
         severity: "error",
         rule: isTab ? "indentation-tabs" : "yaml-parse",
+        params: { error: message },
         message: isTab
           ? "YAML doesn't allow tabs for indentation - use spaces."
           : `Invalid YAML: ${message}`,
@@ -146,6 +147,7 @@ export function lintCompose(
       diags.push({
         severity: "error",
         rule: "service-shape",
+        params: { name },
         message: `App \`${name}\` must be a mapping (image, ports, environment, …).`,
         line: svcLine,
       });
@@ -185,6 +187,7 @@ function checkTopLevelStorage(
     diags.push({
       severity: "warning",
       rule: "foreign-volume",
+      params: { key },
       message: `Volume \`${key}\` points at storage outside this app (an existing volume, or a path on the server). This needs the host-volume permission.`,
       line: lineOfTopKey(lines, "volumes"),
     });
@@ -200,6 +203,7 @@ function checkTopLevelStorage(
       diags.push({
         severity: "warning",
         rule: "host-file-source",
+        params: { key: `${block}.${key}` },
         message: `\`${block}.${key}\` reads a file from the server into the container. This needs the host-volume permission.`,
         line: lineOfTopKey(lines, block),
       });
@@ -218,6 +222,7 @@ function checkWholeStack(
     diags.push({
       severity: "error",
       rule: "external-merge",
+      params: { key: merge },
       message: externalMergeMessage(merge, brand),
       line: merge === "include" ? lineOfTopKey(lines, "include") : 1,
     });
@@ -256,6 +261,7 @@ function checkWholeStack(
     diags.push({
       severity: "info",
       rule: "replicas-offline-deploy",
+      params: { service: held },
       message: `${oneCopyServiceReason(held)}, so every deploy takes this stack offline briefly, its replicas included.`,
       line: lineOfAppKey(lines, held),
     });

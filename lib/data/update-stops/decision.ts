@@ -13,6 +13,11 @@ import { thisStopsCondition, type StopCondition } from "./condition";
 import type { DeploRead } from "../updates/deplo-github";
 import { readReleaseDeclaration } from "./declaration";
 import { passedStops, recordPassedStop, stopPassed } from "./passed";
+import {
+  userError,
+  type ErrorKey,
+  type ErrorParams,
+} from "../../i18n/user-error";
 
 /** The update stop between this instance and the newest release, when it has not passed it. */
 export interface UpdateStopInfo {
@@ -55,6 +60,12 @@ export function __resetThisReleaseForTest(): void {
 // KEEP IN SYNC with the literal 8 in install.sh's `route_through_stops`.
 const MAX_HOPS = 8;
 
+// English here, read in the viewer's language by `UpdateStop.reason`.
+const because = (
+  key: Extract<ErrorKey, `instance.updateStop.${string}`>,
+  params: ErrorParams,
+): string => userError(key, { product: "Deplo", ...params }).message;
+
 const failed = (error: string): UpdateRoute => ({
   next: null,
   stop: null,
@@ -84,8 +95,8 @@ export async function thisStopWaiting(
     waiting: true,
     // KEEP IN SYNC with the "becomes available" warning in install.sh's `route_through_stops`.
     reason: goal
-      ? `Deplo ${goal} becomes available once ${here} has finished getting ready.`
-      : `The next update waits until ${here} has finished getting ready.`,
+      ? because("instance.updateStop.goalWaits", { goal, here })
+      : because("instance.updateStop.nextWaits", { here }),
   };
 }
 
@@ -100,14 +111,16 @@ export async function decideUpdate(
   // A release named as a stop that does not declare itself one could never record a pass.
   const notAStop = (stop: string) =>
     failed(
-      `Deplo ${goal} has to come after ${versionTag(stop)}, which can't get Deplo ready for it.`,
+      because("instance.updateStop.notAStop", { goal, stop: versionTag(stop) }),
     );
   let target = bareVersion(newest);
   for (let hop = 0; hop < MAX_HOPS; hop++) {
     const declared = await readReleaseDeclaration(target, read);
     if (!declared)
       return failed(
-        `Couldn't check what Deplo ${versionTag(target)} needs before it installs.`,
+        because("instance.updateStop.unchecked", {
+          version: versionTag(target),
+        }),
       );
     if (hop > 0 && !declared.updateStop) return notAStop(target);
     const stop = declared.requiresStop;
@@ -119,7 +132,10 @@ export async function decideUpdate(
           version: versionTag(target),
           waiting: false,
           // KEEP IN SYNC with the routed warning in install.sh's `route_through_stops`.
-          reason: `Deplo ${goal} has to come after ${versionTag(target)}, so Update installs ${versionTag(target)} first.`,
+          reason: because("instance.updateStop.stopFirst", {
+            goal,
+            stop: versionTag(target),
+          }),
         },
       };
     }
@@ -134,7 +150,10 @@ export async function decideUpdate(
           version: versionTag(stop),
           waiting: false,
           // KEEP IN SYNC with the "skipped" warning in install.sh's `route_through_stops`.
-          reason: `Deplo ${goal} has to come after ${versionTag(stop)}, which this instance skipped.`,
+          reason: because("instance.updateStop.skipped", {
+            goal,
+            stop: versionTag(stop),
+          }),
         },
       };
     }
@@ -142,10 +161,13 @@ export async function decideUpdate(
     if (there !== true)
       return failed(
         there === false
-          ? `Deplo ${goal} has to come after ${versionTag(stop)}, which is not published.`
+          ? because("instance.updateStop.unpublished", {
+              goal,
+              stop: versionTag(stop),
+            })
           : there.error,
       );
     target = stop;
   }
-  return failed(`Deplo ${goal} names an update path Deplo cannot follow.`);
+  return failed(because("instance.updateStop.noPath", { goal }));
 }

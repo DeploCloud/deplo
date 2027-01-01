@@ -7,7 +7,14 @@
     "runningBy": "{actor} ya inició la actualización de {brand} {kind, select, commit {al commit {ref}} other {a la v{ref}}}. Espera a que termine.",
     "hostNotServer": "La máquina donde se ejecuta {brand} no es uno de sus servidores, así que {brand} no puede actualizarse aquí.",
     "startFailed": "{brand} no pudo iniciar la actualización",
-    "startFailedHere": "{brand} no pudo iniciar la actualización en este servidor"
+    "startFailedHere": "{brand} no pudo iniciar la actualización en este servidor",
+    "checkFailed": "No se pudo buscar actualizaciones",
+    "changelogUnreadable": "No se pudo leer el historial de versiones",
+    "commitsUnreadable": "No se pudieron leer los commits",
+    "didNotStart": "La nueva versión no se inició, así que {product} volvió a la que estaba en uso.",
+    "stoppedEarly": "La actualización se detuvo antes de que se iniciara la nueva versión.",
+    "unfinished": "La actualización no terminó.",
+    "unfinishedLog": "La actualización no terminó. La máquina guardó el registro en {path}."
   },
   "developerMode": {
     "needsCanary": "Para usar el modo desarrollador, activa primero las versiones canary.",
@@ -26,7 +33,11 @@
     "credentials": "La dirección del panel no puede incluir un nombre de usuario ni una contraseña",
     "path": "La dirección del panel es solo un nombre de dominio, sin una ruta detrás",
     "ip": "La dirección del panel es un nombre de dominio, no una dirección IP. Si no tienes ninguno, {brand} genera uno por ti.",
-    "hostname": "\"{host}\" no es un hostname válido"
+    "hostname": "\"{host}\" no es un hostname válido",
+    "answered": "{url} respondió {status}: todavía no llega a {brand}",
+    "somethingElse": "Algo respondió en {url}, pero no es este {brand}",
+    "silent": "{url} no respondió ({reason})",
+    "oldTunnel": "Cloudflare aún tiene el túnel antiguo de {hostname}: {reason}. Elimínalo allí."
   },
   "panel": {
     "notRouted": "Este panel no pasa por un proxy que gestione {brand}. Primero ponle arriba una dirección con dominio.",
@@ -51,7 +62,12 @@
   "autoUpdates": {
     "hour": "Elige una hora entre las 00:00 y las 23:00.",
     "nothingToPostpone": "No hay ninguna actualización que posponer.",
-    "prereleaseLocked": "Elige primero el canal Canary: solo ahí las versiones canary y los commits se instalan automáticamente."
+    "prereleaseLocked": "Elige primero el canal Canary: solo ahí las versiones canary y los commits se instalan automáticamente.",
+    "gaveUp": "No funcionó {count, plural, one {# vez} other {# veces}}, así que {product} espera una versión más reciente. Haz clic en Actualizar para intentarlo de nuevo.",
+    "skippedToday": "{error}. {product} lo intenta de nuevo a las {time}.",
+    "skippedTomorrow": "{error}. {product} lo intenta de nuevo mañana a las {time}.",
+    "skippedOn": "{error}. {product} lo intenta de nuevo el {day} {month, select, Jan {ene} Feb {feb} Mar {mar} Apr {abr} May {may} Jun {jun} Jul {jul} Aug {ago} Sept {sept} Oct {oct} Nov {nov} Dec {dic} other {{month}}} a las {time}.",
+    "skipsNight": "Omite la noche del {day} {month, select, Jan {ene} Feb {feb} Mar {mar} Apr {abr} May {may} Jun {jun} Jul {jul} Aug {ago} Sept {sept} Oct {oct} Nov {nov} Dec {dic} other {{month}}} a las {time} ({timezone})."
   },
   "branding": {
     "nameTooLong": "El nombre puede tener como máximo {max} caracteres",
@@ -100,5 +116,33 @@
   },
   "betaOff": "{label} es una función beta y está desactivada. Un administrador de la instancia la activa en Configuración → Plataforma.",
   "networkLogDays": "Conserva los logs de red un número entero de días, como mínimo 1.",
-  "betaUnknown": "Esa función beta no existe."
+  "betaUnknown": "Esa función beta no existe.",
+  "updateStop": {
+    "goalWaits": "{product} {goal} estará disponible cuando {here} termine de prepararse.",
+    "nextWaits": "La próxima actualización espera a que {here} termine de prepararse.",
+    "notAStop": "{product} {goal} debe ir después de {stop}, que no puede preparar {product} para ella.",
+    "unchecked": "No se pudo comprobar qué necesita {product} {version} antes de instalarse.",
+    "stopFirst": "{product} {goal} debe ir después de {stop}, así que Actualizar instala primero {stop}.",
+    "skipped": "{product} {goal} debe ir después de {stop}, que esta instancia se saltó.",
+    "unpublished": "{product} {goal} debe ir después de {stop}, que no está publicada.",
+    "noPath": "{product} {goal} indica una ruta de actualización que {product} no puede seguir."
+  },
+  "devBuild": {
+    "unchecked": "No se pudo comprobar qué necesita el commit {commit} antes de instalarse.",
+    "older": "El commit {commit} es {product} {version}, anterior a {running}, la versión en uso aquí. Sigue otra rama o espera a que esta se ponga al día.",
+    "stopFirst": "El commit {commit} debe ir después de {stop}, por la que esta instancia aún no ha pasado.",
+    "databaseUnchecked": "No se pudo comprobar que {kind, select, commit {el commit {ref}} other {{product} {ref}}} funcione con esta base de datos.",
+    "databaseNewer": "Esta base de datos la modificó un commit más reciente que {kind, select, commit {el commit {ref}} other {{product} {ref}}}. Instala un commit más reciente o espera a la próxima versión."
+  },
+  "busy": {
+    "restore": "Había una restauración en curso",
+    "database": "Se estaba modificando una base de datos",
+    "app": "Se estaba modificando una App",
+    "deploy": "Había un deploy en curso",
+    "backup": "Había una copia de seguridad en curso",
+    "appUpdate": "Se estaba actualizando una App",
+    "cleanup": "Había una limpieza de servidor en curso",
+    "migration": "Había una migración en curso",
+    "move": "Había un traslado de {product} en curso"
+  }
 }

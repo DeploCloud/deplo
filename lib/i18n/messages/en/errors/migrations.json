@@ -65,5 +65,7 @@
     "refused": "That is a {name} panel, and it refused the token. {said}",
     "unread": "{brand} could not read {url} as {source, select, deplo {a {brand}} other {a Dokploy or a Coolify panel}}.\n{log}",
     "check": "{name} check: {said}"
-  }
+  },
+  "copyUnfinished": "{source}'s data did not finish copying",
+  "copyFailed": "the copy failed"
 }

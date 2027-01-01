@@ -60,6 +60,7 @@ import {
   MAINTENANCE_SWEEP_LEASE,
   releaseLease,
 } from "../scheduler/lease";
+import { localizeErrorText } from "../i18n/error-match";
 
 let sweeping: string | null = null;
 
@@ -247,12 +248,15 @@ async function checkGitConnections(): Promise<void> {
         id: `gitconn:${row.id}`,
         state: patch.health === "failing" ? "failing" : "expiring",
       },
-      ...localized((t) =>
+      ...localized((t, locale) =>
         patch.health === "failing"
           ? {
               title: t("git.failing.title", { label: row.label }),
               body: t("git.failing.body", {
-                reason: patch.healthError || t("git.failing.reason"),
+                reason:
+                  (patch.healthError &&
+                    localizeErrorText(locale, patch.healthError)) ||
+                  t("git.failing.reason"),
               }),
             }
           : {
@@ -319,10 +323,12 @@ function raiseMissingAccess(
         .sort()
         .join(","),
     },
-    ...localized((t) => ({
+    ...localized((t, locale) => ({
       title: title(t),
       body: t("git.missing.body", {
-        unlocks: missing.map((r) => r.unlocks).join(", "),
+        unlocks: missing
+          .map((r) => localizeErrorText(locale, r.unlocks))
+          .join(", "),
         permissions: missing.map((r) => r.label).join(", "),
       }),
     })),

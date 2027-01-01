@@ -2,6 +2,7 @@ import {
   READINESS_DETAILS,
   READINESS_HINTS,
   READINESS_MESSAGES,
+  readinessText,
 } from "./messages";
 import type { PortProbe, ReadinessCheck } from "./types";
 
@@ -17,7 +18,7 @@ export function traefikCheck(
   const base = {
     id: "routing.traefik",
     group: "routing" as const,
-    label: "Traefik proxy",
+    label: readinessText("labels.traefik"),
   };
   if (buildOnly)
     return {

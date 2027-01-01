@@ -65,5 +65,7 @@
     "refused": "Das ist ein {name}-Panel, und es hat das Token abgelehnt. {said}",
     "unread": "{brand} konnte {url} nicht als {source, select, deplo {ein {brand}} other {ein Dokploy- oder Coolify-Panel}} lesen.\n{log}",
     "check": "Prüfung von {name}: {said}"
-  }
+  },
+  "copyUnfinished": "die Daten von {source} wurden nicht vollständig kopiert",
+  "copyFailed": "das Kopieren ist fehlgeschlagen"
 }

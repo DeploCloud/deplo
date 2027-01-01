@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { EmptyState } from "@/components/shared/empty-state";
 import { AddServer } from "@/components/servers/add-server";
@@ -38,6 +38,8 @@ import { inDisplayOrder } from "@/components/servers/display-order";
 import { NoServersArt } from "@/components/art/team";
 import { isHostingProfile } from "@/lib/data/hosting/profile";
 import { serversRefusedForSharedUserIds } from "@/lib/data/hosting/userns";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import type { Locale } from "@/lib/i18n/locales";
 
 export async function generateMetadata() {
   const t = await getTranslations("servers.list");
@@ -47,10 +49,10 @@ export async function generateMetadata() {
 const first = (v: string | string[] | undefined) =>
   Array.isArray(v) ? v[0] : v;
 
-const healthOf = (s: Server): ServerHealthState => ({
+const healthOf = (s: Server, locale: Locale): ServerHealthState => ({
   status: s.status,
   checkedAt: s.statusCheckedAt ?? null,
-  message: s.statusMessage ?? null,
+  message: s.statusMessage ? localizeErrorText(locale, s.statusMessage) : null,
   traefikEnabled: s.traefikEnabled,
   lastReachedAt: s.lastSeenAt ?? null,
 });
@@ -60,6 +62,7 @@ export default async function ServersPage(
 ) {
   if (!(await isInstanceAdmin())) notFound();
   const t = await getTranslations("servers");
+  const locale = await getLocale();
 
   const params = await props.searchParams;
   const autoOpenServer = first(params.new) === "1";
@@ -81,7 +84,10 @@ export default async function ServersPage(
       serverUsages(serversRaw.map((s) => s.id)),
       appCounts(),
       displayPositions(),
-      diskWarnings(serversRaw.map((s) => ({ id: s.id, name: serverLabel(s) }))),
+      diskWarnings(
+        serversRaw.map((s) => ({ id: s.id, name: serverLabel(s) })),
+        locale,
+      ),
       serversRefusedForSharedUserIds(serversRaw),
       isHostingProfile(),
     ]);
@@ -131,7 +137,7 @@ export default async function ServersPage(
       agentVersion: reportedAgentVersion(server),
       expected: AGENT_VERSION,
       reach: reachOf(server),
-      health: healthOf(server),
+      health: healthOf(server, locale),
       advice: advice.get(server.id)!,
       uninstallPending: Boolean(server.uninstallPending),
       uninstallError: server.uninstallError ?? null,
@@ -145,7 +151,7 @@ export default async function ServersPage(
   });
 
   const healthSeed: Record<string, ServerHealthState> = Object.fromEntries(
-    servers.map((s) => [s.id, healthOf(s)]),
+    servers.map((s) => [s.id, healthOf(s, locale)]),
   );
 
   // The install command's own address: on http its token travels in clear.

@@ -32,6 +32,7 @@ import { anyBackupCapableServer } from "./target-lookup";
 import { formatBytes } from "./format-bytes";
 import { recordActivity } from "../activity";
 import { storeUpdateRunning } from "../app-store/guard";
+import { userError } from "../../i18n/user-error";
 
 const ORPHAN_ARTIFACT_KEEP_MS = 30 * 24 * 60 * 60_000;
 
@@ -172,7 +173,7 @@ export async function reconcileInFlightBackupRuns(
       .update(backupRunsTable)
       .set({
         status: "failed",
-        error: "Interrupted by a control-plane restart and marked failed.",
+        error: userError("backups.run.interrupted").message,
         finishedAt,
       })
       .where(

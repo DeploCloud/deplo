@@ -33,6 +33,7 @@ import type { listDeployments } from "@/lib/data/deployments/deployment-queries"
 import type { getAppCoverScreenshot } from "@/lib/data/deployments/screenshot";
 import { formatBuildDuration, gitProfileUrl, repoCommitUrl } from "@/lib/utils";
 import { useFormats } from "@/lib/i18n/format";
+import { deploymentTitle } from "@/lib/deploy/redeploy-message";
 
 type AppRow = NonNullable<Awaited<ReturnType<typeof getAppBySlug>>>;
 type DeploymentRow = Awaited<ReturnType<typeof listDeployments>>[number];
@@ -76,6 +77,7 @@ export function ProductionDeploymentCard({
   const slug = project.slug;
   const t = useTranslations("app.production");
   const sourceWords = useTranslations("newApp.appSource");
+  const titles = useTranslations("deployments.titles");
   const f = useFormats();
   const src = describeAppSource(project, sourceWords);
   const hint = productionHint(project, readOnly);
@@ -105,7 +107,7 @@ export function ProductionDeploymentCard({
                   className="font-mono text-xs text-muted-foreground"
                 />
                 <span className="truncate text-muted-foreground">
-                  {prod.commitMessage}
+                  {deploymentTitle(titles, prod)}
                 </span>
               </p>
             </>

@@ -67,7 +67,9 @@ export async function switchDatabaseStack(
     if (!res.ok)
       throw new Error(
         res.error ||
-          `agent failed to ${running ? "start" : "stop"} the database`,
+          userError("databases.agentFailed", {
+            action: running ? "start" : "stop",
+          }).message,
       );
   } finally {
     conn.close();
@@ -98,10 +100,16 @@ export async function restartDatabase(id: string): Promise<void> {
     try {
       const stop = await conn.stopStack(cur.host);
       if (!stop.ok)
-        throw new Error(stop.error || "agent failed to stop the database");
+        throw new Error(
+          stop.error ||
+            userError("databases.agentFailed", { action: "stop" }).message,
+        );
       const start = await conn.startStack(cur.host);
       if (!start.ok)
-        throw new Error(start.error || "agent failed to start the database");
+        throw new Error(
+          start.error ||
+            userError("databases.agentFailed", { action: "start" }).message,
+        );
     } finally {
       conn.close();
     }
@@ -152,7 +160,10 @@ export async function redeployDatabase(
         rerouteRequest(cur, yaml, { pull: opts.pull }),
       );
       if (!res.ok)
-        throw new Error(res.error || "agent failed to redeploy the database");
+        throw new Error(
+          res.error ||
+            userError("databases.agentFailed", { action: "redeploy" }).message,
+        );
     } finally {
       conn.close();
     }
@@ -194,7 +205,10 @@ export async function wipeDatabase(id: string): Promise<void> {
     try {
       const down = await conn.destroyStack(cur.host, true);
       if (!down.ok)
-        throw new Error(down.error || "agent failed to tear down the database");
+        throw new Error(
+          down.error ||
+            userError("databases.agentFailed", { action: "remove" }).message,
+        );
       const up = await conn.reroute(rerouteRequest(cur, yaml));
       if (!up.ok) {
         await getDb()
@@ -203,7 +217,9 @@ export async function wipeDatabase(id: string): Promise<void> {
           .where(eq(databasesTable.id, id));
         publishDatabaseChanged(id);
         throw new Error(
-          up.error || "agent failed to re-provision the database",
+          up.error ||
+            userError("databases.agentFailed", { action: "reprovision" })
+              .message,
         );
       }
     } finally {

@@ -39,5 +39,22 @@
   "service": {
     "database": "A database has no services to pick from - leave the field empty",
     "unknown": "No service named \"{service}\" in this app"
+  },
+  "run": {
+    "unreachable": "The server could not be reached: {error}",
+    "serviceStopped": "The \"{service}\" container was not running.",
+    "stopped": "The container was not running.",
+    "maybeRan": "{error} The command may have run.",
+    "timedOutUnreachable": "{error} This run passed its timeout while the server was unreachable.",
+    "notRetried": "It was not tried again: {why, select, suspended {its team or App was suspended} other {its job was turned off}}.",
+    "notRetriedAfter": "{error} It was not tried again: {why, select, suspended {its team or App was suspended} other {its job was turned off}}.",
+    "neverStarted": "{brand} stopped before this run could start.",
+    "agentRestarted": "The server's agent restarted while this run was in flight.",
+    "timedOut": "The command was still running after {seconds} seconds and was stopped.",
+    "notStarted": "The command could not be started.",
+    "previousRunning": "The previous run was still in progress.",
+    "alreadyStarting": "A run for this job is already starting",
+    "stoppedBy": "Stopped by {actor}.",
+    "stoppedByUnsure": "Stopped by {actor}, but its server did not answer, so the command may still be running."
   }
 }

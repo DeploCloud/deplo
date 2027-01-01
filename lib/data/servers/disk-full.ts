@@ -13,7 +13,12 @@ import { appOwnVolumeNames } from "../backups/project-descriptor";
 import { recordActivity } from "../activity";
 import { nowIso } from "../../ids";
 import { withDeadline } from "../../utils";
-import { activityText, type ActivityText } from "../../i18n/activity-text";
+import {
+  activityText,
+  translateActivity,
+  type ActivityText,
+} from "../../i18n/activity-text";
+import { DEFAULT_LOCALE, type Locale } from "../../i18n/locales";
 
 // A disk past 90% used, whatever filled it, is said on its server's row and page and once in Activity.
 const DISK_FULL_PCT = 90;
@@ -86,6 +91,7 @@ export function diskFullText(
 /** The servers whose disk is past 90% used now, with their sentence; servers pages are for instance admins only. */
 export async function diskWarnings(
   servers: { id: string; name: string }[],
+  locale: Locale = DEFAULT_LOCALE,
 ): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   await Promise.all(
@@ -97,7 +103,8 @@ export async function diskWarnings(
         biggestOn(s.id),
         biggestDeadlineMs,
       ).catch(() => []);
-      out.set(s.id, diskFullText(s.name, last.diskPct, biggest).english);
+      const { key, params } = diskFullText(s.name, last.diskPct, biggest);
+      out.set(s.id, translateActivity(locale, key, params));
     }),
   );
   return out;

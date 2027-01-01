@@ -7,7 +7,14 @@
     "runningBy": "{brand} wird bereits auf {kind, select, commit {Commit {ref}} other {v{ref}}} aktualisiert, gestartet von {actor}. Warte, bis das fertig ist.",
     "hostNotServer": "Die Maschine, auf der {brand} läuft, ist hier nicht als Server hinzugefügt, daher kann {brand} sich nicht selbst aktualisieren.",
     "startFailed": "{brand} konnte das Update nicht starten",
-    "startFailedHere": "{brand} konnte das Update auf diesem Server nicht starten"
+    "startFailedHere": "{brand} konnte das Update auf diesem Server nicht starten",
+    "checkFailed": "Suche nach Updates fehlgeschlagen",
+    "changelogUnreadable": "Der Versionsverlauf konnte nicht gelesen werden",
+    "commitsUnreadable": "Die Commits konnten nicht gelesen werden",
+    "didNotStart": "Die neue Version ist nicht gestartet, daher ist {product} zur vorher laufenden zurückgekehrt.",
+    "stoppedEarly": "Das Update wurde abgebrochen, bevor die neue Version lief.",
+    "unfinished": "Das Update wurde nicht abgeschlossen.",
+    "unfinishedLog": "Das Update wurde nicht abgeschlossen. Die Maschine hat das Protokoll in {path} geschrieben."
   },
   "developerMode": {
     "needsCanary": "Für den Entwicklermodus müssen zuerst Canary-Versionen eingeschaltet sein.",
@@ -26,7 +33,11 @@
     "credentials": "Die Panel-Adresse darf keinen Benutzernamen und kein Passwort enthalten",
     "path": "Die Panel-Adresse besteht nur aus dem Hostnamen, ohne Pfad dahinter",
     "ip": "Die Panel-Adresse ist ein Domainname, keine IP-Adresse. {brand} erzeugt dir einen, wenn du keinen hast.",
-    "hostname": "„{host}“ ist kein gültiger Hostname"
+    "hostname": "„{host}“ ist kein gültiger Hostname",
+    "answered": "{url} hat mit {status} geantwortet und führt noch nicht zu {brand}",
+    "somethingElse": "Unter {url} hat etwas geantwortet, aber nicht dieses {brand}",
+    "silent": "{url} hat nicht geantwortet ({reason})",
+    "oldTunnel": "Cloudflare hat noch den alten Tunnel für {hostname}: {reason}. Lösche ihn dort."
   },
   "panel": {
     "notRouted": "Dieses Panel wird nicht über einen Proxy ausgeliefert, den {brand} verwaltet. Gib ihm zuerst oben eine Domain als Adresse.",
@@ -51,7 +62,12 @@
   "autoUpdates": {
     "hour": "Wähle eine Stunde von 00:00 bis 23:00.",
     "nothingToPostpone": "Es gibt kein Update, das sich verschieben lässt.",
-    "prereleaseLocked": "Wähle zuerst den Canary-Kanal: Nur dort werden Canary-Versionen und Commits automatisch installiert."
+    "prereleaseLocked": "Wähle zuerst den Canary-Kanal: Nur dort werden Canary-Versionen und Commits automatisch installiert.",
+    "gaveUp": "Es hat {count, plural, one {# Mal} other {# Mal}} nicht geklappt, daher wartet {product} auf eine neuere Version. Klicke auf Aktualisieren, um es erneut zu versuchen.",
+    "skippedToday": "{error}. {product} versucht es um {time} erneut.",
+    "skippedTomorrow": "{error}. {product} versucht es morgen um {time} erneut.",
+    "skippedOn": "{error}. {product} versucht es am {day}. {month, select, Jan {Jan.} Feb {Feb.} Mar {März} Apr {Apr.} May {Mai} Jun {Juni} Jul {Juli} Aug {Aug.} Sept {Sept.} Oct {Okt.} Nov {Nov.} Dec {Dez.} other {{month}}} um {time} erneut.",
+    "skipsNight": "Überspringt die Nacht vom {day}. {month, select, Jan {Jan.} Feb {Feb.} Mar {März} Apr {Apr.} May {Mai} Jun {Juni} Jul {Juli} Aug {Aug.} Sept {Sept.} Oct {Okt.} Nov {Nov.} Dec {Dez.} other {{month}}} um {time} ({timezone})."
   },
   "branding": {
     "nameTooLong": "Der Name darf höchstens {max} Zeichen lang sein",
@@ -100,5 +116,33 @@
   },
   "betaOff": "{label} ist eine Beta-Funktion und ausgeschaltet. Ein Instanz-Admin schaltet sie unter Einstellungen → Plattform ein.",
   "networkLogDays": "Gib an, wie viele Tage Netzwerk-Logs aufbewahrt werden: eine ganze Zahl ab 1.",
-  "betaUnknown": "Diese Beta-Funktion gibt es nicht."
+  "betaUnknown": "Diese Beta-Funktion gibt es nicht.",
+  "updateStop": {
+    "goalWaits": "{product} {goal} wird verfügbar, sobald {here} fertig vorbereitet ist.",
+    "nextWaits": "Das nächste Update wartet, bis {here} fertig vorbereitet ist.",
+    "notAStop": "{product} {goal} muss nach {stop} kommen, aber {stop} kann {product} nicht darauf vorbereiten.",
+    "unchecked": "Es konnte nicht geprüft werden, was {product} {version} vor der Installation braucht.",
+    "stopFirst": "{product} {goal} muss nach {stop} kommen, daher installiert Aktualisieren zuerst {stop}.",
+    "skipped": "{product} {goal} muss nach {stop} kommen, aber diese Instanz hat {stop} übersprungen.",
+    "unpublished": "{product} {goal} muss nach {stop} kommen, aber {stop} ist nicht veröffentlicht.",
+    "noPath": "{product} {goal} nennt einen Update-Pfad, dem {product} nicht folgen kann."
+  },
+  "devBuild": {
+    "unchecked": "Es konnte nicht geprüft werden, was Commit {commit} vor der Installation braucht.",
+    "older": "Commit {commit} ist {product} {version} und damit älter als {running}, das hier läuft. Folge einem anderen Branch oder warte, bis dieser aufgeholt hat.",
+    "stopFirst": "Commit {commit} muss nach {stop} kommen, aber diese Instanz hat {stop} noch nicht durchlaufen.",
+    "databaseUnchecked": "Es konnte nicht geprüft werden, ob {kind, select, commit {Commit {ref}} other {{product} {ref}}} mit dieser Datenbank funktioniert.",
+    "databaseNewer": "Diese Datenbank wurde von einem Commit geändert, der neuer ist als {kind, select, commit {Commit {ref}} other {{product} {ref}}}. Installiere einen neueren Commit oder warte auf das nächste Release."
+  },
+  "busy": {
+    "restore": "Eine Wiederherstellung lief",
+    "database": "Eine Datenbank wurde gerade geändert",
+    "app": "Eine App wurde gerade geändert",
+    "deploy": "Ein Deployment lief",
+    "backup": "Ein Backup lief",
+    "appUpdate": "Eine App wurde gerade aktualisiert",
+    "cleanup": "Eine Server-Bereinigung lief",
+    "migration": "Eine Migration lief",
+    "move": "Ein Umzug von {product} lief"
+  }
 }

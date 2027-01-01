@@ -8,7 +8,11 @@ import { interpolates } from "./document";
 import { isValidPortMapping, unboundDnsPort } from "./host-ports";
 import { hostPrivilegeKeys } from "./host-privileges";
 import { extendedServices, serviceReservedClaim } from "./networks";
-import { ignoredTraefikKeys, ignoredTraefikMessage } from "./traefik-labels";
+import {
+  ignoredTraefikKeys,
+  ignoredTraefikMessage,
+  shownTraefikKeys,
+} from "./traefik-labels";
 import {
   isEscapingSource,
   isFilesConventionSource,
@@ -57,6 +61,7 @@ function checkNames(
     diags.push({
       severity: "warning",
       rule: "reserved-service-name",
+      params: { claim: reservedClaim },
       message: `\`${reservedClaim}\` is a name ${brand}'s own infrastructure uses. This service cannot be given a domain under it - rename it if it needs one.`,
       line: svcLine,
     });
@@ -66,6 +71,7 @@ function checkNames(
     diags.push({
       severity: "warning",
       rule: "network-aliases-dropped",
+      params: { name },
       message: `\`${name}\` sets network aliases. ${brand} removes them - other services reach it by its service name.`,
       line: lineOfServiceField(lines, svcLine, "networks"),
     });
@@ -105,6 +111,7 @@ function checkImage(
     diags.push({
       severity: "error",
       rule: "no-image-or-build",
+      params: { name },
       message: `App \`${name}\` has neither \`image:\` nor \`build:\`. It cannot start.`,
       line: svcLine,
     });
@@ -119,6 +126,7 @@ function checkImage(
       diags.push({
         severity: "error",
         rule: "deplo-image",
+        params: { claim, image, service: name },
         message: deploImageMessage(image, claim, `Service \`${name}\``, brand),
         line: lineOfServiceField(lines, svcLine, "image"),
       });
@@ -126,6 +134,7 @@ function checkImage(
       diags.push({
         severity: "warning",
         rule: "image-untagged",
+        params: { name },
         message: `\`${name}\` pins no image tag, so it defaults to \`:latest\` - non-reproducible. Pin a version.`,
         line: lineOfServiceField(lines, svcLine, "image"),
       });
@@ -141,6 +150,7 @@ function checkPorts({ name, svc, svcLine, lines, diags }: LintedService): void {
       diags.push({
         severity: "error",
         rule: "ports-not-list",
+        params: { name },
         message: `\`${name}.ports\` must be a list, e.g.\n  ports:\n    - "8080:80"`,
         line: portsLine,
       });
@@ -150,6 +160,7 @@ function checkPorts({ name, svc, svcLine, lines, diags }: LintedService): void {
           diags.push({
             severity: "warning",
             rule: "port-mapping",
+            params: { name, port: stringifyPort(p) },
             message: `\`${name}.ports\` entry \`${stringifyPort(p)}\` is not a valid port mapping (expected "HOST:CONTAINER" or a number).`,
             line: portsLine,
           });
@@ -157,6 +168,7 @@ function checkPorts({ name, svc, svcLine, lines, diags }: LintedService): void {
           diags.push({
             severity: "warning",
             rule: "dns-port-unbound",
+            params: { name },
             message: `\`${name}.ports\` publishes 53 on every address, which takes over this machine's own DNS and stops other apps resolving anything. Bind it to the public address: "203.0.113.10:53:53/udp".`,
             line: portsLine,
           });
@@ -182,6 +194,11 @@ function checkShapes({
     diags.push({
       severity: "warning",
       rule: "traefik-label-ignored",
+      params: {
+        name,
+        labels: shownTraefikKeys(ignoredTraefik),
+        more: Math.max(0, ignoredTraefik.length - 4),
+      },
       message: ignoredTraefikMessage(name, ignoredTraefik),
       line: lineOfServiceField(lines, svcLine, "labels"),
     });
@@ -206,6 +223,7 @@ function checkDependsOn({
       diags.push({
         severity: "warning",
         rule: "depends-on-shape",
+        params: { name },
         message: `\`${name}.depends_on\` must be a list of service names or a mapping.`,
         line: depLine,
       });
@@ -216,6 +234,7 @@ function checkDependsOn({
         diags.push({
           severity: "warning",
           rule: "depends-on-unknown",
+          params: { name, dependency: dst },
           message: `\`${name}\` depends on \`${dst}\`, which isn't a defined service.`,
           line: depLine,
         });
@@ -241,6 +260,7 @@ function checkVolumes({
         diags.push({
           severity: "warning",
           rule: "bind-mount-interpolated",
+          params: { name, source: src },
           message: `\`${name}\` mounts \`${src}\`, whose path is filled in from a variable at \`compose up\`. ${brand} can't tell where that points, so it counts as a host bind mount and needs the host-volume permission. Write the path here instead.`,
           line: volLine,
         });
@@ -248,6 +268,7 @@ function checkVolumes({
         diags.push({
           severity: "info",
           rule: "bind-mount-files-note",
+          params: { name, source: src },
           message: `\`${name}\` mounts \`${src}\` - ${brand} rewrites this to your project's isolated files directory at deploy time, and creates it there if it is missing: as a file when the name looks like one (config.yml), else as a folder.`,
           line: volLine,
         });
@@ -255,6 +276,7 @@ function checkVolumes({
         diags.push({
           severity: "warning",
           rule: "bind-mount-escapes-sandbox",
+          params: { name, source: src },
           message: `\`${name}\` mounts \`${src}\`, which uses \`..\` to climb out of your project's files directory. This is treated as a host bind mount and needs the host-volume permission. Use a \`./\`-relative path to stay inside the project.`,
           line: volLine,
         });
@@ -262,6 +284,7 @@ function checkVolumes({
         diags.push({
           severity: "warning",
           rule: "bind-mount-absolute",
+          params: { name, source: src },
           message: `\`${name}\` bind-mounts host path \`${src}\` - it must exist on the deploy host and isn't isolated per project. Prefer a Volume (storage ${brand} creates and keeps).`,
           line: volLine,
         });
@@ -288,6 +311,7 @@ function checkRestartAndName({
       diags.push({
         severity: "warning",
         rule: "restart-value",
+        params: { name, value: r },
         message: `\`${name}.restart\` = \`${r}\` is not a valid policy (no, always, on-failure, unless-stopped).`,
         line: lineOfServiceField(lines, svcLine, "restart"),
       });
@@ -298,6 +322,7 @@ function checkRestartAndName({
     diags.push({
       severity: "info",
       rule: "container-name-stripped",
+      params: { name },
       message: `${brand} strips \`container_name\` (it would collide between services); \`${name}\` will use Compose's generated name.`,
       line: lineOfServiceField(lines, svcLine, "container_name"),
     });
@@ -317,6 +342,7 @@ function checkNetworkMode({
     diags.push({
       severity: "warning",
       rule: "network-mode-host",
+      params: { name, mode },
       message:
         `\`${name}\` uses \`network_mode: ${mode}\`, which keeps it off its ` +
         `environment's network and out of Traefik's reach. A domain pointed at ` +
@@ -329,6 +355,7 @@ function checkNetworkMode({
     diags.push({
       severity: "warning",
       rule: "network-mode-conflict",
+      params: { name },
       message: `\`${name}\` sets both \`network_mode\` and \`networks\` - Compose forbids combining them, and ${brand} needs \`networks\` to attach the stack's own network.`,
       line: lineOfServiceField(lines, svcLine, "network_mode"),
     });
@@ -346,6 +373,7 @@ function checkHostPrivileges({
     diags.push({
       severity: "warning",
       rule: "host-privileges",
+      params: { name, key },
       message: `\`${name}\` sets \`${key}\`, which takes the container out of its sandbox and gives it access to the server itself. This needs the host-volume permission.`,
       line: lineOfServiceField(lines, svcLine, key),
     });
@@ -364,6 +392,7 @@ function checkList(
     diags.push({
       severity: "error",
       rule: `${key}-not-list`,
+      params: { name },
       message: `\`${name}.${key}\` must be a list.`,
       line: lineOfServiceField(lines, svcLine, key),
     });
@@ -385,6 +414,7 @@ function checkListOrMap(
       diags.push({
         severity: "error",
         rule: `${key}-shape`,
+        params: { name },
         message: `\`${name}.${key}\` must be a list (\`- KEY=value\`) or a mapping.`,
         line: lineOfServiceField(lines, svcLine, key),
       });

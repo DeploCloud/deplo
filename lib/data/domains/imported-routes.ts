@@ -152,7 +152,10 @@ export async function applyImportedRoute(
 }
 
 const capNote = (name: string) =>
-  `${name} comes across with no certificate: this team has reached its limit of ${LETSENCRYPT_DOMAINS_PER_TEAM_CAP} Let's Encrypt domains.`;
+  userError("domains.importedNoCertificate", {
+    name,
+    max: LETSENCRYPT_DOMAINS_PER_TEAM_CAP,
+  }).message;
 
 export async function dismissImportedDomains(appId: string): Promise<void> {
   const { membership } = await requireAppCapability(appId, "manage_domains");

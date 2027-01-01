@@ -24,6 +24,15 @@ const META: Record<
   info: { icon: Info, tone: "text-muted-foreground" },
 };
 
+/** The finding in the reader's language; a rule with no text of its own keeps its English. */
+export function lintText(
+  t: ReturnType<typeof useTranslations<"app.composeLint">>,
+  d: LintDiagnostic,
+): string {
+  const key = `rules.${d.rule}` as "rules.empty";
+  return t.has(key) ? t(key, d.params as never) : d.message;
+}
+
 export function ComposeLintSummary({
   diagnostics,
 }: {
@@ -75,7 +84,7 @@ export function ComposeLintSummary({
                 <span className="font-mono text-[10px] text-muted-foreground/70">
                   {t("line", { line: d.line })}
                 </span>{" "}
-                <span className="whitespace-pre-wrap">{d.message}</span>
+                <span className="whitespace-pre-wrap">{lintText(t, d)}</span>
               </span>
             </li>
           );

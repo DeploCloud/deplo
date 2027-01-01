@@ -80,5 +80,6 @@
     "invalidHost": "{label} debe ser un hostname válido",
     "unresolved": "No se pudo encontrar {label}. Revisa el nombre o vuelve a intentarlo en un momento"
   },
-  "letsencryptLimit": "Este equipo alcanzó su límite de {max} dominios de Let's Encrypt. Antes de añadir otro, quita un dominio con certificado, o añade el nuevo sin certificado."
+  "letsencryptLimit": "Este equipo alcanzó su límite de {max} dominios de Let's Encrypt. Antes de añadir otro, quita un dominio con certificado, o añade el nuevo sin certificado.",
+  "importedNoCertificate": "{name} llega sin certificado: este equipo alcanzó su límite de {max} dominios con Let's Encrypt."
 }

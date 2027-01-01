@@ -1,3 +1,4 @@
+import { readinessText } from "./messages";
 import type {
   ReadinessCheck,
   ReadinessProbe,
@@ -25,15 +26,15 @@ function readinessSummary(
   const passes = checks.filter((c) => c.severity === "pass").length;
   switch (verdict) {
     case "provisioning":
-      return "No agent has called home for this server yet - run its install command on the host.";
+      return readinessText("summary.provisioning");
     case "not_ready":
-      return `Not ready to deploy - ${fails === 1 ? "1 check failed" : `${fails} checks failed`}.`;
+      return readinessText("summary.notReady", { count: fails });
     case "degraded":
-      return `Deploys will run, but ${warns === 1 ? "1 check needs" : `${warns} checks need`} attention.`;
+      return readinessText("summary.degraded", { count: warns });
     case "ready":
       return skips === 0
-        ? "Ready to deploy - every check passed."
-        : `Deploys should run - ${passes === 1 ? "1 check passed" : `${passes} checks passed`}, ${skips === 1 ? "1 could not be checked" : `${skips} could not be checked`}.`;
+        ? readinessText("summary.ready")
+        : readinessText("summary.readySkipped", { passes, skips });
   }
 }
 

@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { DEPLO_REPO } from "../../version";
 import { readDeploGithub, type DeploRead } from "../updates/deplo-github";
+import { userError } from "../../i18n/user-error";
 
 async function databaseLastMigration(): Promise<number> {
   const res = await getDb().execute<{ n: string | null }>(
@@ -47,15 +48,20 @@ async function lastMigrationAt(
 export async function behindDatabase(
   ref: string,
   read: DeploRead,
-  name = `Deplo ${ref}`,
+  commit?: string,
 ): Promise<string | null> {
   const [db, theirs] = await Promise.all([
     databaseLastMigration(),
     lastMigrationAt(ref, read),
   ]);
+  const what = {
+    kind: commit ? "commit" : "release",
+    product: "Deplo",
+    ref: commit ?? ref,
+  };
   if (theirs === null)
-    return `Couldn't check that ${name} works with this database.`;
+    return userError("instance.devBuild.databaseUnchecked", what).message;
   return db > theirs
-    ? `This database was changed by a commit newer than ${name}. Install a newer commit, or wait for the next release.`
+    ? userError("instance.devBuild.databaseNewer", what).message
     : null;
 }

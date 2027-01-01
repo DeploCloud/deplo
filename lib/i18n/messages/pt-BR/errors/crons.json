@@ -39,5 +39,22 @@
   "service": {
     "database": "Um banco de dados não tem serviços para escolher - deixe o campo vazio",
     "unknown": "Nenhum serviço chamado \"{service}\" neste App"
+  },
+  "run": {
+    "unreachable": "Não foi possível acessar o servidor: {error}",
+    "serviceStopped": "O contêiner \"{service}\" não estava em execução.",
+    "stopped": "O contêiner não estava em execução.",
+    "maybeRan": "{error} O comando pode ter sido executado.",
+    "timedOutUnreachable": "{error} Esta execução passou do tempo limite enquanto o servidor estava inacessível.",
+    "notRetried": "Não houve nova tentativa: {why, select, suspended {a equipe ou a App foi suspensa} other {a tarefa foi desativada}}.",
+    "notRetriedAfter": "{error} Não houve nova tentativa: {why, select, suspended {a equipe ou a App foi suspensa} other {a tarefa foi desativada}}.",
+    "neverStarted": "O {brand} parou antes de esta execução poder começar.",
+    "agentRestarted": "O agente do servidor reiniciou durante esta execução.",
+    "timedOut": "O comando ainda estava em execução após {seconds} segundos e foi interrompido.",
+    "notStarted": "Não foi possível iniciar o comando.",
+    "previousRunning": "A execução anterior ainda estava em andamento.",
+    "alreadyStarting": "Uma execução desta tarefa já está começando",
+    "stoppedBy": "Interrompida por {actor}.",
+    "stoppedByUnsure": "Interrompida por {actor}, mas o servidor não respondeu, então o comando pode ainda estar em execução."
   }
 }

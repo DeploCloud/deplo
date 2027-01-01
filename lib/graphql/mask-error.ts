@@ -16,6 +16,7 @@ import {
 } from "../membership";
 import { TeamUnavailableError } from "../team-path";
 import { currentLocale } from "../i18n/request-locale";
+import { localizeErrorText } from "../i18n/error-match";
 import { translateError, UserError } from "../i18n/user-error";
 
 const NOT_APPLIED = new Set<string>([
@@ -59,7 +60,8 @@ export function userFacingMessage(error: unknown): string | null {
   if (error instanceof UserError) return error.localized;
   const unreachable = unreachableMessage(error, currentLocale());
   if (unreachable) return unreachable;
-  if (error instanceof Error && !isInternalError(error)) return error.message;
+  if (error instanceof Error && !isInternalError(error))
+    return localizeErrorText(currentLocale(), error.message);
   return null;
 }
 
@@ -134,7 +136,7 @@ export function maskError(error: unknown): GraphQLError {
     });
   // Says when to try again, so a button can wait for it instead of asking GitHub again.
   if (cause instanceof GithubLimitedError)
-    return new GraphQLError(cause.message, {
+    return new GraphQLError(cause.localized, {
       ...at,
       extensions: { code: "GITHUB_LIMITED", retryAt: cause.until },
     });

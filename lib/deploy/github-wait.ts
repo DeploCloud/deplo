@@ -12,6 +12,7 @@ import {
   setDeployState,
   type DeployTarget,
 } from "./build/deployment-state";
+import { userError } from "../i18n/user-error";
 
 // git's own words when GitHub turns a clone away for coming too often.
 const CLONE_LIMITED =
@@ -23,7 +24,7 @@ export const MAX_WAITING = 20;
 /** A clone GitHub refused for coming too often: the deploy waits longer each time. */
 export class GithubCloneLimitedError extends Error {
   constructor() {
-    super("GitHub refused the clone: too many came from this instance.");
+    super(userError("integrations.access.cloneLimited").message);
     this.name = "GithubCloneLimitedError";
   }
 }

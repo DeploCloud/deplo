@@ -372,7 +372,14 @@
     "nudgeDescription": "Estes backups são criptografados. Sem esta chave, eles não podem ser lidos se você perder esta instância.",
     "saveFor": "Salvar a chave de recuperação de {name}",
     "offerDescription": "Os backups aqui são criptografados. Esta chave é a única forma de lê-los se você perder esta instância.",
-    "download": "Baixar"
+    "download": "Baixar",
+    "file": {
+      "title": "Backups do {brand} - chave de recuperação do destino \"{name}\"",
+      "keep": "Guarde este arquivo fora do {brand}. Sem ele, os backups deste destino não podem ser lidos se esta instância for perdida.",
+      "where": "Os backups ficam em: {where}",
+      "named": "Cada um se chama {path}",
+      "app": "O backup de uma App é extraído em volumes/, files/ e snapshot/ (compose.yml, env)."
+    }
   },
   "restore": {
     "pickFile": "Escolha um arquivo de backup para restaurar",

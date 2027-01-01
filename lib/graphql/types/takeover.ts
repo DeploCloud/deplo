@@ -10,6 +10,8 @@ import {
   type TakeoverPreflight,
   type TakeoverStatus,
 } from "@/lib/data/takeover";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const TakeoverStateEnum = builder.enumType("TakeoverState", {
   description:
@@ -79,7 +81,9 @@ const PreflightRef = builder
         description:
           "Whether the server agent on this machine answers a live probe. Without it no volume can be read at all.",
       }),
-      agentMessage: t.exposeString("agentMessage"),
+      agentMessage: t.string({
+        resolve: (r) => localizeErrorText(currentLocale(), r.agentMessage),
+      }),
     }),
   });
 

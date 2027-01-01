@@ -1,6 +1,13 @@
 import type { UpdateLogEntry } from "../data/updates/log";
 import { versionTag } from "../version";
-import { currentSlot, describeAt, nextSlotAt, windowEndAfter } from "./window";
+import {
+  currentSlot,
+  dayAndMonth,
+  daysAndClock,
+  nextSlotAt,
+  windowEndAfter,
+} from "./window";
+import { userError } from "../i18n/user-error";
 
 const SOAK_MS = 24 * 3_600_000;
 const MAX_FAILED_NIGHTS = 3;
@@ -62,7 +69,10 @@ export function decideAutoUpdate(i: AutoUpdateInput): AutoUpdateStep {
     return {
       kind: "hold",
       version,
-      reason: `It did not take ${MAX_FAILED_NIGHTS} times, so Deplo waits for a newer version. Click Update to try it again.`,
+      reason: userError("instance.autoUpdates.gaveUp", {
+        count: MAX_FAILED_NIGHTS,
+        product: "Deplo",
+      }).message,
     };
 
   if (i.asap) return i.busy ? WAIT : { kind: "install", version };
@@ -76,12 +86,29 @@ export function decideAutoUpdate(i: AutoUpdateInput): AutoUpdateStep {
     const retry = slot.last
       ? nextSlotAt(i.now, i.hour, i.timezone)
       : new Date(slot.start.getTime() + 3_600_000);
-    const when = retry
-      ? ` Deplo tries again ${describeAt(retry, i.now, i.timezone)}.`
-      : "";
-    return { kind: "skip", version, reason: `${i.busy}.${when}` };
+    return {
+      kind: "skip",
+      version,
+      reason: retry
+        ? skipReason(i.busy, retry, i.now, i.timezone)
+        : `${i.busy}.`,
+    };
   }
   return { kind: "install", version };
+}
+
+// Kept in the update log in English; `DeploUpdateLogEntry.reason` reads it in the viewer's language.
+function skipReason(busy: string, retry: Date, now: Date, tz: string): string {
+  const { days, time } = daysAndClock(retry, now, tz);
+  const params = { error: busy, product: "Deplo", time };
+  if (days <= 0)
+    return userError("instance.autoUpdates.skippedToday", params).message;
+  if (days === 1)
+    return userError("instance.autoUpdates.skippedTomorrow", params).message;
+  return userError("instance.autoUpdates.skippedOn", {
+    ...params,
+    ...dayAndMonth(retry, tz),
+  }).message;
 }
 
 /** When the update waiting now installs itself, or null when it never will on its own. */

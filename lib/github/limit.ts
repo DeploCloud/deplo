@@ -4,6 +4,7 @@ import { eq, sql } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { githubLimits } from "../db/schema/control-plane/instance";
+import { userError, UserError } from "../i18n/user-error";
 
 // Whose budget a request spends: this instance's address, one installation, one App, one person, or GitHub's file hosts.
 export const ANON = "anon";
@@ -20,31 +21,27 @@ const ANON_RESERVE = 20;
 const RESERVE_SHARE = 0.1;
 const SECONDARY_WAIT_MS = 60_000;
 
-export class GithubLimitedError extends Error {
+export class GithubLimitedError extends UserError {
   constructor(
     readonly until: string,
     readonly bucket: string,
   ) {
-    super(limitMessage(bucket, until));
+    super("integrations.github.limitedFor", {
+      who: limitedWho(bucket),
+      minutes: Math.max(
+        1,
+        Math.ceil((Date.parse(until) - Date.now()) / 60_000),
+      ),
+    });
     this.name = "GithubLimitedError";
   }
 }
 
-export function limitReason(bucket: string): string {
-  if (bucket === ANON)
-    return "GitHub's hourly limit for this instance is used up.";
-  if (bucket === RAW) return "GitHub is limiting downloads from this instance.";
-  if (bucket.startsWith("user:"))
-    return "GitHub's hourly limit for your GitHub account is used up.";
-  return "GitHub's hourly limit for this GitHub App is used up.";
-}
+const limitedWho = (bucket: string) => bucket.split(":")[0]!;
 
-function limitMessage(bucket: string, until: string): string {
-  const minutes = Math.max(
-    1,
-    Math.ceil((Date.parse(until) - Date.now()) / 60_000),
-  );
-  return `${limitReason(bucket)} It resets in ${minutes} minute${minutes === 1 ? "" : "s"}.`;
+export function limitReason(bucket: string): string {
+  return userError("integrations.github.limited", { who: limitedWho(bucket) })
+    .message;
 }
 
 function reserveOf(bucket: string, quota: number | null): number {

@@ -122,7 +122,8 @@
     "title": "Répliques",
     "info": "Des copies de l'App sur ce serveur, qui se partagent les visiteurs.",
     "saved": "{count, plural, one {# réplique} other {# répliques}} à partir du prochain deploy",
-    "memoryNote": "Un deploy utilise brièvement deux fois plus de mémoire pendant que les nouvelles répliques démarrent."
+    "memoryNote": "Un deploy utilise brièvement deux fois plus de mémoire pendant que les nouvelles répliques démarrent.",
+    "agentTooOld": "L'agent de ce serveur est trop ancien pour exécuter plus d'une réplique d'une App. {brand} le met à jour tout seul."
   },
   "buildCache": {
     "title": "Cache de build",

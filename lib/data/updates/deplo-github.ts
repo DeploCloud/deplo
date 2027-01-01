@@ -11,6 +11,7 @@ import {
   RAW,
   type GithubPriority,
 } from "../../github/limit";
+import { userError, type UserError } from "../../i18n/user-error";
 
 export const GH_HEADERS = {
   Accept: "application/vnd.github+json",
@@ -19,18 +20,16 @@ export const GH_HEADERS = {
 
 export const GH_TIMEOUT_MS = 5000;
 
-export function describeFailure(res: Response): string {
-  if (res.headers.get("x-ratelimit-remaining") === "0") {
-    const reset = Number(res.headers.get("x-ratelimit-reset"));
-    const minutes = Number.isFinite(reset)
-      ? Math.max(1, Math.ceil((reset * 1000 - Date.now()) / 60_000))
-      : null;
-    const wait = minutes
-      ? ` It resets in ${minutes} minute${minutes === 1 ? "" : "s"}.`
-      : "";
-    return `GitHub's hourly limit for this instance is used up.${wait}`;
-  }
-  return `GitHub API returned ${res.status}`;
+export function describeFailure(res: Response): UserError {
+  if (res.headers.get("x-ratelimit-remaining") !== "0")
+    return userError("integrations.github.apiReturned", { status: res.status });
+  const reset = Number(res.headers.get("x-ratelimit-reset"));
+  if (!Number.isFinite(reset))
+    return userError("integrations.github.limited", { who: ANON });
+  return userError("integrations.github.limitedFor", {
+    who: ANON,
+    minutes: Math.max(1, Math.ceil((reset * 1000 - Date.now()) / 60_000)),
+  });
 }
 
 const HOUR = 3_600_000;
@@ -131,7 +130,7 @@ function fromRow<T>(row: Row, failure: unknown): DeploAnswer<T> {
     stale: failure
       ? failure instanceof Error
         ? failure.message
-        : "GitHub did not answer."
+        : userError("integrations.github.noAnswer").message
       : null,
     limitedUntil: failure instanceof GithubLimitedError ? failure.until : null,
   };
@@ -178,7 +177,7 @@ export async function readDeploGithub<T>(
       await touch(url, { fetchedAt: now, readAt: now });
       return fromRow({ ...row, fetchedAt: now }, null);
     }
-    if (!res.ok && res.status !== 404) throw new Error(describeFailure(res));
+    if (!res.ok && res.status !== 404) throw describeFailure(res);
     const raw = res.ok ? ((await res.json()) as unknown) : null;
     const json = raw !== null && opts.shrink ? opts.shrink(raw) : (raw as T);
     await save(url, res.status, json, res.headers.get("etag"));

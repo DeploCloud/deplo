@@ -17,6 +17,7 @@ import { deadlineOf, STALE_CLAIM_MS } from "./deadlines";
 import { settle, settleOrRetry } from "./outcome";
 import type { CronTarget, InFlightRun, JobRow } from "./targets";
 import { listInFlightRuns, retryStopped, serverOf } from "./targets";
+import { userError } from "../../i18n/user-error";
 
 // A job still going when the ladder runs out holds its launch slot this long, then the reaper has it.
 let quickFinishPolls = [150, 250, 350, 500];
@@ -71,8 +72,9 @@ export async function startAttempt(
       "skipped",
       {
         error: r.job.service
-          ? `The "${r.job.service}" container was not running.`
-          : "The container was not running.",
+          ? userError("crons.run.serviceStopped", { service: r.job.service })
+              .message
+          : userError("crons.run.stopped").message,
       },
       at,
     );
@@ -100,7 +102,9 @@ export async function startAttempt(
         (id) => ({ agentJobId: id, lost: null }),
         (e) => {
           if (!(e instanceof AgentUnreachableError)) throw e;
-          const error = `${agentMessage(e)} The command may have run.`;
+          const error = userError("crons.run.maybeRan", {
+            error: agentMessage(e),
+          }).message;
           return { agentJobId: jobId, lost: error };
         },
       );
@@ -180,7 +184,9 @@ export async function reapInFlightRuns(
             r,
             "lost",
             {
-              error: `${agentMessage(e)} This run passed its timeout while the server was unreachable.`,
+              error: userError("crons.run.timedOutUnreachable", {
+                error: agentMessage(e),
+              }).message,
             },
             now,
           );
@@ -215,11 +221,19 @@ async function reapOne(
       if (now < new Date(r.run.nextAttemptAt)) return true;
       const why = await retryStopped(r);
       if (why) {
-        const said = r.run.error ? `${r.run.error} ` : "";
         await settle(
           r,
           "failed",
-          { error: `${said}It was not tried again: ${why}.`, quiet: true },
+          {
+            error: (r.run.error
+              ? userError("crons.run.notRetriedAfter", {
+                  error: r.run.error,
+                  why,
+                })
+              : userError("crons.run.notRetried", { why })
+            ).message,
+            quiet: true,
+          },
           now,
         );
         return false;
@@ -232,7 +246,7 @@ async function reapOne(
       await settle(
         r,
         "skipped",
-        { error: "Deplo stopped before this run could start." },
+        { error: userError("crons.run.neverStarted").message },
         now,
       );
       return false;
@@ -247,9 +261,7 @@ async function reapOne(
       r,
       "lost",
       {
-        error:
-          r.run.error ??
-          "The server's agent restarted while this run was in flight.",
+        error: r.run.error ?? userError("crons.run.agentRestarted").message,
       },
       now,
     );
@@ -263,7 +275,9 @@ async function reapOne(
       r,
       "timedout",
       {
-        error: `The command was still running after ${r.run.timeoutSeconds} seconds and was stopped.`,
+        error: userError("crons.run.timedOut", {
+          seconds: r.run.timeoutSeconds,
+        }).message,
       },
       now,
     );
@@ -298,7 +312,7 @@ async function reapOne(
       stderr: poll.stderr,
       error:
         poll.exitCode === -1
-          ? poll.stderr.trim() || "The command could not be started."
+          ? poll.stderr.trim() || userError("crons.run.notStarted").message
           : null,
     },
     now,

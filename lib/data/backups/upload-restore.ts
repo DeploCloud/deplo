@@ -116,7 +116,7 @@ export async function prepareUploadRestore(input: {
 
   const agent = opened;
   const resolved = target;
-  const INTERRUPTED = "the restore was interrupted before it finished";
+  const INTERRUPTED = userError("backups.restore.interrupted").message;
 
   let closed = false;
   async function finish(problem: string | null): Promise<void> {
@@ -177,11 +177,11 @@ export async function prepareUploadRestore(input: {
             settled = true;
             if (!ev.result.ok)
               failure =
-                ev.result.error || "the agent reported a failed restore";
+                ev.result.error || userError("backups.restore.failed").message;
           }
           yield ev;
         }
-        if (!settled) failure = "the agent ended the restore without a result";
+        if (!settled) failure = userError("backups.restore.noResult").message;
       } catch (e) {
         failure = (mapBackupUnsupported(e) as Error).message;
       }

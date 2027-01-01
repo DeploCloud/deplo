@@ -173,7 +173,9 @@
     "signOutBody": "{device} muss sich neu anmelden. Wenn du es nicht erkennst, ändere auch dein Passwort.",
     "signItOut": "Abmelden",
     "thisDevice": "Dieses Gerät",
-    "signedInAgo": "angemeldet {when}"
+    "signedInAgo": "angemeldet {when}",
+    "browserOn": "{browser} unter {os}",
+    "unknownDevice": "Unbekanntes Gerät"
   },
   "lock": {
     "title": "Zwei-Faktor-Authentifizierung erforderlich",

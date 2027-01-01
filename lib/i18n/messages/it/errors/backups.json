@@ -23,7 +23,10 @@
   "restore": {
     "running": "C'è già un ripristino in corso per {kind, select, app {questa App} other {questo database}} - aspetta che finisca",
     "busy": "{kind, select, app {Questa App è occupata} other {Questo database è occupato}} con un deploy, uno spostamento o un'altra modifica - riprova quando finisce",
-    "neverDeployed": "Non è mai stato fatto un deploy di questa App sul suo server, quindi non c'è nulla su cui ripristinare. Fai il deploy una volta, poi ripristina il backup."
+    "neverDeployed": "Non è mai stato fatto un deploy di questa App sul suo server, quindi non c'è nulla su cui ripristinare. Fai il deploy una volta, poi ripristina il backup.",
+    "failed": "l'agente ha segnalato un ripristino non riuscito",
+    "noResult": "l'agente ha chiuso il ripristino senza un risultato",
+    "interrupted": "il ripristino è stato interrotto prima della fine"
   },
   "artifact": {
     "empty": "Il file è vuoto.",
@@ -60,6 +63,43 @@
       "noValue": "“{token}” ha bisogno di un valore, come {token}=true.",
       "unknown": "{brand} non conosce “{name}”. I flag che applica sono: {allowed}.",
       "notBoolean": "“{name}” accetta true o false, non “{value}”."
+    },
+    "test": {
+      "failed": "Il test della destinazione non è riuscito.",
+      "noServer": "Questa destinazione non ha un server.",
+      "noProvisioned": "Nessun server configurato è disponibile per verificare il bucket.",
+      "noAgent": "Nessun agente in grado di fare backup ha potuto verificare il bucket.",
+      "folderUntested": "\"{name}\" non è ancora stata provata. Esegui il test per preparare la cartella dei backup e verificare che sia scrivibile.",
+      "bucketUntested": "\"{name}\" non è ancora stata provata. Esegui il test per verificare il bucket.",
+      "folderReady": "La cartella è pronta e scrivibile ({ms} ms)",
+      "bucketReady": "Il bucket è raggiungibile e scrivibile ({ms} ms)",
+      "failedAfter": "Test non riuscito dopo {ms} ms"
     }
+  },
+  "run": {
+    "noFile": "i dati dell'App non contengono file su questo server, quindi il suo archivio non è un backup",
+    "emptyArchive": "il suo archivio non contiene file dei dati di {label}, quindi non è un backup",
+    "failed": "l'agente ha segnalato un backup non riuscito",
+    "movedAway": "annullato dallo spostamento di {label} su {server}",
+    "canceledBy": "Annullato da {actor}",
+    "interrupted": "Un riavvio del pannello ha interrotto l'operazione, segnata come non riuscita.",
+    "targetDeleted": "La sua App o il suo database è stato eliminato",
+    "deletedWhileRunning": "la sua App o il suo database è stato eliminato durante l'esecuzione",
+    "noRoom": "{server} ha {free} liberi, troppo pochi per questo backup (circa {needed}) e per lasciare libero un decimo del disco, quindi non è partito",
+    "noResult": "l'agente ha chiuso il backup senza un risultato",
+    "corrupted": "Il backup è arrivato danneggiato: ciò che l'origine ha prodotto non corrisponde a ciò che il server di destinazione ha salvato. Non è stato conservato niente.",
+    "incomplete": "Il backup è arrivato incompleto: {sent} byte inviati, {landed} arrivati.",
+    "destinationStopped": "il server di destinazione ha smesso di ricevere il backup: {error}",
+    "noReason": "non ha dato un motivo",
+    "destinationRejected": "il server di destinazione ha rifiutato il backup",
+    "serverOffline": "{server}, {role, select, source {l'origine} other {la destinazione}} di questo backup, è offline. Verifica che la macchina sia accesa e connessa a internet.",
+    "reservedVolume": "L'App \"{slug}\" fissa per un volume il nome \"{name}\", tra quelli riservati a {brand} (che iniziano con \"deplo-\"). Usa un nome tuo, o togli quello esplicito: {brand} ne ricava uno per App.",
+    "volumeVariable": "L'App \"{slug}\" ha un volume il cui nome \"{name}\" usa una variabile Compose che {brand} non può risolvere per un backup. Scrivi un nome fisso in name: nel file compose, o toglilo: {brand} lo ricava da solo.",
+    "volumeInvalid": "L'App \"{slug}\" ha un volume il cui nome \"{name}\" non è valido per Docker. Usa lettere, cifre, '_', '.' o '-' (e inizia con una lettera o una cifra)."
+  },
+  "recoveryKey": {
+    "bucket": "bucket \"{bucket}\" su {endpoint}",
+    "folder": "{gone, select, yes {un server che non c'è più} other {{server}}}, in {folder}",
+    "managedFolder": "{gone, select, yes {un server che non c'è più} other {{server}}}, nella cartella dei backup gestita dall'agente"
   }
 }

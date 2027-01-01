@@ -153,7 +153,8 @@ export async function restartServerWorkloads(
       failures.push({
         kind: target.kind,
         name: target.name,
-        error: `stopped, but did not start again: ${messageOf(e)}`,
+        error: userError("servers.restartedHalfway", { error: messageOf(e) })
+          .message,
       });
     }
   };

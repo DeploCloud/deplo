@@ -22,19 +22,24 @@ export interface ServerHealth {
 
 // A closed set because status_message is persisted: a raw transport error is not safe to store.
 export const HEALTH_MESSAGES = {
-  untrusted:
-    "The agent's certificate is not the one Deplo trusts for this server. Get a new install command and run it on the server to set it up again.",
-  certExpired:
-    "The agent's certificate has expired (or is not yet valid). The host is up - re-run the install command on this server to re-provision the certificate.",
-  contract:
-    "This server runs a version Deplo cannot talk to. Deplo updates it on its own.",
-  agentError:
-    "The server answered with an error. Check again; if it keeps failing, check the server's status under Servers.",
-  dockerDown:
-    "The agent is up but Docker is unreachable - deploys to this server will fail.",
+  get untrusted() {
+    return translateError(DEFAULT_LOCALE, "servers.health.untrusted");
+  },
+  get certExpired() {
+    return translateError(DEFAULT_LOCALE, "servers.health.certExpired");
+  },
+  get contract() {
+    return translateError(DEFAULT_LOCALE, "servers.health.contract");
+  },
+  get agentError() {
+    return translateError(DEFAULT_LOCALE, "servers.health.agentError");
+  },
+  get dockerDown() {
+    return translateError(DEFAULT_LOCALE, "servers.health.dockerDown");
+  },
   // Every server that does not answer, however Deplo reaches it.
   offline: LINK_OFFLINE_MESSAGE,
-} as const;
+};
 
 const CERT_VALIDITY_RE =
   /CERT_HAS_EXPIRED|CERT_NOT_YET_VALID|certificate has expired|certificate is not yet valid/i;

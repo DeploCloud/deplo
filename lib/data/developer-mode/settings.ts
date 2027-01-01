@@ -108,7 +108,7 @@ export async function setDeveloperModeBranch(
       repo: DEPLO_REPO,
       branch,
     });
-  if (!res.ok) throw new Error(describeFailure(res));
+  if (!res.ok) throw describeFailure(res);
   await saveInstanceSettings({ devModeBranch: branch });
   await record(activityText("instance.devModeBranch", { branch }));
   return { ...now, branch };

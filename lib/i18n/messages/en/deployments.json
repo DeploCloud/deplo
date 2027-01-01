@@ -285,5 +285,19 @@
   "page": {
     "title": "Deployments",
     "description": "Every deployment across all of your apps and servers, newest first."
+  },
+  "titles": {
+    "redeployCommit": "Redeploy of latest commit",
+    "redeployImage": "Redeploy of latest image",
+    "redeployUpload": "Redeploy of the uploaded archive",
+    "redeployStack": "Redeploy of the compose stack",
+    "freshBase": "Rebuild on a fresh base image",
+    "initial": "Initial deployment",
+    "rebuild": "Rebuild from scratch",
+    "repull": "Pull the image again and recreate",
+    "recreateStack": "Recreate the whole stack",
+    "moveServer": "Move to a different server",
+    "updateTo": "Update to {version}",
+    "pullRequest": "Pull request #{number}"
   }
 }

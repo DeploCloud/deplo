@@ -372,7 +372,14 @@
     "nudgeDescription": "Questi backup sono cifrati. Senza questa chiave non si possono leggere se perdi questa istanza.",
     "saveFor": "Salva la chiave di recupero di {name}",
     "offerDescription": "I backup qui sono cifrati. Questa chiave è l'unico modo per leggerli se perdi questa istanza.",
-    "download": "Scarica"
+    "download": "Scarica",
+    "file": {
+      "title": "Backup di {brand} - chiave di recupero della destinazione \"{name}\"",
+      "keep": "Conserva questo file fuori da {brand}. Senza, i backup in questa destinazione non si possono leggere se perdi questa istanza.",
+      "where": "I backup si trovano qui: {where}",
+      "named": "Ognuno si chiama {path}",
+      "app": "Il backup di un'App si estrae in volumes/, files/ e snapshot/ (compose.yml, env)."
+    }
   },
   "restore": {
     "pickFile": "Scegli un file di backup da ripristinare",

@@ -21,6 +21,8 @@ import { SlotPanel } from "@/components/extensions/slot-panel";
 import type { ContainerMetrics } from "@/lib/data/monitoring/containers";
 import type { DatabaseDTO } from "@/lib/data/databases/rows";
 import { SecurityUpdatesNotice } from "@/components/security-updates/security-updates-notice";
+import { getLocale } from "next-intl/server";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 
 export default async function DatabaseOverviewPage(
   props: PageProps<"/[team]/storage/databases/[id]">,
@@ -59,7 +61,11 @@ export default async function DatabaseOverviewPage(
         kind="database"
         id={db.id}
         name={db.name}
-        error={db.migrationRunId ? "" : db.dataCopyError}
+        error={
+          db.migrationRunId
+            ? ""
+            : localizeErrorText(await getLocale(), db.dataCopyError)
+        }
         canAccept={can.has("control_databases")}
         canRecopy={can.has("create_projects") && can.has("restore_backups")}
       />

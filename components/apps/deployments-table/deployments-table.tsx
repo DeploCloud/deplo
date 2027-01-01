@@ -28,7 +28,10 @@ import { ConfirmAction } from "@/components/shared/confirm-action";
 import { useOptimisticRemove } from "@/components/shared/use-optimistic-remove";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { gqlAction } from "@/lib/graphql-client";
-import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
+import {
+  deploymentTitle,
+  withRedeployMessages,
+} from "@/lib/deploy/redeploy-message";
 import { IN_PROGRESS, useLiveDeploymentStatuses } from "./deployment-status";
 import { runningIds } from "./status-overlay";
 import { SortableHead, useTableSort } from "@/components/ui/table-sort";
@@ -85,7 +88,16 @@ export function DeploymentsTable({
 }) {
   const t = useTranslations("deployments.table");
   const tsel = useTranslations("shared.selection");
-  const deployments = React.useMemo(() => withRedeployMessages(rows), [rows]);
+  const titles = useTranslations("deployments.titles");
+  // Translated here, so search and sort read the title on screen.
+  const deployments = React.useMemo(
+    () =>
+      withRedeployMessages(rows).map((d) => ({
+        ...d,
+        commitMessage: deploymentTitle(titles, d),
+      })),
+    [rows, titles],
+  );
   const router = useRouter();
   const path = useFlatPathname();
   const search = useSearchParams();

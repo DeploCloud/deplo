@@ -62,7 +62,8 @@ export async function fullCleanupRequest(
 }
 
 function notProvisionedMessage(serverName: string): string {
-  return `${serverName} is not provisioned yet - its agent has never called home. Finish provisioning the server, then clean up Docker.`;
+  return userError("servers.cleanup.neverProvisioned", { server: serverName })
+    .message;
 }
 
 async function beginCleanupRun(args: {
@@ -164,7 +165,8 @@ async function settleCleanupRun(args: FinishArgs): Promise<CleanupRunDTO> {
       await fullCleanupRequest(serverId, false, mostRollbacks),
     );
     reclaimedBytes = Number(resp.reclaimedBytes ?? 0);
-    if (!resp.ok) failure = resp.error || "the agent reported a failed cleanup";
+    if (!resp.ok)
+      failure = resp.error || userError("servers.cleanup.agentFailed").message;
   } catch (e) {
     failure =
       unreachableMessage(e) ?? (e instanceof Error ? e.message : String(e));

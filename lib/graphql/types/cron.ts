@@ -21,6 +21,8 @@ import {
   runCronJobNow,
 } from "@/lib/data/crons/runs";
 import type { CronTargetKind } from "@/lib/types/cron";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const CronShellEnum = builder.enumType("CronShell", {
   values: ["sh", "bash"] as const,
@@ -153,9 +155,10 @@ const CronRunRef = builder.objectRef<CronRunDTO>("CronRun").implement({
       description: "Last 16 KiB - the tail.",
     }),
     stderr: t.exposeString("stderr"),
-    error: t.exposeString("error", {
+    error: t.string({
       nullable: true,
       description: "Why it failed or was skipped. Not command output.",
+      resolve: (r) => r.error && localizeErrorText(currentLocale(), r.error),
     }),
     container: t.exposeString("container"),
     command: t.exposeString("command"),

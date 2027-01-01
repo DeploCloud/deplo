@@ -28,6 +28,8 @@ import {
   teamClosureGraceDays,
 } from "@/lib/data/team-lifecycle/closure";
 import { setTeamCeiling } from "@/lib/data/team-lifecycle/ceiling";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const InstanceTeamRef = builder
   .objectRef<InstanceTeamDTO>("InstanceTeam")
@@ -118,7 +120,9 @@ const SwitchFailureRef = builder
     fields: (t) => ({
       kind: t.exposeString("kind"),
       name: t.exposeString("name"),
-      error: t.exposeString("error"),
+      error: t.string({
+        resolve: (r) => localizeErrorText(currentLocale(), r.error),
+      }),
     }),
   });
 

@@ -173,7 +173,9 @@
     "signOutBody": "{device} dovrà accedere di nuovo. Se non lo riconosci, cambia anche la password.",
     "signItOut": "Disconnetti",
     "thisDevice": "Questo dispositivo",
-    "signedInAgo": "accesso {when}"
+    "signedInAgo": "accesso {when}",
+    "browserOn": "{browser} su {os}",
+    "unknownDevice": "Dispositivo sconosciuto"
   },
   "lock": {
     "title": "Autenticazione a due fattori obbligatoria",

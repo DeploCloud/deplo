@@ -19,6 +19,8 @@ import type { GitRepo } from "@/lib/types/build";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { isStoreManaged } from "@/lib/data/app-store/guard";
 import { userError } from "../../../i18n/user-error";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 export const MountPropagationEnum = builder.enumType("MountPropagation", {
   description:
@@ -156,9 +158,10 @@ export const AppRef = builder.objectRef<AppSummary>("App").implement({
       description:
         'The plate this app\'s icon needs to stay visible: "dark" for a mark drawn only in black, "light" for one drawn only in white. Set only when the logo came from a template - an uploaded or detected one is drawn exactly as it is.',
     }),
-    dataCopyError: t.exposeString("dataCopyError", {
+    dataCopyError: t.string({
       description:
         "Why this app's data did not arrive, when a migration tried to copy it and could not. Empty for every app that was never migrated and every copy that worked. While it is set, deploying and starting this app are refused - its volumes are empty or half written - and `deployWithoutMigratedData` is how someone accepts that and unblocks it.",
+      resolve: (r) => localizeErrorText(currentLocale(), r.dataCopyError),
     }),
     framework: t.string({
       nullable: true,

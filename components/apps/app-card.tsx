@@ -30,6 +30,7 @@ import { useFormats } from "@/lib/i18n/format";
 import { HOVER_REVEAL } from "@/components/motion/hover-reveal";
 import { Pulse } from "@/components/motion/pulse";
 import type { FolderRef, ProjectRef } from "./apps-grid/grid-contract";
+import { deploymentTitle } from "@/lib/deploy/redeploy-message";
 
 function cardStatus(project: AppSummary, liveState?: OverviewAppStateView) {
   return {
@@ -104,6 +105,7 @@ export function AppCard({
   );
   const dep = project.latestDeployment;
   const sourceWords = useTranslations("newApp.appSource");
+  const titles = useTranslations("deployments.titles");
   const ts = useTranslations("shared");
   const f = useFormats();
   const nonGit = project.repo ? null : describeAppSource(project, sourceWords);
@@ -293,7 +295,7 @@ export function AppCard({
                   </code>
                 )}
                 <span className="min-w-0 flex-1 truncate">
-                  {dep.commitMessage}
+                  {deploymentTitle(titles, dep)}
                 </span>
               </div>
               <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">

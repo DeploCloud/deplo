@@ -40,6 +40,8 @@ import {
   previewUsageReport,
   type UsageReportPreview,
 } from "@/lib/data/usage-report";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const PanelTunnelStatusEnum = builder.enumType("PanelTunnelStatus", {
   values: ["healthy", "degraded", "down", "inactive", "unknown"] as const,
@@ -200,7 +202,11 @@ const PanelHttpsRef = builder.objectRef<PanelHttps>("PanelHttps").implement({
       description:
         "The certificate resolver it is ordered from, named as this host names it. Null when the address gets the proxy's own certificate, or when this host orders from nobody and serves a certificate you installed.",
     }),
-    unavailable: t.exposeString("unavailable", { nullable: true }),
+    unavailable: t.string({
+      nullable: true,
+      resolve: (r) =>
+        r.unavailable && localizeErrorText(currentLocale(), r.unavailable),
+    }),
   }),
 });
 
@@ -278,24 +284,29 @@ const PanelTunnelRef = builder.objectRef<PanelTunnel>("PanelTunnel").implement({
       description:
         "How many connections the connector holds open to Cloudflare.",
     }),
-    error: t.exposeString("error", {
+    error: t.string({
       nullable: true,
       description: "Why Cloudflare could not be asked how the tunnel is doing.",
+      resolve: (r) => r.error && localizeErrorText(currentLocale(), r.error),
     }),
-    unavailable: t.exposeString("unavailable", {
+    unavailable: t.string({
       nullable: true,
       description:
         "Why a tunnel cannot be turned on here: the server running Deplo is not added, or its proxy is not one Deplo installed.",
+      resolve: (r) =>
+        r.unavailable && localizeErrorText(currentLocale(), r.unavailable),
     }),
     backupUrl: t.exposeString("backupUrl", {
       nullable: true,
       description:
         "Where turning the tunnel off moves the panel when no address is given: its backup address, or null while that is off.",
     }),
-    warning: t.exposeString("warning", {
+    warning: t.string({
       nullable: true,
       description:
         "Something the change just made could not finish, such as deleting the old tunnel in Cloudflare.",
+      resolve: (r) =>
+        r.warning && localizeErrorText(currentLocale(), r.warning),
     }),
   }),
 });

@@ -76,11 +76,16 @@ export function ignoredTraefikKeys(labels: unknown): string[] {
     .filter((key) => readTraefikLabel(key).kind === "ignored");
 }
 
+export const shownTraefikKeys = (keys: string[]): string =>
+  keys
+    .slice(0, 4)
+    .map((k) => `\`${k}\``)
+    .join(", ");
+
 export function ignoredTraefikMessage(service: string, keys: string[]): string {
-  const shown = keys.slice(0, 4).map((k) => `\`${k}\``);
   const more = keys.length > 4 ? ` and ${keys.length - 4} more` : "";
   return (
-    `\`${service}\` has custom Traefik labels: ${shown.join(", ")}${more}. ` +
+    `\`${service}\` has custom Traefik labels: ${shownTraefikKeys(keys)}${more}. ` +
     `Save them with Configure Traefik permission to override routing. Until then, and in previews, Domains controls routing.`
   );
 }

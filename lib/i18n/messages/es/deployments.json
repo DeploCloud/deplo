@@ -285,5 +285,19 @@
   "page": {
     "title": "Deploys",
     "description": "Todos los deploys de todas tus Apps y servidores, los más recientes primero."
+  },
+  "titles": {
+    "redeployCommit": "Nuevo deploy del último commit",
+    "redeployImage": "Nuevo deploy de la última imagen",
+    "redeployUpload": "Nuevo deploy del archivo comprimido subido",
+    "redeployStack": "Nuevo deploy del stack de Compose",
+    "freshBase": "Nuevo build con una imagen base actualizada",
+    "initial": "Primer deploy",
+    "rebuild": "Nuevo build desde cero",
+    "repull": "Descargar de nuevo la imagen y recrear",
+    "recreateStack": "Recrear todo el stack",
+    "moveServer": "Traslado a otro servidor",
+    "updateTo": "Actualización a {version}",
+    "pullRequest": "Pull request #{number}"
   }
 }

@@ -3,11 +3,10 @@ import assert from "node:assert/strict";
 
 import {
   currentSlot,
+  dayAndMonth,
   daysAndClock,
-  describeAt,
   nextSlotAt,
   slotHours,
-  wallClock,
   windowEndAfter,
 } from "./window";
 
@@ -75,17 +74,8 @@ test("times read relative to now, and absolute for text kept in the log", () => 
     days: 3,
     time: "02:00",
   });
-  assert.equal(describeAt(at("2026-11-05T15:00:00Z"), now, "UTC"), "at 15:00");
-  assert.equal(
-    describeAt(at("2026-11-06T02:00:00Z"), now, "UTC"),
-    "tomorrow at 02:00",
-  );
-  assert.equal(
-    describeAt(at("2026-11-08T02:00:00Z"), now, "UTC"),
-    "on 8 Nov at 02:00",
-  );
-  assert.equal(
-    wallClock(at("2026-11-06T01:00:00Z"), "Europe/Rome"),
-    "6 Nov at 02:00",
-  );
+  assert.deepEqual(dayAndMonth(at("2026-11-05T23:00:00Z"), "Europe/Rome"), {
+    day: "6",
+    month: "Nov",
+  });
 });

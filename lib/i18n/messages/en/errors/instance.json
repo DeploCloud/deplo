@@ -7,7 +7,14 @@
     "runningBy": "{brand} is already updating to {kind, select, commit {commit {ref}} other {v{ref}}}, started by {actor}. Wait for it to finish.",
     "hostNotServer": "The machine {brand} runs on is not one of its servers, so {brand} cannot update itself here.",
     "startFailed": "{brand} could not start the update",
-    "startFailedHere": "{brand} could not start the update on this host"
+    "startFailedHere": "{brand} could not start the update on this host",
+    "checkFailed": "Update check failed",
+    "changelogUnreadable": "Could not read the changelog",
+    "commitsUnreadable": "Could not read the commits",
+    "didNotStart": "The new version did not start, so {product} went back to the one that was running.",
+    "stoppedEarly": "The update stopped before the new version ran.",
+    "unfinished": "The update did not finish.",
+    "unfinishedLog": "The update did not finish. The machine wrote the run to {path}."
   },
   "developerMode": {
     "needsCanary": "Developer mode needs Canary releases turned on first.",
@@ -26,7 +33,11 @@
     "credentials": "The panel address cannot carry a username or password",
     "path": "The panel address is a host, without a path after it",
     "ip": "The panel address is a domain name, not an IP address. {brand} generates one for you if you have none.",
-    "hostname": "\"{host}\" is not a valid hostname"
+    "hostname": "\"{host}\" is not a valid hostname",
+    "answered": "{url} answered {status}, it does not reach {brand} yet",
+    "somethingElse": "Something answered on {url}, but it is not this {brand}",
+    "silent": "{url} did not answer ({reason})",
+    "oldTunnel": "Cloudflare still has the old tunnel for {hostname}: {reason}. Delete it there."
   },
   "panel": {
     "notRouted": "This panel is not served through a proxy {brand} manages. Give it a domain address above first.",
@@ -51,7 +62,12 @@
   "autoUpdates": {
     "hour": "Pick an hour from 00:00 to 23:00.",
     "nothingToPostpone": "There is no update to postpone.",
-    "prereleaseLocked": "Pick the Canary channel first: canary versions and commits install automatically only there."
+    "prereleaseLocked": "Pick the Canary channel first: canary versions and commits install automatically only there.",
+    "gaveUp": "It did not take {count, plural, one {# time} other {# times}}, so {product} waits for a newer version. Click Update to try it again.",
+    "skippedToday": "{error}. {product} tries again at {time}.",
+    "skippedTomorrow": "{error}. {product} tries again tomorrow at {time}.",
+    "skippedOn": "{error}. {product} tries again on {day} {month, select, Jan {Jan} Feb {Feb} Mar {Mar} Apr {Apr} May {May} Jun {Jun} Jul {Jul} Aug {Aug} Sept {Sept} Oct {Oct} Nov {Nov} Dec {Dec} other {{month}}} at {time}.",
+    "skipsNight": "Skips the night of {day} {month, select, Jan {Jan} Feb {Feb} Mar {Mar} Apr {Apr} May {May} Jun {Jun} Jul {Jul} Aug {Aug} Sept {Sept} Oct {Oct} Nov {Nov} Dec {Dec} other {{month}}} at {time} ({timezone})."
   },
   "branding": {
     "nameTooLong": "The name can be at most {max} characters",
@@ -100,5 +116,33 @@
   },
   "betaOff": "{label} is a beta feature, and it is off. An instance admin turns it on in Settings → Platform.",
   "networkLogDays": "Keep network logs for a whole number of days, at least 1.",
-  "betaUnknown": "There is no such beta feature."
+  "betaUnknown": "There is no such beta feature.",
+  "updateStop": {
+    "goalWaits": "{product} {goal} becomes available once {here} has finished getting ready.",
+    "nextWaits": "The next update waits until {here} has finished getting ready.",
+    "notAStop": "{product} {goal} has to come after {stop}, which can't get {product} ready for it.",
+    "unchecked": "Couldn't check what {product} {version} needs before it installs.",
+    "stopFirst": "{product} {goal} has to come after {stop}, so Update installs {stop} first.",
+    "skipped": "{product} {goal} has to come after {stop}, which this instance skipped.",
+    "unpublished": "{product} {goal} has to come after {stop}, which is not published.",
+    "noPath": "{product} {goal} names an update path {product} cannot follow."
+  },
+  "devBuild": {
+    "unchecked": "Couldn't check what commit {commit} needs before it installs.",
+    "older": "Commit {commit} is {product} {version}, older than the {running} running here. Follow another branch, or wait for this one to catch up.",
+    "stopFirst": "Commit {commit} has to come after {stop}, which this instance has not passed.",
+    "databaseUnchecked": "Couldn't check that {kind, select, commit {commit {ref}} other {{product} {ref}}} works with this database.",
+    "databaseNewer": "This database was changed by a commit newer than {kind, select, commit {commit {ref}} other {{product} {ref}}}. Install a newer commit, or wait for the next release."
+  },
+  "busy": {
+    "restore": "A restore was running",
+    "database": "A database was being changed",
+    "app": "An app was being changed",
+    "deploy": "A deploy was running",
+    "backup": "A backup was running",
+    "appUpdate": "An app was being updated",
+    "cleanup": "A server cleanup was running",
+    "migration": "A migration was running",
+    "move": "A {product} move was running"
+  }
 }

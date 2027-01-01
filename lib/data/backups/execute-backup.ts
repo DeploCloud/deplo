@@ -62,8 +62,10 @@ import { userError } from "../../i18n/user-error";
 import {
   activityText,
   namedTarget,
+  translateActivity,
   type ActivityText,
 } from "../../i18n/activity-text";
+import { currentLocale } from "../../i18n/request-locale";
 
 // The agent's errNoVolumeFiles, word for word (deplo-agent internal/server/backup_project.go).
 export const AGENT_NO_VOLUME_FILE =
@@ -77,7 +79,7 @@ export class PauseMissedError extends Error {}
 /** Its App or database runs nowhere, so there is nothing to back up. */
 export class TargetDownError extends Error {
   constructor(readonly text: ActivityText) {
-    super(text.english);
+    super(translateActivity(currentLocale(), text.key, text.params));
   }
 }
 // "under" and "briefly" are branches of the message; a time reads the same in every language.
@@ -300,7 +302,7 @@ export async function executeBackup(
       );
       heldMs = result.heldMs || null;
       if (!result.ok)
-        failure = result.error || "the agent reported a failed backup";
+        failure = result.error || userError("backups.run.failed").message;
       nothingYet = !!live?.runs && result.error === AGENT_NO_VOLUME_FILE;
     }
 
@@ -359,7 +361,9 @@ export async function executeBackup(
         .set(before)
         .where(eq(backupsTable.id, opts.backupId));
     await saySkippedOnce(teamId, said, actor, message);
-    throw new Error(message.english);
+    throw new Error(
+      translateActivity(currentLocale(), message.key, message.params),
+    );
   }
 
   const finishedAt = nowIso();
@@ -367,7 +371,7 @@ export async function executeBackup(
   // A backup that lands after its App or database was deleted is removed, never kept as a backup (ADR-0043).
   const gone = !failure && (await targetGone(opts));
   if (gone) {
-    failure = "its App or database was deleted while it ran";
+    failure = userError("backups.run.deletedWhileRunning").message;
     if (result?.ok && result.objectKey && creds)
       await removeLanded(creds, targetServerId, result.objectKey, runId);
     result = null;
@@ -498,7 +502,10 @@ async function cutByMove(
     .leftJoin(serversTable, eq(serversTable.id, appsTable.serverId))
     .where(eq(appsTable.id, appId));
   if (!app?.serverId || app.serverId === ranOn) return null;
-  return `canceled by the move of ${label} to ${app.server ?? "another server"}`;
+  return userError("backups.run.movedAway", {
+    label,
+    server: app.server ?? "another server",
+  }).message;
 }
 
 async function removeLanded(
@@ -553,7 +560,7 @@ export async function cancelBackupsOfDeleted(targetId: string): Promise<void> {
     .update(backupRunsTable)
     .set({
       status: "canceled",
-      error: "Its App or database was deleted",
+      error: userError("backups.run.targetDeleted").message,
       finishedAt: nowIso(),
     })
     .where(
@@ -580,7 +587,7 @@ export async function cancelBackupRun(runId: string): Promise<boolean> {
     .update(backupRunsTable)
     .set({
       status: "canceled",
-      error: `Canceled by ${actor}`,
+      error: userError("backups.run.canceledBy", { actor }).message,
       finishedAt: nowIso(),
     })
     .where(

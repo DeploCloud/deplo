@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Bone } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DeploymentTags } from "@/components/apps/deployment-tags";
-import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
+import {
+  deploymentTitle,
+  withRedeployMessages,
+} from "@/lib/deploy/redeploy-message";
 import { EmptyState } from "@/components/shared/empty-state";
 import { CommitLink } from "@/components/apps/commit-link";
 import { titleClass } from "@/components/shared/page-header";
@@ -50,6 +53,7 @@ export function RecentDeployments({
   currentId?: string;
 }) {
   const t = useTranslations("deployments");
+  const titles = useTranslations("deployments.titles");
   const f = useFormats();
   const recent = withRedeployMessages(deployments)
     .filter((d) => d.status !== "canceled")
@@ -90,7 +94,7 @@ export function RecentDeployments({
               >
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-sm font-medium sm:line-clamp-1">
-                    {d.commitMessage}
+                    {deploymentTitle(titles, d)}
                   </p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
                     <CommitLink

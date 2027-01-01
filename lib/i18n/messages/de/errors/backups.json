@@ -23,7 +23,10 @@
   "restore": {
     "running": "Für {kind, select, app {diese App} other {diese Datenbank}} läuft bereits eine Wiederherstellung - warte, bis sie fertig ist",
     "busy": "Für {kind, select, app {diese App} other {diese Datenbank}} läuft gerade ein Deployment, ein Umzug oder eine andere Änderung - versuche es erneut, wenn das fertig ist",
-    "neverDeployed": "Diese App wurde auf ihrem Server noch nie deployt, daher gibt es noch nichts, worin sich das Backup wiederherstellen lässt. Deploye sie einmal und stelle das Backup dann wieder her."
+    "neverDeployed": "Diese App wurde auf ihrem Server noch nie deployt, daher gibt es noch nichts, worin sich das Backup wiederherstellen lässt. Deploye sie einmal und stelle das Backup dann wieder her.",
+    "failed": "der Agent hat eine fehlgeschlagene Wiederherstellung gemeldet",
+    "noResult": "der Agent hat die Wiederherstellung ohne Ergebnis beendet",
+    "interrupted": "die Wiederherstellung wurde unterbrochen, bevor sie fertig war"
   },
   "artifact": {
     "empty": "Die Datei ist leer.",
@@ -60,6 +63,43 @@
       "noValue": "„{token}“ braucht einen Wert, etwa {token}=true.",
       "unknown": "{brand} kennt „{name}“ nicht. Diese Flags sind möglich: {allowed}.",
       "notBoolean": "„{name}“ erlaubt nur true oder false, nicht „{value}“."
+    },
+    "test": {
+      "failed": "Die Prüfung des Ziels ist fehlgeschlagen.",
+      "noServer": "Dieses Ziel hat keinen Server.",
+      "noProvisioned": "Kein eingerichteter Server ist verfügbar, um den Bucket zu prüfen.",
+      "noAgent": "Kein Agent, der Backups beherrscht, konnte den Bucket prüfen.",
+      "folderUntested": "\"{name}\" wurde noch nicht getestet. Führe den Test aus, um den Backup-Ordner einzurichten und zu prüfen, ob er beschreibbar ist.",
+      "bucketUntested": "\"{name}\" wurde noch nicht getestet. Führe den Test aus, um den Bucket zu prüfen.",
+      "folderReady": "Der Ordner ist bereit und beschreibbar ({ms} ms)",
+      "bucketReady": "Der Bucket ist erreichbar und beschreibbar ({ms} ms)",
+      "failedAfter": "Test nach {ms} ms fehlgeschlagen"
     }
+  },
+  "run": {
+    "noFile": "die Daten der App enthalten auf diesem Server keine Datei, daher ist ihr Archiv kein Backup",
+    "emptyArchive": "das Archiv enthält keine Datei aus den Daten von {label}, daher ist es kein Backup",
+    "failed": "der Agent hat ein fehlgeschlagenes Backup gemeldet",
+    "movedAway": "abgebrochen durch den Umzug von {label} auf {server}",
+    "canceledBy": "Abgebrochen von {actor}",
+    "interrupted": "Ein Neustart des Panels hat den Vorgang unterbrochen; er wurde als fehlgeschlagen markiert.",
+    "targetDeleted": "Die zugehörige App oder Datenbank wurde gelöscht",
+    "deletedWhileRunning": "die zugehörige App oder Datenbank wurde währenddessen gelöscht",
+    "noRoom": "{server} hat {free} frei, zu wenig für dieses Backup (etwa {needed}) und ein freies Zehntel der Festplatte, daher wurde es nicht gestartet",
+    "noResult": "der Agent hat das Backup ohne Ergebnis beendet",
+    "corrupted": "Das Backup kam beschädigt an: Was die Quelle erzeugt hat, stimmt nicht mit dem überein, was der Zielserver gespeichert hat. Nichts wurde behalten.",
+    "incomplete": "Das Backup kam unvollständig an: {sent} Bytes wurden gesendet, {landed} kamen an.",
+    "destinationStopped": "der Zielserver hat das Backup nicht weiter angenommen: {error}",
+    "noReason": "er hat keinen Grund genannt",
+    "destinationRejected": "der Zielserver hat das Backup abgelehnt",
+    "serverOffline": "{server}, {role, select, source {die Quelle} other {das Ziel}} dieses Backups, ist offline. Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist.",
+    "reservedVolume": "Die App \"{slug}\" legt den Volume-Namen \"{name}\" fest, der für {brand} reserviert ist (alle mit \"deplo-\" am Anfang). Nutze einen eigenen Namen oder lass ihn weg, dann bildet {brand} einen pro App.",
+    "volumeVariable": "Die App \"{slug}\" hat ein Volume, dessen Name \"{name}\" eine Compose-Variable nutzt, die {brand} für ein Backup nicht auflösen kann. Schreib in der Compose-Datei einen festen Namen bei name: oder lass ihn weg, dann bildet {brand} ihn.",
+    "volumeInvalid": "Die App \"{slug}\" hat ein Volume, dessen Name \"{name}\" für Docker ungültig ist. Nutze Buchstaben, Ziffern, '_', '.' oder '-' (am Anfang ein Buchstabe oder eine Ziffer)."
+  },
+  "recoveryKey": {
+    "bucket": "Bucket \"{bucket}\" bei {endpoint}",
+    "folder": "{gone, select, yes {ein Server, der nicht mehr zur Flotte gehört} other {{server}}}, in {folder}",
+    "managedFolder": "{gone, select, yes {ein Server, der nicht mehr zur Flotte gehört} other {{server}}}, im Backup-Ordner, den der Agent verwaltet"
   }
 }

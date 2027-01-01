@@ -100,7 +100,19 @@
     "loading": "Loading apps",
     "hideContainers": "Hide containers",
     "showContainers": "Show containers",
-    "app": "App"
+    "app": "App",
+    "containerStates": {
+      "created": "created",
+      "running": "running",
+      "paused": "paused",
+      "restarting": "restarting",
+      "removing": "removing",
+      "exited": "exited",
+      "dead": "dead",
+      "healthy": "healthy",
+      "unhealthy": "unhealthy",
+      "starting": "starting"
+    }
   },
   "usage": {
     "cpu": "CPU",

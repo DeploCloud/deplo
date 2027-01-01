@@ -16,6 +16,7 @@ import { readDeclarationAt } from "../update-stops/declaration";
 import { stopPassed } from "../update-stops/passed";
 import { branchHead, readsForHead } from "./head";
 import { behindDatabase } from "./release-fit";
+import { userError } from "../../i18n/user-error";
 
 /** A commit of the followed branch whose lint and tests passed: what developer mode can install. */
 interface DevBuild {
@@ -110,7 +111,10 @@ export async function listDevBuilds(
     ]);
   } catch (e) {
     return {
-      error: e instanceof Error ? e.message : "Could not read the commits",
+      error:
+        e instanceof Error
+          ? e.message
+          : userError("instance.update.commitsUnreadable").message,
     };
   }
   if (runs.status === 404 || tested.status === 404 || commits.status === 404)
@@ -198,14 +202,23 @@ export async function devUpdateFor(
     return {
       ...build,
       version: null,
-      blocked: `Couldn't check what commit ${short} needs before it installs.`,
+      blocked: userError("instance.devBuild.unchecked", { commit: short })
+        .message,
     };
   const stop = declared.requiresStop;
   // A branch can sit behind the release running here, and its installer would undo what that one set up.
   const blocked = isNewer(DEPLO_VERSION, declared.version)
-    ? `Commit ${short} is Deplo ${versionTag(declared.version)}, older than the ${versionTag(DEPLO_VERSION)} running here. Follow another branch, or wait for this one to catch up.`
+    ? userError("instance.devBuild.older", {
+        commit: short,
+        product: "Deplo",
+        version: versionTag(declared.version),
+        running: versionTag(DEPLO_VERSION),
+      }).message
     : stop && !stopPassed(stop, passed)
-      ? `Commit ${short} has to come after ${versionTag(stop)}, which this instance has not passed.`
-      : await behindDatabase(build.sha, read, `commit ${short}`);
+      ? userError("instance.devBuild.stopFirst", {
+          commit: short,
+          stop: versionTag(stop),
+        }).message
+      : await behindDatabase(build.sha, read, short);
   return { ...build, version: declared.version, blocked };
 }

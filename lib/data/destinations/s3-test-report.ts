@@ -1,5 +1,6 @@
 import type { DestinationKind, S3Provider } from "../../types/backup";
 import type { LogLevel } from "../../types/deployment";
+import { userError } from "../../i18n/user-error";
 
 type S3TestStepKey =
   "agent" | "client" | "bucket" | "root" | "write" | "cleanup";
@@ -203,9 +204,12 @@ export function buildS3TestReport(opts: {
     level: ok ? "success" : "error",
     text: ok
       ? isServer
-        ? `Folder is ready and writable (${durationMs} ms)`
-        : `Bucket is reachable and writable (${durationMs} ms)`
-      : `Test failed after ${durationMs} ms`,
+        ? userError("backups.destination.test.folderReady", { ms: durationMs })
+            .message
+        : userError("backups.destination.test.bucketReady", { ms: durationMs })
+            .message
+      : userError("backups.destination.test.failedAfter", { ms: durationMs })
+          .message,
   });
 
   return {
@@ -234,8 +238,12 @@ export function emptyS3TestReport(target: S3TestTarget): S3TestReport {
         level: "info",
         text:
           target.kind === "server"
-            ? `"${target.name}" has not been tested yet. Run the test to set up the backup folder and check it is writable.`
-            : `"${target.name}" has not been tested yet. Run the test to probe the bucket.`,
+            ? userError("backups.destination.test.folderUntested", {
+                name: target.name,
+              }).message
+            : userError("backups.destination.test.bucketUntested", {
+                name: target.name,
+              }).message,
       },
     ],
     command: reproduceCommand(target),

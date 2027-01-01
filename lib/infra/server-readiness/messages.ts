@@ -1,109 +1,165 @@
-import { LINK_OFFLINE_MESSAGE } from "../../agent-reachability";
+import { currentLocale } from "../../i18n/request-locale";
+import {
+  translateError,
+  type ErrorKey,
+  type ErrorParams,
+} from "../../i18n/user-error";
+
+type Key = ErrorKey extends infer K
+  ? K extends `servers.readiness.${infer Rest}`
+    ? Rest
+    : never
+  : never;
+
+/** A report is read by whoever asked for it, so it is written in their language. */
+export function readinessText(key: Key, params?: ErrorParams): string {
+  return translateError(currentLocale(), `servers.readiness.${key}`, params);
+}
 
 export const READINESS_MESSAGES = {
-  notProvisioned:
-    "No agent has been provisioned for this server yet - nothing has called home, so there is nothing on the host to check.",
-  untrusted:
-    "The agent's certificate is not the one Deplo trusts for this server. Get a new install command and run it on the server to set it up again.",
-  contract:
-    "The agent speaks an unsupported protocol version, so nothing else it reports can be trusted.",
-  agentError:
-    "The server answered with an error. Run this check again; if it keeps failing, check the server's status under Servers.",
-  offline: "This server is offline.",
-  timedOut: "The agent did not answer within the readiness check's deadline.",
-  featuresUnknown:
-    "This agent does not report which features it supports - it predates the feature list.",
-  dockerDown:
-    "The agent is up, but the Docker daemon did not answer. Nothing can be built or run on this server.",
-  traefikDown:
-    "No running Traefik container was found on this host. Apps deployed here will start, but they won't be reachable on their domains.",
-  traefikUnknown:
-    "Docker is unreachable, so the agent could not see whether a Traefik container is running.",
-  metricsUnavailable:
-    "The agent did not report host metrics, so disk headroom was not checked.",
-  diskUnmeasured:
-    "The agent could not measure the host's filesystem, so disk headroom was not checked.",
-  noTeamAccess:
-    "No team can deploy to this server: it is restricted, but no team has been granted access.",
-} as const;
+  get notProvisioned() {
+    return readinessText("messages.notProvisioned");
+  },
+  get untrusted() {
+    return translateError(currentLocale(), "servers.health.untrusted");
+  },
+  get contract() {
+    return readinessText("messages.contract");
+  },
+  get agentError() {
+    return readinessText("messages.agentError");
+  },
+  get offline() {
+    return readinessText("messages.offline");
+  },
+  get timedOut() {
+    return readinessText("messages.timedOut");
+  },
+  get featuresUnknown() {
+    return readinessText("messages.featuresUnknown");
+  },
+  get dockerDown() {
+    return readinessText("messages.dockerDown");
+  },
+  get traefikDown() {
+    return readinessText("messages.traefikDown");
+  },
+  get traefikUnknown() {
+    return readinessText("messages.traefikUnknown");
+  },
+  get metricsUnavailable() {
+    return readinessText("messages.metricsUnavailable");
+  },
+  get diskUnmeasured() {
+    return readinessText("messages.diskUnmeasured");
+  },
+  get noTeamAccess() {
+    return readinessText("messages.noTeamAccess");
+  },
+};
 
 export const READINESS_HINTS = {
-  installAgent:
-    "Run the install command on the host (Server actions → Show install command). The agent calls home and provisions itself.",
-  reissue:
-    "Reissue the install command for this server (Server actions → Reissue install command) and run it on the host.",
-  agentLogs:
-    "Check that the machine is on and connected to the internet, and that the deplo-agent service is running on it.",
-  offline: LINK_OFFLINE_MESSAGE,
-  updateAgent:
-    "Deplo updates this server on its own; run this check again once it has.",
-  startDocker:
-    "Install Docker on the host, or start it (systemctl start docker), then run this check again.",
-  installTraefik:
-    "Normal for a database-only or worker host. Otherwise re-run the install command on the host - it brings Traefik up.",
-  publishWebPorts:
-    "Traefik is running but is not publishing the web ports. Check its port bindings on the host, then re-run the install command so it binds them.",
-  freeWebPort:
-    "Stop whatever holds the port on the host, then re-run the install command so Traefik can bind it.",
-  freeDisk:
-    "Free space on the host - remove unused images and build caches (docker system prune -af).",
-  retry:
-    "Run the check again; if it keeps failing, check the agent's logs on the host.",
-  grantTeamAccess:
-    "Grant a team access (Server actions → Team access), or open the server to all teams.",
-} as const;
+  get installAgent() {
+    return readinessText("hints.installAgent");
+  },
+  get reissue() {
+    return readinessText("hints.reissue");
+  },
+  get agentLogs() {
+    return readinessText("hints.agentLogs");
+  },
+  get offline() {
+    return readinessText("hints.offline");
+  },
+  get updateAgent() {
+    return readinessText("hints.updateAgent");
+  },
+  get startDocker() {
+    return readinessText("hints.startDocker");
+  },
+  get installTraefik() {
+    return readinessText("hints.installTraefik");
+  },
+  get publishWebPorts() {
+    return readinessText("hints.publishWebPorts");
+  },
+  get freeWebPort() {
+    return readinessText("hints.freeWebPort");
+  },
+  get freeDisk() {
+    return readinessText("hints.freeDisk");
+  },
+  get retry() {
+    return readinessText("hints.retry");
+  },
+  get grantTeamAccess() {
+    return readinessText("hints.grantTeamAccess");
+  },
+};
 
 export const READINESS_DETAILS = {
-  helloOk:
-    "The agent answered a live handshake over its pinned, mutually-authenticated connection.",
-  contractOk: "The agent speaks the V1 agent contract this control plane uses.",
-  versionUnreported: "The agent did not report a version.",
-  versionUncomparable: (v: string) => `The agent reports version "${v}".`,
-  versionRunning: (v: string) => `The agent is running v${v}.`,
-  featuresAllSupported:
-    "This agent supports every platform feature Deplo uses: backups, host metrics, host port checks, in-place agent updates, and moving data between servers.",
+  get helloOk() {
+    return readinessText("details.helloOk");
+  },
+  get contractOk() {
+    return readinessText("details.contractOk");
+  },
+  get versionUnreported() {
+    return readinessText("details.versionUnreported");
+  },
+  versionUncomparable: (v: string) =>
+    readinessText("details.versionUncomparable", { version: v }),
+  versionRunning: (v: string) =>
+    readinessText("details.versionRunning", { version: v }),
+  get featuresAllSupported() {
+    return readinessText("details.featuresAllSupported");
+  },
   featuresMissing: (names: string[]) =>
-    `This agent does not support ${names.length} feature${names.length === 1 ? "" : "s"} Deplo uses (${names.join(", ")}). Apps still deploy here, but those features won't work on this server.`,
+    readinessText("details.featuresMissing", {
+      count: names.length,
+      names: names.join(", "),
+    }),
   dockerOk: (version: string) =>
     version
-      ? `The Docker daemon answered on the host - engine ${version}.`
-      : "The Docker daemon answered on the host.",
-  dockerSkippedStorageOnly:
-    "This server only stores backups, so Docker is not installed. Nothing is deployed here.",
-  traefikSkippedBuildOnly:
-    "This server only builds images, so no proxy is installed. Nothing is routed here.",
-  traefikOk:
-    'A container whose image or name contains "traefik" is running on this host - consistent with a proxy that can route apps to their domains. Deplo cannot verify from here that it is the one it installed, or that it is on the Deplo network.',
+      ? readinessText("details.dockerOkVersion", { version })
+      : readinessText("details.dockerOk"),
+  get dockerSkippedStorageOnly() {
+    return readinessText("details.dockerSkippedStorageOnly");
+  },
+  get traefikSkippedBuildOnly() {
+    return readinessText("details.traefikSkippedBuildOnly");
+  },
+  get traefikOk() {
+    return readinessText("details.traefikOk");
+  },
   portHeldWithTraefik: (port: number) =>
-    `Port ${port} is held by a listener on the host, and a Traefik container is running - consistent with Traefik serving it.`,
+    readinessText("details.portHeldWithTraefik", { port }),
   portHeldNoTraefik: (port: number) =>
-    `Port ${port} is already held on the host, but no Traefik container is running. Another process owns the web port, so Traefik cannot bind it.`,
+    readinessText("details.portHeldNoTraefik", { port }),
   portHeldTraefikUnknown: (port: number) =>
-    `Port ${port} is held by a listener on the host.`,
+    readinessText("details.portHeldTraefikUnknown", { port }),
   portFreeWithTraefik: (port: number) =>
-    `Nothing is listening on port ${port}, although a Traefik container is running - it is up but not publishing the web ports, so apps here won't be reachable on their domains.`,
+    readinessText("details.portFreeWithTraefik", { port }),
   portFreeNoTraefik: (port: number) =>
-    `Nothing is listening on port ${port} - consistent with no Traefik container running on this host.`,
+    readinessText("details.portFreeNoTraefik", { port }),
   portFreeTraefikUnknown: (port: number) =>
-    `Nothing is listening on port ${port}.`,
+    readinessText("details.portFreeTraefikUnknown", { port }),
   portUnsupported: (port: number) =>
-    `This server's agent is too old to test host ports, so port ${port} was not checked.`,
-  portFailed: (port: number) =>
-    `Port ${port} could not be checked on the host.`,
-  portSkipped: (port: number) => `Port ${port} was not checked.`,
+    readinessText("details.portUnsupported", { port }),
+  portFailed: (port: number) => readinessText("details.portFailed", { port }),
+  portSkipped: (port: number) => readinessText("details.portSkipped", { port }),
   diskOk: (pct: number, free: string) =>
-    `The host's root filesystem is ${pct}% full (${free} free).`,
+    readinessText("details.diskOk", { pct, free }),
   diskLow: (pct: number, free: string) =>
-    `The host's root filesystem is ${pct}% full (${free} free). Builds and image pulls may start failing.`,
+    readinessText("details.diskLow", { pct, free }),
   diskCritical: (pct: number, free: string) =>
-    `The host's root filesystem is ${pct}% full (${free} free). A build or an image pull will almost certainly fail.`,
+    readinessText("details.diskCritical", { pct, free }),
   buildMissing: (label: string) =>
-    `This server's agent does not support ${label} builds - it predates the feature. An app on this server that builds this way will fail.`,
-  teamsAll: "Every team can deploy to this server.",
-  teamsSome: (n: number) =>
-    `${n} team${n === 1 ? "" : "s"} can deploy to this server.`,
+    readinessText("details.buildMissing", { label }),
+  get teamsAll() {
+    return readinessText("details.teamsAll");
+  },
+  teamsSome: (n: number) => readinessText("details.teamsSome", { count: n }),
   concurrency: (n: number) =>
-    n === 1
-      ? "This server runs one deployment at a time."
-      : `This server runs up to ${n} deployments at a time.`,
-} as const;
+    readinessText("details.concurrency", { count: n }),
+};

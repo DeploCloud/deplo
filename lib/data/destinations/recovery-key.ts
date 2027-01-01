@@ -12,8 +12,9 @@ import { decryptSecret } from "../../crypto";
 import { withServerName } from "./dto";
 import { loadDestination } from "./listing";
 import type { BackupDestination } from "../../types/backup";
-import { userError } from "../../i18n/user-error";
+import { translateError, userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
+import { currentLocale } from "../../i18n/request-locale";
 
 export async function revealRecoveryKey(id: string): Promise<{
   name: string;
@@ -51,12 +52,16 @@ export async function revealRecoveryKey(id: string): Promise<{
 }
 
 async function artifactLocation(d: BackupDestination): Promise<string> {
+  const locale = currentLocale();
   if (d.kind === "s3")
-    return `bucket "${d.bucket ?? ""}" at ${d.endpoint ?? ""}`;
-  const dto = await withServerName(d);
-  const host = dto.serverName ?? "a server that is no longer in the fleet";
+    return translateError(locale, "backups.recoveryKey.bucket", {
+      bucket: d.bucket ?? "",
+      endpoint: d.endpoint ?? "",
+    });
+  const { serverName } = await withServerName(d);
+  const at = { gone: serverName ? "no" : "yes", server: serverName ?? "" };
   const folder = d.resolvedPath ?? d.path;
   return folder
-    ? `${host}, in ${folder}`
-    : `${host}, in the agent's managed backups folder`;
+    ? translateError(locale, "backups.recoveryKey.folder", { ...at, folder })
+    : translateError(locale, "backups.recoveryKey.managedFolder", at);
 }

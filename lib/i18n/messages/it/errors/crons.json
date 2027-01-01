@@ -39,5 +39,22 @@
   "service": {
     "database": "Un database non ha servizi tra cui scegliere - lascia vuoto il campo",
     "unknown": "Nessun servizio chiamato “{service}” in questa App"
+  },
+  "run": {
+    "unreachable": "Il server non è raggiungibile: {error}",
+    "serviceStopped": "Il container \"{service}\" non era in esecuzione.",
+    "stopped": "Il container non era in esecuzione.",
+    "maybeRan": "{error} Il comando potrebbe essere stato eseguito.",
+    "timedOutUnreachable": "{error} Questa esecuzione ha superato il tempo massimo mentre il server non era raggiungibile.",
+    "notRetried": "Non è stato ritentato: {why, select, suspended {il suo team o la sua App è in sospensione} other {il suo cron job è stato disattivato}}.",
+    "notRetriedAfter": "{error} Non è stato ritentato: {why, select, suspended {il suo team o la sua App è in sospensione} other {il suo cron job è stato disattivato}}.",
+    "neverStarted": "{brand} si è fermato prima che questa esecuzione potesse partire.",
+    "agentRestarted": "L'agente del server si è riavviato durante questa esecuzione.",
+    "timedOut": "Dopo {seconds} secondi il comando era ancora in esecuzione ed è stato fermato.",
+    "notStarted": "Non è stato possibile avviare il comando.",
+    "previousRunning": "L'esecuzione precedente era ancora in corso.",
+    "alreadyStarting": "Un'esecuzione di questo cron job sta già partendo",
+    "stoppedBy": "Fermata da {actor}.",
+    "stoppedByUnsure": "Fermata da {actor}, ma il suo server non ha risposto: il comando potrebbe essere ancora in esecuzione."
   }
 }

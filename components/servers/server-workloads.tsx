@@ -436,6 +436,8 @@ function WorkloadRows({
 }
 
 function ContainerRow({ c }: { c: WorkloadContainer }) {
+  const t = useTranslations("servers.workloads.containerStates");
+  const word = (s: string) => (t.has(s as "running") ? t(s as "running") : s);
   return (
     <TableRow className="bg-surface hover:bg-surface">
       <TableCell />
@@ -446,8 +448,8 @@ function ContainerRow({ c }: { c: WorkloadContainer }) {
       <TableCell className="hidden sm:table-cell" />
       <TableCell className={WIDE} />
       <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
-        {c.state}
-        {c.health && ` · ${c.health}`}
+        {word(c.state)}
+        {c.health && ` · ${word(c.health)}`}
       </TableCell>
       <Usage
         cpu={c.state === "running" ? c.cpu : null}

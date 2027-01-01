@@ -65,5 +65,7 @@
     "refused": "C'est un panneau {name}, et il a refusé le jeton. {said}",
     "unread": "{brand} n'a pas pu lire {url} comme {source, select, deplo {un {brand}} other {un panneau Dokploy ou Coolify}}.\n{log}",
     "check": "Vérification {name} : {said}"
-  }
+  },
+  "copyUnfinished": "la copie des données de {source} ne s'est pas terminée",
+  "copyFailed": "la copie a échoué"
 }

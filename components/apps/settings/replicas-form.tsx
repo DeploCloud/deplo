@@ -13,7 +13,7 @@ import {
 import { FeatureRow } from "@/components/apps/settings/settings-shared";
 import { gqlAction } from "@/lib/graphql-client";
 import { useSavedDraft } from "@/components/shared/save-bar/save-bar";
-import { MAX_REPLICAS, REPLICAS_AGENT_MESSAGE } from "@/lib/deploy/replicas";
+import { MAX_REPLICAS } from "@/lib/deploy/replicas";
 
 const SET = /* GraphQL */ `
   mutation ($id: ID!, $value: Int!) {
@@ -44,7 +44,7 @@ export function ReplicasForm({
   });
   const replicas = draft.value;
 
-  const blocked = refusal ?? (agentTooOld ? REPLICAS_AGENT_MESSAGE : null);
+  const blocked = refusal ?? (agentTooOld ? t("agentTooOld") : null);
 
   return (
     <FeatureRow

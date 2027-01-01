@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { getAppBySlug } from "@/lib/data/apps/listing";
 import { hasAppCapability } from "@/lib/data/node-access";
 import { hasCapability } from "@/lib/membership";
@@ -10,6 +10,7 @@ import { listDestinationOptions } from "@/lib/data/destinations/listing";
 import { BackupsPanel } from "@/components/storage/backups-panel/backups-panel";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AppBackupsLockedArt } from "@/components/art/access";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 
 export async function generateMetadata() {
   const t = await getTranslations("shell.nav.label");
@@ -38,6 +39,7 @@ export default async function AppBackupsPage(
     );
   }
 
+  const locale = await getLocale();
   await ensureDefaultDestination();
   const [
     allBackups,
@@ -68,7 +70,10 @@ export default async function AppBackupsPage(
         serverId: project.serverId ?? null,
       }}
       schedules={schedules}
-      runs={runs}
+      runs={runs.map((r) => ({
+        ...r,
+        error: r.error && localizeErrorText(locale, r.error),
+      }))}
       destinations={destinations}
       canManage
       canRestore={canRestore}

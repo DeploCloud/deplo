@@ -372,7 +372,14 @@
     "nudgeDescription": "Estas copias están cifradas. Sin esta clave no se pueden leer si pierdes esta instancia.",
     "saveFor": "Guarda la clave de recuperación de {name}",
     "offerDescription": "Las copias de este destino están cifradas. Esta clave es la única forma de leerlas si pierdes esta instancia.",
-    "download": "Descargar"
+    "download": "Descargar",
+    "file": {
+      "title": "Copias de seguridad de {brand} - clave de recuperación del destino \"{name}\"",
+      "keep": "Guarda este archivo fuera de {brand}. Sin él, las copias de seguridad de este destino no se pueden leer si se pierde esta instancia.",
+      "where": "Las copias de seguridad están en: {where}",
+      "named": "Cada una se llama {path}",
+      "app": "La copia de una App se extrae en volumes/, files/ y snapshot/ (compose.yml, env)."
+    }
   },
   "restore": {
     "pickFile": "Elige un archivo de copia para restaurar",

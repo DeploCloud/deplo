@@ -4,6 +4,7 @@ import { checkRepoVisible } from "../github/repos";
 import { readGitCredential } from "../data/git/connections";
 import { PROVIDERS } from "./providers/registry";
 import type { GitRepo } from "../types/build";
+import { userError } from "../i18n/user-error";
 
 const CHECK_TIMEOUT_MS = 10_000;
 
@@ -28,7 +29,7 @@ export async function repoCloneRefusal(repo: GitRepo): Promise<string | null> {
       return null;
     } catch (e) {
       return isRefusal(e)
-        ? `The GitHub App linked to this app cannot see ${full}. Add the repository to that installation on GitHub, or pick another App under the app's Deploy source settings.`
+        ? userError("integrations.access.appCannotSee", { repo: full }).message
         : null;
     }
   }
@@ -42,7 +43,8 @@ export async function repoCloneRefusal(repo: GitRepo): Promise<string | null> {
       return null;
     } catch (e) {
       return isRefusal(e)
-        ? `The git connection linked to this app cannot see ${full}. Give its token access to the repository, or pick another connection under the app's Deploy source settings.`
+        ? userError("integrations.access.connectionCannotSee", { repo: full })
+            .message
         : null;
     }
   }
@@ -57,7 +59,7 @@ export async function repoCloneRefusal(repo: GitRepo): Promise<string | null> {
       e instanceof Error ? e.message : String(e ?? ""),
     );
     return is404
-      ? `${full} is not visible to an anonymous clone - it is private or gone, and this app has no GitHub App linked. Link one under the app's Deploy source settings.`
+      ? userError("integrations.access.notPublic", { repo: full }).message
       : null;
   }
 }

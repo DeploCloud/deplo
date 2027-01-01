@@ -10,6 +10,8 @@ import {
   type ServerRestartReport,
   type RestartedWorkload,
 } from "@/lib/data/servers/maintenance";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const ServerHostInfoRef = builder
   .objectRef<ServerHostInfo>("ServerHostInfo")
@@ -91,7 +93,7 @@ const RestartedWorkloadRef = builder
       error: t.string({
         nullable: true,
         description: "The failure, verbatim from the host.",
-        resolve: (w) => w.error,
+        resolve: (w) => w.error && localizeErrorText(currentLocale(), w.error),
       }),
     }),
   });

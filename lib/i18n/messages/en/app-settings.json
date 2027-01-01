@@ -122,7 +122,8 @@
     "title": "Replicas",
     "info": "Copies of the app on this server, with visitors shared between them.",
     "saved": "{count, plural, one {# replica} other {# replicas}} from the next deploy",
-    "memoryNote": "A deploy briefly uses twice the memory while the new replicas start."
+    "memoryNote": "A deploy briefly uses twice the memory while the new replicas start.",
+    "agentTooOld": "The server agent on this server is too old to run more than one replica of an App. {brand} updates it on its own."
   },
   "buildCache": {
     "title": "Build cache",

@@ -23,7 +23,10 @@
   "restore": {
     "running": "Une restauration est déjà en cours pour {kind, select, app {cette App} other {cette base de données}}. Attendez qu'elle se termine.",
     "busy": "{kind, select, app {Cette App est occupée} other {Cette base de données est occupée}} par un deploy, un déplacement ou une autre modification. Attendez la fin, puis réessayez.",
-    "neverDeployed": "Aucun deploy de cette App n'a encore eu lieu sur son serveur : il n'y a pas de stack où restaurer. Lancez un premier deploy, puis restaurez la sauvegarde par-dessus."
+    "neverDeployed": "Aucun deploy de cette App n'a encore eu lieu sur son serveur : il n'y a pas de stack où restaurer. Lancez un premier deploy, puis restaurez la sauvegarde par-dessus.",
+    "failed": "l'agent a signalé l'échec de la restauration",
+    "noResult": "l'agent a terminé la restauration sans résultat",
+    "interrupted": "la restauration a été interrompue avant la fin"
   },
   "artifact": {
     "empty": "Ce fichier est vide.",
@@ -60,6 +63,43 @@
       "noValue": "« {token} » a besoin d'une valeur, comme {token}=true.",
       "unknown": "{brand} ne connaît pas « {name} ». Les options qu'il applique sont : {allowed}.",
       "notBoolean": "« {name} » accepte true ou false, pas « {value} »."
+    },
+    "test": {
+      "failed": "Le test de la destination a échoué.",
+      "noServer": "Cette destination n'a pas de serveur.",
+      "noProvisioned": "Aucun serveur provisionné n'est disponible pour vérifier le bucket.",
+      "noAgent": "Aucun agent capable de faire des sauvegardes n'a pu vérifier le bucket.",
+      "folderUntested": "« {name} » n'a pas encore été testée. Lancez le test pour préparer le dossier de sauvegarde et vérifier qu'il est accessible en écriture.",
+      "bucketUntested": "« {name} » n'a pas encore été testée. Lancez le test pour vérifier le bucket.",
+      "folderReady": "Le dossier est prêt et accessible en écriture ({ms} ms)",
+      "bucketReady": "Le bucket est joignable et accessible en écriture ({ms} ms)",
+      "failedAfter": "Échec du test après {ms} ms"
     }
+  },
+  "run": {
+    "noFile": "les données de l'App ne contiennent aucun fichier sur ce serveur : son archive n'est pas une sauvegarde",
+    "emptyArchive": "son archive ne contient aucun fichier des données de {label} : ce n'est pas une sauvegarde",
+    "failed": "l'agent a signalé l'échec de la sauvegarde",
+    "movedAway": "annulée par le déplacement de {label} vers {server}",
+    "canceledBy": "Annulée par {actor}",
+    "interrupted": "Un redémarrage du panneau a interrompu l'opération, marquée en échec.",
+    "targetDeleted": "Son App ou sa base de données a été supprimée",
+    "deletedWhileRunning": "son App ou sa base de données a été supprimée pendant l'exécution",
+    "noRoom": "{server} a {free} libres, trop peu pour cette sauvegarde (environ {needed}) et pour garder un dixième du disque libre : elle n'a pas démarré",
+    "noResult": "l'agent a terminé la sauvegarde sans résultat",
+    "corrupted": "La sauvegarde est arrivée corrompue : ce que la source a produit ne correspond pas à ce que le serveur de destination a enregistré. Rien n'a été conservé.",
+    "incomplete": "La sauvegarde est arrivée incomplète : {sent} octets envoyés, mais {landed} arrivés.",
+    "destinationStopped": "le serveur de destination a cessé de recevoir la sauvegarde : {error}",
+    "noReason": "il n'a donné aucune raison",
+    "destinationRejected": "le serveur de destination a refusé la sauvegarde",
+    "serverOffline": "{server}, {role, select, source {la source} other {la destination}} de cette sauvegarde, est hors ligne. Vérifiez que la machine est allumée et connectée à internet.",
+    "reservedVolume": "L'App « {slug} » fixe le nom de volume « {name} », réservé à {brand} (ceux qui commencent par « deplo- »). Utilisez un nom à vous, ou retirez le nom explicite pour que {brand} en crée un par App.",
+    "volumeVariable": "L'App « {slug} » déclare un volume dont le nom « {name} » utilise une variable Compose que {brand} ne peut pas résoudre pour une sauvegarde. Donnez-lui un nom littéral dans name: du fichier compose, ou retirez-le pour que {brand} le crée.",
+    "volumeInvalid": "L'App « {slug} » déclare un volume dont le nom « {name} » n'est pas valide pour Docker. Utilisez des lettres, des chiffres, '_', '.' ou '-' (en commençant par une lettre ou un chiffre)."
+  },
+  "recoveryKey": {
+    "bucket": "bucket « {bucket} » sur {endpoint}",
+    "folder": "{gone, select, yes {un serveur qui n'est plus dans la flotte} other {{server}}}, dans {folder}",
+    "managedFolder": "{gone, select, yes {un serveur qui n'est plus dans la flotte} other {{server}}}, dans le dossier de sauvegarde géré par l'agent"
   }
 }

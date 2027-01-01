@@ -9,6 +9,8 @@ import {
   type RemovalTarget,
   type ServerRemovalBlockers,
 } from "@/lib/data/servers/removal-blockers";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const RemovalTargetRef = builder
   .objectRef<RemovalTarget>("ServerRemovalTarget")
@@ -44,9 +46,10 @@ const RemovalItemRef = builder
           "Where it can go: servers its team can use. Empty when nowhere.",
         resolve: (i) => i.moveTo,
       }),
-      note: t.exposeString("note", {
+      note: t.string({
         description:
           "Why it cannot move from here right now (being deleted, still being created); empty when it can.",
+        resolve: (r) => localizeErrorText(currentLocale(), r.note),
       }),
     }),
   });

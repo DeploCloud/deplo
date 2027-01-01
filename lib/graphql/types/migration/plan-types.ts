@@ -9,6 +9,8 @@ import {
 } from "@/lib/data/migration-import/scan";
 import { type PlanServer } from "@/lib/data/migration-import/source-machines";
 import type { PlanMember } from "@/lib/data/migration-import/source-people";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const PlanServiceRef = builder
   .objectRef<PlanService>("MigrationPlanItem")
@@ -57,7 +59,9 @@ const PlanServiceRef = builder
         description:
           "The icon this service would arrive with, as an inline data-URI, or null when it has none. Already validated against what Deplo will store, so a client can render it as-is.",
       }),
-      notes: t.exposeStringList("notes", {
+      notes: t.stringList({
+        resolve: (r) =>
+          r.notes.map((n) => localizeErrorText(currentLocale(), n)),
         description:
           "What will not come across, or will need a look afterwards.",
       }),

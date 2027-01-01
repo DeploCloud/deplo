@@ -5,6 +5,8 @@ import { type ImportProjectResult } from "@/lib/data/migration-import/project-im
 import { type RevertResultDTO } from "@/lib/data/migration-import/revert";
 import { type ImportRunDTO } from "@/lib/data/migration-import/run-queries";
 import type { ImportItemDTO } from "@/lib/data/migration-import/run-report";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const MigrationRunPhaseEnum = builder.enumType("MigrationRunPhase", {
   values: ["config", "data", "done"] as const,
@@ -41,7 +43,11 @@ const ImportItemRef = builder
           "What it became here: app, database, project, environment, folder, shared-var, role, member and so on. Null when it became nothing.",
       }),
       targetId: t.exposeID("targetId", { nullable: true }),
-      message: t.exposeString("message", { nullable: true }),
+      message: t.string({
+        nullable: true,
+        resolve: (r) =>
+          r.message && localizeErrorText(currentLocale(), r.message),
+      }),
       blocking: t.exposeBoolean("blocking", {
         description:
           "The app will not run until somebody does what this line says. Every other note is information.",
@@ -72,7 +78,11 @@ export const InviteRef = builder
         type: MigrationOutcomeEnum,
         resolve: (i) => i.outcome as never,
       }),
-      message: t.exposeString("message", { nullable: true }),
+      message: t.string({
+        nullable: true,
+        resolve: (r) =>
+          r.message && localizeErrorText(currentLocale(), r.message),
+      }),
       sourceRole: t.string({
         description: "What they were on the panel, when it says.",
         resolve: (i) => i.sourceRole ?? "",
@@ -123,7 +133,10 @@ export const ImportRunRef = builder
       blocking: t.exposeInt("blocking", {
         description: "Lines that keep an app from running until they are done.",
       }),
-      error: t.exposeString("error", { nullable: true }),
+      error: t.string({
+        nullable: true,
+        resolve: (r) => r.error && localizeErrorText(currentLocale(), r.error),
+      }),
       startedAt: t.exposeString("startedAt"),
       finishedAt: t.exposeString("finishedAt", { nullable: true }),
       phase: t.field({

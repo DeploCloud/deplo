@@ -36,7 +36,8 @@
     "invalid": "Port {port} ist ungültig - wähle einen nicht privilegierten Port ({min}-{max})",
     "taken": "Port {port} ist auf {server} bereits belegt. Wähle einen anderen Port.",
     "noneFree": "Auf diesem Server wurde automatisch kein freier Port gefunden. Gib einen von Hand ein.",
-    "needsDedicatedIp": "Eine öffentliche Datenbank braucht eine dedizierte IP. Bitte deinen Anbieter um eine für den Server dieser Datenbank."
+    "needsDedicatedIp": "Eine öffentliche Datenbank braucht eine dedizierte IP. Bitte deinen Anbieter um eine für den Server dieser Datenbank.",
+    "notChecked": "{brand} konnte die Ports auf diesem Server nicht prüfen."
   },
   "server": {
     "noneAvailable": "Kein Server verfügbar",
@@ -91,5 +92,6 @@
     "otherTeam": "{db} gehört zu einem anderen Team. Verbinde stattdessen eine der Datenbanken dieses Teams.",
     "otherServer": "{db} läuft auf einem anderen Server als {app} und ist nicht öffentlich erreichbar. Verschiebe eine von beiden auf den Server der anderen oder schalte den öffentlichen Zugriff für {db} ein.",
     "otherEnvironment": "{db} ist {dbPlace, select, none {in keinem Environment} other {in {dbPlace}}} und {app} ist {appPlace, select, none {in keinem Environment} other {in {appPlace}}}. Damit {app} sie erreicht, muss {db} {appPlace, select, none {wie {app} außerhalb jedes Environments sein} other {in {appPlace} sein (demselben Environment wie {app})}}{apart, select, yes { und auf demselben Server laufen} other {}}, oder der öffentliche Zugriff muss eingeschaltet sein."
-  }
+  },
+  "agentFailed": "der Agent konnte die Datenbank nicht {action, select, start {starten} stop {stoppen} redeploy {erneut deployen} remove {entfernen} other {erneut bereitstellen}}"
 }

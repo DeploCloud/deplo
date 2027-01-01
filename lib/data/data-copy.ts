@@ -37,7 +37,10 @@ export async function markDataCopyStarted(
   target: DataCopyTarget,
   source: string,
 ): Promise<void> {
-  await markDataCopyFailed(target, `${source}'s ${UNFINISHED}`);
+  await markDataCopyFailed(
+    target,
+    userError("migrations.copyUnfinished", { source }).message,
+  );
 }
 
 export const isUnfinishedCopy = (dataCopyError: string) =>
@@ -55,7 +58,7 @@ export async function markDataCopyFailed(
     (await dataAlreadyCopiedInto(opts.unlessCopiedIn, target.id))
   )
     return;
-  const text = message.trim() || "the copy failed";
+  const text = message.trim() || userError("migrations.copyFailed").message;
   const write = async () => {
     if (target.kind === "app")
       await getDb()

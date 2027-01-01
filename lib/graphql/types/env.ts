@@ -19,6 +19,8 @@ import { dismissPendingChanges } from "@/lib/data/pending-changes";
 import type { EnvDatabaseRef, EnvVarDTO } from "@/lib/types/env";
 import type { VarAuthor } from "@/lib/types/identity";
 import { userError } from "../../i18n/user-error";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 export const EnvVarTypeEnum = builder.enumType("EnvVarType", {
   values: ["plain", "secret"] as const,
@@ -56,10 +58,11 @@ const EnvDatabaseRefRef = builder
       name: t.exposeString("name"),
       type: t.field({ type: DatabaseTypeEnum, resolve: (d) => d.type }),
       reachable: t.exposeBoolean("reachable"),
-      hint: t.exposeString("hint", {
+      hint: t.string({
         nullable: true,
         description:
           "Why the app cannot reach it, with the fix. Null when it can.",
+        resolve: (r) => r.hint && localizeErrorText(currentLocale(), r.hint),
       }),
     }),
   });

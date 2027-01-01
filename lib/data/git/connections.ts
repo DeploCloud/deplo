@@ -538,8 +538,7 @@ async function webhookStatus(
       applicable: true,
       installed: false,
       url: "",
-      error:
-        "Set DEPLO_PUBLIC_URL to a public address so your git provider can reach this instance.",
+      error: userError("integrations.access.webhookNeedsPublicUrl").message,
     };
   }
   try {

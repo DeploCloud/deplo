@@ -17,6 +17,7 @@ import {
   passkeysSupported,
 } from "@/lib/auth/passkey-client";
 import { START } from "./passkeys-row";
+import { deviceName } from "./devices-panel";
 
 const FINISH = /* GraphQL */ `
   mutation FinishPasskeyRegistration($response: JSON!, $name: String!) {
@@ -44,6 +45,7 @@ export function AddPasskeyDialog({
   const t = useTranslations("security.passkeys");
   const t2 = useTranslations("security.twoFactor");
   const tp = useTranslations("security.passkeyError");
+  const td = useTranslations("security.devices");
   const router = useRouter();
   const [password, setPassword] = React.useState("");
   const [code, setCode] = React.useState("");
@@ -53,7 +55,7 @@ export function AddPasskeyDialog({
   // Opened from its button, a menu or the lock screen, it starts from this device's name.
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setName(describeUserAgent(navigator.userAgent).label);
+    if (open) setName(deviceName(td, describeUserAgent(navigator.userAgent)));
     setPassword("");
     setCode("");
   }

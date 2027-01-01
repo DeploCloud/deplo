@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { createTranslator } from "next-intl";
+
 import { DEFAULT_BRAND, setCurrentBrand } from "../../branding/current";
+import { messagesFor } from "../../i18n/catalog";
 import { needsHostAccess } from "./diagnostics";
 import { lintCompose } from "./lint";
 
@@ -219,4 +222,87 @@ test("a service that extends one with an image needs none of its own", () => {
   const base = "services:\n  base:\n    image: nginx\n  worker:\n";
   assert.equal(missing(`${base}    extends:\n      service: base\n`), 0);
   assert.equal(missing(`${base}    command: run\n`), 1);
+});
+
+test("the panel's text of every rule is what the lint says in English", () => {
+  const sources = [
+    "",
+    "services:\n\tweb: {}",
+    "services: [a",
+    "- a",
+    "version: '3'",
+    "services: a",
+    "services: {}",
+    "include: other.yml\nservices:\n  web: 3",
+    `services:
+  postgres:
+    image: deplo/x:1
+    container_name: x
+    network_mode: bridge
+    networks:
+      deplo:
+        aliases: [db]
+    privileged: true
+    restart: sometimes
+    depends_on: [gone]
+    volumes: ["$DATA:/a", "./conf:/b", "../up:/d", "/srv:/c"]
+    ports: ["53:53/udp", "nope"]
+  job:
+    image: $IMAGE
+    labels: ["traefik.a=1", "traefik.b=1", "traefik.c=1", "traefik.d=1", "traefik.e=1"]
+  shapes:
+    depends_on: 3
+    environment: 3
+    networks: 3
+    labels: 3
+    volumes: a
+    ports: a
+  built:
+    build: /srv/app
+    network_mode: host
+    networks: [outside]
+  one:
+    image: nginx:1
+    labels: ["traefik.a=1"]
+  many:
+    image: nginx:1
+    deploy: { replicas: 2 }
+    volumes: ["data:/a"]
+  free:
+    image: nginx:1
+    deploy: { replicas: 2 }
+volumes:
+  data:
+  other: { external: true }
+networks:
+  outside: { external: true }
+secrets:
+  key: { file: /etc/key }
+`,
+    `services:
+  db:
+    image: redis:7
+    volumes: ["data:/a"]
+  web:
+    image: nginx:1
+    deploy: { replicas: 2 }
+volumes:
+  data:
+`,
+  ];
+  const messages = messagesFor("en");
+  const t = createTranslator({
+    locale: "en",
+    messages,
+    namespace: "app.composeLint.rules",
+  });
+  const seen = new Set<string>();
+  for (const d of sources.flatMap((s) => lintCompose(s))) {
+    seen.add(d.rule);
+    assert.equal(t(d.rule as "empty", d.params as never), d.message, d.rule);
+  }
+  assert.deepEqual(
+    [...seen].sort(),
+    Object.keys(messages.app.composeLint.rules).sort(),
+  );
 });

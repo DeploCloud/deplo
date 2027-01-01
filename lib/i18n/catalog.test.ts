@@ -119,6 +119,9 @@ describe("i18n catalog", () => {
       "errors.apps.composeArgs.tooMany",
       "errors.backups.destination.s3Args.tooMany",
       "errors.auth.tooManyAttempts.seconds",
+      "errors.move.run.versionsDiffer",
+      "errors.move.run.updateOldFirst",
+      "errors.move.run.updateThisFirst",
     ]);
     const NOT_A_NOUN =
       /^(of|more|in|selected|on|failed|min|could|running|used|granted|free|up|met)$/;

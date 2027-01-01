@@ -27,6 +27,7 @@ import {
 import type { LintDiagnostic } from "@/lib/deploy/compose-lint/diagnostics";
 import { lintCompose } from "@/lib/deploy/compose-lint/lint";
 import { imageCompletionSource } from "@/components/apps/compose-image-complete";
+import { lintText } from "@/components/apps/compose-lint-summary";
 import {
   deploSyntaxHighlighting,
   deploTheme,
@@ -39,6 +40,7 @@ import { useFormats } from "@/lib/i18n/format";
 function toCmDiagnostic(
   view: EditorView,
   d: LintDiagnostic,
+  message: string,
 ): Diagnostic | null {
   const doc = view.state.doc;
   const lineNo = Math.min(Math.max(d.line, 1), doc.lines);
@@ -50,18 +52,18 @@ function toCmDiagnostic(
     from,
     to: line.to,
     severity: d.severity,
-    message: d.message,
+    message,
     source: d.rule,
   };
 }
 
-const composeLinter = (brand: string) =>
+const composeLinter = (brand: string, text: (d: LintDiagnostic) => string) =>
   linter(
     (view) => {
       const source = view.state.doc.toString();
       const diags = lintCompose(source, brand);
       return diags
-        .map((d) => toCmDiagnostic(view, d))
+        .map((d) => toCmDiagnostic(view, d, text(d)))
         .filter((d): d is Diagnostic => d !== null);
     },
     { delay: 250 },
@@ -99,6 +101,7 @@ export function ComposeEditor({
   const f = useFormats();
   const brand = useBrand().name;
   const official = useTranslations("app.image")("official");
+  const lint = useTranslations("app.composeLint");
 
   React.useEffect(() => {
     if (!hostRef.current) return;
@@ -131,7 +134,7 @@ export function ComposeEditor({
           icons: false,
           activateOnTyping: true,
         }),
-        composeLinter(brand),
+        composeLinter(brand, (d) => lintText(lint, d)),
         lintGutter(),
         keymap.of([
           ...completionKeymap,

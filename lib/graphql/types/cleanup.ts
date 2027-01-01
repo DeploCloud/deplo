@@ -1,6 +1,8 @@
 import { builder } from "../builder";
 import type { CleanupRunDTO } from "@/lib/data/docker-cleanup/run-history";
 import { runCleanupNow } from "@/lib/data/docker-cleanup/sweep";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const DockerCleanupTriggerEnum = builder.enumType("CleanupTrigger", {
   values: ["manual", "scheduled"] as const,
@@ -28,7 +30,10 @@ const DockerCleanupRunRef = builder
         type: DockerCleanupRunStatusEnum,
         resolve: (r) => r.status,
       }),
-      error: t.exposeString("error", { nullable: true }),
+      error: t.string({
+        nullable: true,
+        resolve: (r) => r.error && localizeErrorText(currentLocale(), r.error),
+      }),
       reclaimedBytes: t.exposeFloat("reclaimedBytes"),
       startedAt: t.exposeString("startedAt"),
       finishedAt: t.exposeString("finishedAt", { nullable: true }),

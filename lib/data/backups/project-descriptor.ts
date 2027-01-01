@@ -18,6 +18,7 @@ import { loadSharedVarsForApp } from "../shared-vars/deploy-entries";
 import { connectAgent } from "../../infra/agent-client/connect";
 import type { App } from "../../types/app";
 import type { VolumeMount } from "../../types/container";
+import { userError } from "../../i18n/user-error";
 
 export interface ProjectBackupDescriptor {
   slug: string;
@@ -58,11 +59,7 @@ function assertNotReservedVolumeName(
   own: ReadonlySet<string>,
 ): void {
   if (name.startsWith("deplo-") && !own.has(name))
-    throw new Error(
-      `App "${slug}" pins a volume name "${name}" inside Deplo's reserved ` +
-        `namespace ("deplo-…"). Use a name of your own, or omit the explicit ` +
-        `name so Deplo derives a per-app one.`,
-    );
+    throw userError("backups.run.reservedVolume", { slug, name });
 }
 
 export function composeStackVolumeHostNames(
@@ -114,14 +111,11 @@ const AGENT_VOLUME_NAME = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
 export function assertSafeVolumeNames(slug: string, names: string[]): void {
   for (const name of names) {
     if (!AGENT_VOLUME_NAME.test(name) || name.includes("..")) {
-      const interpolated = name.includes("${");
-      throw new Error(
-        `App "${slug}" declares a volume whose host name "${name}" ` +
-          (interpolated
-            ? `uses a compose variable (\${...}) that Deplo can't resolve for a backup. ` +
-              `Give that volume a literal name: in the compose, or remove the explicit name so Deplo derives it.`
-            : `is not a valid Docker volume name. Rename it to letters, digits, ` +
-              `'_', '.' or '-' (starting with a letter or digit).`),
+      throw userError(
+        name.includes("${")
+          ? "backups.run.volumeVariable"
+          : "backups.run.volumeInvalid",
+        { slug, name },
       );
     }
   }

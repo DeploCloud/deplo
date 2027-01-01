@@ -36,7 +36,8 @@
     "invalid": "A porta {port} é inválida - escolha uma porta sem privilégios ({min}-{max})",
     "taken": "A porta {port} já está em uso em {server}. Escolha outra porta.",
     "noneFree": "Não foi possível encontrar automaticamente uma porta livre neste servidor. Digite uma manualmente.",
-    "needsDedicatedIp": "Um banco de dados público exige um IP dedicado. Peça um ao seu provedor para o servidor deste banco de dados."
+    "needsDedicatedIp": "Um banco de dados público exige um IP dedicado. Peça um ao seu provedor para o servidor deste banco de dados.",
+    "notChecked": "O {brand} não conseguiu verificar as portas deste servidor."
   },
   "server": {
     "noneAvailable": "Nenhum servidor disponível",
@@ -91,5 +92,6 @@
     "otherTeam": "{db} pertence a outra equipe. Conecte um dos bancos de dados desta equipe.",
     "otherServer": "{db} roda em um servidor diferente do de {app} e não é acessível publicamente. Mova um deles para o servidor do outro, ou ative o acesso público de {db}.",
     "otherEnvironment": "{db} está {dbPlace, select, none {fora de qualquer Environment} other {em {dbPlace}}} e {app} está {appPlace, select, none {fora de qualquer Environment} other {em {appPlace}}}. Para que os dois se conectem, {db} precisa estar {appPlace, select, none {fora de qualquer Environment, como {app}} other {em {appPlace}, o mesmo Environment de {app}}}{apart, select, yes {, no mesmo servidor} other {}}, ou ter o acesso público ativado."
-  }
+  },
+  "agentFailed": "o agente não conseguiu {action, select, start {iniciar} stop {parar} redeploy {refazer o deploy do} remove {remover} other {provisionar novamente o}} banco de dados"
 }

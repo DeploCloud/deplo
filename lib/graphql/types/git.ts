@@ -15,6 +15,8 @@ import { PROVIDERS, tokenHelpUrl } from "@/lib/git/providers/registry";
 import type { RepoSummary } from "@/lib/git/providers/types";
 import { tokenScopesLine } from "@/lib/git/provider-access";
 import type { GitProviderId } from "@/lib/types/git";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const GitConnectionProviderEnum = builder.enumType("GitConnectionProvider", {
   description:
@@ -46,8 +48,9 @@ const GitConnectionRef = builder
         description:
           "ok | failing. Re-derived by the maintenance sweep and by testGitConnection, so a revoked token surfaces before a deploy fails on it.",
       }),
-      healthError: t.exposeString("healthError", {
+      healthError: t.string({
         description: "The provider's own refusal when health is failing.",
+        resolve: (r) => localizeErrorText(currentLocale(), r.healthError),
       }),
       tokenExpiresAt: t.exposeString("tokenExpiresAt", { nullable: true }),
       lastCheckedAt: t.exposeString("lastCheckedAt", { nullable: true }),

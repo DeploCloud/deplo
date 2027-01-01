@@ -39,5 +39,22 @@
   "service": {
     "database": "Une base de données n'a aucun service à choisir. Laissez le champ vide.",
     "unknown": "Aucun service nommé « {service} » dans cette App"
+  },
+  "run": {
+    "unreachable": "Le serveur est injoignable : {error}",
+    "serviceStopped": "Le conteneur « {service} » n'était pas actif.",
+    "stopped": "Le conteneur n'était pas actif.",
+    "maybeRan": "{error} La commande a peut-être été exécutée.",
+    "timedOutUnreachable": "{error} Cette exécution a dépassé son délai pendant que le serveur était injoignable.",
+    "notRetried": "Il n'y a pas eu de nouvel essai : {why, select, suspended {son équipe ou son App a été suspendue} other {sa tâche a été désactivée}}.",
+    "notRetriedAfter": "{error} Il n'y a pas eu de nouvel essai : {why, select, suspended {son équipe ou son App a été suspendue} other {sa tâche a été désactivée}}.",
+    "neverStarted": "{brand} s'est arrêté avant que cette exécution puisse démarrer.",
+    "agentRestarted": "L'agent du serveur a redémarré pendant cette exécution.",
+    "timedOut": "La commande tournait encore après {seconds} secondes et a été arrêtée.",
+    "notStarted": "La commande n'a pas pu être lancée.",
+    "previousRunning": "L'exécution précédente était encore en cours.",
+    "alreadyStarting": "Une exécution de cette tâche démarre déjà",
+    "stoppedBy": "Arrêtée par {actor}.",
+    "stoppedByUnsure": "Arrêtée par {actor}, mais son serveur n'a pas répondu : la commande tourne peut-être encore."
   }
 }

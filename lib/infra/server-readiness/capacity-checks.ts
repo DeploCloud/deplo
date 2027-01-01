@@ -3,6 +3,7 @@ import {
   READINESS_DETAILS,
   READINESS_HINTS,
   READINESS_MESSAGES,
+  readinessText,
 } from "./messages";
 import type { ReadinessCheck } from "./types";
 
@@ -13,7 +14,7 @@ export function diskCheck(metrics: HostMetrics | null): ReadinessCheck {
   const base = {
     id: "capacity.disk",
     group: "capacity" as const,
-    label: "Disk headroom",
+    label: readinessText("labels.disk"),
   };
   if (!metrics)
     return {

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "@/components/ui/link";
 
 import { getAppBySlug } from "@/lib/data/apps/listing";
@@ -20,6 +20,7 @@ import {
 import { previewSecurityCounts } from "@/lib/data/security-updates/read";
 import { NoPreviewsArt, PrNoGithubAppArt } from "@/components/art/apps";
 import { AppPreviewsLockedArt } from "@/components/art/access";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 
 export async function generateMetadata() {
   const t = await getTranslations("shell.nav.label");
@@ -47,6 +48,7 @@ export default async function AppPullRequestsPage(
       />
     );
   }
+  const locale = await getLocale();
   const [view, canManageGit] = await Promise.all([
     listAppPreviews(app.id),
     hasCapability("manage_git"),
@@ -95,7 +97,10 @@ export default async function AppPullRequestsPage(
       {view.unavailable === "app-needs-update" && (
         <GitAccessNotice
           heading={t("missingAccess")}
-          items={view.githubMissingAccess}
+          items={view.githubMissingAccess.map((r) => ({
+            ...r,
+            unlocks: localizeErrorText(locale, r.unlocks),
+          }))}
           note={t("missingAccessNote")}
           fix={
             canManageGit && view.githubSettingsUrl

@@ -173,7 +173,9 @@
     "signOutBody": "{device} will have to sign in again. If you do not recognize it, change your password too.",
     "signItOut": "Sign it out",
     "thisDevice": "This device",
-    "signedInAgo": "signed in {when}"
+    "signedInAgo": "signed in {when}",
+    "browserOn": "{browser} on {os}",
+    "unknownDevice": "Unknown device"
   },
   "lock": {
     "title": "Two-factor authentication required",

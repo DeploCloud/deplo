@@ -8,5 +8,6 @@
   "teamsLeft": "That migration still has teams to bring over from the panel. Finish them first: taking the ports stops that panel for good, and one token reads only one team.",
   "dataLoss": "{count, plural, one {# service arrived without its data} other {# services arrived without their data}} ({services}). Taking over stops the old panel for good - its volumes stay on the disk, but nothing reads them - so copy the data again first, or confirm that it may be lost.",
   "portsTaken": "The ports are already {brand}'s, so there is nothing to hand back.",
-  "stopMigrationFirst": "A migration is still running. Stop it first, then cancel the takeover."
+  "stopMigrationFirst": "A migration is still running. Stop it first, then cancel the takeover.",
+  "agentSilent": "the agent did not answer"
 }

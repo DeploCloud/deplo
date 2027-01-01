@@ -11,6 +11,8 @@ import {
   type DataMoveVolume,
 } from "@/lib/data/migration-data/plan";
 import { type RecopySource } from "@/lib/data/migration-data/recopy";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const DataMoveVolumeRef = builder
   .objectRef<DataMoveVolume>("MigrationDataVolume")
@@ -21,10 +23,11 @@ const DataMoveVolumeRef = builder
       sourceVolume: t.exposeString("sourceVolume"),
       targetVolume: t.exposeString("targetVolume"),
       mountPath: t.exposeString("mountPath"),
-      note: t.exposeString("note", {
+      note: t.string({
         nullable: true,
         description:
           "Set when the pairing rests on something weaker than an equal path - a database whose data directory moved between engine versions, for instance.",
+        resolve: (r) => r.note && localizeErrorText(currentLocale(), r.note),
       }),
     }),
   });
@@ -74,7 +77,10 @@ const DataMoveServiceRef = builder
         type: [DataMoveVolumeRef],
         resolve: (s) => s.volumes,
       }),
-      notes: t.exposeStringList("notes"),
+      notes: t.stringList({
+        resolve: (r) =>
+          r.notes.map((n) => localizeErrorText(currentLocale(), n)),
+      }),
     }),
   });
 
@@ -84,7 +90,10 @@ const DataMoveResultRef = builder
     fields: (t) => ({
       moved: t.exposeInt("moved"),
       failed: t.exposeInt("failed"),
-      notes: t.exposeStringList("notes"),
+      notes: t.stringList({
+        resolve: (r) =>
+          r.notes.map((n) => localizeErrorText(currentLocale(), n)),
+      }),
       sourceGone: t.exposeBoolean("sourceGone", {
         description:
           "The source machine stopped answering part way through - a connection that died, not a volume that could not be read. The caller MUST stop: every service still to come is on the same machine, each one gets stopped on the other platform before its copy is attempted, and carrying on turns one broken host into a whole organisation with no data and its services down on both sides.",

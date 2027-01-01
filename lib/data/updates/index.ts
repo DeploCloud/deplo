@@ -238,7 +238,9 @@ async function fetchUpdateInfo(read: DeploRead): Promise<UpdateInfo> {
 }
 
 const failure = (e: unknown) =>
-  e instanceof Error ? e.message : "Update check failed";
+  e instanceof Error
+    ? e.message
+    : userError("instance.update.checkFailed").message;
 
 async function checkReleases(
   base: UpdateInfo,
@@ -365,7 +367,10 @@ export async function listDeploReleases(read: DeploRead = PAGE_READ): Promise<{
       error = answer.stale ?? undefined;
     }
   } catch (e) {
-    error = e instanceof Error ? e.message : "Could not read the changelog";
+    error =
+      e instanceof Error
+        ? e.message
+        : userError("instance.update.changelogUnreadable").message;
   }
   if (list.length === 0) return { releases: [], error };
   // Listed in publishing order, and a re-run tag is published late: newest version first.

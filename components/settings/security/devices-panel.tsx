@@ -3,7 +3,8 @@
 import { useRouter } from "@/lib/nav";
 import { toast } from "sonner";
 import { LogOut } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations, type createTranslator } from "next-intl";
+import type { Messages } from "@/lib/i18n/catalog";
 
 import {
   ariaSort,
@@ -31,6 +32,16 @@ import { gqlAction } from "@/lib/graphql-client";
 import type { UserSessionDTO } from "@/lib/data/account/sessions";
 import { NoDevicesArt } from "@/components/art/settings";
 import { useFormats } from "@/lib/i18n/format";
+
+type Words = ReturnType<typeof createTranslator<Messages, "security.devices">>;
+
+export function deviceName(
+  t: Words,
+  { browser, os }: Pick<UserSessionDTO, "browser" | "os">,
+): string {
+  if (browser && os) return t("browserOn", { browser, os });
+  return browser ?? os ?? t("unknownDevice");
+}
 
 const DEVICE_SORT = {
   device: (s: UserSessionDTO) => s.label,
@@ -186,7 +197,7 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                     <TableCell>
                       <span className="flex items-center gap-3">
                         <DeviceMark os={s.os} browser={s.browser} />
-                        <span className="font-medium">{s.label}</span>
+                        <span className="font-medium">{deviceName(t, s)}</span>
                       </span>
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">
@@ -212,7 +223,9 @@ export function DevicesPanel({ sessions }: { sessions: UserSessionDTO[] }) {
                           </Button>
                         }
                         title={t("signOutTitle")}
-                        description={t("signOutBody", { device: s.label })}
+                        description={t("signOutBody", {
+                          device: deviceName(t, s),
+                        })}
                         confirmLabel={t("signItOut")}
                         variant="destructive"
                         optimistic
@@ -238,7 +251,9 @@ function ThisDevice({ session }: { session: UserSessionDTO }) {
       <DeviceMark os={session.os} browser={session.browser} size="lg" />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-sm font-medium">{session.label}</span>
+          <span className="truncate text-sm font-medium">
+            {deviceName(t, session)}
+          </span>
           <Badge variant="secondary">{t("thisDevice")}</Badge>
         </p>
         <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">

@@ -23,7 +23,10 @@
   "restore": {
     "running": "Ya hay una restauración en curso para {kind, select, app {esta App} other {esta base de datos}}. Espera a que termine.",
     "busy": "{kind, select, app {Esta App} other {Esta base de datos}} tiene en curso un deploy, un traslado u otro cambio. Vuelve a intentarlo cuando termine.",
-    "neverDeployed": "Todavía no se ha hecho ningún deploy de esta App en su servidor, así que no hay dónde restaurar. Haz uno y luego restaura la copia de seguridad."
+    "neverDeployed": "Todavía no se ha hecho ningún deploy de esta App en su servidor, así que no hay dónde restaurar. Haz uno y luego restaura la copia de seguridad.",
+    "failed": "el agente informó de una restauración fallida",
+    "noResult": "el agente terminó la restauración sin dar un resultado",
+    "interrupted": "la restauración se interrumpió antes de terminar"
   },
   "artifact": {
     "empty": "Ese archivo está vacío.",
@@ -60,6 +63,43 @@
       "noValue": "\"{token}\" necesita un valor, como {token}=true.",
       "unknown": "{brand} no conoce \"{name}\". Los flags que aplica son: {allowed}.",
       "notBoolean": "\"{name}\" admite true o false, no \"{value}\"."
+    },
+    "test": {
+      "failed": "La prueba del destino falló.",
+      "noServer": "Este destino no tiene servidor.",
+      "noProvisioned": "No hay ningún servidor aprovisionado para verificar el bucket.",
+      "noAgent": "Ningún agente capaz de hacer copias de seguridad pudo verificar el bucket.",
+      "folderUntested": "\"{name}\" aún no se ha probado. Ejecuta la prueba para preparar la carpeta de copias de seguridad y comprobar que se puede escribir en ella.",
+      "bucketUntested": "\"{name}\" aún no se ha probado. Ejecuta la prueba para comprobar el bucket.",
+      "folderReady": "La carpeta está lista y se puede escribir en ella ({ms} ms)",
+      "bucketReady": "El bucket responde y se puede escribir en él ({ms} ms)",
+      "failedAfter": "La prueba falló tras {ms} ms"
     }
+  },
+  "run": {
+    "noFile": "los datos de la App no contienen ningún archivo en este servidor, así que su archivo comprimido no es una copia de seguridad",
+    "emptyArchive": "su archivo comprimido no contiene ningún archivo de los datos de {label}, así que no es una copia de seguridad",
+    "failed": "el agente informó de una copia de seguridad fallida",
+    "movedAway": "cancelada por el traslado de {label} a {server}",
+    "canceledBy": "Cancelada por {actor}",
+    "interrupted": "Un reinicio del panel interrumpió la operación, que se marcó como fallida.",
+    "targetDeleted": "Se eliminó su App o base de datos",
+    "deletedWhileRunning": "se eliminó su App o base de datos durante la ejecución",
+    "noRoom": "{server} tiene {free} libres, muy poco para esta copia de seguridad (unos {needed}) y para dejar libre una décima parte del disco, así que no empezó",
+    "noResult": "el agente terminó la copia de seguridad sin dar un resultado",
+    "corrupted": "La copia de seguridad llegó dañada: lo que generó el origen no coincide con lo que guardó el servidor de destino. No se conservó nada.",
+    "incomplete": "La copia de seguridad llegó incompleta: se enviaron {sent} bytes, pero llegaron {landed}.",
+    "destinationStopped": "el servidor de destino dejó de recibir la copia de seguridad: {error}",
+    "noReason": "no dio ningún motivo",
+    "destinationRejected": "el servidor de destino rechazó la copia de seguridad",
+    "serverOffline": "{server}, {role, select, source {el origen} other {el destino}} de esta copia de seguridad, está sin conexión. Comprueba que la máquina está encendida y conectada a internet.",
+    "reservedVolume": "La App \"{slug}\" fija para un volumen el nombre \"{name}\", reservado a {brand} (los que empiezan por \"deplo-\"). Usa un nombre propio, o quita el explícito para que {brand} cree uno por App.",
+    "volumeVariable": "La App \"{slug}\" declara un volumen cuyo nombre \"{name}\" usa una variable de Compose que {brand} no puede resolver para una copia de seguridad. Pon un nombre literal en name: del archivo compose, o quítalo para que {brand} lo cree.",
+    "volumeInvalid": "La App \"{slug}\" declara un volumen cuyo nombre \"{name}\" no es válido en Docker. Usa letras, dígitos, '_', '.' o '-' (y empieza por una letra o un dígito)."
+  },
+  "recoveryKey": {
+    "bucket": "bucket \"{bucket}\" en {endpoint}",
+    "folder": "{gone, select, yes {un servidor que ya no está en la flota} other {{server}}}, en {folder}",
+    "managedFolder": "{gone, select, yes {un servidor que ya no está en la flota} other {{server}}}, en la carpeta de copias de seguridad que gestiona el agente"
   }
 }

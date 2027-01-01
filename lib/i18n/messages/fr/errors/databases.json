@@ -36,7 +36,8 @@
     "invalid": "Le port {port} n'est pas valide. Choisissez un port non privilégié ({min}-{max}).",
     "taken": "Le port {port} est déjà utilisé sur {server}. Choisissez un autre port.",
     "noneFree": "Impossible de trouver automatiquement un port libre sur ce serveur. Saisissez-en un à la main.",
-    "needsDedicatedIp": "Il faut une IP dédiée pour une base de données publique. Demandez-en une à votre fournisseur sur le serveur de cette base de données."
+    "needsDedicatedIp": "Il faut une IP dédiée pour une base de données publique. Demandez-en une à votre fournisseur sur le serveur de cette base de données.",
+    "notChecked": "{brand} n'a pas pu vérifier les ports de ce serveur."
   },
   "server": {
     "noneAvailable": "Aucun serveur disponible",
@@ -91,5 +92,6 @@
     "otherTeam": "{db} appartient à une autre équipe. Connectez plutôt une des bases de données de cette équipe.",
     "otherServer": "{db} tourne sur un autre serveur que {app} et n'est pas accessible publiquement. Placez-les sur le même serveur, ou activez l'accès public pour {db}.",
     "otherEnvironment": "{db} est {dbPlace, select, none {hors de tout Environment} other {dans {dbPlace}}} et {app} est {appPlace, select, none {hors de tout Environment} other {dans {appPlace}}}. Pour que l'App y accède, {db} doit être {appPlace, select, none {hors de tout Environment, comme {app}} other {dans {appPlace}, le même Environment que {app}}}{apart, select, yes {, sur le même serveur} other {}}, ou avoir l'accès public activé."
-  }
+  },
+  "agentFailed": "l'agent n'a pas réussi à {action, select, start {démarrer} stop {arrêter} redeploy {refaire le deploy de} remove {supprimer} other {provisionner de nouveau}} la base de données"
 }

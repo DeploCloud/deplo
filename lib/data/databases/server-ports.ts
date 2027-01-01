@@ -121,7 +121,7 @@ export async function hostPortsInUse(
         reason:
           e instanceof Error
             ? e.message
-            : "Deplo could not check ports on this server.",
+            : userError("databases.port.notChecked").message,
       };
     }
   }

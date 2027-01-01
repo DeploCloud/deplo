@@ -14,6 +14,7 @@ import type { CronRunStatus } from "../../types/cron";
 import { RETRY_BACKOFF_MS } from "./deadlines";
 import type { InFlightRun } from "./targets";
 import { publishTeamChanged } from "../../graphql/pubsub";
+import { localizeErrorText } from "../../i18n/error-match";
 
 export const CRON_OUTPUT_TAIL_BYTES = 16 * 1024;
 
@@ -95,10 +96,12 @@ function raiseAlert(
     dispatchAlert({
       teamId: r.run.teamId,
       key: "cron_run_lost",
-      ...localized((t) => ({
+      ...localized((t, locale) => ({
         title: t("crons.lost.title", { name: r.job.name }),
         body: t("crons.lost.body", {
-          reason: fields.error ?? t("crons.lost.reason"),
+          reason:
+            (fields.error && localizeErrorText(locale, fields.error)) ??
+            t("crons.lost.reason"),
         }),
       })),
       path: r.target.path,
@@ -128,12 +131,14 @@ function raiseAlert(
   dispatchAlert({
     teamId: r.run.teamId,
     key: "cron_job_failed",
-    ...localized((t) =>
+    ...localized((t, locale) =>
       status === "lost"
         ? {
             title: t("crons.unknown.title", { name: r.job.name }),
             body: t("crons.unknown.body", {
-              reason: fields.error ?? t("crons.unknown.reason"),
+              reason:
+                (fields.error && localizeErrorText(locale, fields.error)) ??
+                t("crons.unknown.reason"),
             }),
           }
         : {
@@ -146,7 +151,8 @@ function raiseAlert(
                   })
                 : t("crons.failed.body", {
                     reason:
-                      fields.error ??
+                      (fields.error &&
+                        localizeErrorText(locale, fields.error)) ??
                       t("crons.failed.exitCode", {
                         code: fields.exitCode ?? "?",
                       }),

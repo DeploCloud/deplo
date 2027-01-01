@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { buildManifest } from "../github/manifest";
+import { keyErrorText } from "../i18n/error-match";
 import {
   DEFAULT_BRAND,
   setCurrentBrand,
@@ -126,4 +127,10 @@ test("Deploy button copies ask GitHub to create and write, nothing broader", () 
     ),
     "an app without them still deploys",
   );
+});
+
+test("what each permission unlocks is a message every language has", () => {
+  for (const provider of ["github", "gitlab", "bitbucket", "gitea"] as const)
+    for (const r of requiredAccess(provider, { previews: true, clone: true }))
+      assert.ok(keyErrorText(r.unlocks), r.unlocks);
 });

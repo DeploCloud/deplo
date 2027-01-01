@@ -1,8 +1,8 @@
 import "server-only";
 
-import { LINK_OFFLINE_MESSAGE } from "../../agent-reachability";
 import { AgentOfflineError } from "../../infra/agent-client/errors";
 import { getServerById } from "../servers/roster";
+import { userError } from "../../i18n/user-error";
 
 /** The server of a backup that did not answer, by name, and whether it is the backup's source or its destination. */
 export async function backupServerOffline(
@@ -12,5 +12,5 @@ export async function backupServerOffline(
   if (!(e instanceof AgentOfflineError)) return null;
   const name = (await getServerById(e.serverId))?.name ?? "A server";
   const role = e.serverId === sourceServerId ? "source" : "destination";
-  return `${name}, this backup's ${role}, is offline. ${LINK_OFFLINE_MESSAGE}`;
+  return userError("backups.run.serverOffline", { server: name, role }).message;
 }

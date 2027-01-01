@@ -23,6 +23,8 @@ import {
 } from "@/lib/data/backups/schedules";
 import type { BackupRun } from "@/lib/types/backup";
 import { userError } from "../../i18n/user-error";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 const BackupStatusEnum = builder.enumType("BackupStatus", {
   values: ["success", "failed", "running", "canceled", "never"] as const,
@@ -111,7 +113,10 @@ const BackupRunRef = builder.objectRef<BackupRun>("BackupRun").implement({
       type: BackupRunStatusEnum,
       resolve: (r) => r.status,
     }),
-    error: t.exposeString("error", { nullable: true }),
+    error: t.string({
+      nullable: true,
+      resolve: (r) => r.error && localizeErrorText(currentLocale(), r.error),
+    }),
     startedAt: t.exposeString("startedAt"),
     finishedAt: t.exposeString("finishedAt", { nullable: true }),
   }),

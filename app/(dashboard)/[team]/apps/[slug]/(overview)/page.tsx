@@ -18,6 +18,8 @@ import { RecentDeployments } from "@/components/apps/recent-deployments";
 import { withRedeployMessages } from "@/lib/deploy/redeploy-message";
 import { environmentName } from "@/lib/data/environments";
 import { appSuspension } from "@/lib/data/team-lifecycle/app-suspension";
+import { getLocale } from "next-intl/server";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 
 export default async function AppOverview(
   props: PageProps<"/[team]/apps/[slug]">,
@@ -57,7 +59,11 @@ export default async function AppOverview(
         kind="app"
         id={project.id}
         name={project.name}
-        error={project.migrationRunId ? "" : project.dataCopyError}
+        error={
+          project.migrationRunId
+            ? ""
+            : localizeErrorText(await getLocale(), project.dataCopyError)
+        }
         canAccept={canDeploy}
         canRecopy={canRecopy}
         move={Boolean(project.migrateFromServerId)}

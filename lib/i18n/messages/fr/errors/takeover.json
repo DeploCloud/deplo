@@ -8,5 +8,6 @@
   "teamsLeft": "Cette migration a encore des équipes à transférer depuis le panneau. Terminez-les d'abord : prendre les ports arrête ce panneau définitivement, et un jeton ne lit qu'une équipe.",
   "dataLoss": "{count, plural, one {# service est arrivé sans ses données} other {# services sont arrivés sans leurs données}} ({services}). La prise de contrôle arrête définitivement l'ancien panneau : ses volumes restent sur le disque, mais plus rien ne les lit. Copiez d'abord les données à nouveau, ou confirmez qu'elles peuvent être perdues.",
   "portsTaken": "Les ports appartiennent déjà à {brand} : il n'y a rien à rendre.",
-  "stopMigrationFirst": "Une migration est encore en cours. Arrêtez-la d'abord, puis annulez la prise de contrôle."
+  "stopMigrationFirst": "Une migration est encore en cours. Arrêtez-la d'abord, puis annulez la prise de contrôle.",
+  "agentSilent": "l'agent n'a pas répondu"
 }

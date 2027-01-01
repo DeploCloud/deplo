@@ -36,7 +36,8 @@
     "invalid": "Port {port} is invalid - choose an unprivileged port ({min}-{max})",
     "taken": "Port {port} is already in use on {server}. Pick a different port.",
     "noneFree": "Could not find a free port on this server automatically. Enter one manually.",
-    "needsDedicatedIp": "A public database needs a dedicated IP. Ask your provider for one on this database's server."
+    "needsDedicatedIp": "A public database needs a dedicated IP. Ask your provider for one on this database's server.",
+    "notChecked": "{brand} could not check ports on this server."
   },
   "server": {
     "noneAvailable": "No server available",
@@ -91,5 +92,6 @@
     "otherTeam": "{db} belongs to another team. Connect one of this team's databases instead.",
     "otherServer": "{db} runs on another server than {app} and is not publicly reachable. Move one of them next to the other, or turn on public access for {db}.",
     "otherEnvironment": "{db} is {dbPlace, select, none {outside any environment} other {in {dbPlace}}} and {app} is {appPlace, select, none {outside any environment} other {in {appPlace}}}. To reach it, {db} has to be {appPlace, select, none {outside any environment, like {app}} other {in {appPlace}, the same environment as {app}}}{apart, select, yes {, on the same server} other {}}, or have public access turned on."
-  }
+  },
+  "agentFailed": "agent failed to {action, select, start {start} stop {stop} redeploy {redeploy} remove {tear down} other {re-provision}} the database"
 }

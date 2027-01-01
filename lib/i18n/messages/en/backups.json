@@ -372,7 +372,14 @@
     "nudgeDescription": "These backups are encrypted. Without this key they cannot be read if you lose this instance.",
     "saveFor": "Save the recovery key for {name}",
     "offerDescription": "Backups here are encrypted. This key is the only way to read them if you lose this instance.",
-    "download": "Download"
+    "download": "Download",
+    "file": {
+      "title": "{brand} backups - recovery key for the destination \"{name}\"",
+      "keep": "Keep this somewhere outside {brand}. Without it, the backups at this destination cannot be read if this instance is lost.",
+      "where": "The backups are kept at: {where}",
+      "named": "Each one is named {path}",
+      "app": "An app backup unpacks to volumes/, files/ and snapshot/ (compose.yml, env)."
+    }
   },
   "restore": {
     "pickFile": "Pick a backup file to restore",

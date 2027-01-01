@@ -30,6 +30,7 @@ import type {
 } from "../../agent/gen/index.deplo.agent.v1";
 import type { BackupDestination, BackupTargetKind } from "../../types/backup";
 import { parseS3Args } from "../../backups/s3-args";
+import { userError } from "../../i18n/user-error";
 
 /** What the database's own tool said, without the docker command the server agent ran it with. */
 export const toolError = (error: string): string =>
@@ -166,7 +167,7 @@ async function consumeBackup(
   return (
     result ?? {
       ok: false,
-      error: "the agent ended the backup without a result",
+      error: userError("backups.run.noResult").message,
       objectKey,
       sizeBytes: 0,
       decryptedSizeBytes: 0,
@@ -182,13 +183,14 @@ function digestMismatch(
   if (produced.sha256 && landed.sha256) {
     return produced.sha256.toLowerCase() === landed.sha256.toLowerCase()
       ? ""
-      : `The backup arrived corrupted: what the source produced does not match ` +
-          `what the destination server stored. Nothing was kept.`;
+      : userError("backups.run.corrupted").message;
   }
   return landed.bytesWritten === produced.sizeBytes
     ? ""
-    : `The backup arrived incomplete: ${produced.sizeBytes} bytes were sent ` +
-        `but ${landed.bytesWritten} landed.`;
+    : userError("backups.run.incomplete", {
+        sent: String(produced.sizeBytes),
+        landed: String(landed.bytesWritten),
+      }).message;
 }
 
 // A server whose link drops mid-send is offline, by name: execute-backup says whether it is the source or the
@@ -276,7 +278,7 @@ async function relayBackup(
       return (
         source.result ?? {
           ok: false,
-          error: "the agent ended the backup without a result",
+          error: userError("backups.run.noResult").message,
           objectKey,
           sizeBytes: 0,
           decryptedSizeBytes: 0,
@@ -293,8 +295,10 @@ async function relayBackup(
       return {
         ok: false,
         error: landed.ok
-          ? "the agent ended the backup without a result"
-          : `the destination server stopped taking the backup: ${landed.error || "it gave no reason"}`,
+          ? userError("backups.run.noResult").message
+          : userError("backups.run.destinationStopped", {
+              error: landed.error || userError("backups.run.noReason").message,
+            }).message,
         objectKey,
         sizeBytes: 0,
         decryptedSizeBytes: 0,
@@ -310,7 +314,8 @@ async function relayBackup(
     if (!landed.ok) {
       return {
         ok: false,
-        error: landed.error || "the destination server rejected the backup",
+        error:
+          landed.error || userError("backups.run.destinationRejected").message,
         objectKey,
         sizeBytes: 0,
         decryptedSizeBytes: 0,
@@ -489,7 +494,7 @@ async function consumeRestore(
   return (
     result ?? {
       ok: false,
-      error: "the agent ended the restore without a result",
+      error: userError("backups.restore.noResult").message,
     }
   );
 }

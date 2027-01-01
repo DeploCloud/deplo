@@ -10,6 +10,8 @@ import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
 import { AGENT_VERSION, agentReach, reportedAgentVersion } from "@/lib/version";
 import type { Server } from "@/lib/types/server";
 import { serverSharesUserIds } from "@/lib/data/hosting/userns";
+import { localizeErrorText } from "@/lib/i18n/error-match";
+import { currentLocale } from "@/lib/i18n/request-locale";
 
 export const ServerStatusEnum = builder.enumType("ServerStatus", {
   values: ["online", "warning", "error", "offline", "provisioning"] as const,
@@ -67,7 +69,9 @@ export const AgentUpdateRef = builder
         description:
           'Why the last attempt failed: "busy" (a deploy was running), "unreachable", "error", or "no_return" (it took the new agent and did not come back, which pauses every other server). Empty before the first failure.',
       }),
-      lastError: t.exposeString("lastError"),
+      lastError: t.string({
+        resolve: (r) => localizeErrorText(currentLocale(), r.lastError),
+      }),
       firstFailedAt: t.exposeString("firstFailedAt", { nullable: true }),
       nextRetryAt: t.exposeString("nextRetryAt", { nullable: true }),
     }),
@@ -113,9 +117,10 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       description:
         "Deplo is still trying to take its server agent off this migration source, and will try again on its own. Nothing is asked of anyone while this is true. False for every other server.",
     }),
-    uninstallError: t.exposeString("uninstallError", {
+    uninstallError: t.string({
       description:
         "Why Deplo could not take its server agent off this migration source, after it stopped trying (three attempts over several minutes). Empty otherwise. This is the only state that needs a person: surface it verbatim next to the host-side uninstall command.",
+      resolve: (r) => localizeErrorText(currentLocale(), r.uninstallError),
     }),
     hostArch: t.exposeString("hostArch", {
       description:
@@ -212,7 +217,10 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       authScopes: { instanceAdmin: true },
       description:
         'Why `status` is not `online` - e.g. "The server agent is up but Docker is unreachable". Null when online or never probed. Requires instanceAdmin.',
-      resolve: (s) => s.statusMessage ?? null,
+      resolve: (s) =>
+        s.statusMessage
+          ? localizeErrorText(currentLocale(), s.statusMessage)
+          : null,
     }),
     isDeploHost: t.boolean({
       description:

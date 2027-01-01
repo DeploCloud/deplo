@@ -103,7 +103,7 @@ export async function restoreBackup(
         run.sha256 ?? "",
       );
       if (!result.ok)
-        failure = result.error || "the agent reported a failed restore";
+        failure = result.error || userError("backups.restore.failed").message;
       // Before anything renders the stack again: the newer release must not start on the older data.
       else if (installItsRelease) await installItsRelease();
     } catch (e) {

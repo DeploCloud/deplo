@@ -171,7 +171,9 @@ export async function listInFlightRuns(): Promise<InFlightRun[]> {
 }
 
 /** Why a retry that waited its turn does not start any more, null when it may. */
-export async function retryStopped(r: InFlightRun): Promise<string | null> {
+export async function retryStopped(
+  r: InFlightRun,
+): Promise<"suspended" | "off" | null> {
   const [now] = await getDb()
     .select({
       enabled: cronJobsTable.enabled,
@@ -185,10 +187,10 @@ export async function retryStopped(r: InFlightRun): Promise<string | null> {
     .leftJoin(appsTable, eq(appsTable.id, cronJobsTable.appId))
     .leftJoin(databasesTable, eq(databasesTable.id, cronJobsTable.databaseId))
     .where(eq(cronJobsTable.id, r.job.id));
-  if (now?.suspendedAt) return "its team or App was suspended";
+  if (now?.suspendedAt) return "suspended";
   // Run now works on a job that is off, so its retry does too.
   if (!now?.switchedOn || (!now.enabled && r.run.trigger !== "manual"))
-    return "its job was turned off";
+    return "off";
   return null;
 }
 

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { BrandMark } from "@/components/brand/brand-logo";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +34,7 @@ import { installTravelsUnencrypted } from "@/lib/data/servers/enrollment";
 import { isHostingProfile } from "@/lib/data/hosting/profile";
 import { hasOwnAddresses } from "@/lib/data/ip-pool/held";
 import { serversRefusedForSharedUserIds } from "@/lib/data/hosting/userns";
+import { localizeErrorText } from "@/lib/i18n/error-match";
 
 export async function generateMetadata(
   props: PageProps<"/[team]/settings/servers/[id]">,
@@ -63,6 +64,7 @@ export default async function ServerDetailPage(
   const t = await getTranslations("servers.detail");
   const tr = await getTranslations("shared.serverRole");
   const ts = await getTranslations("servers");
+  const locale = await getLocale();
 
   const leftByAnother = leftByAnotherDeplo(id);
   const expectedAgentVersion = AGENT_VERSION;
@@ -81,7 +83,9 @@ export default async function ServerDetailPage(
     getServerTeamIds(id),
     listAllTeamsForAdmin(),
     listServerWorkloads(id),
-    serverAgentUpdate(id),
+    serverAgentUpdate(id).then(
+      (u) => u && { ...u, lastError: localizeErrorText(locale, u.lastError) },
+    ),
     offlineAdviceIn(ts, server),
     serverWildcardIp(server).catch(() => null),
     serverUsages([id]),
@@ -92,7 +96,8 @@ export default async function ServerDetailPage(
 
   const [hydrated] = await hydrateServerSpecs([server]);
   const diskWarning =
-    (await diskWarnings([{ id, name: serverLabel(server) }])).get(id) ?? "";
+    (await diskWarnings([{ id, name: serverLabel(server) }], locale)).get(id) ??
+    "";
   const refusal = refusals.get(id);
   const isDeploHost = isDeploHostServer(server);
   const teams: TeamOption[] = teamsRaw.map((t) => ({
@@ -106,7 +111,9 @@ export default async function ServerDetailPage(
     [server.id]: {
       status: server.status,
       checkedAt: server.statusCheckedAt ?? null,
-      message: server.statusMessage ?? null,
+      message: server.statusMessage
+        ? localizeErrorText(locale, server.statusMessage)
+        : null,
       traefikEnabled: server.traefikEnabled,
       lastReachedAt: server.lastSeenAt ?? null,
     },
