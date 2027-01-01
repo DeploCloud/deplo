@@ -5,6 +5,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
+import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
@@ -190,6 +191,14 @@ function homeOf<S extends { id: string }>(
   );
 }
 
+async function plannedServer(teamId: string): Promise<string | null> {
+  const [team] = await getDb()
+    .select({ id: teamsTable.plannedServerId })
+    .from(teamsTable)
+    .where(eq(teamsTable.id, teamId));
+  return team?.id ?? null;
+}
+
 /** A bigger quota that does not fit a server the team runs on is refused, nothing changed. */
 export async function assertQuotaFits(
   teamId: string,
@@ -216,7 +225,7 @@ export async function assertQuotaFits(
 
 // shortcut: nothing locks the room between this read and the insert, so two creations at the same
 // instant can both take the last of it; lock per server if that is ever seen.
-/** Hosting's pick: the team's own server, or the one of its dedicated IP, else by quota the roomiest; null leaves the caller's, among those not refused. */
+/** Hosting's pick: the team's own server, or the one of its dedicated IP, else the one planned for it, else by quota the roomiest; null leaves the caller's, among those not refused. */
 export async function placeQuotaWorkload<
   S extends { id: string; name: string },
 >(teamId: string, candidates: S[]): Promise<S | null> {
@@ -229,7 +238,10 @@ export async function placeQuotaWorkload<
     const [first] = candidates;
     if (!usable.length)
       throw await refusalError(first!, refused.get(first!.id)!);
-    return homeOf(mine, usable)[0] ?? null;
+    const [home] = homeOf(mine, usable);
+    if (home) return home;
+    const planned = await plannedServer(teamId);
+    return usable.find((s) => s.id === planned) ?? null;
   }
   const rooms = await serverRooms(
     usable.map((s) => s.id),
@@ -253,7 +265,8 @@ export async function placeQuotaWorkload<
       : new Map([...refused.keys()].map((id) => [id, "unavailable" as const]));
     throw noRoom(quota, candidates, rooms, said);
   }
-  return most(fit);
+  const planned = await plannedServer(teamId);
+  return fit.find((s) => s.id === planned) ?? most(fit);
 }
 
 /** A hand-picked server must keep container users apart and have room for the quota, unless the team is already there. */

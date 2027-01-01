@@ -427,6 +427,7 @@ export const UNCONSTRAINED_SERVER_COLUMNS: Readonly<
   ip_assignments: ["server_id"],
   migration_run_servers: ["to_id"],
   migration_run_targets: ["server_id", "build_server_id"],
+  teams: ["planned_server_id"],
 };
 
 const serverCols = new Map<string, string[]>();

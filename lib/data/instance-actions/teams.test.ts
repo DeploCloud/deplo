@@ -106,6 +106,7 @@ test("teams.provision makes the customer the owner and leaves the caller's team 
       ownerUserId: USER_1,
       preset: "one_app",
       deleteWhenEmpty: true,
+      serverId: "srv_1",
     },
     ANNA,
   );
@@ -113,6 +114,7 @@ test("teams.provision makes the customer the owner and leaves the caller's team 
   const [team] = await db.select().from(teams).where(eq(teams.id, made.teamId));
   assert.equal(team!.founderUserId, USER_1);
   assert.equal(team!.deleteWhenEmpty, true);
+  assert.equal(team!.plannedServerId, "srv_1");
   assert.deepEqual(await ceilingOf(made.teamId), sorted(SINGLE_APP_CEILING));
   const added = (await db.select().from(memberships)).filter(
     (m) => !before.some((b) => b.id === m.id),

@@ -55,11 +55,13 @@ export const teamActions: InstanceRunners<
     const team = await getDb().transaction(async (tx) => {
       const made = await insertTeam(tx, i);
       await insertCeiling(tx, made.id, PRESET[i.preset]);
-      if (i.deleteWhenEmpty)
-        await tx
-          .update(teamsTable)
-          .set({ deleteWhenEmpty: true })
-          .where(eq(teamsTable.id, made.id));
+      await tx
+        .update(teamsTable)
+        .set({
+          deleteWhenEmpty: i.deleteWhenEmpty,
+          plannedServerId: i.serverId ?? null,
+        })
+        .where(eq(teamsTable.id, made.id));
       return made;
     });
     await recordActivity(

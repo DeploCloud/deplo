@@ -31,6 +31,7 @@ import {
   seedServer,
   TRUNCATE_PROJECT_GRAPH,
 } from "../app-graph-test-helpers";
+import { teams } from "../../db/schema/control-plane/identity";
 import { ipAssignments } from "../../db/schema/control-plane/network";
 import { seedDatabase, TRUNCATE_BACKUPS } from "../backup-test-helpers";
 import { createApp } from "../apps/create";
@@ -205,6 +206,23 @@ for (const sold of [true, false])
     await db.update(ipAssignments).set({ releasedAt: "2026-12-02T00:00:00Z" });
     assert.notEqual((await placeQuotaWorkload(TEAM_A, TWO))?.id, "srv_2");
   });
+
+test("a new team starts on the server planned for it, while that one has room", async () => {
+  hosting();
+  const place = async () => (await placeQuotaWorkload(TEAM_A, TWO))?.id;
+  await db.update(teams).set({ plannedServerId: "srv_2" });
+  assert.equal(await place(), "srv_2");
+  await quota(TEAM_A, { memoryMb: 1024 });
+  assert.equal((await app(USER_1)).serverId, "srv_2");
+  await pg.exec("delete from apps");
+  await occupy("srv_2", { memoryMb: 7000 });
+  assert.equal(await place(), "srv_1");
+  await db.update(teams).set({ plannedServerId: "srv_gone" });
+  assert.equal(await place(), "srv_1");
+  await db.update(teams).set({ plannedServerId: "srv_2" });
+  await seedApp(db, { id: "prj_1", slug: "one", serverId: "srv_1" });
+  assert.equal(await place(), "srv_1");
+});
 
 test("a team that runs somewhere stays there, on the server of its IP when it runs on two", async () => {
   hosting();

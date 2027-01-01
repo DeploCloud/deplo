@@ -15,7 +15,7 @@
         "@codemirror/lint": "^6.9.8",
         "@codemirror/state": "^6.7.6",
         "@codemirror/view": "^6.44.5",
-        "@deplocloud/sdk": "0.18.1",
+        "@deplocloud/sdk": "0.20.0",
         "@dicebear/core": "^11.2.1",
         "@dicebear/styles": "^11.2.1",
         "@dnd-kit/core": "^6.3.1",
@@ -200,7 +200,7 @@
 
     "@date-fns/tz": ["@date-fns/tz@1.5.0", "", {}, "sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg=="],
 
-    "@deplocloud/sdk": ["@deplocloud/sdk@0.18.1", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "rolldown": "^1.5.1" }, "optionalPeers": ["rolldown"], "bin": { "deplo-ext": "dist/cli/index.js" } }, "sha512-7Zi7NCYPAJXPeoaEyNrzHlzYLwBlWs9d7WS3OHisgsDtMhWrxXSCPfjtX7S2/yxvBFSqvGLNKdvjJfUC+Y1m3A=="],
+    "@deplocloud/sdk": ["@deplocloud/sdk@0.20.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "rolldown": "^1.5.1" }, "optionalPeers": ["rolldown"], "bin": { "deplo-ext": "dist/cli/index.js" } }, "sha512-MnFw4l6hJwfSuok3UkwXbTk5Ji1N+cRuzYl4Ym79fxv0lkVUe8QyYHFy7p0i8Zx+jevDem4Mf9ILkn9cPuu0cQ=="],
 
     "@dicebear/core": ["@dicebear/core@11.2.1", "", {}, "sha512-1Y2stXecpOYSn1JwUDi/2RD6YvBF6w83LZlv9vGDNP989cRCCuKo3p8G9Nyn7QWfYfXF4H6BoRsqgdscZhTFOg=="],
 

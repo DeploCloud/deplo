@@ -1,0 +1,1 @@
+ALTER TABLE "teams" ADD COLUMN "planned_server_id" text;
