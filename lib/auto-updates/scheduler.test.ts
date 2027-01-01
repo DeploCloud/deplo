@@ -1,5 +1,8 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import type { PGlite } from "@electric-sql/pglite";
 
@@ -9,6 +12,7 @@ import {
   deploUpdateLog,
   instanceSettings,
 } from "../db/schema/control-plane/instance";
+import { extensionInstallations } from "../db/schema/control-plane/extensions";
 import { dockerCleanupRuns } from "../db/schema/control-plane/docker-cleanup";
 import {
   captureFetch,
@@ -35,6 +39,8 @@ import {
 import { __resetHostTimezoneForTest } from "../data/updates/auto";
 import { holdKeyedLock } from "../data/keyed-mutex";
 import { SETTINGS_ID } from "../data/instance-settings/settings-store";
+import { installationDir } from "../extensions/files";
+import { onHosting } from "../test/on-hosting";
 import { runAutoUpdateTick, tickDue, workInProgress } from "./scheduler";
 
 let db: TestDb;
@@ -49,8 +55,9 @@ const NIGHT = new Date("2026-11-05T02:10:00Z");
 before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
-  for (const k of ["DEPLO_SERVER_IP", "DEPLO_AUTO_UPDATE"])
+  for (const k of ["DEPLO_SERVER_IP", "DEPLO_AUTO_UPDATE", "DEPLO_DATA_DIR"])
     env[k] = process.env[k];
+  process.env.DEPLO_DATA_DIR = mkdtempSync(join(tmpdir(), "deplo-night-"));
 });
 
 after(async () => {
@@ -59,6 +66,7 @@ after(async () => {
   __resetHostTimezoneForTest();
   __resetTestDb();
   await pg.close();
+  rmSync(process.env.DEPLO_DATA_DIR!, { recursive: true, force: true });
   for (const [k, v] of Object.entries(env)) {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;
@@ -311,5 +319,63 @@ test("a restore and a database being moved or changed count as work in progress"
     release();
     await new Promise((r) => setImmediate(r));
     assert.equal(await workInProgress(), null);
+  }
+});
+
+test("the hosting extension looks for a newer version once per slot of the night, unless updates are off or put off", async () => {
+  const dir = installationDir("ext_host");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "manifest.json"), '{"version":"1.0.0"}');
+  await db.insert(extensionInstallations).values({
+    id: "ext_host",
+    slug: "hosting",
+    version: "1.0.0",
+    manifest: {},
+    origin: "profile",
+    signedBy: "production",
+    installedAt: NIGHT.toISOString(),
+    updatedAt: NIGHT.toISOString(),
+  });
+  const looked = async (
+    at: string,
+    patch: Partial<typeof instanceSettings.$inferInsert> = {},
+  ) => {
+    await pg.exec("truncate table instance_settings, github_cache;");
+    await db.insert(instanceSettings).values({
+      id: SETTINGS_ID,
+      updatedAt: NIGHT.toISOString(),
+      extensionsEnabled: true,
+      ...patch,
+    });
+    capture.calls.length = 0;
+    await onHosting(() => runAutoUpdateTick(new Date(at)));
+    return capture.calls.some((c) => c.url.includes("/extension-hosting/"));
+  };
+  try {
+    assert.equal(await looked("2026-11-06T12:00:00Z"), false, "by day");
+    assert.equal(await looked("2026-11-07T02:10:00Z"), true);
+    assert.equal(await looked("2026-11-07T02:15:00Z"), false, "same slot");
+    assert.equal(await looked("2026-11-07T03:10:00Z"), true);
+    assert.equal(
+      await looked("2026-11-08T02:10:00Z", { autoUpdatesEnabled: false }),
+      false,
+    );
+    assert.equal(
+      await looked("2026-11-08T02:10:00Z", {
+        autoUpdatePostponedUntil: "2026-11-08T05:00:00Z",
+      }),
+      false,
+    );
+    process.env.DEPLO_AUTO_UPDATE = "off";
+    assert.equal(await looked("2026-11-08T02:10:00Z"), false);
+    rmSync(dir, { recursive: true });
+    assert.equal(
+      await looked("2026-11-08T12:00:00Z"),
+      true,
+      "one that is not there is fetched at any hour",
+    );
+  } finally {
+    await db.delete(extensionInstallations);
+    rmSync(dir, { recursive: true, force: true });
   }
 });

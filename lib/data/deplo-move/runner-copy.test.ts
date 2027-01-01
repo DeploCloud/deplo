@@ -1,14 +1,7 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, type KeyObject } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -71,6 +64,7 @@ import {
   packDepx,
   signedDepx,
 } from "../../extensions/depx-test-helpers";
+import { fakeReleases } from "../../extensions/releases-test-helpers";
 import { __setSigningForTest } from "../../extensions/signing-keys";
 import { moveBanner, moveStatus } from "./target-status";
 import {
@@ -546,7 +540,10 @@ const hostingFiles = () =>
   join(process.env.DEPLO_DATA_DIR!, "extensions", "ext_host");
 
 /** Two hosting Deplos: the old one's signed extension lands here as a row, with no files yet. */
-async function hostingMove<T>(fn: (key: KeyObject) => Promise<T>): Promise<T> {
+async function hostingMove<T>(
+  fn: (key: KeyObject) => Promise<T>,
+  signedBy = "production",
+): Promise<T> {
   const PROFILE = Symbol.for("deplo.instance-profile");
   const slot = globalThis as Record<symbol, unknown>;
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
@@ -562,8 +559,8 @@ async function hostingMove<T>(fn: (key: KeyObject) => Promise<T>): Promise<T> {
     await pg.query(
       `insert into extension_installations
         (id, slug, version, manifest, verified, origin, signed_by, installed_at, updated_at)
-        values ('ext_host', 'hosting', '1.0.0', $1, true, 'profile', 'production', now(), now())`,
-      [JSON.stringify({ ...UPTIME, ...HOSTING })],
+        values ('ext_host', 'hosting', '1.0.0', $1, true, 'profile', $2, now(), now())`,
+      [JSON.stringify({ ...UPTIME, ...HOSTING }), signedBy],
     );
     await pg.exec(`insert into instance_settings
       (id, experimental_features_enabled, profile, updated_at)
@@ -580,16 +577,15 @@ async function hostingMove<T>(fn: (key: KeyObject) => Promise<T>): Promise<T> {
 }
 
 test("a Deplo that started paused sets up its hosting extension once the copy lands", async () => {
-  const cwd = process.cwd();
-  const image = mkdtempSync(join(tmpdir(), "deplo-image-"));
-  mkdirSync(join(image, "extensions"));
+  const github = fakeReleases();
   try {
     await hostingMove(async (key) => {
-      writeFileSync(
-        join(image, "extensions/hosting.depx"),
+      old.data["extension:ext_host"] = Buffer.from(signedDepx(key, HOSTING));
+      github.publish(
+        "1.1.0",
         signedDepx(key, { ...HOSTING, version: "1.1.0" }),
+        {},
       );
-      process.chdir(image);
       __setAfterMoveForTest();
       const id = await startedMove();
       assert.equal((await moveStatus(id))?.state, "done");
@@ -598,10 +594,10 @@ test("a Deplo that started paused sets up its hosting extension once the copy la
       );
       assert.equal(rows[0].version, "1.1.0");
       assert.ok(existsSync(join(hostingFiles(), "package.depx")));
-    });
+      // The old one's was of a test build, which this release does not trust.
+    }, "development");
   } finally {
-    process.chdir(cwd);
-    rmSync(image, { recursive: true, force: true });
+    github.restore();
   }
 });
 

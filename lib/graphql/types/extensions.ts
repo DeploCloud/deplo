@@ -5,6 +5,7 @@ import {
   resumeExtension,
   setExtensionSettings,
   uninstallExtension,
+  updateProfileExtension,
   updateExtension,
   type InstalledExtension,
 } from "@/lib/data/extensions/packages";
@@ -30,13 +31,13 @@ const ExtensionNeedsEnum = builder.enumType("ExtensionNeeds", {
 
 const ExtensionOriginEnum = builder.enumType("ExtensionOrigin", {
   description:
-    "`profile`: it is part of a hosting instance, which installs and updates it and never uninstalls it.",
+    "`profile`: a hosting instance's own extension, which it downloads and updates, and never uninstalls.",
   values: ["upload", "profile"] as const,
 });
 
 const ExtensionSignerEnum = builder.enumType("ExtensionSigner", {
   description:
-    "`development`: signed for a test build only, which is the only build that trusts it.",
+    "`development`: signed for a test build, before the extension had releases of its own; only a test build trusts it.",
   values: ["production", "development"] as const,
 });
 
@@ -312,6 +313,13 @@ builder.mutationFields((t) => ({
     },
     resolve: (_r, { stagedId, fromVersion }) =>
       updateExtension(stagedId, fromVersion),
+  }),
+  updateHostingExtension: t.field({
+    type: ExtensionRef,
+    authScopes: { instanceAdmin: true },
+    description:
+      "Beta: On a hosting Deplo, look for a newer version of its own extension now and install it. Returns the extension as it is after: the same version when there was none.",
+    resolve: () => updateProfileExtension(),
   }),
   resumeExtension: t.field({
     type: ExtensionRef,

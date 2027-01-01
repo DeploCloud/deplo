@@ -524,7 +524,6 @@
     "unverified": "Non vérifiée",
     "unverifiedHint": "Non signée par le marketplace : elle a été téléversée à la main.",
     "profile": "Partie de ce {brand} d'hébergement",
-    "profileHint": "Elle se met à jour avec {brand} et ne peut pas être désinstallée.",
     "developmentKey": "Clé de développement",
     "developmentKeyHint": "Signée avec la clé d'un build de test, pas celle d'une version publiée.",
     "incompatible": "Incompatible",
@@ -689,7 +688,9 @@
       },
       "confirm": "Mettre à jour",
       "done": "{name} mise à jour en {version}",
-      "webhook": "Peut être appelée de l'extérieur : « {label} »"
+      "webhook": "Peut être appelée de l'extérieur : « {label} »",
+      "check": "Rechercher des mises à jour",
+      "none": "{name} {version} est la version la plus récente"
     },
     "settings": {
       "menu": "Paramètres",

@@ -27,7 +27,7 @@ import { activityText } from "../../i18n/activity-text";
 import { buildLabel } from "../../version";
 
 // https://deplo.build/docs/operations/update#automatic-updates
-function autoUpdatesForcedOff(): boolean {
+export function autoUpdatesForcedOff(): boolean {
   const v = process.env.DEPLO_AUTO_UPDATE?.trim().toLowerCase();
   return v === "off" || v === "false" || v === "0" || v === "no";
 }

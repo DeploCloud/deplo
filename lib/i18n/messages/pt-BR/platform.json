@@ -524,7 +524,6 @@
     "unverified": "Não verificada",
     "unverifiedHint": "Não assinada pelo marketplace: foi enviada manualmente.",
     "profile": "Parte deste {brand} de hospedagem",
-    "profileHint": "Ela se atualiza junto com o {brand} e não pode ser desinstalada.",
     "developmentKey": "Chave de desenvolvimento",
     "developmentKeyHint": "Assinada com a chave de um build de teste, não de uma versão publicada.",
     "incompatible": "Incompatível",
@@ -689,7 +688,9 @@
       },
       "confirm": "Atualizar",
       "done": "{name} atualizada para a {version}",
-      "webhook": "Pode ser chamada de fora: “{label}”"
+      "webhook": "Pode ser chamada de fora: “{label}”",
+      "check": "Verificar atualizações",
+      "none": "{name} {version} é a versão mais recente"
     },
     "settings": {
       "menu": "Configurações",

@@ -46,13 +46,14 @@ import {
   type ManifestDiff,
   type StagedUserPermission,
 } from "../../extensions/manifest-diff";
+import { bringProfileExtension } from "../../extensions/preinstall";
 import { approvedDestinations } from "../../extensions/settings";
 import type { Signer } from "../../extensions/signing-keys";
 import { publicWebhookPath, webhookPath } from "../../extensions/webhooks";
 import { getDb } from "../../db/client";
 import { activityText } from "../../i18n/activity-text";
 import { currentLocale } from "../../i18n/request-locale";
-import { userError, type UserError } from "../../i18n/user-error";
+import { userError, UserError } from "../../i18n/user-error";
 import { newId } from "../../ids";
 import { isInstanceAdmin, requireInstanceAdmin } from "../../membership";
 import { DEPLO_VERSION } from "../../version";
@@ -81,8 +82,9 @@ import {
   type SettingChange,
 } from "./settings";
 import type { PageArea } from "./pages";
-import { isHostingProfile } from "../hosting/profile";
+import { assertHostingProfile, isHostingProfile } from "../hosting/profile";
 import { instancePublicBaseUrl } from "../instance-settings/settings-store";
+import { CHECK_NOW_READ } from "../updates/deplo-github";
 import { deleteKeptData, keptData } from "./storage/removed";
 import { storageDiff, storageSchema } from "./storage/schema";
 
@@ -126,7 +128,7 @@ export interface InstalledExtension extends ExtensionSummary {
   // Why this Deplo cannot run it; null while it can.
   problem: CompatProblem | null;
   installedAt: string;
-  // `profile`: it came inside Deplo, which updates it and never lets it go.
+  // `profile`: the hosting Deplo's own, which Deplo downloads, updates and never lets go.
   origin: "upload" | "profile";
   signedBy: Signer | null;
   // Null for an extension with no worker: nothing of it runs on the server.
@@ -526,6 +528,26 @@ export async function setExtensionSettings(
   );
   const shown = (await isInstanceAdmin()) ? withHealth : forSettingsOnly;
   return (await shown([row]))[0];
+}
+
+/** The admin's own check, on a hosting Deplo: its extension in the newest version this Deplo runs, now. */
+export async function updateProfileExtension(): Promise<InstalledExtension> {
+  await requireExtensions();
+  await assertHostingProfile();
+  await bringProfileExtension({
+    newest: true,
+    read: CHECK_NOW_READ,
+    actor: await personName(),
+  }).catch((e) => {
+    throw e instanceof UserError
+      ? e
+      : userError("instance.extensions.notUpdated", {
+          error: e instanceof Error ? e.message : String(e),
+        });
+  });
+  const live = await liveInstallation(HOSTING_SLUG);
+  if (!live) throw userError("instance.extensions.notFound");
+  return (await withHealth([live]))[0];
 }
 
 /** Turns a paused extension back on at once, instead of waiting for its next retry. */

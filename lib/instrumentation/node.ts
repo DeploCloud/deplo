@@ -292,7 +292,8 @@ export async function register(): Promise<void> {
     try {
       const { reconcileProfileExtension } =
         await import("@/lib/extensions/preinstall");
-      await reconcileProfileExtension();
+      // Not awaited: it may have to be downloaded.
+      void reconcileProfileExtension();
     } catch (e) {
       console.error("[deplo] the hosting extension could not be set up:", e);
     }

@@ -20,13 +20,12 @@ const pair = () => {
   };
 };
 const production = pair();
-const development = pair();
 
 afterEach(() => __setSigningForTest());
 
-const signer = (zip: Uint8Array, devKey: string | null = development.pem) => {
-  const r = checkProfilePackage(zip, devKey);
-  return "error" in r ? `error: ${r.error}` : r.signedBy;
+const signer = (zip: Uint8Array) => {
+  const r = checkProfilePackage(zip);
+  return "error" in r ? `error: ${r.error}` : "trusted";
 };
 
 test("the key Deplo ships is a public Ed25519 key", () => {
@@ -34,10 +33,11 @@ test("the key Deplo ships is a public Ed25519 key", () => {
   assert.equal(createPublicKey(PRODUCTION_KEY!).asymmetricKeyType, "ed25519");
 });
 
-test("each key names its signer", () => {
-  __setSigningForTest({ productionKey: production.pem, devBuild: true });
-  assert.equal(signer(signedDepx(production.privateKey)), "production");
-  assert.equal(signer(signedDepx(development.privateKey)), "development");
+test("only a package signed with DeploCloud's key is trusted, in a test build too", () => {
+  for (const devBuild of [true, false]) {
+    __setSigningForTest({ productionKey: production.pem, devBuild });
+    assert.equal(signer(signedDepx(production.privateKey)), "trusted");
+  }
 });
 
 test("a package signed by another key is an error", () => {
@@ -63,9 +63,8 @@ test("a file changed after signing is an error", () => {
   assert.match(signer(swapped), /^error: .*signature/);
 });
 
-test("the development key is trusted only in a development build", () => {
+test("an installation signed for development is trusted only in a test build", () => {
   __setSigningForTest({ productionKey: production.pem, devBuild: false });
-  assert.match(signer(signedDepx(development.privateKey)), /^error: /);
   assert.equal(trustedSigner("development"), false);
   assert.equal(trustedSigner("production"), true);
   __setSigningForTest({ productionKey: production.pem, devBuild: true });
@@ -74,7 +73,7 @@ test("the development key is trusted only in a development build", () => {
 
 test("without any key nothing is trusted", () => {
   __setSigningForTest({ productionKey: null, devBuild: true });
-  assert.match(signer(signedDepx(production.privateKey), null), /^error: /);
+  assert.match(signer(signedDepx(production.privateKey)), /^error: /);
   for (const s of [null, "", "marketplace"])
     assert.equal(trustedSigner(s), false);
 });

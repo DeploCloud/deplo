@@ -1,7 +1,7 @@
 import { test, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { generateKeyPairSync } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { generateKeyPairSync, type KeyObject } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -24,7 +24,10 @@ import {
 } from "../db/schema/control-plane/access-control";
 import { activities } from "../db/schema/control-plane/activity";
 import { users } from "../db/schema/control-plane/identity";
-import { instanceSettings } from "../db/schema/control-plane/instance";
+import {
+  githubCache,
+  instanceSettings,
+} from "../db/schema/control-plane/instance";
 import { __resetTestDb, __setTestDb, getDb } from "../db/client";
 import { makeTestDb, truncateAll, type TestDb } from "../db/test-harness";
 import {
@@ -34,8 +37,9 @@ import {
   stageExtensionPackage,
   uninstallExtension,
   updateExtension,
+  updateProfileExtension,
 } from "../data/extensions/packages";
-import { installChecked } from "../data/extensions/install";
+import { installChecked, updateChecked } from "../data/extensions/install";
 import { registerInstallation } from "../data/extensions/installations";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { ensureTeamRoles } from "../data/roles/builtin-roles";
@@ -43,7 +47,11 @@ import { UserError } from "../i18n/user-error";
 import { nowIso } from "../ids";
 import { packDepx } from "./depx-test-helpers";
 import { installationDir, unpackInto } from "./files";
-import { reconcileProfileExtension } from "./preinstall";
+import {
+  __resetProfileExtensionForTest,
+  reconcileProfileExtension,
+} from "./preinstall";
+import { fakeReleases } from "./releases-test-helpers";
 import { __setSigningForTest } from "./signing-keys";
 
 const PROFILE = Symbol.for("deplo.instance-profile");
@@ -59,7 +67,6 @@ const pair = () => {
   };
 };
 const production = pair();
-const development = pair();
 
 const table = (columns: Record<string, unknown>) =>
   JSON.stringify({
@@ -93,7 +100,7 @@ const pkg = (
 
 let db: TestDb;
 let pg: PGlite;
-let image: string;
+let github: ReturnType<typeof fakeReleases>;
 let dataDir: string;
 const quiet = { error: console.error, warn: console.warn };
 let logged: string[];
@@ -111,7 +118,8 @@ after(async () => {
 beforeEach(async () => {
   await truncateAll(pg);
   await db.execute(sql`drop schema if exists ext_hosting cascade`);
-  image = mkdtempSync(join(tmpdir(), "deplo-image-"));
+  github = fakeReleases();
+  __resetProfileExtensionForTest();
   dataDir = mkdtempSync(join(tmpdir(), "deplo-ext-"));
   process.env.DEPLO_DATA_DIR = dataDir;
   await db.insert(instanceSettings).values({
@@ -132,13 +140,29 @@ afterEach(() => {
   Object.assign(console, quiet);
   __setSigningForTest();
   delete (globalThis as Record<symbol, unknown>)[PROFILE];
-  rmSync(image, { recursive: true, force: true });
+  github.restore();
   rmSync(dataDir, { recursive: true, force: true });
 });
 
-const ship = (zip: Uint8Array, key = production.privateKey) =>
-  writeFileSync(join(image, "hosting.depx"), signPackage(zip, key));
-const boot = () => reconcileProfileExtension(image);
+const ship = async (
+  zip: Uint8Array,
+  key: KeyObject | undefined = production.privateKey,
+  prerelease = false,
+) => {
+  const read = checkPackage(zip, { deploVersion: null });
+  const version = read.ok ? read.manifest.version : "2.0.0";
+  github.publish(version, zip, { key, prerelease });
+  await db.delete(githubCache);
+};
+const publishAs = async (version: string, zip: Uint8Array) => {
+  github.publish(version, zip, {});
+  await db.delete(githubCache);
+};
+/** What every start and every tick does: sets right what is missing. */
+const boot = () => reconcileProfileExtension();
+/** What the night does: also takes a newer version. */
+const night = (prereleases = false) =>
+  reconcileProfileExtension({ newest: true, prereleases });
 const rows = () => db.select().from(extensionInstallations);
 const worker = (id: string) =>
   readFileSync(join(installationDir(id), "worker/index.mjs"), "utf8");
@@ -158,29 +182,37 @@ const asAdmin = async <T>(fn: () => Promise<T>) => {
 const withKey = (key: string) => (e: unknown) =>
   e instanceof UserError && e.key === key;
 
-test("standard profile: a package in the image installs nothing", async () => {
-  ship(pkg("1.0.0"));
+test("standard profile: nothing is installed, and GitHub is not asked", async () => {
+  await ship(pkg("1.0.0"));
   profileIs("standard");
   assert.equal(await boot(), "skipped");
+  assert.equal(await night(), "skipped");
   assert.deepEqual(await rows(), []);
-  assert.deepEqual(logged, []);
+  assert.deepEqual(github.asked(), []);
 });
 
 test("with beta features off nothing is installed", async () => {
-  ship(pkg("1.0.0"));
+  await ship(pkg("1.0.0"));
   await db.update(instanceSettings).set({ extensionsEnabled: false });
   assert.equal(await boot(), "skipped");
   assert.deepEqual(await rows(), []);
 });
 
-test("hosting: an image with no package says so once in the log and goes on", async () => {
-  assert.equal(await boot(), "skipped");
-  assert.equal(logged.length, 1);
-  assert.deepEqual(await said(), []);
+test("hosting: with GitHub not answering the Activity says so once, and the next tick installs it", async () => {
+  await ship(pkg("1.0.0"));
+  github.state.down = true;
+  assert.equal(await boot(), "failed");
+  assert.equal(await boot(), "failed");
+  assert.deepEqual(
+    (await said()).map(([key]) => key),
+    ["instance.extensionNotSetUp"],
+  );
+  github.state.down = false;
+  assert.equal(await boot(), "installed");
 });
 
 test("hosting: a missing extension is installed, signed, with no person, and once", async () => {
-  ship(pkg("1.0.0"));
+  await ship(pkg("1.0.0"));
   assert.equal(await boot(), "installed");
   const [row] = await rows();
   assert.deepEqual(
@@ -198,21 +230,21 @@ test("hosting: a missing extension is installed, signed, with no person, and onc
 });
 
 test("a higher version updates, keeps storage and settings, and says what it adds", async () => {
-  ship(pkg("1.0.0"));
+  await ship(pkg("1.0.0"));
   await boot();
   const [{ id }] = await rows();
   await db.execute(
     sql`insert into ext_hosting.customers (id, name) values ('c1', 'Anna')`,
   );
   await asAdmin(() => setExtensionSettings(id, [{ name: "note", value: "x" }]));
-  ship(
+  await ship(
     pkg(
       "1.1.0",
       { permissions: ["storage.read", "storage.write", "teams.suspend"] },
       { ...NAME, email: { type: "text", nullable: true } },
     ),
   );
-  assert.equal(await boot(), "updated");
+  assert.equal(await night(), "updated");
   const [row, ...others] = await rows();
   assert.equal(others.length, 0);
   assert.deepEqual([row.id, row.version, row.origin], [id, "1.1.0", "profile"]);
@@ -228,99 +260,140 @@ test("a higher version updates, keeps storage and settings, and says what it add
   ]);
 });
 
-test("an image with a lower version changes nothing", async () => {
-  ship(pkg("1.1.0"));
+test("a start leaves one that works alone, and asks GitHub nothing", async () => {
+  await ship(pkg("1.0.0"));
   await boot();
-  ship(pkg("1.0.0"));
+  await ship(pkg("1.1.0"));
+  const before = github.asked().length;
   assert.equal(await boot(), "current");
+  assert.equal(github.asked().length, before);
+  assert.equal((await rows())[0].version, "1.0.0");
+});
+
+test("releases with nothing above the installed one change nothing, and download nothing", async () => {
+  await ship(pkg("1.1.0"));
+  await boot();
+  github.published.clear();
+  await ship(pkg("1.0.0"));
+  const before = github.downloads().length;
+  assert.equal(await night(), "current");
+  assert.equal(github.downloads().length, before);
   const [row] = await rows();
   assert.equal(row.version, "1.1.0");
   assert.match(worker(row.id), /1\.1\.0/);
 });
 
-test("the same version signed for development is replaced by a release", async () => {
-  __setSigningForTest({ productionKey: production.pem, devBuild: true });
-  ship(pkg("1.0.0"), development.privateKey);
-  writeFileSync(join(image, "hosting.dev.pem"), development.pem);
-  assert.equal(await boot(), "installed");
-  assert.equal((await rows())[0].signedBy, "development");
-  assert.equal(await boot(), "current");
-  // The release that follows: it does not trust the development key.
-  __setSigningForTest({ productionKey: production.pem, devBuild: false });
-  assert.equal(await boot(), "failed");
-  assert.equal((await rows())[0].signedBy, "development");
-  ship(pkg("1.0.0"));
-  assert.equal(await boot(), "updated");
-  const [row, ...others] = await rows();
-  assert.equal(others.length, 0);
-  assert.deepEqual([row.version, row.signedBy], ["1.0.0", "production"]);
-});
-
-test("an image without a package says when the installed one is no longer trusted", async () => {
-  __setSigningForTest({ productionKey: production.pem, devBuild: true });
-  ship(pkg("1.0.0"), development.privateKey);
-  writeFileSync(join(image, "hosting.dev.pem"), development.pem);
-  assert.equal(await boot(), "installed");
-  rmSync(join(image, "hosting.depx"));
-  rmSync(join(image, "hosting.dev.pem"));
-  assert.equal(await boot(), "skipped", "still trusted: nothing to say");
-  __setSigningForTest({ productionKey: production.pem, devBuild: false });
-  assert.equal(await boot(), "failed");
-  const [key, message] = (await said()).at(-1)!;
-  assert.equal(key, "instance.extensionNotSetUp");
-  assert.match(message!, /this version of Deplo does not trust/);
-});
-
-test("the same version with other code is replaced, once and without news", async () => {
-  const other = () =>
-    packDepx(
-      {
-        slug: "hosting",
-        name: "Hosting",
-        version: "1.0.0",
-        profile: "hosting",
-      },
-      'export const functions = { version: () => "rebuilt" };\n',
-    );
-  ship(packDepx({ slug: "hosting", version: "1.0.0", profile: "hosting" }));
-  assert.equal(await boot(), "installed");
-  const [{ id }] = await rows();
-  ship(other());
-  assert.equal(await boot(), "updated");
-  assert.match(worker(id), /rebuilt/);
-  assert.equal(await boot(), "current");
+test("GitHub not answering at night leaves a working one as it is, and is no news", async () => {
+  await ship(pkg("1.0.0"));
+  await boot();
+  await db.delete(githubCache);
+  github.state.down = true;
+  assert.equal(await night(), "current");
   assert.deepEqual(
     (await said()).map(([key]) => key),
     ["instance.extensionInstalled"],
   );
 });
 
+test("a version this Deplo cannot run is passed over for the newest it can, and downloaded once", async () => {
+  await ship(pkg("1.0.0"));
+  await boot();
+  await ship(pkg("1.1.0"));
+  await ship(
+    pkg("2.0.0", {
+      compat: { apiVersion: "v1", deploMin: "99.0.0", deploMax: null },
+    }),
+  );
+  assert.equal(await night(), "updated");
+  assert.equal((await rows())[0].version, "1.1.0");
+  assert.equal(await night(), "current");
+  assert.deepEqual(github.downloads(), ["1.0.0", "2.0.0", "1.1.0"]);
+});
+
+test("one this Deplo stopped is replaced by a version it can run, at once", async () => {
+  await ship(pkg("1.0.0"));
+  await boot();
+  await db.update(extensionInstallations).set({ status: "incompatible" });
+  assert.equal(await boot(), "current", "nothing newer yet");
+  await ship(pkg("1.1.0"));
+  assert.equal(await boot(), "updated");
+  const [row] = await rows();
+  assert.deepEqual([row.version, row.status], ["1.1.0", "active"]);
+});
+
+test("a pre-release is only for a Deplo that takes them", async () => {
+  await ship(pkg("1.0.0"));
+  await boot();
+  await ship(pkg("1.1.0-rc.1"), production.privateKey, true);
+  assert.equal(await night(false), "current");
+  assert.equal(await night(true), "updated");
+  assert.equal((await rows())[0].version, "1.1.0-rc.1");
+});
+
+test("an old package published again under a higher version is refused", async () => {
+  await ship(pkg("1.0.0"));
+  await boot();
+  github.publish("3.0.0", pkg("0.9.0"), { key: production.privateKey });
+  await db.delete(githubCache);
+  assert.equal(await night(), "failed");
+  assert.equal((await rows())[0].version, "1.0.0");
+  assert.match((await said()).at(-1)![1]!, /3\.0\.0 holds hosting 0\.9\.0/);
+});
+
+test("one signed for development stays on a test build until a release, and never on a release", async () => {
+  await ship(pkg("1.0.0"));
+  await boot();
+  await db.update(extensionInstallations).set({ signedBy: "development" });
+  __setSigningForTest({ productionKey: production.pem, devBuild: true });
+  assert.equal(await boot(), "current");
+  __setSigningForTest({ productionKey: production.pem, devBuild: false });
+  assert.equal(await boot(), "updated");
+  const [row, ...others] = await rows();
+  assert.equal(others.length, 0);
+  assert.deepEqual([row.version, row.signedBy], ["1.0.0", "production"]);
+});
+
+test("the admin's own check installs a newer one under their name, and says why it cannot", async () => {
+  await ship(pkg("1.0.0"));
+  await boot();
+  await asAdmin(async () => {
+    assert.equal((await updateProfileExtension()).version, "1.0.0");
+    await ship(pkg("1.1.0-rc.1"), production.privateKey, true);
+    assert.equal((await updateProfileExtension()).version, "1.1.0-rc.1");
+    await db.delete(githubCache);
+    github.state.down = true;
+    await assert.rejects(
+      updateProfileExtension(),
+      withKey("instance.extensions.notUpdated"),
+    );
+    profileIs("standard");
+    await assert.rejects(
+      updateProfileExtension(),
+      withKey("teams.hostingOnly"),
+    );
+  });
+  await assert.rejects(updateProfileExtension());
+  const [update] = await db
+    .select()
+    .from(activities)
+    .where(eq(activities.messageKey, "instance.extensionUpdated"));
+  assert.notEqual(update!.actor, "Deplo");
+});
+
 for (const [why, broken] of [
   ["a signature by another key", () => ship(pkg("2.0.0"), pair().privateKey)],
-  [
-    "no signature",
-    () => writeFileSync(join(image, "hosting.depx"), pkg("2.0.0")),
-  ],
+  ["no signature", () => publishAs("2.0.0", pkg("2.0.0"))],
   [
     "a file that is no package",
-    () => writeFileSync(join(image, "hosting.depx"), "not a zip"),
-  ],
-  [
-    "a Deplo it does not fit",
-    () =>
-      ship(
-        pkg("2.0.0", {
-          compat: { apiVersion: "v1", deploMin: "99.0.0", deploMax: null },
-        }),
-      ),
+    () => publishAs("2.0.0", new TextEncoder().encode("not a zip")),
   ],
   ["a storage change that drops data", () => ship(pkg("2.0.0", {}, {}))],
 ] as const)
   test(`a package that fails leaves the old version and the panel up: ${why}`, async () => {
-    ship(pkg("1.0.0"));
+    await ship(pkg("1.0.0"));
     await boot();
-    broken();
-    assert.equal(await boot(), "failed");
+    await broken();
+    assert.equal(await night(), "failed");
     const [row, ...others] = await rows();
     assert.equal(others.length, 0);
     assert.deepEqual([row.version, row.status], ["1.0.0", "active"]);
@@ -337,7 +410,7 @@ test("a first install that fails leaves nothing live, and the next boot tries ag
   await db.execute(
     sql`create table ext_hosting.customers (id integer primary key)`,
   );
-  ship(pkg("1.0.0"));
+  await ship(pkg("1.0.0"));
   assert.equal(await boot(), "failed");
   assert.deepEqual(
     (await rows()).map((r) => r.status),
@@ -356,7 +429,7 @@ test("even a database that does not answer never stops the boot", async () => {
     __setTestDb(db);
   }
   profileIs("hosting");
-  ship(pkg("1.0.0"));
+  await ship(pkg("1.0.0"));
   assert.equal(await boot(), "installed", "the next one goes on as usual");
 });
 
@@ -391,27 +464,38 @@ test("two boots finishing one install: the one that fails leaves the other's in 
   assert.match(worker(row.id), /1\.0\.0/);
 });
 
-test("two boots on one update: the second finds it done", async () => {
-  ship(pkg("1.0.0"));
+test("two panels on one update: the second finds it done", async () => {
+  await ship(pkg("1.0.0"));
   await boot();
-  ship(pkg("1.1.0"));
-  // The other boot updates it right after this one read the old version.
+  await ship(pkg("1.1.0"));
+  const zip = signPackage(pkg("1.1.0"), production.privateKey);
+  const checked = checkPackage(zip, {
+    deploVersion: null,
+    publicKey: production.pem,
+  });
+  assert.ok(checked.ok);
+  // The other panel updates it right after this one read the old version.
   const query = pg.query;
-  let other: string | undefined;
+  let other: { version: string } | undefined;
   pg.query = (async (...args: Parameters<typeof query>) => {
     const answer = await query.apply(pg, args);
     if (args[0].includes('from "extension_installations"')) {
       pg.query = query;
-      other = await boot();
+      other = await updateChecked(zip, checked, "1.0.0", {
+        origin: "profile",
+        signedBy: "production",
+        userId: null,
+        actor: "Deplo",
+      });
     }
     return answer;
   }) as typeof query;
   try {
-    assert.equal(await boot(), "current");
+    assert.equal(await night(), "current");
   } finally {
     pg.query = query;
   }
-  assert.equal(other, "updated");
+  assert.equal(other?.version, "1.1.0");
   assert.deepEqual(
     (await said()).map(([key]) => key),
     ["instance.extensionInstalled", "instance.extensionUpdated"],
@@ -419,7 +503,7 @@ test("two boots on one update: the second finds it done", async () => {
 });
 
 test("missing files on disk are unpacked again", async () => {
-  ship(pkg("1.0.0"));
+  await ship(pkg("1.0.0"));
   await boot();
   const [{ id }] = await rows();
   rmSync(installationDir(id), { recursive: true });
@@ -436,7 +520,7 @@ test("missing files on disk are unpacked again", async () => {
 });
 
 test("the profile's extension cannot be uninstalled, and its settings stay the admin's", async () => {
-  ship(pkg("1.0.0"));
+  await ship(pkg("1.0.0"));
   await boot();
   const [{ id }] = await rows();
   await asAdmin(async () => {
@@ -458,7 +542,7 @@ test("the profile's extension cannot be uninstalled, and its settings stay the a
 });
 
 test("an uploaded extension installs, updates and uninstalls as before", async () => {
-  ship(pkg("1.0.0"));
+  await ship(pkg("1.0.0"));
   await boot();
   await asAdmin(async () => {
     const stage = async (version: string) => {
@@ -539,7 +623,7 @@ const memberGrants = async () =>
 for (const [when, version, unpacked] of [
   ["before its files", "1.0.0", false],
   ["after its files, before the commit", "1.0.0", true],
-  ["by an image with a higher version", "1.1.0", true],
+  ["by a higher version, since withdrawn", "1.1.0", true],
 ] as const)
   test(`a first install cut short ends as an install: ${when}`, async () => {
     await seedTeam();
@@ -556,7 +640,7 @@ for (const [when, version, unpacked] of [
     });
     if (unpacked) await unpackInto(installationDir(id), cut, checked.contents);
 
-    ship(pkg("1.0.0", withUse));
+    await ship(pkg("1.0.0", withUse));
     assert.equal(await boot(), "installed");
     const [row, ...others] = await rows();
     assert.equal(others.length, 0);
@@ -640,7 +724,7 @@ async function nothingOfTheUpload() {
 
 test("an upload replaced by the profile's extension passes it no setting and no permission", async () => {
   const id = await uploaded("0.9.0");
-  ship(pkg("1.0.0", signed));
+  await ship(pkg("1.0.0", signed));
   assert.equal(await boot(), "updated");
   const [row, ...others] = await rows();
   assert.equal(others.length, 0);
@@ -657,15 +741,15 @@ test("an uninstalled upload leaves the profile's extension no setting either", a
     uninstallExtension(id),
   );
   assert.equal((await db.select().from(extensionSettings)).length, 1, "kept");
-  ship(pkg("1.0.0", signed));
+  await ship(pkg("1.0.0", signed));
   assert.equal(await boot(), "installed");
   await nothingOfTheUpload();
 });
 
 for (const version of ["1.0.0", "99.0.0"])
-  test(`an upload in version ${version} gives way to the image's 1.0.0, and the Activity says so`, async () => {
+  test(`an upload in version ${version} gives way to the release 1.0.0, and the Activity says so`, async () => {
     await uploaded(version);
-    ship(pkg("1.0.0", signed));
+    await ship(pkg("1.0.0", signed));
     assert.equal(await boot(), "updated");
     const [row, ...others] = await rows();
     assert.equal(others.length, 0);
@@ -673,24 +757,21 @@ for (const version of ["1.0.0", "99.0.0"])
     assert.match(worker(row.id), /1\.0\.0/);
     assert.deepEqual((await said()).at(-1), [
       "instance.extensionUploadReplaced",
-      `Replaced the uploaded Copy extension ${version} with Hosting 1.0.0, which comes with Deplo. Its settings and permissions start over.`,
+      `Replaced the uploaded Copy extension ${version} with Hosting 1.0.0, signed by DeploCloud. Its settings and permissions start over.`,
     ]);
     assert.equal(await boot(), "current");
   });
 
 test("a higher version signed with a key no longer valid gives way to the release, settings kept", async () => {
-  __setSigningForTest({ productionKey: production.pem, devBuild: true });
-  ship(pkg("1.1.0"), development.privateKey);
-  writeFileSync(join(image, "hosting.dev.pem"), development.pem);
-  assert.equal(await boot(), "installed");
+  await ship(pkg("1.0.0"));
+  await boot();
   const [{ id }] = await rows();
   await asAdmin(() => setExtensionSettings(id, [{ name: "note", value: "x" }]));
-  // Still trusted: a lower image leaves it alone.
-  ship(pkg("1.0.0"), development.privateKey);
-  assert.equal(await boot(), "current");
-
-  __setSigningForTest({ productionKey: production.pem, devBuild: false });
-  ship(pkg("1.0.0"));
+  await db.update(extensionInstallations).set({
+    version: "1.1.0",
+    manifest: sql`jsonb_set(manifest, '{version}', '"1.1.0"')`,
+    signedBy: "development",
+  });
   assert.equal(await boot(), "updated");
   const [row] = await rows();
   assert.deepEqual(
@@ -701,14 +782,14 @@ test("a higher version signed with a key no longer valid gives way to the releas
   assert.equal((await db.select().from(extensionSettings)).length, 1);
   assert.deepEqual((await said()).at(-1), [
     "instance.extensionSignerReplaced",
-    "Replaced the Hosting extension 1.1.0 with 1.0.0, which comes with Deplo: Deplo does not accept the signature of 1.1.0.",
+    "Replaced the Hosting extension 1.1.0 with 1.0.0: Deplo does not accept the signature of 1.1.0.",
   ]);
 });
 
 test("a release that would drop what the untrusted version keeps leaves it, and the Activity says why", async () => {
   await uploaded("99.0.0");
   await db.execute(sql`alter table ext_hosting.customers add column more text`);
-  ship(pkg("1.0.0", signed));
+  await ship(pkg("1.0.0", signed));
   assert.equal(await boot(), "failed");
   const [row] = await rows();
   assert.deepEqual([row.version, row.origin], ["99.0.0", "upload"]);

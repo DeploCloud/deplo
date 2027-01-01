@@ -76,7 +76,7 @@ export async function unpackInto(
 export async function restoreInstallationFiles(
   id: string,
   zip: Uint8Array,
-  profile?: { devKey: string | null },
+  profile = false,
 ): Promise<void> {
   const dir = installationDir(id);
   const broken = (why: string) =>
@@ -85,7 +85,7 @@ export async function restoreInstallationFiles(
   const checked = checkPackage(zip, { deploVersion: null });
   if (!checked.ok) throw broken(checked.message);
   if (profile) {
-    const signed = checkProfilePackage(zip, profile.devKey, null);
+    const signed = checkProfilePackage(zip);
     if ("error" in signed) throw broken(signed.error);
   }
   await mkdir(extensionsDir(), { recursive: true });

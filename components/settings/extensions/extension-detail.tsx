@@ -2,11 +2,20 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Box, Clock, PanelLeft, Settings2, Trash2 } from "lucide-react";
+import {
+  Box,
+  Clock,
+  PanelLeft,
+  RefreshCw,
+  Settings2,
+  Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Link from "@/components/ui/link";
+import { Spinner } from "@/components/ui/spinner";
 import {
   Tabs,
   TabsContent,
@@ -16,7 +25,7 @@ import {
 import { Fill } from "@/components/motion/fill";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { titleClass } from "@/components/shared/page-header";
-import { RowKebab } from "@/components/shared/row-actions";
+import { RowActions, RowKebab } from "@/components/shared/row-actions";
 import { WarningNotice } from "@/components/shared/warning-notice";
 import type { InstalledExtension } from "@/lib/data/extensions/packages";
 import { gqlAction } from "@/lib/graphql-client";
@@ -68,6 +77,49 @@ export function ExtensionHeader({
   );
 }
 
+/** The hosting Deplo's own extension updates at night; this asks for it now. */
+function CheckForUpdates({ extension: e }: { extension: InstalledExtension }) {
+  const t = useTranslations("platform.extensions.update");
+  const router = useRouter();
+  const [checking, startChecking] = React.useTransition();
+  const check = () =>
+    startChecking(async () => {
+      const res = await gqlAction<{
+        updateHostingExtension: { version: string };
+      }>(
+        `mutation UpdateHostingExtension { updateHostingExtension { version } }`,
+      );
+      if (!res.ok || !res.data) {
+        if (!res.ok) toast.error(res.error);
+        return;
+      }
+      const { version } = res.data.updateHostingExtension;
+      toast.success(
+        t(version === e.version ? "none" : "done", { name: e.name, version }),
+      );
+      router.refresh();
+    });
+  return (
+    <RowActions
+      title={e.name}
+      min={1}
+      actions={[
+        {
+          label: t("check"),
+          icon: RefreshCw,
+          onSelect: check,
+          disabled: checking,
+        },
+      ]}
+    >
+      <Button variant="outline" onClick={check} disabled={checking}>
+        {checking && <Spinner className="size-4" />}
+        {t("check")}
+      </Button>
+    </RowActions>
+  );
+}
+
 /** One extension, for the instance admin: where it shows, what it may do, its settings, data and activity. */
 export function ExtensionDetail({
   extension: e,
@@ -105,7 +157,9 @@ export function ExtensionDetail({
             </Link>
           </Button>
         )}
-        {e.origin !== "profile" && (
+        {e.origin === "profile" ? (
+          <CheckForUpdates extension={e} />
+        ) : (
           <RowKebab
             title={e.name}
             actions={[

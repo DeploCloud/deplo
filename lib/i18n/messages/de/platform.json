@@ -524,7 +524,6 @@
     "unverified": "Nicht verifiziert",
     "unverifiedHint": "Nicht vom Marketplace signiert: Sie wurde von Hand hochgeladen.",
     "profile": "Teil dieses {brand} für Hosting",
-    "profileHint": "Wird zusammen mit {brand} aktualisiert und kann nicht deinstalliert werden.",
     "developmentKey": "Entwicklungsschlüssel",
     "developmentKeyHint": "Mit dem Schlüssel eines Test-Builds signiert, nicht mit dem eines Releases.",
     "incompatible": "Inkompatibel",
@@ -689,7 +688,9 @@
       },
       "confirm": "Aktualisieren",
       "done": "{name} auf {version} aktualisiert",
-      "webhook": "Kann von außen aufgerufen werden: „{label}“"
+      "webhook": "Kann von außen aufgerufen werden: „{label}“",
+      "check": "Nach Updates suchen",
+      "none": "{name} {version} ist die neueste Version"
     },
     "settings": {
       "menu": "Einstellungen",

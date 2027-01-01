@@ -3,7 +3,7 @@ import "server-only";
 import { checkPackage, type CheckResult } from "@deplocloud/sdk/package";
 
 import { PRODUCTION_KEY } from "./production-key";
-import { DEPLO_DEV_BUILD, DEPLO_VERSION } from "../version";
+import { DEPLO_DEV_BUILD } from "../version";
 
 export type Signer = "production" | "development";
 
@@ -17,28 +17,21 @@ export function __setSigningForTest(
   devBuild = over.devBuild ?? DEPLO_DEV_BUILD;
 }
 
-/** Whether this build trusts who signed an installation: a development signature only in a development build. */
+/** Whether this build trusts who signed an installation. */
+// shortcut: "development" is only on test builds from before the extension had its own releases; drop it once none is left.
 export const trustedSigner = (s: string | null): s is Signer =>
   s === "production" || (s === "development" && devBuild);
 
-/** The install checks on the profile's package, which must be signed by a key this build trusts. */
+/** The install checks on the profile's package, which must be signed with DeploCloud's key; whoever installs it checks `compat`. */
 export function checkProfilePackage(
   zip: Uint8Array,
-  devKey: string | null,
-  deploVersion: string | null = DEPLO_VERSION,
-):
-  | { checked: CheckResult & { ok: true }; signedBy: Signer }
-  | { error: string } {
-  let error = "this build has no key to check it with";
-  const keys: [Signer, string | null][] = [
-    ["production", productionKey],
-    ["development", devKey],
-  ];
-  for (const [signedBy, publicKey] of keys) {
-    if (!publicKey || !trustedSigner(signedBy)) continue;
-    const checked = checkPackage(zip, { deploVersion, publicKey });
-    if (checked.ok && checked.verified) return { checked, signedBy };
-    error = checked.ok ? "it is not signed" : checked.message;
-  }
-  return { error };
+): { checked: CheckResult & { ok: true } } | { error: string } {
+  if (!productionKey)
+    return { error: "this build has no key to check it with" };
+  const checked = checkPackage(zip, {
+    deploVersion: null,
+    publicKey: productionKey,
+  });
+  if (!checked.ok) return { error: checked.message };
+  return checked.verified ? { checked } : { error: "it is not signed" };
 }

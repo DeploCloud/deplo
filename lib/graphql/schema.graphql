@@ -3375,7 +3375,7 @@ enum ExtensionNeeds {
 }
 
 """
-`profile`: it is part of a hosting instance, which installs and updates it and never uninstalls it.
+`profile`: a hosting instance's own extension, which it downloads and updates, and never uninstalls.
 """
 enum ExtensionOrigin {
   profile
@@ -3427,7 +3427,7 @@ enum ExtensionSettingType {
 }
 
 """
-`development`: signed for a test build only, which is the only build that trusts it.
+`development`: signed for a test build, before the extension had releases of its own; only a test build trusts it.
 """
 enum ExtensionSigner {
   development
@@ -6529,6 +6529,11 @@ type Mutation {
 
   """Beta: Rename a git connection or rotate its token."""
   updateGitConnection(id: ID!, input: UpdateGitConnectionInput!): GitConnection
+
+  """
+  Beta: On a hosting Deplo, look for a newer version of its own extension now and install it. Returns the extension as it is after: the same version when there was none.
+  """
+  updateHostingExtension: Extension
 
   """
   Change the instance's brand. Takes effect at once for every page, email and message, and is recorded in Activity.

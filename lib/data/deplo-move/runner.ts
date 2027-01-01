@@ -25,10 +25,7 @@ import {
   installationFilesPresent,
   restoreInstallationFiles,
 } from "../../extensions/files";
-import {
-  imageDevKey,
-  reconcileProfileExtension,
-} from "../../extensions/preinstall";
+import { reconcileProfileExtension } from "../../extensions/preinstall";
 import type {
   MoveWorkloadState,
   TargetMoveState,
@@ -460,7 +457,7 @@ async function copyExtensionFiles(
     await restoreInstallationFiles(
       id,
       Buffer.concat(chunks),
-      origin === "profile" ? { devKey: await imageDevKey() } : undefined,
+      origin === "profile",
     );
   }
 }

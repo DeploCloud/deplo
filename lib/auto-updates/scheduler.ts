@@ -15,11 +15,17 @@ import { deploMoves } from "../db/schema/control-plane/deplo-move";
 import { deployments } from "../db/schema/control-plane/deployments";
 import { dockerCleanupRuns } from "../db/schema/control-plane/docker-cleanup";
 import { migrationRuns } from "../db/schema/control-plane/migration";
-import { autoUpdatePlan, readAutoUpdateSettings } from "../data/updates/auto";
+import {
+  autoUpdatePlan,
+  autoUpdatesForcedOff,
+  autoUpdateTimezone,
+  readAutoUpdateSettings,
+} from "../data/updates/auto";
 import { PRERELEASE_READ } from "../data/updates/deplo-github";
 import { developerMode } from "../data/developer-mode/settings";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
+import { isHostingProfile } from "../data/hosting/profile";
 import { hasPendingLockLike } from "../data/keyed-mutex";
 import {
   logUpdateEvent,
@@ -33,6 +39,7 @@ import {
   getUpdateInfo,
   startDeploUpdate,
 } from "../data/updates";
+import { reconcileProfileExtension } from "../extensions/preinstall";
 import { dispatchToTeams } from "../notify/dispatch";
 import { localized } from "../notify/text";
 import { teamsForInstanceAlerts } from "../notify/server-teams";
@@ -47,6 +54,8 @@ interface SchedulerState {
   started: boolean;
   owner: string;
   ticking: boolean;
+  /** The slot of the night the hosting extension was last looked for a newer version in. */
+  extensionSlot: number;
 }
 
 const STATE_KEY = Symbol.for("deplo.auto-updates.scheduler");
@@ -55,6 +64,7 @@ const state: SchedulerState = (g[STATE_KEY] ??= {
   started: false,
   owner: leaseOwner(),
   ticking: false,
+  extensionSlot: 0,
 });
 
 /** Work a restart of Deplo would break, named for the log. Queued deploys survive a restart. */
@@ -189,6 +199,23 @@ async function announceAutomaticUpdates(): Promise<void> {
   }
 }
 
+// Its releases are its own: one that is missing is fetched at every tick, a newer one in the night Deplo updates in.
+async function tendHostingExtension(now: Date): Promise<void> {
+  if (!(await isHostingProfile())) return;
+  const s = await readAutoUpdateSettings();
+  const postponed =
+    s.postponedUntil !== null && Date.parse(s.postponedUntil) > now.getTime();
+  const slot =
+    s.enabled && !autoUpdatesForcedOff() && !postponed
+      ? currentSlot(now, s.hour, (await autoUpdateTimezone(s.timezone)).zone)
+      : null;
+  const newest = !!slot && slot.start.getTime() !== state.extensionSlot;
+  await reconcileProfileExtension(
+    newest ? { newest, prereleases: s.prerelease } : {},
+  );
+  if (newest) state.extensionSlot = slot.start.getTime();
+}
+
 // https://deplo.build/docs/operations/update#automatic-updates
 export async function runAutoUpdateTick(
   now: Date = new Date(),
@@ -201,6 +228,7 @@ export async function runAutoUpdateTick(
     if (!(await acquireLease(AUTO_UPDATE_LEASE, state.owner, now))) return null;
     await settleUnfinishedUpdates(now.getTime());
     await announceAutomaticUpdates();
+    await tendHostingExtension(now);
 
     const { prerelease } = await readAutoUpdateSettings();
     const plan = await autoUpdatePlan(

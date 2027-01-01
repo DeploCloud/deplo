@@ -85,7 +85,6 @@
         "zod": "^4.6.7",
       },
       "devDependencies": {
-        "@deplocloud/extension-hosting": "https://github.com/DeploCloud/extension-hosting/releases/download/v0.2.3/hosting.tgz",
         "@electric-sql/pglite": "^0.6.4",
         "@tailwindcss/postcss": "^4.3.5",
         "@types/node": "^26.6.12",
@@ -200,8 +199,6 @@
     "@codemirror/view": ["@codemirror/view@6.44.5", "", { "dependencies": { "@codemirror/state": "^6.7.0", "crelt": "^1.0.6", "style-mod": "^4.1.0", "w3c-keyname": "^2.2.4" } }, "sha512-mFVeR1A4126S6l/N6kaCLENrbXu3JhLRC1ClR62l1vG8YtS8ACL5YM3WGvIM7SBezmFcrNvBVB+rnThHNM5iJQ=="],
 
     "@date-fns/tz": ["@date-fns/tz@1.5.0", "", {}, "sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg=="],
-
-    "@deplocloud/extension-hosting": ["@deplocloud/extension-hosting@https://github.com/DeploCloud/extension-hosting/releases/download/v0.2.3/hosting.tgz", {}, "sha512-pi5wLwcOKjUgszNt7j6j6l+22j6ybtYEO1ML325FGLx5rOgXby58SA7kGZe4IpMBhxWpa1KSvt2FfLLhrVpbgA=="],
 
     "@deplocloud/sdk": ["@deplocloud/sdk@0.18.1", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "rolldown": "^1.5.1" }, "optionalPeers": ["rolldown"], "bin": { "deplo-ext": "dist/cli/index.js" } }, "sha512-7Zi7NCYPAJXPeoaEyNrzHlzYLwBlWs9d7WS3OHisgsDtMhWrxXSCPfjtX7S2/yxvBFSqvGLNKdvjJfUC+Y1m3A=="],
 

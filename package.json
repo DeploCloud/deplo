@@ -22,7 +22,6 @@
     "lint": "eslint",
     "build:recover": "node scripts/build-recover.mjs",
     "build:extension-host": "node scripts/build-extension-host.mjs",
-    "build:hosting-package": "node scripts/build-hosting-package.mjs",
     "recover": "node --require ./lib/test/server-only-shim.cjs --import tsx scripts/recover.ts",
     "usage-report:send": "node --require ./lib/test/server-only-shim.cjs --import tsx scripts/usage-report-send.ts",
     "api:snapshot": "NODE_TEST_CONTEXT=1 node --require ./lib/test/server-only-shim.cjs --import tsx scripts/api-contract-snapshot.mts",
@@ -120,7 +119,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@deplocloud/extension-hosting": "https://github.com/DeploCloud/extension-hosting/releases/download/v0.2.3/hosting.tgz",
     "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
