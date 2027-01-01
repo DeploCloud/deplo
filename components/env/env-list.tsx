@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { ExpandChevron } from "@/components/motion/expand-chevron";
+import { Collapse } from "@/components/shared/collapse";
 
 // Select, chevron, key, value, last modified, modified by, actions. Below md a row stacks.
 export const ENV_LIST_COLS =
@@ -83,7 +84,7 @@ export function EnvListRow({
         >
           <ExpandChevron open={open} className="size-4" />
         </button>
-        <div className="min-w-0 flex-1 font-mono text-xs font-medium max-md:break-all">
+        <div className="min-w-0 flex-1 font-mono text-xs font-medium wrap-anywhere">
           {keyCell}
         </div>
         <div className="min-w-0 max-md:hidden">{value}</div>
@@ -93,7 +94,9 @@ export function EnvListRow({
         <div className="min-w-0 max-md:hidden">{author}</div>
         <div className="flex shrink-0 justify-end">{actions}</div>
       </div>
-      {open && <div className="px-3 pb-4 pl-9 md:pl-[4.25rem]">{panel}</div>}
+      <Collapse open={open} lazy className="px-3 pb-4 pl-9 md:pl-[4.25rem]">
+        {panel}
+      </Collapse>
     </div>
   );
 }

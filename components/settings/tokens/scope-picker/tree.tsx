@@ -11,6 +11,7 @@ import type {
 import { countApps, teamApps } from "./app-counts";
 import { AppMark, Row, TeamMark } from "./row";
 import type { ScopePickerState } from "./use-scope-picker";
+import { Collapse } from "@/components/shared/collapse";
 
 const TREE_BOX =
   "max-h-96 divide-y divide-border/60 overflow-y-auto rounded-lg border border-border";
@@ -113,12 +114,10 @@ export function ScopeTree({
           onToggleExpand={() => toggleOpen(folder.id)}
           id={`scope-folder-${folder.id}`}
         />
-        {expanded && (
-          <>
-            {folder.folders.map((child) => renderFolder(child, depth + 1, on))}
-            {folder.apps.map((app) => appRow(app, depth + 1, on))}
-          </>
-        )}
+        <Collapse open={expanded} lazy>
+          {folder.folders.map((child) => renderFolder(child, depth + 1, on))}
+          {folder.apps.map((app) => appRow(app, depth + 1, on))}
+        </Collapse>
       </div>
     );
   }
@@ -148,83 +147,75 @@ export function ScopeTree({
               onToggleExpand={() => toggleOpen(team.id)}
               id={`scope-team-${team.id}`}
             />
-            {expanded && (
-              <>
-                {team.projects.map((project) => {
-                  const projOn = teamOn || projects.has(project.id);
-                  const projExpanded = isOpen(project.id);
-                  const projHasChildren =
-                    project.folders.length > 0 || project.apps.length > 0;
-                  return (
-                    <div key={project.id}>
-                      <Row
-                        depth={1}
-                        mark={
-                          <TintedMark icon={FolderTree} color={project.color} />
-                        }
-                        label={project.name}
-                        meta={appCount(countApps(project))}
-                        checked={projOn}
-                        disabled={disabled || teamOn}
-                        onCheckedChange={(v) =>
-                          toggleProject(project, v, teamOn)
-                        }
-                        expandable={projHasChildren}
-                        expanded={projExpanded}
-                        onToggleExpand={() => toggleOpen(project.id)}
-                        id={`scope-project-${project.id}`}
-                      />
-                      {projExpanded && (
-                        <>
-                          {(environmentsExpressible
-                            ? project.environments
-                            : []
-                          ).map((env) => {
-                            const envOn = projOn || environments.has(env.id);
-                            const envExpanded = isOpen(env.id);
-                            return (
-                              <div key={env.id}>
-                                <Row
-                                  depth={2}
-                                  mark={
-                                    <Boxes className="size-3.5 text-muted-foreground" />
-                                  }
-                                  label={env.name}
-                                  meta={envMeta(env)}
-                                  checked={envOn}
-                                  disabled={disabled || projOn}
-                                  onCheckedChange={(v) =>
-                                    toggleEnvironment(env, v, projOn)
-                                  }
-                                  expandable={env.apps.length > 0}
-                                  expanded={envExpanded}
-                                  onToggleExpand={() => toggleOpen(env.id)}
-                                  id={`scope-env-${env.id}`}
-                                />
-                                {envExpanded &&
-                                  env.apps.map((app) => appRow(app, 3, envOn))}
-                              </div>
-                            );
-                          })}
-                          {project.folders.map((f) =>
-                            renderFolder(f, 2, projOn),
-                          )}
-                          {(environmentsExpressible
-                            ? project.apps
-                            : [
-                                ...project.environments.flatMap((e) => e.apps),
-                                ...project.apps,
-                              ]
-                          ).map((app) => appRow(app, 2, projOn))}
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
-                {team.folders.map((f) => renderFolder(f, 1, teamOn))}
-                {team.looseApps.map((app) => appRow(app, 1, teamOn))}
-              </>
-            )}
+            <Collapse open={expanded} lazy>
+              {team.projects.map((project) => {
+                const projOn = teamOn || projects.has(project.id);
+                const projExpanded = isOpen(project.id);
+                const projHasChildren =
+                  project.folders.length > 0 || project.apps.length > 0;
+                return (
+                  <div key={project.id}>
+                    <Row
+                      depth={1}
+                      mark={
+                        <TintedMark icon={FolderTree} color={project.color} />
+                      }
+                      label={project.name}
+                      meta={appCount(countApps(project))}
+                      checked={projOn}
+                      disabled={disabled || teamOn}
+                      onCheckedChange={(v) => toggleProject(project, v, teamOn)}
+                      expandable={projHasChildren}
+                      expanded={projExpanded}
+                      onToggleExpand={() => toggleOpen(project.id)}
+                      id={`scope-project-${project.id}`}
+                    />
+                    <Collapse open={projExpanded} lazy>
+                      {(environmentsExpressible
+                        ? project.environments
+                        : []
+                      ).map((env) => {
+                        const envOn = projOn || environments.has(env.id);
+                        const envExpanded = isOpen(env.id);
+                        return (
+                          <div key={env.id}>
+                            <Row
+                              depth={2}
+                              mark={
+                                <Boxes className="size-3.5 text-muted-foreground" />
+                              }
+                              label={env.name}
+                              meta={envMeta(env)}
+                              checked={envOn}
+                              disabled={disabled || projOn}
+                              onCheckedChange={(v) =>
+                                toggleEnvironment(env, v, projOn)
+                              }
+                              expandable={env.apps.length > 0}
+                              expanded={envExpanded}
+                              onToggleExpand={() => toggleOpen(env.id)}
+                              id={`scope-env-${env.id}`}
+                            />
+                            {envExpanded &&
+                              env.apps.map((app) => appRow(app, 3, envOn))}
+                          </div>
+                        );
+                      })}
+                      {project.folders.map((f) => renderFolder(f, 2, projOn))}
+                      {(environmentsExpressible
+                        ? project.apps
+                        : [
+                            ...project.environments.flatMap((e) => e.apps),
+                            ...project.apps,
+                          ]
+                      ).map((app) => appRow(app, 2, projOn))}
+                    </Collapse>
+                  </div>
+                );
+              })}
+              {team.folders.map((f) => renderFolder(f, 1, teamOn))}
+              {team.looseApps.map((app) => appRow(app, 1, teamOn))}
+            </Collapse>
           </div>
         );
       })}
