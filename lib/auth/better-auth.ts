@@ -1,5 +1,7 @@
 import "server-only";
 
+// The passkey plugin loads @peculiar/x509 3, which throws at import without it.
+import "reflect-metadata";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";

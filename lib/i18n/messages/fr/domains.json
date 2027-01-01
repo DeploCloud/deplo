@@ -32,7 +32,7 @@
   "nameField": {
     "label": "Domaine",
     "info": "Le nom d'hôte à router vers cette App, p. ex. app.example.com. Faites pointer son DNS vers le serveur pour le vérifier.",
-    "generateInfo": "Génère une adresse .deplo.site gratuite sans toucher aux autres réglages. Enregistrez pour l'appliquer.",
+    "generateInfo": "Obtenez une Instant URL : une adresse .deplo.site gratuite. Les autres réglages ne changent pas. Enregistrez pour l'appliquer.",
     "generate": "Générer"
   },
   "config": {

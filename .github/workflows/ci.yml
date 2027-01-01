@@ -81,7 +81,7 @@ jobs:
       # The Node the panel image runs (Dockerfile): fetch and undici follow its version.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26.14.0
+          node-version: 26.15.1
       - run: bun install --frozen-lockfile
       - name: Run the suite
         # DEPLO_DATABASE_URL must stay UNSET. The suite runs in-process against

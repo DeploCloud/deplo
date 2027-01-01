@@ -36,7 +36,7 @@
     "updated": "Database aggiornato"
   },
   "dialog": {
-    "title": "Aggiornamenti di sicurezza",
+    "title": "SafeCheck",
     "description": "Falle di sicurezza note in ciò che <strong>{name}</strong> esegue.",
     "off": "I controlli di sicurezza sono disattivati su questo {brand}.",
     "checking": "Controllo del nuovo deploy in corso",

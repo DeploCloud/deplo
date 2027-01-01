@@ -373,7 +373,8 @@
     },
     "started": "Neuaufbau gestartet",
     "title": "Von Grund auf neu bauen",
-    "description": "Volumes, Domains und Daten bleiben unberührt, und die aktuelle Version läuft weiter, bis der neue Build fertig ist.",
+    "description": "Mit LiveSwap bleibt die aktuelle Version online, bis der neue Build bereit ist. Volumes, Domains und Daten bleiben unberührt.",
+    "descriptionCompose": "Volumes, Domains und Daten bleiben unberührt. Der Stack kann beim Neustart kurz offline sein.",
     "starting": "Neuaufbau wird gestartet"
   },
   "updates": {

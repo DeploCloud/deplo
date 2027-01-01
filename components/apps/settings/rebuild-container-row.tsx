@@ -63,7 +63,9 @@ export function RebuildContainerRow({
       title={t("title")}
       info={t(`tip.${REBUILD_TIP[source]}`)}
       docs="deploy.trace"
-      description={t("description")}
+      description={t(
+        source === "compose" ? "descriptionCompose" : "description",
+      )}
       control={
         <CapabilityTip cap="deploy_apps">
           <Button

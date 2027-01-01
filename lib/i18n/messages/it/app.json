@@ -67,7 +67,7 @@
     "empty": "Ancora niente da mostrare - fai il deploy di questa App una volta per generarne lo stack."
   },
   "rollback": {
-    "title": "Tornare a questo deploy?",
+    "title": "Rewind: tornare a questo deploy?",
     "rebuild": "Questa build non è più sul server, quindi il commit <commit></commit> <strong>viene ricompilato prima - ci vuole qualche minuto</strong>. Torna indietro solo il codice.",
     "instant": "L'App torna all'immagine creata da questo deploy<commit></commit>. <strong>Torna indietro solo il codice</strong> e non si rifà nessuna build.",
     "button": "Rollback",

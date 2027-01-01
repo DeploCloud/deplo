@@ -373,7 +373,8 @@
     },
     "started": "Reconstrução iniciada",
     "title": "Reconstruir do zero",
-    "description": "Volumes, domínios e dados ficam intactos, e a versão atual continua no ar até o novo build ficar pronto.",
+    "description": "Com o LiveSwap, a versão atual continua no ar até o novo build ficar pronto. Volumes, domínios e dados ficam intactos.",
+    "descriptionCompose": "Volumes, domínios e dados ficam intactos. A stack pode ficar fora do ar por um momento enquanto reinicia.",
     "starting": "Iniciando a reconstrução"
   },
   "updates": {

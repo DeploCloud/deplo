@@ -9,6 +9,7 @@ import {
   type ServerUnaryCall,
   type ServerWritableStream,
 } from "@grpc/grpc-js";
+import "reflect-metadata";
 import * as x509 from "@peculiar/x509";
 import { createWebSocketStream, WebSocket } from "ws";
 
