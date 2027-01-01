@@ -3,11 +3,10 @@
 import * as React from "react";
 import { animate, motion, useMotionValue } from "motion/react";
 
+import { EXPAND, QUICK } from "@/components/motion/presets";
 import { cn } from "@/lib/utils";
 
-const GROW = { duration: 0.3, ease: "easeOut" } as const;
 const SNAP = { duration: 0 };
-export const QUICK = { duration: 0.2, ease: [0.25, 1, 0.5, 1] } as const;
 
 // Inside another AnimatedHeight (every plain dialog has one) the outer one already animates.
 const Animated = React.createContext(false);
@@ -85,7 +84,7 @@ export function AnimatedHeight({
       )}
       initial={false}
       animate={height === undefined ? undefined : { height }}
-      transition={growing ? GROW : SNAP}
+      transition={growing ? EXPAND : SNAP}
       onAnimationComplete={landed}
     >
       <div ref={setEl} className={className}>

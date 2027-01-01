@@ -10,6 +10,7 @@ import {
 } from "motion/react";
 
 import { presenceRoot } from "@/components/motion/presence-root";
+import { LEAVE } from "@/components/motion/presets";
 
 // Radix's Root, plus the open state its content needs to stay mounted while it animates out.
 export const { Root: OverlayRoot, useOpen: useOverlayOpen } = presenceRoot(
@@ -23,9 +24,10 @@ type GhostPlay = (ghost: HTMLElement) => Promise<unknown>;
 export function playExit({ exit, transition }: MotionProps): GhostPlay {
   const { transition: own, ...to } = exit as TargetAndTransition;
   return (ghost) =>
-    animate(ghost, to as DOMKeyframesDefinition, own ?? transition).then(
-      () => undefined,
-    );
+    (matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? animate(ghost, { opacity: 0 }, LEAVE)
+      : animate(ghost, to as DOMKeyframesDefinition, own ?? transition)
+    ).then(() => undefined);
 }
 
 // Every modal closes animated: the last open children stay through the exit, and a modal its

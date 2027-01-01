@@ -3,7 +3,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { AnimatePresence, motion, type MotionProps } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useNestedLayerDismissGuard } from "@/components/ui/use-nested-layer-dismiss-guard";
@@ -21,11 +21,6 @@ import {
 } from "@/components/ui/overlay-exit";
 import { FADE, POP, RISE, RISE_SCRIM } from "@/components/motion/presets";
 import { usePhone } from "@/components/motion/use-phone";
-
-const DIALOG_POP: MotionProps = {
-  ...POP,
-  transition: { duration: 0.2, ease: "easeOut" },
-};
 
 const Dialog = OverlayRoot;
 const DialogTrigger = DialogPrimitive.Trigger;
@@ -49,7 +44,8 @@ const DialogOverlay = React.forwardRef<
           // pointer-events-auto: Radix sets pointer-events:none on <body> while a modal is open and the overlay would INHERIT it.
           // z-[45], never z-50: overlay and content are SEPARATE portals, so a close+reopen can append the
           // overlay after the content, and an equal z-index then paints the scrim over the dialog.
-          "pointer-events-auto fixed inset-0 z-[45] bg-black/70 backdrop-blur-sm",
+          // Closing lets the page go at once, never a click lost to a fading scrim. `!`: Radix inlines auto.
+          "pointer-events-auto fixed inset-0 z-[45] bg-black/70 backdrop-blur-sm data-[state=closed]:pointer-events-none!",
           className,
         )}
         {...fade}
@@ -89,7 +85,7 @@ const DialogContent = React.forwardRef<
     const open = useOverlayOpen();
     const { covered, nested, returnFocus } = useOverlayStack(open);
     const phone = usePhone();
-    const motionProps = phone ? RISE : DIALOG_POP;
+    const motionProps = phone ? RISE : POP;
     const shown = useOverlayExit(children, [
       [contentRef, playExit(motionProps)],
       [overlayRef, playExit(phone ? RISE_SCRIM : FADE)],

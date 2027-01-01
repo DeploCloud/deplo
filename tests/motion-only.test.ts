@@ -63,3 +63,9 @@ test("ALLOWED names only files that still need it", () => {
       `${f} is gone`,
     );
 });
+
+test("a closing modal never keeps the page from the pointer", () => {
+  const dialog = readFileSync("components/ui/dialog.tsx", "utf8");
+  // Without the "!" Radix's inline pointer-events wins and the fade eats the next click.
+  assert.match(dialog, /data-\[state=closed\]:pointer-events-none!/);
+});

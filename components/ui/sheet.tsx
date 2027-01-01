@@ -19,18 +19,22 @@ import {
   useOverlayExit,
   useOverlayOpen,
 } from "@/components/ui/overlay-exit";
-import { FADE, RISE, RISE_SCRIM } from "@/components/motion/presets";
+import {
+  EASE_SHEET,
+  FADE,
+  RISE,
+  RISE_SCRIM,
+} from "@/components/motion/presets";
 import { usePhone } from "@/components/motion/use-phone";
 
 const Sheet = OverlayRoot;
 const SheetPortal = SheetPrimitive.Portal;
 
-const SLIDE = { duration: 0.3, ease: "easeInOut" } as const;
 const slideFrom = (from: Record<string, string>): MotionProps => ({
   initial: from,
   animate: { x: 0, y: 0 },
-  exit: from,
-  transition: SLIDE,
+  exit: { ...from, transition: { duration: 0.2, ease: EASE_SHEET } },
+  transition: { duration: 0.3, ease: EASE_SHEET },
 });
 const SLIDES = {
   top: slideFrom({ y: "-100%" }),
@@ -137,7 +141,7 @@ const SheetContent = React.forwardRef<
                 animate={covered ? motionProps.exit : motionProps.animate}
               >
                 <SheetHandle />
-                <SheetPrimitive.Close className="absolute top-4 right-4 cursor-pointer rounded-md opacity-70 transition-opacity hover:opacity-100 focus:outline-none max-md:sr-only">
+                <SheetPrimitive.Close className="absolute top-4 right-4 cursor-pointer rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:sr-only">
                   <X className="size-5" />
                   <span className="sr-only">{t("close")}</span>
                 </SheetPrimitive.Close>

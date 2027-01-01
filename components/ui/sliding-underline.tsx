@@ -3,11 +3,10 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { motion, type Transition } from "motion/react";
+import { EXPAND } from "@/components/motion/presets";
 
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
-
-const SLIDE = { duration: 0.3, ease: [0.25, 1, 0.5, 1] } as const;
 
 // Drawn inside the item, so it never lands on the container's border or on a neighbour.
 export const SLIDING_ITEM_FOCUS =
@@ -97,7 +96,7 @@ function SlidingIndicator({
   rect,
   className,
   underline = false,
-  transition = SLIDE,
+  transition = EXPAND,
 }: {
   rect: SlideRect | null;
   className?: string;

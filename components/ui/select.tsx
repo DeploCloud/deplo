@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { MENU_ITEM, MENU_SURFACE } from "@/components/ui/menu-styles";
 import { POP } from "@/components/motion/presets";
+import { ghostExit, playExit } from "@/components/ui/overlay-exit";
 
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
@@ -67,14 +68,43 @@ const SelectScrollDownButton = React.forwardRef<
 SelectScrollDownButton.displayName =
   SelectPrimitive.ScrollDownButton.displayName;
 
+const leave = playExit(POP);
+
+// Radix unmounts a Select at once, so a copy left in its place plays the exit.
+const SelectPanel = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentProps<typeof motion.div>
+>((props, ref) => {
+  const node = React.useRef<HTMLDivElement>(null);
+  React.useImperativeHandle(ref, () => node.current!, []);
+  React.useLayoutEffect(
+    () => () => {
+      // The popper's own wrapper holds the position, so it is what gets copied.
+      ghostExit(node.current?.parentElement ?? null, (ghost) =>
+        leave(ghost.firstElementChild as HTMLElement),
+      );
+    },
+    [],
+  );
+  return (
+    <motion.div
+      {...props}
+      ref={node}
+      initial={POP.initial}
+      animate={POP.animate}
+      transition={POP.transition}
+    />
+  );
+});
+SelectPanel.displayName = "SelectPanel";
+
 const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
 >(({ className, children, position = "popper", ...props }, ref) => (
   <SelectPrimitive.Portal>
-    {/* Radix unmounts a Select at once, so it only animates in. */}
     <SelectPrimitive.Content asChild ref={ref} position={position} {...props}>
-      <motion.div
+      <SelectPanel
         className={cn(
           "z-50 max-h-96 min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-hidden",
           MENU_SURFACE,
@@ -83,9 +113,6 @@ const SelectContent = React.forwardRef<
             "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           className,
         )}
-        initial={POP.initial}
-        animate={POP.animate}
-        transition={POP.transition}
       >
         <SelectScrollUpButton />
         <SelectPrimitive.Viewport
@@ -98,7 +125,7 @@ const SelectContent = React.forwardRef<
           {children}
         </SelectPrimitive.Viewport>
         <SelectScrollDownButton />
-      </motion.div>
+      </SelectPanel>
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ));

@@ -2,8 +2,7 @@
 
 import * as React from "react";
 import { motion } from "motion/react";
-
-const SLIDE = { duration: 0.3, ease: "easeOut" } as const;
+import { EXPAND } from "@/components/motion/presets";
 
 export const PANEL_BODY_MAX = "max-h-[calc(var(--sheet-room,85vh)-14rem)]";
 
@@ -63,13 +62,13 @@ export function SlidingPanels<T extends string>({
       className="relative overflow-hidden"
       initial={false}
       animate={height === undefined ? undefined : { height }}
-      transition={SLIDE}
+      transition={EXPAND}
     >
       <motion.div
         className="flex"
         initial={false}
         animate={{ x: `-${index * 100}%` }}
-        transition={SLIDE}
+        transition={EXPAND}
       >
         {panels.map((p) => (
           <div

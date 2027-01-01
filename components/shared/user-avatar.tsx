@@ -3,7 +3,7 @@
 import { Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-import { QUICK } from "@/components/shared/animated-height";
+import { QUICK } from "@/components/motion/presets";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { initialsFallbackUrl } from "@/lib/apps/avatar-shared";
 import { cn } from "@/lib/utils";
