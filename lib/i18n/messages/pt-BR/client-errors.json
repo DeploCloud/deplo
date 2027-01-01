@@ -12,7 +12,7 @@
   "healthPathRelative": "O caminho precisa começar com uma barra.",
   "healthTimeoutTooLong": "O tempo limite precisa ser menor que o intervalo, ou uma verificação lenta nunca termina antes de a próxima começar.",
   "requestFailed": "A requisição falhou ({status})",
-  "restoreDropped": "A conexão caiu antes de a restauração informar o resultado. Confira o status da App antes de tentar de novo.",
+  "restoreDropped": "A conexão caiu antes de a restauração informar o resultado. Confira o status do App antes de tentar de novo.",
   "restoreFailed": "A restauração falhou",
   "serverUnreachable": "Não foi possível acessar o servidor - a navegação e as ações ficam pausadas até a conexão voltar.",
   "signedOut": "Você não está mais conectado à sua conta. Entre de novo.",

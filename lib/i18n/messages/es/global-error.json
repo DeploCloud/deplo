@@ -5,7 +5,7 @@
   },
   "interrupted": {
     "title": "Conexión interrumpida",
-    "body": "La página se quedó a medio cargar. Recárgala para volver a cargarla."
+    "body": "La página dejó de cargarse a medias. Recárgala para continuar."
   },
   "failed": {
     "title": "Algo salió mal",

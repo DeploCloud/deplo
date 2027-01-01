@@ -1,20 +1,20 @@
 {
   "metaTitle": "Diese Maschine übernehmen",
   "leftoverDiskArt": "Eine Festplatte, auf der die gestoppte Plattform noch einen Teil belegt",
-  "movingPorts": "Ports werden verschoben",
+  "movingPorts": "Ports werden übernommen",
   "preflight": {
     "agentTitle": "Der Server-Agent dieser Maschine antwortet nicht",
     "agentBody": "{brand} liest die Daten über den Server-Agent auf dieser Maschine, daher kann nichts kopiert werden, bis er antwortet. {detail}",
     "diskTitle": "{free} von {total} frei",
-    "diskBody": "Jedes übernommene Volume wird ein zweites Mal geschrieben, bevor das alte verschwindet, daher braucht die Kopie Platz für beide. Schaff zuerst Platz oder übernimm weniger Projects auf einmal."
+    "diskBody": "Jedes übernommene Volume wird ein zweites Mal geschrieben, bevor das alte gelöscht wird, daher braucht die Kopie Platz für beide. Schaff zuerst Platz oder übernimm weniger Projects auf einmal."
   },
   "confirm": {
     "takeOver": "Maschine übernehmen",
-    "takeLead": "{brand} übernimmt die Ports 80 und 443 von {platform}, erbt seine Zertifikate und entfernt es endgültig von dieser Maschine.",
+    "takeLead": "{brand} übernimmt die Ports 80 und 443 und die Zertifikate von {platform} und entfernt es endgültig von dieser Maschine.",
     "takeDialogTitle": "Die Maschine von {platform} übernehmen?",
     "takeConsequence": "Seine Container, Netzwerke, Images und sein Verzeichnis werden gelöscht. Die Daten-Volumes seiner Apps bleiben auf der Festplatte.",
     "takeUnderstand": "Ich habe keine weiteren Teams auf diesem {platform}",
-    "takeUnderstandHint": "Ein Token liest ein Team. Alles, was noch nicht übernommen wurde, bleibt auf einem Panel, das nicht mehr antwortet.",
+    "takeUnderstandHint": "Ein Token liest nur ein Team. Alles, was noch nicht übernommen wurde, bleibt auf einem Panel, das nicht mehr antwortet.",
     "takeConfirm": "Übernehmen",
     "deleteTitle": "{platform} löschen",
     "deleteLead": "{brand} übernimmt die Ports 80 und 443, dann wird {platform} mit allem, was es hier ausführt, gelöscht.",
@@ -24,23 +24,23 @@
     "deleteUnderstand": "Ich verstehe, dass jede App auf dieser Maschine gelöscht wird",
     "deleteUnderstandHint": "Nichts wurde in {brand} übernommen, und {brand} behält keine Kopie davon.",
     "deleteConfirm": "Löschen",
-    "description": "{brand} übernimmt die Ports 80 und 443, dann <strong>verschwindet {platform} von dieser Maschine</strong>.",
+    "description": "{brand} übernimmt die Ports 80 und 443, dann <strong>wird {platform} von dieser Maschine entfernt</strong>.",
     "portsBack": "Die Ports wurden zurückgegeben. {platform} läuft wieder.",
-    "loss": "{count, plural, =1 {{first} verliert seine Daten} other {# Dienste verlieren ihre Daten: {list}}}",
+    "loss": "{count, plural, =1 {Die Daten von {first} gehen verloren} other {Die Daten von # Diensten gehen verloren: {list}}}",
     "lossHint": "Die Kopie ist fehlgeschlagen, daher hat {platform} die einzige Kopie und wird bei der Übernahme endgültig gestoppt."
   },
   "waiting": {
     "removingTitle": "{platform} wird entfernt",
     "removingBody": "{platform} und alles, was es ausgeführt hat, wird von dieser Maschine entfernt. Das Dashboard öffnet sich von selbst, sobald es weg ist.",
-    "movingBody": "{platform} wird gestoppt und {brand} übernimmt seinen Platz auf den Web-Ports. Diese Seite folgt dem Dashboard von selbst zu seiner eigenen Adresse.",
+    "movingBody": "{platform} wird gestoppt und {brand} übernimmt seinen Platz auf den Web-Ports. Danach öffnet diese Seite von selbst das Dashboard unter dessen Adresse.",
     "slow": "Dauert es länger als üblich? Öffne <link>{url}</link> selbst. Der Browser warnt eventuell einmal, während das Zertifikat ausgestellt wird."
   },
   "cancel": {
     "changedMind": "Doch anders entschieden?",
     "trigger": "Abbrechen und {brand} entfernen",
     "title": "{brand} entfernen und zu {platform} zurückkehren?",
-    "description": "{brand} verschwindet von dieser Maschine und deine Dienste starten wieder. <strong>{platform} behält alle seine Daten.</strong>",
-    "keyLabel": "{token}, um sie wieder zu starten",
+    "description": "{brand} wird von dieser Maschine entfernt, und deine Dienste starten wieder. <strong>{platform} behält alle seine Daten.</strong>",
+    "keyLabel": "{token}, um deine Dienste wieder zu starten",
     "keyPlaceholder": "{token} einfügen",
     "confirm": "{brand} entfernen",
     "partial": "{restarted} wieder gestartet. Diese ließen sich nicht starten: {left}",

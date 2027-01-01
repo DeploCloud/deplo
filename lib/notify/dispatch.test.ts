@@ -519,7 +519,7 @@ test("a person reads an alert in their own language, a team channel in the insta
   const email = capture.calls.find((c) => c.url.includes("resend"))!.body;
   assert.equal(
     (email as { subject: string }).subject,
-    "Il database orders è pronto",
+    "Database orders pronto",
   );
   assert.deepEqual(capture.calls.find((c) => c.url.includes("slack"))!.body, {
     username: "Deplo",

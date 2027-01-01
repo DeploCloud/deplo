@@ -7,7 +7,7 @@
   },
   "intoItself": "Non puoi spostare una cartella dentro se stessa o in una delle sue sottocartelle",
   "reorderDenied": "Non hai il permesso di riordinare le cartelle",
-  "nameClash": "`{name}` risponde sia per {first} sia per {second}, che questo spostamento mette sulla stessa rete. Prima rinominalo in una delle due.",
+  "nameClash": "A `{name}` rispondono sia {first} sia {second}, che questo spostamento mette sulla stessa rete. Prima cambia il nome in uno dei due.",
   "access": {
     "manageDenied": "Non hai il permesso di gestire questa cartella",
     "permissionInFolder": "Non hai il permesso “{permission}” in questa cartella",

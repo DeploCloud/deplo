@@ -15,9 +15,9 @@
       "weak": "Votre mot de passe est la seule protection de ce compte"
     },
     "blurb": {
-      "strong": "Mot de passe, une application d'authentification et une clé d'accès.",
-      "app": "Mot de passe et une application d'authentification.",
-      "passkey": "Mot de passe et une clé d'accès.",
+      "strong": "Mot de passe, application d'authentification et clé d'accès.",
+      "app": "Mot de passe et application d'authentification.",
+      "passkey": "Mot de passe et clé d'accès.",
       "weak": "Quiconque le découvre peut se connecter à votre place."
     },
     "info": "Ce que ce compte peut prouver sur vous : un mot de passe que vous connaissez, un code de votre téléphone et une clé d'accès que seul votre appareil peut produire."
@@ -27,7 +27,7 @@
     "changedSignIn": "Mot de passe modifié. Reconnectez-vous avec le nouveau.",
     "changedOthers": "Mot de passe modifié. Tous les autres appareils ont été déconnectés.",
     "title": "Mot de passe",
-    "infoAll": "Le modifier déconnecte tous les appareils, y compris celui-ci - vous devrez vous reconnecter.",
+    "infoAll": "Le modifier déconnecte tous les appareils, y compris celui-ci : vous devrez vous reconnecter.",
     "infoOthers": "Le modifier déconnecte tous les autres appareils. Celui-ci reste connecté.",
     "current": "Mot de passe actuel",
     "currentPlaceholder": "Celui avec lequel vous vous connectez",
@@ -41,7 +41,7 @@
     "currentPassword": "Mot de passe actuel",
     "codePlaceholder": "Code de l'application d'authentification, ou un code de récupération",
     "title": "Authentification à deux facteurs",
-    "info": "Un code de votre téléphone, en plus de votre mot de passe. Quelqu'un qui découvre votre mot de passe ne peut toujours pas se connecter.",
+    "info": "Un code de votre téléphone, en plus de votre mot de passe. Connaître votre mot de passe ne suffit plus pour se connecter à votre place.",
     "on": "Activée",
     "enabledHint": "La connexion demande un code de votre application d'authentification.",
     "passkeyCarrying": "Votre clé d'accès est déjà votre second facteur. Une application d'authentification sert de secours.",
@@ -55,7 +55,7 @@
     "generate": "Générer",
     "turnOff": "Désactiver",
     "turnOffTitle": "Désactiver l'authentification à deux facteurs",
-    "requiredBy": "{team} exige l'authentification à deux facteurs, vous ne pouvez donc pas la désactiver tant que vous en êtes membre.",
+    "requiredBy": "{team} exige l'authentification à deux facteurs : vous ne pouvez pas la désactiver tant que vous en êtes membre.",
     "turnOffBody": "Votre compte n'est de nouveau protégé que par un mot de passe.",
     "codesTitle": "Vos nouveaux codes de récupération",
     "codesHint": "Chacun vous connecte une fois. C'est la seule fois qu'ils sont affichés.",
@@ -67,7 +67,7 @@
       "password": {
         "label": "Confirmer",
         "title": "Confirmez que c'est vous",
-        "blurb": "Personne d'autre que vous n'ajoute un second facteur à votre compte."
+        "blurb": "Vous seul pouvez ajouter un second facteur à votre compte."
       },
       "scan": {
         "label": "Scanner",
@@ -77,12 +77,12 @@
       "verify": {
         "label": "Vérifier",
         "title": "Saisissez le code affiché",
-        "blurb": "Cela prouve que l'application fonctionne avant que quoi que ce soit en dépende."
+        "blurb": "Cela prouve que l'application fonctionne avant que votre connexion n'en dépende."
       },
       "codes": {
         "label": "Récupération",
         "title": "Enregistrez vos codes de récupération",
-        "blurb": "Affichés une fois et plus jamais - seulement remplacés. Chacun vous connecte une seule fois si vous perdez votre téléphone."
+        "blurb": "Affichés une seule fois. Vous pourrez les remplacer, mais pas les revoir. Chacun vous connecte une seule fois si vous perdez votre téléphone."
       }
     },
     "enrolmentFailed": "Échec de la configuration",
@@ -116,7 +116,7 @@
     "title": "Clés d'accès",
     "info": "Connectez-vous avec votre empreinte, votre visage ou le code PIN de l'appareil au lieu d'un mot de passe, et cela compte comme second facteur.",
     "emptyDescription": "Ajoutez-en une et cet appareil vous connecte sans mot de passe.",
-    "elsewhereHint": "Enregistrée pour une autre adresse de ce panneau, ce navigateur ne la proposera donc pas. Retirez-la.",
+    "elsewhereHint": "Enregistrée pour une autre adresse de ce panneau : ce navigateur ne la proposera pas. Retirez-la.",
     "elsewhere": "Inutilisable ici",
     "added": "ajoutée {when}",
     "wrongHost": "Les clés d'accès ne fonctionnent que sur {url}. Vous êtes sur {host}.",
@@ -138,7 +138,7 @@
   },
   "passkeyError": {
     "wrongPlaceUrl": "Les clés d'accès ne fonctionnent que sur {url}. Ouvrez-y le panneau et réessayez.",
-    "wrongPlace": "Les clés d'accès ne fonctionnent que sur l'adresse propre du panneau, en https.",
+    "wrongPlace": "Les clés d'accès ne fonctionnent qu'à l'adresse du panneau lui-même, en https.",
     "cancelled": "Annulé, ou le délai a expiré. Réessayez.",
     "alreadyRegistered": "Cet appareil a déjà une clé d'accès pour ce compte.",
     "unusableDevice": "Cet appareil ne peut pas contenir de clé d'accès utilisable par {brand}. Essayez votre téléphone, ou une clé de sécurité avec code PIN.",
@@ -165,7 +165,7 @@
     "device": "Appareil",
     "ip": "Adresse IP",
     "lastSeen": "Dernière activité",
-    "lastSeenInfo": "Les sessions se rafraîchissent à l'usage, cette valeur est donc précise à une quinzaine de minutes près, pas à la seconde.",
+    "lastSeenInfo": "Mise à jour à chaque utilisation de l'appareil, précise à une quinzaine de minutes près.",
     "signedIn": "Connecté",
     "unknown": "Inconnu",
     "signOut": "Déconnecter",
@@ -178,10 +178,10 @@
   "lock": {
     "title": "Authentification à deux facteurs obligatoire",
     "description": "{team} exige que chaque membre ait un second facteur. Ajoutez-en un pour continuer.",
-    "staffDescription": "Cette instance héberge des clients, ses administrateurs doivent donc utiliser l'authentification à deux facteurs. Activez-la pour continuer.",
+    "staffDescription": "Cette instance héberge des clients : ses administrateurs doivent utiliser l'authentification à deux facteurs. Activez-la pour continuer.",
     "turnOn": "Activer l'authentification à deux facteurs",
     "usePasskey": "Déconnectez-vous et reconnectez-vous avec votre clé d'accès.",
-    "addPasskey": "Ou <link>ajoutez une clé d'accès</link> - cela compte aussi.",
+    "addPasskey": "Ou <link>ajoutez une clé d'accès</link> : cela compte aussi.",
     "switchTeam": "Ou passez à une équipe qui ne l'exige pas :"
   },
   "setupKey": {

@@ -2,20 +2,20 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Collega gli host dove vive il tuo codice, per importarlo e fare il deploy automatico."
+      "description": "Collega gli host Git del tuo codice, per importarlo e fare il deploy automatico."
     },
     "connect": "Collega",
     "working": "{name} funziona",
     "sampleApp": "GitHub App di {brand}",
     "sampleAccount": "account",
     "emptyTitle": "Nessun host Git collegato",
-    "emptyDescription": "Collega un host e i suoi repository sono pronti da importare, con un deploy a ogni push.",
+    "emptyDescription": "Collega un host per importare i suoi repository e fare il deploy a ogni push.",
     "removeAppTitle": "Rimuovere la GitHub App?",
     "removeAppDescription": "Le App che usano questa GitHub App non fanno più il deploy a ogni push, e i clone privati falliscono finché non la ricolleghi.",
     "appRemoved": "GitHub App rimossa",
     "removeTitle": "Rimuovere questa connessione?",
-    "removeUsed": "{count, plural, one {<strong># App</strong> fa il deploy da qui.} other {<strong># App</strong> fanno il deploy da qui.}}",
-    "removeUnused": "I clone privati da qui falliranno finché non la ricolleghi.",
+    "removeUsed": "{count, plural, one {<strong># App</strong> la usa per il deploy.} other {<strong># App</strong> la usano per il deploy.}}",
+    "removeUnused": "I clone privati che la usano falliranno finché non la ricolleghi.",
     "removeConsequence": "I push non fanno più partire il deploy, e i clone privati falliscono finché non riscegli il repository in ogni App.",
     "removed": "Connessione rimossa",
     "manage": "Gestisci",
@@ -29,9 +29,9 @@
     "failingFallback": "Il provider ha rifiutato il token salvato.",
     "replaceToken": "Sostituisci il token",
     "tokenMissingAccess": "A questo token mancano dei permessi su {name}",
-    "tokenMissingNote": "Crea un nuovo token con queste voci spuntate, poi sostituiscilo qui.",
+    "tokenMissingNote": "Crea un nuovo token con queste voci spuntate, poi incollalo qui.",
     "checked": "Verificata {when}",
-    "connected": "Connessa",
+    "connected": "Collegata",
     "tokenExpires": "Il token scade il {date}",
     "ownNetwork": "Sulla tua rete",
     "saved": "Connessione salvata",
@@ -44,9 +44,9 @@
     "connectDialog": {
       "connected": "Provider collegato",
       "title": "Collega {provider}",
-      "description": "Incolla un token una volta. Ogni App di questo team può fare il deploy da lì.",
+      "description": "Incolla un token una volta sola. Ogni App di questo team può usarlo per il deploy.",
       "address": "Indirizzo",
-      "addressInfo": "L'indirizzo che apri nel browser, non quello dell'API. Un dominio senza protocollo diventa https://.",
+      "addressInfo": "L'indirizzo che apri nel browser, non quello dell'API. Se non scrivi http:// o https://, viene usato https://.",
       "usernameInfo": "L'account a cui appartiene il token. Lascia il valore suggerito, salvo indicazioni diverse del provider.",
       "token": "Token di accesso",
       "needs": "Richiede {scopes}.",
@@ -62,16 +62,16 @@
   },
   "registries": {
     "title": "Registry",
-    "description": "Registry di immagini da cui scaricare e su cui pubblicare le immagini.",
+    "description": "Registry da cui scaricare e su cui pubblicare le immagini.",
     "add": "Aggiungi registry",
     "emptyTitle": "Nessun registry collegato",
-    "emptyDescription": "Collegane uno e le sue immagini private sono pronte per il deploy, con le credenziali custodite qui.",
+    "emptyDescription": "Collegane uno per fare il deploy delle sue immagini private, con le credenziali custodite qui.",
     "removeTitle": "Rimuovere il registry?",
     "removeDescription": "I deploy che usano immagini private di questo registry non potranno più autenticarsi.",
     "removed": "Registry rimosso",
     "adding": "Aggiunta del registry",
     "added": "Registry aggiunto",
-    "dialogDescription": "{brand} si autentica ogni volta che un deploy scarica un'immagine privata.",
+    "dialogDescription": "{brand} lo usa per autenticarsi ogni volta che un deploy scarica un'immagine privata.",
     "name": "Nome",
     "namePlaceholder": "Il mio registry",
     "type": "Tipo",
@@ -150,7 +150,7 @@
     },
     "config": {
       "stored": "Salvato: lascia vuoto per tenerlo",
-      "pushHint": "Niente da configurare. Attivarlo chiede il permesso a questo browser, una volta per dispositivo.",
+      "pushHint": "Non c'è nulla da configurare. Quando lo attivi, questo browser ti chiede il permesso, una volta per dispositivo.",
       "sendTo": "Invia gli avvisi a",
       "transport": "Invio tramite",
       "smtpServer": "Server SMTP",
@@ -168,11 +168,11 @@
       "chatId": "ID della chat"
     },
     "illustration": {
-      "art": "Una campanella che manda gli avvisi a ogni canale attivo"
+      "art": "Una campanella che invia gli avvisi a ogni canale attivo"
     }
   },
   "alerts": {
-    "hint": "Tutto ciò di cui {brand} può avvisarti. Spunta ciò per cui vale la pena interromperti: il resto resta in Attività.",
+    "hint": "Tutto ciò di cui {brand} può avvisarti. Spunta solo ciò per cui vale la pena disturbarti - il resto lo trovi in Attività.",
     "title": "Avvisi",
     "resetDefaults": "Ripristina predefiniti",
     "categories": {
@@ -207,7 +207,7 @@
     "catalog": {
       "deployment_failed": {
         "label": "Deploy non riuscito",
-        "description": "Un deploy non è arrivato in fondo."
+        "description": "Un deploy non è stato completato."
       },
       "deployment_succeeded": {
         "label": "Deploy riuscito",
@@ -219,7 +219,7 @@
       },
       "app_crash_loop": {
         "label": "L'App continua a riavviarsi",
-        "description": "Un'App parte, si ferma e riparte."
+        "description": "Un'App si avvia, va in crash e riparte."
       },
       "app_unresponsive": {
         "label": "L'App ha smesso di rispondere",
@@ -231,10 +231,10 @@
       },
       "security_update_available": {
         "label": "Aggiornamento di sicurezza disponibile",
-        "description": "Un'App o un database ha bisogno di correggere una falla critica, o una già usata negli attacchi."
+        "description": "Un'App o un database ha bisogno della correzione di una falla critica, o di una già sfruttata negli attacchi."
       },
       "app_out_of_memory": {
-        "label": "L'App ha finito la memoria",
+        "label": "L'App ha esaurito la memoria",
         "description": "Un'App ha usato tutta la memoria a sua disposizione ed è stata terminata."
       },
       "team_usage_high": {
@@ -243,14 +243,14 @@
       },
       "database_ready": {
         "label": "Database pronto",
-        "description": "Un nuovo database ha finito la configurazione."
+        "description": "La configurazione di un nuovo database è terminata."
       },
       "database_failed": {
         "label": "Configurazione del database non riuscita",
         "description": "Non è stato possibile configurare un database."
       },
       "database_rebuilt": {
-        "label": "Database ricreato",
+        "label": "Database ricostruito",
         "description": "Un database è stato svuotato e configurato di nuovo da zero."
       },
       "database_deleted": {
@@ -266,7 +266,7 @@
         "description": "Un comando pianificato è terminato con successo."
       },
       "cron_run_lost": {
-        "label": "Cron job perso: server fermo",
+        "label": "Cron job interrotto: server fermo",
         "description": "Il server che eseguiva un comando pianificato si è fermato prima della fine. {brand} non lo riesegue automaticamente. Ti avvisa una volta per esecuzione."
       },
       "backup_succeeded": {
@@ -275,15 +275,15 @@
       },
       "backup_failed": {
         "label": "Backup non riuscito",
-        "description": "Un backup non è arrivato in fondo."
+        "description": "Un backup non è stato completato."
       },
       "restore_succeeded": {
         "label": "Ripristino completato",
-        "description": "Un ripristino è terminato e i dati sono tornati."
+        "description": "Un ripristino è terminato e i dati sono di nuovo al loro posto."
       },
       "restore_failed": {
         "label": "Ripristino non riuscito",
-        "description": "Un ripristino non è arrivato in fondo."
+        "description": "Un ripristino non è stato completato."
       },
       "server_offline": {
         "label": "Server offline",
@@ -295,7 +295,7 @@
       },
       "server_unmanageable": {
         "label": "Il server non può eseguire App",
-        "description": "{brand} raggiunge un server ma non riesce ad avviare o fermare nulla."
+        "description": "{brand} raggiunge un server, ma lì non riesce ad avviare né a fermare nulla."
       },
       "server_trust_changed": {
         "label": "Identità del server cambiata",
@@ -307,11 +307,11 @@
       },
       "agent_incompatible": {
         "label": "Server inutilizzabile finché non si aggiorna",
-        "description": "Un server è troppo indietro rispetto a questa versione di {brand}, e aggiornarlo non è riuscito."
+        "description": "Un server è troppo indietro rispetto a questa versione di {brand}, e il suo aggiornamento non è riuscito."
       },
       "server_resources_high": {
-        "label": "Server sotto sforzo",
-        "description": "La CPU o la memoria di un server è quasi piena da un po'."
+        "label": "Server sotto carico elevato",
+        "description": "La CPU o la memoria di un server è quasi al limite da un po'."
       },
       "server_disk_low": {
         "label": "Disco del server quasi pieno",
@@ -326,16 +326,16 @@
         "description": "La pulizia pianificata del disco non è terminata su un server."
       },
       "teardown_abandoned": {
-        "label": "Resti dopo un'eliminazione",
-        "description": "{brand} non è riuscito a rimuovere ciò che restava in esecuzione, o i backup, di qualcosa che hai eliminato."
+        "label": "Residui dopo un'eliminazione",
+        "description": "{brand} non è riuscito a rimuovere tutto ciò che hai eliminato: qualcosa è ancora in esecuzione, o i suoi backup ci sono ancora."
       },
       "start_given_up": {
-        "label": "Non ripartiti dopo una sospensione",
+        "label": "Mancato riavvio dopo una sospensione",
         "description": "Un'App o un database non è riuscito ad avviarsi per 24 ore dopo la fine della sospensione, e {brand} ha smesso di provare."
       },
       "ip_ports_not_moved": {
         "label": "Porte rimaste su un indirizzo ripreso",
-        "description": "{brand} ha ripreso un indirizzo dedicato ma non è riuscito a spostarne alcune porte. Nessuno riceve l'indirizzo finché non si spostano."
+        "description": "{brand} ha ripreso un indirizzo dedicato ma non è riuscito a spostarne alcune porte. L'indirizzo non viene assegnato a nessuno finché restano lì."
       },
       "deplo_update_available": {
         "label": "Aggiornamento di {brand} disponibile",
@@ -346,16 +346,16 @@
         "description": "Una versione più recente di {brand} corregge una falla di sicurezza di questa istanza. Si ripete ogni 3 giorni finché non aggiorni."
       },
       "deplo_auto_updated": {
-        "label": "{brand} si è aggiornato automaticamente",
+        "label": "{brand} aggiornato automaticamente",
         "description": "Un aggiornamento automatico ha installato una nuova versione di {brand}."
       },
       "deplo_auto_update_stopped": {
-        "label": "Aggiornamento automatico fermato",
+        "label": "Aggiornamento automatico interrotto",
         "description": "Un aggiornamento automatico non è andato a buon fine, o una nuova versione va installata a mano."
       },
       "extension_paused": {
         "label": "Estensione in pausa",
-        "description": "Un'estensione continuava a fallire, quindi {brand} l'ha messa in pausa per un po'."
+        "description": "Un'estensione continuava a dare errori, quindi {brand} l'ha messa in pausa per un po'."
       },
       "extension_log_full": {
         "label": "Log delle estensioni pieno",
@@ -394,12 +394,12 @@
         "description": "Il team è passato a un altro proprietario."
       },
       "failed_logins": {
-        "label": "Accessi falliti ripetuti",
-        "description": "Un account ha ricevuto molte password sbagliate di fila."
+        "label": "Ripetuti accessi non riusciti",
+        "description": "Qualcuno ha inserito più volte la password sbagliata per un account."
       },
       "certificate_expiring": {
         "label": "Certificato in scadenza",
-        "description": "Un certificato sta per scadere e non si è rinnovato."
+        "description": "Un certificato sta per scadere e non è stato rinnovato."
       },
       "git_connection_failing": {
         "label": "La connessione Git ha smesso di funzionare",
@@ -419,7 +419,7 @@
       },
       "store_app_update_failed": {
         "label": "Aggiornamento dell'App non riuscito",
-        "description": "Un aggiornamento dall'App Store non ha funzionato, e la versione di prima è di nuovo in esecuzione."
+        "description": "Un aggiornamento dall'App Store non ha funzionato, e la versione precedente è di nuovo in esecuzione."
       }
     }
   }

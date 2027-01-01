@@ -2,16 +2,16 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Connectez les hôtes où est hébergé votre code, pour les imports et les deploys automatiques."
+      "description": "Connectez les fournisseurs où se trouve votre code, pour les imports et les deploys automatiques."
     },
     "connect": "Connecter",
     "working": "{name} fonctionne",
     "sampleApp": "GitHub App de {brand}",
     "sampleAccount": "compte",
-    "emptyTitle": "Aucun hôte Git connecté",
-    "emptyDescription": "Connectez un hôte et ses dépôts sont prêts à être importés, avec un deploy à chaque push.",
+    "emptyTitle": "Aucun fournisseur Git connecté",
+    "emptyDescription": "Connectez un fournisseur : ses dépôts sont prêts à être importés, avec un deploy à chaque push.",
     "removeAppTitle": "Retirer la GitHub App ?",
-    "removeAppDescription": "Les Apps qui passent par cette GitHub App ne font plus de deploy à chaque push, et les clones privés échouent jusqu'à ce que vous la reconnectiez.",
+    "removeAppDescription": "Les Apps qui utilisent cette GitHub App n'ont plus de deploy à chaque push, et les clones privés échouent jusqu'à ce que vous la reconnectiez.",
     "appRemoved": "GitHub App retirée",
     "removeTitle": "Retirer cette connexion ?",
     "removeUsed": "{count, plural, one {<strong># App</strong> l'utilise pour ses deploys.} other {<strong># Apps</strong> l'utilisent pour leurs deploys.}}",
@@ -29,14 +29,14 @@
     "failingFallback": "Le fournisseur a refusé le jeton enregistré.",
     "replaceToken": "Remplacer le jeton",
     "tokenMissingAccess": "Il manque des accès à ce jeton sur {name}",
-    "tokenMissingNote": "Créez un nouveau jeton avec ces cases cochées, puis remplacez-le ici.",
+    "tokenMissingNote": "Créez un nouveau jeton avec ces cases cochées, puis collez-le ici.",
     "checked": "Vérifiée {when}",
     "connected": "Connectée",
     "tokenExpires": "Le jeton expire le {date}",
     "ownNetwork": "Sur votre propre réseau",
     "saved": "Connexion enregistrée",
     "editTitle": "Modifier la connexion",
-    "editDescription": "Renommez-la, ou collez un nouveau jeton pour remplacer celui enregistré. Laissé vide, le jeton actuel reste.",
+    "editDescription": "Renommez-la, ou collez un nouveau jeton pour remplacer l'actuel. Laissez le champ vide pour garder le jeton actuel.",
     "name": "Nom",
     "username": "Nom d'utilisateur",
     "newToken": "Nouveau jeton d'accès",
@@ -46,13 +46,13 @@
       "title": "Connecter {provider}",
       "description": "Collez un jeton une seule fois. Chaque App de cette équipe peut l'utiliser pour son deploy.",
       "address": "Adresse",
-      "addressInfo": "L'adresse que vous ouvrez dans un navigateur, pas celle de l'API. Un domaine seul devient https://.",
+      "addressInfo": "L'adresse que vous ouvrez dans un navigateur, pas celle de l'API. Sans http:// ni https://, c'est https:// qui est utilisé.",
       "usernameInfo": "Le compte auquel appartient le jeton. Gardez la valeur suggérée, sauf indication contraire de votre fournisseur.",
       "token": "Jeton d'accès",
       "needs": "Nécessite {scopes}.",
       "createOne": "En créer un",
       "privateTitle": "Ce serveur Git est sur mon propre réseau",
-      "privateHint": "Autorise une adresse privée comme 10.0.0.5 ou un nom d'hôte qui y mène. Désactivé par défaut pour qu'une adresse mal saisie ne mène pas à votre réseau interne."
+      "privateHint": "Autorise une adresse privée comme 10.0.0.5 ou un nom d'hôte qui y mène. Option désactivée par défaut, pour qu'une adresse mal saisie ne mène pas à votre réseau interne."
     },
     "callback": {
       "connected": "GitHub App connectée",
@@ -65,7 +65,7 @@
     "description": "Registres d'images utilisés pour récupérer et publier des images.",
     "add": "Ajouter un registre",
     "emptyTitle": "Aucun registre connecté",
-    "emptyDescription": "Connectez-en un et ses images privées sont prêtes pour le deploy, avec les identifiants gardés ici.",
+    "emptyDescription": "Connectez-en un : ses images privées sont prêtes pour vos deploys, et ses identifiants sont gardés ici.",
     "removeTitle": "Retirer le registre ?",
     "removeDescription": "Les deploys qui utilisent des images privées de ce registre ne pourront plus s'authentifier.",
     "removed": "Registre retiré",
@@ -75,7 +75,7 @@
     "name": "Nom",
     "namePlaceholder": "Mon registre",
     "type": "Type",
-    "typeInfo": "Le fournisseur du registre. Le choisir définit l'hôte par défaut et un exemple de nom d'utilisateur adapté.",
+    "typeInfo": "Le fournisseur du registre. Ce choix définit l'hôte par défaut et un exemple de nom d'utilisateur.",
     "host": "Hôte du registre",
     "hostInfo": "Le nom d'hôte du registre auprès duquel s'authentifier, comme <code>ghcr.io</code>. Laissez vide pour l'hôte par défaut du fournisseur choisi.",
     "username": "Nom d'utilisateur",
@@ -94,7 +94,7 @@
     },
     "secretInfo": {
       "ghcr": "Un jeton d'accès personnel <strong>classic</strong> avec le scope <code>read:packages</code>. Un jeton fine-grained ou un mot de passe de compte ne pourra rien récupérer.",
-      "dockerhub": "Un jeton d'accès avec la permission Read, créé dans les paramètres de votre compte Docker Hub. Utilisez-le à la place de votre mot de passe.",
+      "dockerhub": "Un jeton d'accès avec l'autorisation Read, créé dans les paramètres de votre compte Docker Hub. Utilisez-le à la place de votre mot de passe.",
       "gitlab": "Un deploy token avec le scope <code>read_registry</code>, avec le nom d'utilisateur que GitLab a affiché à sa création.",
       "generic": "Ce que ce registre fournit pour la lecture seule : un compte robot, un jeton IAM ou un mot de passe."
     }
@@ -129,7 +129,7 @@
     "channels": {
       "discord": "Publie dans un salon via un webhook entrant.",
       "slack": "Publie dans un canal via un webhook entrant.",
-      "telegram": "Envoie dans une discussion via un bot créé avec BotFather.",
+      "telegram": "Envoie dans une discussion via un bot que vous avez créé avec BotFather.",
       "msteams": "Publie dans un canal via un flux Power Automate.",
       "email": "Par votre propre serveur SMTP ou une clé Resend.",
       "webhook": "Envoie en POST un petit JSON à toute URL qui vous appartient.",
@@ -150,9 +150,9 @@
     },
     "config": {
       "stored": "Enregistré : laissez vide pour le garder",
-      "pushHint": "Rien à configurer. L'activer demande la permission à ce navigateur, une fois par appareil.",
+      "pushHint": "Rien à configurer. À l'activation, ce navigateur vous demande l'autorisation, une fois par appareil.",
       "sendTo": "Envoyer les alertes à",
-      "transport": "Envoi",
+      "transport": "Mode d'envoi",
       "smtpServer": "Serveur SMTP",
       "from": "Adresse d'expédition",
       "smtpHost": "Hôte SMTP",
@@ -172,7 +172,7 @@
     }
   },
   "alerts": {
-    "hint": "Tout ce dont {brand} peut vous avertir. Cochez ce qui mérite de vous interrompre ; le reste reste dans Activité.",
+    "hint": "Tout ce dont {brand} peut vous avertir. Cochez ce qui mérite de vous interrompre : le reste est toujours visible dans Activité.",
     "title": "Alertes",
     "resetDefaults": "Rétablir les valeurs par défaut",
     "categories": {
@@ -215,7 +215,7 @@
       },
       "deployment_interrupted": {
         "label": "Deploy interrompu",
-        "description": "Un deploy a été coupé au redémarrage de {brand}."
+        "description": "Un deploy a été interrompu par le redémarrage de {brand}."
       },
       "app_crash_loop": {
         "label": "L'App redémarre sans arrêt",
@@ -223,15 +223,15 @@
       },
       "app_unresponsive": {
         "label": "L'App ne répond plus",
-        "description": "Une App tournait mais ne répondait plus, alors {brand} l'a redémarrée. Vous êtes averti au premier redémarrage, puis quand elle répond à nouveau."
+        "description": "Une App tournait mais ne répondait plus : {brand} l'a redémarrée. Vous êtes averti au premier redémarrage, puis quand elle répond à nouveau."
       },
       "app_restarts_paused": {
         "label": "L'App ne répond toujours pas",
-        "description": "{brand} a redémarré une App plusieurs fois et elle ne répond toujours pas, alors il a arrêté de la redémarrer."
+        "description": "{brand} a redémarré une App plusieurs fois, mais elle ne répond toujours pas : il a cessé de la redémarrer."
       },
       "security_update_available": {
         "label": "Mise à jour de sécurité disponible",
-        "description": "Une App ou une base de données a besoin d'un correctif pour une faille critique, ou déjà utilisée dans des attaques."
+        "description": "Une App ou une base de données a besoin d'un correctif pour une faille critique, ou déjà exploitée dans des attaques."
       },
       "app_out_of_memory": {
         "label": "L'App a manqué de mémoire",
@@ -243,15 +243,15 @@
       },
       "database_ready": {
         "label": "Base de données prête",
-        "description": "Une nouvelle base de données a fini sa mise en place."
+        "description": "Une nouvelle base de données est prête à être utilisée."
       },
       "database_failed": {
-        "label": "Échec de la mise en place de la base",
-        "description": "Une base de données n'a pas pu être mise en place."
+        "label": "Échec de la préparation de la base de données",
+        "description": "Une base de données n'a pas pu être préparée."
       },
       "database_rebuilt": {
         "label": "Base de données reconstruite",
-        "description": "Une base de données a été vidée et remise en place à partir de zéro."
+        "description": "Une base de données a été vidée et recréée de zéro."
       },
       "database_deleted": {
         "label": "Base de données supprimée",
@@ -267,7 +267,7 @@
       },
       "cron_run_lost": {
         "label": "Tâche cron perdue : serveur arrêté",
-        "description": "Le serveur d'une commande planifiée s'est arrêté avant la fin. {brand} ne la relance pas de lui-même. Vous êtes averti une fois par exécution."
+        "description": "Le serveur d'une commande planifiée s'est arrêté avant la fin. {brand} ne la relance pas automatiquement. Vous êtes averti une fois par exécution."
       },
       "backup_succeeded": {
         "label": "Sauvegarde terminée",
@@ -310,7 +310,7 @@
         "description": "Un serveur est trop en retard sur cette version de {brand}, et sa mise à jour a échoué."
       },
       "server_resources_high": {
-        "label": "Serveur en surchauffe",
+        "label": "Serveur très sollicité",
         "description": "Le CPU ou la mémoire d'un serveur est presque saturé depuis un moment."
       },
       "server_disk_low": {
@@ -327,15 +327,15 @@
       },
       "teardown_abandoned": {
         "label": "Restes après une suppression",
-        "description": "{brand} n'a pas pu retirer ce qui tournait encore, ou les sauvegardes, d'un élément que vous avez supprimé."
+        "description": "{brand} n'a pas pu retirer tout ce que vous avez supprimé : un élément tourne encore, ou ses sauvegardes sont encore là."
       },
       "start_given_up": {
-        "label": "Non redémarrés après une suspension",
+        "label": "Pas de redémarrage après une suspension",
         "description": "Une App ou une base de données n'a pas réussi à démarrer pendant 24 heures après la levée de sa suspension, et {brand} a cessé d'essayer."
       },
       "ip_ports_not_moved": {
         "label": "Ports restés sur une adresse reprise",
-        "description": "{brand} a repris une adresse dédiée mais n'a pas pu en déplacer certains ports. Personne ne reçoit l'adresse tant qu'ils n'ont pas bougé."
+        "description": "{brand} a repris une adresse dédiée mais n'a pas pu en déplacer certains ports. Personne ne reçoit cette adresse tant qu'ils y sont."
       },
       "deplo_update_available": {
         "label": "Mise à jour de {brand} disponible",
@@ -343,7 +343,7 @@
       },
       "deplo_security_fix": {
         "label": "Correctif de sécurité de {brand}",
-        "description": "Un {brand} plus récent corrige une faille de sécurité de cette instance. Se répète tous les 3 jours jusqu'à la mise à jour."
+        "description": "Un {brand} plus récent corrige une faille de sécurité de cette instance. L'alerte se répète tous les 3 jours jusqu'à la mise à jour."
       },
       "deplo_auto_updated": {
         "label": "{brand} s'est mis à jour",
@@ -355,7 +355,7 @@
       },
       "extension_paused": {
         "label": "Extension en pause",
-        "description": "Une extension échouait sans cesse, donc {brand} l'a mise en pause pour un moment."
+        "description": "Une extension échouait sans cesse : {brand} l'a mise en pause pour un moment."
       },
       "extension_log_full": {
         "label": "Journal des extensions plein",
@@ -395,11 +395,11 @@
       },
       "failed_logins": {
         "label": "Échecs de connexion répétés",
-        "description": "Un compte a reçu des mots de passe erronés à répétition."
+        "description": "Quelqu'un a saisi plusieurs fois un mauvais mot de passe pour un compte."
       },
       "certificate_expiring": {
         "label": "Certificat bientôt expiré",
-        "description": "Un certificat expire bientôt et ne s'est pas renouvelé."
+        "description": "Un certificat expire bientôt et n'a pas été renouvelé."
       },
       "git_connection_failing": {
         "label": "La connexion Git ne fonctionne plus",
@@ -407,7 +407,7 @@
       },
       "git_access_missing": {
         "label": "Il manque des accès au fournisseur Git",
-        "description": "Un hôte Git n'autorise plus une chose dont {brand} a besoin."
+        "description": "Un fournisseur Git n'autorise plus une action dont {brand} a besoin."
       },
       "domain_dns_drift": {
         "label": "Le domaine pointe ailleurs",
@@ -419,7 +419,7 @@
       },
       "store_app_update_failed": {
         "label": "Échec de la mise à jour de l'App",
-        "description": "Une mise à jour de l'App Store n'a pas fonctionné, et la version d'avant tourne à nouveau."
+        "description": "Une mise à jour de l'App Store n'a pas fonctionné, et la version précédente tourne à nouveau."
       }
     }
   }

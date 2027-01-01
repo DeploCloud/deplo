@@ -7,13 +7,13 @@
   },
   "intoItself": "No puedes mover una carpeta dentro de sí misma ni de una de sus subcarpetas",
   "reorderDenied": "No tienes permiso para reordenar las carpetas",
-  "nameClash": "`{name}` responde tanto en {first} como en {second}, que este traslado pone en la misma red. Cámbiale el nombre en una de las dos primero.",
+  "nameClash": "{first} y {second} responden a `{name}`, y este traslado las pone en la misma red. Cambia primero el nombre en una de las dos.",
   "access": {
     "manageDenied": "No tienes permiso para gestionar esta carpeta",
     "permissionInFolder": "No tienes el permiso “{permission}” en esta carpeta",
-    "permissionHere": "No tienes el permiso “{permission}” aquí",
+    "permissionHere": "Aquí no tienes el permiso “{permission}”",
     "ownerOnly": "Solo el propietario de la carpeta puede compartirla",
     "ownerHasAll": "El propietario de la carpeta ya tiene acceso completo",
-    "notMember": "Ese usuario no es miembro de este equipo"
+    "notMember": "Esa persona no es miembro de este equipo"
   }
 }

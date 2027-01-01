@@ -25,7 +25,7 @@
     "empty": {
       "databasesTitle": "Nenhum banco de dados ainda",
       "databasesNoServer": "O {brand} executa bancos de dados em um servidor, e esta equipe ainda não tem nenhum. {hint}.",
-      "databasesCreate": "Crie um banco de dados gerenciado para conectar às suas Apps.",
+      "databasesCreate": "Crie um banco de dados gerenciado para conectar aos seus Apps.",
       "databasesNoPermission": "Você não tem permissão para criar bancos de dados. Peça a um administrador da equipe a permissão “{permission}”.",
       "destinationsTitle": "Nenhum destino de backup",
       "destinationsCreate": "Escolha um servidor para guardar os backups ou conecte um bucket S3.",
@@ -67,7 +67,7 @@
     "title": "Criar banco de dados",
     "description": "Um banco de dados que o {brand} executa para você, no seu servidor.",
     "selectServer": "Selecione um servidor",
-    "environmentInfo": "As Apps só acessam este banco de dados pelo nome se estiverem no mesmo Environment e no mesmo servidor: uma rede não se estende a outras máquinas.",
+    "environmentInfo": "Os Apps só acessam este banco de dados pelo nome se estiverem no mesmo Environment e no mesmo servidor: uma rede não se estende a outras máquinas.",
     "submit": "Criar banco de dados",
     "creating": "Criando {engine}",
     "provisioning": "O banco de dados {name} está sendo criado"
@@ -80,7 +80,7 @@
     "searchEngines": "Pesquisar motores",
     "noEngine": "Nenhum motor encontrado",
     "version": "Versão",
-    "versionInfo": "Qualquer versão publicada serve - as sugestões carregam enquanto você digita. Escolha a versão para a qual sua App foi feita.",
+    "versionInfo": "Qualquer versão publicada serve - as sugestões carregam enquanto você digita. Escolha a versão para a qual seu App foi feito.",
     "customCredentials": "Credenciais personalizadas",
     "generatedCredentials": "Credenciais geradas",
     "publicOnPort": "Público na porta {port}",
@@ -114,7 +114,7 @@
     "movedToEnvironment": "Movido para o Environment",
     "movedOutOfEnvironment": "Movido para fora do Environment",
     "moveToEnvironment": "Mover para um Environment",
-    "moveToEnvironmentTip": "As Apps só acessam um banco de dados pelo nome se estiverem no mesmo Environment e no mesmo servidor",
+    "moveToEnvironmentTip": "Os Apps só acessam um banco de dados pelo nome se estiverem no mesmo Environment e no mesmo servidor",
     "moveTo": "Mover para {name}",
     "topLevelTip": "Mover para o nível principal da equipe, fora de qualquer Environment"
   },
@@ -129,7 +129,7 @@
   },
   "controls": {
     "stopTip": "Parar este banco de dados",
-    "startTip": "Iniciar este banco de dados, que está parado",
+    "startTip": "Iniciar este banco de dados parado",
     "restartTip": "Reiniciar o banco de dados (parar e iniciar), sem mudar a configuração",
     "stopped": "Banco de dados parado",
     "started": "Banco de dados iniciado",
@@ -170,15 +170,15 @@
   },
   "connection": {
     "settings": "Configurações de conexão",
-    "internalIn": "As Apps em {environment} no servidor {server} o acessam pelo nome. As de outros servidores não conseguem: uma rede fica em uma só máquina.",
-    "internalOutside": "As Apps fora de qualquer Project no servidor {server} o acessam pelo nome. As de outros servidores não conseguem: uma rede fica em uma só máquina.",
+    "internalIn": "Os Apps em {environment} no servidor {server} o acessam pelo nome. Os de outros servidores não conseguem: uma rede fica em uma só máquina.",
+    "internalOutside": "Os Apps fora de qualquer Project no servidor {server} o acessam pelo nome. Os de outros servidores não conseguem: uma rede fica em uma só máquina.",
     "unencrypted": "O tráfego não é criptografado - só a senha do motor o protege.",
     "notPublished": "Não publicado",
     "database": "Banco de dados",
-    "environmentInfo": "Só as Apps daqui, no servidor {server}, acessam o endereço interno.",
+    "environmentInfo": "Só os Apps daqui, no servidor {server}, acessam o endereço interno.",
     "created": "Criado",
-    "skeletonInternalInfo": "As Apps na mesma rede o acessam pelo nome.",
-    "skeletonEnvironmentInfo": "Só as Apps daqui acessam o endereço interno.",
+    "skeletonInternalInfo": "Os Apps na mesma rede o acessam pelo nome.",
+    "skeletonEnvironmentInfo": "Só os Apps daqui acessam o endereço interno.",
     "encryptionWarning": "Aviso de criptografia"
   },
   "connectionString": {
@@ -197,25 +197,25 @@
     "newPasswordPlaceholder": "Deixe vazio para gerar automaticamente",
     "newConnection": "Nova string de conexão",
     "rotateConfirmTitle": "Trocar a senha de {name}?",
-    "rotateConfirmBody": "A senha antiga para de funcionar na hora. As Apps conectadas recebem a nova quando você faz deploy delas de novo; tudo o mais que usa a senha precisa da nova string de conexão."
+    "rotateConfirmBody": "A senha antiga para de funcionar na hora. Os Apps conectados recebem a nova quando você faz deploy deles de novo; tudo o mais que usa a senha precisa da nova string de conexão."
   },
   "connectedApps": {
-    "title": "Apps conectadas",
+    "title": "Apps conectados",
     "connect": "Conectar App",
-    "none": "Nenhuma App recebe ainda do {brand} a string de conexão deste banco de dados.",
+    "none": "Nenhum App recebe ainda do {brand} a string de conexão deste banco de dados.",
     "unreachable": "Inacessível",
     "unlink": "Desconectar",
     "unlinkNamed": "Desconectar {name}",
     "unlinked": "{app} não segue mais {database}",
-    "unlinkedDescription": "As variáveis dela mantêm o valor atual.",
-    "dialogDescription": "A App recebe a string de conexão de <strong>{name}</strong> como variável.",
-    "noAppsTitle": "Nenhuma App",
-    "noAppsDescription": "Você não pode editar as variáveis de nenhuma App desta equipe.",
-    "connected": "Conectada a {name}"
+    "unlinkedDescription": "As variáveis dele mantêm o valor atual.",
+    "dialogDescription": "O App recebe a string de conexão de <strong>{name}</strong> como variável.",
+    "noAppsTitle": "Nenhum App",
+    "noAppsDescription": "Você não pode editar as variáveis de nenhum App desta equipe.",
+    "connected": "Conectado a {name}"
   },
   "linkForm": {
     "search": "{noun, select, app {Pesquisar Apps} other {Pesquisar bancos de dados}}",
-    "noMatch": "{noun, select, app {Nenhuma App corresponde a “{query}”.} other {Nenhum banco de dados corresponde a “{query}”.}}",
+    "noMatch": "{noun, select, app {Nenhum App corresponde a “{query}”.} other {Nenhum banco de dados corresponde a “{query}”.}}",
     "blocked": "{reach, select, otherServer {{name} está em outro servidor.} otherTeam {{name} está em outra equipe.} other {{name} está em outro Environment.}}",
     "reach": {
       "internal": "Rede privada",
@@ -225,9 +225,9 @@
       "otherTeam": "Em outra equipe"
     },
     "variableName": "Nome da variável",
-    "variableInfo": "Sua App lê a string de conexão desta variável. Só em produção.",
+    "variableInfo": "Seu App lê a string de conexão desta variável. Só em produção.",
     "connect": "Conectar",
-    "connectedAs": "Conectada como {keys}",
+    "connectedAs": "Conectado como {keys}",
     "connectedToast": {
       "description": "Vale a partir do próximo deploy.",
       "redeploy": "Fazer deploy de novo",
@@ -255,7 +255,7 @@
     "add": "Adicionar arquivo",
     "confirmTitle": "Aplicar os arquivos de configuração?",
     "confirmDescription": "O {brand} grava os arquivos e recria o banco de dados.",
-    "confirmConsequence": "O banco de dados reinicia, então as Apps conectadas perdem a conexão por alguns segundos.",
+    "confirmConsequence": "O banco de dados reinicia, então os Apps conectados perdem a conexão por alguns segundos.",
     "confirm": "Salvar e reiniciar"
   },
   "image": {
@@ -276,7 +276,7 @@
     "logoInfo": "Exibido para este banco de dados no painel. O padrão é o logo do {engine} - envie uma imagem para usar a sua",
     "formats": "PNG, JPEG, WebP, GIF, SVG ou ICO · até {size}. Remova-a para voltar ao logo do <engine></engine>.",
     "name": "Nome do banco de dados",
-    "nameHint": "Um rótulo para o painel. A string de conexão continua apontando para <host></host> - renomear nunca reinicia o banco nem muda como as Apps o acessam."
+    "nameHint": "Um rótulo para o painel. A string de conexão continua apontando para <host></host> - renomear nunca reinicia o banco nem muda como os Apps o acessam."
   },
   "danger": {
     "description": "Cada ação aqui pede que você digite antes o nome do banco de dados.",
@@ -294,7 +294,7 @@
     "title": "Excluir o banco de dados?",
     "description": "{name} é parado, e todos os dados dele e todos os backups guardados são destruídos para sempre.",
     "consequence": "{apps} também {count, plural, one {perde} other {perdem}} a conexão com ele.",
-    "consequenceUnknown": "Não foi possível verificar quais Apps estão conectadas a ele. Qualquer App conectada também perde a conexão.",
+    "consequenceUnknown": "Não foi possível verificar quais Apps estão conectados a ele. Qualquer App conectado também perde a conexão.",
     "confirm": "Excluir banco de dados",
     "deleted": "Banco de dados excluído",
     "forceLabel": "Excluir do {brand} mesmo assim",
@@ -303,11 +303,11 @@
     "forceDeleted": "Removido do {brand}; o servidor ainda vai ser limpo"
   },
   "disconnect": {
-    "title": "Desconecte primeiro as Apps",
-    "description": "<strong>{name}</strong> está conectado a {apps}. O Environment dele só pode mudar quando não houver nenhuma App conectada.",
-    "consequence": "{count, plural, one {Essa App deixa de seguir {name}. As variáveis dela mantêm o valor de hoje, que para de funcionar depois da mudança.} other {Essas Apps deixam de seguir {name}. As variáveis delas mantêm o valor de hoje, que para de funcionar depois da mudança.}}",
-    "confirm": "Desconectar todas as Apps",
-    "success": "Apps desconectadas. Agora você pode mudar o Environment."
+    "title": "Desconecte primeiro os Apps",
+    "description": "<strong>{name}</strong> está conectado a {apps}. O Environment dele só pode mudar quando não houver nenhum App conectado.",
+    "consequence": "{count, plural, one {Esse App deixa de seguir {name}. As variáveis do App mantêm o valor de hoje, que para de funcionar depois da mudança.} other {Esses Apps deixam de seguir {name}. As variáveis desses Apps mantêm o valor de hoje, que para de funcionar depois da mudança.}}",
+    "confirm": "Desconectar todos os Apps",
+    "success": "Apps desconectados. Agora você pode mudar o Environment."
   },
   "moveWithApp": {
     "title": "Mover {app} também?",

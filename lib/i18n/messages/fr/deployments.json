@@ -37,7 +37,7 @@
     },
     "redeploy": "Relancer le deploy de l'aperçu",
     "needsApproval": "Approbation requise",
-    "evicted": "Arrêté à la limite de {max} aperçus, car c'était le moins récemment utilisé. Un nouveau deploy le ramène à la même adresse.",
+    "evicted": "Arrêté à la limite de {max} aperçus, car c'était le moins récemment utilisé. « Relancer le deploy » le ramène à la même adresse.",
     "offline": "Hors ligne : son serveur s'est arrêté",
     "review": "Vérifier et lancer le deploy",
     "open": "Ouvrir l'aperçu",

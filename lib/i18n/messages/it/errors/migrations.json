@@ -11,7 +11,7 @@
   "serviceGone": "Quel servizio non c'è più sull'istanza di {panel}.",
   "nothingLanded": "Questa importazione non ha creato nulla per {service}, quindi qui non c'è nulla in cui copiarne i dati. Importa prima la sua configurazione.",
   "stillMigrating": "{name} è ancora in fase di migrazione. Aspetta che finisca, o fermala da Impostazioni → Piattaforma → Migrazioni: fino ad allora è la migrazione a gestire {what, select, app {questa App} database {questo database} project {questo Project} environment {questo Environment} other {questo {what}}}.",
-  "dataNotCopied": "I dati di {name} non sono arrivati: {error}. Avviarlo ora lo farebbe partire con l'archiviazione vuota. Porta i dati tu stesso, o scegli \"Fai comunque il deploy\" nella sua pagina per accettare di avviarlo senza.",
+  "dataNotCopied": "I dati di {name} non sono arrivati: {error}. Un avvio adesso partirebbe con l'archiviazione vuota. Copia tu i dati, o scegli \"Fai comunque il deploy\" nella sua pagina per accettare l'avvio senza dati.",
   "start": {
     "nothingSelected": "Non è selezionato nulla, quindi non c'è nulla da migrare.",
     "liveCopyDeploOnly": "Una copia che lascia in funzione l'origine è disponibile solo quando ti trasferisci da un altro {brand}.",
@@ -20,18 +20,18 @@
     "queuedTeamName": "Dai un nome al nuovo team di una migrazione in coda."
   },
   "source": {
-    "cannotMove": "Non puoi spostare una sorgente di migrazione fuori da quel team.",
+    "cannotMove": "Non puoi spostare un'origine della migrazione fuori da quel team.",
     "teamBusy": "È in corso una migrazione nel team da cui ti stai spostando, quindi le macchine che legge restano lì.",
     "keyInAddress": "Metti la chiave nel campo della chiave API, non nell'indirizzo.",
-    "redirect": "{panel} ha risposto con un reindirizzamento ({status}). {brand} qui non segue i reindirizzamenti. Usa l'indirizzo che risponde direttamente.",
-    "redirectTo": "{panel} ha risposto con un reindirizzamento ({status}) verso {to}. {brand} qui non segue i reindirizzamenti. Usa l'indirizzo che risponde direttamente."
+    "redirect": "{panel} ha risposto con un reindirizzamento ({status}), e qui {brand} non segue i reindirizzamenti. Usa l'indirizzo che risponde direttamente.",
+    "redirectTo": "{panel} ha risposto con un reindirizzamento ({status}) verso {to}, e qui {brand} non segue i reindirizzamenti. Usa l'indirizzo che risponde direttamente."
   },
   "machine": {
     "notReady": "Non è partito nulla: {machines}. {brand} legge i dati di un servizio dalla macchina su cui gira, quindi ogni macchina deve prima rispondere. Controlla che ciascuna sia accesa e collegata a internet, poi apri il passaggio Collegamento della procedura: le elenca e le ricontrolla una per una.",
     "noAgent": "{name} non ha un agente",
     "silent": "{name} non risponde",
     "panelHost": "la macchina del pannello stesso",
-    "panelCantReach": "Non è partito nulla: {panel} non ha raggiunto il server su cui {count, plural, one {gira} other {girano}} {services}. Controlla che quei server siano online dall'altra parte, poi ricomincia.",
+    "panelCantReach": "Non è partito nulla: {panel} non ha raggiunto il server su cui {count, plural, one {gira} other {girano}} {services}. Controlla che quei server siano online su {panel}, poi avvia di nuovo la migrazione.",
     "gone": "{panel} non elenca più la macchina su cui gira questo servizio, quindi {brand} non sa quale macchina ne contiene i dati.",
     "noAgentHost": "{brand} non ha un agente sulla macchina che contiene i dati di questo servizio, quindi i suoi dati non si possono copiare. Aggiungi prima quella macchina come server: il passaggio Collegamento la elenca e installa l'agente per te."
   },
@@ -53,10 +53,10 @@
     "keyReadOnly": "Questa chiave API può solo leggere: ogni variabile e ogni password di database arriverebbe nascosta, e nulla si potrebbe fermare prima di copiarne i dati. Creane una con accesso completo in Dokploy, in Settings, Profile, API/CLI, e ricollegati."
   },
   "coolify": {
-    "tokenRecipe": "Crea un nuovo token con root spuntato, da un admin o un owner, e collegati di nuovo.",
+    "tokenRecipe": "Crea un nuovo token con root selezionato, come admin o owner, e collegati di nuovo.",
     "cannotReadValues": "Questo token non può leggere i valori, quindi ogni variabile e ogni password dei database arriverebbe vuota. {recipe}",
     "cannotStop": "Questo token non può fermare un servizio, e la fase di copia ferma ciascun servizio prima di copiarne i dati. {recipe}",
-    "cannotReadCompose": "Questo token non può leggere i file compose, quindi ogni servizio con un clic arriverebbe senza nulla di cui fare il deploy. {recipe}"
+    "cannotReadCompose": "Questo token non può leggere i file compose, quindi ogni servizio installato con un clic arriverebbe senza nulla di cui fare il deploy. {recipe}"
   },
   "detect": {
     "deploRefused": "Quel {brand} ha rifiutato il token: potrebbe essere scaduto, revocato, o venire da un altro {brand}. {recipe}",
@@ -64,6 +64,6 @@
     "deploToken": "Quello è un pannello {name}, e il token è di {brand}. Incolla la chiave API di {name}.",
     "refused": "Quello è un pannello {name}, e ha rifiutato il token. {said}",
     "unread": "{brand} non è riuscito a leggere {url} come {source, select, deplo {un {brand}} other {un pannello Dokploy o Coolify}}.\n{log}",
-    "check": "Verifica {name}: {said}"
+    "check": "Controllo di {name}: {said}"
   }
 }

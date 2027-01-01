@@ -6,10 +6,10 @@
   "domainNotFound": "Domain nicht gefunden",
   "sharedVariableNotFound": "Geteilte Variable nicht gefunden",
   "liveListTooLong": "Höchstens {max} Einträge pro Live-Liste",
-  "backupArtifactsNotDeleted": "Nicht jede Backup-Datei konnte gelöscht werden (fehlgeschlagen bei {count, plural, one {# Ziel} other {# Zielen}}) - prüfe, ob das Ziel erreichbar ist, und versuche es erneut.",
+  "backupArtifactsNotDeleted": "Einige Backup-Dateien konnten nicht gelöscht werden (fehlgeschlagen bei {count, plural, one {# Ziel} other {# Zielen}}) - prüfe, ob das Ziel erreichbar ist, und versuche es erneut.",
   "routing": {
-    "notApplied": "Gespeichert, aber das Anwenden auf die laufende App ist fehlgeschlagen: {error}. Verwende Neu laden bei der App, um es erneut zu versuchen.",
-    "domainNotApplied": "Die Domain wurde {done, select, removed {entfernt} other {gespeichert}}, aber ihre Route wurde nicht angewendet: {error}."
+    "notApplied": "Gespeichert, aber die laufende App konnte die Änderung nicht übernehmen: {error}. Klicke bei der App auf „Neu laden“, um es erneut zu versuchen.",
+    "domainNotApplied": "Die Domain wurde {done, select, removed {entfernt} other {gespeichert}}, aber ihre Route konnte nicht übernommen werden: {error}."
   },
   "notADate": "{what, select, cursor {Der Seiten-Cursor} other {{what}}} ist kein Datum. Verwende ISO 8601, zum Beispiel 2026-11-03T10:00:00Z.",
   "badCursor": "Der Seiten-Cursor ist ungültig. Beginne wieder mit der ersten Seite."

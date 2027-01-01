@@ -202,7 +202,7 @@
     "notRunningBody": "Die App ist deployt, aber auf ihrem Server läuft nichts. Unten steht die Ausgabe, die sie vor dem Stoppen erzeugt hat.",
     "partialShort": "{running}/{total} laufen",
     "partialTitle": "Nur {running} von {total} Teilen {running, plural, one {läuft} other {laufen}}",
-    "partialBody": "Ein Teil dieser App ist ausgefallen. Wähle in der Leiste oben den gestoppten Teil aus, um seine Logs zu lesen."
+    "partialBody": "Ein Teil dieser App ist ausgefallen. Wähle in der Werkzeugleiste den gestoppten Teil aus, um seine Logs zu lesen."
   },
   "shortcuts": {
     "deployments": "Deployment-Einstellungen",

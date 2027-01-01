@@ -274,7 +274,7 @@
     "migrating": "Questa App è ancora in fase di migrazione",
     "suspended": "Questa App è sospesa",
     "cancelFirst": "Prima di eliminare questa build, annullala",
-    "running": "Questa è la versione in esecuzione dell'App, quindi non si può eliminare",
+    "running": "È la versione in esecuzione dell'App, quindi non si può eliminare",
     "select": "Seleziona per l'eliminazione",
     "selectLabel": "Seleziona il deploy {sha}",
     "openLogs": "Apri i log della build di questo deploy",

@@ -186,10 +186,10 @@
     "http": "Richiesta HTTP",
     "command": "Comando",
     "path": "Percorso",
-    "pathInfo": "Il percorso che {brand} richiede. Ogni risposta sotto 400 indica che l'App funziona.",
+    "pathInfo": "Il percorso richiesto da {brand}. Una risposta sotto 400 indica che l'App funziona.",
     "portInfo": "La porta dentro l'App. Lasciala vuota per usare la porta dell'App.",
     "portPlaceholder": "La porta dell'App",
-    "commandInfo": "Viene eseguito in una shell, quindi puoi usare una pipe o un fallback. Il codice di uscita 0 indica che l'App funziona.",
+    "commandInfo": "Eseguito in una shell, quindi puoi usare pipe e fallback. Il codice di uscita 0 indica che l'App funziona.",
     "fields": {
       "intervalS": {
         "label": "Intervallo",
@@ -212,7 +212,7 @@
   "ports": {
     "publishedRange": "Una porta pubblicata deve stare tra {min} e {max}.",
     "targetRange": "La porta interna deve stare tra 1 e 65535.",
-    "duplicate": "Questa App pubblica {port} due volte.",
+    "duplicate": "Questa App pubblica due volte la porta {port}.",
     "add": "Aggiungi porta",
     "title": "Porte pubblicate",
     "info": "Una porta del server collegata direttamente all'App: niente certificato né proxy. Per HTTP usa un dominio. Su un indirizzo IPv6 l'App deve ascoltare anche su IPv6.",
@@ -267,7 +267,7 @@
   },
   "resources": {
     "title": "Limiti di risorse",
-    "stackDescription": "Limita le risorse del server che ogni servizio di questa App può usare. Vuoto significa nessun limite; il limite del singolo servizio ha la precedenza.",
+    "stackDescription": "Limita le risorse del server che ogni servizio di questa App può usare. Vuoto significa nessun limite; il limite del singolo servizio prevale.",
     "description": "Limita le risorse del server che {noun, select, database {questo database} other {questa App}} può usare. Vuoto significa nessun limite.",
     "appliedRedeploy": "Si applica al prossimo deploy.",
     "clearAll": "Svuota tutto",
@@ -392,7 +392,7 @@
       "soon": "{brand} la installa automaticamente entro un giorno.",
       "from": "{brand} la installa automaticamente dal {date}.",
       "stopped": "{brand} la installa automaticamente appena l'App sarà in esecuzione.",
-      "off": "Gli aggiornamenti automatici sono disattivati, quindi devi installarla tu.",
+      "off": "Gli aggiornamenti automatici sono disattivati: devi installarla tu.",
       "held": "{brand} non riproverà questa versione automaticamente, quindi devi installarla tu.",
       "needsYou": "Cambia qualcosa che dovresti sapere, quindi {brand} non la installa automaticamente.",
       "outside": "{brand} non può copiare tutti i suoi dati, quindi devi installarla tu."

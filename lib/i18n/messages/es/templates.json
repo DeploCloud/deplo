@@ -8,7 +8,7 @@
   "results": "{count, plural, one {# App} other {# Apps}}",
   "resultsFor": "{count, plural, one {# App} other {# Apps}} para “{query}”",
   "all": "Todas",
-  "seeAll": "Ver todos",
+  "seeAll": "Ver todas",
   "inCollection": "{count, plural, one {# App} other {# Apps}} en “{title}”",
   "scrollLeft": "Desplazar a la izquierda",
   "scrollRight": "Desplazar a la derecha",
@@ -34,7 +34,7 @@
   "search": {
     "label": "Buscar Apps",
     "seeAll": "Ver los {count, number} resultados",
-    "clear": "Borrar la búsqueda",
+    "clear": "Borrar búsqueda",
     "popular": "Búsquedas populares"
   },
   "variant": {

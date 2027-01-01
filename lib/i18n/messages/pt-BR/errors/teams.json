@@ -3,19 +3,19 @@
   "nameRequired": "O nome da equipe é obrigatório",
   "nameTaken": "Esse nome de equipe já está em uso",
   "pictureUnsupported": "Imagem da equipe não suportada",
-  "twoFactorSelfFirst": "Ative primeiro a autenticação de dois fatores na sua própria conta, ou você ficaria sem acesso.",
+  "twoFactorSelfFirst": "Ative primeiro a autenticação de dois fatores na sua própria conta, senão você fica sem acesso.",
   "access": {
     "beyondYours": "Você só pode dar permissões que você mesmo tem - você não tem “{permission}”",
     "ownerMakesOwner": "Somente um proprietário pode tornar alguém proprietário",
     "ownerChangesOwner": "Somente um proprietário pode alterar o acesso de outro proprietário",
-    "addYourself": "Você não pode adicionar a si mesmo a uma equipe. Peça a outro administrador.",
+    "addYourself": "Você não pode se adicionar a uma equipe. Peça a outro administrador.",
     "alreadyMember": "Essa pessoa já está nesta equipe",
     "changeYourself": "Você não pode alterar seu próprio acesso. Peça a outro administrador.",
     "primaryOwner": "O acesso do proprietário principal da equipe não pode ser alterado.",
     "instanceOwner": "Essa conta é a proprietária da instância - só o proprietário dela pode alterá-la.",
     "notMember": "Essa pessoa não está nesta equipe",
     "teamWideOnly": "“{permission}” vale para a equipe inteira, então não pode ser dada em um único Project, pasta ou App",
-    "gone": "Um deles não está mais nesta equipe",
+    "gone": "Um desses itens não está mais nesta equipe",
     "notThereYourself": "Você não tem “{permission}” ali, então não pode concedê-la"
   },
   "ownership": {
@@ -30,17 +30,17 @@
     "forbidden": "Você não tem permissão para excluir esta equipe - só o proprietário principal, com permissão para excluir a equipe, ou um administrador da instância pode fazer isso",
     "onlyTeam": "Você não pode excluir sua única equipe - crie outra equipe primeiro",
     "onlyTeamHosting": "Você não pode excluir sua única equipe. Peça ao seu provedor para encerrá-la.",
-    "lastApp": "Não restaria nenhuma App nesta equipe, então a equipe seria excluída com tudo o que restar nela, incluindo bancos de dados e backups. Mantenha uma App na equipe ou confirme que a equipe pode ser excluída.",
-    "lastAppHosting": "Não restaria nenhuma App nesta equipe, então a equipe seria excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perderiam a conta. Mantenha uma App na equipe ou confirme que a equipe pode ser excluída."
+    "lastApp": "Não restaria nenhum App nesta equipe, então a equipe seria excluída com tudo o que restar nela, incluindo bancos de dados e backups. Mantenha um App na equipe ou confirme que a equipe pode ser excluída.",
+    "lastAppHosting": "Não restaria nenhum App nesta equipe, então a equipe seria excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perderiam a conta. Mantenha um App na equipe ou confirme que a equipe pode ser excluída."
   },
   "transfer": {
-    "sameTeam": "{noun, select, app {Essa App já está nesta equipe} other {Esse banco de dados já está nesta equipe}}",
+    "sameTeam": "{noun, select, app {Esse App já está nesta equipe} other {Esse banco de dados já está nesta equipe}}",
     "notMember": "Você não é membro dessa equipe",
     "noPermission": "{noun, select, app {Você não tem permissão para gerenciar Apps nessa equipe} other {Você não tem permissão para gerenciar bancos de dados nessa equipe}}",
-    "serverClosed": "{noun, select, app {{team} não pode usar o servidor em que esta App roda ({server}). Um administrador da instância pode dar acesso a essa equipe em Configurações → Servidores.} other {{team} não pode usar o servidor em que este banco de dados roda ({server}). Um administrador da instância pode dar acesso a essa equipe em Configurações → Servidores.}}"
+    "serverClosed": "{noun, select, app {{team} não pode usar o servidor em que este App roda ({server}). Um administrador da instância pode dar acesso a essa equipe em Configurações → Servidores.} other {{team} não pode usar o servidor em que este banco de dados roda ({server}). Um administrador da instância pode dar acesso a essa equipe em Configurações → Servidores.}}"
   },
   "scopedToken": "Este token de API tem escopo limitado, então não pode criar uma equipe.",
-  "fromProvider": "Aqui os times são criados pelo seu provedor. Peça a ele se precisar de outro.",
+  "fromProvider": "Aqui as equipes são criadas pelo seu provedor. Peça a ele se precisar de outra.",
   "smtpNotBlocked": "Este {brand} não bloqueia a porta 25, então não há nada para abrir ou fechar.",
   "hostingOnly": "Só um {brand} de hospedagem pode definir isso.",
   "notSuspended": "Esta equipe não está suspensa.",
@@ -77,9 +77,9 @@
     "noRoom": "O plano desta equipe não cabe: {servers}.",
     "room": {
       "noSpecs": "{server} ainda não informou seu tamanho",
-      "memory": "{server} não tem memória suficiente sobrando",
-      "disk": "{server} não tem espaço em disco suficiente",
-      "cpu": "{server} não tem CPU suficiente sobrando",
+      "memory": "{server} não tem memória livre suficiente",
+      "disk": "{server} não tem espaço livre em disco suficiente",
+      "cpu": "{server} não tem CPU livre suficiente",
       "sharedUserIds": "{server} não consegue manter separados os usuários dos contêineres dos clientes",
       "agentTooOld": "o agente do servidor {server} é antigo demais",
       "unavailable": "{server} não pode ser usado agora"

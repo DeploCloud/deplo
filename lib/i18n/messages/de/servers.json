@@ -1,25 +1,25 @@
 {
   "agentUpdate": {
-    "reinstall": "Unbenutzbar - installiere seinen Server-Agent neu",
-    "unlinked": "Unbenutzbar - noch nicht mit {brand} verbunden",
-    "unusable": "Unbenutzbar - {state}",
+    "reinstall": "Nicht nutzbar - installiere seinen Server-Agent neu",
+    "unlinked": "Nicht nutzbar - noch nicht mit {brand} verbunden",
+    "unusable": "Nicht nutzbar - {state}",
     "updating": "{brand} aktualisiert ihn",
     "running": "Server-Agent wird aktualisiert",
-    "noReturn": "Update gestoppt: Der neue Server-Agent ist nicht gestartet",
+    "noReturn": "Update gestoppt: Der neue Server-Agent blieb nicht online",
     "gaveUp": "Update fehlgeschlagen (nach 24 h aufgegeben)",
     "retryingNow": "neuer Versuch läuft",
-    "retryingIn": "neuer Versuch in {minutes} min",
+    "retryingIn": "neuer Versuch in {minutes} Min.",
     "busy": "Wartet auf das Ende eines Deployments, {when}",
     "failed": "Update fehlgeschlagen, {when}",
     "retry": "Jetzt erneut versuchen",
     "banner": {
       "one": {
-        "updatable": "{name} bleibt unbenutzbar, bis sein Server-Agent aktualisiert ist.",
-        "reinstall": "{name} bleibt unbenutzbar, bis sein Server-Agent neu installiert ist.",
+        "updatable": "{name} ist nicht nutzbar, bis sein Server-Agent aktualisiert ist.",
+        "reinstall": "{name} ist nicht nutzbar, bis sein Server-Agent neu installiert ist.",
         "unlinked": "{name} hat sich noch nicht mit {brand} verbunden."
       },
       "manyUnlinked": "{count} Server haben sich noch nicht mit {brand} verbunden.",
-      "many": "{count} Server bleiben unbenutzbar, bis ihre Server-Agents {until, select, u {aktualisiert sind} r {neu installiert sind} ur {aktualisiert oder neu installiert sind} un {aktualisiert oder mit {brand} verbunden sind} rn {neu installiert oder mit {brand} verbunden sind} other {aktualisiert, neu installiert oder mit {brand} verbunden sind}}.",
+      "many": "{count} Server sind nicht nutzbar, bis ihre Server-Agents {until, select, u {aktualisiert sind} r {neu installiert sind} ur {aktualisiert oder neu installiert sind} un {aktualisiert oder mit {brand} verbunden sind} rn {neu installiert oder mit {brand} verbunden sind} other {aktualisiert, neu installiert oder mit {brand} verbunden sind}}.",
       "openUpdates": "Updates öffnen",
       "openServer": "Server öffnen",
       "openServers": "Alle Server öffnen"
@@ -106,14 +106,14 @@
     "cpu": "CPU",
     "memory": "Arbeitsspeicher",
     "disk": "Festplatte",
-    "cpuOfCores": "{pct}% von {cores, plural, one {# Kern} other {# Kernen}}",
+    "cpuOfCores": "{pct} % von {cores, plural, one {# Kern} other {# Kernen}}",
     "usedOf": "{used} von {total}"
   },
   "timezone": {
     "pick": "Zeitzone wählen",
     "search": "Stadt oder Region suchen",
     "noMatch": "Keine Zeitzone passt dazu",
-    "more": "{hidden} weitere, tippe weiter, um einzugrenzen"
+    "more": "{hidden} weitere, tippe weiter, um die Liste einzugrenzen"
   },
   "teamAccess": {
     "label": "Team-Zugriff",
@@ -130,16 +130,16 @@
   "add": {
     "trigger": "Hinzufügen",
     "title": "Server hinzufügen",
-    "commandDescription": "Führe das einmal auf dem Server aus. Der Server-Agent installiert sich selbst und meldet sich.",
+    "commandDescription": "Führe diesen Befehl einmal auf dem Server aus. Der Server-Agent installiert und verbindet sich von selbst.",
     "description": "Gib ihm einen Namen und führe dann den Installationsbefehl darauf aus. Er verbindet sich selbst mit {brand}, du musst also keine Adresse eingeben.",
-    "commandLabel": "Installationsbefehl (wird einmal angezeigt)",
+    "commandLabel": "Installationsbefehl (wird nur einmal angezeigt)",
     "commandNote": "Der Befehl enthält ein Einmal-Token, das nach etwa einer Stunde abläuft. Es wird nur jetzt angezeigt; wenn du es verlierst, erzeuge ein neues über das Menü des Servers.",
-    "httpWarning": "Dieses Panel läuft unter einer http-Adresse, das Installationsprogramm wird also unverschlüsselt geladen. Gib {brand} eine Domain mit HTTPS, bevor du Server über ein nicht vertrauenswürdiges Netz hinzufügst.",
+    "httpWarning": "Dieses Panel läuft unter einer http-Adresse, der Installer wird also unverschlüsselt geladen. Gib {brand} eine Domain mit HTTPS, bevor du Server über ein nicht vertrauenswürdiges Netz hinzufügst.",
     "nameLabel": "Anzeigename",
     "roleInfo": "Ändert, was der Installationsbefehl auf dem Server einrichtet. Die meisten Server sollten alles machen.",
     "roleLabel": "Servertyp",
     "unencryptedLabel": "Mir ist klar, dass dieser Server über eine unverschlüsselte Verbindung installiert wird",
-    "unencryptedHint": "Dieses {brand} läuft unter einer http-Adresse, also kann jeder zwischen dem Server und {brand} das Installationsprogramm austauschen oder sein Token abgreifen. In einem nicht vertrauenswürdigen Netz gib {brand} zuerst eine Domain mit HTTPS.",
+    "unencryptedHint": "Dieses {brand} läuft unter einer http-Adresse, also kann jeder zwischen dem Server und {brand} den Installer austauschen oder sein Token abgreifen. Gib {brand} in einem nicht vertrauenswürdigen Netz zuerst eine Domain mit HTTPS.",
     "submit": "Server hinzufügen",
     "registered": "{name} registriert - führe den Installationsbefehl darauf aus",
     "sharedUserIdsLabel": "Dieser Server kann die Container-Benutzer der Kunden nicht voneinander trennen",
@@ -167,12 +167,12 @@
       "config": "{brand}-Konfiguration"
     },
     "groupInfo": {
-      "routing": "{brand} sucht einen laufenden Container mit „traefik“ im Image oder Namen und testet die Ports 80 und 443 auf dem Server. Ob es der eigene ist, kann es nicht erkennen.",
-      "capacity": "Gemessen auf dem Root-Dateisystem des Servers, von dem der Server-Agent läuft. Liegen die Images von Docker auf einem eigenen Volume, beschreibt das dieses nicht.",
-      "build": "Unterstützt heißt, der Agent dieses Servers kennt die Build-Methode. Was sie braucht, wird beim ersten Build damit geladen: {brand} kann das von hier nicht prüfen."
+      "routing": "{brand} sucht einen laufenden Container mit „traefik“ im Image oder Namen und testet die Ports 80 und 443 auf dem Server. Ob es der selbst installierte ist, lässt sich nicht erkennen.",
+      "capacity": "Gemessen auf dem Root-Dateisystem des Servers, auf dem auch der Server-Agent liegt. Liegen die Images von Docker auf einem eigenen Volume, gilt der Wert dafür nicht.",
+      "build": "Unterstützt heißt: Der Agent dieses Servers kennt die Build-Methode. Images und Programme dafür werden beim ersten Build geladen - ob sie schon auf dem Server liegen, kann {brand} von hier nicht prüfen."
     },
     "title": "Deploy-Bereitschaft von {serverName}",
-    "description": "Was dieser Server wirklich kann, live abgefragt. <strong>Nichts wird gespeichert</strong> - führe es aus, wann du willst.",
+    "description": "Was dieser Server wirklich kann, live abgefragt. <strong>Nichts wird gespeichert</strong> - starte die Prüfung, wann du willst.",
     "checkingServer": "{serverName} wird geprüft",
     "checking": "Wird geprüft",
     "runAgain": "Erneut ausführen"
@@ -184,7 +184,7 @@
     "add": "Hinzufügen",
     "teamCount": "{count, plural, one {# Team} other {# Teams}}",
     "emptyTitle": "Keine Server verbunden",
-    "emptyDescription": "Registriere über Hinzufügen oben deinen ersten Linux-Server und führe dann den einmaligen Installationsbefehl auf der Maschine aus.",
+    "emptyDescription": "Registriere oben über „Hinzufügen“ deinen ersten Linux-Server und führe dann den einmaligen Installationsbefehl auf diesem Server aus.",
     "refreshTip": "Jeden Server erneut prüfen",
     "refresh": "Aktualisieren",
     "refreshing": "Wird aktualisiert",
@@ -203,8 +203,8 @@
     "updateTip": "Dieses {brand} nutzt Agent v{expected}. {brand} aktualisiert diesen Server von selbst.",
     "noVersion": "Noch keine Agent-Version gemeldet.",
     "unknown": "Agent -",
-    "tooOldTip": "Dieser Server wird gerade aktualisiert. {brand} versucht es selbst erneut; ein Instanz-Admin kann es jetzt erneut versuchen.",
-    "reinstallTip": "Dieser Server ist nicht nutzbar, bis sein Server-Agent neu installiert ist. Ein Instanz-Admin kann das im Tab Erweitert des Servers erledigen.",
+    "tooOldTip": "Dieser Server wird gerade aktualisiert. {brand} versucht es von allein noch einmal; ein Instanz-Admin kann es auch sofort anstoßen.",
+    "reinstallTip": "Dieser Server ist nicht nutzbar, bis sein Server-Agent neu installiert ist. Ein Instanz-Admin kann das im Tab „Erweitert“ des Servers erledigen.",
     "cantReachTip": "Dieser Server erreicht {brand} nicht. Prüfe, ob er mit dem Internet verbunden ist.",
     "cantReachAtTip": "Dieser Server erreicht {brand} unter {host} nicht. Prüfe, ob er mit dem Internet verbunden ist."
   },
@@ -217,7 +217,7 @@
       "provisioning": "Wird eingerichtet"
     },
     "checked": "Geprüft {ago}",
-    "provisioningTip": "Wartet darauf, dass sich der Agent dieses Servers meldet. Führe den Installationsbefehl auf dem Server aus.",
+    "provisioningTip": "Wartet darauf, dass sich der Agent dieses Servers verbindet. Führe den Installationsbefehl auf dem Server aus.",
     "checkingTip": "Agent dieses Servers wird geprüft",
     "staleTip": "Zuletzt geprüft {ago}. Sein Status kann sich seitdem geändert haben.",
     "neverTip": "Dieser Server wurde noch nicht geprüft.",
@@ -234,7 +234,7 @@
     "offlineAdvice": "Prüfe, ob die Maschine eingeschaltet und mit dem Internet verbunden ist."
   },
   "card": {
-    "hostTitle": "Auf diesem Server läuft auch {brand} selbst. Ihn zu entfernen legt {brand} lahm.",
+    "hostTitle": "Auf diesem Server läuft auch {brand} selbst. Wenn du ihn entfernst, ist {brand} nicht mehr erreichbar.",
     "accessTitle": "Welche Teams auf diesem Server deployen können",
     "notInstalled": "Noch nicht installiert",
     "lastAnswered": "Zuletzt geantwortet {ago}",
@@ -243,7 +243,7 @@
     "connectedFrom": "Verbunden von <mono>{address}</mono>",
     "removing": "{brand} entfernt seinen Server-Agent von dieser Maschine.",
     "removeFailed": "{brand} konnte seinen Agent nicht entfernen: {error}",
-    "sharedUserIds": "{name} kann die Container-Benutzer der Kunden nicht voneinander trennen, deshalb nutzt {brand} ihn nicht. Füge ihn erneut hinzu und akzeptiere das unter Erweitert, oder installiere ihn auf einer virtuellen Maschine.",
+    "sharedUserIds": "{name} kann die Container-Benutzer der Kunden nicht trennen, deshalb nutzt {brand} ihn nicht. Füge ihn erneut hinzu und akzeptiere das unter „Erweitert“, oder installiere ihn auf einer virtuellen Maschine.",
     "agentTooOld": "Der Server-Agent auf {name} ist zu alt, um zu sagen, ob er die Container-Benutzer der Kunden voneinander trennt, deshalb nutzt {brand} den Server nicht. {brand} aktualisiert ihn von allein."
   },
   "detail": {
@@ -251,11 +251,11 @@
     "fallbackTitle": "Server",
     "diskAlmostFull": "Festplatte fast voll",
     "leftBehind": {
-      "setAside": "Beiseitegelegt, was ein anderes {brand} auf dieser Maschine zurückgelassen hat.",
+      "setAside": "Was ein anderes {brand} auf dieser Maschine zurückgelassen hat, wurde beiseitegelegt.",
       "containers": "{count, plural, one {# Container} other {# Container}}",
       "volumes": "{count, plural, one {# Volume} other {# Volumes}}",
       "both": "{containers} und {volumes}",
-      "untouched": "Die {what} seiner Apps bleiben unberührt, du entscheidest:"
+      "untouched": "Von seinen Apps unberührt: {what}. Du entscheidest darüber:"
     },
     "sharedUserIds": "Benutzer nicht getrennt"
   },
@@ -265,7 +265,7 @@
   },
   "install": {
     "title": "Installationsbefehl für {name}",
-    "description": "Führe das einmal auf dem Server aus. Es installiert den Server-Agent, der sich <strong>selbst mit {brand} verbindet</strong>.",
+    "description": "Führe diesen Befehl einmal auf dem Server aus. Er installiert den Server-Agent, der sich <strong>selbst mit {brand} verbindet</strong>.",
     "note": "Der Befehl enthält ein Einmal-Token, das nach etwa einer Stunde abläuft. Wenn du es verlierst, hol dir ein neues über das Menü dieses Servers."
   },
   "clock": {
@@ -296,50 +296,50 @@
     "restarting": "Wird neu gestartet",
     "routingRestarted": "Routing neu gestartet",
     "panelRestarting": "{brand} startet neu - diese Seite ist kurz nicht erreichbar",
-    "cleanupStarted": "{name} wird im Hintergrund aufgeräumt. Aktivität zeigt, was frei wurde.",
+    "cleanupStarted": "{name} wird im Hintergrund aufgeräumt. Unter „Aktivität“ steht, was frei wurde.",
     "confirm": {
       "workloadsTitle": "Alles auf {name} neu starten?",
       "traefikTitle": "Routing auf {name} neu starten?",
       "panelTitle": "{brand} neu starten?",
       "workloads": "Jede App und Datenbank auf diesem Server wird gestoppt und wieder gestartet, eine nach der anderen. <strong>Jede ist kurz nicht erreichbar.</strong>",
-      "traefik": "<strong>Jede Website auf diesem Server ist nicht erreichbar</strong>, für die paar Sekunden, die Traefik für den Neustart braucht. Deine Apps laufen weiter.",
+      "traefik": "<strong>Alle Websites auf diesem Server sind nicht erreichbar</strong>, bis Traefik nach ein paar Sekunden wieder läuft. Deine Apps laufen weiter.",
       "panel": "Dieses Dashboard ist ein paar Sekunden nicht erreichbar und danach von selbst wieder da. <strong>Deine Apps und Datenbanken bleiben weiter erreichbar.</strong>"
     },
     "report": {
       "failed": "{restarted} neu gestartet; {failed} fehlgeschlagen: {list}",
-      "nothingSkipped": "Nichts neu zu starten, {skipped} in Ruhe gelassen",
+      "nothingSkipped": "Nichts neu zu starten, {skipped} unverändert gelassen",
       "nothingRunning": "Auf diesem Server läuft nichts",
-      "restarted": "{count, plural, one {# Workload neu gestartet} other {# Workloads neu gestartet}}{skipped, plural, =0 {} other {, # in Ruhe gelassen}}"
+      "restarted": "{count, plural, one {# App oder Datenbank neu gestartet} other {# Apps und Datenbanken neu gestartet}}{skipped, plural, =0 {} other {, # unverändert gelassen}}"
     }
   },
   "remove": {
     "removed": "{name} entfernt - räume jetzt den Server auf",
     "finishTitle": "Aufräumen auf {name} abschließen",
-    "finishDescription": "{brand} vertraut diesem Server nicht mehr, aber <strong>sein Server-Agent läuft dort noch</strong>. Führe das auf dem Server als root aus.",
+    "finishDescription": "{brand} vertraut diesem Server nicht mehr, aber <strong>sein Server-Agent läuft dort noch</strong>. Führe diesen Befehl auf dem Server als root aus.",
     "uninstallLabel": "Deinstallationsbefehl",
     "uninstallNote": "Entfernt den Server-Agent, seine Zertifikate, den Container <code>{proxy}</code> und das {brand}-Netzwerk. <strong>Deine Daten bleiben</strong> - füge <code>{flag}</code> hinzu, um sie unwiderruflich mitzulöschen.",
     "rowHost": "Der Server, auf dem {brand} läuft, kann nicht entfernt werden.",
-    "rowOther": "{brand} vergisst diesen Server. Du bekommst den Befehl, um den Server aufzuräumen.",
+    "rowOther": "{brand} verwaltet diesen Server dann nicht mehr. Du bekommst den Befehl, um ihn aufzuräumen.",
     "confirmTitle": "{name} entfernen?",
-    "blocked": "Diese nutzen ihn noch. <strong>Verschiebe oder entferne jedes davon</strong> zuerst.",
-    "clear": "Das entzieht dem Server-Agent das Vertrauen und <strong>vergisst den Server</strong>.",
-    "checking": "Prüfe, was hier noch läuft",
-    "copying": "{names} {count, plural, one {kopiert noch seine} other {kopieren noch ihre}} Daten von diesem Server. Ihn jetzt zu entfernen lässt diese Daten zurück.",
+    "blocked": "Diese nutzen ihn noch. <strong>Verschiebe oder entferne sie alle</strong> zuerst.",
+    "clear": "Das trennt den Server-Agent und <strong>löscht den Eintrag des Servers</strong>.",
+    "checking": "Es wird geprüft, was hier noch läuft",
+    "copying": "{names} {count, plural, one {kopiert noch seine} other {kopieren noch ihre}} Daten von diesem Server. Entfernst du ihn jetzt, bleiben diese Daten zurück.",
     "nothingUninstalled": "Auf dem Server wird nichts deinstalliert: Server-Agent, Traefik und das {brand}-Netzwerk laufen weiter. Der Befehl zum Entfernen kommt als Nächstes.",
     "removing": "Wird entfernt"
   },
   "blockers": {
-    "moving": "{item} wird nach {to} verschoben",
+    "moving": "{item} wird auf {to} verschoben",
     "apps": "Apps",
     "databases": "Datenbanken",
     "destinations": "Backup-Ziele",
     "noTarget": "Kein anderer Server, den sein Team nutzen kann",
     "remove": "Entfernen",
     "movingLabel": "Wird verschoben",
-    "moveTo": "Verschieben nach",
+    "moveTo": "Verschieben auf",
     "destination": {
       "title": "Ziel entfernen?",
-      "description": "<strong>{name}</strong> von {team} zu entfernen löscht auch {count, plural, one {# Backup-Zeitplan} other {# Backup-Zeitpläne}}.",
+      "description": "Mit <strong>{name}</strong> von {team} {count, plural, one {wird auch # Backup-Zeitplan} other {werden auch # Backup-Zeitpläne}} gelöscht.",
       "filesDeleted": "Die Backup-Dateien werden ebenfalls gelöscht, und danach lässt sich nichts mehr daraus wiederherstellen.",
       "filesStay": "Die Backup-Dateien bleiben auf dem Server, und nichts in {brand} kann sie wieder öffnen.",
       "offline": "Der Server ist offline, also bleiben seine Backup-Dateien dort und nichts in {brand} kann sie wieder öffnen.",
@@ -370,7 +370,7 @@
     },
     "role": {
       "title": "Servertyp",
-      "info": "Ein reiner Build-Server kompiliert für Apps auf deinen anderen Servern, damit die klein bleiben können.",
+      "info": "Ein reiner Build-Server baut die Apps, die auf deinen anderen Servern laufen, damit diese klein bleiben können.",
       "confirmTitle": "Servertyp ändern?",
       "stuckTitle": "Der Servertyp lässt sich nicht ändern",
       "confirm": "Typ ändern"
@@ -397,13 +397,13 @@
     },
     "timezone": {
       "title": "Zeitzone",
-      "info": "Die Zone, in der diese Maschine ihre eigene Zeit angibt. Nichts in {brand} richtet sich danach: Backups und Aufräumen laufen in UTC.",
+      "info": "Die Zeitzone, die diese Maschine für ihre eigene Uhr nutzt. In {brand} ändert sie nichts: Backups und Aufräumen laufen in UTC.",
       "fromAgent": "Vom Server-Agent gelesen"
     },
     "warnings": {
       "noDocker": "Dieser Server wurde ohne Docker installiert und kann daher nur Backups speichern. Führe den Installationsbefehl erneut aus, um das zu ändern.",
       "inUse": "Hier laufen noch {apps, plural, one {# App} other {# Apps}} und {databases, plural, one {# Datenbank} other {# Datenbanken}}. Verschiebe sie zuerst auf einen anderen Server.",
-      "noProxy": "Seine Apps laufen, aber ihre Domains antworten erst, wenn du den Installationsbefehl erneut ausführst."
+      "noProxy": "Seine Apps laufen, sind aber erst über ihre Domains erreichbar, wenn du den Installationsbefehl erneut ausführst."
     }
   },
   "overview": {
@@ -426,7 +426,7 @@
     "system": "System",
     "processor": "Prozessor",
     "processorValue": "{count, plural, one {# Kern} other {# Kerne}} · {arch}",
-    "uptime": "Laufzeit",
+    "uptime": "Betriebszeit",
     "hostUnavailable": "Server-Details nicht verfügbar",
     "moreDetails": "Mehr Details",
     "machine": {
@@ -447,16 +447,16 @@
   },
   "network": {
     "addressesTitle": "Adressen",
-    "addressesDescription": "Die Adressen, auf denen dieser Server antwortet. Gib einem Team eine eigene: Seine Apps veröffentlichen darauf Ports und gehen darüber ins Internet.",
+    "addressesDescription": "Die Adressen, unter denen dieser Server antwortet. Gib einem Team eine dedizierte: Seine Apps veröffentlichen darauf Ports und gehen darüber ins Internet.",
     "noAddresses": "Dieser Server hat noch keine Adresse gemeldet.",
-    "heldBy": "Gehört {team}",
-    "heldByApp": "Gehört {team}, für {app}",
+    "heldBy": "Vergeben an {team}",
+    "heldByApp": "Vergeben an {team} für {app}",
     "free": "Frei",
     "notOnServer": "Noch nicht auf diesem Server",
     "kindLabel": "Verwendung",
     "kind": {
       "shared": "Geteilt",
-      "dedicated": "Eigene",
+      "dedicated": "Dediziert",
       "none": "Nicht eingerichtet"
     },
     "give": "Einem Team geben",
@@ -467,16 +467,16 @@
     "takeBack": "Zurücknehmen",
     "takeBackTitle": "{address} zurücknehmen?",
     "takeBackDescription": "Die Apps von {team} nutzen wieder die geteilte Adresse des Servers. Auf {address} veröffentlichte Ports antworten nicht mehr.",
-    "addLabel": "Hinzuzufügende Adresse",
+    "addLabel": "Neue Adresse",
     "add": "Hinzufügen",
     "historyTitle": "Wer eine Adresse hatte",
     "noHistory": "Noch wurde keinem Team eine Adresse gegeben. Dieser Verlauf bleibt 24 Monate erhalten.",
     "heldSince": "Seit {from}",
     "heldFromTo": "{from} bis {to}",
-    "checkTitle": "Was die Apps der Kunden erreichen",
+    "checkTitle": "Was die Apps der Kunden erreichen können",
     "checkDescription": "Die letzte Prüfung wird geladen.",
     "notChecked": "Noch nicht geprüft.",
-    "findings": "Geprüft {when}: {count, plural, one {# Ziel antwortet} other {# Ziele antworten}}, die die Apps der Kunden nicht erreichen sollten.",
+    "findings": "Geprüft {when}: {count, plural, one {# Ziel antwortet, das} other {# Ziele antworten, die}} die Apps der Kunden nicht erreichen sollten.",
     "noFindings": "Geprüft {when}: Die Apps der Kunden erreichen nichts, was sie nicht sollten.",
     "checkAgain": "Erneut prüfen",
     "reachable": "Erreichbar",

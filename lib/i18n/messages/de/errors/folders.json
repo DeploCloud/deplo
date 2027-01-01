@@ -7,7 +7,7 @@
   },
   "intoItself": "Ein Ordner kann nicht in sich selbst oder einen seiner Unterordner verschoben werden",
   "reorderDenied": "Dir fehlt die Berechtigung, Ordner neu anzuordnen",
-  "nameClash": "`{name}` antwortet sowohl für {first} als auch für {second}, die dieser Umzug ins selbe Netzwerk bringt. Benenne es zuerst bei einem der beiden um.",
+  "nameClash": "Auf `{name}` antworten sowohl {first} als auch {second}, und mit diesem Verschieben kämen beide ins selbe Netzwerk. Ändere den Namen zuerst bei einem von beiden.",
   "access": {
     "manageDenied": "Dir fehlt die Berechtigung, diesen Ordner zu verwalten",
     "permissionInFolder": "Dir fehlt die Berechtigung „{permission}“ in diesem Ordner",

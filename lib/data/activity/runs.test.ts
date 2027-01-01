@@ -377,10 +377,10 @@ test("an entry names who acted: the person, the extension alone, or Deplo", asyn
         .map((r) => localizeActivity(r, "it"))
         .map((r) => [r.actor, r.message]),
       [
-        ["Utente eliminato", "Eseguita check"],
-        [DEFAULT_BRAND.name, "Rimossi i dati lasciati da un'estensione"],
-        [DEFAULT_BRAND.name, "Preparati i dati dell'estensione Uptime"],
-        ["Uptime", "Eseguito il cron job check"],
+        ["Utente eliminato", "Azione check eseguita"],
+        [DEFAULT_BRAND.name, "Dati lasciati da un'estensione rimossi"],
+        [DEFAULT_BRAND.name, "Dati dell'estensione Uptime preparati"],
+        ["Uptime", "Cron job check eseguito"],
       ],
     );
   });

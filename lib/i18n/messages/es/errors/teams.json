@@ -5,30 +5,30 @@
   "pictureUnsupported": "Imagen de equipo no compatible",
   "twoFactorSelfFirst": "Activa primero la verificación en dos pasos en tu propia cuenta, o te quedarías sin acceso.",
   "access": {
-    "beyondYours": "Solo puedes dar permisos que tú mismo tienes - no tienes “{permission}”",
+    "beyondYours": "Solo puedes dar permisos que tú también tengas: no tienes “{permission}”",
     "ownerMakesOwner": "Solo un propietario puede hacer propietario a alguien",
     "ownerChangesOwner": "Solo un propietario puede cambiar el acceso de otro propietario",
     "addYourself": "No puedes añadirte a ti mismo a un equipo. Pídeselo a otro administrador.",
     "alreadyMember": "Esa persona ya está en este equipo",
     "changeYourself": "No puedes cambiar tu propio acceso. Pídeselo a otro administrador.",
     "primaryOwner": "El acceso del propietario principal del equipo no se puede cambiar.",
-    "instanceOwner": "Esa cuenta es la propietaria de la instancia - solo su propietario puede cambiarla.",
+    "instanceOwner": "Esa es la cuenta del propietario de la instancia: solo esa persona puede cambiarla.",
     "notMember": "Esa persona no está en este equipo",
-    "teamWideOnly": "“{permission}” se aplica a todo el equipo, así que no se puede dar en un solo Project, carpeta o App",
-    "gone": "Uno de ellos ya no está en este equipo",
-    "notThereYourself": "Tú no tienes “{permission}” ahí, así que no puedes darlo"
+    "teamWideOnly": "“{permission}” se aplica a todo el equipo, así que no se puede dar para un solo Project, carpeta o App",
+    "gone": "Uno de los elementos elegidos ya no está en este equipo",
+    "notThereYourself": "Ahí no tienes “{permission}”, así que no puedes concederlo"
   },
   "ownership": {
     "alreadyYours": "Ya eres el propietario de este equipo",
-    "none": "Este equipo no tiene un propietario principal que transferir.",
+    "none": "Este equipo no tiene un propietario principal que pueda transferirlo.",
     "ownerOnly": "Solo el propietario principal del equipo puede transferir la propiedad",
     "notMember": "Esa persona no es miembro de este equipo",
-    "suspended": "No puedes ceder este equipo a una cuenta suspendida"
+    "suspended": "No puedes transferir este equipo a una cuenta suspendida"
   },
   "delete": {
-    "notActive": "El equipo que quieres eliminar ya no es el equipo activo - recarga e inténtalo de nuevo",
-    "forbidden": "No tienes permiso para eliminar este equipo - solo pueden hacerlo su propietario principal, con permiso para eliminar el equipo, o un administrador de la instancia",
-    "onlyTeam": "No puedes eliminar tu único equipo - crea otro equipo primero",
+    "notActive": "El equipo que quieres eliminar ya no es el activo. Recarga la página y vuelve a intentarlo.",
+    "forbidden": "No tienes permiso para eliminar este equipo: solo pueden hacerlo su propietario principal, si tiene permiso para eliminar el equipo, o un administrador de la instancia",
+    "onlyTeam": "No puedes eliminar tu único equipo. Crea otro primero.",
     "onlyTeamHosting": "No puedes eliminar tu único equipo. Pide a tu proveedor que lo cierre.",
     "lastApp": "No quedaría ninguna App en este equipo, así que el equipo se eliminaría con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad. Deja una App en el equipo o confirma que el equipo se puede eliminar.",
     "lastAppHosting": "No quedaría ninguna App en este equipo, así que el equipo se eliminaría con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo perderían su cuenta. Deja una App en el equipo o confirma que el equipo se puede eliminar."
@@ -45,22 +45,22 @@
   "hostingOnly": "Solo un {brand} de hosting puede definirlo.",
   "notSuspended": "Este equipo no está suspendido.",
   "suspended": {
-    "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus backups aún se pueden descargar.",
+    "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus copias de seguridad sí se pueden descargar.",
     "payUrlInvalid": "El enlace de pago debe ser una dirección https:// completa.",
     "payUrlTooLong": "El enlace de pago puede tener como máximo {max} caracteres."
   },
   "closing": {
     "cancelFirst": "Este equipo se está cerrando. Cancela el cierre antes de reactivarlo.",
-    "onlyTeam": "Este cierre te dejaría sin equipo. Crea primero otro equipo y vuelve a intentarlo.",
-    "adminOnlyTeam": "Este cierre dejaría a un administrador de la instancia sin equipo. Crea primero otro equipo para esa persona y vuelve a intentarlo."
+    "onlyTeam": "Con este cierre te quedarías sin equipo. Crea primero otro equipo y vuelve a intentarlo.",
+    "adminOnlyTeam": "Con este cierre, un administrador de la instancia se quedaría sin equipo. Crea primero otro equipo para esa persona y vuelve a intentarlo."
   },
   "ceiling": {
     "unknown": "“{capability}” no es un permiso",
-    "serverChoice": "En el plan de este equipo, los servidores se eligen por ti, así que aquí no se pueden elegir ni cambiar.",
-    "serverDestination": "En el plan de este equipo, las copias de seguridad no pueden guardarse en el disco de un servidor. Usa un destino S3."
+    "serverChoice": "En el plan de este equipo, los servidores se asignan por ti, así que aquí no se pueden elegir ni cambiar.",
+    "serverDestination": "En el plan de este equipo, las copias no se pueden guardar en el disco de un servidor. Usa un destino S3."
   },
   "quota": {
-    "outOfRange": "{field} debe estar entre {min} y {max}",
+    "outOfRange": "“{field}” debe estar entre {min} y {max}",
     "priority": "La prioridad debe ser baja, normal o alta.",
     "upgradeUrlInvalid": "El enlace para ampliar debe ser una dirección https:// completa de 2048 caracteres como máximo.",
     "overcommitRange": "Elige un número de 1 a {max}.",
@@ -76,11 +76,11 @@
     },
     "noRoom": "El plan de este equipo no cabe: {servers}.",
     "room": {
-      "noSpecs": "{server} aún no ha informado de su tamaño",
+      "noSpecs": "{server} aún no indicó su tamaño",
       "memory": "a {server} no le queda suficiente memoria",
       "disk": "a {server} no le queda suficiente espacio en disco",
       "cpu": "a {server} no le queda suficiente CPU",
-      "sharedUserIds": "{server} no puede mantener separados los usuarios de los contenedores de los clientes",
+      "sharedUserIds": "{server} no puede aislar entre sí a los usuarios de las Apps de tus clientes",
       "agentTooOld": "el agente del servidor {server} es demasiado antiguo",
       "unavailable": "{server} no se puede usar en este momento"
     }

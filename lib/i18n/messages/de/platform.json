@@ -15,7 +15,7 @@
     "changeAddress": "Adresse ändern",
     "moveTo": "Panel nach {url} umziehen?",
     "serveAt": "Panel unter {url} bereitstellen?",
-    "proxyRestarts": "Der Proxy startet neu: Seiten auf diesem Server sind ein paar Sekunden nicht erreichbar",
+    "proxyRestarts": "Der Proxy startet neu: Websites auf diesem Server sind ein paar Sekunden nicht erreichbar",
     "notPointingHere": "Zeigt nicht auf diesen Server"
   },
   "address": {
@@ -24,17 +24,17 @@
       "environment": "Vom Installer",
       "request": "Aus deinem Browser abgeleitet"
     },
-    "info": "Installationsbefehle, Deploy-Hooks und Einladungslinks werden aus dieser Adresse gebaut. Richte zuerst ihr DNS auf diesen Server.",
-    "required": "Gib die Adresse ein, unter der {brand} antwortet",
+    "info": "Installationsbefehle, Deploy-Hooks und Einladungslinks verwenden diese Adresse. Lass zuerst ihr DNS auf diesen Server zeigen.",
+    "required": "Gib die Adresse ein, unter der {brand} erreichbar ist",
     "tunnelNote": "Der Cloudflare Tunnel unten stellt das Panel bereit, daher wird seine Adresse dort geändert.",
-    "addServerHint": "Füge diesen Server unter Einstellungen → Server hinzu, dann sagt dir {brand}, auf welche Adresse er zeigen soll.",
-    "checking": "Prüfe, wohin diese Adresse zeigt",
+    "addServerHint": "Füge diesen Server unter Einstellungen → Server hinzu, dann kann {brand} dir sagen, auf welche Adresse sie zeigen muss.",
+    "checking": "Ziel dieser Adresse wird geprüft",
     "pointsHere": "zeigt auf diesen Server",
-    "resolvesElsewhere": "Sie löst woandershin auf",
-    "notResolving": "Sie löst noch nicht auf",
+    "resolvesElsewhere": "Sie zeigt woandershin",
+    "notResolving": "Sie wird noch nicht aufgelöst",
     "notHereYet": "{host} zeigt noch nicht auf diesen Server, das Panel öffnet sich dort also nicht",
     "moved": "Das Panel zieht zu {host} um",
-    "movedHint": "Öffne es dort in ein paar Sekunden und melde dich neu an.",
+    "movedHint": "Öffne es dort in ein paar Sekunden und melde dich erneut an.",
     "openMoved": "Öffnen",
     "answersWith": "Antwortet mit <mono>{ips}</mono>",
     "type": "Typ",
@@ -42,44 +42,44 @@
     "value": "Wert"
   },
   "backupAddress": {
-    "info": "Die generierte Adresse, die antwortet, wenn deine Domain es nicht tut. Ohne sie braucht die Rettung eines Panels mit kaputter Domain einen Befehl auf dem Server, per SSH.",
-    "noServer": "Füge diesen Server unter Einstellungen → Server hinzu, dann erzeugt {brand} eine.",
+    "info": "Die generierte Adresse, unter der das Panel erreichbar bleibt, wenn deine Domain ausfällt. Ohne sie brauchst du dann einen Befehl auf dem Server, per SSH.",
+    "noServer": "Füge diesen Server unter Einstellungen → Server hinzu, dann generiert {brand} eine.",
     "ownAddress": "Das ist gerade die eigene Adresse des Panels. Gib ihm zuerst eine Domain.",
     "confirmTitle": "Ersatzadresse ausschalten?",
-    "confirmBody": "Das Panel antwortet unter <strong>{host} und nirgendwo sonst</strong>.",
-    "consequence": "Fällt diese Domain, ihr DNS oder ihr Zertifikat aus, führt der Weg zurück über einen Befehl auf dem Server, per SSH.",
+    "confirmBody": "Das Panel ist dann unter <strong>{host} und nirgendwo sonst</strong> erreichbar.",
+    "consequence": "Fällt diese Domain, ihr DNS oder ihr Zertifikat aus, kommst du nur mit einem Befehl auf dem Server wieder hinein, per SSH.",
     "confirm": "Ausschalten"
   },
   "https": {
     "unencrypted": "Wer sich anmeldet, sendet sein Passwort unverschlüsselt.",
-    "untrusted": "Der Browser erkennt das Zertifikat nicht an. Mit einer eigenen Domain schon."
+    "untrusted": "Der Browser vertraut dem Zertifikat nicht. Mit einer eigenen Domain schon."
   },
   "tunnel": {
-    "info": "Cloudflare leitet den Verkehr des Panels über eine Verbindung, die dieser Server öffnet, so funktioniert das Panel hinter einem Router zu Hause oder im Büro.",
-    "unchanged": "Die Adresse bleibt, und Cloudflare übernimmt ihren Verkehr.",
+    "info": "Cloudflare leitet den Traffic des Panels über eine Verbindung, die dieser Server aufbaut. So funktioniert das Panel auch hinter einem Router zu Hause oder im Büro.",
+    "unchanged": "Die Adresse bleibt, und ihr Traffic läuft dann über Cloudflare.",
     "turnOff": "Tunnel ausschalten",
     "turnOn": "Tunnel einschalten",
     "moved": "Das Panel ist nach {url} umgezogen",
-    "noteOffReach": "Diese Adresse muss diesen Server aus dem Internet erreichen, sonst bleibt das Panel am Tunnel",
+    "noteOffReach": "Diese Adresse muss aus dem Internet zu diesem Server führen, sonst bleibt das Panel am Tunnel",
     "noteOffDeletes": "{brand} löscht den Tunnel und seinen DNS-Eintrag bei Cloudflare",
     "noteOnCreates": "{brand} legt den Tunnel bei Cloudflare an und richtet {host} darauf",
     "theAddress": "die Adresse",
-    "unknown": "Cloudflare hat nicht gesagt, wie es dem Tunnel geht.",
+    "unknown": "Cloudflare hat keinen Status für den Tunnel gemeldet.",
     "down": "Der Tunnel ist nicht verbunden. Prüfe, ob dieser Server das Internet erreicht.",
     "setup": {
       "titleChange": "Adresse des Tunnels ändern",
       "titleNew": "Panel über Cloudflare bereitstellen",
       "description": "{brand} legt den Tunnel und seinen DNS-Eintrag in deinem Cloudflare-Konto an.",
       "hostInfo": "Ein Name in einer Domain deines Cloudflare-Kontos. {brand} richtet ihn auf den Tunnel.",
-      "tokenInfo": "{brand} speichert ihn verschlüsselt und nutzt ihn, um den Tunnel anzulegen, zu prüfen und zu löschen.",
+      "tokenInfo": "{brand} speichert es verschlüsselt und nutzt es, um den Tunnel anzulegen, zu prüfen und zu löschen.",
       "token": "Cloudflare-API-Token",
       "keepToken": "Leer lassen, um das gespeicherte zu behalten",
-      "tokenNeeds": "Braucht Cloudflare Tunnel: Edit und DNS: Edit. <link>Einen erstellen</link>"
+      "tokenNeeds": "Braucht „Cloudflare Tunnel: Edit“ und „DNS: Edit“. <link>Token erstellen</link>"
     },
     "off": {
       "title": "Cloudflare Tunnel ausschalten?",
-      "description": "Das Panel zieht auf die Adresse unten um, und <strong>Cloudflare leitet seinen Verkehr nicht mehr</strong>.",
-      "hostInfo": "Standardmäßig seine Ersatzadresse. Eine Domain geht auch, sobald ihr DNS auf diesen Server zeigt.",
+      "description": "Das Panel zieht auf die Adresse unten um, und <strong>sein Traffic läuft nicht mehr über Cloudflare</strong>.",
+      "hostInfo": "Standardmäßig die Ersatzadresse des Panels. Eine Domain geht auch, sobald ihr DNS auf diesen Server zeigt.",
       "hostLabel": "Panel umziehen nach"
     }
   },
@@ -98,44 +98,44 @@
     "unchanged": "Unter dieser Adresse antwortet das Panel bereits, also ändert sich nichts.",
     "everything": "Alles, was an der alten Adresse hängt, funktioniert dort nicht mehr.",
     "nothingTied": "Auf dieser Instanz hängt noch nichts an der alten Adresse.",
-    "getBackIn": "Du kommst immer wieder rein über <mono>{url}</mono>",
+    "getBackIn": "Über <mono>{url}</mono> kommst du immer wieder hinein",
     "rows": {
-      "passkeys": "{passkeys, plural, one {# Passkey} other {# Passkeys}} auf {people, plural, one {# Konto} other {# Konten}} funktionieren nicht mehr - alle registrieren einen neuen",
+      "passkeys": "{passkeys, plural, one {# Passkey} other {# Passkeys}} auf {people, plural, one {# Konto} other {# Konten}} {passkeys, plural, one {funktioniert} other {funktionieren}} nicht mehr - alle registrieren neue",
       "deployHooks": "{count, plural, one {# Deploy-Hook behält} other {# Deploy-Hooks behalten}} die alte Adresse - kopiere jede URL neu aus den App-Einstellungen",
       "inviteLinks": "{count, plural, one {# Einladungslink zeigt} other {# Einladungslinks zeigen}} auf die alte Adresse - kopiere und sende sie neu",
       "push": "{count, plural, one {# Benachrichtigungs-Abo endet} other {# Benachrichtigungs-Abos enden}} - jede Person schaltet sie wieder ein",
       "mcp": "{count, plural, one {# verbundener KI-Client muss} other {# verbundene KI-Clients müssen}} sich neu verbinden",
       "servers": "{count, plural, one {# Server wartet} other {# Server warten}} noch auf den Installationsbefehl - erzeuge ihn neu",
-      "sessions": "{sessions, plural, one {# Anmeldung} other {# Anmeldungen}} auf {people, plural, one {# Konto} other {# Konten}} enden - alle melden sich neu an, du auch"
+      "sessions": "{sessions, plural, one {# Anmeldung} other {# Anmeldungen}} auf {people, plural, one {# Konto} other {# Konten}} {sessions, plural, one {endet} other {enden}} - alle melden sich neu an, du auch"
     }
   },
   "updates": {
-    "safeInfo": "{product} sichert zuerst seine Datenbank, behält jede Einstellung und stellt die alte Version wieder her, wenn die neue scheitert.",
+    "safeInfo": "{product} sichert zuerst seine Datenbank, behält alle Einstellungen und stellt die alte Version wieder her, wenn die neue scheitert.",
     "commitTarget": "Commit {sha}",
     "confirmTitle": "{product} auf {target} aktualisieren?",
     "confirmTitleFleet": "{product} auf {target} aktualisieren, danach {count, plural, one {seinen Server} other {seine # Server}}?",
     "confirmDev": "Die Maschine, auf der {product} läuft, <strong>baut den Commit</strong> und startet dann das Panel neu. Das dauert einige Minuten.",
     "confirmRelease": "Die Maschine, auf der {product} läuft, lädt die neue Version und startet das Panel neu. Das dauert etwa eine <strong>Minute</strong>.",
-    "confirmConsequence": "Das Dashboard ist während des Neustarts nicht erreichbar. Deployte Apps, Seiten und Datenbanken laufen weiter.",
+    "confirmConsequence": "Das Dashboard ist während des Neustarts nicht erreichbar. Deployte Apps, Websites und Datenbanken laufen weiter.",
     "update": "Aktualisieren",
     "tryAgainIn": "Erneut versuchen in {time}",
     "checking": "Wird geprüft",
     "whatChanged": "Was sich geändert hat",
     "updateLog": "Update-Protokoll",
-    "stranded": "<strong>{name}</strong> ist offline und bleibt unbenutzbar, bis sein Server-Agent aktualisiert ist.",
-    "strandedOn": "<strong>{name}</strong> ist offline mit Server-Agent v{version} und bleibt unbenutzbar, bis er aktualisiert ist.",
+    "stranded": "<strong>{name}</strong> ist offline und bleibt nicht nutzbar, bis sein Server-Agent aktualisiert ist.",
+    "strandedOn": "<strong>{name}</strong> ist offline mit Server-Agent v{version} und bleibt nicht nutzbar, bis er aktualisiert ist.",
     "strandedExtension": {
       "min": "<strong>{name}</strong> wird gestoppt: Sie braucht {product} {version} oder neuer. Ihre Daten bleiben erhalten.",
-      "max": "<strong>{name}</strong> wird gestoppt: Sie läuft bis {product} {version}. Ihre Daten bleiben erhalten.",
+      "max": "<strong>{name}</strong> wird gestoppt: Sie läuft nur bis {product} {version}. Ihre Daten bleiben erhalten.",
       "api": "<strong>{name}</strong> wird gestoppt: Sie braucht Version {version} der Erweiterungs-API. Ihre Daten bleiben erhalten."
     },
-    "refused": "Das Update auf {product} {version} wurde nicht installiert",
-    "refusedAny": "Ein Update wurde nicht installiert",
+    "refused": "Das Update auf {product} {version} ließ sich nicht installieren",
+    "refusedAny": "Ein Update ließ sich nicht installieren",
     "readFirst": "Bevor du auf {version} aktualisierst",
-    "manual": "Führe ihn auf der Maschine aus, auf der {product} läuft. Deine Apps laufen weiter.",
+    "manual": "Führe den Befehl auf der Maschine aus, auf der {product} läuft. Deine Apps laufen weiter.",
     "hero": {
       "stalled": "Das Update hat nicht geklappt",
-      "stillOnLog": "{product} ist noch auf {version}. Die Maschine hat den Lauf nach {log} geschrieben.",
+      "stillOnLog": "{product} ist noch auf {version}. Das Protokoll liegt auf der Maschine unter {log}.",
       "stillOn": "{product} ist noch auf {version}.",
       "startedBy": "{actor} hat es gestartet.",
       "automatic": "Ein automatisches Update.",
@@ -150,19 +150,19 @@
       },
       "couldNotUpdate": "{product} konnte sich nicht aktualisieren",
       "couldNotCheck": "Updates konnten nicht geprüft werden",
-      "historyFailed": "Der Versionsverlauf wurde nicht geladen.",
-      "youreOn": "Du bist auf {version}.",
+      "historyFailed": "Der Versionsverlauf konnte nicht geladen werden.",
+      "youreOn": "Du nutzt {version}.",
       "commitBlocked": "Commit {sha} kann noch nicht installiert werden",
       "gettingReady": "Vorbereitung auf das nächste Update",
       "cantInstall": "{product} {version} kann noch nicht installiert werden",
       "devOff": "Schalte den Entwicklermodus ein, um neue Commits zu bekommen",
-      "devOffLine": "Stell in Allgemein den Kanal auf Canary und klick dann in Über {product} zehnmal auf die Version. Oder warte auf die nächste Version.",
-      "needsAttention": "Ein Server braucht Aufmerksamkeit",
+      "devOffLine": "Stell unter „Allgemein“ den Kanal auf „Canary“ und klicke dann unter „Über {product}“ zehnmal auf die Version. Oder warte auf die nächste Version.",
+      "needsAttention": "Ein Server braucht deine Aufmerksamkeit",
       "updatingServers": "Deine Server werden aktualisiert",
-      "serversOn": "Server auf der neuesten Version: {done} von {total, plural, other {#}}.",
+      "serversOn": "{done} von {total, plural, one {# Server} other {# Servern}} auf der neuesten Version.",
       "devNone": "Auf {branch} gibt es noch nichts zu installieren.",
       "devNewest": "Das Neueste auf {branch}.",
-      "devNewer": "Weiter als {branch}.",
+      "devNewer": "Neuer als {branch}.",
       "label": {
         "ok": "Aktuell",
         "new": "Neue Version",
@@ -179,7 +179,7 @@
     "secondsLeft": "{count, plural, one {Noch etwa # Sekunde} other {Noch etwa # Sekunden}}",
     "minutesLeft": "{count, plural, one {Noch etwa # Minute} other {Noch etwa # Minuten}}",
     "updateNow": "Jetzt aktualisieren",
-    "readNotes": "Notizen lesen",
+    "readNotes": "Versionshinweise lesen",
     "whatsNew": "Neuigkeiten",
     "seeAll": "Alles ansehen",
     "history": "Versionsverlauf",
@@ -190,7 +190,7 @@
   "changelog": {
     "unreadable": "Der Versionsverlauf konnte nicht gelesen werden",
     "empty": "Noch keine Versionen",
-    "emptyBody": "{product} veröffentlicht seine Versionshinweise auf GitHub. Bisher wurde nichts getaggt.",
+    "emptyBody": "{product} veröffentlicht seine Versionshinweise auf GitHub. Bisher ist keine Version erschienen.",
     "saved": "{error} Gezeigt werden die Versionshinweise, die {product} zuletzt gespeichert hat.",
     "installed": "Installiert",
     "available": "Update verfügbar",
@@ -204,23 +204,23 @@
   },
   "updateLog": {
     "title": "Update-Protokoll",
-    "description": "Jedes Update von {product} der letzten 90 Tage, in der Zeit von <strong>{tz}</strong>.",
+    "description": "Jedes Update von {product} der letzten 90 Tage, in der Zeitzone <strong>{tz}</strong>.",
     "loading": "Update-Protokoll wird geladen",
     "empty": "Noch keine Updates",
-    "emptyBody": "Jedes Update von {product} erscheint hier – wer es gestartet hat und wie es lief.",
+    "emptyBody": "Jedes Update von {product} erscheint hier: wer es gestartet hat und wie es lief.",
     "by": {
       "automatic": "Automatisch",
       "installer": "Installer",
       "button": "Update-Button"
     },
     "outcome": {
-      "running": "Update auf {version}",
+      "running": "Update auf {version} läuft",
       "updated": "Auf {version} aktualisiert",
-      "rolledBack": "{version} zurückgerollt",
+      "rolledBack": "{version} zurückgenommen",
       "failed": "{version} nicht installiert",
-      "skipped": "Installation von {version} aufgeschoben",
+      "skipped": "Mit Installation von {version} gewartet",
       "postponed": "{version} verschoben",
-      "held": "{version} braucht dich"
+      "held": "{version} wartet auf dich"
     },
     "today": "Heute",
     "yesterday": "Gestern",
@@ -240,7 +240,7 @@
     },
     "canaryTitle": "Canary-Versionen einschalten?",
     "canaryBody": "Ab jetzt erscheint <strong>jede neue Version von {product}</strong> als Update, bevor sie als stabil markiert ist.",
-    "canaryConsequence": "Canary-Versionen können instabil sein und das Panel oder einen Server-Agent kaputt machen. Nicht für die Produktion empfohlen.",
+    "canaryConsequence": "Canary-Versionen können instabil sein und das Panel oder einen Server-Agent lahmlegen. Nicht für die Produktion empfohlen.",
     "canaryConfirm": "Canary-Versionen einschalten",
     "branch": {
       "title": "Branch",
@@ -258,20 +258,20 @@
     "changeSchedule": "Zeitplan ändern",
     "line": {
       "provider": "Wer diese Installation betreibt, verwaltet die Updates von {product}.",
-      "canary": "Canary-Versionen werden nur installiert, wenn du auf Aktualisieren klickst.",
+      "canary": "Canary-Versionen werden nur installiert, wenn du auf „Aktualisieren“ klickst.",
       "host": "{product} kann sich auf dieser Maschine nicht selbst aktualisieren.",
-      "off": "Aus. Neue Versionen werden installiert, wenn du auf Aktualisieren klickst.",
+      "off": "Ausgeschaltet. Neue Versionen werden installiert, wenn du auf „Aktualisieren“ klickst.",
       "byHand": "{version} muss von Hand installiert werden.",
       "installs": "{version} installiert sich {when} ({timezone}).",
       "postponed": "{times, plural, one {Einmal} other {# Mal}} verschoben, zuletzt von {name}.",
       "nextCheck": "Nächste Prüfung {when} ({timezone}).",
-      "on": "An.",
+      "on": "Eingeschaltet.",
       "prerelease": "Neue Versionen werden installiert, sobald sie erscheinen und nichts läuft."
     },
     "force": {
       "title": "Automatische Updates trotzdem einschalten?",
-      "body": "Canary-Versionen, und Commits im Entwicklermodus, <strong>installieren sich selbst, sobald sie erscheinen</strong>, Tag und Nacht.",
-      "consequence": "Auf eigene Gefahr: Eine Version kann deine bestehende Konfiguration, das Panel oder einen Server-Agent kaputt machen. Nicht empfohlen.",
+      "body": "Canary-Versionen und Commits im Entwicklermodus <strong>installieren sich selbst, sobald sie erscheinen</strong>, bei Tag und Nacht.",
+      "consequence": "Auf eigene Gefahr: Eine Version kann deine Konfiguration, das Panel oder einen Server-Agent lahmlegen. Nicht empfohlen.",
       "confirm": "Risiko akzeptieren und einschalten",
       "done": "Automatische Updates sind eingeschaltet"
     },
@@ -282,7 +282,7 @@
       "hourInfo": "Prüft um {first}, {second} und {last}.",
       "timezone": "Zeitzone",
       "timezoneInfo": "Anfangs die Zeitzone der Maschine, auf der {product} läuft.",
-      "moved": "Automatische Updates verschoben"
+      "moved": "Zeitplan der automatischen Updates geändert"
     },
     "at": {
       "today": "heute um {time}",
@@ -292,13 +292,13 @@
   },
   "fleet": {
     "paused": "Updates bei {name} gestoppt: Sein neuer Server-Agent blieb nicht online, daher behalten die anderen Server ihre Version.",
-    "behindAll": "{product} aktualisiert jeden davon selbst und wiederholt ein fehlgeschlagenes Update 24 Stunden lang.",
+    "behindAll": "{product} aktualisiert sie alle selbst und wiederholt ein fehlgeschlagenes Update 24 Stunden lang.",
     "behindSome": "{product} aktualisiert die erreichbaren Server selbst und wiederholt ein fehlgeschlagenes Update 24 Stunden lang. Jede Zeile sagt, was die anderen brauchen.",
-    "behindNone": "{product} erreicht diese Server nicht, um sie zu aktualisieren. Jede Zeile zeigt, wie du den jeweiligen Server wieder online bringst.",
+    "behindNone": "{product} erreicht diese Server nicht, um sie zu aktualisieren. Jede Zeile sagt, was einen zurückholt.",
     "readMore": "Mehr lesen",
     "behindTitle": "{count, plural, one {# Server ist} other {# Server sind}} hinter v{version}",
     "isOn": "ist auf v{version}",
-    "noVersion": "hat keine Agent-Version",
+    "noVersion": "meldet keine Server-Agent-Version",
     "manage": "Verwalten"
   },
   "about": {
@@ -309,7 +309,7 @@
     "unknown": "Unbekannt",
     "source": "Quellcode",
     "licenses": "Open-Source-Lizenzen",
-    "failed": "Die Lizenzliste wurde nicht geladen",
+    "failed": "Die Lizenzliste konnte nicht geladen werden",
     "failedBody": "{product} konnte sie gerade nicht lesen."
   },
   "licenses": {
@@ -327,7 +327,7 @@
   "facts": {
     "runsOn": "Läuft auf",
     "agent": "Server-Agent",
-    "notAdded": "Server nicht hinzugefügt",
+    "notAdded": "Nicht als Server hinzugefügt",
     "profile": "Profil",
     "profiles": {
       "standard": "Standard",
@@ -360,11 +360,11 @@
     "perApp": "pro App",
     "logs": {
       "title": "Logs",
-      "info": "Wie weit eine Log-Seite zurückreichen kann. Logs rotieren nach Größe, ein älteres Fenster kann also leer zurückkommen."
+      "info": "Wie weit eine Log-Seite zurückreichen kann. Logs werden nach Größe rotiert, ein älterer Zeitraum kann also leer sein."
     },
     "deployments": {
       "title": "Deployments",
-      "info": "Frühere jeder App, mit ihren Build-Logs. Das aktive und die, auf die du zurückrollen kannst, bleiben immer."
+      "info": "Frühere Deployments jeder App, mit ihren Build-Logs. Das aktive und alle, auf die ein Rollback möglich ist, bleiben immer erhalten."
     },
     "activity": {
       "title": "Aktivität",
@@ -382,8 +382,8 @@
   },
   "usage": {
     "title": "Nutzungsstatistiken",
-    "info": "Wenn ausgeschaltet, wird der nächste Bericht gestoppt und die Instanz-ID gelöscht; ein erneutes Einschalten beginnt also einen Verlauf, der sich nicht mit dem alten verbinden lässt.",
-    "description": "Ein anonymer Bericht pro Tag mit Versionen, Zahlen und Funktionsschaltern, und nichts, was diese Instanz benennt.",
+    "info": "Ausschalten stoppt den nächsten Bericht und löscht die Instanz-ID. Erneutes Einschalten beginnt einen neuen Verlauf, der sich nicht mit dem alten verbinden lässt.",
+    "description": "Ein anonymer Bericht pro Tag: Versionen, Anzahlen und welche Funktionen eingeschaltet sind. Nichts darin identifiziert diese Instanz.",
     "forcedOff": "Durch die Installation ausgeschaltet",
     "lastSent": "Zuletzt gesendet: {when}",
     "never": "Nie",
@@ -391,7 +391,7 @@
     "noReport": "Kein Bericht",
     "preview": {
       "title": "Was gesendet würde",
-      "description": "Der Bericht, wie er gerade aussieht, aus Live-Daten. <strong>Nichts darin benennt diese Instanz.</strong>",
+      "description": "Der Bericht, wie er gerade aussieht, aus Live-Daten. <strong>Nichts darin identifiziert diese Instanz.</strong>",
       "instanceId": "Instanz-ID:",
       "assigned": "wird beim ersten Senden vergeben",
       "building": "Bericht wird erstellt"
@@ -413,14 +413,14 @@
     "allow": "KI-Agenten erlauben",
     "description": "Mitglieder können hier ihre eigenen KI-Agenten verbinden.",
     "count": "{count, plural, =0 {Noch keine Agenten.} one {# Agent verbunden.} other {# Agenten verbunden.}}",
-    "connect": "Verbinde deinen"
+    "connect": "Deinen verbinden"
   },
   "registrationLink": {
     "title": "Registrierungslink",
     "revoked": "Link widerrufen",
-    "joins": "tritt {teams} bei",
-    "joinsPreassigned": "tritt vorab zugewiesenen Teams bei",
-    "ownTeam": "erstellt ein eigenes Team",
+    "joins": "Beitritt zu {teams}",
+    "joinsPreassigned": "Beitritt zu vorab zugewiesenen Teams",
+    "ownTeam": "mit eigenem Team",
     "createdBy": "Erstellt von {name} · {scope}",
     "revoke": "Widerrufen",
     "copy": "Registrierungslink kopieren",
@@ -429,7 +429,7 @@
     "expiredHint": "Dieser Link ist abgelaufen. Widerrufe ihn und erstelle einen neuen.",
     "oldHint": "Dieser Link wurde erstellt, bevor Links erneut angezeigt werden konnten. Widerrufe ihn und erstelle einen neuen.",
     "expired": "Abgelaufen {ago} - erstelle einen neuen Link",
-    "expires": "Läuft ab in <b>{left}</b> · {at}",
+    "expires": "Läuft in <b>{left}</b> ab · {at}",
     "atToday": "heute, {day} um {time}",
     "atTomorrow": "morgen, {day} um {time}",
     "atDay": "{day} um {time}"
@@ -445,15 +445,15 @@
     "email": "E-Mail",
     "name": {
       "title": "Name",
-      "description": "In Seitentiteln, E-Mails und jeder Meldung. Leer bleibt es {product}."
+      "description": "In Seitentiteln, E-Mails und jeder Meldung. Leer lassen, um {product} zu behalten."
     },
     "logoLight": {
       "title": "Helles Logo",
-      "description": "Seitenleiste und Anmeldung im hellen Design, und E-Mails."
+      "description": "Für Seitenleiste und Anmeldung im hellen Design und für E-Mails."
     },
     "logoDark": {
       "title": "Dunkles Logo",
-      "description": "Seitenleiste und Anmeldung im dunklen Design. Ohne eins erscheint das helle."
+      "description": "Für Seitenleiste und Anmeldung im dunklen Design. Fehlt es, erscheint das helle Logo."
     },
     "icon": {
       "title": "Symbol",
@@ -489,15 +489,15 @@
     },
     "docsLinks": {
       "title": "Links zum Handbuch",
-      "description": "Jedes „Mehr erfahren“ öffnet das Handbuch von {product}. Wenn ausgeschaltet, werden alle ausgeblendet."
+      "description": "Jedes „Mehr erfahren“ öffnet das Handbuch von {product}. Ausschalten, um alle auszublenden."
     },
     "upload": "Hochladen",
     "replace": "Ersetzen",
     "remove": "Entfernen",
     "problem": {
-      "nameTooLong": "Der Name darf höchstens {max} Zeichen haben",
-      "textTooLong": "Dieses Feld darf höchstens {max} Zeichen haben",
-      "signatureTooLong": "Die Signatur darf höchstens {max} Zeichen haben",
+      "nameTooLong": "Der Name darf höchstens {max} Zeichen lang sein",
+      "textTooLong": "Dieses Feld darf höchstens {max} Zeichen enthalten",
+      "signatureTooLong": "Die Signatur darf höchstens {max} Zeichen lang sein",
       "badUrl": "„{url}“ ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
       "badAddress": "„{address}“ ist keine E-Mail-Adresse"
     }
@@ -509,8 +509,8 @@
   },
   "email": {
     "title": "E-Mail-Versand",
-    "description": "Wie {brand} eigene E-Mails verschickt. Absender, Signatur und Logo stehen im Tab Branding.",
-    "info": "Teams behalten ihre eigenen E-Mail-Benachrichtigungen. Von hier schreibt die Plattform selbst.",
+    "description": "Wie {brand} eigene E-Mails verschickt. Absender, Signatur und Logo stehen im Tab „Branding“.",
+    "info": "Teams behalten ihre eigenen E-Mail-Benachrichtigungen. Von dieser Adresse schreibt die Plattform selbst.",
     "off": "Aus",
     "test": "Test-E-Mail senden",
     "testSent": "Test-E-Mail an {email} gesendet"
@@ -523,14 +523,14 @@
     "loadFailed": "Erweiterungen konnten nicht geladen werden",
     "unverified": "Nicht verifiziert",
     "unverifiedHint": "Nicht vom Marketplace signiert: Sie wurde von Hand hochgeladen.",
-    "profile": "Teil dieses {brand} für Hosting",
+    "profile": "Teil dieses Hosting-{brand}",
     "developmentKey": "Entwicklungsschlüssel",
     "developmentKeyHint": "Mit dem Schlüssel eines Test-Builds signiert, nicht mit dem eines Releases.",
     "incompatible": "Inkompatibel",
     "incompatibleHint": "Diese Version von {brand} kann sie nicht ausführen",
     "incompatibleBody": {
       "min": "Sie braucht {brand} {version} oder neuer. Ihr Code und ihre Seiten sind aus, ihre Daten bleiben erhalten. Aktualisiere {brand}, um sie zurückzuholen.",
-      "max": "Sie läuft bis {brand} {version}. Ihr Code und ihre Seiten sind aus, ihre Daten bleiben erhalten. Lade eine neuere Version von ihr hoch oder deinstalliere sie.",
+      "max": "Sie läuft nur bis {brand} {version}. Ihr Code und ihre Seiten sind aus, ihre Daten bleiben erhalten. Lade eine neuere Version von ihr hoch oder deinstalliere sie.",
       "api": "Sie braucht Version {version} der Erweiterungs-API, die {brand} nicht mehr hat. Ihr Code und ihre Seiten sind aus, ihre Daten bleiben erhalten. Lade eine neuere Version von ihr hoch oder deinstalliere sie."
     },
     "uninstall": "Deinstallieren",
@@ -550,11 +550,11 @@
     "checking": "{file} wird geprüft",
     "tooLarge": "das Archiv ist {size} groß, über {max}",
     "chooseAnother": "Andere Datei wählen",
-    "drop": "Lass die .depx los, um sie hochzuladen",
+    "drop": "Lege die .depx-Datei ab, um sie hochzuladen",
     "failed": {
       "size": "Größenprüfung fehlgeschlagen",
       "paths": "Pfadprüfung fehlgeschlagen",
-      "checksums": "Prüfsummenprüfung fehlgeschlagen",
+      "checksums": "Prüfung der Prüfsummen fehlgeschlagen",
       "signature": "Signaturprüfung fehlgeschlagen",
       "manifest": "Manifest-Prüfung fehlgeschlagen",
       "static": "Prüfung der statischen Dateien fehlgeschlagen",
@@ -567,9 +567,9 @@
       "unverifiedTitle": "Nicht verifiziertes Paket",
       "unverifiedBody": "Der Marketplace hat es nicht signiert. Installiere es nur, wenn du der Herkunft der Datei vertraust.",
       "permissions": "Was sie darf",
-      "noPermissions": "Sie fragt keine Berechtigungen an.",
+      "noPermissions": "Sie verlangt keine Berechtigungen.",
       "functions": "Wer ihre Funktionen nutzen kann",
-      "functionsHint": "Die Standardrollen jedes Teams erhalten sie bei der Installation. Ändere sie später unter Rollen.",
+      "functionsHint": "Die Standardrollen jedes Teams erhalten sie bei der Installation. Ändere sie später unter „Rollen“.",
       "reach": {
         "resource": "Eine App, eine Datenbank oder ein Project",
         "team": "Ganzes Team",
@@ -595,7 +595,7 @@
       "pausedTitle": "Nach wiederholten Fehlern pausiert",
       "retry": "Automatischer neuer Versuch {when}.",
       "resume": "Wieder einschalten",
-      "resumed": "{name} ist wieder an"
+      "resumed": "{name} ist wieder eingeschaltet"
     },
     "removedData": {
       "meta": "{size} · entfernt {when}",
@@ -611,7 +611,7 @@
       "appsCreate": "Erstellt Apps",
       "appsDeploy": "Deployt deine Apps",
       "appsRollback": "Setzt deine Apps auf ein früheres Deployment zurück",
-      "appsControl": "Startet, stoppt und startet deine Apps neu",
+      "appsControl": "Startet und stoppt deine Apps und startet sie neu",
       "appsConfigure": "Ändert die Einstellungen deiner Apps",
       "appsDelete": "Löscht Apps",
       "appsMove": "Verschiebt Apps zwischen Ordnern, Projects und Teams",
@@ -622,17 +622,17 @@
       "domainsRead": "Liest deine Domains",
       "domainsWrite": "Fügt Domains hinzu und entfernt sie",
       "basicAuth": "Schützt deine Apps mit einem Passwort",
-      "envRead": "Liest die Namen deiner Variablen, Werte verborgen",
+      "envRead": "Liest die Namen deiner Variablen, Werte bleiben verborgen",
       "envWrite": "Ändert und löscht deine Variablen",
       "databasesRead": "Liest deine Datenbanken",
       "databasesCreate": "Erstellt Datenbanken",
       "databasesConfigure": "Ändert Datenbank-Einstellungen",
-      "databasesControl": "Startet, stoppt und startet Datenbanken neu",
+      "databasesControl": "Startet und stoppt Datenbanken und startet sie neu",
       "databasesDelete": "Löscht Datenbanken mit ihren Daten",
       "databasesConsole": "Öffnet eine Datenbank-Konsole",
       "backupsRead": "Liest deine Backups",
       "backupsRun": "Führt Backups aus und plant sie",
-      "backupsRestore": "Stellt Backups über den aktuellen Daten wieder her",
+      "backupsRestore": "Stellt Backups wieder her und überschreibt dabei aktuelle Daten",
       "backupsDelete": "Löscht Backups",
       "foldersWrite": "Erstellt und ordnet Ordner",
       "foldersDelete": "Löscht Ordner",
@@ -654,7 +654,7 @@
       "fetch": "Ruft {host} auf",
       "fetchConfigurable": "Ruft die Adresse aus „{setting}“ auf",
       "events": "Wird benachrichtigt, wenn {event} eintritt",
-      "slot": "Zeigt im Panel · {place}",
+      "slot": "Erscheint im Panel · {place}",
       "unknown": "{name}"
     },
     "update": {
@@ -664,15 +664,15 @@
       "asksMoreTitle": "Sie verlangt mehr als vorher",
       "asksMoreBody": "Bis du aktualisierst, bleibt {from} installiert und läuft weiter.",
       "asksMoreBecause": "Was mehr verlangt:",
-      "reloaded": "Jemand hat {name} bereits auf {version} aktualisiert. {brand} prüft die Datei erneut gegen {version}.",
+      "reloaded": "Jemand hat {name} bereits auf {version} aktualisiert. {brand} vergleicht die Datei jetzt mit {version}.",
       "nothingMore": "Sie verlangt nichts Neues. Bis du aktualisierst, bleibt {from} installiert.",
       "onlyCode": "Sie verlangt nichts Neues: Nur ihr Code ändert sich. Bis du aktualisierst, bleibt {from} installiert.",
       "added": "Was hinzukommt",
       "changed": "Was sich ändert",
       "removed": "Was wegfällt",
-      "takenFromAll": "Aus allen Rollen und Mitgliedern entfernt",
-      "quota": "Darf bis zu {after} MB Daten behalten, vorher {before} MB",
-      "settingsTitle": "Sie braucht ihre Einstellungen",
+      "takenFromAll": "Allen Rollen und Mitgliedern entzogen",
+      "quota": "Darf bis zu {after} MB Daten speichern, vorher {before} MB",
+      "settingsTitle": "Ihr fehlen Einstellungen",
       "settingsBody": "Fülle nach dem Update {labels} in ihren Einstellungen aus. Bis dahin funktioniert sie vielleicht nicht.",
       "wasLabel": "Vorher „{label}“",
       "before": "Vorher:",
@@ -705,14 +705,14 @@
       "missingTitle": "Sie wartet auf ihre Einstellungen",
       "missingBody": "Fülle {labels} aus, damit sie funktioniert.",
       "open": "Einstellungen öffnen",
-      "webhookInfo": "Füge sie in den Dienst ein, der sie aufruft. Jeder mit dieser Adresse kann das.",
+      "webhookInfo": "Füge die Adresse in den Dienst ein, der die Erweiterung aufruft. Wer sie hat, kann das.",
       "webhookCopy": "Adresse kopieren",
       "webhookShow": "Adresse anzeigen",
       "webhookHide": "Adresse verbergen",
       "webhookPublic": "Jeder kann sie aufrufen: Die Erweiterung prüft den Schlüssel.",
       "approved": "Adressen, die {name} kontaktieren kann",
-      "approvedNone": "Noch keine. Sie werden auf den Seiten von {name} hinzugefügt.",
-      "approvedInfo": "{brand} lässt die Erweiterung auch an diese Anfragen senden. Freigegeben werden sie auf ihren eigenen Seiten.",
+      "approvedNone": "Noch keine. Du fügst sie auf den Seiten von {name} hinzu.",
+      "approvedInfo": "{brand} lässt die Erweiterung auch Anfragen an diese Adressen senden. Freigegeben werden sie auf den Seiten der Erweiterung.",
       "approvedPrivate": "Private Adresse"
     },
     "webhookSync": "Antwortet dem Aufrufer",
@@ -725,7 +725,7 @@
       "found": {
         "title": "Wo du sie findest",
         "team": "„{title}“ im Team-Menü",
-        "instance": "„{title}“ in den Einstellungen, unter System",
+        "instance": "„{title}“ in den Einstellungen, unter „System“",
         "schedule": "Arbeitet von selbst · {when}",
         "none": "Sie fügt dem Panel nichts hinzu."
       },
@@ -754,22 +754,22 @@
       "deployment_details": "Eine Zeile auf der Seite jedes Deployments",
       "database_details": "Eine Zeile auf der Seite jeder Datenbank",
       "server_line": "Eine Zeile auf der Karte jedes Servers",
-      "overview_add": "Einträge im Hinzufügen-Menü der Übersicht",
+      "overview_add": "Einträge im Menü „Hinzufügen“ der Übersicht",
       "notifications_add": "Ein Kanal in den Benachrichtigungen",
       "search": "Einträge in der Suche"
     }
   },
   "v1News": {
     "title": "{brand} 1.0 ist da.",
-    "description": "Sechs Monate Arbeit und die erste Version, die bleiben soll.",
+    "description": "Sechs Monate Arbeit und die erste Version, die auf Dauer ausgelegt ist.",
     "seeNew": "Neuigkeiten ansehen",
     "apps": {
       "title": "Apps, die aktuell bleiben",
-      "body": "Apps aus dem App Store sind standardmäßig verwaltet. {brand} installiert Updates nachts."
+      "body": "Apps aus dem App Store werden standardmäßig verwaltet. {brand} installiert ihre Updates nachts."
     },
     "store": {
       "title": "Ein ganz neuer App Store",
-      "body": "Von Grund auf neu gestaltet. Hunderte Apps, jeweils mit einem Klick."
+      "body": "Von Grund auf neu gestaltet. Hunderte Apps, jede mit einem Klick."
     },
     "api": {
       "title": "Eine API, die stabil bleibt",

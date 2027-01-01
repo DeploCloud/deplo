@@ -25,13 +25,27 @@ the source; a key exists in every language or falls back to English.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
 - In ICU plurals, keep articulated prepositions inside the branches (`{count, plural, one {sull'App} other {su tutte le # App}}`, never `su {..., one {l'App}}`) and omit `#` after a singular definite article (`one {il file}`, never `one {il # file}`).
+- An apostrophe right before `{` or `<` opens an ICU quote and breaks the message: write `dell'App {name}` or `App {name}`, never `dell'{name}`.
+- **Buttons and the confirm button of a dialog**: verb + noun, no article ("Crea team", "Elimina App", "Rimuovi destinazione"). A link or a tooltip that points at one definite thing keeps it ("Apri il repository", "Copia l'indirizzo").
+- **Dialog titles that ask**: infinitive ("Eliminare il database?", "Rimuovere {name}?").
+- **Permission labels**: infinitive ("Gestire i ruoli"), while the button for the same thing is imperative ("Gestisci ruoli").
+- **Something that happened (activity log, toast, alert)**: the thing first, then the participle that agrees with it, no "Ha ..." and no participle first: "App {app} creata", "Estensione {name} installata", "3 deploy eliminati". Put the kind before a name so the gender is known: `Database {name} eliminato`, never `{name} eliminato/a`.
+- **Status and state words agree with the thing**: App, variabile, estensione, build, pianificazione are feminine; database, server, deploy, backup, cron job, dominio are masculine.
+- **Problem, then what to do**: "Questo server è offline. Controlla che la macchina sia accesa e connessa a internet."
 
 ## Words to avoid
 
 - A translation of App, Environment or Project ("applicazione", "entorno", "Umgebung", "projet",
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
-- Literal English calques: use **copre / accede a** instead of _raggiunge / arriva a_ (for permissions and scope), **disattivo / attivo** instead of _spento / acceso_ (for toggles and features), **direttamente / sovrascrivendo** instead of _sul posto_ (for _in place_), and **offline / si riavvia** instead of _è giù / torna su_ (for _is down / comes back up_).
+- Literal English calques: use **copre / accede a** instead of _raggiunge / arriva a_ (for permissions and scope), **disattivo / attivo** instead of _spento / acceso_ (for toggles and features), **direttamente / sovrascrivendo** instead of _sul posto_ (for _in place_), and **offline / si riavvia** instead of _è giù / va giù / è su / torna su_ (for _is down / is up / comes back up_).
+- _spento / acceso_ for anything but a physical machine: an extension, a setting, an email, a cron job is **disattivato / attivo** ("è stata disattivata", "di nuovo attiva").
+- _da solo_ next to {brand} or next to a second noun ("{brand} aggiorna questo server da solo" can mean the server alone): write **automaticamente**. "Si installa da sola", with one subject, is fine.
+- _distruggere, smontare, buttare_: everything that is deleted is **eliminato**.
+- A "senza", "lo", "ne" or "quello" left without its noun: repeat the noun.
+- _qui accanto, a lato, qui a fianco_: name the field or the tab.
+- _gira_ as a status: the status is **in esecuzione**. "Gira" is fine inside a sentence about a command or a cron job.
+- _mandare_ for data, emails and requests: **inviare**. _bloccarsi_ for a crash: **andare in crash**.
 
 ## Terms
 
@@ -101,6 +115,7 @@ the source; a key exists in every language or falls back to English.
 | usage report                    | report di utilizzo                 |
 | passkey                         | passkey (f.)                       |
 | two-factor authentication       | autenticazione a due fattori       |
+| two-factor, 2FA (short label)   | 2FA (f.)                           |
 | password                        | password (f.)                      |
 | sign in / sign out              | Accedi / Esci                      |
 | invite                          | invito, invita                     |
@@ -109,6 +124,26 @@ the source; a key exists in every language or falls back to English.
 | cron job                        | cron job                           |
 | console                         | console (f.)                       |
 | health / healthy                | stato / funzionante                |
+| health check                    | health check (m., invariable)      |
+| compose file                    | file compose (lower case)          |
+| root directory                  | cartella radice                    |
+| source (of the code)            | sorgente (f.)                      |
+| source (where a thing is from)  | origine                            |
+| host port                       | porta del server                   |
+| resource limits                 | limiti di risorse                  |
+| backup schedule                 | pianificazione di backup           |
+| viewer (role)                   | lettore                            |
+| view only                       | solo visualizzazione               |
+| payment link                    | link di pagamento                  |
+| grace period                    | periodo di tolleranza              |
+| plain HTTP                      | HTTP non cifrato                   |
+| strong password                 | password sicura                    |
+| S3-compatible                   | compatibile con S3                 |
+| major version                   | versione major                     |
+| crash                           | crash, andare in crash             |
+| live app                        | App online                         |
+| move code                       | codice di trasferimento            |
+| by default                      | di default                         |
 | port                            | porta                              |
 | address (URL, IP)               | indirizzo                          |
 | Learn more                      | Scopri di più                      |
@@ -138,6 +173,18 @@ the source; a key exists in every language or falls back to English.
 | Import / Export           | Importa / Esporta                   |
 | Start / Stop / Restart    | Avvia / Ferma / Riavvia             |
 | Enable / Disable          | Attiva / Disattiva                  |
+| Turn on / Turn off        | Attiva / Disattiva                  |
+| On / Off                  | Attivo / Disattivo                  |
+| Destroy                   | Elimina                             |
+| Run now                   | Esegui ora                          |
+| Test connection           | Testa connessione                   |
+| Check (that ...)          | Controlla (che ...)                 |
+| Verify (a domain, a code) | Verifica                            |
+| Select a ...              | Seleziona un ...                    |
+| Pick / Choose a ...       | Scegli un ...                       |
+| Clear (a field, a log)    | Svuota                              |
+| Clear all (filters)       | Rimuovi tutti                       |
+| Clear (a selection)       | Deseleziona                         |
 | Upload / Download         | Carica / Scarica                    |
 
 ## Status
@@ -154,5 +201,12 @@ the source; a key exists in every language or falls back to English.
 | Ready / Succeeded   | Pronta / Riuscito     |
 | Failed / Error      | Non riuscito / Errore |
 | Canceled            | Annullato             |
+| Finished            | Terminato             |
+| Enabled / Disabled  | Attivo / Disattivato  |
+| Connecting          | Connessione in corso  |
+| Checking            | Controllo             |
+| Provisioning        | In preparazione       |
+| {n} of {total}      | {n} di {total}        |
+| Oldest first        | Prima i meno recenti  |
 | Online / Offline    | Online / Offline      |
 | Unhealthy           | Non funzionante       |

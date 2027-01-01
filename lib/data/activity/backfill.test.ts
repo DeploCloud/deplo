@@ -69,8 +69,8 @@ test("an old English entry gets its key and reads in Italian; a stranger stays a
   const it = new Map(
     rows.map((r) => [r.id, localizeActivity(r, "it").message]),
   );
-  assert.equal(it.get("act_1"), "Eliminate 3 App");
-  assert.equal(it.get("act_2"), "Creata l'App web");
+  assert.equal(it.get("act_1"), "3 App eliminate");
+  assert.equal(it.get("act_2"), "App web creata");
   assert.equal(it.get("act_3"), "Did something long ago");
   assert.equal(
     it.get("act_4"),

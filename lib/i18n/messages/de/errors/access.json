@@ -11,10 +11,10 @@
     "reach": "Du darfst einer App keinen Zugriff auf den Server geben, und diese nutzt {reach}. Ein Admin schaltet das mit „Serverordner einbinden“ unter Einstellungen → Benutzer ein.",
     "add": "Du darfst keinen Bind (einen Ordner auf dem Server) hinzufügen",
     "folder": "einen Ordner auf dem Server",
-    "volume": "ein nicht deklariertes Volume",
+    "volume": "ein Volume, das sie nicht selbst deklariert",
     "build": "einen Build mit Zugriff auf den Server",
     "network": "ein Netzwerk außerhalb dieser App"
   },
   "notInPlan": "Der Tarif dieses Teams enthält die Berechtigung „{permission}“ nicht",
-  "notAllowed": "Ein Admin hat die Berechtigung „{permission}“ für dieses Team deaktiviert"
+  "notAllowed": "Ein Admin hat diesem Team die Berechtigung „{permission}“ entzogen"
 }

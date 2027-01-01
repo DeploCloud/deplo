@@ -77,10 +77,10 @@
       "toAppOverview": "Volver al resumen de la App",
       "nameLogo": "Nombre y logo",
       "deploySource": "Origen del deploy, build y deploy automático",
-      "previewSettings": "Vistas previas, y todo lo que les da forma",
+      "previewSettings": "Vistas previas y toda su configuración",
       "volumes": "Volúmenes persistentes",
       "limits": "RAM, CPU y otros límites",
-      "basicAuth": "HTTP Basic Auth",
+      "basicAuth": "Autenticación HTTP básica",
       "appAdvanced": "Consola, cron jobs y zona de peligro",
       "toStorage": "Volver al almacenamiento",
       "dbOverview": "Resumen de la base de datos",
@@ -101,7 +101,7 @@
       "preferences": "Cómo ves {brand}",
       "agents": "Conecta tus propios agentes de IA a {brand} mediante MCP",
       "security": "Verificación en dos pasos",
-      "tokens": "Tus tokens personales, y lo que puede hacer cada uno",
+      "tokens": "Tus tokens de API personales y lo que puede hacer cada uno",
       "servers": "Los servidores donde se ejecutan tus Apps",
       "certificates": "Tus propios certificados, instalados donde se sirven sus dominios",
       "users": "Administración de usuarios de toda la instancia",
@@ -191,7 +191,7 @@
     "forTeam": "Para {team}",
     "installFirst": "Instala {brand} primero para recibir alertas aquí",
     "unsupported": "Este navegador no puede mostrar alertas",
-    "askAdmin": "Pide a un admin que active las alertas en el teléfono",
+    "askAdmin": "Pide a un administrador que active las alertas en el teléfono",
     "turnedOff": "Desactivadas en la configuración de Notificaciones",
     "notifications": "Notificaciones en este dispositivo",
     "iosDescription": "Se abre a pantalla completa y <strong>las alertas pueden llegar a este teléfono</strong>.",
@@ -202,11 +202,11 @@
   "mainNav": "Principal",
   "home": "Inicio de {brand}",
   "search": "Buscar",
-  "expand": "Expandir la barra lateral",
-  "collapse": "Contraer la barra lateral",
+  "expand": "Expandir barra lateral",
+  "collapse": "Contraer barra lateral",
   "collapseShort": "Contraer",
   "resetWidth": "Doble clic para restablecer el ancho",
-  "resize": "Cambiar el ancho de la barra lateral",
+  "resize": "Cambiar ancho de la barra lateral",
   "tips": {
     "twoFactor": {
       "title": "Activa la verificación en dos pasos",
@@ -254,7 +254,7 @@
   },
   "connection": {
     "paused": "La navegación y las acciones están en pausa mientras el servidor no responde.",
-    "pausedHint": "Puedes quedarte en esta página - sigue sola cuando vuelva el servidor.",
+    "pausedHint": "Puedes quedarte en esta página: todo sigue solo cuando vuelva el servidor.",
     "restored": "De nuevo en línea",
     "lost": "Conexión perdida",
     "pausedNote": "· acciones en pausa",
@@ -262,7 +262,7 @@
     "retry": "Reintentar ahora"
   },
   "migrationNotice": {
-    "title": "Una migración todavía lo está trayendo",
+    "title": "Su migración todavía no ha terminado",
     "description": "No se puede cambiar nada aquí hasta que termine la migración. Síguela en Configuración → Plataforma → Migraciones."
   },
   "migration": {
@@ -272,9 +272,9 @@
     "notPicked": "{brand} todavía no ha iniciado esta migración. Empieza sola en uno o dos minutos.",
     "copying": "Copiando datos: {step}",
     "importing": "Importando: {step}",
-    "bringing": "{actor} está trayendo una plataforma a este equipo.",
+    "bringing": "{actor} está migrando una plataforma a este equipo.",
     "finished": "Migración terminada",
-    "openReport": "{counts} Abre el informe; al cerrarlo, esto desaparece."
+    "openReport": "{counts} Abre el informe; al cerrarlo, este aviso desaparece."
   },
   "poweredBy": "Con la tecnología de {product}",
   "brandLinks": {

@@ -3,14 +3,14 @@
     "commitNotOffered": "Il commit {commit} non è quello che la modalità sviluppatore offre ora. Controlla di nuovo gli aggiornamenti.",
     "commitUnreadable": "{brand} non è riuscito a leggere quel commit.",
     "newest": "{brand} è già all'ultima versione (v{version}).",
-    "running": "{brand} si sta già aggiornando a {kind, select, commit {commit {ref}} other {v{ref}}}. Attendi che finisca.",
-    "runningBy": "{brand} si sta già aggiornando a {kind, select, commit {commit {ref}} other {v{ref}}}, avviato da {actor}. Attendi che finisca.",
+    "running": "{brand} si sta già aggiornando a {kind, select, commit {commit {ref}} other {v{ref}}}. Aspetta che finisca.",
+    "runningBy": "L'aggiornamento di {brand} a {kind, select, commit {commit {ref}} other {v{ref}}}, avviato da {actor}, è già in corso. Aspetta che finisca.",
     "hostNotServer": "La macchina su cui gira {brand} non è uno dei suoi server, quindi {brand} non può aggiornarsi da qui.",
     "startFailed": "{brand} non è riuscito ad avviare l'aggiornamento",
-    "startFailedHere": "{brand} non è riuscito ad avviare l'aggiornamento su questo host"
+    "startFailedHere": "{brand} non è riuscito ad avviare l'aggiornamento su questa macchina"
   },
   "developerMode": {
-    "needsCanary": "La modalità sviluppatore richiede prima le versioni canary attive.",
+    "needsCanary": "Per la modalità sviluppatore devi prima attivare le versioni canary.",
     "branchInvalid": "\"{branch}\" non è un nome di branch.",
     "off": "La modalità sviluppatore è disattivata.",
     "branchMissing": "{repo} non ha un branch chiamato {branch}."
@@ -24,9 +24,9 @@
   "panelAddress": {
     "notAddress": "\"{raw}\" non è un indirizzo. Usa un dominio come deplo.example.com",
     "credentials": "L'indirizzo del pannello non può contenere un nome utente o una password",
-    "path": "L'indirizzo del pannello è un host, senza un percorso dopo",
+    "path": "L'indirizzo del pannello è solo un host, senza un percorso dopo",
     "ip": "L'indirizzo del pannello è un nome di dominio, non un indirizzo IP. {brand} ne genera uno per te se non ne hai.",
-    "hostname": "\"{host}\" non è un nome host valido"
+    "hostname": "\"{host}\" non è un hostname valido"
   },
   "panel": {
     "notRouted": "Questo pannello non è servito tramite un proxy gestito da {brand}. Prima dagli un indirizzo con un dominio, qui sopra.",
@@ -35,7 +35,7 @@
     "routeRefused": "Il proxy di questo server ha rifiutato la modifica",
     "newAddressRefused": "Il proxy su questo server ha rifiutato il nuovo indirizzo del pannello",
     "fallbackInUse": "{domain} è l'indirizzo del pannello in questo momento. Prima dai un dominio al pannello.",
-    "notAdoptable": "Questo pannello è pubblicato da solo, da prima che {brand} potesse gestirlo, e {brand} non sa dove resta in ascolto. Esegui di nuovo l'installer per affidarglielo.",
+    "notAdoptable": "Questo pannello è stato pubblicato prima che {brand} potesse gestirlo, e {brand} non sa dove è in ascolto. Esegui di nuovo l'installer per affidargliene la gestione.",
     "stillOn": "{error}. Il pannello è ancora su {address}."
   },
   "tunnel": {
@@ -51,7 +51,7 @@
   "autoUpdates": {
     "hour": "Scegli un'ora tra 00:00 e 23:00.",
     "nothingToPostpone": "Non c'è nessun aggiornamento da rimandare.",
-    "prereleaseLocked": "Scegli prima il canale Canary: solo lì le versioni canary e i commit si installano in automatico."
+    "prereleaseLocked": "Scegli prima il canale Canary: solo lì le versioni canary e i commit si installano automaticamente."
   },
   "branding": {
     "nameTooLong": "Il nome può avere al massimo {max} caratteri",
@@ -77,11 +77,11 @@
     "installed": "{name} è già installata: disinstallala prima.",
     "notFound": "Installazione dell'estensione non trovata",
     "notStaged": "Il caricamento è scaduto o è già stato installato. Carica di nuovo il pacchetto.",
-    "storageChanged": "{name} ha dati di un'installazione precedente che questa versione eliminerebbe o cambierebbe: {changes}. Eliminali in Dati delle estensioni rimosse per installare questa versione.",
+    "storageChanged": "{name} ha dati di un'installazione precedente che questa versione eliminerebbe o cambierebbe: {changes}. Eliminali in “Dati di estensioni rimosse” per installare questa versione.",
     "dataNotFound": "Quei dati sono già stati eliminati o appartengono a un'estensione installata.",
-    "notNewer": "È installata {name} {installed}, e la {version} non è più recente. Per tornare a una versione precedente, prima disinstallala: i suoi dati restano.",
-    "updateStorageChanged": "{name} {version} cancellerebbe o cambierebbe dati che la versione installata tiene: {changes}. Un aggiornamento può solo aggiungere dati.",
-    "updatedMeanwhile": "Qualcuno ha già aggiornato {name} alla {version}. Ricarica la pagina, poi carica di nuovo il file.",
+    "notNewer": "È installata {name} {installed}, e la versione {version} non è più recente. Per tornare a una versione precedente, prima disinstallala: i suoi dati restano.",
+    "updateStorageChanged": "{name} {version} eliminerebbe o cambierebbe dati che la versione installata conserva: {changes}. Un aggiornamento può solo aggiungere dati.",
+    "updatedMeanwhile": "Qualcuno ha già aggiornato {name} alla versione {version}. Ricarica la pagina, poi carica di nuovo il file.",
     "notUpdated": "Non è stato possibile aggiornare l'estensione: {error}",
     "developerOnly": "Le estensioni si possono caricare solo in modalità sviluppatore. Un amministratore dell'istanza la attiva in Impostazioni → Piattaforma.",
     "profileOnly": "{name} è pensata per i provider di hosting: un {brand} per hosting la scarica automaticamente, quindi non si può caricare.",
@@ -95,8 +95,8 @@
     "paused": "L'estensione è in pausa dopo errori ripetuti. Riprova più tardi.",
     "busy": "L'estensione ha troppo da fare in questo momento. Riprova tra poco.",
     "off": "L'estensione è disattivata o non è più installata.",
-    "betaInUse": "Prima disinstalla tutte le estensioni: hanno bisogno che resti attiva.",
-    "betaProfile": "L'estensione per hosting fa parte di questa istanza e ha bisogno che resti attiva."
+    "betaInUse": "Prima disinstalla tutte le estensioni: hanno bisogno di questa funzione.",
+    "betaProfile": "L'estensione per hosting fa parte di questa istanza e ha bisogno di questa funzione."
   },
   "betaOff": "{label} è una funzione beta, ed è disattivata. Un amministratore dell'istanza può attivarla in Impostazioni → Piattaforma.",
   "networkLogDays": "Conserva i log di rete per un numero intero di giorni, almeno 1.",

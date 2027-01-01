@@ -1,7 +1,7 @@
 {
   "compose": {
     "tooLarge": "Le fichier compose est trop volumineux (256 Kio maximum).",
-    "tooManyEntries": "Le fichier compose se développe en trop d'entrées - écrivez ses ancres YAML en entier.",
+    "tooManyEntries": "Une fois ses ancres YAML développées, le fichier compose contient trop d'entrées. Remplacez les ancres par leur contenu.",
     "invalid": "Fichier docker-compose invalide : {error}",
     "noServices": "Le fichier compose ne contient aucun service à lancer",
     "cannotJoinProxy": "Le service {service} ne peut pas rejoindre le réseau du proxy",
@@ -15,15 +15,15 @@
     "linkBuilds": "Le service « {service} » est compilé depuis les sources et a besoin du dépôt. Lancez plutôt le deploy du dépôt depuis Git."
   },
   "nameClash": {
-    "message": "{owner} répond déjà à `{claim}` sur ce réseau, et les connexions seraient partagées entre les deux. Renommez-le dans {subject} (le service, ou son `hostname:`) - `{free}` est libre - ou choisissez un autre Environment.",
+    "message": "Sur ce réseau, {owner} répond déjà à `{claim}`, et les connexions seraient partagées entre les deux. Changez ce nom dans {subject} (le service, ou son `hostname:`), par exemple en `{free}`, qui est libre, ou choisissez un autre Environment.",
     "thisApp": "cette App",
     "theDatabase": "la base de données"
   },
   "network": {
     "containerMode": "`network_mode: {value}` sur le service `{service}` partage le réseau d'un autre service, et donne ainsi accès à tous les réseaux où se trouve ce service. Utilisez plutôt le réseau de votre propre Environment.",
-    "modeFromVariable": "`network_mode` sur le service `{service}` vient d'une variable. {brand} ne peut pas savoir quel réseau cela désigne, il est donc refusé - écrivez la valeur dans le fichier compose.",
-    "deploManaged": "`network_mode: {value}` sur le service `{service}` désigne un réseau que {brand} gère. Rejoignez plutôt le réseau de votre propre Environment - retirez `network_mode` et le service y est déjà.",
-    "nameFromVariable": "Le réseau `{key}` tire son nom d'une variable, donc {brand} ne peut pas savoir de quel réseau il s'agit avant qu'il démarre. Écrivez le nom dans le fichier compose, ou retirez `name:` et laissez {brand} placer la stack.",
+    "modeFromVariable": "`network_mode` sur le service `{service}` vient d'une variable. {brand} ne peut pas savoir quel réseau elle désigne et la refuse donc. Écrivez la valeur dans le fichier compose.",
+    "deploManaged": "`network_mode: {value}` sur le service `{service}` désigne un réseau géré par {brand}. Utilisez plutôt le réseau de votre propre Environment : retirez `network_mode`, et le service y est déjà.",
+    "nameFromVariable": "Le réseau `{key}` tire son nom d'une variable : {brand} ne peut pas savoir de quel réseau il s'agit avant le démarrage. Écrivez le nom dans le fichier compose, ou retirez `name:` et laissez {brand} placer la stack.",
     "tenantName": "Le réseau `{key}` prendrait un nom qui appartient à une autre équipe ou à une autre App. Renommez-le dans le fichier compose."
   },
   "panel": {
@@ -33,8 +33,8 @@
     "noTarget": "{brand} ne sait pas où son proxy doit envoyer le panneau sur ce serveur"
   },
   "proxy": {
-    "readOnlyMount": "Le proxy de ce serveur monte {mount} en lecture seule, donc {brand} ne peut pas y ajouter {purpose, select, certificate {un fichier de certificat} other {la route du panneau}}. Rendez ce chemin accessible en écriture, ou pointez --providers.file.directory vers un dossier où {brand} peut ajouter un fichier.",
-    "singleFile": "Le proxy de ce serveur charge un seul fichier de configuration Traefik, donc {brand} ne peut pas ajouter {purpose, select, certificate {un fichier de certificat} other {la route du panneau}} à côté. Pointez-le plutôt vers un dossier (--providers.file.directory).",
+    "readOnlyMount": "Le proxy de ce serveur monte {mount} en lecture seule : {brand} ne peut pas y ajouter {purpose, select, certificate {un fichier de certificat} other {la route du panneau}}. Rendez ce chemin accessible en écriture, ou faites pointer --providers.file.directory vers un dossier où {brand} peut ajouter un fichier.",
+    "singleFile": "Le proxy de ce serveur charge un seul fichier de configuration Traefik : {brand} ne peut pas ajouter {purpose, select, certificate {un fichier de certificat} other {la route du panneau}} à côté. Faites-le plutôt pointer vers un dossier (--providers.file.directory).",
     "traefikUnreadable": "Impossible de lire la configuration Traefik de ce serveur : {error}",
     "traefikNotCompose": "La configuration Traefik de ce serveur n'est pas un fichier compose",
     "noTraefikService": "La configuration Traefik de ce serveur ne contient aucun service Traefik",

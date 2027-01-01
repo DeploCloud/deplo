@@ -16,15 +16,15 @@
   },
   "nameClash": {
     "message": "{owner} já responde a `{claim}` nessa rede, e as conexões seriam divididas entre os dois. Renomeie em {subject} (o serviço, ou o `hostname:` dele) - `{free}` está livre - ou escolha outro Environment.",
-    "thisApp": "esta App",
+    "thisApp": "este App",
     "theDatabase": "o banco de dados"
   },
   "network": {
-    "containerMode": "`network_mode: {value}` no serviço `{service}` compartilha a rede de outro serviço, e assim alcança todas as redes em que esse serviço está. Use a rede do seu próprio Environment.",
+    "containerMode": "`network_mode: {value}` no serviço `{service}` compartilha a rede de outro serviço, e assim tem acesso a todas as redes dele. Use a rede do seu próprio Environment.",
     "modeFromVariable": "`network_mode` no serviço `{service}` vem de uma variável. O {brand} não consegue saber qual rede isso indica, então é recusado - escreva o valor no arquivo Compose.",
     "deploManaged": "`network_mode: {value}` no serviço `{service}` indica uma rede que o {brand} gerencia. Entre na rede do seu próprio Environment - remova `network_mode` e o serviço já está nela.",
-    "nameFromVariable": "A rede `{key}` obtém o nome de uma variável, então o {brand} não consegue saber qual rede é antes da execução. Escreva o nome no arquivo Compose, ou remova `name:` e deixe o {brand} posicionar a stack.",
-    "tenantName": "A rede `{key}` receberia um nome que pertence a outra equipe ou a outra App. Renomeie-a no arquivo Compose."
+    "nameFromVariable": "A rede `{key}` pega o nome de uma variável, então o {brand} não consegue saber qual rede é antes da execução. Escreva o nome no arquivo Compose, ou remova `name:` e deixe o {brand} escolher a rede da stack.",
+    "tenantName": "A rede `{key}` receberia um nome que pertence a outra equipe ou a outro App. Renomeie-a no arquivo Compose."
   },
   "panel": {
     "domainMissing": "É preciso um domínio para publicar o painel do {brand}",
@@ -33,7 +33,7 @@
     "noTarget": "O {brand} não sabe para onde o proxy dele deve enviar o painel neste servidor"
   },
   "proxy": {
-    "readOnlyMount": "O proxy deste servidor monta {mount} como somente leitura, então o {brand} não consegue adicionar {purpose, select, certificate {um arquivo de certificado} other {a rota do próprio painel}} a ele. Deixe esse caminho gravável, ou aponte --providers.file.directory para uma pasta em que o {brand} possa adicionar um arquivo.",
+    "readOnlyMount": "O proxy deste servidor monta {mount} como somente leitura, então o {brand} não consegue adicionar {purpose, select, certificate {um arquivo de certificado} other {a rota do próprio painel}} a ele. Permita gravação nesse caminho, ou aponte --providers.file.directory para uma pasta em que o {brand} possa adicionar um arquivo.",
     "singleFile": "O proxy deste servidor carrega um único arquivo de configuração do Traefik, então o {brand} não consegue adicionar {purpose, select, certificate {um arquivo de certificado} other {a rota do próprio painel}} ao lado dele. Aponte-o para uma pasta (--providers.file.directory).",
     "traefikUnreadable": "Não foi possível ler a configuração do Traefik deste servidor: {error}",
     "traefikNotCompose": "A configuração do Traefik deste servidor não é um arquivo Compose",
@@ -50,7 +50,7 @@
     "tooLarge": "As labels do Traefik precisam caber em 64 KiB e não ter quebras de linha nem bytes nulos",
     "interpolated": "Escreva os valores das labels do Traefik diretamente; use $$ para um cifrão literal. Variáveis de ambiente não podem mudar as permissões do proxy.",
     "valueMissing": "Escreva um valor para a label do Traefik {key}",
-    "anotherApps": "O nome do Traefik `{name}` é de outra App ou de um domínio que esta não tem mais. Use um nome que não comece com `deplo-`."
+    "anotherApps": "O nome do Traefik `{name}` é de outro App ou de um domínio que este App não tem mais. Use um nome que não comece com `deplo-`."
   },
   "volumes": {
     "serviceMissing": "O volume \"{volume}\" está configurado para ser montado no serviço Compose \"{service}\", que este arquivo Compose não define. Escolha um serviço existente em Configurações → Armazenamento."

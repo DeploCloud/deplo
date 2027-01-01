@@ -26,11 +26,11 @@
     "redeploying": "Nouveau deploy de {name} en cours",
     "reloaded": "Routage rechargé",
     "upToDate": "Déjà à jour",
-    "savedForNextDeploy": "Enregistré - appliqué au prochain deploy",
+    "savedForNextDeploy": "Enregistré : appliqué au prochain deploy",
     "movedToFolder": "Déplacée dans le dossier",
-    "movedOutOfFolder": "Sortie du dossier",
+    "movedOutOfFolder": "Retirée du dossier",
     "movedToEnvironment": "Déplacée vers l'Environment",
-    "movedOutOfProject": "Sortie du Project",
+    "movedOutOfProject": "Retirée du Project",
     "rename": "Renommer",
     "renameTip": "Changer le nom de cette App",
     "restoring": "Restauration",
@@ -46,7 +46,7 @@
     "stopTip": "Arrêter cette App",
     "stopped": "App arrêtée",
     "reload": "Recharger",
-    "reloadTip": "Réappliquer les domaines et l'authentification basique à l'App en cours, sans nouveau build",
+    "reloadTip": "Réappliquer domaines et authentification HTTP basique à l'App en cours, sans build",
     "deploy": "Lancer le deploy",
     "deployTip": "Compiler et démarrer cette App pour la première fois",
     "redeploy": "Relancer le deploy",
@@ -58,25 +58,25 @@
     "moveToFolder": "Déplacer vers un dossier",
     "moveToFolderTip": "Déplacer cette App dans un dossier",
     "ungrouped": "Sans dossier",
-    "ungroupedTip": "Revenir au niveau supérieur (sans dossier)",
+    "ungroupedTip": "Revenir au premier niveau (sans dossier)",
     "moveInto": "Déplacer dans {name}",
     "moveToEnvironment": "Déplacer vers un Environment",
     "moveToEnvironmentTip": "Déplacer cette App vers un autre Environment de ce Project",
     "moveTo": "Déplacer vers {name}",
-    "outOfProject": "Sortir du Project",
-    "outOfProjectTip": "Revenir au niveau supérieur de la vue d'ensemble, hors de ce Project",
+    "outOfProject": "Retirer du Project",
+    "outOfProjectTip": "Revenir au premier niveau de la vue d'ensemble, hors de ce Project",
     "delete": "Supprimer",
     "deleteTip": "Supprimer définitivement cette App et ses deploys",
     "menu": "Menu de l'App",
     "deleteTitle": "Supprimer l'App ?",
-    "deleteBody": "Supprimer <strong>{name}</strong> la retire définitivement.",
+    "deleteBody": "<strong>{name}</strong> sera supprimée définitivement.",
     "deleteConsequence": "Ses données, deploys, domaines, variables et sauvegardes sont aussi supprimés, avec toute copie des données restée sur un serveur.",
     "deleteConfirm": "Supprimer l'App",
     "deleted": "App supprimée",
     "nameLabel": "Nom de l'App",
     "composeApp": "App Compose",
     "application": "App",
-    "noGithubApp": "Aucune GitHub App n'est liée - un dépôt privé ne sera pas cloné",
+    "noGithubApp": "Aucune GitHub App n'est liée : un dépôt privé ne sera pas cloné",
     "on": "sur",
     "noDeployments": "Aucun deploy pour l'instant",
     "migrating": "Encore en cours d'import par une migration",
@@ -86,18 +86,18 @@
     "renamed": "Dossier renommé",
     "colourUpdated": "Couleur du dossier mise à jour",
     "moved": "Dossier déplacé",
-    "movedToTop": "Déplacé au niveau supérieur",
+    "movedToTop": "Déplacé au premier niveau",
     "count": "{count, plural, one {# App} other {# Apps}}",
     "countWithFolders": "{count, plural, one {# App} other {# Apps}} · {folders, plural, one {# dossier} other {# dossiers}}",
     "openTip": "Ouvrir ce dossier",
     "renameTip": "Renommer ce dossier",
     "colourTip": "Changer la couleur de ce dossier",
     "moveToFolder": "Déplacer vers un dossier",
-    "moveTip": "Placer ce dossier dans un autre dossier, ou le ramener au niveau supérieur",
-    "topLevel": "Niveau supérieur",
-    "topLevelTip": "Déplacer au niveau supérieur",
+    "moveTip": "Placer ce dossier dans un autre dossier, ou le ramener au premier niveau",
+    "topLevel": "Premier niveau",
+    "topLevelTip": "Déplacer au premier niveau",
     "moveInto": "Déplacer dans {name}",
-    "deleteTip": "Supprimer le dossier - ses Apps reviennent au niveau supérieur",
+    "deleteTip": "Supprimer le dossier : ses Apps reviennent au premier niveau",
     "share": "Partager le dossier",
     "shareTip": "Partager ce dossier avec d'autres membres",
     "menu": "Menu du dossier",
@@ -106,7 +106,7 @@
     "colourTitle": "Couleur du dossier",
     "deleteTitle": "Supprimer le dossier ?",
     "deleteWithApps": "<strong>{name}</strong> et toutes les Apps qu'il contient sont supprimés.",
-    "deleteKeepApps": "<strong>{name}</strong> est retiré, mais ses Apps sont conservées - elles reviennent au niveau supérieur.",
+    "deleteKeepApps": "<strong>{name}</strong> est retiré, mais ses Apps sont conservées : elles reviennent au premier niveau.",
     "deleteConfirm": "Supprimer le dossier",
     "deleted": "Dossier supprimé",
     "failing": "{count, plural, one {# en échec} other {# en échec}}"
@@ -116,7 +116,7 @@
     "rename": "Renommer",
     "changeColour": "Changer la couleur",
     "delete": "Supprimer",
-    "deleteConsequence": "Leurs données et leurs volumes partent avec elles. Cette action est irréversible."
+    "deleteConsequence": "Leurs données et leurs volumes sont supprimés aussi. Cette action est irréversible."
   },
   "projectCard": {
     "renamed": "Project renommé",
@@ -128,7 +128,7 @@
     "colourTitle": "Couleur du Project",
     "deleteTitle": "Supprimer le Project ?",
     "deleteWithApps": "<strong>{name}</strong> et toutes les Apps qu'il contient sont supprimés.",
-    "deleteKeepApps": "<strong>{name}</strong> est retiré, mais ses Apps sont conservées - elles reviennent au niveau supérieur de la vue d'ensemble.",
+    "deleteKeepApps": "<strong>{name}</strong> est retiré, mais ses Apps sont conservées : elles reviennent au premier niveau de la vue d'ensemble.",
     "deleteConfirm": "Supprimer le Project",
     "deleted": "Project supprimé",
     "migrating": "Encore en cours d'import par une migration",
@@ -172,7 +172,7 @@
     "add": "Ajouter",
     "saving": "Enregistrement",
     "deleteTitle": "Supprimer l'Environment ?",
-    "deleteBody": "Supprimer {name} supprime aussi ses variables ; ses Apps et bases de données passent dans l'Environment par défaut. Cette action est irréversible.",
+    "deleteBody": "Les variables sont supprimées avec {name}. Ses Apps et bases de données passent dans l'Environment par défaut. Cette action est irréversible.",
     "thisEnvironment": "cet Environment",
     "deleteConfirm": "Supprimer l'Environment",
     "deleted": "Environment supprimé"
@@ -202,7 +202,7 @@
   },
   "deleteApps": {
     "title": "Supprimer toutes les Apps",
-    "bodyAny": "Arrête et supprime définitivement chaque App à l'intérieur, avec leurs deploys, domaines et variables.",
+    "bodyAny": "Arrête et supprime définitivement toutes les Apps à l'intérieur, avec leurs deploys, domaines et variables.",
     "body": "Arrête et supprime définitivement {count, plural, one {l'App à l'intérieur, avec ses} other {les # Apps à l'intérieur, avec leurs}} deploys, domaines et variables."
   },
   "share": {
@@ -228,9 +228,9 @@
   "bulkDelete": {
     "apps": "{count, plural, one {# App est supprimée} other {# Apps sont supprimées}} définitivement, deploys, domaines et variables compris.",
     "foldersWithApps": "{count, plural, one {# dossier est retiré} other {# dossiers sont retirés}} avec toutes les Apps à l'intérieur.",
-    "foldersKeepApps": "{count, plural, one {# dossier est retiré} other {# dossiers sont retirés}} - les Apps à l'intérieur reviennent au niveau supérieur.",
+    "foldersKeepApps": "{count, plural, one {# dossier est retiré} other {# dossiers sont retirés}} : les Apps à l'intérieur reviennent au premier niveau.",
     "projectsWithApps": "{count, plural, one {# Project est retiré} other {# Projects sont retirés}} avec toutes les Apps à l'intérieur.",
-    "projectsKeepApps": "{count, plural, one {# Project est retiré} other {# Projects sont retirés}} - les Apps à l'intérieur reviennent au niveau supérieur.",
+    "projectsKeepApps": "{count, plural, one {# Project est retiré} other {# Projects sont retirés}} : les Apps à l'intérieur reviennent au premier niveau.",
     "final": "Cette action est irréversible.",
     "title": "Supprimer {count, plural, one {# élément} other {# éléments}} ?",
     "confirm": "Supprimer la sélection",
@@ -253,10 +253,10 @@
   "moves": {
     "apps": "{count, plural, one {# App déplacée} other {# Apps déplacées}}",
     "toFolder": "Déplacé dans le dossier",
-    "outOfFolder": "Sorti du dossier",
-    "foldersOut": "{count, plural, one {# dossier sorti} other {# dossiers sortis}}",
+    "outOfFolder": "Retiré du dossier",
+    "foldersOut": "{count, plural, one {# dossier sorti de son dossier} other {# dossiers sortis de leur dossier}}",
     "intoProject": "Déplacé dans le Project",
-    "outOfProject": "Sorti du Project"
+    "outOfProject": "Retiré du Project"
   },
   "search": {
     "placeholder": "Rechercher des Apps"
@@ -276,7 +276,7 @@
       "description": "Démarre {count, plural, one {l'App} other {les # Apps}} de {name}. Celles déjà en cours restent telles quelles.",
       "selected": "Démarre {count, plural, one {l'App sélectionnée} other {les # Apps sélectionnées}}. Celles déjà en cours restent telles quelles.",
       "done": "{count, plural, one {# App démarrée} other {# Apps démarrées}}",
-      "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} démarrées - {error}"
+      "partial": "{ok} sur {count, plural, one {# App démarrée} other {# Apps démarrées}} : {error}"
     },
     "stop": {
       "label": "Arrêter",
@@ -285,7 +285,7 @@
       "description": "Arrête {count, plural, one {l'App} other {les # Apps}} de {name}. Leurs sites restent hors ligne jusqu'à leur redémarrage.",
       "selected": "Arrête {count, plural, one {l'App sélectionnée} other {les # Apps sélectionnées}}. Leurs sites restent hors ligne jusqu'à leur redémarrage.",
       "done": "{count, plural, one {# App arrêtée} other {# Apps arrêtées}}",
-      "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} arrêtées - {error}"
+      "partial": "{ok} sur {count, plural, one {# App arrêtée} other {# Apps arrêtées}} : {error}"
     },
     "restart": {
       "label": "Redémarrer",
@@ -294,7 +294,7 @@
       "description": "Arrête et redémarre {count, plural, one {l'App} other {les # Apps}} de {name}. Leurs sites sont hors ligne un instant.",
       "selected": "Arrête et redémarre {count, plural, one {l'App sélectionnée} other {les # Apps sélectionnées}}. Leurs sites sont hors ligne un instant.",
       "done": "{count, plural, one {# App redémarrée} other {# Apps redémarrées}}",
-      "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} redémarrées - {error}"
+      "partial": "{ok} sur {count, plural, one {# App redémarrée} other {# Apps redémarrées}} : {error}"
     },
     "redeploy": {
       "label": "Relancer le deploy",
@@ -302,8 +302,8 @@
       "confirm": "Relancer le deploy des Apps",
       "description": "Relance le deploy de {count, plural, one {l'App} other {les # Apps}} de {name}. Chacune repart de sa propre source.",
       "selected": "Relance le deploy {count, plural, one {de l'App sélectionnée} other {des # Apps sélectionnées}}. Chacune repart de sa propre source.",
-      "done": "Nouveau deploy de {count, plural, one {# App} other {# Apps}}",
-      "partial": "Nouveau deploy de {ok} sur {count, plural, one {# App} other {# Apps}} - {error}"
+      "done": "Deploy relancé pour {count, plural, one {# App} other {# Apps}}",
+      "partial": "Deploy relancé pour {ok} sur {count, plural, one {# App} other {# Apps}} : {error}"
     }
   }
 }

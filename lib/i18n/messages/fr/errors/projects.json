@@ -5,8 +5,8 @@
     "tooLong": "Le nom du Project doit faire {max} caractères au maximum."
   },
   "reorderDenied": "Vous n'avez pas l'autorisation de réordonner les Projects",
-  "partialAccess": "Votre accès ne couvre qu'une partie de ce Project, il ne peut donc pas faire cette modification.",
-  "appOutOfScope": "Votre rôle ne couvre qu'une partie de cette équipe, vous ne pouvez donc pas en sortir une App.",
+  "partialAccess": "Votre accès ne couvre qu'une partie de ce Project : vous ne pouvez pas faire cette modification.",
+  "appOutOfScope": "Votre rôle ne couvre qu'une partie de cette équipe : vous ne pouvez pas en sortir une App.",
   "environment": {
     "notFound": "Environment introuvable",
     "name": {
@@ -15,7 +15,7 @@
     },
     "limit": "Un Project peut avoir {max} Environments au maximum.",
     "nameTaken": "Ce Project a déjà un Environment nommé « {name} »",
-    "deleteDefault": "Impossible de supprimer l'Environment par défaut - choisissez d'abord un autre Environment par défaut.",
+    "deleteDefault": "L'Environment par défaut ne peut pas être supprimé. Choisissez-en d'abord un autre par défaut.",
     "keepOne": "Un Project doit garder au moins un Environment."
   }
 }

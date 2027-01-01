@@ -21,33 +21,33 @@
     "composeGoneTitle": "Ce fichier compose n'est pas disponible",
     "createFromScratch": "Partir de zéro",
     "importedFrom": "Depuis {origin}",
-    "importedWarning": "Ne vient pas de l'App Store. Vérifiez-le avant le deploy."
+    "importedWarning": "Cette App ne vient pas de l'App Store. Vérifiez-la avant de lancer le deploy."
   },
   "wizard": {
     "sourceDescription": "Où se trouve votre code ? {brand} s'occupe du reste et le met en ligne.",
-    "cloneDescription": "{brand} copie ce projet dans votre compte Git, puis le met en ligne.",
+    "cloneDescription": "{brand} copie ce code dans votre compte Git, puis le met en ligne.",
     "creatingIn": "Création dans <place></place>",
     "folderSkeleton": "Nom du dossier",
     "chooseGitAccount": "Choisissez un compte Git pour le nouveau dépôt",
     "noServerTitle": "Aucun serveur connecté",
     "noServerAdmin": "{brand} exécute vos Apps sur un serveur, et aucun n'est encore connecté.",
-    "noServerMember": "{brand} exécute vos Apps sur un serveur, et cette équipe n'en a pas encore. Un administrateur de l'instance en ajoute un.",
-    "noServerMemberNamed": "{brand} exécute vos Apps sur un serveur, et cette équipe n'en a pas encore. Un administrateur de l'instance en ajoute un : {names}.",
+    "noServerMember": "{brand} exécute vos Apps sur un serveur, et cette équipe n'en a pas encore. Un administrateur de l'instance peut en ajouter un.",
+    "noServerMemberNamed": "{brand} exécute vos Apps sur un serveur, et cette équipe n'en a pas encore. Un administrateur de l'instance peut en ajouter un : {names}.",
     "addServer": "Ajouter un serveur"
   },
   "create": {
     "enterName": "Saisissez un nom pour l'App",
-    "selectServer": "Choisissez le serveur du deploy",
+    "selectServer": "Choisissez le serveur où lancer le deploy",
     "fixCompose": "Corrigez les erreurs du compose avant le deploy",
-    "writeCompose": "Écrivez une stack docker-compose pour le deploy",
-    "selectRepo": "Choisissez un dépôt pour le deploy",
+    "writeCompose": "Écrivez la stack docker-compose à mettre en ligne",
+    "selectRepo": "Choisissez le dépôt à mettre en ligne",
     "enterRepoUrl": "Saisissez une URL de dépôt Git valide",
     "enterImage": "Saisissez la référence d'une image Docker",
     "uploadFailed": "App créée, mais le téléversement a échoué ({error}). Téléversez l'archive depuis les paramètres.",
     "unknownError": "erreur inconnue",
     "deploymentStarted": "Deploy lancé",
-    "createdUploadLater": "App créée - téléversez une archive depuis les paramètres pour lancer le deploy",
-    "createdNeedsDeployer": "App créée - il faut quelqu'un avec l'autorisation de lancer le deploy"
+    "createdUploadLater": "App créée : téléversez une archive depuis les paramètres pour lancer le deploy",
+    "createdNeedsDeployer": "App créée : une personne autorisée à lancer le deploy doit s'en charger"
   },
   "sources": {
     "groupLabel": "Source",
@@ -57,7 +57,7 @@
     },
     "git": {
       "label": "Git",
-      "blurb": "GitLab, Bitbucket, Gitea ou tout serveur git."
+      "blurb": "GitLab, Bitbucket, Gitea ou tout serveur Git."
     },
     "dockerImage": {
       "label": "Image Docker",
@@ -65,11 +65,11 @@
     },
     "compose": {
       "label": "Compose",
-      "blurb": "Lancez une stack docker-compose telle qu'elle est écrite."
+      "blurb": "Exécutez une stack docker-compose telle quelle."
     },
     "upload": {
       "label": "Téléversement",
-      "blurb": "Envoyez un zip ou une archive tar de votre code."
+      "blurb": "Téléversez un zip ou une archive tar de votre code."
     },
     "template": {
       "label": "App Store",
@@ -78,7 +78,7 @@
   },
   "sourceFields": {
     "imageLabel": "Image Docker",
-    "imageInfo": "Récupère une image déjà compilée depuis n'importe quel registre. Aucun build. Saisissez un nom pour chercher."
+    "imageInfo": "Récupère une image déjà construite depuis n'importe quel registre, sans aucun build. Commencez à saisir un nom pour chercher."
   },
   "details": {
     "deployFrom": "Deploy depuis {source}",
@@ -88,36 +88,36 @@
     "skeletonDescription": "Ce que fait cette App et à quoi elle sert, en une courte ligne de texte simple.",
     "skeletonServer": "main-server",
     "nameLabel": "Nom de l'App",
-    "nameInfo": "Affiché partout dans {brand}. Il définit aussi l'URL de l'App, figée après la création.",
+    "nameInfo": "Affiché partout dans {brand}. L'URL de l'App en est aussi tirée, et ne change plus après la création.",
     "namePlaceholder": "my-app",
     "inputsTitle": "Nécessaire pour démarrer",
     "inputsHint": "L'App en a besoin pour fonctionner. Vous pourrez les modifier ensuite dans Variables.",
-    "templateIntroManaged": "{brand} l'installe sur votre serveur, lui donne une adresse et la garde à jour."
+    "templateIntroManaged": "{brand} l'installe sur votre serveur, lui donne une adresse et la maintient à jour."
   },
   "configure": {
     "title": "Configurer l'App",
     "description": "{brand} a lu votre dépôt. Modifiez ce qui ne vous semble pas juste.",
     "detectedCaption": "Détecté dans votre dépôt",
-    "detectionPaused": "La détection reprend à {time}, la limite de GitHub est atteinte.",
+    "detectionPaused": "La limite de GitHub est atteinte. La détection reprend à {time}.",
     "buildCommand": "Commande de build",
-    "buildCommandInfo": "Exécutée pour compiler l'App. Laissez-la vide et le builder la trouve.",
+    "buildCommandInfo": "Compile votre App. Laissez vide pour que l'outil de build la trouve.",
     "startCommand": "Commande de démarrage",
-    "startCommandInfo": "Exécutée pour démarrer votre App. Laissez-la vide et le builder la trouve.",
+    "startCommandInfo": "Démarre votre App. Laissez vide pour que l'outil de build la trouve.",
     "detectedAtBuild": "Détectée au build",
     "autoDeploy": "Deploys automatiques",
-    "autoDeployHint": "Deploy à chaque push sur {branch}."
+    "autoDeployHint": "Un deploy à chaque push sur {branch}."
   },
   "advanced": {
-    "deployTo": "Deploy sur",
+    "deployTo": "Serveur de deploy",
     "selectServer": "Choisir un serveur",
     "envNone": "Aucune pour l'instant",
     "envCount": "{typed} saisies, {shared} partagées",
     "editVariables": "Modifier les variables",
     "port": "Port",
     "containerPort": "Port interne",
-    "portInfo": "Le port sur lequel l'image écoute en interne. Les domaines de l'App arrivent ici. Rempli depuis l'image quand elle en déclare un.",
+    "portInfo": "Le port sur lequel l'image écoute. Les domaines de l'App y mènent. Il est rempli à partir de l'image quand elle en déclare un.",
     "buildPath": "Chemin du build",
-    "buildOn": "Build sur",
+    "buildOn": "Serveur de build",
     "buildServer": "Serveur de build",
     "git": "Git",
     "compose": "Compose",
@@ -125,7 +125,7 @@
     "extraFlagsPlaceholder": "--pull always"
   },
   "composeSummary": {
-    "noStack": "Pas encore de stack",
+    "noStack": "Aucune stack pour l'instant",
     "services": "{count, plural, one {# service} other {# services}}",
     "errors": "{count, plural, one {# erreur à corriger} other {# erreurs à corriger}}",
     "pastePrompt": "Collez ou écrivez votre docker-compose.yml",
@@ -133,7 +133,7 @@
     "edit": "Modifier le compose"
   },
   "composeDialog": {
-    "description": "{brand} ajoute le routage, les variables et les volumes, puis le lance tel qu'il est écrit."
+    "description": "{brand} ajoute le routage, les variables et les volumes, puis lance la stack telle qu'elle est écrite."
   },
   "domains": {
     "title": "Domaines",
@@ -155,9 +155,9 @@
   },
   "nameClash": {
     "title": "Noms déjà utilisés",
-    "description": "<strong>{owners}</strong> utilise déjà ces noms ici, et dans un réseau chaque nom ne peut servir qu'une fois.",
+    "description": "Ces noms sont déjà utilisés ici par <strong>{owners}</strong>, et un nom ne peut servir qu'une fois dans un réseau.",
     "becomes": "devient",
-    "hint": "Tout ce qui, dans la stack, utilisait un service renommé est aussi mis à jour. Pour garder vos propres noms, annulez et modifiez la stack sous Avancé.",
+    "hint": "Tout ce qui, dans la stack, utilisait un service renommé est aussi mis à jour. Pour garder vos propres noms, annulez et modifiez la stack dans Avancé.",
     "rename": "Renommer et lancer le deploy"
   },
   "card": {
@@ -170,7 +170,7 @@
     "warnings": "{count, plural, one {# avertissement} other {# avertissements}}"
   },
   "clone": {
-    "cloningFrom": "Copie depuis {host}",
+    "cloningFrom": "Clonage depuis {host}",
     "defaultBranch": "branche par défaut",
     "signInCancelled": "La connexion à GitHub a été annulée",
     "signInFailed": "La connexion à GitHub n'a pas fonctionné. Réessayez.",
@@ -186,25 +186,25 @@
     "private": "Dépôt privé",
     "signInHint": "Connectez-vous une fois à GitHub en tant que {login}, pour que {brand} puisse créer le dépôt dans ce compte.",
     "signIn": "Se connecter avec GitHub",
-    "outdatedApp": "La GitHub App de {brand} sur {login} est plus ancienne que le bouton Deploy. Une nouvelle a tout ce qu'il lui faut, et vos Apps y passent.",
+    "outdatedApp": "La GitHub App de {brand} sur {login} est antérieure au bouton Deploy. Recréez-la pour qu'elle ait tout ce qu'il faut : vos Apps passeront à la nouvelle.",
     "recreate": "Recréer la GitHub App",
     "unreachable": "Absents de la liste, sans réponse : {list}"
   },
   "buildConfig": {
     "method": "Méthode de build",
     "commands": "Commandes",
-    "commandsHint": "Laissez vide pour que le builder les déduise de votre code.",
+    "commandsHint": "Laissez vide pour que l'outil de build les déduise de votre code.",
     "buildCommand": "Commande de build",
-    "buildCommandInfo": "Remplace la commande qui compile votre App. Laissez vide pour que le builder la détecte.",
+    "buildCommandInfo": "Remplace la commande qui compile votre App. Laissez vide pour que l'outil de build la détecte.",
     "startCommand": "Commande de démarrage",
     "startCommandInfo": "Remplace la commande qui démarre votre App.",
     "autoDetected": "(détectée automatiquement)",
-    "runtime": "Environnement d'exécution",
+    "runtime": "Exécution",
     "nodeVersion": "Version de Node.js",
-    "nodeVersionInfo": "Fixe la version majeure de Node.js, alignée sur les vraies versions de Node. Laissez vide pour la lire depuis votre projet.",
+    "nodeVersionInfo": "Fixe la version majeure de Node.js. La liste suit les versions officielles. Laissez vide pour la lire depuis votre code.",
     "nodeVersionPlaceholder": "Par défaut (détection automatique)",
     "containerPort": "Port interne",
-    "portInfo": "Le port sur lequel votre App écoute. Ses domaines arrivent ici."
+    "portInfo": "Le port sur lequel votre App écoute. Ses domaines y mènent."
   },
   "buildMethod": {
     "label": "Méthode de build",
@@ -237,16 +237,16 @@
   },
   "gitOptions": {
     "trigger": "Déclencheur du deploy",
-    "triggerInfo": "Quand les deploys automatiques sont activés, deploy à chaque push sur la branche, ou à chaque nouveau tag.",
-    "onPush": "Au push sur la branche",
+    "triggerInfo": "Si les deploys automatiques sont activés, un deploy est lancé à chaque push sur la branche ou à chaque nouveau tag.",
+    "onPush": "À chaque push sur la branche",
     "onTag": "À chaque nouveau tag",
     "submodules": "Inclure les sous-modules",
-    "submodulesInfo": "Clone aussi les sous-modules imbriqués (<code>git clone --recurse-submodules</code>) depuis le même serveur git, pour que leur code soit là au build. Laissez désactivé sinon.",
+    "submodulesInfo": "Clone aussi les sous-modules imbriqués (<code>git clone --recurse-submodules</code>) depuis le même serveur Git, pour que leur code soit là au moment du build. Si vous n'en avez pas, laissez l'option désactivée.",
     "submodulesInfoLabel": "Que sont les sous-modules ?",
-    "submodulesHint": "Cloner les sous-modules git du dépôt.",
+    "submodulesHint": "Cloner les sous-modules Git du dépôt.",
     "watchPaths": "Chemins surveillés",
     "optional": "(facultatif)",
-    "watchPathsInfo": "Deploy automatique seulement si un fichier modifié correspond à l'un de ces globs (un par ligne). Laissez vide pour tout changement."
+    "watchPathsInfo": "Deploy automatique seulement si un fichier modifié correspond à l'un de ces globs (un par ligne). Laissez vide pour un deploy à chaque changement."
   },
   "github": {
     "connect": "Connecter GitHub",
@@ -264,7 +264,7 @@
     "useUrl": "Utiliser l'URL d'un dépôt",
     "appLabel": "GitHub App",
     "appInfo": "La GitHub App connectée dont vous utilisez les dépôts pour le deploy. Deux Apps sur un même compte peuvent accéder à des dépôts différents.",
-    "notConnected": "Non connectée - choisissez une App",
+    "notConnected": "Non connectée : choisissez une App",
     "noApps": "Aucune App connectée",
     "connectedApps": "GitHub Apps connectées",
     "connectAnother": "Connecter une autre GitHub App",
@@ -276,10 +276,10 @@
   },
   "gitPicker": {
     "provider": "Fournisseur",
-    "providerInfo": "Les identifiants avec lesquels {brand} clone. Un fournisseur connecté donne aussi le deploy automatique au push ; URL du dépôt clone un dépôt public.",
+    "providerInfo": "Les identifiants que {brand} utilise pour cloner. Un fournisseur connecté permet aussi le deploy automatique à chaque push ; « URL du dépôt » clone un dépôt public.",
     "connectedProviders": "Fournisseurs connectés",
-    "connectProvider": "Connecter un fournisseur git",
-    "manageProviders": "Gérer les fournisseurs git",
+    "connectProvider": "Connecter un fournisseur Git",
+    "manageProviders": "Gérer les fournisseurs Git",
     "failing": "Cette connexion ne fonctionne plus. Remplacez son jeton dans Paramètres → Git.",
     "openRepo": "Ouvrir le dépôt sur {provider}",
     "noRepos": "Aucun dépôt accessible avec ce jeton {provider}.",
@@ -288,11 +288,11 @@
     "branch": "Branche de production",
     "branchInfo": "La branche que {brand} clone et dont il lance le deploy.",
     "branchPlaceholder": "main",
-    "clonedWith": "Cloné avec les identifiants {provider}."
+    "clonedWith": "Cloné avec les identifiants de {provider}."
   },
   "repos": {
     "label": "Dépôt",
-    "info": "Cherchez parmi les dépôts auxquels ces identifiants donnent accès. Il en manque un ? Donnez-lui l'accès chez votre fournisseur git.",
+    "info": "Cherchez parmi les dépôts auxquels ces identifiants donnent accès. Il en manque un ? Autorisez-le chez votre fournisseur Git.",
     "private": "Privé",
     "public": "Public",
     "all": "Tous",
@@ -306,13 +306,13 @@
     "sort": "Trier les dépôts",
     "recent": "Mis à jour récemment",
     "byName": "Nom (A-Z)",
-    "unreachable": "<name>{repo}</name> ne fait pas partie des dépôts auxquels ces identifiants donnent accès. Donnez-lui l'accès, ou choisissez un autre dépôt.",
+    "unreachable": "<name>{repo}</name> ne fait pas partie des dépôts auxquels ces identifiants donnent accès. Autorisez-le, ou choisissez un autre dépôt.",
     "empty": "Aucun dépôt à afficher.",
     "noMatchSearch": "Aucun dépôt ne correspond à votre recherche.",
     "noMatchFilters": "Aucun dépôt ne correspond à vos filtres.",
     "change": "Changer",
     "branch": "Branche",
-    "branchInfo": "La branche que {brand} clone pour le deploy. Les nouveaux push peuvent relancer le deploy."
+    "branchInfo": "La branche que {brand} clone pour le deploy. Chaque nouveau push peut relancer le deploy."
   },
   "newRepos": {
     "detected": "{count, plural, one {Nouveau dépôt détecté} other {Nouveaux dépôts détectés}}",
@@ -320,7 +320,7 @@
     "stop": "Ne plus suggérer de dépôts",
     "stopped": "Suggestions désactivées. Réactivez-les dans Paramètres → Git.",
     "emptyTitle": "Aucun nouveau dépôt",
-    "emptyDescription": "Les dépôts créés la semaine dernière apparaissent ici.",
+    "emptyDescription": "Les dépôts créés ces 7 derniers jours apparaissent ici.",
     "created": "Créé {time} · {branch}"
   },
   "repoLink": {
@@ -330,7 +330,7 @@
   },
   "upload": {
     "art": "Une archive qui tombe dans un bac ouvert",
-    "saved": "Archive enregistrée - cliquez sur Deploy pour la mettre en ligne",
+    "saved": "Archive enregistrée : cliquez sur « Lancer le deploy » pour la mettre en ligne",
     "failed": "Le téléversement a échoué",
     "uploaded": "{size} · téléversée {time}",
     "ready": "{size} · prête pour le deploy",

@@ -1,30 +1,30 @@
 {
   "address": {
     "missing": "Saisissez l'adresse de l'ancien {brand}.",
-    "plainHttp": "Utilisez l'adresse https de l'ancien {brand} : un transfert transporte chaque secret, il ne passe donc jamais par du http en clair.",
+    "plainHttp": "Utilisez l'adresse https de l'ancien {brand} : un transfert contient tous les secrets, il ne passe jamais par http en clair.",
     "invalid": "Ce n'est pas une adresse web.",
     "notHttps": "Utilisez l'adresse https de l'ancien {brand}.",
-    "credentials": "Saisissez l'adresse de l'ancien {brand} sans nom ni mot de passe."
+    "credentials": "Saisissez l'adresse de l'ancien {brand} sans nom d'utilisateur ni mot de passe."
   },
   "notEmpty": {
-    "workloads": "Il faut un {brand} vide, et celui-ci a déjà des Apps ou des bases de données. Importez plutôt seulement certaines équipes.",
-    "people": "Il faut un {brand} vide, et celui-ci a déjà d'autres équipes ou personnes. Importez plutôt seulement certaines équipes."
+    "workloads": "Il faut un {brand} vide, et celui-ci a déjà des Apps ou des bases de données. Importez plutôt certaines équipes seulement.",
+    "people": "Il faut un {brand} vide, et celui-ci a déjà d'autres équipes ou d'autres personnes. Importez plutôt certaines équipes seulement."
   },
   "alreadyUnderWay": "Un transfert vers ce {brand} est déjà en cours : ouvrez-le pour le relancer ou l'annuler.",
   "retryNotEmpty": "Ce {brand} a déjà ses propres Apps, bases de données, équipes ou personnes, et une nouvelle copie les remplacerait. Annulez le transfert : rien n'est supprimé ici.",
-  "isThisDeplo": "Cette adresse est ce {brand} : saisissez l'adresse du {brand} que vous quittez.",
+  "isThisDeplo": "Cette adresse est celle de ce {brand} : saisissez l'adresse du {brand} que vous quittez.",
   "oldIsOlder": "L'ancien {brand} utilise une version plus ancienne ({version}) : mettez-le à jour, puis reconnectez-vous.",
-  "thisIsOlder": "Ce {brand} est sur une version plus ancienne que l'instance source ({version}) : mettez ce {brand} à jour, puis reconnectez-vous.",
-  "profileDiffers": "L'ancien {brand} a un profil différent de celui-ci : le déplacement se fait entre deux Standard ou deux Hébergement.",
+  "thisIsOlder": "Ce {brand} utilise une version plus ancienne que l'autre ({version}) : mettez ce {brand} à jour, puis reconnectez-vous.",
+  "profileDiffers": "L'ancien {brand} a un profil différent de celui-ci : un transfert se fait entre deux Standard ou deux Hébergement.",
   "dedicatedIpsStay": "{count, plural, one {{teams} perd son IP dédiée} other {Ces équipes perdent leurs IP dédiées : {teams}}}. Les nouvelles machines n'ont pas les adresses des anciennes : après le transfert, attribuez celles qu'elles ont.",
   "notAMoveCode": "Ce n'est pas un code de transfert : créez-en un sur l'ancien {brand} dans Paramètres → Plateforme → Migrations.",
-  "noPanelAddress": "Ce {brand} n'a pas encore d'adresse : définissez-la dans Paramètres, pour que l'ancien {brand} puisse envoyer les gens ici.",
-  "notADeplo": "Cette adresse a répondu, mais pas comme un {brand}.",
+  "noPanelAddress": "Ce {brand} n'a pas encore d'adresse : définissez-la dans Paramètres, pour que l'ancien {brand} puisse rediriger les utilisateurs ici.",
+  "notADeplo": "Cette adresse a répondu, mais ce n'est pas celle d'un {brand}.",
   "connectionLost": "Ce transfert a perdu sa connexion avec l'ancien {brand}.",
   "server": {
     "isThisMachine": "{server} est cette machine : installez le nouveau {brand} sur une machine que l'ancien n'utilise pas.",
     "noTarget": "Aucun serveur ici ne peut {role, select, workloads {exécuter des Apps} build {compiler des Apps} other {conserver des sauvegardes}} à la place de {server} : ajoutez-en un dans Serveurs, puis vérifiez à nouveau.",
-    "needsAppServer": "{server} contient des Apps ou des bases de données, il lui faut donc ici un serveur qui exécute des Apps.",
+    "needsAppServer": "{server} contient des Apps ou des bases de données : il lui faut ici un serveur qui exécute des Apps.",
     "needsServer": "{server} a besoin ici d'un serveur capable de {role, select, workloads {exécuter des Apps} build {compiler des Apps} other {conserver des sauvegardes}}."
   },
   "serverMapUnknown": "La correspondance des serveurs désigne un serveur que l'ancien {brand} n'a pas.",
@@ -34,7 +34,7 @@
   "alreadyFinished": "Ce transfert est déjà terminé.",
   "cancelled": "Ce transfert a été annulé : lancez-en un nouveau.",
   "notStarted": "Ce transfert n'a pas encore commencé.",
-  "finishedNoCancel": "Ce transfert est terminé, il ne peut donc plus être annulé.",
+  "finishedNoCancel": "Ce transfert est terminé : il ne peut plus être annulé.",
   "stillRunning": "Le transfert est toujours en cours : attendez qu'il s'arrête.",
   "finishOnlyAfterCopy": "Seul un transfert arrêté après la copie peut se terminer sans l'ancien {brand}.",
   "oldAnswersAgain": "L'ancien {brand} répond à nouveau : relancez plutôt le transfert.",
@@ -46,6 +46,6 @@
     "thisApp": "Cette App",
     "thisDatabase": "Cette base de données"
   },
-  "frozen": "Un {brand} est copié ici depuis {peer}. Les modifications sont en pause jusqu'à l'arrivée de ses données.",
+  "frozen": "Un {brand} est en cours de copie ici depuis {peer}. Les modifications sont en pause jusqu'à l'arrivée de ses données.",
   "anotherMachine": "une autre machine"
 }

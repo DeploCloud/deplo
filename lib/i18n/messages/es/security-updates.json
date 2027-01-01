@@ -25,13 +25,13 @@
     "applyThem": "Aplícalas para cerrar fallos de seguridad conocidos.",
     "update": "Actualizar",
     "updating": "Actualizando",
-    "redeployHint": "Vuelve a hacer deploy para traer el build más reciente de la imagen",
+    "redeployHint": "Vuelve a hacer deploy para descargar el build más reciente de la imagen",
     "use": "Usar {tag}",
     "details": "Detalles"
   },
   "database": {
     "title": "¿Actualizar la base de datos?",
-    "body": "{brand} descarga el build más reciente de la imagen de <strong>{name}</strong> y la vuelve a iniciar con ella. Sus datos se quedan.",
+    "body": "{brand} descarga el build más reciente de la imagen de <strong>{name}</strong> y la vuelve a iniciar con él. Sus datos se conservan.",
     "consequence": "La base de datos se reinicia, así que las Apps que la usan pierden la conexión unos segundos.",
     "updated": "Base de datos actualizada"
   },
@@ -70,7 +70,7 @@
   "ignore": {
     "done": "{name} se ignora durante {days, plural, one {# día} other {# días}}",
     "title": "¿Ignorar esta actualización?",
-    "description": "<strong>{name}</strong> deja de contar y de avisar hasta entonces. Un fallo nuevo en él se sigue mostrando.",
+    "description": "<strong>{name}</strong> deja de contar y de generar alertas hasta entonces. Si aparece un fallo nuevo, sí se muestra.",
     "reason": "Motivo",
     "reasonPlaceholder": "No accesible desde fuera, corregido en la próxima versión",
     "for": "Ignorar durante",
@@ -84,7 +84,7 @@
     "codeMaybeIndirect": "Actualiza {pkg} a {version}, o añade un override si lo incluye otro paquete",
     "code": "Actualiza {pkg} a {version} en tu código",
     "buildOnly": "Solo se usa para compilar la App: nunca se ejecuta",
-    "update": "Un build más reciente de esta imagen corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}: actualiza para obtenerla",
+    "update": "Un build más reciente de esta imagen corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}: actualiza para usarlo",
     "newerTag": "La versión {tag} está disponible y corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}",
     "newerVersion": "Una versión más reciente de esta imagen corrige {flaws, plural, one {# fallo conocido} other {# fallos conocidos}}",
     "upstreamTag": "La versión {tag} todavía {flaws, plural, one {lo tiene} other {los tiene}}: a la espera de los mantenedores de la imagen",

@@ -3,7 +3,7 @@
   "nameRequired": "Il nome del team è obbligatorio",
   "nameTaken": "Questo nome di team è già in uso",
   "pictureUnsupported": "Immagine del team non supportata",
-  "twoFactorSelfFirst": "Attiva prima l'autenticazione a due fattori per il tuo account, altrimenti resteresti chiuso fuori.",
+  "twoFactorSelfFirst": "Attiva prima l'autenticazione a due fattori per il tuo account, altrimenti perderesti l'accesso.",
   "access": {
     "beyondYours": "Puoi dare solo i permessi che hai anche tu - non hai “{permission}”",
     "ownerMakesOwner": "Solo un proprietario può rendere qualcuno proprietario",
@@ -12,7 +12,7 @@
     "alreadyMember": "Questa persona è già nel team",
     "changeYourself": "Non puoi modificare il tuo accesso. Chiedi a un altro amministratore.",
     "primaryOwner": "L'accesso del proprietario principale del team non può essere modificato.",
-    "instanceOwner": "Quell'account è il proprietario dell'istanza - solo lui può modificarlo.",
+    "instanceOwner": "Quell'account è del proprietario dell'istanza - può modificarlo solo il proprietario stesso.",
     "notMember": "Questa persona non è nel team",
     "teamWideOnly": "“{permission}” vale per tutto il team, quindi non può essere assegnato a singoli Project, cartelle o App",
     "gone": "Uno di questi non è più nel team",
@@ -20,7 +20,7 @@
   },
   "ownership": {
     "alreadyYours": "Sei già il proprietario di questo team",
-    "none": "Questo team non ha un proprietario principale di cui trasferire la proprietà.",
+    "none": "Questo team non ha un proprietario principale, quindi non c'è nulla da trasferire.",
     "ownerOnly": "Solo il proprietario principale del team può trasferirne la proprietà",
     "notMember": "Questa persona non è un membro del team",
     "suspended": "Non puoi cedere questo team a un account sospeso"
@@ -29,7 +29,7 @@
     "notActive": "Il team da eliminare non è più il team attivo - ricarica e riprova",
     "forbidden": "Non hai il permesso di eliminare questo team - possono farlo solo il proprietario principale, con il permesso di eliminare il team, o un amministratore dell'istanza",
     "onlyTeam": "Non puoi eliminare il tuo unico team - creane prima un altro",
-    "onlyTeamHosting": "Non puoi eliminare il tuo unico team. Chiedi al tuo fornitore di chiuderlo.",
+    "onlyTeamHosting": "Non puoi eliminare il tuo unico team. Chiedi al tuo provider di chiuderlo.",
     "lastApp": "In questo team non resterebbe nessuna App, quindi il team verrebbe eliminato con tutto ciò che resta, compresi database e backup. Tieni un'App nel team, oppure conferma che il team può essere eliminato.",
     "lastAppHosting": "In questo team non resterebbe nessuna App, quindi il team verrebbe eliminato con tutto ciò che resta, compresi database e backup, e i membri senza altri team perderebbero l'account. Tieni un'App nel team, oppure conferma che il team può essere eliminato."
   },
@@ -39,7 +39,7 @@
     "noPermission": "{noun, select, app {Non hai il permesso di gestire le App in quel team} other {Non hai il permesso di gestire i database in quel team}}",
     "serverClosed": "{noun, select, app {{team} non può usare il server su cui gira questa App ({server}). Un amministratore dell'istanza può dare accesso a quel team in Impostazioni → Server.} other {{team} non può usare il server su cui gira questo database ({server}). Un amministratore dell'istanza può dare accesso a quel team in Impostazioni → Server.}}"
   },
-  "scopedToken": "Questo token API è limitato a un ambito, quindi non può creare un team.",
+  "scopedToken": "Questo token API ha un accesso limitato, quindi non può creare un team.",
   "fromProvider": "I team li crea il tuo provider. Se te ne serve un altro, chiedilo a lui.",
   "smtpNotBlocked": "Questo {brand} non blocca la porta 25, quindi non c'è niente da aprire o chiudere.",
   "hostingOnly": "Solo un {brand} per hosting può impostarlo.",
@@ -56,7 +56,7 @@
   },
   "ceiling": {
     "unknown": "“{capability}” non è un permesso",
-    "serverChoice": "Nel piano di questo team i server li scegliamo noi, quindi qui non si possono scegliere né cambiare.",
+    "serverChoice": "Nel piano di questo team i server vengono scelti per te, quindi qui non si possono scegliere né cambiare.",
     "serverDestination": "Nel piano di questo team i backup non possono stare sul disco di un server. Usa una destinazione S3."
   },
   "quota": {
@@ -78,7 +78,7 @@
     "room": {
       "noSpecs": "{server} non ha ancora comunicato le sue dimensioni",
       "memory": "{server} non ha abbastanza memoria libera",
-      "disk": "{server} non ha abbastanza spazio su disco",
+      "disk": "{server} non ha abbastanza spazio libero su disco",
       "cpu": "{server} non ha abbastanza CPU libera",
       "sharedUserIds": "{server} non riesce a tenere separati gli utenti dei container dei clienti",
       "agentTooOld": "l'agente del server {server} è troppo vecchio",

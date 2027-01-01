@@ -1,26 +1,26 @@
 {
   "level": {
-    "exploited": "In Angriffen genutzt",
+    "exploited": "Für Angriffe genutzt",
     "critical": "Kritisch",
     "high": "Wichtig"
   },
   "shield": "{count, plural, one {# Sicherheitsupdate} other {# Sicherheitsupdates}}",
-  "shieldExploited": "{count, plural, one {# Sicherheitsupdate} other {# Sicherheitsupdates}}, {exploited, plural, one {# schon in Angriffen genutzt} other {# schon in Angriffen genutzt}}",
+  "shieldExploited": "{count, plural, one {# Sicherheitsupdate} other {# Sicherheitsupdates}}, {exploited, plural, other {bei # wird die Lücke schon für Angriffe genutzt}}",
   "subjects": {
     "apps": "{count, plural, one {# App braucht} other {# Apps brauchen}} Sicherheitsupdates",
     "databases": "{count, plural, one {# Datenbank braucht} other {# Datenbanken brauchen}} Sicherheitsupdates",
     "both": "{apps, plural, one {# App} other {# Apps}} und {databases, plural, one {# Datenbank} other {# Datenbanken}} brauchen Sicherheitsupdates",
-    "exploited": "{count, plural, one {# davon führt} other {# davon führen}} etwas aus, das schon in Angriffen genutzt wird."
+    "exploited": "{count, plural, one {# davon nutzt} other {# davon nutzen}} etwas, das schon angegriffen wird."
   },
-  "applyFixes": "Spiele die Korrekturen ein, um bekannte Sicherheitslücken zu schließen.",
+  "applyFixes": "Spiele die Updates ein, um bekannte Sicherheitslücken zu schließen.",
   "updates": "{count, plural, one {# Update} other {# Updates}}",
   "showTheseApps": "Diese Apps anzeigen",
   "showAllApps": "Alle Apps anzeigen",
-  "usedInAttacks": "in Angriffen genutzt",
+  "usedInAttacks": "für Angriffe genutzt",
   "andMore": "und {count} weitere",
   "banner": {
     "available": "{count, plural, one {# Sicherheitsupdate verfügbar} other {# Sicherheitsupdates verfügbar}}",
-    "exploited": "{count, plural, one {# davon wird} other {# davon werden}} schon in Angriffen genutzt.",
+    "exploited": "{count, plural, other {Bei # wird die Lücke schon für Angriffe genutzt.}}",
     "applyIt": "Spiele es ein, um eine bekannte Sicherheitslücke zu schließen.",
     "applyThem": "Spiele sie ein, um bekannte Sicherheitslücken zu schließen.",
     "update": "Aktualisieren",
@@ -51,11 +51,11 @@
     "someNotChecked": "Einige Images sind noch nicht geprüft"
   },
   "unreadable": {
-    "tooLarge": "Ein Image ist zu groß, um es auf seinem Server zu prüfen.",
-    "lowDisk": "Sein Server hat zu wenig Speicherplatz, um ein Image zu prüfen.",
-    "lowMemory": "Sein Server hat zu wenig Arbeitsspeicher, um ein Image zu prüfen.",
+    "tooLarge": "Ein Image ist zu groß, um auf dem Server geprüft zu werden.",
+    "lowDisk": "Der Server hat zu wenig freien Speicherplatz, um ein Image zu prüfen.",
+    "lowMemory": "Der Server hat zu wenig Arbeitsspeicher, um ein Image zu prüfen.",
     "timedOut": "Das Prüfen eines Images hat zu lange gedauert.",
-    "unsupported": "Sein Server kann noch keine Images prüfen.",
+    "unsupported": "Der Server kann noch keine Images prüfen.",
     "failed": "Ein Image konnte nicht geprüft werden."
   },
   "list": {
@@ -64,13 +64,13 @@
     "inService": "in {service}",
     "ignoredUntil": "Ignoriert bis {date} von {name}",
     "ignoredUntilReason": "Ignoriert bis {date} von {name}: {reason}",
-    "advisories": "{count, plural, one {# Hinweis} other {# Hinweise}}",
+    "advisories": "{count, plural, one {# Sicherheitshinweis} other {# Sicherheitshinweise}}",
     "conditional": "Nur wenn das Paket auf eine bestimmte Weise eingerichtet ist"
   },
   "ignore": {
     "done": "{name} wird {days, plural, one {# Tag} other {# Tage}} lang ignoriert",
     "title": "Dieses Update ignorieren?",
-    "description": "<strong>{name}</strong> zählt und warnt bis dahin nicht mehr. Eine neue Lücke darin wird trotzdem angezeigt.",
+    "description": "<strong>{name}</strong> wird bis dahin nicht mehr gezählt oder gemeldet. Eine neue Lücke darin erscheint trotzdem.",
     "reason": "Grund",
     "reasonPlaceholder": "Von außen nicht erreichbar, im nächsten Release behoben",
     "for": "Ignorieren für",
@@ -78,7 +78,7 @@
   },
   "fix": {
     "codeUpdateParent": "Aktualisiere {parent}: Die Korrektur für {pkg} ist eine neue Hauptversion, die ein Override kaputt machen könnte",
-    "codeOverrideVia": "Eingebunden über {via}: Füge ein Override für {pkg} {version} hinzu",
+    "codeOverrideVia": "Von {via} eingebunden: Füge ein Override für {pkg} {version} hinzu",
     "codeIndirectBreaking": "Von einem anderen Paket eingebunden: Die Korrektur für {pkg} ist eine neue Hauptversion, also aktualisiere das Paket, das es einbindet",
     "codeIndirect": "Von einem anderen Paket eingebunden: Füge ein Override für {pkg} {version} hinzu",
     "codeMaybeIndirect": "Aktualisiere {pkg} auf {version} oder füge ein Override hinzu, falls ein anderes Paket es einbindet",
@@ -87,8 +87,8 @@
     "update": "Ein neuerer Build dieses Images behebt {flaws, plural, one {# bekannte Lücke} other {# bekannte Lücken}}: Aktualisiere, um ihn zu bekommen",
     "newerTag": "Version {tag} ist verfügbar und behebt {flaws, plural, one {# bekannte Lücke} other {# bekannte Lücken}}",
     "newerVersion": "Eine neuere Version dieses Images behebt {flaws, plural, one {# bekannte Lücke} other {# bekannte Lücken}}",
-    "upstreamTag": "Version {tag} hat {flaws, plural, one {sie} other {sie}} noch: Wartet auf die Maintainer des Images",
-    "upstream": "Der neuere Build hat {flaws, plural, one {sie} other {sie}} noch: Wartet auf die Maintainer des Images",
+    "upstreamTag": "Version {tag} hat {flaws, plural, one {die Lücke} other {die Lücken}} noch: Warten auf die Maintainer des Images",
+    "upstream": "Der neuere Build hat {flaws, plural, one {die Lücke} other {die Lücken}} noch: Warten auf die Maintainer des Images",
     "unverifiedUnreadableTag": "Version {tag} ist da, aber {brand} konnte nicht prüfen, ob sie {flaws, plural, one {# bekannte Lücke} other {# bekannte Lücken}} behebt",
     "unverifiedUnreadable": "Ein neuerer Build ist da, aber {brand} konnte nicht prüfen, ob er {flaws, plural, one {# bekannte Lücke} other {# bekannte Lücken}} behebt",
     "unverifiedTag": "Version {tag} ist da: {brand} prüft, ob sie {flaws, plural, one {# bekannte Lücke} other {# bekannte Lücken}} behebt",

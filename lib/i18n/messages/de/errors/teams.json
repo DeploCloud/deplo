@@ -2,7 +2,7 @@
   "notFound": "Team nicht gefunden",
   "nameRequired": "Der Teamname ist erforderlich",
   "nameTaken": "Dieser Teamname ist vergeben",
-  "pictureUnsupported": "Teambild wird nicht unterstützt",
+  "pictureUnsupported": "Dieses Teambild wird nicht unterstützt",
   "twoFactorSelfFirst": "Aktiviere zuerst die Zwei-Faktor-Authentifizierung für dein eigenes Konto, sonst sperrst du dich selbst aus.",
   "access": {
     "beyondYours": "Du kannst nur Berechtigungen vergeben, die du selbst hast - dir fehlt „{permission}“",
@@ -12,22 +12,22 @@
     "alreadyMember": "Diese Person ist bereits in diesem Team",
     "changeYourself": "Du kannst deinen eigenen Zugriff nicht ändern. Bitte einen anderen Admin darum.",
     "primaryOwner": "Der Zugriff des Hauptinhabers des Teams kann nicht geändert werden.",
-    "instanceOwner": "Diesem Konto gehört die Instanz - nur ihr Inhaber kann es ändern.",
+    "instanceOwner": "Dieses Konto gehört dem Inhaber der Instanz - nur er selbst kann es ändern.",
     "notMember": "Diese Person ist nicht in diesem Team",
     "teamWideOnly": "„{permission}“ gilt für das ganze Team und kann daher nicht für ein einzelnes Project, einen Ordner oder eine App vergeben werden",
-    "gone": "Eines davon ist nicht mehr in diesem Team",
+    "gone": "Mindestens eines der ausgewählten Elemente ist nicht mehr in diesem Team",
     "notThereYourself": "Du hast „{permission}“ dort selbst nicht und kannst es daher nicht vergeben"
   },
   "ownership": {
     "alreadyYours": "Du bist bereits Inhaber dieses Teams",
-    "none": "Dieses Team hat keinen Hauptinhaber, dessen Inhaberschaft übertragen werden kann.",
+    "none": "Dieses Team hat keinen Hauptinhaber, der es übertragen könnte.",
     "ownerOnly": "Nur der Hauptinhaber des Teams kann die Inhaberschaft übertragen",
     "notMember": "Diese Person ist kein Mitglied dieses Teams",
     "suspended": "Du kannst dieses Team nicht an ein gesperrtes Konto übertragen"
   },
   "delete": {
-    "notActive": "Das zu löschende Team ist nicht mehr das aktive Team - lade neu und versuche es erneut",
-    "forbidden": "Du darfst dieses Team nicht löschen - das können nur sein Hauptinhaber mit der Berechtigung zum Löschen des Teams oder ein Instanz-Admin",
+    "notActive": "Das Team, das du löschen willst, ist nicht mehr das aktive Team - lade die Seite neu und versuche es erneut",
+    "forbidden": "Du darfst dieses Team nicht löschen - das können nur sein Hauptinhaber, wenn er Teams löschen darf, oder ein Instanz-Admin",
     "onlyTeam": "Du kannst dein einziges Team nicht löschen - erstelle zuerst ein weiteres Team",
     "onlyTeamHosting": "Du kannst dein einziges Team nicht löschen. Bitte deinen Anbieter, es zu schließen.",
     "lastApp": "In diesem Team wäre keine App mehr, daher würde das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups. Behalte eine App im Team oder bestätige, dass das Team gelöscht werden kann.",
@@ -50,19 +50,19 @@
     "payUrlTooLong": "Der Zahlungslink darf höchstens {max} Zeichen lang sein."
   },
   "closing": {
-    "cancelFirst": "Dieses Team wird geschlossen. Brich die Schließung ab, bevor du es reaktivierst.",
-    "onlyTeam": "Damit hättest du kein Team mehr. Erstelle zuerst ein anderes Team und versuche es dann erneut.",
-    "adminOnlyTeam": "Damit hätte ein Instanz-Admin kein Team mehr. Erstelle zuerst ein anderes Team für diese Person und versuche es dann erneut."
+    "cancelFirst": "Dieses Team wird gerade geschlossen. Brich das Schließen ab, bevor du es reaktivierst.",
+    "onlyTeam": "Wenn du das schließt, hast du kein Team mehr. Erstelle zuerst ein anderes Team und versuche es dann erneut.",
+    "adminOnlyTeam": "Wenn du das schließt, hat ein Instanz-Admin kein Team mehr. Erstelle zuerst ein anderes Team für diese Person und versuche es dann erneut."
   },
   "ceiling": {
     "unknown": "„{capability}“ ist keine Berechtigung",
-    "serverChoice": "Im Plan dieses Teams werden die Server für dich gewählt, daher können sie hier nicht ausgewählt oder geändert werden.",
-    "serverDestination": "Im Plan dieses Teams können Backups nicht auf der Festplatte eines Servers liegen. Verwende ein S3-Ziel."
+    "serverChoice": "Im Tarif dieses Teams werden die Server für dich gewählt, daher lassen sie sich hier nicht auswählen oder ändern.",
+    "serverDestination": "Im Tarif dieses Teams lassen sich Backups nicht auf der Festplatte eines Servers speichern. Verwende ein S3-Ziel."
   },
   "quota": {
-    "outOfRange": "{field} muss zwischen {min} und {max} liegen",
+    "outOfRange": "„{field}“ muss zwischen {min} und {max} liegen",
     "priority": "Die Priorität muss niedrig, normal oder hoch sein.",
-    "upgradeUrlInvalid": "Der Link zum größeren Plan muss eine vollständige https://-Adresse mit höchstens 2048 Zeichen sein.",
+    "upgradeUrlInvalid": "Der Link zum größeren Tarif muss eine vollständige https://-Adresse mit höchstens 2048 Zeichen sein.",
     "overcommitRange": "Wähle eine Zahl von 1 bis {max}.",
     "field": {
       "cpuMillis": "CPU (Kerne)",
@@ -74,7 +74,7 @@
       "maxDatabases": "Datenbanken",
       "backupGb": "Backup-Speicher (GiB)"
     },
-    "noRoom": "Der Tarif dieses Teams passt nicht: {servers}.",
+    "noRoom": "Für den Tarif dieses Teams reicht der Platz nicht: {servers}.",
     "room": {
       "noSpecs": "{server} hat seine Größe noch nicht gemeldet",
       "memory": "{server} hat nicht genug freien Arbeitsspeicher",

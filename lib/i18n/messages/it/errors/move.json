@@ -1,24 +1,24 @@
 {
   "address": {
     "missing": "Inserisci l'indirizzo del vecchio {brand}.",
-    "plainHttp": "Usa l'indirizzo https del vecchio {brand}: un trasferimento porta con sé ogni segreto, quindi non passa mai su http in chiaro.",
+    "plainHttp": "Usa l'indirizzo https del vecchio {brand}: un trasferimento porta con sé ogni segreto, quindi non passa mai su HTTP non cifrato.",
     "invalid": "Questo non è un indirizzo web.",
     "notHttps": "Usa l'indirizzo https del vecchio {brand}.",
     "credentials": "Inserisci l'indirizzo del vecchio {brand} senza nome utente né password."
   },
   "notEmpty": {
-    "workloads": "Serve un {brand} vuoto, e questo ha già App o database. Porta qui solo alcuni team.",
-    "people": "Serve un {brand} vuoto, e questo ha già altri team o persone. Porta qui solo alcuni team."
+    "workloads": "Serve un {brand} vuoto, e questo ha già App o database. In alternativa, porta qui solo alcuni team.",
+    "people": "Serve un {brand} vuoto, e questo ha già altri team o persone. In alternativa, porta qui solo alcuni team."
   },
   "alreadyUnderWay": "Un trasferimento verso questo {brand} è già in corso: aprilo per riprovare o annullarlo.",
-  "retryNotEmpty": "Questo {brand} ha già App, database, team o persone sue, e copiare di nuovo li sostituirebbe. Annulla il trasferimento: qui non viene eliminato nulla.",
+  "retryNotEmpty": "Questo {brand} ha già App, database, team o persone, e una nuova copia li sostituirebbe. Annulla il trasferimento: qui non viene eliminato nulla.",
   "isThisDeplo": "Quell'indirizzo è questo {brand}: inserisci l'indirizzo del {brand} da cui ti stai trasferendo.",
   "oldIsOlder": "Il vecchio {brand} ha una versione precedente ({version}): aggiornalo, poi collegati di nuovo.",
-  "thisIsOlder": "Questo {brand} è più vecchio di quello precedente ({version}): aggiorna questo {brand}, poi collegati di nuovo.",
+  "thisIsOlder": "Questo {brand} ha una versione precedente a quella del vecchio ({version}): aggiorna questo {brand}, poi collegati di nuovo.",
   "profileDiffers": "Il vecchio {brand} ha un profilo diverso da questo: il trasferimento si fa tra due Standard o due Hosting.",
   "dedicatedIpsStay": "{count, plural, one {{teams} perde il suo IP dedicato} other {Questi team perdono i loro IP dedicati: {teams}}}. Le macchine nuove non hanno gli indirizzi di quelle vecchie: dopo il trasferimento, assegna quelli che hanno.",
   "notAMoveCode": "Questo non è un codice di trasferimento: creane uno sul vecchio {brand} in Impostazioni → Piattaforma → Migrazioni.",
-  "noPanelAddress": "Questo {brand} non ha ancora un indirizzo: impostalo in Impostazioni, così il vecchio {brand} può mandare qui le persone.",
+  "noPanelAddress": "Questo {brand} non ha ancora un indirizzo: impostalo in Impostazioni, così il vecchio {brand} può indirizzare qui le persone.",
   "notADeplo": "Quell'indirizzo ha risposto, ma non come un {brand}.",
   "connectionLost": "Questo trasferimento ha perso il collegamento con il vecchio {brand}.",
   "server": {
@@ -37,7 +37,7 @@
   "finishedNoCancel": "Questo trasferimento è finito, quindi non si può più annullare.",
   "stillRunning": "Il trasferimento è ancora in corso: aspetta che si fermi.",
   "finishOnlyAfterCopy": "Solo un trasferimento che si è fermato dopo la copia può finire senza il vecchio {brand}.",
-  "oldAnswersAgain": "Il vecchio {brand} risponde di nuovo: riprova invece.",
+  "oldAnswersAgain": "Il vecchio {brand} risponde di nuovo: riprova il trasferimento.",
   "changedMeanwhile": "Questo trasferimento è cambiato nel frattempo: ricarica la pagina.",
   "leaveOutOnlyDeploying": "Solo un trasferimento che sta facendo il deploy delle App qui può escluderne una.",
   "leaveOutOnlyFailed": "Si può escludere solo un'App o un database il cui deploy non è riuscito.",
@@ -46,6 +46,6 @@
     "thisApp": "Questa App",
     "thisDatabase": "Questo database"
   },
-  "frozen": "Un {brand} viene copiato qui da {peer}. Le modifiche sono in pausa finché i suoi dati non sono arrivati.",
+  "frozen": "È in corso la copia di un {brand} da {peer}. Le modifiche sono in pausa finché i suoi dati non sono arrivati.",
   "anotherMachine": "un'altra macchina"
 }

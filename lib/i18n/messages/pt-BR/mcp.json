@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Conecte seus agentes de IA ao {brand}, com uma conexão que só você controla. Ela alcança cada equipe que permite isso."
+    "description": "Conecte seus agentes de IA ao {brand}, com uma conexão que só você controla. Ela tem acesso a todas as equipes que permitem isso."
   },
   "agents": {
     "claude-web": {
@@ -16,12 +16,12 @@
       "hint": "Rode uma vez, de qualquer pasta. Vai substituir um token antigo? Rode antes claude mcp remove {server} -s user."
     },
     "cursor": {
-      "blurb": "Uma vez para todo projeto.",
+      "blurb": "Uma vez para todos os projetos.",
       "hint": "Mescle no arquivo, e todo projeto que você abrir no Cursor pode usar o {brand}."
     },
     "vscode": {
-      "blurb": "Agent mode do Copilot, em tudo.",
-      "hint": "Rode MCP: Open User Configuration pela Command Palette, junte ao arquivo e inicie em MCP: List Servers."
+      "blurb": "Agent mode do Copilot, todos os workspaces.",
+      "hint": "Rode MCP: Open User Configuration pela Command Palette, mescle no arquivo e inicie em MCP: List Servers."
     },
     "windsurf": {
       "blurb": "Uma vez para a máquina toda.",
@@ -32,16 +32,16 @@
       "hint": "No menu do painel do agente, abra MCP Servers → Manage MCP Servers → View raw config, e cole lá."
     },
     "gemini-cli": {
-      "blurb": "Uma entrada no arquivo settings.",
+      "blurb": "Uma entrada no arquivo de configurações.",
       "hint": "Mescle no arquivo e rode /mcp na CLI para conferir se o {brand} aparece na lista."
     },
     "codex-cli": {
-      "blurb": "Uma entrada no arquivo config.",
+      "blurb": "Uma entrada no arquivo de configuração.",
       "hint": "Adicione ao final do arquivo e rode /mcp em uma sessão do Codex para conferir se o {brand} está conectado."
     },
     "other": {
       "label": "Outro",
-      "blurb": "Qualquer outro cliente MCP, à mão.",
+      "blurb": "Qualquer outro cliente MCP, configurado manualmente.",
       "hint": "As duas linhas que todo cliente MCP pede. O {brand} fala Streamable HTTP, revisão do protocolo 2026-07-28."
     }
   },
@@ -59,7 +59,7 @@
     "description": "Só você vê esta lista. <strong>Remover</strong> desconecta um agente na hora.",
     "removeTitle": "Remover {name}?",
     "removeBody": "<strong>{name}</strong> é desconectado e o token dele é excluído.",
-    "removeConsequence": "Ele para de funcionar na hora, em cada equipe que acessava. Não dá para desfazer.",
+    "removeConsequence": "Ele para de funcionar na hora, em todas as equipes que acessava. Não dá para desfazer.",
     "removed": "Agente removido",
     "removeName": "Remover {name}",
     "lastUsed": "Último uso {when}",
@@ -75,7 +75,7 @@
   "discard": {
     "title": "Voltar e excluir este token?",
     "body": "O token só é mostrado uma vez, então voltar <strong>o exclui</strong>.",
-    "consequence": "Um agente para o qual você já o deu para de funcionar. Criar token cria um novo.",
+    "consequence": "Se um agente já o usa, ele para de funcionar. Criar token gera um novo.",
     "confirm": "Excluir e voltar",
     "done": "Token excluído"
   },
@@ -89,7 +89,7 @@
     "title": "Os agentes de IA estão desativados em {team}",
     "lead": "Depois disso, os membros podem conectar os próprios agentes. Cada um faz só o que o token dele permite.",
     "turnOn": "Ativar agentes de IA nesta equipe",
-    "askAdmin": "Um admin da equipe precisa ativá-los antes que um agente possa se conectar."
+    "askAdmin": "Um administrador da equipe precisa ativá-los antes que um agente possa se conectar."
   },
   "picker": {
     "title": "Qual agente você está conectando?",
@@ -124,12 +124,12 @@
   "dialogs": {
     "permissionsTitle": "O que {agent} pode fazer",
     "permissionsTitleAny": "O que este agente pode fazer",
-    "permissionsLead": "Comece de um modelo e marque exatamente o que ele precisa.",
-    "templateInfo": "Um conjunto inicial que você pode ajustar depois. Personalizado aparece quando as marcações deixam de corresponder a algum.",
+    "permissionsLead": "Comece de um modelo e depois marque exatamente o que ele precisa.",
+    "templateInfo": "Um conjunto inicial que você pode ajustar depois. Personalizado aparece quando as marcações deixam de corresponder a um modelo.",
     "permissionsHint": "Marque exatamente o que este agente deve poder fazer. Um segredo nunca pode ser lido por MCP, seja o que for marcado aqui.",
     "accessTitle": "O que {agent} pode acessar",
     "accessTitleAny": "O que este agente pode acessar",
     "accessBody": "<strong>Nada marcado significa todas as equipes</strong> a que você pode conectar agentes. Marque uma para limitar.",
-    "accessInfo": "Onde este agente pode trabalhar. Nada marcado é cada equipe a que você pode conectar agentes; uma marcação o limita a ela."
+    "accessInfo": "Onde este agente pode trabalhar. Sem nada marcado, são todas as equipes a que você pode conectar agentes; marcar algo limita o agente a isso."
   }
 }

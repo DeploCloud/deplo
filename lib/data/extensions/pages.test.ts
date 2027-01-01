@@ -296,7 +296,7 @@ test("a refused click says why in the person's language", async () => {
   assert.equal(await token(), null);
 
   await change({ status: "incompatible" });
-  const off = /^L'estensione è spenta/;
+  const off = /^L'estensione è disattivata/;
   assert.match(await token(), off);
   assert.match((await said("pages.echo")).message, off);
 });

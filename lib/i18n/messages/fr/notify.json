@@ -16,44 +16,44 @@
   "apps": {
     "crashLoop": {
       "title": "{name} redémarre sans cesse",
-      "body": "Elle démarre, s'arrête et redémarre. Les logs disent pourquoi."
+      "body": "L'App démarre, s'arrête, puis redémarre. La cause est dans les logs."
     },
     "crashRecovered": {
       "title": "{name} fonctionne de nouveau",
-      "body": "Elle ne redémarre plus et elle est disponible."
+      "body": "L'App ne redémarre plus en boucle et elle est disponible."
     },
     "outOfMemory": {
       "title": "{name} a manqué de mémoire",
-      "body": "Elle a utilisé toute la mémoire à laquelle elle a droit et a été arrêtée. Donnez-lui-en plus dans Ressources, ou cherchez une fuite dans les logs."
+      "body": "L'App a utilisé toute la mémoire à laquelle elle a droit et a été arrêtée. Donnez-lui-en plus dans Ressources, ou cherchez une fuite de mémoire dans les logs."
     },
     "unresponsive": {
       "title": "{name} ne répond plus",
-      "body": "Elle tournait mais n'a pas répondu pendant {seconds} s, donc {brand} l'a redémarrée."
+      "body": "L'App tournait mais n'a pas répondu pendant {seconds} s : {brand} l'a redémarrée."
     },
     "restartsPaused": {
       "title": "{name} ne répond toujours pas",
-      "body": "{brand} l'a redémarrée plusieurs fois sans succès, donc il a cessé de la redémarrer. L'App tourne toujours. Les logs disent pourquoi."
+      "body": "{brand} l'a redémarrée plusieurs fois sans succès, puis a cessé d'essayer. L'App tourne toujours. La cause est dans les logs."
     },
     "answering": {
       "title": "{name} fonctionne de nouveau",
-      "body": "Elle répond de nouveau."
+      "body": "L'App répond de nouveau."
     },
     "loopStopped": {
       "title": "{name} a été arrêtée",
-      "body": "Elle a redémarré {count, plural, one {# fois} other {# fois}} en une demi-heure, donc {brand} l'a arrêtée. Les logs disent pourquoi."
+      "body": "L'App a redémarré {count, plural, one {# fois} other {# fois}} en une demi-heure : {brand} l'a arrêtée. La cause est dans les logs."
     },
     "storeUpdated": {
       "title": "{name} a été mise à jour vers {version}",
-      "body": "Elle était en {previous}. Une copie des données précédentes est gardée 7 jours : pour y revenir, choisissez Revenir en arrière dans les paramètres de l'App."
+      "body": "La version précédente était la {previous}. Une copie de ses données est gardée 7 jours : pour y revenir, choisissez « Revenir en arrière » dans les paramètres de l'App."
     },
     "storeUpdateFailed": {
       "title": "La mise à jour de {name} vers {version} a échoué",
-      "body": "Elle est de nouveau en {previous}, avec ses données. {error}",
-      "safe": "Les données que {name} avait avant la mise à jour ne sont pas encore revenues. Leur copie est en sécurité : ouvrez ses paramètres et choisissez Revenir en arrière.",
-      "kept": "Elle est toujours en {previous}. {error}"
+      "body": "L'App est revenue à la version {previous}, avec ses données. {error}",
+      "safe": "Les données de {name} d'avant la mise à jour ne sont pas encore revenues. Leur copie est en sécurité : dans les paramètres de l'App, choisissez « Revenir en arrière ».",
+      "kept": "L'App est toujours en version {previous}. {error}"
     },
     "storeGoBackFailed": {
-      "title": "{name} n'a pas pu revenir à {version}"
+      "title": "{name} n'a pas pu revenir à la version {version}"
     }
   },
   "deployments": {
@@ -67,18 +67,18 @@
     },
     "failed": {
       "title": "Échec du deploy de {name}",
-      "body": "Le log du build contient l'erreur qui l'a arrêté."
+      "body": "Les logs de build contiennent l'erreur qui l'a arrêté."
     },
     "interrupted": {
       "title": "{count, plural, one {# deploy a été interrompu} other {# deploys ont été interrompus}}",
-      "body": "{brand} a redémarré pendant leur build. Relancez le deploy quand vous êtes prêt."
+      "body": "{brand} a redémarré pendant le build. Relancez le deploy quand vous voulez."
     }
   },
   "crons": {
     "lost": {
       "title": "Tâche cron « {name} » perdue : son serveur s'est arrêté",
-      "body": "{reason} La commande est peut-être à moitié faite. {brand} ne la relance pas de lui-même : utilisez Exécuter maintenant si elle doit tourner.",
-      "reason": "Son serveur s'est arrêté pendant cette exécution."
+      "body": "{reason} La commande est peut-être à moitié faite. {brand} ne la relance pas de lui-même : utilisez « Exécuter maintenant » s'il faut la relancer.",
+      "reason": "Son serveur s'est arrêté pendant l'exécution de la commande."
     },
     "finished": {
       "title": "Tâche cron « {name} » terminée",
@@ -110,7 +110,7 @@
     "failed": "Échec de la sauvegarde de {label}",
     "missed": {
       "title": "Sauvegarde planifiée de {label} manquée",
-      "body": "À l'heure prévue, {why, select, down {rien ne s'exécutait, donc rien n'a été sauvegardé. Redémarrez et la prochaine aura lieu comme prévu.} restore {une restauration était en cours. La prochaine aura lieu comme prévu.} other {une autre sauvegarde était encore en cours. La prochaine aura lieu comme prévu.}}"
+      "body": "{why, select, down {L'App ou la base de données était à l'arrêt à l'heure prévue : rien n'a été sauvegardé. Redémarrez-la et la prochaine sauvegarde aura lieu comme prévu.} restore {Une restauration était en cours à l'heure prévue. La prochaine sauvegarde aura lieu comme prévu.} other {Une autre sauvegarde était encore en cours à l'heure prévue. La prochaine aura lieu comme prévu.}}"
     },
     "done": {
       "title": "Sauvegarde de {label} terminée",
@@ -118,7 +118,7 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# sauvegarde a été interrompue} other {# sauvegardes ont été interrompues}}",
-      "body": "{brand} a redémarré pendant qu'elles tournaient. Elles sont marquées en échec."
+      "body": "{brand} a redémarré pendant la sauvegarde. Toute sauvegarde interrompue est marquée en échec."
     },
     "restoreFailed": "Échec de la restauration de {label}",
     "restoreInterrupted": "Le panneau a redémarré avant la fin de la restauration. Relancez la restauration.",
@@ -127,9 +127,9 @@
       "body": "Les données sont de nouveau en place."
     },
     "leftover": {
-      "title": "Sauvegardes restantes",
-      "body": "Impossible de retirer de {destination} les sauvegardes d'une équipe supprimée : {error}. Supprimez à la main ce qui reste sous {prefix}.",
-      "appBody": "Impossible de retirer de {destination} les sauvegardes d'une App supprimée : {error}. Supprimez à la main ce qui reste sous {prefix}."
+      "title": "Sauvegardes non supprimées",
+      "body": "Impossible de supprimer de {destination} les sauvegardes d'une équipe supprimée : {error}. Supprimez à la main ce qui y reste sous {prefix}.",
+      "appBody": "Impossible de supprimer de {destination} les sauvegardes d'une App supprimée : {error}. Supprimez à la main ce qui y reste sous {prefix}."
     }
   },
   "servers": {
@@ -154,12 +154,12 @@
       "body": "Son agent est trop ancien pour cette version de {brand}, et la mise à jour a échoué : {error}"
     },
     "keyNotRenewed": {
-      "title": "Impossible de renouveler la clé de l'agent du serveur sur {name}",
+      "title": "Impossible de renouveler la clé de l'agent de {name}",
       "body": "{reason} Le serveur continue de fonctionner, et {brand} réessaie dans 12 heures."
     },
     "high": {
       "title": "{server} : {metric, select, cpu {CPU} mem {mémoire} other {disque}} à {value} %",
-      "disk": "{used} utilisés sur {total}. Les deploys commencent à échouer quand il est plein.",
+      "disk": "{used} utilisés sur {total}. Une fois le disque plein, les deploys commencent à échouer.",
       "body": "Au-dessus de {limit} % depuis cinq minutes."
     },
     "normal": {
@@ -170,24 +170,24 @@
     "leftovers": "Restes après une suppression",
     "startGivenUp": {
       "title": "{name} n'a pas redémarré",
-      "body": "{brand} a essayé pendant 24 heures de démarrer {name} de {team} sur {server} après la levée de sa suspension, puis a cessé d'essayer. L'arrêt dure jusqu'à ce que quelqu'un le démarre. Dernière erreur : {reason}"
+      "body": "{brand} a essayé pendant 24 heures de démarrer {name} de {team} sur {server} après la levée de sa suspension, puis a abandonné. Elle reste arrêtée tant que personne ne la démarre. Dernière erreur : {reason}"
     },
     "portsNotMoved": {
-      "title": "Ports encore sur {address}",
-      "body": "{brand} a repris {address} sur {server}, mais n'a pas pu en déplacer tous les ports. Elle n'est donnée à personne tant que ces Apps et bases de données n'ont pas un nouveau deploy, ne redémarrent pas ou ne sont pas supprimées."
+      "title": "Des ports sont encore sur {address}",
+      "body": "{brand} a repris {address} sur {server}, mais n'a pas pu en libérer tous les ports. L'adresse n'est attribuée à personne tant que ces Apps et bases de données ne sont pas redémarrées, relancées par un deploy ou supprimées."
     }
   },
   "domains": {
     "drift": {
       "title": "{name} ne pointe plus ici",
-      "pending": "Il n'est plus résolu. Le trafic et les renouvellements de certificats vont échouer.",
+      "pending": "Le DNS ne trouve plus ce domaine. Le trafic et le renouvellement des certificats vont échouer.",
       "stray": "Son enregistrement {type} pointe maintenant vers {address}, pas vers le serveur de {app}.",
-      "elsewhere": "Son DNS répond maintenant avec une adresse qui n'est pas le serveur de {app}."
+      "elsewhere": "Son DNS répond maintenant avec une adresse qui n'est pas celle du serveur de {app}."
     },
     "certificate": {
       "expired": "Le certificat de {subject} a expiré",
       "expiring": "Le certificat de {subject} expire dans {days, plural, one {# jour} other {# jours}}",
-      "body": "Rien ne renouvelle automatiquement votre propre certificat. Envoyez le certificat renouvelé et il remplacera celui-ci."
+      "body": "Votre propre certificat n'est pas renouvelé automatiquement. Téléversez le nouveau : il remplacera celui-ci."
     }
   },
   "git": {
@@ -201,8 +201,8 @@
       "body": "Son jeton expire le {date}. Remplacez-le dans Paramètres → Git."
     },
     "missing": {
-      "connection": "Il manque un accès à la connexion Git {label}",
-      "githubApp": "Il manque un accès à la GitHub App {name}",
+      "connection": "La connexion Git {label} n'a pas tous les accès nécessaires",
+      "githubApp": "La GitHub App {name} n'a pas tous les accès nécessaires",
       "body": "Ce que {brand} ne peut pas faire : {unlocks}. Autorisez {permissions} et tout fonctionnera de nouveau."
     }
   },
@@ -213,21 +213,21 @@
     },
     "updates": {
       "title": "{count, plural, one {Mise à jour de sécurité} other {Mises à jour de sécurité}} pour {name}",
-      "body": "{count, plural, one {# mise à jour de sécurité} other {# mises à jour de sécurité}} à appliquer{exploited, plural, =0 {.} one {, dont # déjà utilisée dans des attaques.} other {, dont # déjà utilisées dans des attaques.}}"
+      "body": "{count, plural, one {# mise à jour de sécurité} other {# mises à jour de sécurité}} à appliquer{exploited, plural, =0 {.} one {, dont # pour une faille déjà exploitée dans des attaques.} other {, dont # pour des failles déjà exploitées dans des attaques.}}"
     }
   },
   "updates": {
     "securityFix": {
       "title": "{product} {version} corrige une faille de sécurité",
-      "body": "Cette instance est en {current}. Mettez-la à jour pour corriger la faille."
+      "body": "Cette instance est en version {current}. Mettez-la à jour pour corriger la faille."
     },
     "available": {
       "title": "{product} {version} est disponible",
-      "body": "Cette instance est en {current}."
+      "body": "Cette instance est en version {current}."
     },
     "updated": {
-      "title": "{product} s'est mis à jour en {version}",
-      "body": "Il était en {previous}."
+      "title": "{product} est passé automatiquement à la version {version}",
+      "body": "La version précédente était la {previous}."
     },
     "held": {
       "title": "{product} {version} doit être installé à la main",
@@ -241,14 +241,14 @@
   },
   "offlinePage": {
     "stopped": {
-      "title": "Ce site ne tourne pas",
-      "body": "L'App derrière cette adresse ne tourne pas en ce moment. Si elle est à vous, ouvrez {brand} et regardez son dernier deploy.",
-      "neutral": "L'App derrière cette adresse ne tourne pas en ce moment. Si elle est à vous, regardez son dernier deploy."
+      "title": "Ce site est à l'arrêt",
+      "body": "L'App derrière cette adresse est à l'arrêt en ce moment. Si elle est à vous, ouvrez {brand} et regardez son dernier deploy.",
+      "neutral": "L'App derrière cette adresse est à l'arrêt en ce moment. Si elle est à vous, regardez son dernier deploy."
     },
     "unknown": {
-      "title": "Rien n'est servi ici",
-      "body": "Aucune App de ce {brand} ne répond pour cette adresse. Si elle est à vous, ajoutez-la comme domaine à votre App.",
-      "neutral": "Aucune App ici ne répond pour cette adresse. Si elle est à vous, ajoutez-la comme domaine à votre App."
+      "title": "Il n'y a rien à cette adresse",
+      "body": "Aucune App de ce {brand} ne répond à cette adresse. Si elle est à vous, ajoutez-la comme domaine à votre App.",
+      "neutral": "Aucune App ne répond ici à cette adresse. Si elle est à vous, ajoutez-la comme domaine à votre App."
     },
     "unavailable": "Ce service est temporairement indisponible."
   },
@@ -256,34 +256,34 @@
     "poweredBy": "Propulsé par {product}",
     "test": {
       "subject": "E-mail de test de {brand}",
-      "body": "Ceci est un test de {brand}. Si vous le lisez, ses paramètres d'e-mail fonctionnent."
+      "body": "Ceci est un e-mail de test de {brand}. Si vous le lisez, les paramètres d'e-mail fonctionnent."
     },
     "activation": {
       "subject": "Choisissez votre mot de passe pour {brand}",
-      "body": "Bonjour {name},\n\nVotre compte sur {brand} est prêt. Ouvrez ce lien pour choisir un mot de passe et vous connecter :\n\n{url}\n\nLe lien dure 7 jours et ne fonctionne qu'une fois. S'il ne fonctionne plus, demandez-en un nouveau."
+      "body": "Bonjour {name},\n\nVotre compte sur {brand} est prêt. Ouvrez ce lien pour choisir un mot de passe et vous connecter :\n\n{url}\n\nCe lien est valable 7 jours et ne fonctionne qu'une fois. S'il ne fonctionne plus, demandez-en un nouveau."
     }
   },
   "extensions": {
     "paused": {
       "title": "L'extension {name} est en pause",
-      "body": "Elle échouait sans cesse, donc {brand} a cessé de l'exécuter. Elle réessaiera d'elle-même plus tard, ou vous pouvez la réactiver maintenant."
+      "body": "Elle échouait sans cesse : {brand} a cessé de l'exécuter. Un nouvel essai aura lieu automatiquement plus tard, ou vous pouvez la réactiver maintenant."
     },
     "logFull": {
       "title": "Le journal des extensions dépasse 1 Go",
-      "body": "Il ne contient plus que des décisions importantes, que {brand} ne supprime jamais : il continue donc de grandir. Les extensions continuent de fonctionner."
+      "body": "Il ne contient plus que des décisions importantes, que {brand} ne supprime jamais : il continue donc de grossir. Les extensions continuent de fonctionner."
     }
   },
   "teamUsage": {
     "disk": {
-      "title": "Votre équipe manque bientôt d'espace disque",
+      "title": "Il reste peu d'espace disque à votre équipe",
       "body": "Elle a utilisé au moins 80 % de l'espace disque de son offre. Supprimez ce dont vous n'avez plus besoin, ou demandez une offre plus grande."
     },
     "backup": {
-      "title": "Votre équipe manque bientôt d'espace de sauvegarde",
+      "title": "Il reste peu d'espace de sauvegarde à votre équipe",
       "body": "Elle a utilisé au moins 80 % de l'espace de sauvegarde de son offre. Supprimez les sauvegardes dont vous n'avez plus besoin, ou demandez une offre plus grande."
     },
     "limit": {
-      "body": "Elle a utilisé au moins 80 % de sa limite de disque. Supprimez ce dont vous n'avez plus besoin, ou demandez-en plus à un administrateur."
+      "body": "Elle a utilisé au moins 80 % de sa limite de disque. Supprimez ce dont vous n'avez plus besoin, ou demandez à un administrateur de l'augmenter."
     }
   }
 }

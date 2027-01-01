@@ -20,7 +20,7 @@
   },
   "page": {
     "lockedTitle": "Você não pode gerenciar cron jobs",
-    "lockedDescription": "Peça a um administrador a permissão \"{permission}\" nesta App."
+    "lockedDescription": "Peça a um administrador a permissão \"{permission}\" neste App."
   },
   "list": {
     "description": "Cada job executa um comando com agendamento e fuso horário próprios.",
@@ -69,14 +69,14 @@
     "created": "Cron job criado",
     "editTitle": "Editar cron job",
     "newTitle": "Novo cron job",
-    "description": "Roda dentro da App ou do banco de dados em execução, com o usuário deles.",
+    "description": "Roda dentro do App ou do banco de dados em execução, com o usuário deles.",
     "name": "Nome",
     "nameInfo": "Para que serve este job, em poucas palavras.",
     "namePlaceholder": "Faturas noturnas",
     "container": "Serviço",
-    "containerInfo": "Em qual serviço da App o comando roda.",
-    "appsOwn": "O da própria App",
-    "appsOwnNamed": "O da própria App ({service})",
+    "containerInfo": "Em qual serviço do App o comando roda.",
+    "appsOwn": "O do próprio App",
+    "appsOwnNamed": "O do próprio App ({service})",
     "timezone": "Fuso horário",
     "timezoneInfo": "O fuso horário que este agendamento segue. Por padrão é o seu, então 03:00 quer dizer 03:00 onde você está.",
     "command": "Comando",
@@ -112,7 +112,7 @@
     "create": "Criar"
   },
   "settings": {
-    "description": "Execute comandos agendados dentro {kind, select, app {desta App, com o usuário dela} other {deste banco de dados, com o usuário dele}} e sem sandbox.",
+    "description": "Execute comandos agendados dentro {kind, select, app {deste App, com o usuário dele} other {deste banco de dados, com o usuário dele}} e sem sandbox.",
     "kept": "{count, plural, one {# job é mantido, mas não roda até você reativar os cron jobs.} other {# jobs são mantidos, mas não rodam até você reativar os cron jobs.}}"
   }
 }

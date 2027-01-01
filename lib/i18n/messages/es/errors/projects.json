@@ -15,7 +15,7 @@
     },
     "limit": "Un Project puede tener como máximo {max} Environments.",
     "nameTaken": "Este Project ya tiene un Environment llamado “{name}”",
-    "deleteDefault": "No puedes eliminar el Environment predeterminado - elige primero otro predeterminado.",
+    "deleteDefault": "No puedes eliminar el Environment predeterminado. Elige otro primero.",
     "keepOne": "Un Project debe conservar al menos un Environment."
   }
 }

@@ -18,7 +18,7 @@
   "lifecycle": {
     "banner": {
       "suspended": "Esta equipe está suspensa: está parada e somente leitura. Você ainda pode baixar os backups.",
-      "appSuspended": "Esta App está suspensa: está parada e somente leitura. Você ainda pode baixar os backups dela.",
+      "appSuspended": "Este App está suspenso: está parado e somente leitura. Você ainda pode baixar os backups dele.",
       "pay": "Pagar agora"
     },
     "admin": {
@@ -63,7 +63,7 @@
       "savePayUrl": "Salvar link",
       "payUrlSaved": "Link de pagamento salvo",
       "suspendTitle": "Suspender {team}?",
-      "suspendDescription": "Todas as Apps e bancos de dados param e os membros não podem alterar nada. Dados e backups ficam.",
+      "suspendDescription": "Todos os Apps e bancos de dados param e os membros não podem alterar nada. Dados e backups ficam.",
       "suspended": "Equipe suspensa",
       "reactivateTitle": "Reativar {team}?",
       "reactivateDescription": "O que estava rodando na suspensão volta a iniciar, e os membros podem fazer alterações.",
@@ -77,32 +77,32 @@
       "cancelCloseDescription": "Nada é excluído. A equipe continua suspensa até você reativá-la.",
       "closeCancelled": "Encerramento cancelado",
       "apps": "Apps",
-      "pendingStops": "Ainda não parado: {names}. O {brand} continua tentando.",
+      "pendingStops": "Ainda não pararam: {names}. O {brand} continua tentando.",
       "appsDialog": {
         "title": "Apps de {team}",
-        "description": "Suspenda ou encerre uma única App enquanto o resto da equipe continua.",
+        "description": "Suspenda ou encerre um único App enquanto o resto da equipe continua.",
         "empty": "Esta equipe ainda não tem Apps."
       },
       "app": {
         "menu": "Ações para {app}",
         "close": "Encerrar App",
         "suspendTitle": "Suspender {app}?",
-        "suspendDescription": "A App e suas prévias param e a equipe não pode alterá-la. Dados e backups ficam.",
-        "payUrlHint": "Opcional. A equipe o vê nas páginas da App.",
+        "suspendDescription": "O App e suas prévias param e a equipe não pode alterá-lo. Dados e backups ficam.",
+        "payUrlHint": "Opcional. A equipe o vê nas páginas do App.",
         "changePayUrlTitle": "Link de pagamento de {app}",
         "changePayUrlDescription": "A equipe vê o novo link na hora. Deixe vazio para removê-lo.",
-        "suspended": "App suspensa",
+        "suspended": "App suspenso",
         "reactivateTitle": "Reativar {app}?",
-        "reactivateDescription": "O que estava rodando na suspensão volta a iniciar, e a equipe pode alterá-la.",
-        "reactivated": "App reativada",
+        "reactivateDescription": "O que estava rodando na suspensão volta a iniciar, e a equipe pode alterá-lo.",
+        "reactivated": "App reativado",
         "closeTitle": "Encerrar {app}?",
-        "closeDescription": "Ela para agora e é excluída com dados e backups em {date}. Você pode cancelar até lá.",
-        "closeNowDescription": "Ela para agora e é excluída para sempre com dados e backups. Você não pode cancelar.",
-        "closesTeam": "Esta é a última App de {team}, então a equipe é encerrada junto.",
-        "closesTeamHosting": "Esta é a última App de {team}, então a equipe é encerrada junto e os membros sem outra equipe perdem a conta.",
-        "closing": "A App será encerrada em {date}",
+        "closeDescription": "Ele para agora e é excluído com dados e backups em {date}. Você pode cancelar até lá.",
+        "closeNowDescription": "Ele para agora e é excluído para sempre com dados e backups. Você não pode cancelar.",
+        "closesTeam": "Este é o último App de {team}, então a equipe é encerrada junto.",
+        "closesTeamHosting": "Este é o último App de {team}, então a equipe é encerrada junto e os membros sem outra equipe perdem a conta.",
+        "closing": "O App será encerrado em {date}",
         "cancelCloseTitle": "Manter {app}?",
-        "cancelCloseDescription": "Nada é excluído. A App continua suspensa até você reativá-la.",
+        "cancelCloseDescription": "Nada é excluído. O App continua suspenso até você reativá-lo.",
         "closeCancelled": "Encerramento cancelado"
       },
       "ceiling": {
@@ -111,7 +111,7 @@
         "presets": "Modelos",
         "preset": {
           "none": "Sem limite",
-          "singleApp": "Uma App",
+          "singleApp": "Um App",
           "managed": "Gerenciado",
           "custom": "Personalizado"
         },
@@ -122,7 +122,7 @@
       "grace": {
         "card": "Encerramento de equipes e Apps",
         "title": "Período de carência",
-        "description": "Quanto tempo uma equipe ou App encerrada espera antes de tudo nela ser excluído.",
+        "description": "Quanto tempo uma equipe ou um App encerrado espera antes de tudo ser excluído.",
         "unit": "{count, plural, one {dia} other {dias}}"
       },
       "quota": {
@@ -169,19 +169,19 @@
       "smtp": {
         "open": "Abrir a porta 25",
         "close": "Fechar a porta 25",
-        "opened": "As Apps de {team} podem enviar e-mail pela porta 25.",
-        "closed": "As Apps de {team} não podem mais enviar e-mail pela porta 25.",
+        "opened": "Os Apps de {team} podem enviar e-mail pela porta 25.",
+        "closed": "Os Apps de {team} não podem mais enviar e-mail pela porta 25.",
         "notApplied": "Ainda não mudou em {servers}: cada um recebe quando se conectar de novo, ou no próximo deploy lá."
       }
     }
   },
   "noServices": {
     "title": "Nenhum serviço ativo",
-    "description": "Esta conta não tem serviços ativos no momento. Se você acha que isso é um erro, fale com quem te deu acesso."
+    "description": "Esta conta não tem serviços ativos no momento. Se você acha que isso é um erro, fale com quem deu acesso a você."
   },
   "resources": {
     "title": "Recursos",
-    "description": "O que sua equipe pode usar e o que as Apps e bancos de dados dela usam agora.",
+    "description": "O que sua equipe pode usar e o que os Apps e bancos de dados dela usam agora.",
     "cpu": "CPU",
     "memory": "Memória",
     "disk": "Disco",
@@ -199,8 +199,8 @@
     "cap": "Até {size}",
     "reserve": "{size} reservados",
     "cores": "{count, plural, one {# núcleo} other {# núcleos}}",
-    "noData": "Ainda sem dados",
-    "noDataOf": "Ainda sem dados, até {total}",
+    "noData": "Nenhum dado ainda",
+    "noDataOf": "Nenhum dado ainda, até {total}",
     "bandwidth": "Banda",
     "apps": "Apps",
     "databases": "Bancos de dados",
@@ -209,8 +209,8 @@
     "network": {
       "title": "Rede",
       "addresses": "Seus endereços",
-      "addressesHint": "As portas que suas Apps publicam abrem nesses endereços, e suas Apps saem para a internet por eles.",
-      "noAddresses": "Suas Apps usam o endereço compartilhado do servidor. Para publicar portas, peça ao seu provedor um endereço só seu.",
+      "addressesHint": "As portas que seus Apps publicam abrem nesses endereços, e seus Apps saem para a internet por eles.",
+      "noAddresses": "Seus Apps usam o endereço compartilhado do servidor. Para publicar portas, peça ao seu provedor um endereço só seu.",
       "onServer": "em {server}",
       "onServerForApp": "em {server}, para {app}",
       "subnets": "Suas sub-redes",
@@ -219,7 +219,7 @@
       "subnetUseMany": "{held} em uso, em {server}",
       "useAddress": "Usar um endereço",
       "useTitle": "Usar um endereço de {cidr}",
-      "useDescription": "As portas dele abrem aqui, no máximo no próximo deploy. As Apps de um mesmo ambiente saem pelo primeiro endereço dado a elas.",
+      "useDescription": "As portas abrem aqui, no máximo no próximo deploy. Os Apps de um mesmo Environment saem para a internet pelo primeiro endereço dele.",
       "address": "Endereço",
       "forWhom": "Quem recebe",
       "wholeTeam": "A equipe inteira",
@@ -228,16 +228,16 @@
       "leaveTitle": "Parar de usar {address}?",
       "leaveDescription": "Os domínios que apontam para lá param de funcionar, e as portas abertas nele fecham ou passam para outro endereço seu.",
       "smtp": "Envio direto de e-mail (porta 25)",
-      "smtpOpenHint": "Suas Apps podem enviar e-mail direto para outros servidores de e-mail.",
+      "smtpOpenHint": "Seus Apps podem enviar e-mail direto para outros servidores de e-mail.",
       "smtpClosedHint": "Envie e-mail por um serviço de e-mail na porta 587 ou 465. Para enviar direto, peça ao seu provedor para abrir a porta 25.",
       "open": "Aberta",
       "closed": "Fechada"
     }
   },
   "lastApp": {
-    "one": "Esta é a última App desta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups.",
-    "oneHosting": "Esta é a última App desta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta.",
-    "many": "Depois disso não resta nenhuma App nesta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups.",
-    "manyHosting": "Depois disso não resta nenhuma App nesta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta."
+    "one": "Este é o último App desta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups.",
+    "oneHosting": "Este é o último App desta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta.",
+    "many": "Depois disso não resta nenhum App nesta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups.",
+    "manyHosting": "Depois disso não resta nenhum App nesta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta."
   }
 }

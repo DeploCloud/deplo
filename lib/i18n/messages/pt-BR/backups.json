@@ -1,15 +1,15 @@
 {
   "page": {
     "lockedTitle": "Sem acesso aos backups",
-    "appLocked": "Você não tem permissão para gerenciar os backups desta App. Peça a um administrador da equipe a permissão “{permission}”.",
+    "appLocked": "Você não tem permissão para gerenciar os backups deste App. Peça a um administrador da equipe a permissão “{permission}”.",
     "databaseLocked": "Você não tem permissão para gerenciar os backups deste banco de dados. Peça a um administrador da equipe a permissão “{permission}”."
   },
   "panel": {
     "title": "Backups",
-    "description": "Faça backups agendados {kind, select, app {desta App} other {deste banco de dados}} e restaure a partir de um deles.",
+    "description": "Faça backups agendados {kind, select, app {deste App} other {deste banco de dados}} e restaure a partir de um deles.",
     "schedules": "Agendamentos",
     "noSchedulesTitle": "Nenhum agendamento ainda",
-    "noSchedulesDescription": "O {brand} pode fazer backup {kind, select, app {desta App} other {deste banco de dados}} sozinho, com a frequência que você escolher.",
+    "noSchedulesDescription": "O {brand} pode fazer backup {kind, select, app {deste App} other {deste banco de dados}} sozinho, com a frequência que você escolher.",
     "restorePoints": "Pontos de restauração",
     "noBackupsTitle": "Nenhum backup ainda",
     "noBackupsDescription": "Faça um backup ou crie um agendamento - as execuções concluídas e seus pontos de restauração aparecem aqui.",
@@ -62,7 +62,7 @@
     "restoreFromFile": "Restaurar de um arquivo"
   },
   "now": {
-    "appDescription": "Faça backup agora dos volumes, arquivos, arquivo Compose e variáveis desta App em um destino - sem agendamento.",
+    "appDescription": "Faça backup agora dos volumes, arquivos, arquivo Compose e variáveis deste App em um destino - sem agendamento.",
     "databaseDescription": "Faça backup agora deste banco de dados em um destino - sem agendamento.",
     "start": "Iniciar backup",
     "finished": "Backup concluído"
@@ -94,7 +94,7 @@
     },
     "target": {
       "title": "Do que você vai fazer backup?",
-      "blurb": "O backup de uma App inclui os volumes, arquivos e configurações dela. O de um banco de dados é um dump só desse banco."
+      "blurb": "O backup de um App inclui os volumes, arquivos e configurações dele. O de um banco de dados é um dump só desse banco."
     },
     "destination": {
       "title": "Para onde ele vai?",
@@ -105,15 +105,15 @@
       "blurb": "Escolha a frequência e quantos backups manter. Os mais antigos são removidos depois de cada execução concluída."
     },
     "title": "Agendar um backup",
-    "targetDescription": "Faça backups periódicos {kind, select, app {desta App} other {deste banco de dados}} em um destino de backup, em duas etapas.",
-    "anyDescription": "Faça backups periódicos de um banco de dados ou de uma App em um destino de backup, em três etapas.",
+    "targetDescription": "Faça backups periódicos {kind, select, app {deste App} other {deste banco de dados}} em um destino de backup, em duas etapas.",
+    "anyDescription": "Faça backups periódicos de um banco de dados ou de um App em um destino de backup, em três etapas.",
     "create": "Criar agendamento",
     "created": "Agendamento de backup criado",
     "newBackup": "Novo backup",
     "whatToBackUp": "Do que fazer backup",
     "app": "App",
     "appCaption": "Volumes, arquivos e configurações",
-    "noApps": "Nenhuma App nesta equipe ainda",
+    "noApps": "Nenhum App nesta equipe ainda",
     "database": "Banco de dados",
     "databaseCaption": "O dump de um banco de dados",
     "noDatabases": "Nenhum banco de dados nesta equipe ainda"
@@ -132,7 +132,7 @@
     "deleteConfirm": "Excluir agendamento",
     "deleted": "Agendamento de backup excluído",
     "editTitle": "Editar agendamento",
-    "editDescription": "Mude o nome, o destino, a frequência e a retenção deste agendamento. Não é possível mudar {kind, select, app {a App} other {o banco de dados}} do backup.",
+    "editDescription": "Mude o nome, o destino, a frequência e a retenção deste agendamento. Não é possível mudar {kind, select, app {o App} other {o banco de dados}} do backup.",
     "updated": "Agendamento de backup atualizado",
     "saveChanges": "Salvar alterações"
   },
@@ -161,7 +161,7 @@
     "notChecksummedTip": "Feito antes de o {brand} registrar checksums, então não é possível provar que o arquivo não mudou",
     "notChecksummed": "sem checksum",
     "notChecksummedShort": "Sem checksum",
-    "held": "{unit, select, under {App pausada por menos de 1 s} seconds {App pausada por {s} s} other {App pausada por {min} min {s} s}}",
+    "held": "{unit, select, under {App pausado por menos de 1 s} seconds {App pausado por {s} s} other {App pausado por {min} min {s} s}}",
     "cancelTitle": "Parar este backup?",
     "cancelConfirm": "Parar backup",
     "canceled": "Backup interrompido",
@@ -169,8 +169,8 @@
     "restoreTitle": "Restaurar este backup?",
     "restoreDone": "Restauração concluída",
     "restoreDescription": "Isto sobrescreve <strong>{name}</strong> com o backup de {when}.",
-    "restoreConsequence": "{kind, select, app {A App é parada e os dados atuais dela} other {O banco de dados é parado e os dados atuais dele}} são apagados. Não é possível recuperar o estado atual.",
-    "offlineConsequence": "{kind, select, app {A App} other {O banco de dados}} fica offline durante a restauração, e não é possível recuperar o estado atual.",
+    "restoreConsequence": "{kind, select, app {O App é parado e os dados atuais dele} other {O banco de dados é parado e os dados atuais dele}} são apagados. Não é possível recuperar o estado atual.",
+    "offlineConsequence": "{kind, select, app {O App} other {O banco de dados}} fica offline durante a restauração, e não é possível recuperar o estado atual.",
     "deleteTitle": "Excluir este backup?",
     "deleteConfirm": "Excluir backup",
     "deleted": "Backup excluído",
@@ -210,10 +210,10 @@
     "deleteConfirm": "{count, plural, one {Excluir agendamento} other {Excluir agendamentos}}"
   },
   "targetPicker": {
-    "placeholder": "{kind, select, app {Selecione uma App} other {Selecione um banco de dados}}",
+    "placeholder": "{kind, select, app {Selecione um App} other {Selecione um banco de dados}}",
     "search": "{kind, select, app {Pesquisar Apps} other {Pesquisar bancos de dados}}",
-    "noMatch": "{kind, select, app {Nenhuma App encontrada} other {Nenhum banco de dados encontrado}}",
-    "empty": "{kind, select, app {Nenhuma App nesta equipe ainda} other {Nenhum banco de dados nesta equipe ainda}}"
+    "noMatch": "{kind, select, app {Nenhum App encontrado} other {Nenhum banco de dados encontrado}}",
+    "empty": "{kind, select, app {Nenhum App nesta equipe ainda} other {Nenhum banco de dados nesta equipe ainda}}"
   },
   "destinationPicker": {
     "placeholder": "Selecione um destino",
@@ -221,8 +221,8 @@
     "noMatch": "Nenhum destino encontrado",
     "empty": "Nenhum destino de backup ainda",
     "notTested": "Não testado",
-    "sameDiskTitle": "{kind, select, app {No mesmo disco desta App} other {No mesmo disco deste banco de dados}}",
-    "sameDiskBody": "{kind, select, app {{name} está no servidor onde esta App roda.} other {{name} está no servidor onde este banco de dados roda.}} Um backup lá protege contra um erro, não contra uma falha de disco."
+    "sameDiskTitle": "{kind, select, app {No mesmo disco deste App} other {No mesmo disco deste banco de dados}}",
+    "sameDiskBody": "{kind, select, app {{name} está no servidor onde este App roda.} other {{name} está no servidor onde este banco de dados roda.}} Um backup lá protege contra um erro, não contra uma falha de disco."
   },
   "create": {
     "add": "Adicionar destino",
@@ -380,17 +380,17 @@
     "fileTitle": "Restaurar de um arquivo",
     "finished": "Restauração concluída",
     "fileDescription": "Isto sobrescreve <strong>{name}</strong> com o arquivo que você enviar.",
-    "appKeepsSettings": "Os volumes e arquivos vêm do backup enviado. A App mantém as configurações atuais.",
+    "appKeepsSettings": "Os volumes e arquivos vêm do backup enviado. O App mantém as configurações atuais.",
     "backupFile": "Arquivo de backup",
     "backupFileInfo": "O arquivo que um backup gerou: o que você baixa no {brand} ou o arquivo .age guardado no destino.",
     "encrypted": "criptografado",
     "recoveryKey": "Chave de recuperação",
     "recoveryKeyInfo": "A chave de recuperação do destino de onde veio este arquivo. Pegue-a em Armazenamento → Destinos, ou no arquivo de chave que você salvou.",
     "uploading": "Enviando {percent}%",
-    "restoring": "{kind, select, app {Restaurando a App no servidor dela} other {Restaurando o banco de dados no servidor dele}}",
+    "restoring": "{kind, select, app {Restaurando o App no servidor dele} other {Restaurando o banco de dados no servidor dele}}",
     "loadFailed": "Não foi possível carregar as execuções",
     "title": "Restaurar {name}",
-    "pickDescription": "Escolha um backup para restaurar. Ele <strong>sobrescreve {kind, select, app {a App em uso} other {o banco de dados em uso}}</strong>.",
+    "pickDescription": "Escolha um backup para restaurar. Ele <strong>sobrescreve {kind, select, app {o App em uso} other {o banco de dados em uso}}</strong>.",
     "loading": "Carregando backups",
     "none": "Ainda não há backups concluídos para restaurar."
   }

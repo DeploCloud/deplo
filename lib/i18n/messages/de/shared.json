@@ -55,7 +55,7 @@
       "body": "Ihr Speicher ist leer, daher wartet der Start, bis die Daten erneut kopiert sind oder du den Start ohne sie akzeptierst.",
       "anyway": "Trotzdem starten",
       "confirmTitle": "{name} ohne ihre Daten starten?",
-      "confirmBody": "<strong>{name}</strong> legt auf diesem Volume eine brandneue, leere Datenbank an.",
+      "confirmBody": "<strong>{name}</strong> legt auf diesem Volume eine neue, leere Datenbank an.",
       "consequence": "Die Daten, die dort sein sollten, kommen nicht zurück.",
       "success": "{name} kann wieder gestartet werden"
     }
@@ -94,12 +94,12 @@
   },
   "networkSweep": {
     "title": "{count, plural, one {# App oder Datenbank ist noch im alten gemeinsamen Netzwerk} other {# Apps und Datenbanken sind noch im alten gemeinsamen Netzwerk}}",
-    "retrying": "Die übrigen Apps und Datenbanken werden verschoben",
-    "body": "Nichts ist ausgefallen: Sie laufen weiter, und jede zieht beim nächsten Deployment um. Unter Aktivität steht, welche und warum."
+    "retrying": "Die übrigen Apps und Datenbanken ziehen um",
+    "body": "Nichts ist ausgefallen: Sie laufen weiter, und jede zieht beim nächsten Deployment um. Unter „Aktivität“ steht, welche und warum."
   },
   "outsideAccess": {
     "title": "Außerhalb deines Zugriffs",
-    "description": "Deine Rolle reicht nur für einen Teil dieses Teams. Diese Seite ist für Rollen, die für das ganze Team gelten."
+    "description": "Deine Rolle gibt nur Zugriff auf einen Teil dieses Teams. Diese Seite ist für Rollen mit Zugriff auf das ganze Team."
   },
   "recopy": {
     "nothingLeft": "{panel} hat für {name} nichts mehr, also gibt es nichts zu kopieren.",
@@ -111,8 +111,8 @@
     "notMigrated": "{name} stammt nicht aus einer Migration, also gibt es nichts erneut zu kopieren.",
     "token": "{panel}-API-Token",
     "tokenHint": "{brand} löscht das Token am Ende einer Migration und braucht es daher erneut, um {url} zu lesen.",
-    "noVolumes": "Laut {panel} bindet {name} nichts ein, also gibt es nichts zu kopieren.",
-    "unreachable": "{brand} erreicht die Maschine mit diesen Daten nicht, daher würde die Kopie nicht starten. Prüfe zuerst diesen Server unter Server."
+    "noVolumes": "Laut {panel} hat {name} keine Volumes, also gibt es nichts zu kopieren.",
+    "unreachable": "{brand} erreicht die Maschine mit diesen Daten nicht, daher würde die Kopie nicht starten. Prüfe zuerst diesen Server unter „Server“."
   },
   "reveal": {
     "lockedHint": "Secret - verborgen und nie wieder lesbar.",
@@ -194,7 +194,7 @@
     "appMoved": "{name} wird verschoben",
     "databaseMoved": "Datenbank verschoben",
     "currentFallback": "ihrem aktuellen Server",
-    "serverInfo": "Verschieben kopiert die Daten auf den neuen Server.",
+    "serverInfo": "Beim Verschieben werden die Daten auf den neuen Server kopiert.",
     "server": "Server",
     "move": "Verschieben",
     "title": "{name} auf einen anderen Server verschieben?",
@@ -203,8 +203,8 @@
     "consequence": "{name} ist während der Kopie offline. Schlägt die Kopie fehl, bleibt sie auf {server}.",
     "moveTo": "Verschieben auf",
     "pick": "Server wählen",
-    "neighbours": "Erreicht {names} nicht mehr über den Namen: {count, plural, one {sie bleibt} other {sie bleiben}} auf {server}.",
-    "usedBy": "{names} {count, plural, one {erreicht} other {erreichen}} sie nicht mehr über den Namen: {count, plural, one {sie bleibt} other {sie bleiben}} auf {server}."
+    "neighbours": "Sie erreicht {names} nicht mehr über den Namen, weil diese auf {server} {count, plural, one {bleibt} other {bleiben}}.",
+    "usedBy": "{names} {count, plural, one {erreicht} other {erreichen}} sie nicht mehr über den Namen und {count, plural, one {bleibt} other {bleiben}} auf {server}."
   },
   "serverRole": {
     "host": "{brand}-Host",
@@ -264,14 +264,14 @@
     "suspended": "Gesperrt"
   },
   "appStatus": {
-    "unreachable": "Der Server dieser App antwortet {brand} nicht, daher gilt die App als offline. Die Seite Server zeigt, warum.",
-    "crashing": "Deine App stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Der Tab Logs zeigt, warum.",
-    "crashingCount": "Deine App stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Sie wurde {count, plural, other {# Mal}} neu gestartet. Der Tab Logs zeigt, warum.",
+    "unreachable": "Der Server dieser App antwortet {brand} nicht, daher gilt die App als offline. Die Seite „Server“ zeigt, warum.",
+    "crashing": "Deine App stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Der Tab „Logs“ zeigt, warum.",
+    "crashingCount": "Deine App stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Sie wurde {count, plural, one {einmal} other {# Mal}} neu gestartet. Der Tab „Logs“ zeigt, warum.",
     "nothingRunning": "Diese App ist deployt, aber nichts davon läuft auf ihrem Server.",
-    "notRunning": "Diese App ist deployt, läuft aber nicht auf ihrem Server. Der Tab Logs zeigt ihre letzte Ausgabe.",
+    "notRunning": "Diese App ist deployt, läuft aber nicht auf ihrem Server. Der Tab „Logs“ zeigt ihre letzte Ausgabe.",
     "unhealthy": "Alles läuft, aber {names} besteht den Health-Check nicht - gestartet, aber nicht funktionsfähig.",
     "aPartOfIt": "ein Teil davon",
-    "restartsPaused": "{brand} hat diese App mehrmals neu gestartet und sie antwortet immer noch nicht, daher gibt es keine weiteren Neustarts. Die App läuft weiter. Der Tab Logs zeigt, warum.",
+    "restartsPaused": "{brand} hat diese App mehrmals neu gestartet und sie antwortet immer noch nicht, daher gibt es keine weiteren Neustarts. Die App läuft weiter. Der Tab „Logs“ zeigt, warum.",
     "restoring": "{brand} spielt ein Backup ein. Die App ist offline, solange es geschrieben wird, und startet danach von selbst wieder.",
     "unread": "{brand} konnte diese App gerade nicht prüfen und versucht es weiter."
   },
@@ -280,7 +280,7 @@
   "actionsFor": "Aktionen für {name}",
   "unsavedGuard": {
     "title": "Ungespeicherte Änderungen verwerfen?",
-    "description": "Du hast auf dieser Seite ungespeicherte Änderungen. Wenn du jetzt gehst, sind sie weg.",
-    "confirm": "Verwerfen und gehen"
+    "description": "Auf dieser Seite gibt es ungespeicherte Änderungen. Wenn du sie jetzt verlässt, gehen sie verloren.",
+    "confirm": "Verwerfen und verlassen"
   }
 }

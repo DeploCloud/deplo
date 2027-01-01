@@ -122,7 +122,7 @@ test("an app is created with no extra flags by default", async () => {
 test("a flag that would repoint the command is refused at creation", async () => {
   await assert.rejects(
     () => asUser1(() => newApp({ composeUpArgs: "-p other" })),
-    /Deplo's to set/,
+    /Deplo sets "-p" itself/,
   );
 });
 

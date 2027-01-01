@@ -51,7 +51,10 @@ test("each entry reads as one sentence, and says who started it", () => {
     entrySentence(e({ toVersion: "v1.0.0-rc.8 (dev b55f0d1)" })),
     "Updated to dev b55f0d1",
   );
-  assert.equal(entrySentence(e({ outcome: "skipped" })), "Waited on v0.9.1");
+  assert.equal(
+    entrySentence(e({ outcome: "skipped" })),
+    "Waited to install v0.9.1",
+  );
   assert.equal(entrySentence(e({ outcome: "held" })), "v0.9.1 needs you");
   assert.equal(updateLogActor(e({})), "Automatic");
   assert.equal(updateLogActor(e({ trigger: "host" })), "Installer");

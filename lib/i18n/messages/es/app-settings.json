@@ -459,7 +459,7 @@
     "blocked": {
       "silent": {
         "title": "Ahora no se pueden buscar actualizaciones",
-        "body": "La App Store no respondió. Inténtalo de nuevo en un momento."
+        "body": "La App Store no respondió. Vuelve a intentarlo en un momento."
       },
       "needs_newer_deplo": {
         "title": "La próxima versión necesita un {brand} más reciente",

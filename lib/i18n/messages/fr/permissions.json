@@ -1,7 +1,7 @@
 {
   "picker": {
     "title": "Autorisations",
-    "hint": "Chaque action que {brand} peut contrôler, une autorisation chacune. Cochez exactement ce que ce rôle doit pouvoir faire - recherchez l'action ou la ressource à autoriser.",
+    "hint": "Une autorisation pour chaque action que {brand} peut restreindre. Cochez exactement ce que ce rôle doit pouvoir faire : cherchez par l'élément sur lequel il doit agir.",
     "granted": "{granted} sur {total} accordées",
     "clearAll": "Tout retirer",
     "search": "Rechercher des autorisations",
@@ -9,15 +9,15 @@
     "noMatch": "Aucune autorisation ne correspond à votre recherche.",
     "selectAll": "Tout sélectionner",
     "unselectAll": "Tout désélectionner",
-    "outOfReach": "Hors de portée",
+    "outOfReach": "Sans effet",
     "instanceOnly": "Vaut dans toutes les équipes : un administrateur de l'instance la donne personne par personne, dans Paramètres → Utilisateurs.",
     "sensitive": "Autorisation sensible",
-    "sensitiveTip": "Sensible : elle peut détruire des données ou céder l'accès. Accordez-la en connaissance de cause.",
+    "sensitiveTip": "Sensible : elle permet de détruire des données ou de céder l'accès. Accordez-la en connaissance de cause.",
     "alwaysGranted": "Toujours accordée",
     "alwaysGrantedLabel": "{permission}, toujours accordée",
-    "alwaysGrantedTip": "Toujours accordée : chaque membre voit l'équipe, elle ne peut donc pas être retirée.",
+    "alwaysGrantedTip": "Toujours accordée : chaque membre voit l'équipe. Elle ne peut pas être retirée.",
     "matches": "{count, plural, one {# autorisation correspond à « {query} ».} other {# autorisations correspondent à « {query} ».}}",
-    "notInPlan": "Non inclus dans l'offre de cette équipe",
+    "notInPlan": "Non incluse dans l'offre de cette équipe",
     "notAllowed": "Désactivée pour cette équipe"
   },
   "grants": {
@@ -30,7 +30,7 @@
     },
     "app-config": {
       "label": "Configuration des Apps",
-      "description": "Où une App répond, comment elle est configurée et de quoi elle est faite."
+      "description": "Les adresses d'une App, sa configuration et ce qui la compose."
     },
     "organization": {
       "label": "Dossiers et Projects",
@@ -42,7 +42,7 @@
     },
     "backups": {
       "label": "Sauvegardes et stockage",
-      "description": "Les plannings de sauvegarde et l'endroit où elles sont stockées."
+      "description": "Les planifications et les destinations des sauvegardes."
     },
     "integrations": {
       "label": "Intégrations et API",
@@ -65,7 +65,7 @@
     },
     "create_apps": {
       "label": "Créer des Apps",
-      "description": "Ajouter une App depuis un dépôt, une image, l'App Store ou un envoi de fichiers.",
+      "description": "Ajouter une App depuis un dépôt, une image, l'App Store ou une archive téléversée.",
       "keywords": "nouvelle app ajouter deploy source modèle store app-store"
     },
     "deploy_apps": {
@@ -74,7 +74,7 @@
       "keywords": "redeploy build publier livrer"
     },
     "rollback_apps": {
-      "label": "Revenir en arrière sur des Apps",
+      "label": "Faire un rollback des Apps",
       "description": "Remettre une App sur un deploy précédent, sans nouveau build.",
       "keywords": "rollback revenir version précédente annuler restaurer"
     },
@@ -125,7 +125,7 @@
     },
     "manage_basic_auth": {
       "label": "Gérer l'authentification HTTP basique",
-      "description": "Protéger une App par un nom d'utilisateur et un mot de passe, demandés avant chaque accès.",
+      "description": "Demander un nom d'utilisateur et un mot de passe avant d'ouvrir une App.",
       "keywords": "mot de passe protéger accès connexion verrou"
     },
     "manage_env": {
@@ -150,12 +150,12 @@
     },
     "delete_folders": {
       "label": "Supprimer des dossiers",
-      "description": "Retirer un dossier (ses Apps en ressortent, elles ne sont pas supprimées).",
+      "description": "Retirer un dossier (ses Apps en sortent, sans être supprimées).",
       "keywords": "retirer effacer"
     },
     "create_projects": {
       "label": "Créer des Projects",
-      "description": "Ajouter un Project - un dossier avec ses propres Environments.",
+      "description": "Ajouter un Project : un dossier avec ses propres Environments.",
       "keywords": "nouveau project groupe"
     },
     "organize_projects": {
@@ -205,7 +205,7 @@
     },
     "manage_backups": {
       "label": "Gérer les sauvegardes",
-      "description": "Créer, modifier et désactiver les plannings de sauvegarde, et lancer une sauvegarde à la demande.",
+      "description": "Créer, modifier et désactiver les planifications de sauvegarde, et lancer une sauvegarde à la demande.",
       "keywords": "planning dump snapshot cron lancer backup"
     },
     "restore_backups": {
@@ -240,7 +240,7 @@
     },
     "manage_mcp": {
       "label": "Connecter des agents IA",
-      "description": "Laisser ses propres agents IA piloter cette équipe via MCP. Couper MCP pour toute l'équipe est un paramètre de l'équipe.",
+      "description": "Laisser ses propres agents IA piloter cette équipe via MCP. Désactiver MCP pour toute l'équipe se fait dans les paramètres de l'équipe.",
       "keywords": "mcp ia ai agent assistant llm claude cursor copilot chatgpt gemini"
     },
     "manage_notifications": {
@@ -265,7 +265,7 @@
     },
     "view_activity": {
       "label": "Voir le journal d'activité",
-      "description": "Lire la trace de ce que chaque personne de l'équipe a fait.",
+      "description": "Consulter l'historique de ce que chaque personne de l'équipe a fait.",
       "keywords": "audit historique événements trace activité"
     },
     "manage_members": {
@@ -275,7 +275,7 @@
     },
     "manage_roles": {
       "label": "Gérer les rôles",
-      "description": "Créer, modifier, réinitialiser et supprimer les rôles de cette page - y compris ce qu'ils accordent.",
+      "description": "Créer, modifier, réinitialiser et supprimer les rôles de cette page, y compris ce qu'ils accordent.",
       "keywords": "autorisations permissions rôles contrôle d'accès"
     },
     "manage_team": {

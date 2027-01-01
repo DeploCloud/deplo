@@ -7,8 +7,8 @@
   "browseByCategory": "Sfoglia per categoria",
   "results": "{count, plural, one {# App} other {# App}}",
   "resultsFor": "{count, plural, one {# App} other {# App}} per “{query}”",
-  "all": "Tutti",
-  "seeAll": "Vedi tutti",
+  "all": "Tutte",
+  "seeAll": "Vedi tutte",
   "inCollection": "{count, plural, one {# App} other {# App}} in “{title}”",
   "scrollLeft": "Scorri a sinistra",
   "scrollRight": "Scorri a destra",
@@ -19,7 +19,7 @@
   "youMightLike": "Potrebbero interessarti",
   "moreIn": "Altre App in {category}",
   "noMatch": {
-    "title": "Nessuna App corrisponde",
+    "title": "Nessuna App trovata",
     "description": "Prova un'altra parola, oppure scegli un'altra categoria."
   },
   "offline": {
@@ -33,8 +33,8 @@
   },
   "search": {
     "label": "Cerca App",
-    "seeAll": "Vedi tutti i {count, number} risultati",
-    "clear": "Cancella la ricerca",
+    "seeAll": "Vedi tutti i risultati ({count, number})",
+    "clear": "Svuota la ricerca",
     "popular": "Ricerche popolari"
   },
   "variant": {
@@ -47,8 +47,8 @@
     "sourceCode": "Codice sorgente",
     "website": "Sito web",
     "documentation": "Documentazione",
-    "updated": "Aggiornato",
-    "added": "Aggiunto",
+    "updated": "Aggiornata",
+    "added": "Aggiunta",
     "version": "Versione"
   },
   "gallery": {
@@ -67,7 +67,7 @@
   },
   "composeLink": {
     "title": "Fai il deploy di un file compose da un link",
-    "description": "Si apre la procedura della nuova App con il file, così puoi leggerlo prima che parta.",
+    "description": "Il file si apre nella procedura per una nuova App, così puoi leggerlo prima di avviarlo.",
     "label": "Link",
     "invalid": "Questo non è un link https a un file compose."
   }

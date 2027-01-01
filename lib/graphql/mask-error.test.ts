@@ -99,7 +99,7 @@ test("an unreachable or outdated server reads in the panel's language, coded fro
     );
     assert.equal(
       offline.message,
-      "Questo server è offline. Verifica che la macchina sia accesa e connessa a internet.",
+      "Questo server è offline. Controlla che la macchina sia accesa e connessa a internet.",
     );
     assert.equal(offline.extensions.code, "SERVER_UNREACHABLE");
     const old = maskError(

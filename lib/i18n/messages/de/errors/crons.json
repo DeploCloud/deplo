@@ -5,29 +5,29 @@
   "switchedOff": "Cronjobs sind hier ausgeschaltet. Schalte sie zuerst in den Einstellungen ein.",
   "tooMany": "Höchstens {max} Cronjobs pro App oder Datenbank.",
   "nameTaken": "Hier gibt es schon einen Cronjob namens „{name}“",
-  "rootNeedsHostFolders": "Diese App greift auf den Server zu, daher braucht ein Job als root die Berechtigung „Serverordner einbinden“. Führe ihn als anderer Benutzer aus.",
+  "rootNeedsHostFolders": "Diese App hat Zugriff auf den Server, daher braucht ein Job, der als root läuft, die Berechtigung „Serverordner einbinden“. Führe ihn als anderer Benutzer aus.",
   "name": {
     "required": "Gib dem Cronjob einen Namen",
     "tooLong": "Der Name darf höchstens {max} Zeichen lang sein"
   },
   "command": {
-    "required": "Gib dem Cronjob einen Befehl zum Ausführen",
-    "tooLong": "Halte den Befehl unter {max} Zeichen - leg ein langes Skript ins Image"
+    "required": "Gib dem Cronjob einen Befehl, den er ausführen soll",
+    "tooLong": "Der Befehl muss kürzer als {max} Zeichen sein - leg ein langes Skript ins Image"
   },
   "schedule": {
     "required": "Gib dem Cronjob einen Zeitplan",
     "invalid": "„{cron}“ ist kein gültiger Cron-Ausdruck. Verwende 5 Felder - Minute Stunde Tag Monat Wochentag - zum Beispiel „{example}“ für täglich um 03:00 UTC.",
-    "never": "Dieser Zeitplan tritt nie ein - prüfe den Tag und den Monat"
+    "never": "Mit diesem Zeitplan würde der Cronjob nie laufen - prüfe den Tag und den Monat"
   },
   "timezone": "„{timezone}“ ist keine Zeitzone. Wähle eine aus der Liste, etwa „Europe/Rome“.",
   "shell": "Die Shell muss sh oder bash sein",
   "overlap": "Überlappung muss skip oder allow sein",
-  "keepRuns": "Behalte zwischen {min} und {max} Läufe im Verlauf",
+  "keepRuns": "Im Verlauf lassen sich {min} bis {max} Läufe aufbewahren",
   "workdir": "Das Arbeitsverzeichnis muss ein absoluter Pfad sein",
   "runAs": "Der Benutzer muss ein Name oder eine UID sein, optional mit :Gruppe",
   "timeout": "Das Timeout muss zwischen 1 Sekunde und 24 Stunden liegen",
-  "attempts": "Erlaube zwischen 1 und {max} Versuche",
-  "overBudget": "{attempts} Versuche zu je {minutes} Minuten könnten {hours} Stunden laufen. Senke das Timeout oder die Zahl der Versuche, damit es in 24 Stunden passt.",
+  "attempts": "Erlaubt sind 1 bis {max} Versuche",
+  "overBudget": "{attempts} Versuche zu je {minutes} Minuten könnten {hours} Stunden dauern. Verringere das Timeout oder die Zahl der Versuche, damit alles in 24 Stunden passt.",
   "env": {
     "tooMany": "Der Job darf höchstens {max} Variablen haben",
     "nameInvalid": "„{key}“ ist kein gültiger Variablenname - verwende Buchstaben, Ziffern und Unterstriche",
@@ -37,7 +37,7 @@
     "valueMissing": "Gib „{key}“ einen Wert"
   },
   "service": {
-    "database": "Eine Datenbank hat keine Services zur Auswahl - lass das Feld leer",
-    "unknown": "Kein Service namens „{service}“ in dieser App"
+    "database": "Bei einer Datenbank gibt es keine Dienste zur Auswahl - lass das Feld leer",
+    "unknown": "Diese App hat keinen Dienst namens „{service}“"
   }
 }

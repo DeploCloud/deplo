@@ -1,15 +1,15 @@
 {
-  "notSignedIn": "Non connecté",
+  "notSignedIn": "Vous n'êtes pas connecté",
   "notAuthenticated": "Non authentifié",
   "hexColorInvalid": "Saisissez une couleur hexadécimale valide, par ex. #3b82f6.",
   "buildMethodUnknown": "Méthode de build inconnue « {method} ». Utilisez auto, railpack, dockerfile ou compose.",
   "domainNotFound": "Domaine introuvable",
   "sharedVariableNotFound": "Variable partagée introuvable",
   "liveListTooLong": "Au maximum {max} éléments par liste en direct",
-  "backupArtifactsNotDeleted": "Impossible de supprimer tous les fichiers de sauvegarde (échec pour {count, plural, one {# destination} other {# destinations}}) - vérifiez que la destination est joignable et réessayez.",
+  "backupArtifactsNotDeleted": "Certains fichiers de sauvegarde n'ont pas pu être supprimés (échec sur {count, plural, one {# destination} other {# destinations}}). Vérifiez que la destination est joignable et réessayez.",
   "routing": {
-    "notApplied": "Enregistré, mais l'application à l'App en cours d'exécution a échoué : {error}. Utilisez Recharger sur l'App pour réessayer.",
-    "domainNotApplied": "Le domaine a été {done, select, removed {supprimé} other {enregistré}}, mais sa route ne s'est pas appliquée : {error}."
+    "notApplied": "Les modifications sont enregistrées, mais n'ont pas pu être appliquées à l'App en cours d'exécution : {error}. Utilisez Recharger sur l'App pour réessayer.",
+    "domainNotApplied": "Le domaine a été {done, select, removed {supprimé} other {enregistré}}, mais sa route n'a pas pu être appliquée : {error}."
   },
   "notADate": "{what, select, cursor {Le curseur de page} other {{what}}} n'est pas une date. Utilisez ISO 8601, par exemple 2026-11-03T10:00:00Z.",
   "badCursor": "Le curseur de page n'est pas valide. Recommencez à la première page."

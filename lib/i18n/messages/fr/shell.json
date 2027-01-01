@@ -77,7 +77,7 @@
       "toAppOverview": "Revenir à la vue d'ensemble de l'App",
       "nameLogo": "Nom et logo",
       "deploySource": "Source du deploy, build et deploy automatique",
-      "previewSettings": "Les aperçus, et tout ce qui les façonne",
+      "previewSettings": "Les aperçus et tous leurs paramètres",
       "volumes": "Volumes persistants",
       "limits": "RAM, CPU et autres limites",
       "basicAuth": "Authentification HTTP basique",
@@ -96,7 +96,7 @@
       "roles": "Ce qu'un membre peut faire dans cette équipe",
       "notifications": "Alertes et canaux d'envoi",
       "registries": "Registres d'images",
-      "git": "Fournisseurs git connectés",
+      "git": "Fournisseurs Git connectés",
       "account": "Votre compte personnel",
       "preferences": "L'apparence de {brand} pour vous",
       "agents": "Connectez vos propres agents IA à {brand} via MCP",
@@ -109,7 +109,7 @@
       "extensionSettings": "Les extensions de cette instance et leurs paramètres",
       "teams": "Toutes les équipes de cette instance : suspendez, fermez ou limitez-en une",
       "teamResources": "Ce que votre équipe peut utiliser et ce qu'elle utilise",
-      "networkLogs": "À qui est l'App qui s'est connectée ou a servi une visite, pour les signalements d'abus",
+      "networkLogs": "À qui est l'App derrière une connexion ou une visite, pour les signalements d'abus",
       "appUpdates": "Version et mises à jour automatiques"
     },
     "section": {
@@ -118,7 +118,7 @@
       "system": "Système"
     },
     "disabled": {
-      "previewsNeedGithub": "Les aperçus de pull requests nécessitent une App dont le deploy vient de GitHub. Changez la source du deploy dans l'onglet des deploys."
+      "previewsNeedGithub": "Les aperçus de pull requests nécessitent une App dont le deploy part de GitHub. Changez la source du deploy dans Deploys."
     },
     "group": {
       "navigation": "Navigation",
@@ -249,12 +249,12 @@
   },
   "crumbs": {
     "label": "Fil d'Ariane",
-    "switch": "Basculer depuis {name}",
+    "switch": "Passer de {name} à un autre élément",
     "current": "(actuel)"
   },
   "connection": {
     "paused": "La navigation et les actions sont en pause tant que le serveur est injoignable.",
-    "pausedHint": "Vous pouvez rester sur cette page - elle reprend d'elle-même dès le retour du serveur.",
+    "pausedHint": "Vous pouvez rester sur cette page : elle reprend automatiquement dès le retour du serveur.",
     "restored": "De nouveau en ligne",
     "lost": "Connexion perdue",
     "pausedNote": "· actions en pause",
@@ -269,12 +269,12 @@
     "waiting": "Migration en attente",
     "step": "Migration {step}/{total}",
     "running": "Migration en cours",
-    "notPicked": "{brand} n'a pas encore lancé cette migration. Elle démarre d'elle-même d'ici une ou deux minutes.",
+    "notPicked": "{brand} n'a pas encore lancé cette migration. Elle démarre automatiquement d'ici une ou deux minutes.",
     "copying": "Copie des données : {step}",
     "importing": "Import : {step}",
-    "bringing": "{actor} amène une plateforme dans cette équipe.",
+    "bringing": "{actor} importe une plateforme dans cette équipe.",
     "finished": "Migration terminée",
-    "openReport": "{counts} Ouvrez le rapport ; le fermer efface ceci."
+    "openReport": "{counts} Ouvrez le rapport : ce message disparaît quand vous le fermez."
   },
   "poweredBy": "Propulsé par {product}",
   "brandLinks": {

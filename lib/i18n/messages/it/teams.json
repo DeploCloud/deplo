@@ -9,10 +9,10 @@
   },
   "noAccess": {
     "title": "Nessun accesso a questo team",
-    "description": "Questo indirizzo non è uno dei tuoi team. Chiedi a chi lo amministra di aggiungerti, oppure apri uno dei tuoi."
+    "description": "Questo indirizzo non appartiene a uno dei tuoi team. Chiedi a chi lo amministra di aggiungerti, oppure apri uno dei tuoi."
   },
   "welcome": {
-    "title": "Benvenuto, {name}",
+    "title": "Ciao, {name}",
     "description": "Al momento non sei in nessun team. Creane uno per continuare."
   },
   "lifecycle": {
@@ -37,9 +37,9 @@
       "status": {
         "active": "Attivo",
         "suspended": "Sospeso",
-        "closing": "Chiude il {date}",
+        "closing": "Chiusura il {date}",
         "held": "In attesa: questo {brand} è stato copiato",
-        "heldTip": "Questa chiusura è stata decisa prima della copia, quindi qui non viene eseguita. Per eliminare qui, annulla la chiusura e chiudi di nuovo."
+        "heldTip": "Questa chiusura è stata decisa prima della copia, quindi qui non viene eseguita. Per procedere anche qui, annulla la chiusura e chiudi di nuovo."
       },
       "reasonTip": "Motivo: {reason}",
       "plan": {
@@ -47,11 +47,11 @@
         "limited": "{count} di {total}"
       },
       "menu": "Azioni per {team}",
-      "editPlan": "Limita i permessi",
+      "editPlan": "Limita permessi",
       "suspend": "Sospendi",
       "reactivate": "Riattiva",
-      "close": "Chiudi il team",
-      "cancelClose": "Annulla la chiusura",
+      "close": "Chiudi team",
+      "cancelClose": "Annulla chiusura",
       "reason": "Motivo",
       "reasonPlaceholder": "Lo vede solo lo staff",
       "payUrl": "Link di pagamento",
@@ -59,38 +59,38 @@
       "payUrlPlaceholder": "https://",
       "changePayUrl": "Cambia link di pagamento",
       "changePayUrlTitle": "Link di pagamento di {team}",
-      "changePayUrlDescription": "I membri vedono subito il nuovo link. Lascialo vuoto per toglierlo.",
+      "changePayUrlDescription": "I membri vedono subito il nuovo link. Lascialo vuoto per rimuoverlo.",
       "savePayUrl": "Salva link",
       "payUrlSaved": "Link di pagamento salvato",
       "suspendTitle": "Sospendere {team}?",
       "suspendDescription": "Ogni App e database si ferma e i membri non possono modificare nulla. Dati e backup restano.",
       "suspended": "Team sospeso",
       "reactivateTitle": "Riattivare {team}?",
-      "reactivateDescription": "Ciò che era in esecuzione alla sospensione riparte, e i membri possono di nuovo modificare.",
+      "reactivateDescription": "Ciò che era in esecuzione alla sospensione riparte, e i membri possono di nuovo fare modifiche.",
       "reactivated": "Team riattivato",
       "notStarted": "{count, plural, one {# App o database non è partito} other {# App o database non sono partiti}}: {names}",
       "closeTitle": "Chiudere {team}?",
       "closeDescription": "Si ferma subito e viene eliminato con tutti i suoi dati il {date}. Puoi annullare fino ad allora.",
       "closeNowDescription": "Si ferma subito e viene eliminato per sempre con tutti i suoi dati. Non puoi annullare.",
-      "closing": "Il team chiude il {date}",
-      "cancelCloseTitle": "Tenere {team}?",
+      "closing": "Il team verrà chiuso il {date}",
+      "cancelCloseTitle": "Annullare la chiusura di {team}?",
       "cancelCloseDescription": "Non viene eliminato nulla. Il team resta sospeso finché non lo riattivi.",
       "closeCancelled": "Chiusura annullata",
       "apps": "App",
       "pendingStops": "Non ancora fermati: {names}. {brand} continua a provare.",
       "appsDialog": {
         "title": "App di {team}",
-        "description": "Sospendi o chiudi una sola App mentre il resto del team va avanti.",
+        "description": "Sospendi o chiudi una sola App mentre il resto del team continua a funzionare.",
         "empty": "Questo team non ha ancora App."
       },
       "app": {
         "menu": "Azioni per {app}",
-        "close": "Chiudi l'App",
+        "close": "Chiudi App",
         "suspendTitle": "Sospendere {app}?",
         "suspendDescription": "L'App e le sue anteprime si fermano e il team non può modificarla. Dati e backup restano.",
         "payUrlHint": "Facoltativo. Il team lo vede nelle pagine dell'App.",
         "changePayUrlTitle": "Link di pagamento di {app}",
-        "changePayUrlDescription": "Il team vede subito il nuovo link. Lascialo vuoto per toglierlo.",
+        "changePayUrlDescription": "Il team vede subito il nuovo link. Lascialo vuoto per rimuoverlo.",
         "suspended": "App sospesa",
         "reactivateTitle": "Riattivare {app}?",
         "reactivateDescription": "Ciò che era in esecuzione alla sospensione riparte, e il team può di nuovo modificarla.",
@@ -100,29 +100,29 @@
         "closeNowDescription": "Si ferma subito e viene eliminata per sempre con dati e backup. Non puoi annullare.",
         "closesTeam": "È l'ultima App di {team}, quindi anche il team si chiude.",
         "closesTeamHosting": "È l'ultima App di {team}, quindi anche il team si chiude e i membri senza altri team perdono l'account.",
-        "closing": "L'App chiude il {date}",
-        "cancelCloseTitle": "Tenere {app}?",
+        "closing": "L'App verrà chiusa il {date}",
+        "cancelCloseTitle": "Annullare la chiusura di {app}?",
         "cancelCloseDescription": "Non viene eliminato nulla. L'App resta sospesa finché non la riattivi.",
         "closeCancelled": "Chiusura annullata"
       },
       "ceiling": {
         "title": "Permessi di {team}",
         "description": "Il massimo che può fare un membro di questo team, proprietari compresi.",
-        "presets": "Modelli",
+        "presets": "Template",
         "preset": {
           "none": "Nessun limite",
-          "singleApp": "Una App",
+          "singleApp": "Un'App",
           "managed": "Gestito",
           "custom": "Personalizzato"
         },
         "noLimit": "I membri possono fare tutto ciò che il loro ruolo consente.",
-        "pickerHint": "Spunta ciò che questo team può usare. Un ruolo può elencarne di più, ma qui non ha effetto.",
+        "pickerHint": "Seleziona i permessi che questo team può usare. Un ruolo può averne altri, ma qui non hanno effetto.",
         "saved": "Permessi salvati"
       },
       "grace": {
         "card": "Chiusura di team e App",
         "title": "Periodo di tolleranza",
-        "description": "Quanto aspetta un team o un'App chiusa prima che tutto ciò che contiene venga eliminato.",
+        "description": "Quanto tempo passa tra la chiusura di un team o di un'App e l'eliminazione di tutto ciò che contiene.",
         "unit": "{count, plural, one {giorno} other {giorni}}"
       },
       "quota": {
@@ -137,7 +137,7 @@
           "maxApps": "App",
           "maxDatabases": "Database",
           "backupGb": "Spazio backup",
-          "upgradeUrl": "Link al piano più grande"
+          "upgradeUrl": "Link per l'upgrade"
         },
         "unit": {
           "cores": "core",
@@ -171,7 +171,7 @@
         "close": "Chiudi la porta 25",
         "opened": "Le App di {team} possono inviare email sulla porta 25.",
         "closed": "Le App di {team} non possono più inviare email sulla porta 25.",
-        "notApplied": "Non ancora cambiato su {servers}: ognuno lo prende al prossimo collegamento, o al prossimo deploy lì."
+        "notApplied": "Non ancora applicato su {servers}: la modifica vale dalla prossima connessione di ciascuno, o dal prossimo deploy."
       }
     }
   },
@@ -205,12 +205,12 @@
     "apps": "App",
     "databases": "Database",
     "backups": "Spazio backup",
-    "upgrade": "Passa a un piano più grande",
+    "upgrade": "Passa a un piano superiore",
     "network": {
       "title": "Rete",
       "addresses": "I tuoi indirizzi",
       "addressesHint": "Le porte che le tue App pubblicano si aprono su questi indirizzi, e le tue App raggiungono internet da qui.",
-      "noAddresses": "Le tue App usano l'indirizzo condiviso del server. Per pubblicare porte, chiedi al tuo fornitore un indirizzo tutto tuo.",
+      "noAddresses": "Le tue App usano l'indirizzo condiviso del server. Per pubblicare porte, chiedi al tuo provider un indirizzo tutto tuo.",
       "onServer": "su {server}",
       "onServerForApp": "su {server}, per {app}",
       "subnets": "Le tue subnet",
@@ -219,17 +219,17 @@
       "subnetUseMany": "{held} in uso, su {server}",
       "useAddress": "Usa un indirizzo",
       "useTitle": "Usa un indirizzo di {cidr}",
-      "useDescription": "Le sue porte si aprono qui, al più tardi al prossimo deploy. Le App di uno stesso ambiente escono dal primo indirizzo dato a loro.",
+      "useDescription": "Le sue porte si aprono qui, al più tardi al prossimo deploy. Le App dello stesso Environment escono dal loro primo indirizzo.",
       "address": "Indirizzo",
       "forWhom": "Chi lo riceve",
       "wholeTeam": "Tutto il team",
       "used": "{address} è in uso",
       "leave": "Non usare più",
       "leaveTitle": "Non usare più {address}?",
-      "leaveDescription": "I domini che puntano lì smettono di funzionare, e le porte aperte su di esso si chiudono o passano a un altro tuo indirizzo.",
+      "leaveDescription": "I domini che puntano lì smettono di funzionare, e le porte aperte su questo indirizzo si chiudono o passano a un altro dei tuoi.",
       "smtp": "Invio diretto di email (porta 25)",
       "smtpOpenHint": "Le tue App possono inviare email direttamente agli altri server di posta.",
-      "smtpClosedHint": "Invia le email tramite un servizio di posta sulla porta 587 o 465. Per inviarle direttamente, chiedi al tuo fornitore di aprire la porta 25.",
+      "smtpClosedHint": "Invia le email tramite un servizio di posta sulla porta 587 o 465. Per inviarle direttamente, chiedi al tuo provider di aprire la porta 25.",
       "open": "Aperta",
       "closed": "Chiusa"
     }

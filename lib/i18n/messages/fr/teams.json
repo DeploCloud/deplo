@@ -8,8 +8,8 @@
     "created": "Équipe créée"
   },
   "noAccess": {
-    "title": "Aucun accès à cette équipe",
-    "description": "Cette adresse ne correspond à aucune de vos équipes. Demandez à qui l'administre de vous ajouter, ou ouvrez l'une des vôtres."
+    "title": "Pas d'accès à cette équipe",
+    "description": "Cette adresse ne correspond à aucune de vos équipes. Demandez à la personne qui l'administre de vous y ajouter, ou ouvrez l'une des vôtres."
   },
   "welcome": {
     "title": "Bienvenue, {name}",
@@ -39,7 +39,7 @@
         "suspended": "Suspendue",
         "closing": "Ferme le {date}",
         "held": "En attente : ce {brand} a été copié",
-        "heldTip": "Cette fermeture a été décidée avant la copie, elle ne s'exécute donc pas ici. Pour supprimer ici, annulez la fermeture et fermez à nouveau."
+        "heldTip": "Cette fermeture a été décidée avant la copie : elle ne s'applique donc pas ici. Pour que la suppression ait lieu ici, annulez la fermeture, puis recommencez-la."
       },
       "reasonTip": "Motif : {reason}",
       "plan": {
@@ -63,15 +63,15 @@
       "savePayUrl": "Enregistrer le lien",
       "payUrlSaved": "Lien de paiement enregistré",
       "suspendTitle": "Suspendre {team} ?",
-      "suspendDescription": "Chaque App et base de données s'arrête et les membres ne peuvent rien modifier. Données et sauvegardes restent.",
+      "suspendDescription": "Toutes les Apps et bases de données s'arrêtent, et les membres ne peuvent plus rien modifier. Les données et sauvegardes restent.",
       "suspended": "Équipe suspendue",
       "reactivateTitle": "Réactiver {team} ?",
-      "reactivateDescription": "Ce qui tournait lors de la suspension redémarre, et les membres peuvent de nouveau modifier.",
+      "reactivateDescription": "Ce qui tournait lors de la suspension redémarre, et les membres peuvent de nouveau faire des modifications.",
       "reactivated": "Équipe réactivée",
       "notStarted": "{count, plural, one {# App ou base de données n'a pas démarré} other {# Apps ou bases de données n'ont pas démarré}} : {names}",
       "closeTitle": "Fermer {team} ?",
-      "closeDescription": "Elle s'arrête maintenant et sera supprimée avec ses données le {date}. Annulable jusque-là.",
-      "closeNowDescription": "Elle s'arrête maintenant et sera supprimée pour toujours avec ses données. Non annulable.",
+      "closeDescription": "Elle s'arrête maintenant et sera supprimée avec toutes ses données le {date}. Vous pouvez annuler d'ici là.",
+      "closeNowDescription": "Elle s'arrête maintenant et est supprimée définitivement avec toutes ses données. Cette action est irréversible.",
       "closing": "L'équipe ferme le {date}",
       "cancelCloseTitle": "Garder {team} ?",
       "cancelCloseDescription": "Rien n'est supprimé. L'équipe reste suspendue jusqu'à ce que vous la réactiviez.",
@@ -80,14 +80,14 @@
       "pendingStops": "Pas encore arrêté : {names}. {brand} continue d'essayer.",
       "appsDialog": {
         "title": "Apps de {team}",
-        "description": "Suspendez ou fermez une seule App pendant que le reste de l'équipe continue.",
+        "description": "Suspendez ou fermez une App sans toucher au reste de l'équipe.",
         "empty": "Cette équipe n'a pas encore d'App."
       },
       "app": {
         "menu": "Actions pour {app}",
         "close": "Fermer l'App",
         "suspendTitle": "Suspendre {app} ?",
-        "suspendDescription": "L'App et ses aperçus s'arrêtent et l'équipe ne peut plus la modifier. Données et sauvegardes restent.",
+        "suspendDescription": "L'App et ses aperçus s'arrêtent, et l'équipe ne peut plus la modifier. Ses données et sauvegardes restent.",
         "payUrlHint": "Facultatif. L'équipe le voit sur les pages de l'App.",
         "changePayUrlTitle": "Lien de paiement de {app}",
         "changePayUrlDescription": "L'équipe voit aussitôt le nouveau lien. Laissez vide pour le retirer.",
@@ -96,10 +96,10 @@
         "reactivateDescription": "Ce qui tournait lors de la suspension redémarre, et l'équipe peut de nouveau la modifier.",
         "reactivated": "App réactivée",
         "closeTitle": "Fermer {app} ?",
-        "closeDescription": "Elle s'arrête maintenant et sera supprimée avec ses données et sauvegardes le {date}. Annulable jusque-là.",
-        "closeNowDescription": "Elle s'arrête maintenant et sera supprimée pour toujours avec ses données et sauvegardes. Non annulable.",
-        "closesTeam": "C'est la dernière App de {team}, l'équipe ferme donc avec elle.",
-        "closesTeamHosting": "C'est la dernière App de {team}, l'équipe ferme donc avec elle et les membres sans autre équipe perdent leur compte.",
+        "closeDescription": "Elle s'arrête maintenant et sera supprimée avec ses données et sauvegardes le {date}. Vous pouvez annuler d'ici là.",
+        "closeNowDescription": "Elle s'arrête maintenant et est supprimée définitivement avec ses données et sauvegardes. Cette action est irréversible.",
+        "closesTeam": "C'est la dernière App de {team} : l'équipe ferme donc avec elle.",
+        "closesTeamHosting": "C'est la dernière App de {team} : l'équipe ferme donc avec elle, et les membres sans autre équipe perdent leur compte.",
         "closing": "L'App ferme le {date}",
         "cancelCloseTitle": "Garder {app} ?",
         "cancelCloseDescription": "Rien n'est supprimé. L'App reste suspendue jusqu'à ce que vous la réactiviez.",
@@ -116,18 +116,18 @@
           "custom": "Personnalisé"
         },
         "noLimit": "Les membres peuvent faire tout ce que leur rôle permet.",
-        "pickerHint": "Cochez ce que cette équipe peut utiliser. Un rôle peut en lister plus, sans effet ici.",
+        "pickerHint": "Cochez ce que cette équipe peut utiliser. Un rôle peut en prévoir davantage, mais sans effet ici.",
         "saved": "Autorisations enregistrées"
       },
       "grace": {
         "card": "Fermeture des équipes et des Apps",
         "title": "Délai de grâce",
-        "description": "Combien de temps une équipe ou une App fermée attend avant que tout son contenu soit supprimé.",
+        "description": "Le délai avant que tout le contenu d'une équipe ou d'une App fermée soit supprimé.",
         "unit": "{count, plural, one {jour} other {jours}}"
       },
       "quota": {
         "title": "Ressources de {team}",
-        "description": "Ce que comprend le plan de cette équipe. L'équipe voit ces valeurs, qui ne limitent rien.",
+        "description": "Ce que comprend l'offre de cette équipe. L'équipe voit ces valeurs, mais elles ne limitent rien.",
         "field": {
           "memoryMb": "Mémoire",
           "diskGb": "Disque",
@@ -137,7 +137,7 @@
           "maxApps": "Apps",
           "maxDatabases": "Bases de données",
           "backupGb": "Espace de sauvegarde",
-          "upgradeUrl": "Lien vers un plan supérieur"
+          "upgradeUrl": "Lien vers une offre supérieure"
         },
         "unit": {
           "cores": "cœurs",
@@ -145,18 +145,18 @@
           "count": "max",
           "mbit": "Mbit/s"
         },
-        "blankHint": "Laissez vide ce que le plan ne comprend pas.",
-        "remove": "Retirer le plan",
+        "blankHint": "Laissez un champ vide si l'offre ne le comprend pas.",
+        "remove": "Retirer l'offre",
         "saved": "Ressources enregistrées",
-        "removed": "Plan retiré",
-        "none": "Aucun plan",
-        "limited": "Plan défini",
+        "removed": "Offre retirée",
+        "none": "Aucune offre",
+        "limited": "Offre définie",
         "cores": "{count, plural, one {# cœur} other {# cœurs}}",
         "disk": "{size} de disque"
       },
       "limits": {
         "title": "Limites de {team}",
-        "description": "Le maximum que cette équipe devrait utiliser. L'équipe voit ces valeurs, qui ne bloquent rien.",
+        "description": "Le maximum que cette équipe devrait utiliser. L'équipe voit ces valeurs, mais elles ne bloquent rien.",
         "blankHint": "Laissez un champ vide pour ne pas fixer de limite.",
         "remove": "Retirer les limites",
         "saved": "Limites enregistrées",
@@ -171,7 +171,7 @@
         "close": "Fermer le port 25",
         "opened": "Les Apps de {team} peuvent envoyer des e-mails sur le port 25.",
         "closed": "Les Apps de {team} ne peuvent plus envoyer d'e-mails sur le port 25.",
-        "notApplied": "Pas encore changé sur {servers} : chacun le prend à sa prochaine connexion, ou au prochain deploy là-bas."
+        "notApplied": "Pas encore changé sur {servers} : le changement s'appliquera quand chacun se reconnectera, ou à son prochain deploy."
       }
     }
   },
@@ -190,7 +190,7 @@
     "cpuOf": "{used} sur {total, plural, one {# cœur} other {# cœurs}}",
     "usedOf": "{used} sur {total}",
     "trafficValue": "{out} envoyés, {in} reçus",
-    "speedLimit": "{speed} Mbit/s dans votre plan",
+    "speedLimit": "{speed} Mbit/s dans votre offre",
     "checked": "Vérifié",
     "columns": {
       "name": "Nom",
@@ -199,34 +199,34 @@
     "cap": "Jusqu'à {size}",
     "reserve": "{size} réservés",
     "cores": "{count, plural, one {# cœur} other {# cœurs}}",
-    "noData": "Pas encore de données",
-    "noDataOf": "Pas encore de données, jusqu'à {total}",
+    "noData": "Aucune donnée pour l'instant",
+    "noDataOf": "Aucune donnée pour l'instant, jusqu'à {total}",
     "bandwidth": "Bande passante",
     "apps": "Apps",
     "databases": "Bases de données",
     "backups": "Espace de sauvegarde",
-    "upgrade": "Changer de plan",
+    "upgrade": "Passer à une offre supérieure",
     "network": {
       "title": "Réseau",
       "addresses": "Vos adresses",
-      "addressesHint": "Les ports que vos Apps publient s'ouvrent sur ces adresses, et vos Apps sortent sur internet par elles.",
-      "noAddresses": "Vos Apps utilisent l'adresse partagée du serveur. Pour publier des ports, demandez une adresse à vous à votre fournisseur.",
+      "addressesHint": "Les ports publiés par vos Apps s'ouvrent sur ces adresses, et vos Apps les utilisent pour sortir sur internet.",
+      "noAddresses": "Vos Apps utilisent l'adresse partagée du serveur. Pour publier des ports, demandez à votre fournisseur une adresse qui vous soit propre.",
       "onServer": "sur {server}",
       "onServerForApp": "sur {server}, pour {app}",
       "subnets": "Vos sous-réseaux",
-      "subnetsHint": "Choisissez quelle App reçoit quelle adresse. Seule une App avec sa propre adresse peut publier des ports.",
+      "subnetsHint": "Choisissez l'adresse de chaque App. Seule une App qui a sa propre adresse peut publier des ports.",
       "subnetUse": "{held} sur {size} utilisées, sur {server}",
       "subnetUseMany": "{held} utilisées, sur {server}",
       "useAddress": "Utiliser une adresse",
       "useTitle": "Utiliser une adresse de {cidr}",
-      "useDescription": "Ses ports s'ouvrent ici, au plus tard au prochain deploy. Les Apps d'un même Environment sortent par leur première adresse.",
+      "useDescription": "Ses ports s'ouvrent ici, au plus tard à son prochain deploy. Les Apps d'un même Environment sortent sur internet par leur première adresse.",
       "address": "Adresse",
       "forWhom": "Qui la reçoit",
       "wholeTeam": "Toute l'équipe",
       "used": "{address} est utilisée",
       "leave": "Ne plus utiliser",
       "leaveTitle": "Ne plus utiliser {address} ?",
-      "leaveDescription": "Les domaines qui pointent dessus cessent de fonctionner, et les ports ouverts dessus se ferment ou passent sur une autre de vos adresses.",
+      "leaveDescription": "Les domaines qui pointent vers cette adresse cessent de fonctionner, et les ports qui y sont ouverts se ferment ou passent sur une autre de vos adresses.",
       "smtp": "Envoi direct d'e-mails (port 25)",
       "smtpOpenHint": "Vos Apps peuvent envoyer des e-mails directement aux autres serveurs de messagerie.",
       "smtpClosedHint": "Envoyez vos e-mails via un service de messagerie sur le port 587 ou 465. Pour les envoyer directement, demandez à votre fournisseur d'ouvrir le port 25.",

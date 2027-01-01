@@ -74,7 +74,7 @@
       "adminIncludes": "Um administrador da instância já tem tudo o que está abaixo.",
       "ports": "Publicar portas",
       "portsInfo": "Permite que uma stack do Compose abra uma porta no próprio servidor, com o ports: de um serviço. Domínios públicos e rotas não precisam disso.",
-      "foldersInfo": "Permite que esta conta aponte uma App para uma pasta que já existe no servidor (o tipo Bind nas configurações de Armazenamento da App).",
+      "foldersInfo": "Permite que esta conta aponte um App para uma pasta que já existe no servidor (o tipo Bind nas configurações de Armazenamento do App).",
       "traefik": "Configurar o Traefik",
       "traefikInfo": "Permite labels de proxy personalizadas, incluindo rotas que podem afetar outras equipes no mesmo servidor.",
       "extension": "Extensão {name}",
@@ -102,7 +102,7 @@
     },
     "confirm": {
       "suspendDescription": "A pessoa é desconectada na hora e não pode entrar de novo até você reativá-la.",
-      "suspendConsequence": "As equipes, as Apps e tudo o que ela possui são mantidos: nada é excluído.",
+      "suspendConsequence": "As equipes, os Apps e tudo o que ela possui são mantidos: nada é excluído.",
       "resetTitle": "Redefinir a autenticação de dois fatores de @{username}?",
       "resetDescription": "O app autenticador e os códigos de recuperação param de funcionar, e o próximo login pede só a senha.",
       "resetConsequence": "Confira se é mesmo a própria pessoa pedindo.",

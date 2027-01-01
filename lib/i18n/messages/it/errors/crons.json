@@ -12,7 +12,7 @@
   },
   "command": {
     "required": "Dai al cron job un comando da eseguire",
-    "tooLong": "Il comando deve restare sotto i {max} caratteri - metti uno script lungo nell'immagine"
+    "tooLong": "Il comando deve restare sotto i {max} caratteri - se lo script è lungo, mettilo nell'immagine"
   },
   "schedule": {
     "required": "Dai una pianificazione al cron job",

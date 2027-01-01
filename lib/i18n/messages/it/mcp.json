@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Collega i tuoi agenti AI a {brand}, con una connessione che controlli solo tu. Raggiunge ogni team che lo consente."
+    "description": "Collega i tuoi agenti AI a {brand}, con una connessione che controlli solo tu. Vale per ogni team che lo consente."
   },
   "agents": {
     "claude-web": {
@@ -17,11 +17,11 @@
     },
     "cursor": {
       "blurb": "Una volta per ogni progetto.",
-      "hint": "Uniscilo al file, e ogni progetto che apri in Cursor può usare {brand}."
+      "hint": "Aggiungilo al contenuto del file, e ogni progetto che apri in Cursor può usare {brand}."
     },
     "vscode": {
-      "blurb": "Agent mode di Copilot, ovunque.",
-      "hint": "Esegui MCP: Open User Configuration dalla Command Palette, uniscilo, poi avvialo da MCP: List Servers."
+      "blurb": "Agent mode di Copilot, in ogni workspace.",
+      "hint": "Esegui MCP: Open User Configuration dalla Command Palette, aggiungilo al contenuto, poi avvialo da MCP: List Servers."
     },
     "windsurf": {
       "blurb": "Una volta per tutto il computer.",
@@ -32,16 +32,16 @@
       "hint": "Dal menu del pannello agente apri MCP Servers → Manage MCP Servers → View raw config, e incollalo lì."
     },
     "gemini-cli": {
-      "blurb": "Una voce nel suo file settings.",
-      "hint": "Uniscilo al file, poi esegui /mcp nella CLI per verificare che {brand} sia nell'elenco."
+      "blurb": "Una voce nel suo file delle impostazioni.",
+      "hint": "Aggiungilo al contenuto del file, poi esegui /mcp nella CLI per controllare che {brand} sia nell'elenco."
     },
     "codex-cli": {
-      "blurb": "Una voce nel suo file config.",
-      "hint": "Aggiungilo in fondo al file, poi esegui /mcp in una sessione di Codex per verificare che {brand} sia collegato."
+      "blurb": "Una voce nel suo file di configurazione.",
+      "hint": "Aggiungilo in fondo al file, poi esegui /mcp in una sessione di Codex per controllare che {brand} sia collegato."
     },
     "other": {
       "label": "Altro",
-      "blurb": "Qualsiasi altro client MCP, a mano.",
+      "blurb": "Qualsiasi altro client MCP, configurato a mano.",
       "hint": "Le due righe che ogni client MCP chiede. {brand} parla Streamable HTTP, revisione del protocollo 2026-07-28."
     }
   },
@@ -59,7 +59,7 @@
     "description": "Li vedi solo tu. <strong>Rimuovi</strong> scollega subito un agente.",
     "removeTitle": "Rimuovere {name}?",
     "removeBody": "<strong>{name}</strong> viene scollegato e il suo token eliminato.",
-    "removeConsequence": "Smette subito di funzionare, in ogni team che raggiungeva. Non si può annullare.",
+    "removeConsequence": "Smette subito di funzionare, in ogni team a cui aveva accesso. Non si può annullare.",
     "removed": "Agente rimosso",
     "removeName": "Rimuovi {name}",
     "lastUsed": "Ultimo uso {when}",
@@ -75,7 +75,7 @@
   "discard": {
     "title": "Tornare indietro ed eliminare questo token?",
     "body": "Il token viene mostrato una sola volta, quindi tornare indietro <strong>lo elimina</strong>.",
-    "consequence": "Un agente a cui l'hai già dato smette di funzionare. Crea token ne crea uno nuovo.",
+    "consequence": "Un agente a cui l'hai già dato smette di funzionare. Per averne uno nuovo, usa Crea token.",
     "confirm": "Elimina e torna indietro",
     "done": "Token eliminato"
   },
@@ -87,7 +87,7 @@
   },
   "enable": {
     "title": "Gli agenti AI sono disattivati in {team}",
-    "lead": "Poi i membri possono collegare i propri agenti. Ognuno fa solo ciò che il suo token permette.",
+    "lead": "Una volta attivati, i membri possono collegare i propri agenti. Ognuno fa solo ciò che il suo token permette.",
     "turnOn": "Attiva gli agenti AI per questo team",
     "askAdmin": "Un amministratore del team deve attivarli prima che un agente possa collegarsi."
   },
@@ -101,35 +101,35 @@
     "lead": "Riceve un token tutto suo. Modificalo o rimuovilo quando vuoi.",
     "nameInfo": "Come appare questo collegamento in Impostazioni → Token API, dove puoi modificarlo o revocarlo.",
     "selected": "{count} selezionati",
-    "changePermissions": "Modifica i permessi",
-    "changeAccess": "Modifica l'accesso"
+    "changePermissions": "Modifica permessi",
+    "changeAccess": "Modifica accesso"
   },
   "connect": {
     "webTitle": "Aggiungi {brand} come connettore in {agent}",
     "tokenTitle": "Aggiungi questo al tuo agente",
     "tokenLead": "Il token è già dentro. È l'unica volta che {brand} può mostrare quel segreto.",
     "checkAgain": "Controlla di nuovo",
-    "waiting": "In attesa che {agent} chiami {brand}",
-    "webNote": "Poi {brand} ti chiede di accedere e di scegliere cosa può fare. Non si condivide nulla finché non approvi.",
+    "waiting": "In attesa che {agent} contatti {brand}",
+    "webNote": "Poi {brand} ti chiede di accedere e di scegliere cosa può fare. Non viene condiviso nulla finché non approvi.",
     "httpsOnly": "{agent} raggiunge solo indirizzi serviti in https. Impostane uno in Impostazioni → Piattaforma.",
     "docs": "Documentazione di {agent}",
-    "notHeard": "{brand} non ha ancora ricevuto notizie da {agent}. Avvialo, o chiedigli di elencare i suoi strumenti."
+    "notHeard": "{agent} non ha ancora contattato {brand}. Avvialo, o chiedigli di elencare i suoi strumenti."
   },
   "done": {
     "connected": "Collegato correttamente!",
     "setUp": "{agent} è configurato",
     "connectedLead": "Ha fatto la sua prima chiamata a {brand}. Modificalo o rimuovilo quando vuoi da questa pagina.",
-    "waitingLead": "{brand} non ha ancora ricevuto notizie da {agent}. Compare qui appena fa la sua prima chiamata."
+    "waitingLead": "{agent} non ha ancora contattato {brand}. Compare qui appena fa la sua prima chiamata."
   },
   "dialogs": {
     "permissionsTitle": "Cosa può fare {agent}",
     "permissionsTitleAny": "Cosa può fare questo agente",
-    "permissionsLead": "Parti da un template, poi spunta esattamente ciò che gli serve.",
-    "templateInfo": "Un insieme di partenza che puoi poi modificare. Personalizzato compare quando le spunte non corrispondono più a nessuno.",
+    "permissionsLead": "Parti da un template, poi seleziona esattamente ciò che gli serve.",
+    "templateInfo": "Un insieme di partenza che puoi modificare. Personalizzato compare quando la selezione non corrisponde più a un template.",
     "permissionsHint": "Spunta esattamente ciò che questo agente deve poter fare. Un segreto non si può mai leggere tramite MCP, qualunque cosa sia spuntata qui.",
-    "accessTitle": "Cosa può raggiungere {agent}",
-    "accessTitleAny": "Cosa può raggiungere questo agente",
+    "accessTitle": "A cosa può accedere {agent}",
+    "accessTitleAny": "A cosa può accedere questo agente",
     "accessBody": "<strong>Nessuna spunta significa ogni team</strong> a cui puoi collegare agenti. Spuntane uno per limitarlo.",
-    "accessInfo": "Dove può lavorare questo agente. Nessuna spunta è ogni team a cui puoi collegare agenti; una spunta lo limita a quello."
+    "accessInfo": "Dove può lavorare questo agente. Senza spunte, in ogni team a cui puoi collegare agenti; con una spunta, solo lì."
   }
 }

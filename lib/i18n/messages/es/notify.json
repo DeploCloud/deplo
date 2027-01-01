@@ -32,7 +32,7 @@
     },
     "restartsPaused": {
       "title": "{name} sigue sin responder",
-      "body": "{brand} la reinició varias veces sin éxito, así que dejó de reiniciarla. La App sigue en ejecución. Los logs dicen por qué."
+      "body": "{brand} la reinició varias veces sin éxito y dejó de hacerlo. La App sigue en ejecución. Los logs dicen por qué."
     },
     "answering": {
       "title": "{name} vuelve a estar en ejecución",
@@ -44,12 +44,12 @@
     },
     "storeUpdated": {
       "title": "{name} se actualizó a {version}",
-      "body": "Estaba en {previous}. Una copia de los datos anteriores se guarda 7 días: para recuperarlos, elige Volver atrás en los ajustes de la App."
+      "body": "Estaba en {previous}. Una copia de los datos anteriores se guarda 7 días: para recuperarlos, elige Volver atrás en la configuración de la App."
     },
     "storeUpdateFailed": {
       "title": "Falló la actualización de {name} a {version}",
       "body": "Está de nuevo en {previous}, con sus datos. {error}",
-      "safe": "Los datos que tenía {name} antes de la actualización aún no han vuelto. Su copia está a salvo: abre sus ajustes y elige Volver atrás.",
+      "safe": "Los datos que tenía {name} antes de la actualización todavía no están de vuelta. Su copia está a salvo: abre su configuración y elige Volver atrás.",
       "kept": "Sigue en {previous}. {error}"
     },
     "storeGoBackFailed": {
@@ -77,8 +77,8 @@
   "crons": {
     "lost": {
       "title": "Cron job “{name}” perdido: su servidor se detuvo",
-      "body": "{reason} El comando puede haber quedado a medias. {brand} no lo vuelve a ejecutar por su cuenta: usa Ejecutar ahora si debe ejecutarse.",
-      "reason": "Su servidor se detuvo mientras esta ejecución estaba en curso."
+      "body": "{reason} Puede que el comando haya quedado a medias. {brand} no lo vuelve a ejecutar por su cuenta: usa Ejecutar ahora si hace falta.",
+      "reason": "Su servidor se detuvo mientras se ejecutaba el comando."
     },
     "finished": {
       "title": "Cron job “{name}” terminado",
@@ -110,7 +110,7 @@
     "failed": "Falló la copia de seguridad de {label}",
     "missed": {
       "title": "Copia de seguridad programada de {label} omitida",
-      "body": "A su hora {why, select, down {no estaba en ejecución, así que no se guardó nada. Cuando vuelva a estar en ejecución, la siguiente se hará según lo previsto.} restore {había una restauración en curso. La siguiente se hará según lo previsto.} other {había otra copia de seguridad en curso. La siguiente se hará según lo previsto.}}"
+      "body": "A la hora programada {why, select, down {no estaba en ejecución, así que no se guardó nada. Vuelve a iniciarla y la siguiente copia se hará según lo previsto.} restore {había una restauración en curso. La siguiente copia se hará según lo previsto.} other {había otra copia de seguridad en curso. La siguiente se hará según lo previsto.}}"
     },
     "done": {
       "title": "Copia de seguridad de {label} completada",
@@ -128,18 +128,18 @@
     },
     "leftover": {
       "title": "Copias de seguridad sobrantes",
-      "body": "No se pudieron quitar de {destination} las copias de seguridad de un equipo eliminado: {error}. Borra a mano lo que queda en {prefix}.",
-      "appBody": "No se pudieron quitar de {destination} las copias de seguridad de una App eliminada: {error}. Borra a mano lo que queda en {prefix}."
+      "body": "No se pudieron eliminar de {destination} las copias de seguridad de un equipo eliminado: {error}. Elimina a mano lo que queda en {prefix}.",
+      "appBody": "No se pudieron eliminar de {destination} las copias de seguridad de una App eliminada: {error}. Elimina a mano lo que queda en {prefix}."
     }
   },
   "servers": {
     "online": {
       "title": "{name} vuelve a estar en línea",
-      "body": "{brand} puede volver a conectarse con él."
+      "body": "{brand} vuelve a conectar con él."
     },
     "unmanageable": {
       "title": "{name} no puede ejecutar Apps",
-      "body": "{brand} se conectó con el servidor, pero no con la parte que ejecuta las Apps."
+      "body": "{brand} conectó con el servidor, pero no con la parte que ejecuta las Apps."
     },
     "offline": {
       "title": "{name} está sin conexión",
@@ -150,7 +150,7 @@
       "body": "El servidor no presentó la identidad en la que confía {brand}."
     },
     "agentTooOld": {
-      "title": "{name} no se puede usar hasta que su agente del servidor se actualice",
+      "title": "{name} no se puede usar hasta que se actualice su agente del servidor",
       "body": "Su agente del servidor es demasiado antiguo para esta versión de {brand} y la actualización falló: {error}"
     },
     "keyNotRenewed": {
@@ -170,11 +170,11 @@
     "leftovers": "Restos tras una eliminación",
     "startGivenUp": {
       "title": "{name} no volvió a iniciarse",
-      "body": "{brand} intentó durante 24 horas iniciar {name} de {team} en {server} después de levantarse su suspensión, y dejó de intentarlo. Seguirá sin funcionar hasta que alguien lo inicie. Último error: {reason}"
+      "body": "{brand} intentó durante 24 horas iniciar {name}, de {team}, en {server} tras levantarse su suspensión, y dejó de intentarlo. Seguirá detenida hasta que alguien la inicie. Último error: {reason}"
     },
     "portsNotMoved": {
-      "title": "Puertos aún en {address}",
-      "body": "{brand} retiró {address} en {server}, pero no pudo mover todos los puertos. No se entrega a nadie hasta que esas Apps y bases de datos hagan otro deploy o se inicien de nuevo, o se eliminen."
+      "title": "Todavía hay puertos en {address}",
+      "body": "{brand} recuperó {address} en {server}, pero no pudo liberar todos sus puertos. No se asignará a nadie hasta que esas Apps y bases de datos hagan deploy, se inicien de nuevo o se eliminen."
     }
   },
   "domains": {
@@ -187,13 +187,13 @@
     "certificate": {
       "expired": "El certificado de {subject} caducó",
       "expiring": "El certificado de {subject} caduca en {days, plural, one {# día} other {# días}}",
-      "body": "Nada renueva tu propio certificado automáticamente. Sube el renovado y reemplazará a este."
+      "body": "Tu propio certificado no se renueva automáticamente. Sube el renovado y reemplazará a este."
     }
   },
   "git": {
     "failing": {
       "title": "La conexión de Git {label} dejó de funcionar",
-      "body": "{reason} Los deploys desde ella fallarán hasta que reemplaces el token.",
+      "body": "{reason} Los deploys que la usan fallarán hasta que reemplaces el token.",
       "reason": "El proveedor rechazó el token guardado."
     },
     "expiring": {
@@ -201,8 +201,8 @@
       "body": "Su token caduca el {date}. Reemplázalo en Configuración → Git."
     },
     "missing": {
-      "connection": "A la conexión de Git {label} le falta acceso",
-      "githubApp": "A la GitHub App {name} le falta acceso",
+      "connection": "A la conexión de Git {label} le faltan permisos",
+      "githubApp": "A la GitHub App {name} le faltan permisos",
       "body": "Lo que {brand} no puede hacer: {unlocks}. Permite {permissions} y volverá a funcionar."
     }
   },
@@ -219,22 +219,22 @@
   "updates": {
     "securityFix": {
       "title": "{product} {version} corrige un fallo de seguridad",
-      "body": "Esta instancia está en la {current}. Actualízala para cerrar el fallo."
+      "body": "Esta instancia usa la versión {current}. Actualízala para cerrar el fallo."
     },
     "available": {
       "title": "{product} {version} está disponible",
-      "body": "Esta instancia está en la {current}."
+      "body": "Esta instancia usa la versión {current}."
     },
     "updated": {
-      "title": "{product} se actualizó a la {version}",
-      "body": "Estaba en la {previous}."
+      "title": "{product} se actualizó a la versión {version}",
+      "body": "Antes usaba la versión {previous}."
     },
     "held": {
       "title": "Hay que instalar {product} {version} a mano",
-      "body": "Abre la pestaña Actualizaciones para instalarlo."
+      "body": "Abre la pestaña Actualizaciones para instalarla."
     },
     "didNotTake": {
-      "title": "La actualización automática a la {version} no funcionó",
+      "title": "La actualización automática a la versión {version} no funcionó",
       "body": "{reason} {product} lo vuelve a intentar la noche siguiente.",
       "reason": "La nueva versión no arrancó."
     }
@@ -246,7 +246,7 @@
       "neutral": "La App detrás de esta dirección no está en ejecución ahora mismo. Si es tuya, mira su último deploy."
     },
     "unknown": {
-      "title": "Aquí no se sirve nada",
+      "title": "Aquí no hay nada",
       "body": "Ninguna App de este {brand} responde a esta dirección. Si es tuya, añádela como dominio a tu App.",
       "neutral": "Ninguna App de aquí responde a esta dirección. Si es tuya, añádela como dominio a tu App."
     },
@@ -266,24 +266,24 @@
   "extensions": {
     "paused": {
       "title": "La extensión {name} está en pausa",
-      "body": "Seguía fallando, así que {brand} dejó de ejecutarla. Más tarde lo vuelve a intentar sola, o puedes volver a activarla ahora."
+      "body": "Fallaba una y otra vez, así que {brand} dejó de ejecutarla. Más tarde lo vuelve a intentar por su cuenta, o puedes activarla ahora."
     },
     "logFull": {
       "title": "El registro de extensiones supera 1 GB",
-      "body": "Solo quedan decisiones importantes y {brand} nunca las borra, así que sigue creciendo. Las extensiones siguen funcionando."
+      "body": "Solo quedan en él decisiones importantes, que {brand} nunca elimina, así que sigue creciendo. Las extensiones siguen funcionando."
     }
   },
   "teamUsage": {
     "disk": {
       "title": "A tu equipo le queda poco espacio en disco",
-      "body": "Ha usado al menos el 80% del espacio en disco de su plan. Elimina lo que ya no necesites o pide un plan más grande."
+      "body": "Ya usa al menos el 80% del espacio en disco de su plan. Elimina lo que ya no necesites o pide un plan más grande."
     },
     "backup": {
       "title": "A tu equipo le queda poco espacio para copias de seguridad",
-      "body": "Ha usado al menos el 80% del espacio para copias de seguridad de su plan. Elimina las copias que ya no necesites o pide un plan más grande."
+      "body": "Ya usa al menos el 80% del espacio para copias de seguridad de su plan. Elimina las copias que ya no necesites o pide un plan más grande."
     },
     "limit": {
-      "body": "Ha usado al menos el 80% de su límite de disco. Elimina lo que ya no necesites o pide más espacio a un administrador."
+      "body": "Ya usa al menos el 80% de su límite de disco. Elimina lo que ya no necesites o pide más espacio a un administrador."
     }
   }
 }

@@ -34,7 +34,7 @@
   "logs": {
     "art": "Una ventana de logs con una línea en rojo",
     "failure": {
-      "unreachable": "Este servidor está sin conexión. Comprueba que la máquina está encendida y conectada a internet.",
+      "unreachable": "Este servidor está sin conexión. Comprueba que la máquina esté encendida y conectada a internet.",
       "notFound": "Esa parte de la App ya no existe en su servidor.",
       "denied": "Ese log no pertenece a esta App.",
       "forbidden": "Ya no tienes acceso a estos logs.",
@@ -56,7 +56,7 @@
     "reattaching": "La App se detuvo. Los logs en vivo seguirán cuando vuelva a iniciarse.",
     "noOutput": "Todavía no hay salida: las líneas de log aparecerán aquí a medida que la App las escriba.",
     "couldNotOpen": "No se pudieron abrir los logs en vivo. Puede que la App ya no exista o que su servidor no responda. Usa Reconectar para intentarlo de nuevo.",
-    "appTag": "app"
+    "appTag": "App"
   },
   "fullCompose": {
     "failed": "No se pudo generar el stack de compose",

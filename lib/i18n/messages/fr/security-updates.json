@@ -1,26 +1,26 @@
 {
   "level": {
-    "exploited": "Utilisée dans des attaques",
+    "exploited": "Faille exploitée",
     "critical": "Critique",
     "high": "Importante"
   },
   "shield": "{count, plural, one {# mise à jour de sécurité} other {# mises à jour de sécurité}}",
-  "shieldExploited": "{count, plural, one {# mise à jour de sécurité} other {# mises à jour de sécurité}}, {exploited, plural, one {# déjà utilisée dans des attaques} other {# déjà utilisées dans des attaques}}",
+  "shieldExploited": "{count, plural, one {# mise à jour de sécurité} other {# mises à jour de sécurité}}, dont {exploited, plural, one {# pour une faille déjà exploitée} other {# pour des failles déjà exploitées}}",
   "subjects": {
     "apps": "{count, plural, one {# App a besoin} other {# Apps ont besoin}} de mises à jour de sécurité",
     "databases": "{count, plural, one {# base de données a besoin} other {# bases de données ont besoin}} de mises à jour de sécurité",
     "both": "{apps, plural, one {# App} other {# Apps}} et {databases, plural, one {# base de données} other {# bases de données}} ont besoin de mises à jour de sécurité",
-    "exploited": "{count, plural, one {L'une d'entre elles exécute} other {# d'entre elles exécutent}} quelque chose déjà utilisé dans des attaques."
+    "exploited": "{count, plural, one {L'une d'entre elles contient} other {# d'entre elles contiennent}} une faille déjà exploitée dans des attaques."
   },
   "applyFixes": "Appliquez les correctifs pour combler les failles de sécurité connues.",
   "updates": "{count, plural, one {# mise à jour} other {# mises à jour}}",
   "showTheseApps": "Afficher ces Apps",
   "showAllApps": "Afficher toutes les Apps",
-  "usedInAttacks": "utilisée dans des attaques",
+  "usedInAttacks": "faille exploitée",
   "andMore": "et {count} de plus",
   "banner": {
     "available": "{count, plural, one {# mise à jour de sécurité disponible} other {# mises à jour de sécurité disponibles}}",
-    "exploited": "{count, plural, one {# est déjà utilisée} other {# sont déjà utilisées}} dans des attaques.",
+    "exploited": "{count, plural, one {# corrige une faille déjà exploitée} other {# corrigent des failles déjà exploitées}} dans des attaques.",
     "applyIt": "Appliquez-la pour combler une faille de sécurité connue.",
     "applyThem": "Appliquez-les pour combler des failles de sécurité connues.",
     "update": "Mettre à jour",
@@ -31,8 +31,8 @@
   },
   "database": {
     "title": "Mettre à jour la base de données ?",
-    "body": "{brand} récupère le build le plus récent de l'image de <strong>{name}</strong> et la redémarre dessus. Ses données restent.",
-    "consequence": "La base de données redémarre, donc les Apps qui l'utilisent perdent leur connexion quelques secondes.",
+    "body": "{brand} récupère la dernière version de l'image de <strong>{name}</strong>, puis redémarre la base de données. Ses données restent.",
+    "consequence": "La base de données redémarre : les Apps qui l'utilisent perdent leur connexion quelques secondes.",
     "updated": "Base de données mise à jour"
   },
   "dialog": {
@@ -64,13 +64,13 @@
     "inService": "dans {service}",
     "ignoredUntil": "Ignorée jusqu'au {date} par {name}",
     "ignoredUntilReason": "Ignorée jusqu'au {date} par {name} : {reason}",
-    "advisories": "{count, plural, one {# avis} other {# avis}}",
+    "advisories": "{count, plural, one {# avis de sécurité} other {# avis de sécurité}}",
     "conditional": "Seulement si le paquet est configuré d'une certaine façon"
   },
   "ignore": {
     "done": "{name} est ignoré pendant {days, plural, one {# jour} other {# jours}}",
     "title": "Ignorer cette mise à jour ?",
-    "description": "<strong>{name}</strong> ne compte plus et n'alerte plus jusque-là. Toute nouvelle faille qui y apparaît s'affiche quand même.",
+    "description": "<strong>{name}</strong> n'est plus compté et n'alerte plus jusque-là. Une nouvelle faille s'affichera quand même.",
     "reason": "Motif",
     "reasonPlaceholder": "Non accessible depuis l'extérieur, corrigé dans la prochaine version",
     "for": "Ignorer pendant",
@@ -79,7 +79,7 @@
   "fix": {
     "codeUpdateParent": "Mettez à jour {parent} : le correctif de {pkg} est une nouvelle version majeure, qu'un override pourrait casser",
     "codeOverrideVia": "Inclus par {via} : ajoutez un override pour {pkg} {version}",
-    "codeIndirectBreaking": "Inclus par un autre paquet : le correctif de {pkg} est une nouvelle version majeure, mettez donc à jour le paquet qui l'inclut",
+    "codeIndirectBreaking": "Inclus par un autre paquet, qu'il faut mettre à jour : le correctif de {pkg} est une nouvelle version majeure",
     "codeIndirect": "Inclus par un autre paquet : ajoutez un override pour {pkg} {version}",
     "codeMaybeIndirect": "Mettez à jour {pkg} vers {version}, ou ajoutez un override si un autre paquet l'inclut",
     "code": "Mettez à jour {pkg} vers {version} dans votre code",
@@ -87,8 +87,8 @@
     "update": "Un build plus récent de cette image corrige {flaws, plural, one {# faille connue} other {# failles connues}} : mettez à jour pour l'obtenir",
     "newerTag": "La version {tag} est disponible et corrige {flaws, plural, one {# faille connue} other {# failles connues}}",
     "newerVersion": "Une version plus récente de cette image corrige {flaws, plural, one {# faille connue} other {# failles connues}}",
-    "upstreamTag": "La version {tag} {flaws, plural, one {l'a} other {les a}} toujours : en attente des mainteneurs de l'image",
-    "upstream": "Le build plus récent {flaws, plural, one {l'a} other {les a}} toujours : en attente des mainteneurs de l'image",
+    "upstreamTag": "La version {tag} contient toujours {flaws, plural, one {cette faille} other {ces failles}} : en attente des mainteneurs de l'image",
+    "upstream": "Le build plus récent contient toujours {flaws, plural, one {cette faille} other {ces failles}} : en attente des mainteneurs de l'image",
     "unverifiedUnreadableTag": "La version {tag} est sortie, mais {brand} n'a pas pu vérifier si elle corrige {flaws, plural, one {# faille connue} other {# failles connues}}",
     "unverifiedUnreadable": "Un build plus récent est sorti, mais {brand} n'a pas pu vérifier s'il corrige {flaws, plural, one {# faille connue} other {# failles connues}}",
     "unverifiedTag": "La version {tag} est sortie : {brand} vérifie si elle corrige {flaws, plural, one {# faille connue} other {# failles connues}}",

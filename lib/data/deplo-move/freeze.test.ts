@@ -126,7 +126,7 @@ test("the freeze reads in the panel's language and keeps the REST sentence as it
     assert.equal(e.message, frozenMessage({ peerUrl }));
     assert.equal(
       e.localized,
-      `Un Deplo viene copiato qui da ${peerUrl ?? "un'altra macchina"}. Le modifiche sono in pausa finché i suoi dati non sono arrivati.`,
+      `È in corso la copia di un Deplo da ${peerUrl ?? "un'altra macchina"}. Le modifiche sono in pausa finché i suoi dati non sono arrivati.`,
     );
   }
 });

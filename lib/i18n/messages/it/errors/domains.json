@@ -3,7 +3,7 @@
   "alreadyAdded": "Dominio già aggiunto",
   "pathAlreadyAdded": "Questo dominio è già stato aggiunto con quel percorso",
   "portRequired": "La porta dell'App è obbligatoria",
-  "dnsMisconfigured": "Il DNS di questo dominio non è configurato bene - correggi il DNS e verificalo di nuovo prima di renderlo primario.",
+  "dnsMisconfigured": "Il DNS di questo dominio non è corretto - sistemalo e verifica di nuovo il dominio prima di impostarlo come principale.",
   "redirectsElsewhere": "{name} reindirizza a {target}, quindi non può essere il dominio principale - cambia invece il reindirizzamento su {target}.",
   "route": {
     "containerRequired": "Scegli il servizio a cui punta questo dominio",
@@ -27,7 +27,7 @@
   },
   "dns": {
     "notManaged": "{brand} non gestisce il record DNS di {name}, quindi non può cambiare come lo serve Cloudflare",
-    "heldElsewhere": "Un altro dominio su {name} ha il suo record DNS: cambia lì il tunnel e il proxy",
+    "heldElsewhere": "Il record DNS di {name} è gestito da un altro dominio con lo stesso nome: modifica lì il tunnel e il proxy",
     "connectionGone": "La sua connessione a Cloudflare non c'è più su {brand}",
     "noServer": "Questa App non ha ancora un server, quindi non può usare un tunnel",
     "notConnected": "{name} non è in un dominio collegato al DNS automatico, quindi non può usare un Cloudflare Tunnel",
@@ -61,23 +61,23 @@
   },
   "certificates": {
     "notPem": "Questo non è un certificato. Incolla il testo PEM, che inizia con -----BEGIN CERTIFICATE-----",
-    "unreadable": "{brand} non è riuscito a leggere quel certificato: {error}",
-    "keyUnreadable": "{brand} non è riuscito a leggere quella chiave privata. Incolla il testo PEM, che inizia con -----BEGIN PRIVATE KEY-----, e togli la passphrase se ne ha una.",
-    "chainReversed": "Quella catena è al contrario. Metti prima il tuo certificato e dopo gli intermedi.",
-    "keyMismatch": "Quella chiave privata non appartiene a quel certificato",
-    "expired": "Quel certificato è scaduto il {date}. Rinnovalo e carica quello nuovo.",
-    "notYetValid": "Quel certificato non è valido fino al {date}. Caricalo in quella data o dopo.",
+    "unreadable": "{brand} non è riuscito a leggere il certificato: {error}",
+    "keyUnreadable": "{brand} non è riuscito a leggere la chiave privata. Incolla il testo PEM, che inizia con -----BEGIN PRIVATE KEY-----, e togli la passphrase se ne ha una.",
+    "chainReversed": "La catena è in ordine inverso. Metti prima il tuo certificato e dopo gli intermedi.",
+    "keyMismatch": "La chiave privata non corrisponde al certificato",
+    "expired": "Questo certificato è scaduto il {date}. Rinnovalo e carica quello nuovo.",
+    "notYetValid": "Questo certificato è valido solo dal {date}. Caricalo da quella data in poi.",
     "otherTeams": "Un certificato che copre {host} appartiene ad altri team. Chiedi a un amministratore dell'istanza di condividerlo con questo team.",
     "notListed": "Quel certificato non è nell'elenco",
     "teamsGone": "Uno o più team selezionati non esistono più.",
-    "foreign": "Altri team servono già dei nomi sotto di esso: {names}{more, plural, =0 {} one { e un altro} other { e altri #}}. Condividilo anche con quei team.",
+    "foreign": "Altri team usano già nomi coperti da questo certificato: {names}{more, plural, =0 {} one { e un altro} other { e altri #}}. Condividilo anche con quei team.",
     "inUse": "{action, select, add {Quel certificato lascerebbe dei domini senza certificato} delete {Quel certificato non si può eliminare} other {Non è ancora possibile rimuoverlo da quei team}} - questi domini lo usano ancora: {names}{more, plural, =0 {} one { e un altro} other { e altri #}}. Passali prima a un altro certificato."
   },
   "address": {
     "invalidUrl": "{label} deve essere un URL valido",
     "scheme": "{label} deve essere un URL {scheme}",
     "internal": "{label} non deve puntare a un indirizzo privato o interno",
-    "invalidHost": "{label} deve essere un nome host valido",
+    "invalidHost": "{label} deve essere un hostname valido",
     "unresolved": "Non è stato possibile trovare {label}. Controlla il nome o riprova tra poco"
   },
   "letsencryptLimit": "Questo team ha raggiunto il limite di {max} domini Let's Encrypt. Rimuovi un dominio con certificato, oppure aggiungi il dominio senza certificato, prima di aggiungerne un altro."

@@ -1,6 +1,6 @@
 {
   "notFound": "Membro não encontrado",
-  "notInThatTeam": "Não é membro dessa equipe",
+  "notInThatTeam": "Essa pessoa não é membro dessa equipe",
   "roleRequired": "Escolha uma função para este membro",
   "roleBeyondYours": "Você só pode atribuir uma função cujas permissões você também tenha - {role} concede mais do que você tem",
   "ownerAddsOwner": "Só um proprietário pode adicionar outro proprietário",
@@ -10,7 +10,7 @@
   "primaryOwner": "A função e as permissões do proprietário principal da equipe não podem ser alteradas.",
   "ownerChangesOwner": "Só um proprietário pode alterar as permissões de outro proprietário.",
   "ownerGrantsOwner": "Só um proprietário pode conceder a função de proprietário.",
-  "removeYourself": "Você não pode remover a si mesmo da equipe",
+  "removeYourself": "Você não pode se remover da equipe",
   "primaryOwnerRemoved": "O proprietário principal da equipe não pode ser removido.",
   "ownerRemovesOwner": "Só um proprietário pode remover outro proprietário.",
   "roles": {
@@ -22,11 +22,11 @@
     "twoFactorSelfFirst": "Você tem esta função, então ative primeiro a autenticação de dois fatores na sua própria conta.",
     "beyondYours": "Você só pode dar a {subject, select, token {um token} other {uma função}} permissões que você também tenha: {permissions}",
     "ownerLocked": "A função Owner sempre tem acesso total e não pode ser editada.",
-    "builtinDelete": "Funções padrão não podem ser excluídas. Redefina-a para o padrão.",
+    "builtinDelete": "Uma função padrão não pode ser excluída. Redefina-a para o padrão.",
     "stillHeld": "{count, plural, one {# membro ainda tem} other {# membros ainda têm}} a função {role}. Mova-os primeiro para outra função.",
-    "scopeWhole": "A sua própria função só alcança parte desta equipe, então você não pode dar a uma função a equipe inteira.",
-    "scopeReset": "A sua própria função só alcança parte desta equipe, então você não pode redefinir uma função para acesso total.",
-    "customReset": "Só uma função padrão pode ser redefinida - uma função personalizada não tem um padrão para onde voltar.",
+    "scopeWhole": "Sua própria função só tem acesso a parte desta equipe, então você não pode dar a uma função acesso à equipe inteira.",
+    "scopeReset": "Sua própria função só tem acesso a parte desta equipe, então você não pode redefinir uma função para acesso total.",
+    "customReset": "Só uma função padrão pode ser redefinida - uma função personalizada não tem um padrão ao qual voltar.",
     "extensionGone": "Essas permissões pertencem a uma extensão que não está mais instalada: {permissions}. Recarregue a página e tente de novo."
   },
   "registration": {
@@ -53,6 +53,6 @@
     "noTwoFactor": "Essa conta não tem a autenticação de dois fatores ativada",
     "ownPasskeys": "Você não pode remover aqui as suas próprias chaves de acesso. Faça isso em Configurações → Segurança, que pede a sua senha.",
     "noPasskeys": "Essa conta não tem chaves de acesso",
-    "staff": "Esta é uma conta da equipe do provedor: só a pessoa a quem ela pertence pode alterá-la"
+    "staff": "Esta é uma conta da equipe da instância: só a pessoa a quem ela pertence pode alterá-la"
   }
 }

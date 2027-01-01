@@ -63,14 +63,14 @@ test("the returned address never carries a credential of ours", () => {
 test("a bare repository address is an outbound address, and never carries a token", async () => {
   await assert.rejects(
     () => assertCloneTargetSafe("https://user:tok@github.com/o/r.git"),
-    /token in a git connection/,
+    /token in a Git connection/,
   );
   await assert.rejects(
     () =>
       assertCloneTargetSafe("https://user:tok@github.com/o/r.git", {
         allowPrivate: true,
       }),
-    /token in a git connection/,
+    /token in a Git connection/,
     "an admin is not exempt from that one",
   );
   await assert.rejects(

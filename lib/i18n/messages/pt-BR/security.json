@@ -4,7 +4,7 @@
     "description": "Como esta conta prova que é você, e onde ela está conectada."
   },
   "tabs": {
-    "signin": "Acesso",
+    "signin": "Login",
     "devices": "Dispositivos",
     "signedIn": "{count, plural, one {# dispositivo conectado} other {# dispositivos conectados}}"
   },
@@ -43,7 +43,7 @@
     "title": "Autenticação de dois fatores",
     "info": "Um código do seu celular, além da sua senha. Quem descobrir sua senha ainda assim não consegue entrar.",
     "on": "Ativada",
-    "enabledHint": "O acesso pede um código do seu app autenticador.",
+    "enabledHint": "O login pede um código do seu app autenticador.",
     "passkeyCarrying": "Sua chave de acesso já é seu segundo fator. Um app autenticador é uma reserva.",
     "passkeyIdle": "Sua chave de acesso conta como segundo fator, mas esta sessão entrou com sua senha.",
     "passkeyFirst": "Entre com sua chave de acesso para ativá-la.",
@@ -77,24 +77,24 @@
       "verify": {
         "label": "Verificar",
         "title": "Digite o código que aparece",
-        "blurb": "Isso prova que o app funciona antes que algo passe a depender dele."
+        "blurb": "Isso prova que o app funciona antes que o seu login dependa dele."
       },
       "codes": {
         "label": "Recuperação",
         "title": "Salve seus códigos de recuperação",
-        "blurb": "Mostrados uma vez e nunca mais - só substituídos. Cada um permite entrar uma única vez se você perder o celular."
+        "blurb": "Mostrados só uma vez. Você pode trocá-los depois, mas não vê-los de novo. Cada um permite entrar uma única vez se você perder o celular."
       }
     },
     "enrolmentFailed": "Não foi possível ativar",
     "enabled": "A autenticação de dois fatores está ativada",
     "codesCopied": "Códigos de recuperação copiados",
     "fileTitle": "Códigos de recuperação do {brand}",
-    "fileHint": "Cada código funciona uma vez. Guarde-os em um lugar que você alcance sem esta conta.",
+    "fileHint": "Cada código funciona uma vez. Guarde-os em um lugar que você consiga acessar sem esta conta.",
     "title": "Ativar a autenticação de dois fatores",
     "description": "Configure um app autenticador em quatro etapas.",
     "passwordPlaceholder": "Sua senha",
     "needApp": "Você precisa de um app autenticador no celular",
-    "byHand": "Ou digite à mão",
+    "byHand": "Ou digite manualmente",
     "codeLabel": "Código de autenticação",
     "codeHint": "O código muda a cada 30 segundos. Se for recusado, espere o próximo.",
     "savedCheck": "Salvei meus códigos de recuperação em um lugar seguro",
@@ -115,7 +115,7 @@
     "add": "Adicionar chave de acesso",
     "title": "Chaves de acesso",
     "info": "Entre com sua digital, seu rosto ou o PIN do dispositivo em vez de uma senha, e isso conta como seu segundo fator.",
-    "emptyDescription": "Adicione uma e este dispositivo faz você entrar sem senha.",
+    "emptyDescription": "Adicione uma e entre neste dispositivo sem senha.",
     "elsewhereHint": "Registrada para outro endereço deste painel, então este navegador não vai oferecê-la. Remova-a.",
     "elsewhere": "Não pode ser usada aqui",
     "added": "adicionada {when}",
@@ -132,7 +132,7 @@
     "renameDescription": "Só você vê este nome.",
     "renamed": "Chave de acesso renomeada",
     "removeTitle": "Remover a chave de acesso?",
-    "removeDescription": "{name} deixa de fazer você entrar. A chave de acesso continua naquele dispositivo até você excluí-la lá também.",
+    "removeDescription": "{name} não serve mais para entrar. A chave de acesso continua naquele dispositivo até você excluí-la lá também.",
     "removed": "Chave de acesso removida",
     "registered": "{count, plural, one {# registrada} other {# registradas}}"
   },
@@ -165,7 +165,7 @@
     "device": "Dispositivo",
     "ip": "Endereço IP",
     "lastSeen": "Última atividade",
-    "lastSeenInfo": "As sessões se renovam conforme são usadas, então isto tem precisão de uns quinze minutos, não de segundos.",
+    "lastSeenInfo": "Atualizada conforme cada dispositivo é usado, então tem uma precisão de cerca de quinze minutos.",
     "signedIn": "Conectado",
     "unknown": "Desconhecido",
     "signOut": "Desconectar",
@@ -187,7 +187,7 @@
   "setupKey": {
     "copied": "Chave de configuração copiada",
     "title": "Chave de configuração TOTP",
-    "info": "Seu app autenticador pode chamá-la de segredo, chave ou código de configuração. É o que o código QR carrega.",
+    "info": "Seu app autenticador pode chamá-la de segredo, chave ou código de configuração. É o que o QR code contém.",
     "hidden": "Chave de configuração oculta",
     "hide": "Ocultar",
     "show": "Mostrar"

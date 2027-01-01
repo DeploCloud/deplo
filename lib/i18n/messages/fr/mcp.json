@@ -4,11 +4,11 @@
   },
   "agents": {
     "claude-web": {
-      "blurb": "claude.ai ou l'app de bureau.",
+      "blurb": "claude.ai ou l'application de bureau.",
       "hint": "Dans Claude, ouvrez Customize → Connectors, appuyez sur + et choisissez Add custom connector."
     },
     "chatgpt": {
-      "blurb": "chatgpt.com, en developer mode.",
+      "blurb": "chatgpt.com, en mode développeur.",
       "hint": "Dans ChatGPT, ouvrez Settings → Apps & Connectors → Advanced settings, activez Developer mode, puis appuyez sur Create."
     },
     "claude-code": {
@@ -16,27 +16,27 @@
       "hint": "Lancez-la une fois, depuis n'importe quel dossier. Vous remplacez un ancien jeton ? Lancez d'abord claude mcp remove {server} -s user."
     },
     "cursor": {
-      "blurb": "Une fois pour tous les projets.",
-      "hint": "Fusionnez-le dans le fichier, et chaque projet ouvert dans Cursor peut utiliser {brand}."
+      "blurb": "À configurer une fois pour tous vos projets.",
+      "hint": "Ajoutez cet extrait au fichier : chaque projet ouvert dans Cursor peut alors utiliser {brand}."
     },
     "vscode": {
-      "blurb": "Agent mode de Copilot, partout.",
-      "hint": "Lancez MCP: Open User Configuration depuis la Command Palette, fusionnez-le, puis démarrez-le depuis MCP: List Servers."
+      "blurb": "Le mode agent de Copilot, partout.",
+      "hint": "Lancez MCP: Open User Configuration depuis la Command Palette, ajoutez-y cet extrait, puis démarrez-le depuis MCP: List Servers."
     },
     "windsurf": {
-      "blurb": "Une fois pour toute la machine.",
-      "hint": "Enregistrez-le, puis ouvrez l'icône MCPs dans le menu en haut à droite de Cascade."
+      "blurb": "À configurer une fois pour toute la machine.",
+      "hint": "Enregistrez-le, puis cliquez sur l'icône MCPs dans le menu en haut à droite de Cascade."
     },
     "antigravity": {
       "blurb": "L'éditeur d'agents de Google.",
-      "hint": "Dans le menu du panneau de l'agent, ouvrez MCP Servers → Manage MCP Servers → View raw config, et collez-le là."
+      "hint": "Dans le menu du panneau de l'agent, ouvrez MCP Servers → Manage MCP Servers → View raw config, puis collez-le à cet endroit."
     },
     "gemini-cli": {
-      "blurb": "Une entrée dans son fichier settings.",
-      "hint": "Fusionnez-le dans le fichier, puis lancez /mcp dans la CLI pour vérifier que {brand} est listé."
+      "blurb": "Une entrée dans son fichier de paramètres.",
+      "hint": "Ajoutez cet extrait au fichier, puis lancez /mcp dans la CLI pour vérifier que {brand} est dans la liste."
     },
     "codex-cli": {
-      "blurb": "Une entrée dans son fichier config.",
+      "blurb": "Une entrée dans son fichier de configuration.",
       "hint": "Ajoutez-le à la fin du fichier, puis lancez /mcp dans une session Codex pour vérifier que {brand} est connecté."
     },
     "other": {
@@ -74,27 +74,27 @@
   },
   "discard": {
     "title": "Revenir en arrière et supprimer ce jeton ?",
-    "body": "Le jeton n'est affiché qu'une fois, revenir en arrière <strong>le supprime</strong> donc.",
-    "consequence": "Un agent à qui vous l'avez déjà donné cesse de fonctionner. Créer le jeton en crée un nouveau.",
+    "body": "Le jeton n'est affiché qu'une fois : revenir en arrière <strong>le supprime</strong>.",
+    "consequence": "Un agent qui l'utilise déjà cesse de fonctionner. « Créer le jeton » en génère un nouveau.",
     "confirm": "Supprimer et revenir",
     "done": "Jeton supprimé"
   },
   "leave": {
-    "title": "Partir avant que l'agent se connecte ?",
-    "description": "{brand} n'affiche ce jeton qu'une fois. Si vous partez maintenant, vous devrez en créer un nouveau pour cet agent.",
+    "title": "Quitter avant la connexion de l'agent ?",
+    "description": "{brand} n'affiche ce jeton qu'une fois. Si vous quittez la page maintenant, vous devrez en créer un nouveau pour cet agent.",
     "confirm": "Quitter quand même",
     "cancel": "Rester sur cette page"
   },
   "enable": {
     "title": "Les agents IA sont désactivés dans {team}",
-    "lead": "Les membres pourront alors connecter leurs propres agents. Chacun ne fait que ce que son jeton autorise.",
+    "lead": "Les membres pourront alors connecter leurs propres agents. Chaque agent ne fait que ce que son jeton autorise.",
     "turnOn": "Activer les agents IA pour cette équipe",
     "askAdmin": "Un administrateur de l'équipe doit les activer avant qu'un agent puisse se connecter."
   },
   "picker": {
     "title": "Quel agent connectez-vous ?",
-    "lead": "{brand} écrit la configuration pour celui que vous choisissez.",
-    "blocked": "Demande l'autorisation de connecter des agents IA à cette équipe."
+    "lead": "{brand} prépare la configuration de celui que vous choisissez.",
+    "blocked": "Il faut l'autorisation de connecter des agents IA à cette équipe."
   },
   "permissions": {
     "title": "Que peut faire {agent} ?",
@@ -107,19 +107,19 @@
   "connect": {
     "webTitle": "Ajouter {brand} comme connecteur dans {agent}",
     "tokenTitle": "Ajoutez ceci à votre agent",
-    "tokenLead": "Le jeton y est déjà. C'est la seule fois que {brand} peut afficher ce secret.",
+    "tokenLead": "Le jeton y est déjà. C'est la seule fois où {brand} peut afficher ce secret.",
     "checkAgain": "Vérifier à nouveau",
-    "waiting": "En attente de l'appel de {agent} à {brand}",
-    "webNote": "{brand} vous demande ensuite de vous connecter et de choisir ce qu'il peut faire. Rien n'est partagé avant votre accord.",
+    "waiting": "En attente du premier appel de {agent} à {brand}",
+    "webNote": "{brand} vous demande ensuite de vous connecter et de choisir ce que l'agent peut faire. Rien n'est partagé avant votre accord.",
     "httpsOnly": "{agent} ne peut joindre qu'une adresse servie en https. Définissez-en une dans Paramètres → Plateforme.",
     "docs": "Documentation de {agent}",
-    "notHeard": "{brand} n'a pas encore reçu de nouvelles de {agent}. Lancez-le, ou demandez-lui de lister ses outils."
+    "notHeard": "{brand} n'a encore rien reçu de {agent}. Lancez-le, ou demandez-lui de lister ses outils."
   },
   "done": {
     "connected": "Connexion réussie !",
     "setUp": "{agent} est configuré",
     "connectedLead": "Il a fait son premier appel à {brand}. Modifiez-le ou retirez-le quand vous voulez depuis cette page.",
-    "waitingLead": "{brand} n'a pas encore reçu de nouvelles de {agent}. Il apparaît ici dès son premier appel."
+    "waitingLead": "{brand} n'a encore rien reçu de {agent}. Il apparaît ici dès son premier appel."
   },
   "dialogs": {
     "permissionsTitle": "Ce que {agent} peut faire",
@@ -129,7 +129,7 @@
     "permissionsHint": "Cochez exactement ce que cet agent doit pouvoir faire. Un secret ne peut jamais être lu via MCP, quelles que soient les cases cochées ici.",
     "accessTitle": "Ce à quoi {agent} a accès",
     "accessTitleAny": "Ce à quoi cet agent a accès",
-    "accessBody": "<strong>Rien de coché signifie chaque équipe</strong> à laquelle vous pouvez connecter des agents. Cochez-en une pour le limiter.",
-    "accessInfo": "Où cet agent peut travailler. Rien de coché, c'est chaque équipe à laquelle vous pouvez connecter des agents ; une case le limite à celle-ci."
+    "accessBody": "<strong>Si rien n'est coché, il a accès à chaque équipe</strong> à laquelle vous pouvez connecter des agents. Cochez-en une pour le limiter.",
+    "accessInfo": "Où cet agent peut travailler. Si rien n'est coché, c'est dans chaque équipe à laquelle vous pouvez connecter des agents. Cochez un élément pour le limiter à celui-ci."
   }
 }

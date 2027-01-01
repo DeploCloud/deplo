@@ -1,11 +1,11 @@
 {
   "disk": {
-    "others": "{count, plural, one {Mais # App ou banco de dados} other {Mais # Apps e bancos de dados}}",
+    "others": "{count, plural, one {# outro App ou banco de dados} other {# outros Apps e bancos de dados}}",
     "cleanable": "Pode ser limpo",
     "system": "Sistema e imagens em uso",
     "free": "Livre",
     "cleanableSub": "Imagens antigas e cache de build.",
-    "systemSub": "O {brand}, o sistema operacional e o que as Apps usam para rodar",
+    "systemSub": "O {brand}, o sistema operacional e o que os Apps usam para rodar",
     "measuring": "Medindo o que usa o disco.",
     "unknown": "Este servidor ainda não consegue dizer o que usa o disco dele.",
     "measuredNow": "Medido agora mesmo.",
@@ -30,8 +30,8 @@
     "empty": "Nenhum servidor encontrado"
   },
   "topApps": {
-    "title": "As que mais usam {metric, select, cpu {CPU} network {rede} other {memória}}",
-    "all": "{count, plural, one {A única App} other {Todas as # Apps}}"
+    "title": "Os que mais usam {metric, select, cpu {CPU} network {rede} other {memória}}",
+    "all": "{count, plural, one {O único App} other {Todos os # Apps}}"
   },
   "services": {
     "title": "Serviços que mais usam {metric, select, cpu {CPU} other {memória}}",
@@ -39,7 +39,7 @@
       "unhealthy": "com problemas",
       "starting": "iniciando",
       "restarting": "reiniciando",
-      "crashed": "travou",
+      "crashed": "caiu",
       "stopped": "parado"
     },
     "restarted": "{count, plural, one {reiniciado # vez} other {reiniciado # vezes}}"
@@ -93,32 +93,32 @@
   "fleet": {
     "server": "Servidor",
     "agentOutdated": "Agente desatualizado",
-    "dockerStatsTip": "Este servidor coleta amostras via docker stats, o que custa mais CPU. A próxima atualização do {brand} costuma voltar ao normal.",
-    "dockerStatsLabel": "Amostragem via docker stats, o caminho mais lento",
+    "dockerStatsTip": "Este servidor mede o uso com o docker stats, que consome mais CPU. A próxima atualização do servidor pelo {brand} costuma resolver isso.",
+    "dockerStatsLabel": "Medição pelo docker stats, o caminho mais lento",
     "cpuTrend": "Tendência de CPU de {name}"
   },
   "container": {
     "liveUsage": "Uso ao vivo",
     "unsupportedTitle": "Esperando uma atualização do servidor",
-    "unsupported": "O servidor {kind, select, app {desta App} other {deste banco de dados}} usa uma versão antiga que não informa o uso. O {brand} o atualiza sozinho, e esta aba se preenche quando terminar.",
-    "noMetricsTitle": "Ainda sem métricas",
-    "noMetrics": "Nada chegou para {kind, select, app {esta App} other {este banco de dados}}. As métricas aparecem assim que o servidor começa a enviá-las - se continuar assim, verifique esse servidor na página Servidores.",
+    "unsupported": "O servidor {kind, select, app {deste App} other {deste banco de dados}} usa uma versão antiga que não informa o uso. O {brand} o atualiza sozinho, e esta aba se preenche quando terminar.",
+    "noMetricsTitle": "Nenhuma métrica ainda",
+    "noMetrics": "Nada chegou para {kind, select, app {este App} other {este banco de dados}}. As métricas aparecem assim que o servidor começa a enviá-las - se continuar assim, verifique esse servidor na página Servidores.",
     "collectingTitle": "Coletando",
     "collecting": "Esperando a primeira medição chegar deste servidor.",
-    "notRunningTitle": "Parado",
-    "notRunning": "{kind, select, app {Esta App não está rodando} other {Este banco de dados não está rodando}}, então não há nada para medir. Inicie para ver aqui o uso de recursos ao vivo.",
+    "notRunningTitle": "Fora de execução",
+    "notRunning": "{kind, select, app {Este App não está rodando} other {Este banco de dados não está rodando}}, então não há nada para medir. Inicie-o para ver aqui o uso de recursos ao vivo.",
     "unavailable": "Sem leituras de {names} agora, então os totais {count, plural, one {o deixam de fora} other {os deixam de fora}}."
   },
   "status": {
     "help": {
-      "offline": "A máquina está desligada ou perdeu a internet. Ligue ou reconecte: ela volta sozinha.",
-      "disk": "Um admin abre o servidor, escolhe <strong>Disco</strong> e clica em <strong>Limpar</strong>. Ainda cheio? Remova os dados de que não precisa mais, ou aumente o disco.",
-      "memory": "Abra o servidor e escolha <strong>Memória</strong> para achar a App. Dê a ela um limite de memória, mova para outro servidor ou adicione memória.",
-      "cpu": "Um build o deixa ocupado por um minuto. Se durar, abra o servidor e escolha <strong>CPU</strong> para achar a App, depois limite ou mova a App."
+      "offline": "A máquina está desligada ou perdeu a internet. Ligue-a ou reconecte-a: ela volta sozinha.",
+      "disk": "Um administrador abre o servidor, escolhe <strong>Disco</strong> e clica em <strong>Limpar</strong>. Ainda cheio? Remova os dados de que não precisa mais, ou aumente o disco.",
+      "memory": "Abra o servidor e escolha <strong>Memória</strong> para achar o App. Dê a ele um limite de memória, mova-o para outro servidor ou adicione memória.",
+      "cpu": "Um build pode deixar um servidor ocupado por um minuto. Se continuar, abra o servidor e escolha <strong>CPU</strong> para achar o App, depois limite ou mova o App."
     },
     "problems": {
       "offline": "{name} está offline",
-      "disk": "{name} está quase sem disco",
+      "disk": "{name} está quase sem espaço em disco",
       "memory": "{name} está com pouca memória",
       "cpu": "{name} está muito ocupado"
     },
@@ -136,9 +136,9 @@
     "outsideDescription": "Sua função dá acesso só a uma parte desta equipe. Os servidores são da equipe inteira, então você não pode vê-los aqui."
   },
   "dashboard": {
-    "noServersTitle": "Ainda sem servidores",
+    "noServersTitle": "Nenhum servidor ainda",
     "noServers": "Adicione um servidor para começar a ver CPU, memória, disco e rede ao vivo.",
-    "noLiveTitle": "Sem métricas ao vivo",
+    "noLiveTitle": "Nenhuma métrica ao vivo",
     "provisioning": "Este servidor ainda está em preparação. As métricas aparecem quando o agente do servidor dele estiver online.",
     "nothingYet": "Nada chegou deste servidor ainda. As métricas aparecem assim que ele começar a enviá-las.",
     "upDays": "{count, plural, one {Ligado há # dia} other {Ligado há # dias}}",
@@ -156,7 +156,7 @@
       "warn": "Aviso",
       "error": "Erro",
       "debug": "Debug",
-      "success": "Concluído"
+      "success": "Sucesso"
     },
     "timeline": {
       "last30Minutes": "Últimos 30 minutos",
@@ -164,7 +164,7 @@
       "lastDay": "Último dia",
       "lastDays": "{count, plural, one {Último dia} other {Últimos # dias}}",
       "range": "Intervalo de tempo",
-      "needsUpdate": "Filtrar logs por intervalo de tempo chega com a próxima atualização deste servidor, que o {brand} instala sozinho",
+      "needsUpdate": "A filtragem de logs por intervalo de tempo chega com a próxima atualização deste servidor, que o {brand} instala sozinho",
       "showTimestamps": "Mostrar horários",
       "format": "Formato",
       "formatLabel": "Formato do horário",
@@ -174,12 +174,12 @@
     "title": "Logs",
     "databases": "Bancos de dados",
     "searchTargets": "Pesquisar Apps e bancos de dados",
-    "noTarget": "Nenhuma App ou banco de dados tem esse nome",
+    "noTarget": "Nenhum App ou banco de dados tem esse nome",
     "openInTab": "Abrir {name} em uma nova aba",
     "chooserTitle": "Quais logs você quer ver?",
-    "chooserDescription": "Escolha uma App ou um banco de dados para acompanhar a saída ao vivo.",
-    "emptyTitle": "Ainda não há logs para ler",
-    "emptyDescription": "Faça deploy de uma App ou crie um banco de dados, e os logs aparecem aqui."
+    "chooserDescription": "Escolha um App ou um banco de dados para acompanhar a saída ao vivo.",
+    "emptyTitle": "Nenhum log para ler ainda",
+    "emptyDescription": "Faça deploy de um App ou crie um banco de dados, e os logs aparecem aqui."
   },
   "console": {
     "distroless": "! Não há shell aqui. Os comandos rodam como exec direto: a primeira palavra é o binário, o resto são argumentos literais - sem pipes, globs, redirecionamentos ou builtins.",
@@ -199,11 +199,11 @@
     "shellTip": "Roda cada linha em um shell para que pipes, redirecionamentos e builtins funcionem. 'auto' roda direto: a primeira palavra é o binário.",
     "shell": "Shell",
     "attachMode": "Attach",
-    "attachTip": "Acompanhe o processo principal (PID 1) ao vivo e digite no stdin dele. Ctrl-C chega ao processo; desconectar nunca o para.",
+    "attachTip": "Acompanhe o processo principal (PID 1) ao vivo e digite no stdin dele. Ctrl-C chega ao processo; desconectar nunca interrompe o processo.",
     "attachDisabled": "Nada está rodando, então não há processo ao qual se conectar.",
     "gate": {
       "title": "Abrir o console?",
-      "description": "Um terminal ao vivo dentro da App ou do banco de dados em execução. <strong>Os comandos têm efeito de verdade.</strong>",
+      "description": "Um terminal ao vivo dentro do App ou do banco de dados em execução. <strong>Os comandos têm efeito de verdade.</strong>",
       "leave": "Sair da página",
       "understand": "Entendi"
     }
@@ -227,9 +227,9 @@
     },
     "title": "Atividade",
     "description": "Um registro de tudo o que acontece na sua equipe.",
-    "noMatchTitle": "Nenhuma atividade correspondente",
-    "noneTitle": "Ainda sem atividade",
-    "noMatch": "Ninguém fez nada disso neste período. Amplie os filtros para ver mais.",
+    "noMatchTitle": "Nenhuma atividade encontrada",
+    "noneTitle": "Nenhuma atividade ainda",
+    "noMatch": "Nada parecido aconteceu neste período. Amplie os filtros para ver mais.",
     "none": "Conforme você faz deploy de Apps, gerencia bancos de dados e convida membros, tudo aparece aqui.",
     "types": {
       "deployment": "Deploys",
@@ -286,7 +286,7 @@
       "allowed": "Permitido",
       "denied": "Negado",
       "failure": {
-        "crash": "A extensão travou.",
+        "crash": "A extensão caiu.",
         "timeout": "A execução demorou demais e foi interrompida.",
         "memory": "A execução usou memória demais e foi interrompida.",
         "exception": "A execução parou com um erro."
@@ -298,7 +298,7 @@
         "webhook": "Chamada de fora, por “{action}”."
       },
       "stateChanged": {
-        "app": "Estado da App alterado",
+        "app": "Estado do App alterado",
         "team": "Estado da equipe alterado"
       },
       "failed": "Falhou",

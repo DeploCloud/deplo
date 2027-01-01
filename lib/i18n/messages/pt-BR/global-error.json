@@ -1,7 +1,7 @@
 {
   "updated": {
     "title": "O {brand} foi atualizado",
-    "body": "Esta aba ainda está rodando a versão anterior. Recarregue para pegar a nova."
+    "body": "Esta aba ainda está na versão anterior. Recarregue para usar a nova."
   },
   "interrupted": {
     "title": "Conexão interrompida",

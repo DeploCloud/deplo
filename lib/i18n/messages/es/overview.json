@@ -4,7 +4,7 @@
     "recentActivity": "Actividad reciente",
     "noActivity": "No hay actividad reciente.",
     "viewAllActivity": "Ver toda la actividad",
-    "noCreateApps": "No tienes permiso para crear Apps. Pide a un admin del equipo el permiso “{permission}”.",
+    "noCreateApps": "No tienes permiso para crear Apps. Pide a un administrador del equipo el permiso “{permission}”.",
     "noMatch": "Ninguna App coincide con tu búsqueda",
     "noMatchHint": "Prueba con otra búsqueda, o bórrala para verlo todo.",
     "noSecurityUpdate": "Ninguna App necesita una actualización de seguridad",
@@ -15,7 +15,7 @@
     "projectEmpty": "Este Project está vacío",
     "projectEmptyHint": "Crea una App aquí, arrastra Apps a este Project desde el Resumen o usa el menú “Mover a carpeta” de una App.",
     "noApps": "Todavía no hay Apps",
-    "noAppsHint": "Importa un repositorio de Git o elige una de la App Store para hacer deploy de tu primera App.",
+    "noAppsHint": "Importa un repositorio de Git o elige una App de la App Store para hacer tu primer deploy.",
     "newApp": "Nueva App",
     "backToOverview": "Volver al resumen",
     "browseTemplates": "Explorar la App Store"
@@ -26,7 +26,7 @@
     "redeploying": "Volviendo a hacer deploy de {name}",
     "reloaded": "Enrutamiento recargado",
     "upToDate": "Ya está al día",
-    "savedForNextDeploy": "Guardado - se aplica en el próximo deploy",
+    "savedForNextDeploy": "Guardado: se aplica en el próximo deploy",
     "movedToFolder": "Movida a la carpeta",
     "movedOutOfFolder": "Sacada de la carpeta",
     "movedToEnvironment": "Movida al Environment",
@@ -46,7 +46,7 @@
     "stopTip": "Detén esta App",
     "stopped": "App detenida",
     "reload": "Recargar",
-    "reloadTip": "Vuelve a aplicar los dominios y la autenticación básica a la App en ejecución, sin volver a compilar",
+    "reloadTip": "Vuelve a aplicar los dominios y la autenticación básica a la App, sin volver a compilar",
     "deploy": "Hacer deploy",
     "deployTip": "Compila e inicia esta App por primera vez",
     "redeploy": "Volver a hacer deploy",
@@ -58,13 +58,13 @@
     "moveToFolder": "Mover a carpeta",
     "moveToFolderTip": "Mueve esta App a una carpeta",
     "ungrouped": "Sin agrupar",
-    "ungroupedTip": "Vuelve al nivel superior (sin agrupar)",
+    "ungroupedTip": "Devuelve la App al nivel superior (sin agrupar)",
     "moveInto": "Mover a {name}",
     "moveToEnvironment": "Mover a un Environment",
     "moveToEnvironmentTip": "Mueve esta App a otro Environment de este Project",
     "moveTo": "Mover a {name}",
-    "outOfProject": "Fuera del Project",
-    "outOfProjectTip": "Vuelve al nivel superior del Resumen, fuera de este Project",
+    "outOfProject": "Sacar del Project",
+    "outOfProjectTip": "Devuelve la App al nivel superior del Resumen, fuera de este Project",
     "delete": "Eliminar",
     "deleteTip": "Elimina para siempre esta App y sus deploys",
     "menu": "Menú de la App",
@@ -76,10 +76,10 @@
     "nameLabel": "Nombre de la App",
     "composeApp": "App de Compose",
     "application": "App",
-    "noGithubApp": "No hay ninguna GitHub App vinculada - un repositorio privado no se clonará",
+    "noGithubApp": "No hay ninguna GitHub App vinculada: un repositorio privado no se clonará",
     "on": "en",
     "noDeployments": "Todavía no hay deploys",
-    "migrating": "Una migración todavía la está trayendo",
+    "migrating": "Su migración todavía no ha terminado",
     "skeletonCommit": "Nuevo deploy del último commit"
   },
   "folderCard": {
@@ -95,18 +95,18 @@
     "moveToFolder": "Mover a carpeta",
     "moveTip": "Mete esta carpeta dentro de otra, o devuélvela al nivel superior",
     "topLevel": "Nivel superior",
-    "topLevelTip": "Mover al nivel superior",
+    "topLevelTip": "Mueve la carpeta al nivel superior",
     "moveInto": "Mover a {name}",
-    "deleteTip": "Elimina la carpeta - sus Apps vuelven al nivel superior",
+    "deleteTip": "Elimina la carpeta: sus Apps vuelven al nivel superior",
     "share": "Compartir carpeta",
     "shareTip": "Comparte esta carpeta con otros miembros",
     "menu": "Menú de la carpeta",
-    "openNamed": "Abrir la carpeta {name}",
+    "openNamed": "Abrir carpeta {name}",
     "nameLabel": "Nombre de la carpeta",
     "colourTitle": "Color de la carpeta",
     "deleteTitle": "¿Eliminar la carpeta?",
     "deleteWithApps": "Se eliminan <strong>{name}</strong> y todas sus Apps.",
-    "deleteKeepApps": "Se quita <strong>{name}</strong>, pero sus Apps se conservan - vuelven al nivel superior.",
+    "deleteKeepApps": "Se elimina <strong>{name}</strong>, pero sus Apps se conservan: vuelven al nivel superior.",
     "deleteConfirm": "Eliminar carpeta",
     "deleted": "Carpeta eliminada",
     "failing": "{count, plural, other {# con fallos}}"
@@ -116,22 +116,22 @@
     "rename": "Cambiar nombre",
     "changeColour": "Cambiar color",
     "delete": "Eliminar",
-    "deleteConsequence": "Sus datos y volúmenes se van con ellas. No se puede deshacer."
+    "deleteConsequence": "También se eliminan sus datos y volúmenes. No se puede deshacer."
   },
   "projectCard": {
     "renamed": "Project renombrado",
     "colourUpdated": "Color del Project actualizado",
     "menu": "Menú del Project",
-    "openNamed": "Abrir el Project {name}",
+    "openNamed": "Abrir Project {name}",
     "nameLabel": "Nombre del Project",
     "count": "{count, plural, one {# App} other {# Apps}} · {environments, plural, one {# Environment} other {# Environments}}",
     "colourTitle": "Color del Project",
     "deleteTitle": "¿Eliminar el Project?",
     "deleteWithApps": "Se eliminan <strong>{name}</strong> y todas sus Apps.",
-    "deleteKeepApps": "Se quita <strong>{name}</strong>, pero sus Apps se conservan - vuelven al nivel superior del Resumen.",
+    "deleteKeepApps": "Se elimina <strong>{name}</strong>, pero sus Apps se conservan: vuelven al nivel superior del Resumen.",
     "deleteConfirm": "Eliminar Project",
     "deleted": "Project eliminado",
-    "migrating": "Una migración todavía lo está trayendo",
+    "migrating": "Su migración todavía no ha terminado",
     "skeletonName": "Nombre del Project"
   },
   "createProject": {
@@ -181,7 +181,7 @@
     "default": "Predeterminado (sin color)",
     "custom": "Color personalizado",
     "pick": "Elige un color personalizado",
-    "invalid": "Escribe un color hexadecimal válido, p. ej. #3b82f6.",
+    "invalid": "Escribe un color hexadecimal válido, por ejemplo #3b82f6.",
     "colours": {
       "slate": "Pizarra",
       "red": "Rojo",
@@ -202,13 +202,13 @@
   },
   "deleteApps": {
     "title": "Eliminar todas las Apps",
-    "bodyAny": "Detiene y elimina para siempre todas las Apps de dentro, con sus deploys, dominios y variables de entorno.",
-    "body": "{count, plural, one {Detiene y elimina para siempre la App de dentro, con sus deploys, dominios y variables de entorno.} other {Detiene y elimina para siempre las # Apps de dentro, con sus deploys, dominios y variables de entorno.}}"
+    "bodyAny": "Detiene y elimina para siempre todas las Apps de dentro, con sus deploys, dominios y variables.",
+    "body": "{count, plural, one {Detiene y elimina para siempre la App de dentro, con sus deploys, dominios y variables.} other {Detiene y elimina para siempre las # Apps de dentro, con sus deploys, dominios y variables.}}"
   },
   "share": {
     "loadFailed": "No se pudo cargar el acceso",
     "shared": "Compartida con @{username}",
-    "removed": "Se quitó a @{username}",
+    "removed": "Acceso de @{username} quitado",
     "viewOnly": "Solo lectura",
     "title": "Compartir “{name}”",
     "description": "Da a otros miembros acceso a esta carpeta y a sus Apps.",
@@ -221,16 +221,16 @@
     "noMatch": "Ningún miembro coincide.",
     "noneLeft": "No quedan miembros por añadir.",
     "change": "Cambiar",
-    "grantInfo": "Solo puedes dar los permisos que tú mismo tienes en esta carpeta. El acceso de lectura siempre está incluido y no se puede quitar.",
+    "grantInfo": "Solo puedes dar los permisos que tú tienes en esta carpeta. El acceso de lectura siempre está incluido y no se puede quitar.",
     "grantLabel": "¿Qué pueden hacer?",
     "share": "Compartir"
   },
   "bulkDelete": {
-    "apps": "{count, plural, one {# App se elimina} other {# Apps se eliminan}} para siempre, con sus deploys, dominios y variables de entorno.",
-    "foldersWithApps": "{count, plural, one {# carpeta se quita} other {# carpetas se quitan}} con todas sus Apps.",
-    "foldersKeepApps": "{count, plural, one {# carpeta se quita} other {# carpetas se quitan}} - sus Apps vuelven al nivel superior.",
-    "projectsWithApps": "{count, plural, one {# Project se quita} other {# Projects se quitan}} con todas sus Apps.",
-    "projectsKeepApps": "{count, plural, one {# Project se quita} other {# Projects se quitan}} - sus Apps vuelven al nivel superior.",
+    "apps": "{count, plural, one {# App se elimina} other {# Apps se eliminan}} para siempre, con sus deploys, dominios y variables.",
+    "foldersWithApps": "{count, plural, one {# carpeta se elimina} other {# carpetas se eliminan}} con todas sus Apps.",
+    "foldersKeepApps": "{count, plural, one {# carpeta se elimina} other {# carpetas se eliminan}}: sus Apps vuelven al nivel superior.",
+    "projectsWithApps": "{count, plural, one {# Project se elimina} other {# Projects se eliminan}} con todas sus Apps.",
+    "projectsKeepApps": "{count, plural, one {# Project se elimina} other {# Projects se eliminan}}: sus Apps vuelven al nivel superior.",
     "final": "No se puede deshacer.",
     "title": "{count, plural, one {¿Eliminar # elemento?} other {¿Eliminar # elementos?}}",
     "confirm": "Eliminar selección",
@@ -252,11 +252,11 @@
   },
   "moves": {
     "apps": "{count, plural, one {# App movida} other {# Apps movidas}}",
-    "toFolder": "Se movió a la carpeta",
-    "outOfFolder": "Se sacó de la carpeta",
+    "toFolder": "Movida a la carpeta",
+    "outOfFolder": "Sacada de la carpeta",
     "foldersOut": "{count, plural, one {# carpeta sacada} other {# carpetas sacadas}}",
-    "intoProject": "Se movió al Project",
-    "outOfProject": "Se sacó del Project"
+    "intoProject": "Movida al Project",
+    "outOfProject": "Sacada del Project"
   },
   "search": {
     "placeholder": "Buscar Apps"
@@ -276,7 +276,7 @@
       "description": "Inicia {count, plural, one {la App} other {las # Apps}} de {name}. Las que ya están en ejecución siguen igual.",
       "selected": "Inicia {count, plural, one {la App seleccionada} other {las # Apps seleccionadas}}. Las que ya están en ejecución siguen igual.",
       "done": "{count, plural, one {# App iniciada} other {# Apps iniciadas}}",
-      "partial": "Iniciadas {ok} de {count, plural, one {# App} other {# Apps}} - {error}"
+      "partial": "Iniciadas {ok} de {count, plural, one {# App} other {# Apps}}: {error}"
     },
     "stop": {
       "label": "Detener",
@@ -285,7 +285,7 @@
       "description": "Detiene {count, plural, one {la App} other {las # Apps}} de {name}. Sus sitios quedan sin conexión hasta que las vuelvas a iniciar.",
       "selected": "Detiene {count, plural, one {la App seleccionada} other {las # Apps seleccionadas}}. Sus sitios quedan sin conexión hasta que las vuelvas a iniciar.",
       "done": "{count, plural, one {# App detenida} other {# Apps detenidas}}",
-      "partial": "Detenidas {ok} de {count, plural, one {# App} other {# Apps}} - {error}"
+      "partial": "Detenidas {ok} de {count, plural, one {# App} other {# Apps}}: {error}"
     },
     "restart": {
       "label": "Reiniciar",
@@ -294,16 +294,16 @@
       "description": "Detiene e inicia {count, plural, one {la App} other {las # Apps}} de {name}. Sus sitios quedan sin conexión un momento.",
       "selected": "Detiene e inicia {count, plural, one {la App seleccionada} other {las # Apps seleccionadas}}. Sus sitios quedan sin conexión un momento.",
       "done": "{count, plural, one {# App reiniciada} other {# Apps reiniciadas}}",
-      "partial": "Reiniciadas {ok} de {count, plural, one {# App} other {# Apps}} - {error}"
+      "partial": "Reiniciadas {ok} de {count, plural, one {# App} other {# Apps}}: {error}"
     },
     "redeploy": {
       "label": "Volver a hacer deploy",
       "title": "¿Volver a hacer deploy de {count, plural, one {# App} other {# Apps}}?",
       "confirm": "Volver a hacer deploy",
-      "description": "Vuelve a hacer deploy de {count, plural, one {la App} other {las # Apps}} de {name}. Cada una vuelve a hacer deploy desde su propio origen.",
-      "selected": "Vuelve a hacer deploy de {count, plural, one {la App seleccionada} other {las # Apps seleccionadas}}. Cada una vuelve a hacer deploy desde su propio origen.",
-      "done": "Nuevo deploy de {count, plural, one {# App} other {# Apps}}",
-      "partial": "Nuevo deploy de {ok} de {count, plural, one {# App} other {# Apps}} - {error}"
+      "description": "Vuelve a hacer deploy de {count, plural, one {la App} other {las # Apps}} de {name}, cada una desde su propio origen.",
+      "selected": "Vuelve a hacer deploy de {count, plural, one {la App seleccionada} other {las # Apps seleccionadas}}, cada una desde su propio origen.",
+      "done": "Volviendo a hacer deploy de {count, plural, one {# App} other {# Apps}}",
+      "partial": "Volviendo a hacer deploy de {ok} de {count, plural, one {# App} other {# Apps}}: {error}"
     }
   }
 }

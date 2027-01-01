@@ -5,12 +5,12 @@
     "newest": "{brand} est déjà sur la version la plus récente (v{version}).",
     "running": "{brand} est déjà en cours de mise à jour vers {kind, select, commit {le commit {ref}} other {la v{ref}}}. Attendez la fin.",
     "runningBy": "{brand} est déjà en cours de mise à jour vers {kind, select, commit {le commit {ref}} other {la v{ref}}}, lancée par {actor}. Attendez la fin.",
-    "hostNotServer": "La machine sur laquelle tourne {brand} n'est pas l'un de ses serveurs, donc {brand} ne peut pas se mettre à jour ici.",
+    "hostNotServer": "La machine sur laquelle tourne {brand} ne fait pas partie de ses serveurs : {brand} ne peut pas se mettre à jour ici.",
     "startFailed": "{brand} n'a pas pu lancer la mise à jour",
-    "startFailedHere": "{brand} n'a pas pu lancer la mise à jour sur cet hôte"
+    "startFailedHere": "{brand} n'a pas pu lancer la mise à jour sur cette machine"
   },
   "developerMode": {
-    "needsCanary": "Le mode développeur nécessite d'abord d'activer les versions canary.",
+    "needsCanary": "Pour le mode développeur, activez d'abord les versions canary.",
     "branchInvalid": "« {branch} » n'est pas un nom de branche.",
     "off": "Le mode développeur est désactivé.",
     "branchMissing": "{repo} n'a pas de branche nommée {branch}."
@@ -19,7 +19,7 @@
     "advisoryCount": "Indiquez entre 1 et 500 avis de sécurité",
     "advisoryId": "Ce n'est pas l'identifiant d'un avis de sécurité",
     "oneTarget": "Indiquez exactement une App ou une base de données",
-    "days": "Ignorer pendant 30, 90 ou 180 jours"
+    "days": "Une mise à jour peut être ignorée pendant 30, 90 ou 180 jours"
   },
   "panelAddress": {
     "notAddress": "« {raw} » n'est pas une adresse. Utilisez un domaine comme deplo.example.com",
@@ -30,28 +30,28 @@
   },
   "panel": {
     "notRouted": "Ce panneau n'est pas servi par un proxy que {brand} gère. Donnez-lui d'abord une adresse avec un domaine, ci-dessus.",
-    "noDeploHost": "Le serveur sur lequel tourne {brand} n'est pas encore ajouté ici, donc {brand} ne gère pas l'adresse du panneau.",
-    "noProxy": "{brand} n'a pas installé le proxy sur ce serveur, donc il ne gère pas la façon dont le panneau est servi.",
+    "noDeploHost": "Le serveur sur lequel tourne {brand} n'est pas encore ajouté ici : {brand} ne gère pas l'adresse du panneau.",
+    "noProxy": "{brand} n'a pas installé le proxy de ce serveur : il ne gère pas la façon dont le panneau est servi.",
     "routeRefused": "Le proxy de ce serveur a refusé la modification",
     "newAddressRefused": "Le proxy de ce serveur a refusé la nouvelle adresse du panneau",
     "fallbackInUse": "{domain} est en ce moment l'adresse du panneau. Donnez d'abord un domaine au panneau.",
-    "notAdoptable": "Ce panneau est publié par lui-même, depuis avant que {brand} puisse le gérer, et {brand} ne sait pas où il écoute. Relancez l'installateur pour le lui confier.",
+    "notAdoptable": "Ce panneau a été publié avant que {brand} puisse le gérer, et {brand} ne sait pas sur quel port il écoute. Relancez l'installateur pour lui en confier la gestion.",
     "stillOn": "{error}. Le panneau est toujours sur {address}."
   },
   "tunnel": {
     "servesPanel": "Le panneau est servi par un Cloudflare Tunnel. Modifiez-le ou désactivez-le dans Avancé, Accès au panneau.",
-    "servesHttps": "Cloudflare sert le HTTPS du panneau par le tunnel, il n'y a donc rien à changer ici.",
-    "noProxy": "{brand} n'a pas installé le proxy sur ce serveur, donc il ne peut pas faire tourner de tunnel ici.",
+    "servesHttps": "Cloudflare assure le HTTPS du panneau par le tunnel : il n'y a rien à changer ici.",
+    "noProxy": "{brand} n'a pas installé le proxy de ce serveur : il ne peut pas y faire tourner de tunnel.",
     "off": "Le panneau n'est pas servi par un Cloudflare Tunnel",
-    "tokenRefused": "Cloudflare a refusé ce jeton pour le tunnel du panneau. Il faut Cloudflare Tunnel : Edit sur le compte où se trouve le tunnel.",
-    "noOtherAddress": "Donnez d'abord au panneau une autre adresse vers laquelle passer",
-    "sameAddress": "{hostname} ne joint le panneau que par le tunnel. Choisissez une autre adresse.",
-    "connectTimeout": "Le tunnel ne s'est pas connecté à Cloudflare en une minute. Vérifiez que ce serveur peut joindre internet"
+    "tokenRefused": "Cloudflare a refusé ce jeton pour le tunnel du panneau. Il lui faut Cloudflare Tunnel: Edit sur le compte où se trouve le tunnel.",
+    "noOtherAddress": "Donnez d'abord une autre adresse au panneau",
+    "sameAddress": "{hostname} ne mène au panneau que par le tunnel. Choisissez une autre adresse.",
+    "connectTimeout": "Le tunnel ne s'est pas connecté à Cloudflare en moins d'une minute. Vérifiez que ce serveur a accès à internet"
   },
   "autoUpdates": {
     "hour": "Choisissez une heure entre 00:00 et 23:00.",
     "nothingToPostpone": "Il n'y a aucune mise à jour à reporter.",
-    "prereleaseLocked": "Choisissez d'abord le canal Canary : ce n'est que là que les versions canary et les commits s'installent automatiquement."
+    "prereleaseLocked": "Choisissez d'abord le canal Canary : c'est le seul où les versions canary et les commits s'installent automatiquement."
   },
   "branding": {
     "nameTooLong": "Le nom peut contenir au plus {max} caractères",
@@ -59,7 +59,7 @@
     "signatureTooLong": "La signature peut contenir au plus {max} caractères",
     "badUrl": "« {url} » n'est pas un lien. Utilisez un lien qui commence par https://, http:// ou mailto:",
     "badAddress": "« {address} » n'est pas une adresse e-mail",
-    "imageUnsupported": "Importez une image PNG, JPEG, WebP, SVG, GIF ou ICO de 2 Mo au plus"
+    "imageUnsupported": "Téléversez une image PNG, JPEG, WebP, SVG, GIF ou ICO de 2 Mo au plus"
   },
   "zoneInvalid": "Saisissez un domaine comme apps.example.com.",
   "email": {
@@ -76,15 +76,15 @@
     "version": "La version du manifeste doit être un numéro de version comme 1.2.0.",
     "installed": "{name} est déjà installée : désinstallez-la d'abord.",
     "notFound": "Installation de l'extension introuvable",
-    "notStaged": "L'envoi a expiré ou a déjà été installé. Envoyez à nouveau le paquet.",
-    "storageChanged": "{name} a des données d'une installation précédente que cette version supprimerait ou modifierait : {changes}. Supprimez-les dans Données des extensions retirées pour installer cette version.",
+    "notStaged": "Ce paquet a expiré ou a déjà été installé. Téléversez-le à nouveau.",
+    "storageChanged": "{name} a des données d'une installation précédente que cette version supprimerait ou modifierait : {changes}. Supprimez-les dans « Données des extensions retirées » pour installer cette version.",
     "dataNotFound": "Ces données ont déjà été supprimées ou appartiennent à une extension installée.",
-    "notNewer": "{name} {installed} est installée, et la {version} n'est pas plus récente. Pour revenir à une version précédente, désinstallez-la d'abord : ses données sont conservées.",
-    "updateStorageChanged": "{name} {version} supprimerait ou modifierait des données que garde la version installée : {changes}. Une mise à jour ne peut qu'ajouter des données.",
+    "notNewer": "{name} {installed} est installée, et la version {version} n'est pas plus récente. Pour revenir à une version précédente, désinstallez-la d'abord : ses données sont conservées.",
+    "updateStorageChanged": "{name} {version} supprimerait ou modifierait des données de la version installée : {changes}. Une mise à jour ne peut qu'ajouter des données.",
     "updatedMeanwhile": "Quelqu'un a déjà mis à jour {name} vers la {version}. Rechargez la page, puis téléversez de nouveau le fichier.",
     "notUpdated": "L'extension n'a pas pu être mise à jour : {error}",
     "developerOnly": "Les extensions ne peuvent être téléversées qu'en mode développeur. Un administrateur de l'instance l'active dans Paramètres → Plateforme.",
-    "profileOnly": "{name} est conçue pour les hébergeurs : un {brand} d'hébergement la télécharge lui-même, elle ne peut donc pas être téléversée.",
+    "profileOnly": "{name} est conçue pour les hébergeurs : un {brand} d'hébergement la télécharge automatiquement, elle ne peut pas être téléversée.",
     "profileOwned": "{name} fait partie de ce {brand} d'hébergement : elle se met à jour automatiquement et ne peut être ni remplacée ni désinstallée.",
     "slugReserved": "Le slug {slug} est celui de l'extension fournie avec ce {brand} d'hébergement. Donnez un autre slug à la vôtre dans son manifeste.",
     "settingRequired": "Remplissez {label} : l'extension en a besoin.",
@@ -93,12 +93,12 @@
     "destinationsFull": "Une extension peut avoir au plus {max} adresses approuvées. Retirez-en une d'abord.",
     "noPermission": "Vous n'avez pas l'autorisation de faire cela.",
     "paused": "L'extension est en pause après des erreurs répétées. Réessayez plus tard.",
-    "busy": "L'extension a trop de travail en ce moment. Réessayez dans un instant.",
+    "busy": "L'extension est trop sollicitée en ce moment. Réessayez dans un instant.",
     "off": "L'extension est désactivée ou n'est plus installée.",
-    "betaInUse": "Désinstallez d'abord toutes les extensions : elles en ont besoin.",
-    "betaProfile": "L'extension d'hébergement fait partie de cette instance et en a besoin."
+    "betaInUse": "Désinstallez d'abord toutes les extensions : elles ont besoin de cette option.",
+    "betaProfile": "L'extension d'hébergement fait partie de cette instance et a besoin de cette option."
   },
-  "betaOff": "{label} est une fonctionnalité bêta, et elle est désactivée. Un administrateur de l'instance l'active dans Paramètres → Plateforme.",
-  "networkLogDays": "Gardez les logs réseau un nombre entier de jours, au moins 1.",
+  "betaOff": "« {label} » est une fonctionnalité bêta désactivée. Un administrateur de l'instance l'active dans Paramètres → Plateforme.",
+  "networkLogDays": "Indiquez un nombre entier de jours de conservation des logs réseau, au moins 1.",
   "betaUnknown": "Cette fonctionnalité bêta n'existe pas."
 }

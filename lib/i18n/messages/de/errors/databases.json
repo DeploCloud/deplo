@@ -1,22 +1,22 @@
 {
   "notFound": "Datenbank nicht gefunden",
-  "partOfTeam": "Deine Rolle gilt nur für einen Teil dieses Teams und umfasst nicht seine Datenbanken.",
+  "partOfTeam": "Deine Rolle gilt nur für einen Teil dieses Teams, und die Datenbanken gehören nicht dazu.",
   "createdNotConnected": "{db} wurde erstellt, konnte aber nicht mit {app} verbunden werden: {why}",
   "environmentConnected": "{db} ist mit {apps} verbunden. Trenne jede App, bevor du das Environment änderst.",
   "otherApps": "{count, plural, one {# weiteren App} other {# weiteren Apps}}",
   "agentTooOld": "Der Agent dieses Servers ist zu alt, um das Image einer Datenbank zu aktualisieren. {brand} aktualisiert ihn selbst; versuche es in ein paar Minuten erneut.",
   "agentError": "Agent-Fehler",
-  "provisioning": "Die Datenbank wird noch eingerichtet - warte, bis sie fertig ist, bevor du sie {action, select, start {startest oder stoppst} restart {neu startest} redeploy {erneut deployst} rebuild {neu aufbaust} other {bearbeitest}}.",
-  "clickhouseTemplate": "Neue ClickHouse-Datenbanken entstehen aus der ClickHouse-App im App Store.",
-  "versionInvalid": "Die Version muss ein gültiger Image-Tag sein.",
+  "provisioning": "Die Datenbank wird noch erstellt - warte, bis sie fertig ist, bevor du sie {action, select, start {startest oder stoppst} restart {neu startest} redeploy {erneut deployst} rebuild {neu aufbaust} other {bearbeitest}}.",
+  "clickhouseTemplate": "Neue ClickHouse-Datenbanken erstellst du mit der App ClickHouse aus dem App Store.",
+  "versionInvalid": "Die Version muss ein gültiges Image-Tag sein.",
   "version": {
-    "unreadable": "Die Daten dieser Datenbank stammen von Version {from}, und Version {to} kann sie nicht öffnen. Erstelle eine neue Datenbank mit Version {to} und spiele dort im Tab Backups mit Aus Datei wiederherstellen ein Backup dieser Datenbank ein.",
+    "unreadable": "Die Daten dieser Datenbank stammen von Version {from}, und Version {to} kann sie nicht öffnen. Erstelle eine neue Datenbank mit Version {to} und spiele dort im Tab „Backups“ mit „Aus Datei wiederherstellen“ ein Backup dieser Datenbank ein.",
     "step": "Die Daten dieser Datenbank stammen von Version {from}, und Version {to} kann sie nicht in einem Schritt aktualisieren. Wechsle zuerst zu Version {via} und deploye sie erneut."
   },
   "customCommandMultiline": "Der eigene Befehl muss in eine Zeile passen.",
-  "customImageInvalid": "Das eigene Image muss ein einfacher Image-Verweis sein (repo[:tag] oder repo@digest), ohne Leerzeichen und Anführungszeichen.",
+  "customImageInvalid": "Das eigene Image muss eine einfache Image-Referenz sein (repo[:tag] oder repo@digest), ohne Leerzeichen und Anführungszeichen.",
   "nameTaken": "In diesem Team gibt es bereits eine Datenbank namens „{name}“.",
-  "nameClash": "{clash}. Wähle einen anderen Namen.",
+  "nameClash": "Namenskonflikt: {clash}. Wähle einen anderen Namen.",
   "hostClash": {
     "stackExists": "ein Datenbank-Stack namens „{host}“ existiert bereits auf {server}",
     "stackRemoving": "ein Datenbank-Stack namens „{host}“ wird gerade noch von {server} entfernt",
@@ -28,7 +28,7 @@
     "noAlphanumeric": "Der Name muss mindestens einen Buchstaben oder eine Ziffer enthalten."
   },
   "image": {
-    "deploNamespace": "Diese Datenbank verwendet `{image}`, einen Namen unter `deplo/`, wo {brand} die Images ablegt, die es für Apps auf diesem Server baut. Verwende ein Image aus einer Registry oder lass {brand} dieses aus seinem Quellcode bauen.",
+    "deploNamespace": "Diese Datenbank verwendet `{image}`. Unter `deplo/` legt {brand} die Images ab, die es für Apps auf diesem Server baut. Verwende ein Image aus einer Registry oder lass {brand} das Image aus dem Quellcode bauen.",
     "deploVariable": "Diese Datenbank bezieht ihren Image-Namen aus einer Variable, daher kann {brand} nicht erkennen, ob es eines der Images ist, die {brand} für Apps baut (unter `deplo/`). Schreib den Image-Namen aus; eine Variable im Tag ist in Ordnung."
   },
   "port": {
@@ -36,7 +36,7 @@
     "invalid": "Port {port} ist ungültig - wähle einen nicht privilegierten Port ({min}-{max})",
     "taken": "Port {port} ist auf {server} bereits belegt. Wähle einen anderen Port.",
     "noneFree": "Auf diesem Server wurde automatisch kein freier Port gefunden. Gib einen von Hand ein.",
-    "needsDedicatedIp": "Eine öffentliche Datenbank braucht eine eigene Adresse. Bitte deinen Anbieter um eine dedizierte IP auf dem Server dieser Datenbank."
+    "needsDedicatedIp": "Eine öffentliche Datenbank braucht eine dedizierte IP. Bitte deinen Anbieter um eine für den Server dieser Datenbank."
   },
   "server": {
     "noneAvailable": "Kein Server verfügbar",
@@ -45,8 +45,8 @@
     "notProvisioned": "Server {server} ist noch nicht eingerichtet"
   },
   "delete": {
-    "notRemoved": "{db} wurde NICHT gelöscht: {server} konnte sie nicht entfernen: {error}. Aus {brand} wurde nichts entfernt. Versuche es erneut, oder lösche sie trotzdem, und {brand} versucht das Entfernen auf diesem Server weiter.",
-    "unreachable": "{db} wurde NICHT gelöscht: {server} war nicht erreichbar ({error}). Aus {brand} wurde nichts entfernt. Versuche es erneut, sobald {server} wieder online ist, oder lösche sie trotzdem, und {brand} versucht das Entfernen auf diesem Server weiter.",
+    "notRemoved": "{db} wurde NICHT gelöscht: {server} konnte sie nicht entfernen: {error}. In {brand} ist noch alles da. Versuche es erneut oder lösche sie trotzdem. Dann versucht {brand} weiter, sie von diesem Server zu entfernen.",
+    "unreachable": "{db} wurde NICHT gelöscht: {server} war nicht erreichbar ({error}). In {brand} ist noch alles da. Versuche es erneut, sobald {server} wieder online ist, oder lösche sie trotzdem. Dann versucht {brand} weiter, sie von diesem Server zu entfernen.",
     "itsServer": "ihr Server"
   },
   "files": {
@@ -59,23 +59,23 @@
     "tooLarge": "{path} ist zu groß zum Speichern (höchstens 1 MiB).",
     "duplicateName": "Doppelter Dateiname: „{path}“",
     "duplicateMount": "Doppelter Pfad in der Datenbank: „{path}“",
-    "notApplied": "Die Dateien wurden gespeichert, aber die Datenbank konnte nicht aktualisiert werden: {error}. Klick auf Erneut deployen, um es noch einmal zu versuchen.",
+    "notApplied": "Die Dateien wurden gespeichert, aber die Datenbank konnte nicht aktualisiert werden: {error}. Klicke auf „Erneut deployen“, um es noch einmal zu versuchen.",
     "agentRefused": "der Agent hat die Änderung abgelehnt"
   },
   "password": {
     "unsafe": "Das Passwort darf kein $ und keine Leerzeichen enthalten",
-    "mysqlUnsafe": "Eine neue MySQL-Datenbank erlaubt im Passwort weder Hochkomma noch Backslash. Wähle eines ohne diese Zeichen.",
-    "notRunning": "Starte die Datenbank, bevor du ihr Passwort änderst.",
+    "mysqlUnsafe": "Das Passwort einer neuen MySQL-Datenbank darf kein einfaches Anführungszeichen und keinen Backslash enthalten. Wähle eines ohne diese Zeichen.",
+    "notRunning": "Starte die Datenbank, bevor du ihr Passwort erneuerst.",
     "runFailed": "Das Passwort konnte in der Datenbank nicht geändert werden: {error}",
     "rejected": "Die Engine hat die Passwortänderung abgelehnt: {error}",
     "rejectedExit": "Die Engine hat die Passwortänderung abgelehnt (Exit-Code {code})",
-    "notSynced": "Das Passwort wurde geändert, aber die Konfiguration der Datenbank konnte nicht aktualisiert werden ({error}). Deploye erneut, um sie abzugleichen."
+    "notSynced": "Das Passwort wurde geändert, aber die Konfiguration der Datenbank konnte nicht aktualisiert werden ({error}). Klicke auf „Erneut deployen“, um sie abzugleichen."
   },
   "move": {
     "clash": "{db} kann nicht auf {server} umziehen: {clash}.",
     "nothingToMove": "{volumes} ist nicht auf diesem Server, es gab also nichts zu verschieben",
-    "copyFailed": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiter auf ihrem ursprünglichen Server.",
-    "copyFailedStopped": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiter auf ihrem ursprünglichen Server, ist dort aber nicht gestartet: klick auf Starten.",
+    "copyFailed": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiterhin auf ihrem ursprünglichen Server.",
+    "copyFailedStopped": "Die Daten von {db} konnten nicht auf {server} kopiert werden: {error}. Der Umzug wurde rückgängig gemacht - die Datenbank ist weiterhin auf ihrem ursprünglichen Server, ist dort aber nicht gestartet: Klicke auf „Starten“.",
     "justMoved": "{db} wurde gerade auf einen anderen Server verschoben. Lade die Seite neu und versuche es dann erneut."
   },
   "transfer": {
@@ -89,7 +89,7 @@
   },
   "reach": {
     "otherTeam": "{db} gehört zu einem anderen Team. Verbinde stattdessen eine der Datenbanken dieses Teams.",
-    "otherServer": "{db} läuft auf einem anderen Server als {app} und ist nicht öffentlich erreichbar. Verschiebe eine der beiden zur anderen, oder schalte den öffentlichen Zugriff für {db} ein.",
-    "otherEnvironment": "{db} ist {dbPlace, select, none {außerhalb jedes Environments} other {in {dbPlace}}} und {app} ist {appPlace, select, none {außerhalb jedes Environments} other {in {appPlace}}}. Damit sie erreichbar ist, muss {db} {appPlace, select, none {außerhalb jedes Environments sein, wie {app}} other {in {appPlace} sein, demselben Environment wie {app}}}{apart, select, yes {, auf demselben Server} other {}}, oder öffentlichen Zugriff haben."
+    "otherServer": "{db} läuft auf einem anderen Server als {app} und ist nicht öffentlich erreichbar. Verschiebe eine von beiden auf den Server der anderen oder schalte den öffentlichen Zugriff für {db} ein.",
+    "otherEnvironment": "{db} ist {dbPlace, select, none {in keinem Environment} other {in {dbPlace}}} und {app} ist {appPlace, select, none {in keinem Environment} other {in {appPlace}}}. Damit {app} sie erreicht, muss {db} {appPlace, select, none {wie {app} außerhalb jedes Environments sein} other {in {appPlace} sein (demselben Environment wie {app})}}{apart, select, yes { und auf demselben Server laufen} other {}}, oder der öffentliche Zugriff muss eingeschaltet sein."
   }
 }

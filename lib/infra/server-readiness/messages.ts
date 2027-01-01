@@ -4,7 +4,7 @@ export const READINESS_MESSAGES = {
   notProvisioned:
     "No agent has been provisioned for this server yet - nothing has called home, so there is nothing on the host to check.",
   untrusted:
-    "The agent's certificate is not the one we trust for this server. Reissue the install command to re-provision it.",
+    "The agent's certificate is not the one Deplo trusts for this server. Get a new install command and run it on the server to set it up again.",
   contract:
     "The agent speaks an unsupported protocol version, so nothing else it reports can be trusted.",
   agentError:

@@ -2,10 +2,10 @@
   "notFound": "Cron job não encontrado",
   "runNotFound": "Execução não encontrada",
   "runFinished": "Esta execução já terminou",
-  "switchedOff": "Os cron jobs estão desligados aqui. Ative-os primeiro em Configurações.",
+  "switchedOff": "Os cron jobs estão desativados aqui. Ative-os primeiro em Configurações.",
   "tooMany": "No máximo {max} cron jobs por App ou banco de dados.",
   "nameTaken": "Já existe aqui um cron job chamado \"{name}\"",
-  "rootNeedsHostFolders": "Esta App acessa o servidor, então rodar um job como root exige a permissão “Vincular pastas do servidor”. Rode-o com outro usuário.",
+  "rootNeedsHostFolders": "Este App acessa o servidor, então rodar um job como root exige a permissão “Vincular pastas do servidor”. Rode-o com outro usuário.",
   "name": {
     "required": "Dê um nome ao cron job",
     "tooLong": "O nome deve ter no máximo {max} caracteres"
@@ -27,7 +27,7 @@
   "runAs": "O usuário deve ser um nome ou um uid, opcionalmente com :grupo",
   "timeout": "Mantenha o tempo limite entre 1 segundo e 24 horas",
   "attempts": "Permita entre 1 e {max} tentativas",
-  "overBudget": "{attempts} tentativas de {minutes} minutos poderiam rodar por {hours} horas. Reduza o tempo limite ou as tentativas para caber em 24 horas.",
+  "overBudget": "{attempts} tentativas de {minutes} minutos poderiam rodar por {hours} horas. Reduza o tempo limite ou as tentativas para que caibam em 24 horas.",
   "env": {
     "tooMany": "O job pode ter no máximo {max} variáveis",
     "nameInvalid": "\"{key}\" não é um nome de variável válido - use letras, dígitos e sublinhados",
@@ -38,6 +38,6 @@
   },
   "service": {
     "database": "Um banco de dados não tem serviços para escolher - deixe o campo vazio",
-    "unknown": "Nenhum serviço chamado \"{service}\" nesta App"
+    "unknown": "Nenhum serviço chamado \"{service}\" neste App"
   }
 }

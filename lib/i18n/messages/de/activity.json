@@ -242,7 +242,7 @@
   },
   "previews": {
     "deployed": "Vorschau von {app} für Pull Request #{pr} deployt",
-    "approved": "Vorschau des Fork-Pull-Requests #{pr} freigegeben ({repo} @ {sha})",
+    "approved": "Vorschau des Fork-Pull Requests #{pr} freigegeben ({repo} @ {sha})",
     "enabled": "Pull-Request-Vorschauen für {app} eingeschaltet",
     "disabled": "Pull-Request-Vorschauen für {app} ausgeschaltet",
     "overrideSet": "Vorschau-Override {key} für {app} gesetzt",
@@ -260,7 +260,7 @@
     "stoppedRun": "Lauf des Cronjobs {name} gestoppt"
   },
   "hooks": {
-    "rotated": "URL des Deploy-Hooks erneuert",
+    "rotated": "URL des Deploy-Hooks neu erzeugt",
     "enabled": "Deploy-Hook eingeschaltet",
     "disabled": "Deploy-Hook ausgeschaltet"
   },
@@ -415,8 +415,8 @@
     "agentUpdateFailed": "Server-Agent auf {server} konnte nicht aktualisiert werden: {error}",
     "agentUpdateRetrying": "Server-Agent auf {server} konnte nicht aktualisiert werden: {error} {brand} versucht es von selbst erneut.",
     "agentUpdateStopped": "Update des Server-Agents auf {server} nach 24 Stunden aufgegeben. Ein Instanz-Admin kann es erneut starten.",
-    "unusable": "{server} bleibt unbenutzbar, bis sein Server-Agent auf v{version} aktualisiert ist",
-    "diskFull": "Die Festplatte von {server} ist zu {pct}% voll.{biggest, select, none {} other { Am größten: {biggest}.}} Gib Speicherplatz frei, sonst können die Apps dort nichts mehr schreiben.",
+    "unusable": "{server} ist nicht nutzbar, bis sein Server-Agent auf v{version} aktualisiert ist",
+    "diskFull": "Die Festplatte von {server} ist zu {pct} % voll.{biggest, select, none {} other { Am größten: {biggest}.}} Gib Speicherplatz frei, sonst können die Apps dort nichts mehr schreiben.",
     "traefikUpdated": "Traefik auf {server} auf {version} aktualisiert",
     "traefikKeys": "Traefik auf {server} fordert jetzt ECDSA-Zertifikate an, die den Server bei jeder neuen Verbindung deutlich weniger belasten",
     "traefikRedirect": "Traefik auf {server} leitet jetzt nur noch temporär auf HTTPS um, damit sich kein Browser das für eine App merkt, die über HTTP läuft",

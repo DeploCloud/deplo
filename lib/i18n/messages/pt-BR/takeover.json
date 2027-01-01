@@ -20,19 +20,19 @@
     "deleteLead": "O {brand} assume as portas 80 e 443, e depois o {platform} e tudo o que ele executa aqui são excluídos.",
     "deleteTrigger": "Excluir e assumir",
     "deleteDialogTitle": "Excluir o {platform} desta máquina?",
-    "deleteConsequence": "As Apps, equipes, redes, imagens e o diretório dele são excluídos, e nada é trazido. Os volumes continuam no disco até você removê-los.",
+    "deleteConsequence": "Os apps, equipes, redes, imagens e o diretório dele são excluídos, e nada é trazido. Os volumes continuam no disco até você removê-los.",
     "deleteUnderstand": "Entendo que todos os apps desta máquina serão excluídos",
     "deleteUnderstandHint": "Nada foi trazido para o {brand}, e o {brand} não guarda nenhuma cópia.",
     "deleteConfirm": "Excluir",
     "description": "O {brand} assume as portas 80 e 443, e depois <strong>o {platform} sai desta máquina</strong>.",
     "portsBack": "As portas foram devolvidas. O {platform} está em execução de novo.",
     "loss": "{count, plural, =1 {{first} perde os dados} other {# serviços perdem os dados: {list}}}",
-    "lossHint": "A cópia falhou, então o {platform} ainda tem a única cópia e para de vez na troca."
+    "lossHint": "A cópia falhou, então o {platform} ainda tem a única cópia e para de vez quando a máquina for assumida."
   },
   "waiting": {
     "removingTitle": "Removendo o {platform}",
     "removingBody": "O {platform} e tudo o que ele executava estão sendo removidos desta máquina. O painel abre sozinho quando ele sair.",
-    "movingBody": "O {platform} está sendo parado e o {brand} está assumindo o lugar dele nas portas web. Esta página segue o painel até o endereço dele sozinha.",
+    "movingBody": "O {platform} está sendo parado e o {brand} está assumindo o lugar dele nas portas web. Depois, esta página abre sozinha o painel no endereço dele.",
     "slow": "Demorando mais que o normal? Abra <link>{url}</link> você mesmo. O navegador pode mostrar um aviso uma vez enquanto o certificado é emitido."
   },
   "cancel": {
@@ -44,7 +44,7 @@
     "keyPlaceholder": "Cole {token}",
     "confirm": "Remover o {brand}",
     "partial": "{restarted} iniciados de novo. Estes não iniciaram: {left}",
-    "leavingTitle": "Tirando o {brand} desta máquina",
+    "leavingTitle": "Removendo o {brand} desta máquina",
     "leavingBody": "O {platform} mantém tudo. O {brand} está se desinstalando agora.",
     "goneTitle": "O {brand} saiu desta máquina",
     "goneBody": "O {platform} voltou a cuidar dela, com tudo o que tinha. Você pode fechar esta página.",

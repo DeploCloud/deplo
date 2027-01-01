@@ -53,7 +53,7 @@ test("a refused server reads in the panel's language and keeps English as its me
         assert.match(e.message, /^This Deplo is on an http address/);
         assert.equal(
           e.localized,
-          "Questo Deplo è su un indirizzo http, quindi il comando di installazione viaggia in chiaro. Conferma di accettarlo, o prima dai a Deplo un dominio con HTTPS.",
+          "Questo Deplo è su un indirizzo http, quindi il comando di installazione viaggia non cifrato. Conferma che ti va bene, o prima dai a Deplo un dominio con HTTPS.",
         );
         return true;
       },

@@ -24,16 +24,16 @@
     "noneAvailable": "Nessun server disponibile - aggiungi un server da Impostazioni → Server ed esegui prima il suo comando di installazione.",
     "buildServerNotInTeam": "Quel server di build non è disponibile per questo team.",
     "backupsOnlyBuild": "Quel server conserva solo backup - non può fare build.",
-    "migrationSource": "Quel server è una sorgente di migrazione - esiste solo per importare da un'altra piattaforma.",
+    "migrationSource": "Quel server è un'origine della migrazione - esiste solo per importare da un'altra piattaforma.",
     "notFound": "Server non trovato",
     "backupsOnly": "Quel server conserva solo backup - lì non si fa il deploy di nulla.",
     "buildsOnly": "Quel server fa solo la build delle immagini - lì non si fa il deploy di nulla."
   },
   "lifecycle": {
-    "notStopped": "Lo stack sul server di {app} non è stato fermato: {error}",
-    "notStarted": "Lo stack sul server di {app} non è stato avviato: {error}",
+    "notStopped": "Lo stack di {app} non è stato fermato sul server: {error}",
+    "notStarted": "Lo stack di {app} non è stato avviato sul server: {error}",
     "deploying": "È in corso il deploy di {app}. Riavviala quando è finito.",
-    "moving": "{app} si sta spostando su un altro server e si avvia lì quando i suoi dati sono copiati. Fermala dopo."
+    "moving": "{app} si sta spostando su un altro server e si avvierà lì una volta copiati i suoi dati. Fermala dopo."
   },
   "logo": {
     "unsupported": "Immagine del logo non supportata",
@@ -44,11 +44,11 @@
   "ports": {
     "publishedRange": "Una porta pubblicata deve essere tra {min} e {max}: {port}",
     "targetInvalid": "Questa non è una porta valida dentro l'App: {port}",
-    "duplicate": "Questa App pubblica {port} due volte.",
+    "duplicate": "Questa App pubblica due volte la porta {port}.",
     "tooMany": "Un'App può pubblicare al massimo {max} porte.",
     "composeOwns": "Uno stack compose pubblica le sue porte nel proprio file compose.",
     "taken": "La porta {port} è già pubblicata su questo server. Scegline un'altra.",
-    "needsDedicatedIp": "Le porte richiedono un indirizzo tutto tuo. Chiedi al tuo provider un IP dedicato, poi questa App potrà pubblicarle lì."
+    "needsDedicatedIp": "Per pubblicare porte serve un IP dedicato. Chiedine uno al tuo provider, poi questa App potrà pubblicarle lì."
   },
   "resources": {
     "wholeNumber": "“{label}” deve essere un numero intero.",
@@ -73,7 +73,7 @@
     }
   },
   "source": {
-    "imageRef": "Inserisci un riferimento di immagine valido (per esempio nginx:1.27 o ghcr.io/org/app).",
+    "imageRef": "Inserisci un riferimento di immagine valido (per esempio nginx:1.27 o ghcr.io/org/app@sha256:abc123).",
     "repoMissing": "Scegli il repository da cui questa App fa il deploy.",
     "composeMissing": "Incolla il file compose che questa App esegue.",
     "rootOutsideRepo": "La cartella radice deve essere una cartella dentro il repository, senza \"..\".",
@@ -85,18 +85,18 @@
     "moveDeployFailed": "Lo spostamento è stato salvato, ma l'avvio del primo deploy sul nuovo server non è riuscito ({error}). Avvia un deploy di produzione per completare lo spostamento e migrare i dati."
   },
   "image": {
-    "deploNamespace": "Questa App usa `{image}`, un nome sotto `deplo/`, dove {brand} tiene le immagini che costruisce per le App su questo server. Usa un'immagine da un registry, o lascia che {brand} la costruisca dal suo codice.",
-    "deploVariable": "Questa App prende il nome dell'immagine da una variabile, quindi {brand} non può capire se è una delle immagini che {brand} costruisce per le App (sotto `deplo/`). Scrivi il nome dell'immagine per esteso; una variabile nel tag va bene."
+    "deploNamespace": "Questa App usa `{image}`, un nome sotto `deplo/`, dove {brand} tiene le immagini che crea per le App su questo server. Usa un'immagine da un registry, o lascia che sia {brand} a fare la build dal codice sorgente.",
+    "deploVariable": "Questa App prende il nome dell'immagine da una variabile, quindi {brand} non può capire se è una di quelle che crea per le App (sotto `deplo/`). Scrivi il nome dell'immagine per esteso; una variabile nel tag va bene."
   },
   "compose": {
     "serviceMissing": "Il servizio compose \"{service}\" non è nel file compose di questa App.",
-    "deploNamespace": "Il servizio `{service}` usa `{image}`, un nome sotto `deplo/`, dove {brand} tiene le immagini che costruisce per le App su questo server. Usa un'immagine da un registry, o lascia che {brand} la costruisca dal suo codice.",
-    "deploVariable": "Il servizio `{service}` prende il nome dell'immagine da una variabile, quindi {brand} non può capire se è una delle immagini che {brand} costruisce per le App (sotto `deplo/`). Scrivi il nome dell'immagine per esteso; una variabile nel tag va bene.",
-    "externalMerge": "`{key}` unisce la configurazione di un altro file, che {brand} non può controllare prima del deploy - potrebbe aggirare i controlli e portare accesso al server o il nome host di un altro team. Copia invece in questo file compose ciò che ti serve.",
-    "reservedName": "`{name}` è un nome a cui risponde l'infrastruttura di {brand}, e il proxy lo cerca dentro la tua rete - due servizi con lo stesso nome si dividono il traffico. Rinomina il servizio, o il suo `hostname:` se è quello a usare il nome.",
-    "hostnameFromVariable": "`hostname` del servizio `{service}` viene da una variabile, quindi {brand} non può sapere a quale nome risponde sulla sua rete. Scrivi il valore nel file compose.",
+    "deploNamespace": "Il servizio `{service}` usa `{image}`, un nome sotto `deplo/`, dove {brand} tiene le immagini che crea per le App su questo server. Usa un'immagine da un registry, o lascia che sia {brand} a fare la build dal codice sorgente.",
+    "deploVariable": "Il servizio `{service}` prende il nome dell'immagine da una variabile, quindi {brand} non può capire se è una di quelle che crea per le App (sotto `deplo/`). Scrivi il nome dell'immagine per esteso; una variabile nel tag va bene.",
+    "externalMerge": "`{key}` unisce la configurazione di un altro file, che {brand} non può controllare prima del deploy - potrebbe introdurre, aggirando i controlli, un accesso al server o l'hostname di un altro team. Copia invece in questo file compose ciò che ti serve.",
+    "reservedName": "`{name}` è un nome a cui risponde l'infrastruttura di {brand}, e il proxy lo cerca dentro la tua rete - due servizi con lo stesso nome si dividono il traffico. Rinomina il servizio, o il suo `hostname:` se il nome viene da lì.",
+    "hostnameFromVariable": "`hostname` del servizio `{service}` viene da una variabile, quindi {brand} non può sapere con quale nome il servizio risponde sulla sua rete. Scrivi il valore nel file compose.",
     "swappableEnvFile": "Il servizio `{service}` legge il file di variabili `{file}` da `./{folder}`, in cui il servizio `{writer}` può scrivere: un container potrebbe sostituirlo con un collegamento a un segreto del server. Monta quella cartella in sola lettura (`:ro`), o tieni il file di variabili fuori da lì.",
-    "portNeedsDedicatedIp": "Il servizio `{service}` pubblica una porta, e le porte richiedono un indirizzo tutto tuo. Chiedi al tuo provider un IP dedicato.",
+    "portNeedsDedicatedIp": "Il servizio `{service}` pubblica una porta, e per farlo serve un IP dedicato. Chiedine uno al tuo provider.",
     "portAddressNotYours": "Il servizio `{service}` pubblica una porta su {address}, che non è un indirizzo del tuo team. Togli l'indirizzo e {brand} usa il tuo.",
     "portAddressFromVariable": "Il servizio `{service}` prende l'indirizzo di una porta da una variabile, quindi {brand} non può sapere se è tuo. Scrivi l'indirizzo per esteso, oppure toglilo."
   },
@@ -105,14 +105,14 @@
     "flagFirst": "Solo flag aggiuntivi: \"{token}\" non è un flag. {brand} scrive già il comando di avvio, quindi inizia con un flag come --pull.",
     "tooLong": "L'argomento che inizia con \"{start}\" supera i {max} caratteri.",
     "notPlain": "\"{token}\" non è un semplice flag o valore. Scrivili uno per uno, senza virgolette e senza sintassi della shell - il comando viene eseguito direttamente, non in una shell.",
-    "reserved": "\"{name}\" lo imposta {brand} - decide quale stack viene avviato.",
+    "reserved": "Il flag \"{name}\" lo imposta già {brand} - decide quale stack viene avviato.",
     "unknownFlag": "\"{name}\" non è un flag di compose up. Scrivi ogni flag per intero, come --wait o --timeout=60."
   },
   "replicas": {
     "range": "Le repliche devono essere un numero intero da 1 a {max}",
-    "keepsData": "Un'App che tiene i dati sul proprio disco gira in una sola copia. Tieni i dati in un database per eseguirne di più.",
+    "keepsData": "Un'App che tiene i dati sul proprio disco gira in una sola copia. Tieni i dati in un database per averne di più.",
     "composeOwns": "Uno stack compose imposta le repliche nel proprio YAML",
-    "stickyNeedsMore": "Tenere ogni visitatore sulla stessa replica richiede più di una replica"
+    "stickyNeedsMore": "Per tenere ogni visitatore sulla stessa replica serve più di una replica"
   },
   "healthCheck": {
     "composeOwns": "L'health check di uno stack compose va scritto nel suo file compose.",
@@ -124,14 +124,14 @@
     "mountPathInvalid": "Il percorso dentro l'App deve essere assoluto, senza spazi, \":\" o \"$\": \"{path}\"",
     "mountPathDotDot": "Il percorso dentro l'App non può contenere \"..\": \"{path}\"",
     "mountPathReserved": "Il percorso dentro l'App \"{path}\" è riservato al sistema.",
-    "mountPathConfigFile": "Il percorso dentro l'App \"{path}\" è in conflitto con un file di configurazione che l'App porta con sé.",
+    "mountPathConfigFile": "Il percorso dentro l'App \"{path}\" è in conflitto con un file di configurazione già incluso nell'App.",
     "mountPathDuplicate": "Percorso dentro l'App duplicato: \"{path}\"",
     "filesPathRelative": "Il percorso nei File di questa App deve essere relativo, per esempio \"config.toml\": \"{path}\"",
     "filesPathChars": "Il percorso nei File di questa App non può contenere spazi, \":\" o \"$\": \"{path}\"",
     "filesPathDotDot": "Il percorso nei File di questa App non può contenere \"..\": \"{path}\"",
     "hostPathInvalid": "Il percorso sul server deve essere assoluto, senza spazi, \":\" o \"$\": \"{path}\"",
     "hostPathDotDot": "Il percorso sul server non può contenere \"..\": \"{path}\"",
-    "propagationUnknown": "Propagazione sconosciuta \"{value}\" - usa {options}.",
+    "propagationUnknown": "Propagazione del mount sconosciuta: \"{value}\" - usa {options}.",
     "nameInvalid": "Il nome del volume \"{name}\" può contenere solo lettere minuscole, cifre, \"-\"/\"_\" (massimo {max}).",
     "nameDuplicate": "Nome del volume duplicato: \"{name}\"",
     "nameClash": "Il nome del volume \"{name}\" è già usato dall'archiviazione di un'altra App. Scegli un nome diverso."
@@ -152,8 +152,8 @@
     "renderUndecryptable": "Impossibile preparare la basic auth per \"{username}\": non è stato possibile decifrare la password salvata. Imposta una nuova password per questa credenziale."
   },
   "traefikLabels": {
-    "authorRevoked": "L'account che ha salvato queste label di Traefik non ha più il permesso. Un utente autorizzato deve salvarle di nuovo.",
-    "composeOwns": "Modifica le label di Traefik nel file compose di questa App"
+    "authorRevoked": "L'account che ha salvato queste etichette Traefik non ha più il permesso. Un utente autorizzato deve salvarle di nuovo.",
+    "composeOwns": "Modifica le etichette Traefik nel file compose di questa App"
   },
   "transfer": {
     "previewServerClosed": "{team} non può usare il server su cui girano le anteprime di questa App ({server}). Prima fai girare le anteprime sul server dell'App."
@@ -162,7 +162,7 @@
     "githubAccountNotFound": "Account GitHub non trovato",
     "gitAccountNotFound": "Account Git non trovato",
     "composeMissing": "{repo} non ha {file} su {ref}.",
-    "githubAppCantCreate": "La GitHub App di {brand} su {account} non può creare repository. Ricreala dalla schermata della nuova App: quella nuova ha tutto ciò che serve, e le tue App passeranno a quella nuova.",
+    "githubAppCantCreate": "La GitHub App di {brand} su {account} non può creare repository. Ricreala dalla schermata Nuova App: quella nuova ha tutto ciò che serve, e le tue App passano a quella.",
     "signInAs": "Accedi a GitHub come {account} per creare lì un repository.",
     "signedInAsOther": "Hai fatto l'accesso a GitHub come {login}, non come {account}. Accedi come {account} per creare lì un repository.",
     "copyFailed": "{brand} ha creato {url} ma non è riuscito a copiarci il codice ({error}). Elimina quel repository su GitHub, poi riprova.",
@@ -186,25 +186,25 @@
     "catalogSilent": "L'App Store non ha risposto. Riprova tra poco.",
     "untrusted": "Questa versione di {app} non è firmata dall'App Store, quindi {brand} non la installa.",
     "releaseGone": "Quella versione di {app} non è nell'App Store.",
-    "managed": "{brand} tiene aggiornata questa App dall'App Store, quindi la sua sorgente non si può cambiare. Scegli Personalizza nelle sue impostazioni per modificarla tu.",
+    "managed": "{brand} tiene aggiornata questa App dall'App Store, quindi la sua sorgente non si può cambiare. Scegli Personalizza nelle sue impostazioni se vuoi modificarla tu.",
     "updating": "{name} è in aggiornamento. Aspetta che finisca.",
     "needsNewerDeplo": "Questa versione di {app} richiede un {brand} più recente. Aggiorna prima {brand}.",
     "notManaged": "{brand} non tiene aggiornata questa App dall'App Store.",
-    "noMatch": "Questa App non è una versione dell'App Store rimasta invariata, quindi {brand} non può tenerla aggiornata.",
+    "noMatch": "Questa App non corrisponde esattamente a una versione dell'App Store, quindi {brand} non può tenerla aggiornata.",
     "upToDate": "Questa App è già aggiornata.",
     "nothingToGoBack": "Non c'è la copia di una versione precedente a cui tornare.",
     "composeHidden": "{brand} si occupa della sorgente di questa App, quindi non viene mostrata.",
     "versionMissing": "All'App Store manca una versione tra questa e la più recente, quindi per ora questa App non può essere aggiornata. Riprova più tardi.",
-    "busy": "{name} è impegnata in altro. Aspetta che finisca, poi riprova.",
+    "busy": "Su {name} è in corso un'altra operazione. Aspetta che finisca, poi riprova.",
     "goBackFirst": "I dati di prima dell'ultimo aggiornamento non sono ancora tornati. Scegli prima Torna indietro.",
     "variableUnknown": "La nuova versione ha bisogno della variabile {name}, e {brand} non può ricavarne il valore. Aggiungi {name} nelle Variabili, poi riprova.",
-    "copyFailed": "Non è stato possibile copiare i suoi dati: {error}",
-    "deployFailed": "Il deploy della versione {version} non è riuscito. Il suo log dice perché.",
+    "copyFailed": "Non è stato possibile copiare i dati dell'App: {error}",
+    "deployFailed": "Il deploy della versione {version} non è riuscito. Il log spiega perché.",
     "stepFailed": "Un passaggio dell'aggiornamento non è riuscito in {part}: {error}",
-    "notUp": "{part} non si è avviato correttamente.",
+    "notUp": "L'avvio di {part} non è andato a buon fine.",
     "noAnswer": "L'App rispondeva prima dell'aggiornamento, la nuova versione no.",
     "interrupted": "{brand} si è riavviato durante l'aggiornamento.",
-    "restoreFailed": "Non è ancora stato possibile rimettere i dati di prima: {error} La copia è al sicuro: scegli Torna indietro per riprovare.",
+    "restoreFailed": "Non è stato ancora possibile ripristinare i dati precedenti: {error} La copia è al sicuro: scegli Torna indietro per riprovare.",
     "oldNotUp": "La versione precedente non si è avviata: {error}",
     "backupTooOld": "Questo backup non dice su quale versione di {name} è stato fatto. I suoi dati potrebbero essere troppo vecchi per la versione attuale, quindi non si può ripristinare qui."
   }

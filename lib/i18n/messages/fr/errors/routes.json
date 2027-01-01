@@ -1,8 +1,8 @@
 {
   "crossSite": "Requête provenant d'un autre site refusée",
   "forbidden": "Accès refusé",
-  "deployRunning": "Un deploy est déjà en cours - attendez qu'il se termine",
-  "uploadRunning": "Un téléversement est déjà en cours - attendez qu'il se termine",
+  "deployRunning": "Un deploy est déjà en cours. Attendez qu'il se termine.",
+  "uploadRunning": "Un téléversement est déjà en cours. Attendez qu'il se termine.",
   "unsupportedArchive": "Archive non prise en charge : utilisez .tar.gz, .tgz, .tar ou .zip",
   "archiveTooLarge": "Archive trop volumineuse",
   "uploadFailed": "Le téléversement a échoué",
@@ -14,7 +14,7 @@
   "sessionsFull": "Trop de sessions en direct sur ce {brand} en ce moment. Réessayez dans un instant.",
   "restoreTarget": "Indiquez exactement une App ou une base de données à restaurer",
   "noFile": "Aucun fichier n'a été téléversé",
-  "unknownEngine": "Type de base de données inconnu",
+  "unknownEngine": "Moteur de base de données inconnu",
   "unknownAction": "Action inconnue",
   "registryFailed": "La recherche dans le registre a échoué"
 }

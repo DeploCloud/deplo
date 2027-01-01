@@ -17,8 +17,8 @@
   },
   "lifecycle": {
     "banner": {
-      "suspended": "Este equipo está suspendido: está detenido y en solo lectura. Aún puedes descargar los backups.",
-      "appSuspended": "Esta App está suspendida: está detenida y en solo lectura. Aún puedes descargar sus backups.",
+      "suspended": "Este equipo está suspendido: está detenido y es de solo lectura. Aún puedes descargar las copias de seguridad.",
+      "appSuspended": "Esta App está suspendida: está detenida y es de solo lectura. Aún puedes descargar sus copias de seguridad.",
       "pay": "Pagar ahora"
     },
     "admin": {
@@ -39,19 +39,19 @@
         "suspended": "Suspendido",
         "closing": "Cierra el {date}",
         "held": "En espera: este {brand} se copió",
-        "heldTip": "Este cierre se decidió antes de la copia, así que aquí no se ejecuta. Para eliminar aquí, cancela el cierre y vuelve a cerrar."
+        "heldTip": "Este cierre se programó antes de la copia, así que aquí no se ejecuta. Para eliminarlo aquí, cancela el cierre y vuelve a cerrarlo."
       },
       "reasonTip": "Motivo: {reason}",
       "plan": {
         "all": "Todos",
         "limited": "{count} de {total}"
       },
-      "menu": "Acciones para {team}",
+      "menu": "Acciones de {team}",
       "editPlan": "Limitar permisos",
       "suspend": "Suspender",
       "reactivate": "Reactivar",
       "close": "Cerrar equipo",
-      "cancelClose": "Cancelar el cierre",
+      "cancelClose": "Cancelar cierre",
       "reason": "Motivo",
       "reasonPlaceholder": "Solo lo ve el personal",
       "payUrl": "Enlace de pago",
@@ -63,10 +63,10 @@
       "savePayUrl": "Guardar enlace",
       "payUrlSaved": "Enlace de pago guardado",
       "suspendTitle": "¿Suspender {team}?",
-      "suspendDescription": "Todas las Apps y bases de datos se detienen y los miembros no pueden cambiar nada. Datos y backups se conservan.",
+      "suspendDescription": "Todas las Apps y bases de datos se detienen y los miembros no pueden cambiar nada. Los datos y las copias se conservan.",
       "suspended": "Equipo suspendido",
       "reactivateTitle": "¿Reactivar {team}?",
-      "reactivateDescription": "Lo que estaba en marcha al suspenderlo se inicia de nuevo, y los miembros pueden hacer cambios.",
+      "reactivateDescription": "Lo que estaba en ejecución al suspenderlo se inicia de nuevo, y los miembros pueden hacer cambios.",
       "reactivated": "Equipo reactivado",
       "notStarted": "{count, plural, one {# App o base de datos no se inició} other {# Apps o bases de datos no se iniciaron}}: {names}",
       "closeTitle": "¿Cerrar {team}?",
@@ -84,20 +84,20 @@
         "empty": "Este equipo aún no tiene Apps."
       },
       "app": {
-        "menu": "Acciones para {app}",
+        "menu": "Acciones de {app}",
         "close": "Cerrar App",
         "suspendTitle": "¿Suspender {app}?",
-        "suspendDescription": "La App y sus vistas previas se detienen y el equipo no puede cambiarla. Datos y backups se conservan.",
+        "suspendDescription": "La App y sus vistas previas se detienen y el equipo no puede cambiarla. Sus datos y copias se conservan.",
         "payUrlHint": "Opcional. El equipo lo ve en las páginas de la App.",
         "changePayUrlTitle": "Enlace de pago de {app}",
         "changePayUrlDescription": "El equipo ve el nuevo enlace al momento. Déjalo vacío para quitarlo.",
         "suspended": "App suspendida",
         "reactivateTitle": "¿Reactivar {app}?",
-        "reactivateDescription": "Lo que estaba en marcha al suspenderla se inicia de nuevo, y el equipo puede cambiarla.",
+        "reactivateDescription": "Lo que estaba en ejecución al suspenderla se inicia de nuevo, y el equipo puede cambiarla.",
         "reactivated": "App reactivada",
         "closeTitle": "¿Cerrar {app}?",
-        "closeDescription": "Se detiene ahora y se elimina con sus datos y backups el {date}. Puedes cancelarlo hasta entonces.",
-        "closeNowDescription": "Se detiene ahora y se elimina para siempre con sus datos y backups. No puedes cancelarlo.",
+        "closeDescription": "Se detiene ahora y se elimina con sus datos y copias de seguridad el {date}. Puedes cancelarlo hasta entonces.",
+        "closeNowDescription": "Se detiene ahora y se elimina para siempre con sus datos y copias de seguridad. No puedes cancelarlo.",
         "closesTeam": "Es la última App de {team}, así que el equipo se cierra con ella.",
         "closesTeamHosting": "Es la última App de {team}, así que el equipo se cierra con ella y los miembros sin otro equipo pierden su cuenta.",
         "closing": "La App cierra el {date}",
@@ -145,10 +145,10 @@
           "count": "máx.",
           "mbit": "Mbit/s"
         },
-        "blankHint": "Deja vacío lo que el plan no incluye.",
+        "blankHint": "Deja un campo vacío si el plan no lo incluye.",
         "remove": "Quitar plan",
         "saved": "Recursos guardados",
-        "removed": "Plan eliminado",
+        "removed": "Plan quitado",
         "none": "Sin plan",
         "limited": "Plan definido",
         "cores": "{count, plural, one {# núcleo} other {# núcleos}}",
@@ -160,18 +160,18 @@
         "blankHint": "Deja un campo vacío para no poner límite.",
         "remove": "Quitar límites",
         "saved": "Límites guardados",
-        "removed": "Límites eliminados",
+        "removed": "Límites quitados",
         "none": "Sin límite",
         "limited": "Límites definidos"
       },
       "editQuota": "Definir recursos",
       "editLimits": "Definir límites",
       "smtp": {
-        "open": "Abrir el puerto 25",
-        "close": "Cerrar el puerto 25",
+        "open": "Abrir puerto 25",
+        "close": "Cerrar puerto 25",
         "opened": "Las Apps de {team} pueden enviar correo por el puerto 25.",
         "closed": "Las Apps de {team} ya no pueden enviar correo por el puerto 25.",
-        "notApplied": "Aún sin cambiar en {servers}: cada uno lo toma la próxima vez que se conecte, o en el próximo deploy allí."
+        "notApplied": "Todavía sin cambiar en {servers}: el cambio se aplica cuando cada uno vuelva a conectarse, o en el próximo deploy allí."
       }
     }
   },
@@ -205,7 +205,7 @@
     "apps": "Apps",
     "databases": "Bases de datos",
     "backups": "Espacio para copias",
-    "upgrade": "Ampliar el plan",
+    "upgrade": "Ampliar plan",
     "network": {
       "title": "Red",
       "addresses": "Tus direcciones",

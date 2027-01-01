@@ -5,7 +5,7 @@
   },
   "tags": {
     "pullRequestTip": "Build feito para a pull request #{number}",
-    "rollbackTip": "Este deploy levou a App de volta a um build anterior",
+    "rollbackTip": "Este deploy levou o App de volta a um build anterior",
     "rollback": "Rollback",
     "redeployTip": "Build refeito a partir do mesmo commit",
     "redeploy": "Novo deploy"
@@ -13,11 +13,11 @@
   "previews": {
     "needGithub": {
       "title": "As prévias de pull requests precisam de um repositório do GitHub",
-      "description": "Esta App não faz deploy a partir de um repositório conectado do GitHub, então o {brand} nunca recebe as pull requests dela.",
+      "description": "Este App não faz deploy a partir de um repositório conectado do GitHub, então o {brand} nunca recebe as pull requests do repositório.",
       "action": "Configurações da origem do deploy"
     },
     "off": {
-      "title": "As prévias de pull requests estão desativadas para esta App",
+      "title": "As prévias de pull requests estão desativadas para este App",
       "description": "Ative-as e cada pull request aberta ganha o próprio deploy, com a própria URL.",
       "action": "Configurações de deploy"
     },
@@ -32,7 +32,7 @@
       "to": "para",
       "draft": "Rascunho",
       "fork": "Fork",
-      "otherBase": "não é o branch que esta App acompanha",
+      "otherBase": "não é o branch que este App acompanha",
       "deploy": "Fazer deploy"
     },
     "redeploy": "Fazer deploy da prévia de novo",
@@ -50,7 +50,7 @@
       "title": "Fazer deploy do código deste fork?",
       "description": "A pull request #{number} vem de <strong>{repo}</strong>, um repositório que você não controla. Você está aprovando o commit <code>{sha}</code>.",
       "aFork": "um fork",
-      "consequence": "Ao aprovar, esse código roda no seu servidor. Cada novo commit espera a sua aprovação. A prévia de um fork não recebe nenhuma variável da App, só as variáveis de prévia do tipo Normal.",
+      "consequence": "Ao aprovar, esse código roda no seu servidor. Cada novo commit espera a sua aprovação. A prévia de um fork não recebe nenhuma variável do App, só as variáveis de prévia do tipo Normal.",
       "confirm": "Aprovar e fazer deploy"
     },
     "openTip": "Abrir esta prévia em uma nova aba",
@@ -153,7 +153,7 @@
   "shortcuts": {
     "logs": {
       "title": "Logs de execução",
-      "line": "Veja o que a App escreve enquanto roda"
+      "line": "Veja o que o App escreve enquanto roda"
     },
     "monitoring": {
       "title": "Monitoramento",
@@ -161,11 +161,11 @@
     },
     "console": {
       "title": "Console",
-      "line": "Execute um comando dentro da App no ar"
+      "line": "Execute um comando dentro do App no ar"
     },
     "environment": {
       "title": "Variáveis de ambiente",
-      "line": "Os valores que esta App usa em execução"
+      "line": "Os valores que este App usa em execução"
     }
   },
   "sections": {
@@ -182,8 +182,8 @@
   },
   "empty": {
     "title": "Nenhum deploy ainda",
-    "app": "Faça deploy desta App e cada build aparece aqui, com os logs.",
-    "team": "Quando você fizer deploy de uma App, cada build vai aparecer aqui."
+    "app": "Faça deploy deste App e cada build aparece aqui, com os logs.",
+    "team": "Quando você fizer deploy de um App, cada build vai aparecer aqui."
   },
   "actions": {
     "redeployStarted": "Novo deploy iniciado",
@@ -192,8 +192,8 @@
     "alreadyFinished": "Este deploy já terminou",
     "openTip": "Abrir este deploy - logs do build e detalhes",
     "open": "Abrir deploy",
-    "visitTip": "Abrir a App no ar em uma nova aba",
-    "visit": "Visitar a App no ar",
+    "visitTip": "Abrir o App no ar em uma nova aba",
+    "visit": "Visitar o App no ar",
     "menu": "Ações do deploy",
     "redeploy": "Fazer deploy de novo",
     "rollback": "Rollback",
@@ -202,7 +202,7 @@
     "cancel": "Cancelar o deploy",
     "delete": "Excluir",
     "deleteTitle": "Excluir este deploy?",
-    "deleteDescription": "Isto remove o deploy e os logs do build. A App em execução não é afetada, mas não dá para desfazer.",
+    "deleteDescription": "Isto remove o deploy e os logs do build. O App em execução não é afetado, mas não dá para desfazer.",
     "deleteConfirm": "Excluir deploy",
     "deleted": "Deploy excluído"
   },
@@ -226,8 +226,8 @@
       "apps": "{count, plural, one {App} other {Apps}} {names}",
       "servers": "{count, plural, one {servidor} other {servidores}} {names}",
       "appsOnServers": "{apps} em {servers}",
-      "thisApp": "esta App",
-      "allApps": "todas as suas Apps",
+      "thisApp": "este App",
+      "allApps": "todos os seus Apps",
       "matching": "que correspondem a \"{query}\"",
       "qualified": "{who} ({qualifiers})"
     }
@@ -260,7 +260,7 @@
     "clear": "Limpar",
     "deleteSelectedTitle": "{count, plural, one {Excluir # deploy?} other {Excluir # deploys?}}",
     "deleteSelectedDescription": "Os deploys selecionados e os logs do build deles são removidos.",
-    "consequence": "As Apps em execução não são afetadas, mas não dá para desfazer.",
+    "consequence": "Os Apps em execução não são afetados, mas não dá para desfazer.",
     "delete": "Excluir",
     "deleteAllTitle": "{count, plural, one {Excluir # deploy concluído?} other {Excluir # deploys concluídos?}}",
     "deleteAllAtLeast": "{count, plural, one {Excluir pelo menos # deploy concluído?} other {Excluir pelo menos # deploys concluídos?}}",
@@ -271,10 +271,10 @@
     "stopAllConsequence": "Um build que já está rodando no servidor pode terminar em segundo plano, mas o resultado não vai para o ar."
   },
   "row": {
-    "migrating": "Uma migração ainda está trazendo esta App",
-    "suspended": "Esta App está suspensa",
+    "migrating": "Uma migração ainda está trazendo este App",
+    "suspended": "Este App está suspenso",
     "cancelFirst": "Cancele este build para poder excluí-lo",
-    "running": "A App está rodando esta versão, então ela não pode ser excluída",
+    "running": "O App está rodando esta versão, então ela não pode ser excluída",
     "select": "Selecionar para excluir",
     "selectLabel": "Selecionar o deploy {sha}",
     "openLogs": "Abrir os logs do build deste deploy",
@@ -284,6 +284,6 @@
   },
   "page": {
     "title": "Deploys",
-    "description": "Todos os deploys de todas as suas Apps e servidores, do mais recente para o mais antigo."
+    "description": "Todos os deploys de todos os seus Apps e servidores, do mais recente para o mais antigo."
   }
 }

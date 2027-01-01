@@ -1,26 +1,26 @@
 {
   "notFound": "Banco de dados não encontrado",
-  "partOfTeam": "Sua função alcança parte desta equipe, não os bancos de dados dela.",
+  "partOfTeam": "Sua função só tem acesso a parte desta equipe, não aos bancos de dados dela.",
   "createdNotConnected": "{db} foi criado, mas não foi possível conectá-lo a {app}: {why}",
-  "environmentConnected": "{db} está conectado a {apps}. Desconecte todas as Apps antes de mudar o Environment dele.",
-  "otherApps": "{count, plural, one {# outra App} other {# outras Apps}}",
+  "environmentConnected": "{db} está conectado a {apps}. Desconecte todos os Apps antes de mudar o Environment dele.",
+  "otherApps": "{count, plural, one {# outro App} other {# outros Apps}}",
   "agentTooOld": "O agente deste servidor é antigo demais para atualizar a imagem de um banco de dados. O {brand} o atualiza sozinho; tente de novo em alguns minutos.",
   "agentError": "erro do agente",
-  "provisioning": "O banco de dados ainda está sendo criado - espere terminar antes de {action, select, start {iniciá-lo ou pará-lo} restart {reiniciá-lo} redeploy {fazer deploy de novo} rebuild {reconstruí-lo} other {editá-lo}}.",
-  "clickhouseTemplate": "Novos bancos de dados ClickHouse vêm da App ClickHouse na App Store.",
+  "provisioning": "O banco de dados ainda está sendo criado - espere terminar antes de {action, select, start {iniciá-lo ou pará-lo} restart {reiniciá-lo} redeploy {fazer deploy de novo} rebuild {recriá-lo} other {editá-lo}}.",
+  "clickhouseTemplate": "Novos bancos de dados ClickHouse vêm do App ClickHouse na App Store.",
   "versionInvalid": "A versão precisa ser uma tag de imagem válida.",
   "version": {
-    "unreadable": "Os dados deste banco são da versão {from}, e a versão {to} não consegue abri-los. Crie um novo banco de dados na versão {to} e coloque nele um backup deste com Restaurar de arquivo, na aba Backups dele.",
-    "step": "Os dados deste banco são da versão {from}, e a versão {to} não consegue atualizá-los em uma só etapa. Mude primeiro para a versão {via} e faça o deploy de novo."
+    "unreadable": "Os dados deste banco de dados são da versão {from}, e a versão {to} não consegue abri-los. Crie um novo banco de dados na versão {to} e coloque nele um backup deste com Restaurar de um arquivo, na aba Backups dele.",
+    "step": "Os dados deste banco de dados são da versão {from}, e a versão {to} não consegue atualizá-los em uma só etapa. Mude primeiro para a versão {via} e faça deploy de novo."
   },
   "customCommandMultiline": "O comando personalizado precisa ficar em uma única linha.",
   "customImageInvalid": "A imagem personalizada precisa ser uma referência de imagem simples (repo[:tag] ou repo@digest), sem espaços nem aspas.",
   "nameTaken": "Já existe um banco de dados chamado \"{name}\" nesta equipe.",
   "nameClash": "{clash}. Escolha outro nome.",
   "hostClash": {
-    "stackExists": "uma stack de banco de dados chamado \"{host}\" já existe em {server}",
-    "stackRemoving": "uma stack de banco de dados chamado \"{host}\" ainda está sendo removido de {server}",
-    "appUses": "uma App já usa o nome \"{host}\""
+    "stackExists": "uma stack de banco de dados chamada \"{host}\" já existe em {server}",
+    "stackRemoving": "uma stack de banco de dados chamada \"{host}\" ainda está sendo removida de {server}",
+    "appUses": "um App já usa o nome \"{host}\""
   },
   "name": {
     "required": "O nome do banco de dados é obrigatório.",
@@ -28,15 +28,15 @@
     "noAlphanumeric": "O nome deve conter pelo menos uma letra ou um número."
   },
   "image": {
-    "deploNamespace": "Este banco de dados usa `{image}`, um nome em `deplo/`, onde o {brand} guarda as imagens que faz build para as Apps deste servidor. Use uma imagem de um registry, ou deixe o {brand} fazer build desta a partir do código.",
-    "deploVariable": "Este banco de dados pega o nome da imagem de uma variável, então o {brand} não consegue saber se é uma das imagens que o {brand} faz build para as Apps (em `deplo/`). Escreva o nome da imagem por extenso; uma variável na tag não tem problema."
+    "deploNamespace": "Este banco de dados usa `{image}`, um nome em `deplo/`, onde o {brand} guarda as imagens que cria para os Apps deste servidor. Use uma imagem de um registry, ou deixe o {brand} fazer o build desta imagem a partir do código.",
+    "deploVariable": "Este banco de dados pega o nome da imagem de uma variável, então o {brand} não consegue saber se é uma das imagens que ele cria para os Apps (em `deplo/`). Escreva o nome da imagem por extenso; uma variável na tag não tem problema."
   },
   "port": {
     "required": "É preciso uma porta do servidor para expor o banco de dados publicamente",
     "invalid": "A porta {port} é inválida - escolha uma porta sem privilégios ({min}-{max})",
     "taken": "A porta {port} já está em uso em {server}. Escolha outra porta.",
     "noneFree": "Não foi possível encontrar automaticamente uma porta livre neste servidor. Digite uma manualmente.",
-    "needsDedicatedIp": "Um banco de dados público precisa de um endereço só seu. Peça ao seu provedor um IP dedicado no servidor deste banco de dados."
+    "needsDedicatedIp": "Um banco de dados público exige um IP dedicado. Peça um ao seu provedor para o servidor deste banco de dados."
   },
   "server": {
     "noneAvailable": "Nenhum servidor disponível",
@@ -46,7 +46,7 @@
   },
   "delete": {
     "notRemoved": "{db} NÃO foi excluído: {server} não conseguiu removê-lo: {error}. Nada foi removido do {brand}. Tente de novo, ou exclua mesmo assim e o {brand} vai continuar tentando removê-lo desse servidor.",
-    "unreachable": "{db} NÃO foi excluído: não foi possível alcançar {server} ({error}). Nada foi removido do {brand}. Tente de novo quando {server} voltar a ficar online, ou exclua mesmo assim e o {brand} vai continuar tentando removê-lo desse servidor.",
+    "unreachable": "{db} NÃO foi excluído: não foi possível se conectar a {server} ({error}). Nada foi removido do {brand}. Tente de novo quando {server} voltar a ficar online, ou exclua mesmo assim e o {brand} vai continuar tentando removê-lo desse servidor.",
     "itsServer": "o servidor dele"
   },
   "files": {
@@ -89,7 +89,7 @@
   },
   "reach": {
     "otherTeam": "{db} pertence a outra equipe. Conecte um dos bancos de dados desta equipe.",
-    "otherServer": "{db} roda em um servidor diferente do de {app} e não é acessível publicamente. Coloque um ao lado do outro, ou ative o acesso público de {db}.",
-    "otherEnvironment": "{db} está {dbPlace, select, none {fora de qualquer Environment} other {em {dbPlace}}} e {app} está {appPlace, select, none {fora de qualquer Environment} other {em {appPlace}}}. Para alcançá-lo, {db} precisa estar {appPlace, select, none {fora de qualquer Environment, como {app}} other {em {appPlace}, o mesmo Environment de {app}}}{apart, select, yes {, no mesmo servidor} other {}}, ou ter o acesso público ativado."
+    "otherServer": "{db} roda em um servidor diferente do de {app} e não é acessível publicamente. Mova um deles para o servidor do outro, ou ative o acesso público de {db}.",
+    "otherEnvironment": "{db} está {dbPlace, select, none {fora de qualquer Environment} other {em {dbPlace}}} e {app} está {appPlace, select, none {fora de qualquer Environment} other {em {appPlace}}}. Para que os dois se conectem, {db} precisa estar {appPlace, select, none {fora de qualquer Environment, como {app}} other {em {appPlace}, o mesmo Environment de {app}}}{apart, select, yes {, no mesmo servidor} other {}}, ou ter o acesso público ativado."
   }
 }

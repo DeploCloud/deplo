@@ -1,9 +1,9 @@
 {
   "banner": {
     "showProgress": "Ver o progresso",
-    "theOldDeplo": "um {brand} antigo",
+    "theOldDeplo": "seu {brand} antigo",
     "copying": "Copiando de {from}: as alterações estão pausadas até os dados dele chegarem.",
-    "deploying": "Copiando de {from}: as Apps daqui podem reiniciar.",
+    "deploying": "Copiando de {from}: os Apps daqui podem reiniciar.",
     "stopped": "A cópia de {from} parou antes de terminar.",
     "schedulesPaused": "Os cron jobs e os backups estão pausados para não rodarem duas vezes.",
     "turnOn": "Reativar"
@@ -42,7 +42,7 @@
       "shownOnce": "Cole este código no {brand} novo. Ele só é mostrado uma vez.",
       "waiting": "Um código de transferência está esperando o {brand} novo.",
       "bound": "Conectado a partir de <peer></peer>. Inicie a cópia lá.",
-      "copying": "Copiando para <peer></peer>. Apps com dados pausam rapidamente enquanto esses dados são copiados.",
+      "copying": "Copiando para <peer></peer>. Apps com dados ficam pausados por um instante enquanto os dados são copiados.",
       "done": "Copiado para <peer></peer>.",
       "expiresIn": "Expira em {minutes} min.",
       "expired": "Expirado."
@@ -63,7 +63,7 @@
       "both": "{apps, plural, one {# App} other {# Apps}}, {databases, plural, one {# banco de dados} other {# bancos de dados}}",
       "backups": "Backups",
       "builds": "Builds",
-      "noApps": "Nenhuma App",
+      "noApps": "Nenhum App",
       "nothing": "Nada para copiar"
     },
     "checkAgain": "Verificar de novo",
@@ -84,15 +84,15 @@
       "copying": "Transferindo o {brand}",
       "deploying": "Transferindo o {brand}",
       "failed": "A transferência parou",
-      "done": "Transferido",
+      "done": "Transferência concluída",
       "cancelled": "Transferência cancelada"
     },
     "lead": {
       "done": "Tudo de <peer></peer> roda aqui agora. O {brand} antigo também continua rodando, até você desativá-lo.",
       "cancelled": "Nada foi transferido de <peer></peer>, que continuou rodando.",
-      "failed": "De <peer></peer>. Nada se perde: corrija o que ele indica e tente de novo.",
+      "failed": "De <peer></peer>. Nada se perde: corrija o problema indicado e tente de novo.",
       "connected": "De <peer></peer>. Ainda não começou.",
-      "deploying": "De <peer></peer>. As Apps daqui podem reiniciar enquanto os dados delas são copiados.",
+      "deploying": "De <peer></peer>. Os Apps daqui podem reiniciar enquanto os dados deles são copiados.",
       "copying": "De <peer></peer>. Você pode fechar esta página: a transferência continua."
     },
     "step": {

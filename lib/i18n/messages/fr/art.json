@@ -77,7 +77,7 @@
   "licensesFailed": "La balance d'une liste de licences qui n'a pas chargé",
   "noReleases": "Une ligne de releases encore sans version",
   "releasesUnreadable": "Le web et un avertissement : l'historique des releases n'a pas chargé",
-  "noGitHost": "Un dépôt et l'hôte Git auquel il n'est pas connecté",
+  "noGitHost": "Un dépôt et le fournisseur Git auquel il n'est pas connecté",
   "noPackages": "Deux caisses de paquets vides",
   "noMatchingPackages": "Un paquet et sa licence, et une recherche qui n'a trouvé ni l'un ni l'autre",
   "nobodyToBring": "Une personne avec une flèche vers personne",

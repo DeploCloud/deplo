@@ -10,8 +10,8 @@
     }
   },
   "activity": {
-    "by": "Eseguito da {name}.",
-    "byVia": "Eseguito da {name} tramite {extension}."
+    "by": "Azione di {name}.",
+    "byVia": "Azione di {name} tramite {extension}."
   },
   "apps": {
     "crashLoop": {
@@ -24,7 +24,7 @@
     },
     "outOfMemory": {
       "title": "{name} ha esaurito la memoria",
-      "body": "Ha usato tutta la memoria assegnata ed è stata terminata. Assegnale più memoria in Risorse, o cerca un leak nei log."
+      "body": "Ha usato tutta la memoria assegnata ed è stata terminata. Assegnale più memoria in Risorse, o cerca nei log un memory leak."
     },
     "unresponsive": {
       "title": "{name} ha smesso di rispondere",
@@ -43,17 +43,17 @@
       "body": "Si è riavviata {count, plural, one {# volta} other {# volte}} in mezz'ora, quindi {brand} l'ha fermata. Nei log trovi il motivo."
     },
     "storeUpdated": {
-      "title": "{name} è stata aggiornata a {version}",
-      "body": "Era alla {previous}. Una copia dei dati di prima resta per 7 giorni: per tornarci, scegli Torna indietro nelle impostazioni dell'App."
+      "title": "{name} è stata aggiornata alla {version}",
+      "body": "Prima era alla {previous}. Una copia dei dati precedenti viene conservata per 7 giorni: per recuperarli, scegli Torna indietro nelle impostazioni dell'App."
     },
     "storeUpdateFailed": {
-      "title": "L'aggiornamento di {name} a {version} non è riuscito",
+      "title": "L'aggiornamento di {name} alla {version} non è riuscito",
       "body": "È di nuovo alla {previous}, con i suoi dati. {error}",
-      "safe": "I dati che {name} aveva prima dell'aggiornamento non sono ancora tornati. La copia è al sicuro: apri le sue impostazioni e scegli Torna indietro.",
+      "safe": "I dati di {name} precedenti all'aggiornamento non sono ancora stati ripristinati. La copia è al sicuro: apri le impostazioni dell'App e scegli Torna indietro.",
       "kept": "È ancora alla {previous}. {error}"
     },
     "storeGoBackFailed": {
-      "title": "{name} non è riuscita a tornare a {version}"
+      "title": "{name} non è riuscita a tornare alla {version}"
     }
   },
   "deployments": {
@@ -71,14 +71,14 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# deploy interrotto} other {# deploy interrotti}}",
-      "body": "{brand} si è riavviato durante la build. Rifai il deploy quando sei pronto."
+      "body": "{brand} si è riavviato durante la build. Rifai il deploy quando vuoi."
     }
   },
   "crons": {
     "lost": {
-      "title": "Cron job “{name}” perso: il suo server si è fermato",
-      "body": "{reason} Il comando potrebbe essere a metà. {brand} non lo riesegue automaticamente: usa Esegui ora se deve girare.",
-      "reason": "Il suo server si è fermato mentre questa esecuzione era in corso."
+      "title": "Cron job “{name}” interrotto: il suo server si è fermato",
+      "body": "{reason} Il comando potrebbe essere rimasto a metà. {brand} non lo riesegue automaticamente: se serve, usa Esegui ora.",
+      "reason": "Il suo server si è fermato mentre il comando era in esecuzione."
     },
     "finished": {
       "title": "Cron job “{name}” completato",
@@ -92,7 +92,7 @@
     "failed": {
       "title": "Cron job “{name}” non riuscito",
       "body": "{reason}{attempts, plural, =1 {} other { dopo # tentativi}}.",
-      "exitCode": "Il comando è uscito con il codice {code}",
+      "exitCode": "Il comando è terminato con il codice di uscita {code}",
       "timedOut": "Il comando era ancora in esecuzione dopo {seconds} secondi ed è stato fermato{attempts, plural, =1 {} other { dopo # tentativi}}."
     }
   },
@@ -102,15 +102,15 @@
       "body": "È stato creato, ma la preparazione sul suo server non è mai terminata: {reason}"
     },
     "ready": {
-      "title": "Il database {name} è pronto",
-      "body": "La preparazione è terminata e accetta connessioni."
+      "title": "Database {name} pronto",
+      "body": "La preparazione è terminata e il database accetta connessioni."
     }
   },
   "backups": {
     "failed": "Backup di {label} non riuscito",
     "missed": {
       "title": "Backup pianificato di {label} saltato",
-      "body": "Al suo orario {why, select, down {non era in esecuzione, quindi non è stato salvato nulla. Quando è di nuovo in esecuzione, il prossimo parte come previsto.} restore {era in corso un ripristino. Il prossimo parte come previsto.} other {era ancora in corso un altro backup. Il prossimo parte come previsto.}}"
+      "body": "{why, select, down {All'orario previsto non c'era nulla in esecuzione, quindi non è stato salvato nulla. Dopo il prossimo avvio, il backup successivo parte come previsto.} restore {All'orario previsto era in corso un ripristino. Il prossimo backup parte come previsto.} other {All'orario previsto era ancora in corso un altro backup. Il prossimo parte come previsto.}}"
     },
     "done": {
       "title": "Backup di {label} completato",
@@ -118,16 +118,16 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# backup interrotto} other {# backup interrotti}}",
-      "body": "{brand} si è riavviato mentre erano in corso. Sono segnati come non riusciti."
+      "body": "{brand} si è riavviato prima della fine. L'esito è segnato come non riuscito."
     },
     "restoreFailed": "Ripristino di {label} non riuscito",
-    "restoreInterrupted": "Il pannello si è riavviato prima della fine del ripristino. Ripeti il ripristino.",
+    "restoreInterrupted": "Il pannello si è riavviato prima della fine del ripristino. Ripristina di nuovo il backup.",
     "restored": {
       "title": "Ripristino di {label} completato",
       "body": "I dati sono di nuovo al loro posto."
     },
     "leftover": {
-      "title": "Backup rimasti",
+      "title": "Backup residui",
       "body": "Impossibile rimuovere da {destination} i backup di un team eliminato: {error}. Elimina a mano quello che resta in {prefix}.",
       "appBody": "Impossibile rimuovere da {destination} i backup di un'App eliminata: {error}. Elimina a mano quello che resta in {prefix}."
     }
@@ -146,7 +146,7 @@
       "body": "Il server ha smesso di rispondere."
     },
     "refused": {
-      "title": "{name} è stato rifiutato",
+      "title": "Il server {name} è stato rifiutato",
       "body": "Il server non ha presentato l'identità di cui {brand} si fida."
     },
     "agentTooOld": {
@@ -159,7 +159,7 @@
     },
     "high": {
       "title": "{server}: {metric, select, cpu {CPU} mem {memoria} other {disco}} al {value}%",
-      "disk": "{used} usati su {total}. Quando è pieno i deploy iniziano a fallire.",
+      "disk": "In uso {used} di {total}. Quando è pieno i deploy iniziano a fallire.",
       "body": "Sopra il {limit}% negli ultimi cinque minuti."
     },
     "normal": {
@@ -167,27 +167,27 @@
       "body": "Ora al {value}%."
     },
     "cleanupFailed": "Pulizia non riuscita su {name}",
-    "leftovers": "Resti dopo un'eliminazione",
+    "leftovers": "Residui dopo un'eliminazione",
     "startGivenUp": {
-      "title": "{name} non è ripartito",
-      "body": "{brand} ha provato per 24 ore ad avviare {name} di {team} su {server} dopo la fine della sospensione, e ha smesso. Resta fermo finché qualcuno non lo avvia. Ultimo errore: {reason}"
+      "title": "Impossibile riavviare {name}",
+      "body": "{brand} ha provato per 24 ore ad avviare {name} di {team} su {server} dopo la fine della sospensione, poi ha smesso. Ora serve un avvio manuale. Ultimo errore: {reason}"
     },
     "portsNotMoved": {
       "title": "Porte ancora su {address}",
-      "body": "{brand} ha ripreso {address} su {server}, ma non è riuscito a spostare tutte le porte. Non va a nessuno finché quelle App e quei database non fanno di nuovo un deploy o un avvio, o vengono eliminati."
+      "body": "{brand} ha ripreso {address} su {server}, ma non è riuscito a liberarne tutte le porte. L'indirizzo resta non assegnato finché quelle App e quei database non vengono avviati di nuovo, eliminati o non se ne rifà il deploy."
     }
   },
   "domains": {
     "drift": {
       "title": "{name} non punta più qui",
-      "pending": "Non viene più risolto. Il traffico e i rinnovi dei certificati non funzioneranno.",
+      "pending": "Il DNS non risponde più per questo dominio. Il traffico e i rinnovi dei certificati non funzioneranno.",
       "stray": "Il suo record {type} ora punta a {address}, non al server di {app}.",
       "elsewhere": "Il suo DNS ora risponde con un indirizzo che non è il server di {app}."
     },
     "certificate": {
       "expired": "Il certificato per {subject} è scaduto",
       "expiring": "Il certificato per {subject} scade tra {days, plural, one {# giorno} other {# giorni}}",
-      "body": "Nessuno rinnova in automatico un certificato tuo. Carica quello rinnovato e sostituirà questo."
+      "body": "Un certificato caricato da te non si rinnova automaticamente. Carica quello rinnovato e sostituirà questo."
     }
   },
   "git": {
@@ -208,12 +208,12 @@
   },
   "security": {
     "failedLogins": {
-      "title": "Tentativi di accesso falliti ripetuti",
+      "title": "Ripetuti tentativi di accesso non riusciti",
       "body": "Diversi accessi per {subject} sono stati rifiutati negli ultimi dieci minuti."
     },
     "updates": {
       "title": "{count, plural, one {Aggiornamento di sicurezza} other {Aggiornamenti di sicurezza}} per {name}",
-      "body": "{count, plural, one {# aggiornamento di sicurezza} other {# aggiornamenti di sicurezza}} da applicare{exploited, plural, =0 {.} one {, # già usato in attacchi.} other {, # già usati in attacchi.}}"
+      "body": "{count, plural, one {# aggiornamento di sicurezza} other {# aggiornamenti di sicurezza}} da applicare{exploited, plural, =0 {.} one {, # per una falla già sfruttata in attacchi.} other {, # per falle già sfruttate in attacchi.}}"
     }
   },
   "updates": {
@@ -226,7 +226,7 @@
       "body": "Questa istanza è alla {current}."
     },
     "updated": {
-      "title": "{product} si è aggiornato alla {version}",
+      "title": "{product} si è aggiornato automaticamente alla {version}",
       "body": "Era alla {previous}."
     },
     "held": {
@@ -234,7 +234,7 @@
       "body": "Apri la scheda Aggiornamenti per installarlo."
     },
     "didNotTake": {
-      "title": "L'aggiornamento automatico alla {version} non è andato a buon fine",
+      "title": "L'aggiornamento automatico alla {version} non è riuscito",
       "body": "{reason} {product} riprova la notte successiva.",
       "reason": "La nuova versione non si è avviata."
     }
@@ -256,31 +256,31 @@
     "poweredBy": "Powered by {product}",
     "test": {
       "subject": "Email di prova da {brand}",
-      "body": "Questa è una prova da {brand}. Se la stai leggendo, le impostazioni email funzionano."
+      "body": "Questa è una prova da {brand}. Se la stai leggendo, le impostazioni delle email funzionano."
     },
     "activation": {
       "subject": "Scegli la tua password per {brand}",
-      "body": "Ciao {name},\n\nIl tuo account su {brand} è pronto. Apri questo link per scegliere una password e accedere:\n\n{url}\n\nIl link dura 7 giorni e funziona una sola volta. Se smette di funzionare, chiedine uno nuovo."
+      "body": "Ciao {name},\n\nil tuo account su {brand} è pronto. Apri questo link per scegliere una password e accedere:\n\n{url}\n\nIl link dura 7 giorni e funziona una sola volta. Se smette di funzionare, chiedine uno nuovo."
     }
   },
   "extensions": {
     "paused": {
       "title": "L'estensione {name} è in pausa",
-      "body": "Continuava a fallire, quindi {brand} ha smesso di eseguirla. Più tardi riprova da sola, oppure puoi riattivarla subito."
+      "body": "Continuava a dare errori, quindi {brand} ha smesso di eseguirla. Più tardi {brand} riproverà automaticamente, oppure puoi riattivarla subito."
     },
     "logFull": {
       "title": "Il log delle estensioni supera 1 GB",
-      "body": "Ci restano solo decisioni importanti e {brand} non le cancella mai, quindi continua a crescere. Le estensioni continuano a funzionare."
+      "body": "Ormai contiene solo decisioni importanti, che {brand} non elimina mai, quindi continua a crescere. Le estensioni continuano a funzionare."
     }
   },
   "teamUsage": {
     "disk": {
-      "title": "Il tuo team sta finendo lo spazio su disco",
-      "body": "Ha usato almeno l'80% dello spazio su disco del suo piano. Elimina ciò che non ti serve più, oppure chiedi un piano più grande."
+      "title": "Il tuo team ha quasi esaurito lo spazio su disco",
+      "body": "Ha usato almeno l'80% dello spazio su disco del suo piano. Elimina ciò che non ti serve più, oppure chiedi un piano superiore."
     },
     "backup": {
-      "title": "Il tuo team sta finendo lo spazio per i backup",
-      "body": "Ha usato almeno l'80% dello spazio per i backup del suo piano. Elimina i backup che non ti servono più, oppure chiedi un piano più grande."
+      "title": "Il tuo team ha quasi esaurito lo spazio per i backup",
+      "body": "Ha usato almeno l'80% dello spazio per i backup del suo piano. Elimina i backup che non ti servono più, oppure chiedi un piano superiore."
     },
     "limit": {
       "body": "Ha usato almeno l'80% del suo limite di disco. Elimina ciò che non ti serve più, oppure chiedi più spazio a un amministratore."

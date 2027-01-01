@@ -5,8 +5,8 @@
     "system": "System und genutzte Images",
     "free": "Frei",
     "cleanableSub": "Alte Images und Build-Cache.",
-    "systemSub": "{brand}, das Betriebssystem und das, worauf Apps laufen",
-    "measuring": "Messe, was die Festplatte belegt.",
+    "systemSub": "{brand}, das Betriebssystem und alles, was Apps zum Laufen brauchen",
+    "measuring": "Es wird gemessen, was die Festplatte belegt.",
     "unknown": "Dieser Server kann noch nicht sagen, was seine Festplatte belegt.",
     "measuredNow": "Gerade eben gemessen.",
     "measuredAgo": "Vor {min} min gemessen.",
@@ -15,15 +15,15 @@
     "used": "belegt"
   },
   "cleanup": {
-    "tip": "{brand} macht das jede Nacht und wenn die Festplatte voll wird. Es entfernt jedes ungenutzte Image und jeden Build-Cache auf diesem Server, ob von {brand} oder nicht.",
+    "tip": "{brand} macht das jede Nacht und wenn die Festplatte voll wird. Es entfernt alle ungenutzten Images und Build-Caches auf diesem Server, ob von {brand} oder nicht.",
     "button": "Aufräumen"
   },
   "noData": "Keine Daten",
   "saveMetrics": {
     "label": "Metriken auf dem Server speichern",
     "options": "Monitoring-Optionen",
-    "hint": "Behält die Diagramme, wenn du die Seite neu lädst. Wenn ausgeschaltet, beginnen sie jedes Mal leer.",
-    "requires": "Erfordert die Berechtigung {permission}"
+    "hint": "So bleiben die Diagramme, wenn du die Seite neu lädst. Wenn ausgeschaltet, sind sie danach jedes Mal leer.",
+    "requires": "Erfordert die Berechtigung „{permission}“"
   },
   "picker": {
     "label": "Server",
@@ -76,13 +76,13 @@
     "sent": "Gesendet",
     "tabs": "Metrik",
     "trend": "Verlauf von {label}",
-    "overTime": "{label} über die Zeit"
+    "overTime": "{label} im Zeitverlauf"
   },
   "live": {
     "window": "Zeitfenster des Diagramms",
     "last": "Letzte {window}",
     "stale": "Antwortet nicht - Daten bis {time}",
-    "streaming": "Live · wird gestreamt"
+    "streaming": "Live · wird übertragen"
   },
   "chart": {
     "noSample": "hier wurde kein Messwert aufgezeichnet",
@@ -93,33 +93,33 @@
   "fleet": {
     "server": "Server",
     "agentOutdated": "Agent veraltet",
-    "dockerStatsTip": "Dieser Server misst über docker stats, was ihn mehr CPU kostet. Das nächste Update von {brand} stellt das meist wieder um.",
-    "dockerStatsLabel": "Messung über docker stats, der langsamere Weg",
+    "dockerStatsTip": "Dieser Server misst die Auslastung über docker stats, was mehr CPU kostet. Das nächste Server-Update durch {brand} behebt das meist.",
+    "dockerStatsLabel": "Misst über docker stats, den langsameren Weg",
     "cpuTrend": "CPU-Verlauf von {name}"
   },
   "container": {
     "liveUsage": "Live-Auslastung",
     "unsupportedTitle": "Wartet auf ein Server-Update",
-    "unsupported": "Der Server {kind, select, app {dieser App} other {dieser Datenbank}} nutzt eine ältere Version, die keine Auslastung meldet. {brand} aktualisiert ihn von selbst, danach füllt sich dieser Tab.",
+    "unsupported": "Auf dem Server {kind, select, app {dieser App} other {dieser Datenbank}} läuft eine ältere Version, die keine Auslastung meldet. {brand} aktualisiert ihn von selbst, danach füllt sich dieser Tab.",
     "noMetricsTitle": "Noch keine Metriken",
-    "noMetrics": "Für {kind, select, app {diese App} other {diese Datenbank}} ist nichts angekommen. Metriken erscheinen, sobald ihr Server meldet - bleibt es so, prüfe den Server auf der Seite Server.",
-    "collectingTitle": "Wird gesammelt",
-    "collecting": "Wartet auf die erste Messung von diesem Server.",
+    "noMetrics": "Für {kind, select, app {diese App} other {diese Datenbank}} ist noch nichts angekommen. Metriken erscheinen, sobald der Server sie meldet - bleibt es dabei, prüfe ihn auf der Seite „Server“.",
+    "collectingTitle": "Metriken werden gesammelt",
+    "collecting": "Die erste Messung von diesem Server steht noch aus.",
     "notRunningTitle": "Läuft nicht",
-    "notRunning": "{kind, select, app {Diese App} other {Diese Datenbank}} läuft nicht, es gibt also nichts zu messen. Starte sie, um hier die Live-Auslastung zu sehen.",
-    "unavailable": "Gerade keine Messwerte von {names}, die Summen lassen {count, plural, one {sie} other {sie}} also weg."
+    "notRunning": "{kind, select, app {Diese App} other {Diese Datenbank}} läuft nicht, daher gibt es nichts zu messen. Starte sie, um hier die Live-Auslastung zu sehen.",
+    "unavailable": "Gerade kommen keine Messwerte von {names}, daher {count, plural, one {fehlt dieser Wert} other {fehlen diese Werte}} in den Summen."
   },
   "status": {
     "help": {
-      "offline": "Die Maschine ist aus oder hat die Internetverbindung verloren. Starte sie oder verbinde sie neu: Sie meldet sich von selbst wieder.",
+      "offline": "Die Maschine ist aus oder hat keine Internetverbindung. Starte sie oder verbinde sie wieder: Danach ist sie von selbst wieder online.",
       "disk": "Ein Admin öffnet den Server, wählt <strong>Festplatte</strong> und klickt auf <strong>Aufräumen</strong>. Noch voll? Entferne Daten, die du nicht mehr brauchst, oder vergrößere die Festplatte.",
-      "memory": "Öffne den Server und wähle <strong>Arbeitsspeicher</strong>, um die App zu finden. Gib ihr ein RAM-Limit, verschiebe sie auf einen anderen Server oder füge Arbeitsspeicher hinzu.",
-      "cpu": "Ein Build lastet ihn eine Minute aus. Hält es an, öffne den Server und wähle <strong>CPU</strong>, um die App zu finden, und begrenze oder verschiebe sie dann."
+      "memory": "Öffne den Server und wähle <strong>Arbeitsspeicher</strong>, um die App zu finden. Gib ihr ein RAM-Limit, verschiebe sie auf einen anderen Server oder erweitere den Arbeitsspeicher.",
+      "cpu": "Ein Build kann einen Server eine Minute lang auslasten. Hält es an, öffne den Server, wähle <strong>CPU</strong>, um die App zu finden, und begrenze oder verschiebe sie."
     },
     "problems": {
       "offline": "{name} ist offline",
-      "disk": "{name} hat kaum noch Festplattenplatz",
-      "memory": "{name} hat wenig Arbeitsspeicher",
+      "disk": "{name} hat kaum noch Speicherplatz",
+      "memory": "{name} hat kaum noch Arbeitsspeicher",
       "cpu": "{name} ist stark ausgelastet"
     },
     "allFine": "Alle Server sind in Ordnung",
@@ -132,15 +132,15 @@
   },
   "page": {
     "title": "Monitoring",
-    "description": "CPU, Arbeitsspeicher, Festplatte und Netzwerk in Echtzeit über alle deine Server.",
-    "outsideDescription": "Deine Rolle gibt nur Zugriff auf einen Teil dieses Teams. Server gehören dem ganzen Team, daher siehst du sie hier nicht."
+    "description": "CPU, Arbeitsspeicher, Festplatte und Netzwerk all deiner Server in Echtzeit.",
+    "outsideDescription": "Deine Rolle gilt nur für einen Teil dieses Teams. Server gehören dem ganzen Team, daher siehst du sie hier nicht."
   },
   "dashboard": {
     "noServersTitle": "Noch keine Server",
     "noServers": "Füge einen Server hinzu, um CPU, Arbeitsspeicher, Festplatte und Netzwerk live zu sehen.",
     "noLiveTitle": "Keine Live-Metriken",
     "provisioning": "Dieser Server wird noch eingerichtet. Metriken erscheinen, sobald sein Server-Agent online ist.",
-    "nothingYet": "Von diesem Server ist noch nichts angekommen. Metriken erscheinen, sobald er zu melden beginnt.",
+    "nothingYet": "Von diesem Server ist noch nichts angekommen. Metriken erscheinen, sobald er sie meldet.",
     "upDays": "{count, plural, one {Läuft seit # Tag} other {Läuft seit # Tagen}}",
     "upHours": "{count, plural, one {Läuft seit # Stunde} other {Läuft seit # Stunden}}",
     "upMinutes": "Läuft seit {count} min"
@@ -164,7 +164,7 @@
       "lastDay": "Letzter Tag",
       "lastDays": "{count, plural, one {Letzter Tag} other {Letzte # Tage}}",
       "range": "Zeitraum",
-      "needsUpdate": "Logs nach Zeitraum filtern kommt mit dem nächsten Update dieses Servers, das {brand} von selbst installiert",
+      "needsUpdate": "Logs nach Zeitraum filtern kannst du nach dem nächsten Update dieses Servers, das {brand} von selbst installiert",
       "showTimestamps": "Zeitstempel anzeigen",
       "format": "Format",
       "formatLabel": "Zeitstempel-Format",
@@ -178,11 +178,11 @@
     "openInTab": "{name} in neuem Tab öffnen",
     "chooserTitle": "Welche Logs möchtest du sehen?",
     "chooserDescription": "Wähle eine App oder Datenbank, um ihre Ausgabe live zu verfolgen.",
-    "emptyTitle": "Noch keine Logs zu lesen",
+    "emptyTitle": "Noch keine Logs",
     "emptyDescription": "Deploye eine App oder lege eine Datenbank an, dann erscheinen ihre Logs hier."
   },
   "console": {
-    "distroless": "! Hier gibt es keine Shell. Befehle laufen als direkter exec: Das erste Wort ist das Binary, der Rest sind wörtliche Argumente - keine Pipes, Globs, Umleitungen oder Builtins.",
+    "distroless": "! Hier gibt es keine Shell. Befehle laufen direkt per exec: Das erste Wort ist das Binary, der Rest sind wörtliche Argumente - keine Pipes, kein Globbing, keine Umleitungen oder Builtins.",
     "attach": {
       "connecting": "verbindet",
       "live": "verbunden",
@@ -195,15 +195,15 @@
     "appTag": "app",
     "clear": "Leeren",
     "connected": "Verbunden mit {name} ({image})",
-    "hint": "Gib einen Befehl ein oder 'exit', um die Sitzung zu schließen.",
+    "hint": "Gib einen Befehl ein oder 'exit', um die Sitzung zu beenden.",
     "shellTip": "Führt jede Zeile in einer Shell aus, damit Pipes, Umleitungen und Builtins funktionieren. 'auto' führt sie direkt aus: Das erste Wort ist das Binary.",
     "shell": "Shell",
     "attachMode": "Attach",
-    "attachTip": "Verfolge den Hauptprozess (PID 1) live und tippe in sein stdin. Strg-C erreicht den Prozess; Trennen stoppt ihn nie.",
-    "attachDisabled": "Es läuft nichts, also gibt es keinen Prozess zum Verbinden.",
+    "attachTip": "Verfolge den Hauptprozess (PID 1) live und schreib in sein stdin. Strg-C geht an den Prozess; das Trennen stoppt ihn nie.",
+    "attachDisabled": "Es läuft nichts, daher gibt es keinen Prozess, mit dem du dich verbinden kannst.",
     "gate": {
       "title": "Konsole öffnen?",
-      "description": "Ein Live-Terminal in der laufenden App oder Datenbank. <strong>Befehle wirken wirklich.</strong>",
+      "description": "Ein Live-Terminal in der laufenden App oder Datenbank. <strong>Befehle werden wirklich ausgeführt.</strong>",
       "leave": "Seite verlassen",
       "understand": "Verstanden"
     }
@@ -226,11 +226,11 @@
       "showMore": "{count} weitere anzeigen"
     },
     "title": "Aktivität",
-    "description": "Ein Protokoll von allem, was in deinem Workspace passiert.",
+    "description": "Ein Log von allem, was in deinem Team passiert.",
     "noMatchTitle": "Keine passende Aktivität",
     "noneTitle": "Noch keine Aktivität",
-    "noMatch": "In diesem Zeitraum hat niemand so etwas getan. Erweitere die Filter, um mehr zu sehen.",
-    "none": "Wenn du Apps deployst, Datenbanken verwaltest und Mitglieder einlädst, erscheint hier alles.",
+    "noMatch": "In diesem Zeitraum gab es nichts Passendes. Erweitere die Filter, um mehr zu sehen.",
+    "none": "Hier erscheint alles, sobald du Apps deployst, Datenbanken verwaltest oder Mitglieder einlädst.",
     "types": {
       "deployment": "Deployments",
       "app": "Apps",
@@ -242,12 +242,12 @@
       "backup": "Backups",
       "s3": "Backup-Ziele",
       "cron": "Cronjobs",
-      "member": "Mitglieder und Rollen",
-      "security": "Tokens und 2FA",
+      "member": "Mitglieder & Rollen",
+      "security": "Tokens & 2FA",
       "server": "Server",
       "integration": "Integrationen",
       "instance": "Instanz-Einstellungen",
-      "cleanup": "Docker-Aufräumen",
+      "cleanup": "Docker aufräumen",
       "monitoring": "Monitoring",
       "mcp": "MCP-Zugriff",
       "extension": "Erweiterungen"
@@ -282,18 +282,18 @@
     "instanceOnly": "Nur die Instanz",
     "run": {
       "show": "Details",
-      "none": "Sie wurde beendet, bevor sie {brand} um etwas gebeten hat.",
+      "none": "Die Erweiterung endete, bevor sie etwas von {brand} angefragt hat.",
       "allowed": "Erlaubt",
       "denied": "Abgelehnt",
       "failure": {
         "crash": "Die Erweiterung ist abgestürzt.",
         "timeout": "Die Ausführung dauerte zu lange und wurde beendet.",
-        "memory": "Die Ausführung hat zu viel Speicher verbraucht und wurde beendet.",
+        "memory": "Die Ausführung hat zu viel Arbeitsspeicher verbraucht und wurde beendet.",
         "exception": "Die Ausführung wurde mit einem Fehler beendet."
       },
       "trigger": {
-        "ui": "{person} hat „{action}“ benutzt.",
-        "cron": "Von selbst gestartet, nach Zeitplan.",
+        "ui": "{person} hat „{action}“ verwendet.",
+        "cron": "Automatisch nach Zeitplan gestartet.",
         "event": "Nach „{action}“ gestartet.",
         "webhook": "Von außen aufgerufen, über „{action}“."
       },
@@ -302,7 +302,7 @@
         "team": "Status des Teams geändert"
       },
       "failed": "Fehlgeschlagen",
-      "unchanged": "Sie hat nichts geändert.",
+      "unchanged": "Die Ausführung hat nichts geändert.",
       "moreChanges": "{count, plural, one {und # weitere Änderung} other {und # weitere Änderungen}}"
     },
     "noneRuns": "Hier hat noch keine Erweiterung etwas getan.",

@@ -112,7 +112,7 @@ test("the link lands on the App's name, even when the name is also a word of the
   const en = localizeActivityText("en", "apps.created", { app: "Created" });
   assert.deepEqual(en, { message: "Created app Created", mentionAt: 12 });
   const it = localizeActivityText("it", "apps.created", { app: "web" });
-  assert.deepEqual(it, { message: "Creata l'App web", mentionAt: 13 });
+  assert.deepEqual(it, { message: "App web creata", mentionAt: 4 });
 });
 
 test("an entry names the extension that acted, beside the person (ADR-0053 §5)", async () => {
@@ -135,6 +135,6 @@ test("an entry names the extension that acted, beside the person (ADR-0053 §5)"
   assert.equal(by["Restarted api"].actorExtension, null);
   assert.equal(
     notifyText("it", "activity.byVia", { name: "Ada", extension: "uptime" }),
-    "Eseguito da Ada tramite uptime.",
+    "Azione di Ada tramite uptime.",
   );
 });

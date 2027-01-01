@@ -4,8 +4,8 @@
     "tooManyEntries": "Die Compose-Datei erzeugt beim Auflösen zu viele Einträge - schreib die YAML-Anker aus.",
     "invalid": "Ungültige docker-compose-Datei: {error}",
     "noServices": "Die Compose-Datei hat keine Dienste zum Deployen",
-    "cannotJoinProxy": "Der Dienst {service} kann dem Netzwerk des Proxys nicht beitreten",
-    "linkTimeout": "{host} hat zu lange nicht geantwortet.",
+    "cannotJoinProxy": "Der Dienst {service} kann nicht mit dem Netzwerk des Proxys verbunden werden",
+    "linkTimeout": "{host} hat zu lange für die Antwort gebraucht.",
     "linkUnreachable": "{brand} konnte {host} nicht erreichen.",
     "linkStatus": "{host} hat für {file} mit {status} geantwortet.",
     "linkTooLarge": "{file} ist zu groß (höchstens {max} KiB).",
@@ -15,26 +15,26 @@
     "linkBuilds": "Der Dienst „{service}“ wird aus dem Quellcode gebaut und braucht das Repository. Deploye stattdessen das Repository aus Git."
   },
   "nameClash": {
-    "message": "Auf `{claim}` antwortet in diesem Netzwerk schon {owner}, und die Verbindungen würden zwischen beiden aufgeteilt. Benenne es in {subject} um (den Dienst oder seinen `hostname:`) - `{free}` ist frei - oder wähle ein anderes Environment.",
+    "message": "Auf `{claim}` antwortet in diesem Netzwerk schon {owner}, und die Verbindungen würden zwischen beiden aufgeteilt. Ändere den Namen in {subject} (den Dienst oder seinen `hostname:`) - `{free}` ist frei - oder wähle ein anderes Environment.",
     "thisApp": "dieser App",
     "theDatabase": "der Datenbank"
   },
   "network": {
     "containerMode": "`network_mode: {value}` beim Dienst `{service}` teilt das Netzwerk eines anderen Dienstes und erreicht so jedes Netzwerk, in dem dieser ist. Nutze stattdessen das Netzwerk deines eigenen Environments.",
-    "modeFromVariable": "`network_mode` beim Dienst `{service}` kommt aus einer Variable. {brand} kann nicht erkennen, welches Netzwerk das meint, daher wird es abgelehnt - schreib den Wert in die Compose-Datei.",
-    "deploManaged": "`network_mode: {value}` beim Dienst `{service}` nennt ein Netzwerk, das {brand} verwaltet. Tritt stattdessen dem Netzwerk deines eigenen Environments bei - entferne `network_mode`, dann ist der Dienst schon darin.",
-    "nameFromVariable": "Das Netzwerk `{key}` bekommt seinen Namen aus einer Variable, daher kann {brand} nicht erkennen, welches Netzwerk es ist, bevor es läuft. Schreib den Namen in die Compose-Datei oder entferne `name:` und lass {brand} den Stack platzieren.",
+    "modeFromVariable": "`network_mode` beim Dienst `{service}` kommt aus einer Variable. {brand} kann nicht erkennen, welches Netzwerk gemeint ist, und lehnt den Wert deshalb ab - schreib ihn in die Compose-Datei.",
+    "deploManaged": "`network_mode: {value}` beim Dienst `{service}` nennt ein Netzwerk, das {brand} verwaltet. Nutze stattdessen das Netzwerk deines eigenen Environments - entferne `network_mode`, dann ist der Dienst schon darin.",
+    "nameFromVariable": "Das Netzwerk `{key}` bekommt seinen Namen aus einer Variable, daher kann {brand} vor dem Start nicht erkennen, welches Netzwerk gemeint ist. Schreib den Namen in die Compose-Datei oder entferne `name:`, dann wählt {brand} das Netzwerk.",
     "tenantName": "Das Netzwerk `{key}` bekäme einen Namen, der einem anderen Team oder einer anderen App gehört. Benenne es in der Compose-Datei um."
   },
   "panel": {
     "domainMissing": "Zum Veröffentlichen des {brand}-Panels ist eine Domain nötig",
     "backupEmpty": "Die Ersatzadresse des Panels darf nicht leer sein",
     "invalidHostname": "„{host}“ ist kein gültiger Hostname",
-    "noTarget": "{brand} weiß nicht, wohin sein Proxy das Panel auf diesem Server schicken soll"
+    "noTarget": "{brand} weiß nicht, wohin sein Proxy Anfragen an das Panel auf diesem Server leiten soll"
   },
   "proxy": {
-    "readOnlyMount": "Der Proxy dieses Servers bindet {mount} schreibgeschützt ein, daher kann {brand} {purpose, select, certificate {keine Zertifikatsdatei} other {die Route des Panels nicht}} hinzufügen. Mach diesen Pfad beschreibbar oder richte --providers.file.directory auf einen Ordner, in den {brand} eine Datei legen kann.",
-    "singleFile": "Der Proxy dieses Servers lädt eine einzelne Traefik-Konfigurationsdatei, daher kann {brand} {purpose, select, certificate {keine Zertifikatsdatei} other {die Route des Panels nicht}} daneben hinzufügen. Richte ihn stattdessen auf einen Ordner (--providers.file.directory).",
+    "readOnlyMount": "Der Proxy dieses Servers bindet {mount} schreibgeschützt ein, daher kann {brand} dort {purpose, select, certificate {keine Zertifikatsdatei} other {die Route des Panels nicht}} ablegen. Mach diesen Pfad beschreibbar oder setze --providers.file.directory auf einen Ordner, in dem {brand} eine Datei ablegen kann.",
+    "singleFile": "Der Proxy dieses Servers lädt nur eine einzelne Traefik-Konfigurationsdatei, daher kann {brand} {purpose, select, certificate {keine Zertifikatsdatei} other {die Route des Panels nicht}} daneben ablegen. Gib ihm stattdessen einen Ordner an (--providers.file.directory).",
     "traefikUnreadable": "Die Traefik-Konfiguration dieses Servers konnte nicht gelesen werden: {error}",
     "traefikNotCompose": "Die Traefik-Konfiguration dieses Servers ist keine Compose-Datei",
     "noTraefikService": "Die Traefik-Konfiguration dieses Servers enthält keinen Traefik-Dienst",
@@ -48,9 +48,9 @@
     "invalid": "Ungültiges Traefik-Label: {key}. Nutze für das Routing traefik.http, traefik.tcp oder traefik.udp.",
     "duplicate": "Doppeltes Traefik-Label: {key}",
     "tooLarge": "Traefik-Labels müssen in 64 KiB passen und dürfen keine Zeilenumbrüche oder Nullbytes enthalten",
-    "interpolated": "Schreib die Werte von Traefik-Labels direkt; nutze $$ für ein wörtliches Dollarzeichen. Umgebungsvariablen können die Berechtigungen des Proxys nicht ändern.",
-    "valueMissing": "Schreib einen Wert für das Traefik-Label {key}",
-    "anotherApps": "Der Traefik-Name `{name}` gehört einer anderen App oder einer Domain, die diese nicht mehr hat. Nimm einen Namen, der nicht mit `deplo-` beginnt."
+    "interpolated": "Schreib die Werte von Traefik-Labels direkt hinein; für ein Dollarzeichen schreibst du $$. Umgebungsvariablen können die Berechtigungen des Proxys nicht ändern.",
+    "valueMissing": "Gib einen Wert für das Traefik-Label {key} an",
+    "anotherApps": "Der Traefik-Name `{name}` gehört zu einer anderen App oder zu einer Domain, die diese App nicht mehr hat. Nimm einen Namen, der nicht mit `deplo-` beginnt."
   },
   "volumes": {
     "serviceMissing": "Das Volume „{volume}“ soll in den Compose-Dienst „{service}“ eingebunden werden, den diese Compose-Datei nicht definiert. Wähle unter Einstellungen → Speicher einen vorhandenen Dienst."

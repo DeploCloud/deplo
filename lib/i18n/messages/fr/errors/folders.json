@@ -5,9 +5,9 @@
     "required": "Le nom du dossier est obligatoire.",
     "tooLong": "Le nom du dossier doit faire {max} caractères au maximum."
   },
-  "intoItself": "Impossible de déplacer un dossier dans lui-même ou dans l'un de ses sous-dossiers",
+  "intoItself": "Un dossier ne peut pas être déplacé dans lui-même ni dans l'un de ses sous-dossiers",
   "reorderDenied": "Vous n'avez pas l'autorisation de réordonner les dossiers",
-  "nameClash": "`{name}` répond à la fois pour {first} et pour {second}, que ce déplacement place sur un même réseau. Renommez-le d'abord dans l'une des deux.",
+  "nameClash": "Le nom `{name}` est utilisé à la fois par {first} et par {second}, que ce déplacement place sur un même réseau. Changez-le d'abord d'un côté ou de l'autre.",
   "access": {
     "manageDenied": "Vous n'avez pas l'autorisation de gérer ce dossier",
     "permissionInFolder": "Vous n'avez pas l'autorisation « {permission} » dans ce dossier",

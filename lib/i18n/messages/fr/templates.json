@@ -1,5 +1,5 @@
 {
-  "title": "{brand} App Store",
+  "title": "App Store de {brand}",
   "template": "App",
   "lead": "{count, number} Apps, bases de données et services, en un clic chacun.",
   "allTemplates": "Toutes les Apps",
@@ -7,7 +7,7 @@
   "browseByCategory": "Parcourir par catégorie",
   "results": "{count, plural, one {# App} other {# Apps}}",
   "resultsFor": "{count, plural, one {# App} other {# Apps}} pour « {query} »",
-  "all": "Tous",
+  "all": "Toutes",
   "seeAll": "Tout voir",
   "inCollection": "{count, plural, one {# App} other {# Apps}} dans « {title} »",
   "scrollLeft": "Faire défiler vers la gauche",
@@ -43,12 +43,12 @@
   },
   "details": {
     "category": "Catégorie",
-    "developedBy": "Développé par",
+    "developedBy": "Développée par",
     "sourceCode": "Code source",
     "website": "Site web",
     "documentation": "Documentation",
-    "updated": "Mis à jour",
-    "added": "Ajouté",
+    "updated": "Mise à jour",
+    "added": "Ajoutée",
     "version": "Version"
   },
   "gallery": {
@@ -67,7 +67,7 @@
   },
   "composeLink": {
     "title": "Lancer le deploy d'un fichier compose depuis un lien",
-    "description": "L'assistant de nouvelle App s'ouvre avec lui, pour que vous puissiez le lire avant qu'il ne s'exécute.",
+    "description": "L'assistant de nouvelle App s'ouvre avec ce fichier, pour que vous puissiez le lire avant de l'exécuter.",
     "label": "Lien",
     "invalid": "Ce n'est pas un lien https vers un fichier compose."
   }

@@ -1,7 +1,7 @@
 {
   "picker": {
     "title": "Permissões",
-    "hint": "Cada ação que o {brand} pode restringir, uma permissão para cada. Marque exatamente o que esta função deve poder fazer - pesquise pelo que você quer que ela alcance.",
+    "hint": "Cada ação que o {brand} pode restringir é uma permissão. Marque exatamente o que esta função deve poder fazer - pesquise pelo que ela vai usar.",
     "granted": "{granted} de {total} concedidas",
     "clearAll": "Limpar tudo",
     "search": "Pesquisar permissões",
@@ -9,7 +9,7 @@
     "noMatch": "Nenhuma permissão corresponde à sua pesquisa.",
     "selectAll": "Selecionar tudo",
     "unselectAll": "Desmarcar tudo",
-    "outOfReach": "Fora de alcance",
+    "outOfReach": "Sem efeito",
     "instanceOnly": "Vale em todas as equipes: um administrador da instância a concede pessoa por pessoa, em Configurações → Usuários.",
     "sensitive": "Permissão sensível",
     "sensitiveTip": "Sensível: pode destruir dados ou entregar acesso. Conceda com cuidado.",
@@ -17,7 +17,7 @@
     "alwaysGrantedLabel": "{permission}, sempre concedida",
     "alwaysGrantedTip": "Sempre concedida: todo membro vê a equipe, então ela não pode ser retirada.",
     "matches": "{count, plural, one {# permissão corresponde a “{query}”.} other {# permissões correspondem a “{query}”.}}",
-    "notInPlan": "Não incluído no plano desta equipe",
+    "notInPlan": "Não incluída no plano desta equipe",
     "notAllowed": "Desativada para esta equipe"
   },
   "grants": {
@@ -26,11 +26,11 @@
   "categories": {
     "apps": {
       "label": "Apps",
-      "description": "Criar, fazer deploy e executar as Apps da equipe."
+      "description": "Criar, fazer deploy e executar os Apps da equipe."
     },
     "app-config": {
-      "label": "Configuração das Apps",
-      "description": "Onde uma App responde, como está configurada e do que é feita."
+      "label": "Configuração dos Apps",
+      "description": "Onde um App responde, como está configurado e do que é feito."
     },
     "organization": {
       "label": "Pastas e Projects",
@@ -46,11 +46,11 @@
     },
     "integrations": {
       "label": "Integrações e API",
-      "description": "Tudo com que o {brand} conversa em nome da equipe."
+      "description": "Tudo com que o {brand} se comunica em nome da equipe."
     },
     "observability": {
       "label": "Logs e monitoramento",
-      "description": "Ver o que as Apps e os bancos de dados da equipe estão fazendo."
+      "description": "Ver o que os Apps e os bancos de dados da equipe estão fazendo."
     },
     "team": {
       "label": "Administração da equipe",
@@ -65,8 +65,8 @@
     },
     "create_apps": {
       "label": "Criar Apps",
-      "description": "Adicionar uma App nova a partir de um repositório, de uma imagem, da App Store ou de um upload.",
-      "keywords": "nova app adicionar deploy origem modelo store app-store"
+      "description": "Adicionar um App novo a partir de um repositório, de uma imagem, da App Store ou de um upload.",
+      "keywords": "novo app adicionar deploy origem modelo store app-store"
     },
     "deploy_apps": {
       "label": "Fazer deploy de Apps",
@@ -75,32 +75,32 @@
     },
     "rollback_apps": {
       "label": "Fazer rollback de Apps",
-      "description": "Voltar uma App para um deploy anterior, sem novo build.",
+      "description": "Voltar um App para um deploy anterior, sem novo build.",
       "keywords": "rollback reverter versão anterior desfazer restaurar"
     },
     "control_apps": {
       "label": "Iniciar e parar Apps",
-      "description": "Iniciar, parar, reiniciar e recarregar uma App em execução.",
+      "description": "Iniciar, parar, reiniciar e recarregar um App em execução.",
       "keywords": "reiniciar recarregar ligar desligar ciclo de vida"
     },
     "configure_apps": {
       "label": "Configurar Apps",
-      "description": "Mudar o nome, o logo, a origem do deploy, as configurações de build, os volumes e os arquivos de configuração que eles montam, os limites de recursos e o deploy automático de uma App.",
+      "description": "Mudar o nome, o logo, a origem do deploy, as configurações de build, os volumes e os arquivos de configuração que eles montam, os limites de recursos e o deploy automático de um App.",
       "keywords": "configurações build renomear recursos volumes limites deploy automático"
     },
     "delete_apps": {
       "label": "Excluir Apps",
-      "description": "Excluir para sempre Apps e o histórico de deploys delas.",
+      "description": "Excluir para sempre Apps e o histórico de deploys deles.",
       "keywords": "remover destruir apagar"
     },
     "move_apps": {
       "label": "Mover e reordenar Apps",
-      "description": "Mover uma App para uma pasta, um Project ou outra equipe.",
+      "description": "Mover um App para uma pasta, um Project ou outra equipe.",
       "keywords": "organizar transferir arrastar mover"
     },
     "open_app_console": {
-      "label": "Abrir o console de uma App",
-      "description": "Executar um shell dentro de uma App em execução e se conectar ao processo dela.",
+      "label": "Abrir o console de um App",
+      "description": "Executar um shell dentro de um App em execução e se conectar ao processo dele.",
       "keywords": "terminal shell exec attach ssh"
     },
     "manage_previews": {
@@ -110,7 +110,7 @@
     },
     "manage_crons": {
       "label": "Gerenciar cron jobs",
-      "description": "Criar, editar e executar comandos agendados dentro de uma App ou banco de dados.",
+      "description": "Criar, editar e executar comandos agendados dentro de um App ou banco de dados.",
       "keywords": "cron agendar agendado tarefa job timer recorrente comando"
     },
     "ignore_security_updates": {
@@ -120,17 +120,17 @@
     },
     "manage_domains": {
       "label": "Gerenciar domínios",
-      "description": "Adicionar, verificar, rotear e remover domínios próprios, e escolher os certificados deles.",
+      "description": "Adicionar, verificar, rotear e remover domínios personalizados, e escolher os certificados deles.",
       "keywords": "dns url https tls certificado roteamento"
     },
     "manage_basic_auth": {
       "label": "Gerenciar a autenticação HTTP básica",
-      "description": "Colocar uma App atrás de um usuário e uma senha, antes que a requisição chegue a ela.",
+      "description": "Pedir um nome de usuário e uma senha antes que um App abra.",
       "keywords": "senha proteger acesso login bloqueio"
     },
     "manage_env": {
       "label": "Gerenciar variáveis de ambiente",
-      "description": "Adicionar, editar, importar e excluir as variáveis de uma App e as compartilhadas da equipe.",
+      "description": "Adicionar, editar, importar e excluir as variáveis de um App e as compartilhadas da equipe.",
       "keywords": "env variáveis segredos configuração compartilhadas"
     },
     "reveal_secrets": {
@@ -150,7 +150,7 @@
     },
     "delete_folders": {
       "label": "Excluir pastas",
-      "description": "Remover uma pasta (as Apps dela saem, não são excluídas).",
+      "description": "Remover uma pasta (os Apps dela saem, não são excluídos).",
       "keywords": "remover apagar"
     },
     "create_projects": {
@@ -210,7 +210,7 @@
     },
     "restore_backups": {
       "label": "Restaurar backups",
-      "description": "Restaurar um backup sobre uma App ou banco de dados ativo, substituindo os dados atuais.",
+      "description": "Restaurar um backup sobre um App ou banco de dados ativo, substituindo os dados atuais.",
       "keywords": "recuperar rollback importar sobrescrever"
     },
     "delete_backups": {
@@ -224,9 +224,9 @@
       "keywords": "bucket s3 servidor disco armazenamento remoto credenciais minio garage caminho chave de recuperação"
     },
     "manage_registries": {
-      "label": "Gerenciar registros de imagens",
-      "description": "Conectar e remover registros privados de imagens.",
-      "keywords": "docker ghcr imagem credenciais pull registro"
+      "label": "Gerenciar registries de imagens",
+      "description": "Conectar e remover registries privados de imagens.",
+      "keywords": "docker ghcr imagem credenciais pull registry registro"
     },
     "manage_git": {
       "label": "Gerenciar conexões Git",
@@ -240,7 +240,7 @@
     },
     "manage_mcp": {
       "label": "Conectar agentes de IA",
-      "description": "Deixar os próprios agentes de IA comandarem esta equipe por MCP. Desligar o MCP para a equipe toda é uma configuração da equipe.",
+      "description": "Deixar os próprios agentes de IA comandarem esta equipe por MCP. Desativar o MCP para a equipe toda é uma configuração da equipe.",
       "keywords": "mcp ia ai agente assistente llm claude cursor copilot chatgpt gemini"
     },
     "manage_notifications": {
@@ -249,7 +249,7 @@
       "keywords": "alertas email webhook discord slack"
     },
     "view_logs": {
-      "label": "Ver logs",
+      "label": "Ver os logs",
       "description": "Ler os logs de execução e de build de Apps e bancos de dados.",
       "keywords": "saída stdout stderr build execução tail"
     },
@@ -264,8 +264,8 @@
       "keywords": "histórico retenção salvar métricas configurações"
     },
     "view_activity": {
-      "label": "Ver o registro de atividades",
-      "description": "Ler o rastro do que cada pessoa da equipe fez.",
+      "label": "Ver o registro de atividade",
+      "description": "Ler o histórico do que cada pessoa da equipe fez.",
       "keywords": "auditoria histórico eventos rastro atividade"
     },
     "manage_members": {

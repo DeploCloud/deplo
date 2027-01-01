@@ -2,21 +2,21 @@
   "git": {
     "page": {
       "title": "Git",
-      "description": "Verbinde die Hosts, auf denen dein Code liegt, für Importe und automatische Deployments."
+      "description": "Verbinde die Git-Hosts, auf denen dein Code liegt, für Importe und Auto-Deploys."
     },
     "connect": "Verbinden",
     "working": "{name} funktioniert",
     "sampleApp": "{brand} GitHub App",
     "sampleAccount": "konto",
     "emptyTitle": "Kein Git-Host verbunden",
-    "emptyDescription": "Verbinde einen Host, und seine Repositorys lassen sich importieren und bei jedem Push deployen.",
+    "emptyDescription": "Verbinde einen Git-Host. Dann kannst du seine Repositorys importieren und bei jedem Push deployen.",
     "removeAppTitle": "GitHub App entfernen?",
-    "removeAppDescription": "Apps, die über diese GitHub App deployen, deployen nicht mehr bei jedem Push, und private Klone scheitern, bis du sie neu verbindest.",
+    "removeAppDescription": "Apps, die über diese GitHub App deployt werden, reagieren nicht mehr auf Pushes, und private Klone schlagen fehl, bis du sie neu verbindest.",
     "appRemoved": "GitHub App entfernt",
     "removeTitle": "Diese Verbindung entfernen?",
-    "removeUsed": "{count, plural, one {<strong># App</strong> deployt darüber.} other {<strong># Apps</strong> deployen darüber.}}",
-    "removeUnused": "Private Klone darüber scheitern, bis du sie erneut verbindest.",
-    "removeConsequence": "Pushes lösen kein Deployment mehr aus, und private Klone scheitern, bis du das Repository in jeder App neu auswählst.",
+    "removeUsed": "{count, plural, one {<strong># App</strong> wird darüber deployt.} other {<strong># Apps</strong> werden darüber deployt.}}",
+    "removeUnused": "Private Klone darüber schlagen fehl, bis du sie neu verbindest.",
+    "removeConsequence": "Pushes lösen kein Deployment mehr aus, und private Klone schlagen fehl, bis du das Repository in jeder App neu auswählst.",
     "removed": "Verbindung entfernt",
     "manage": "Verwalten",
     "installations": "{count, plural, one {# Installation} other {# Installationen}}",
@@ -29,14 +29,14 @@
     "failingFallback": "Der Anbieter hat das gespeicherte Token abgelehnt.",
     "replaceToken": "Token ersetzen",
     "tokenMissingAccess": "Diesem Token fehlen Rechte auf {name}",
-    "tokenMissingNote": "Erstelle ein neues Token mit diesen Häkchen und tausche es hier aus.",
+    "tokenMissingNote": "Erstelle ein neues Token, bei dem diese Rechte angehakt sind, und füge es hier ein.",
     "checked": "Geprüft {when}",
     "connected": "Verbunden",
-    "tokenExpires": "Token läuft ab am {date}",
-    "ownNetwork": "In deinem eigenen Netz",
+    "tokenExpires": "Token läuft am {date} ab",
+    "ownNetwork": "In deinem eigenen Netzwerk",
     "saved": "Verbindung gespeichert",
     "editTitle": "Verbindung bearbeiten",
-    "editDescription": "Benenne sie um oder füge ein neues Token ein, um das gespeicherte zu ersetzen. Bleibt das Feld leer, gilt das aktuelle.",
+    "editDescription": "Benenne sie um oder füge ein neues Token ein, um das gespeicherte zu ersetzen. Lass das Token-Feld leer, um das aktuelle zu behalten.",
     "name": "Name",
     "username": "Benutzername",
     "newToken": "Neues Zugriffstoken",
@@ -44,15 +44,15 @@
     "connectDialog": {
       "connected": "Anbieter verbunden",
       "title": "{provider} verbinden",
-      "description": "Füge einmal ein Token ein. Jede App in diesem Team kann damit deployen.",
+      "description": "Füge einmal ein Token ein. Danach kann jede App in diesem Team von dort deployt werden.",
       "address": "Adresse",
-      "addressInfo": "Die Adresse, die du im Browser öffnest, nicht die API-Adresse. Aus einer reinen Domain wird https://.",
-      "usernameInfo": "Das Konto, zu dem das Token gehört. Lass den vorgeschlagenen Wert, außer dein Anbieter sagt etwas anderes.",
+      "addressInfo": "Die Adresse, die du im Browser öffnest, nicht die API-Adresse. Ohne http:// oder https:// wird https:// verwendet.",
+      "usernameInfo": "Das Konto, zu dem das Token gehört. Behalte den vorgeschlagenen Wert, außer dein Anbieter verlangt einen anderen.",
       "token": "Zugriffstoken",
       "needs": "Braucht {scopes}.",
       "createOne": "Eins erstellen",
-      "privateTitle": "Dieser Git-Server ist in meinem eigenen Netz",
-      "privateHint": "Erlaubt eine private Adresse wie 10.0.0.5 oder einen Hostnamen, der auf eine zeigt. Standardmäßig aus, damit eine vertippte Adresse nicht in dein Netz gelangt."
+      "privateTitle": "Dieser Git-Server ist in meinem eigenen Netzwerk",
+      "privateHint": "Erlaubt eine private Adresse wie 10.0.0.5 oder einen Hostnamen, der auf eine zeigt. Standardmäßig aus, damit eine vertippte Adresse nicht in dein Netzwerk führt."
     },
     "callback": {
       "connected": "GitHub App verbunden",
@@ -65,9 +65,9 @@
     "description": "Image-Registries, aus denen Images geladen und in die sie hochgeladen werden.",
     "add": "Registry hinzufügen",
     "emptyTitle": "Keine Registry verbunden",
-    "emptyDescription": "Verbinde eine, und ihre privaten Images lassen sich deployen, mit den Zugangsdaten hier gespeichert.",
+    "emptyDescription": "Verbinde eine Registry. Dann kannst du ihre privaten Images deployen, und die Zugangsdaten bleiben hier gespeichert.",
     "removeTitle": "Registry entfernen?",
-    "removeDescription": "Deployments mit privaten Images aus dieser Registry können sich nicht mehr anmelden.",
+    "removeDescription": "Deployments können private Images aus dieser Registry nicht mehr laden.",
     "removed": "Registry entfernt",
     "adding": "Registry wird hinzugefügt",
     "added": "Registry hinzugefügt",
@@ -75,7 +75,7 @@
     "name": "Name",
     "namePlaceholder": "Meine Registry",
     "type": "Typ",
-    "typeInfo": "Der Anbieter der Registry. Die Auswahl setzt den Standard-Host und einen passenden Beispiel-Benutzernamen.",
+    "typeInfo": "Der Anbieter der Registry. Deine Auswahl setzt den Standard-Host und einen passenden Platzhalter für den Benutzernamen.",
     "host": "Registry-Host",
     "hostInfo": "Hostname der Registry, bei der du dich anmeldest, etwa <code>ghcr.io</code>. Leer lassen für den Standard-Host des gewählten Anbieters.",
     "username": "Benutzername",
@@ -93,10 +93,10 @@
       "generic": "Passwort oder Zugriffstoken"
     },
     "secretInfo": {
-      "ghcr": "Ein <strong>klassisches</strong> persönliches Zugriffstoken mit dem Scope <code>read:packages</code>. Ein Fine-grained-Token oder ein Kontopasswort kann nichts laden.",
+      "ghcr": "Ein <strong>klassisches</strong> persönliches Zugriffstoken mit dem Scope <code>read:packages</code>. Mit einem Fine-grained-Token oder dem Kontopasswort lassen sich keine Images laden.",
       "dockerhub": "Ein Zugriffstoken mit Read-Berechtigung, erstellt in deinen Docker-Hub-Kontoeinstellungen. Nutze es statt deines Passworts.",
-      "gitlab": "Ein Deploy-Token mit dem Scope <code>read_registry</code>, mit dem Benutzernamen, den GitLab beim Erstellen angezeigt hat.",
-      "generic": "Was diese Registry für reine Lesezugriffe ausgibt: ein Robot-Konto, ein IAM-Token oder ein Passwort."
+      "gitlab": "Ein Deploy-Token mit dem Scope <code>read_registry</code> und dem Benutzernamen, den GitLab beim Erstellen angezeigt hat.",
+      "generic": "Was diese Registry für den reinen Lesezugriff ausstellt: ein Robot-Konto, ein IAM-Token oder ein Passwort."
     }
   },
   "notifications": {
@@ -117,10 +117,10 @@
     "name": "Name",
     "sending": "Wird gesendet",
     "sendTest": "Test senden",
-    "saveToTest": "Zum Testen zuerst speichern",
+    "saveToTest": "Speichere zuerst, um zu testen",
     "saving": "Wird gespeichert",
     "removeTitle": "Kanal entfernen?",
-    "removeDescription": "{name} erhält keine Warnungen mehr, und die Einstellungen dafür werden gelöscht.",
+    "removeDescription": "{name} erhält keine Warnungen mehr, und die Einstellungen werden gelöscht.",
     "thisChannel": "Dieser Kanal",
     "removed": "Kanal entfernt",
     "needsSetup": "Muss eingerichtet werden",
@@ -129,11 +129,11 @@
     "channels": {
       "discord": "Postet über einen eingehenden Webhook in einen Kanal.",
       "slack": "Postet über einen eingehenden Webhook in einen Kanal.",
-      "telegram": "Sendet über einen mit BotFather erstellten Bot an einen Chat.",
+      "telegram": "Sendet an einen Chat über einen Bot, den du mit BotFather erstellt hast.",
       "msteams": "Postet über einen Power-Automate-Workflow in einen Kanal.",
       "email": "Über deinen eigenen SMTP-Server oder einen Resend-Schlüssel.",
-      "webhook": "Sendet einen kleinen JSON-Body per POST an eine URL deiner Wahl.",
-      "push": "Warnungen auf den Telefonen und Browsern, die du einschaltest."
+      "webhook": "Sendet per POST einen kleinen JSON-Body an eine URL deiner Wahl.",
+      "push": "Warnungen auf den Smartphones und Browsern, die du einschaltest."
     },
     "kind": {
       "discord": "Discord",
@@ -145,12 +145,12 @@
       "push": "Browser-Push"
     },
     "push": {
-      "insecure": "Browser-Push braucht dieses Panel über https",
-      "blocked": "Dein Browser hat Benachrichtigungen für diese Seite blockiert"
+      "insecure": "Browser-Push funktioniert nur, wenn dieses Panel über https läuft",
+      "blocked": "Dein Browser hat Benachrichtigungen für diese Website blockiert"
     },
     "config": {
-      "stored": "Gespeichert: leer lassen, um es zu behalten",
-      "pushHint": "Nichts einzurichten. Beim Einschalten fragt dieser Browser einmal pro Gerät um Erlaubnis.",
+      "stored": "Gespeichert - leer lassen, um es zu behalten",
+      "pushHint": "Hier gibt es nichts einzurichten. Beim Einschalten bittet dieser Browser einmal pro Gerät um Erlaubnis.",
       "sendTo": "Warnungen senden an",
       "transport": "Versand",
       "smtpServer": "SMTP-Server",
@@ -172,7 +172,7 @@
     }
   },
   "alerts": {
-    "hint": "Alles, worüber {brand} dich informieren kann. Hake an, was eine Unterbrechung wert ist; der Rest bleibt in Aktivität.",
+    "hint": "Alles, worüber {brand} dich informieren kann. Hake an, wofür du gestört werden willst - der Rest bleibt unter „Aktivität“.",
     "title": "Warnungen",
     "resetDefaults": "Auf Standard zurücksetzen",
     "categories": {
@@ -189,7 +189,7 @@
         "label": "Datenbanken"
       },
       "backups": {
-        "label": "Backups und Wiederherstellung"
+        "label": "Backups & Wiederherstellung"
       },
       "servers": {
         "label": "Server"
@@ -198,16 +198,16 @@
         "label": "Diese {brand}-Instanz"
       },
       "security": {
-        "label": "Sicherheit und Team"
+        "label": "Sicherheit & Team"
       },
       "domains": {
-        "label": "Domains und TLS"
+        "label": "Domains & TLS"
       }
     },
     "catalog": {
       "deployment_failed": {
         "label": "Deployment fehlgeschlagen",
-        "description": "Ein Deployment wurde nicht fertig."
+        "description": "Ein Deployment wurde nicht abgeschlossen."
       },
       "deployment_succeeded": {
         "label": "Deployment erfolgreich",
@@ -215,7 +215,7 @@
       },
       "deployment_interrupted": {
         "label": "Deployment unterbrochen",
-        "description": "Ein Deployment brach ab, weil {brand} neu gestartet ist."
+        "description": "Ein Deployment wurde abgebrochen, weil {brand} neu gestartet wurde."
       },
       "app_crash_loop": {
         "label": "App startet ständig neu",
@@ -223,23 +223,23 @@
       },
       "app_unresponsive": {
         "label": "App antwortet nicht mehr",
-        "description": "Eine App lief, antwortete aber nicht mehr, also hat {brand} sie neu gestartet. Du wirst beim ersten Neustart benachrichtigt und wieder, sobald sie erneut antwortet."
+        "description": "Eine App lief, antwortete aber nicht mehr, also hat {brand} sie neu gestartet. Du erfährst vom ersten Neustart und davon, dass sie wieder antwortet."
       },
       "app_restarts_paused": {
         "label": "App antwortet immer noch nicht",
-        "description": "{brand} hat eine App mehrmals neu gestartet und sie antwortet immer noch nicht, also werden keine Neustarts mehr versucht."
+        "description": "{brand} hat eine App mehrmals neu gestartet, sie antwortet aber immer noch nicht. Weitere Neustarts gibt es nicht."
       },
       "security_update_available": {
         "label": "Sicherheitsupdate verfügbar",
-        "description": "Eine App oder Datenbank braucht einen Fix für eine kritische Lücke oder eine, die schon für Angriffe genutzt wird."
+        "description": "Eine App oder Datenbank braucht ein Sicherheitsupdate für eine kritische Lücke oder eine, die schon für Angriffe genutzt wird."
       },
       "app_out_of_memory": {
-        "label": "App hatte keinen Speicher mehr",
-        "description": "Eine App hat ihren ganzen erlaubten Arbeitsspeicher verbraucht und wurde beendet."
+        "label": "App hatte zu wenig Arbeitsspeicher",
+        "description": "Eine App hat ihren gesamten erlaubten Arbeitsspeicher verbraucht und wurde beendet."
       },
       "team_usage_high": {
-        "label": "Speicherplatz des Teams fast aufgebraucht",
-        "description": "Dein Team hat 80% des ihm zugewiesenen Speicherplatzes belegt."
+        "label": "Speicherplatz des Teams fast voll",
+        "description": "Dein Team hat 80 % des ihm zugewiesenen Speicherplatzes belegt."
       },
       "database_ready": {
         "label": "Datenbank bereit",
@@ -266,8 +266,8 @@
         "description": "Ein geplanter Befehl wurde erfolgreich beendet."
       },
       "cron_run_lost": {
-        "label": "Cronjob verloren: Server gestoppt",
-        "description": "Der Server eines geplanten Befehls stoppte, bevor er fertig war. {brand} führt ihn nicht selbst erneut aus. Du wirst einmal pro Lauf benachrichtigt."
+        "label": "Cronjob abgebrochen: Server ausgefallen",
+        "description": "Der Server, auf dem ein geplanter Befehl lief, ist ausgefallen, bevor der Befehl fertig war. {brand} führt ihn nicht von allein erneut aus. Du bekommst eine Warnung pro Lauf."
       },
       "backup_succeeded": {
         "label": "Backup abgeschlossen",
@@ -275,15 +275,15 @@
       },
       "backup_failed": {
         "label": "Backup fehlgeschlagen",
-        "description": "Ein Backup wurde nicht fertig."
+        "description": "Ein Backup wurde nicht abgeschlossen."
       },
       "restore_succeeded": {
         "label": "Wiederherstellung abgeschlossen",
-        "description": "Eine Wiederherstellung ist fertig und die Daten sind zurück."
+        "description": "Eine Wiederherstellung ist abgeschlossen und die Daten sind wieder da."
       },
       "restore_failed": {
         "label": "Wiederherstellung fehlgeschlagen",
-        "description": "Eine Wiederherstellung wurde nicht fertig."
+        "description": "Eine Wiederherstellung wurde nicht abgeschlossen."
       },
       "server_offline": {
         "label": "Server offline",
@@ -298,23 +298,23 @@
         "description": "{brand} erreicht einen Server, kann dort aber nichts starten oder stoppen."
       },
       "server_trust_changed": {
-        "label": "Serveridentität geändert",
-        "description": "Ein Server zeigte eine andere Identität als die, der {brand} vertraut."
+        "label": "Identität des Servers geändert",
+        "description": "Ein Server hat sich mit einer anderen Identität gemeldet als der, der {brand} vertraut."
       },
       "server_identity_copied": {
         "label": "Server kopiert",
         "description": "Zwei Maschinen nutzen die Identität eines Servers, meist eine kopierte virtuelle Maschine mit dem Agent von {brand} darin."
       },
       "agent_incompatible": {
-        "label": "Server bis zum Update unbrauchbar",
-        "description": "Ein Server liegt zu weit hinter dieser {brand}-Version zurück, und das Update ist fehlgeschlagen."
+        "label": "Server bis zum Update nicht nutzbar",
+        "description": "Ein Server ist zu alt für diese Version von {brand}, und das Update ist fehlgeschlagen."
       },
       "server_resources_high": {
-        "label": "Server unter Last",
-        "description": "CPU oder Arbeitsspeicher eines Servers sind seit einer Weile fast voll."
+        "label": "Server stark ausgelastet",
+        "description": "CPU oder Arbeitsspeicher eines Servers sind seit einer Weile fast ausgelastet."
       },
       "server_disk_low": {
-        "label": "Serverfestplatte fast voll",
+        "label": "Festplatte eines Servers fast voll",
         "description": "Einem Server geht bald der Speicherplatz aus."
       },
       "agent_certificate_failed": {
@@ -323,27 +323,27 @@
       },
       "cleanup_failed": {
         "label": "Aufräumen fehlgeschlagen",
-        "description": "Das geplante Aufräumen der Festplatte wurde auf einem Server nicht fertig."
+        "description": "Das geplante Aufräumen der Festplatte wurde auf einem Server nicht abgeschlossen."
       },
       "teardown_abandoned": {
         "label": "Reste nach dem Löschen",
-        "description": "{brand} konnte Laufendes oder Backups von etwas, das du gelöscht hast, nicht entfernen."
+        "description": "{brand} konnte nicht alles entfernen, was du gelöscht hast: Etwas läuft noch, oder die Backups sind noch da."
       },
       "start_given_up": {
         "label": "Nach einer Sperre nicht wieder gestartet",
-        "description": "Eine App oder Datenbank ließ sich nach dem Ende der Sperre 24 Stunden lang nicht starten, und {brand} versucht es nicht mehr."
+        "description": "Eine App oder Datenbank ließ sich nach dem Aufheben der Sperre 24 Stunden lang nicht starten, und {brand} versucht es nicht mehr."
       },
       "ip_ports_not_moved": {
         "label": "Ports auf einer zurückgenommenen Adresse",
-        "description": "{brand} hat eine dedizierte Adresse zurückgenommen, konnte aber einige Ports nicht verschieben. Niemand erhält die Adresse, bis sie verschoben sind."
+        "description": "{brand} hat eine dedizierte Adresse zurückgenommen, konnte aber einige Ports nicht davon lösen. Bis das geschehen ist, bekommt niemand die Adresse."
       },
       "deplo_update_available": {
         "label": "{brand}-Update verfügbar",
         "description": "Eine neuere Version von {brand} kann installiert werden."
       },
       "deplo_security_fix": {
-        "label": "{brand}-Sicherheitsfix",
-        "description": "Eine neuere {brand}-Version behebt eine Sicherheitslücke dieser Instanz. Wiederholt sich alle 3 Tage, bis du aktualisierst."
+        "label": "Sicherheitsupdate für {brand}",
+        "description": "Eine neuere Version von {brand} behebt eine Sicherheitslücke dieser Instanz. Kommt alle 3 Tage wieder, bis du aktualisierst."
       },
       "deplo_auto_updated": {
         "label": "{brand} hat sich selbst aktualisiert",
@@ -351,15 +351,15 @@
       },
       "deplo_auto_update_stopped": {
         "label": "Automatisches Update gestoppt",
-        "description": "Ein automatisches Update hat nicht gegriffen, oder eine neue Version muss von Hand installiert werden."
+        "description": "Ein automatisches Update hat nicht funktioniert, oder eine neue Version muss von Hand installiert werden."
       },
       "extension_paused": {
         "label": "Erweiterung pausiert",
         "description": "Eine Erweiterung ist immer wieder fehlgeschlagen, darum hat {brand} sie eine Zeit lang pausiert."
       },
       "extension_log_full": {
-        "label": "Erweiterungsprotokoll voll",
-        "description": "Das Entscheidungsprotokoll der Erweiterungen liegt über seiner Grenze von 1 GB und enthält nur noch wichtige Einträge."
+        "label": "Log der Erweiterungen voll",
+        "description": "Das Entscheidungs-Log der Erweiterungen hat seine Grenze von 1 GB überschritten und enthält nur noch wichtige Einträge."
       },
       "member_joined": {
         "label": "Mitglied beigetreten",
@@ -375,7 +375,7 @@
       },
       "token_created": {
         "label": "API-Token erstellt",
-        "description": "Ein neues API-Token kann jetzt in diesem Team handeln."
+        "description": "Ein neues API-Token kann jetzt auf dieses Team zugreifen."
       },
       "token_rotated": {
         "label": "API-Token neu erzeugt",
@@ -386,8 +386,8 @@
         "description": "Ein API-Token wurde widerrufen."
       },
       "two_factor_policy_changed": {
-        "label": "Zwei-Faktor-Pflicht geändert",
-        "description": "Die Zwei-Faktor-Pflicht des Teams für die Anmeldung hat sich geändert."
+        "label": "2FA-Pflicht geändert",
+        "description": "Die 2FA-Pflicht des Teams beim Anmelden wurde geändert."
       },
       "team_ownership_changed": {
         "label": "Teaminhaber geändert",
@@ -395,7 +395,7 @@
       },
       "failed_logins": {
         "label": "Wiederholt fehlgeschlagene Anmeldungen",
-        "description": "Ein Konto bekam wiederholt falsche Passwörter."
+        "description": "Jemand hat für ein Konto mehrmals ein falsches Passwort eingegeben."
       },
       "certificate_expiring": {
         "label": "Zertifikat läuft ab",
@@ -410,16 +410,16 @@
         "description": "Ein Git-Host erlaubt etwas nicht mehr, das {brand} braucht."
       },
       "domain_dns_drift": {
-        "label": "Domain zeigt woandershin",
-        "description": "Eine Domain zeigt nicht mehr auf den Server, der sie bereitstellt."
+        "label": "Domain zeigt auf ein anderes Ziel",
+        "description": "Eine Domain zeigt nicht mehr auf den Server, der sie ausliefert."
       },
       "store_app_updated": {
-        "label": "App selbst aktualisiert",
+        "label": "App automatisch aktualisiert",
         "description": "{brand} hat ein Update aus dem App Store installiert."
       },
       "store_app_update_failed": {
         "label": "App-Update fehlgeschlagen",
-        "description": "Ein Update aus dem App Store hat nicht funktioniert, und die Version von davor läuft wieder."
+        "description": "Ein Update aus dem App Store hat nicht funktioniert, und die vorherige Version läuft wieder."
       }
     }
   }

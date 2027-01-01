@@ -6,8 +6,8 @@
     "free": "Libero",
     "cleanableSub": "Immagini vecchie e cache di build.",
     "systemSub": "{brand}, il sistema operativo e ciò su cui girano le App",
-    "measuring": "Misurazione di cosa usa il disco.",
-    "unknown": "Questo server non sa ancora dire cosa usa il suo disco.",
+    "measuring": "Misurazione di cosa occupa il disco.",
+    "unknown": "Questo server non sa ancora dire cosa occupa il suo disco.",
     "measuredNow": "Misurato proprio ora.",
     "measuredAgo": "Misurato {min} min fa.",
     "measuringAgain": "Nuova misurazione in corso.",
@@ -30,7 +30,7 @@
     "empty": "Nessun server trovato"
   },
   "topApps": {
-    "title": "Consumo maggiore di {metric, select, cpu {CPU} network {rete} other {memoria}}",
+    "title": "Chi usa più {metric, select, cpu {CPU} network {rete} other {memoria}}",
     "all": "{count, plural, one {L'unica App} other {Tutte le # App}}"
   },
   "services": {
@@ -80,7 +80,7 @@
   },
   "live": {
     "window": "Intervallo di tempo del grafico",
-    "last": "Ultimi {window}",
+    "last": "Periodo: {window}",
     "stale": "Non risponde - dati fino alle {time}",
     "streaming": "Live · in streaming"
   },
@@ -93,17 +93,17 @@
   "fleet": {
     "server": "Server",
     "agentOutdated": "Agente non aggiornato",
-    "dockerStatsTip": "Questo server campiona tramite docker stats, che consuma più CPU. Di solito il prossimo aggiornamento di {brand} ripristina il metodo normale.",
-    "dockerStatsLabel": "Campionamento tramite docker stats, la via più lenta",
+    "dockerStatsTip": "Questo server misura l'uso tramite docker stats, che consuma più CPU. Di solito il prossimo aggiornamento del server da parte di {brand} risolve.",
+    "dockerStatsLabel": "Misurazione tramite docker stats, il metodo più lento",
     "cpuTrend": "Andamento CPU di {name}"
   },
   "container": {
     "liveUsage": "Uso in tempo reale",
     "unsupportedTitle": "In attesa di un aggiornamento del server",
-    "unsupported": "Il server di {kind, select, app {questa App} other {questo database}} usa una versione vecchia che non riporta l'uso. {brand} lo aggiorna automaticamente, e questa scheda si riempie appena fatto.",
+    "unsupported": "Il server di {kind, select, app {questa App} other {questo database}} usa una versione vecchia che non comunica l'uso delle risorse. {brand} lo aggiorna automaticamente, poi i dati compaiono in questa scheda.",
     "noMetricsTitle": "Ancora nessuna metrica",
     "noMetrics": "Non è arrivato niente per {kind, select, app {questa App} other {questo database}}. Le metriche compaiono appena il suo server inizia a inviarle - se continua, controlla quel server nella pagina Server.",
-    "collectingTitle": "Raccolta",
+    "collectingTitle": "Raccolta in corso",
     "collecting": "In attesa della prima misurazione da questo server.",
     "notRunningTitle": "Non in esecuzione",
     "notRunning": "{kind, select, app {Questa App non è in esecuzione} other {Questo database non è in esecuzione}}, quindi non c'è niente da misurare. {kind, select, app {Avviala} other {Avvialo}} per vedere qui l'uso delle risorse in tempo reale.",
@@ -111,10 +111,10 @@
   },
   "status": {
     "help": {
-      "offline": "La macchina è spenta o ha perso internet. Accendila o ricollegala: torna da sola.",
-      "disk": "Un admin apre il server, sceglie <strong>Disco</strong> e clicca <strong>Pulisci</strong>. Ancora pieno? Rimuovi i dati che non ti servono più, o ingrandisci il disco.",
+      "offline": "La macchina è spenta o ha perso la connessione a internet. Accendila o ricollegala: torna online automaticamente.",
+      "disk": "Un amministratore apre il server, sceglie <strong>Disco</strong> e clicca <strong>Pulisci</strong>. Ancora pieno? Rimuovi i dati che non ti servono più, o ingrandisci il disco.",
       "memory": "Apri il server e scegli <strong>Memoria</strong> per trovare l'App. Dalle un limite di memoria, spostala su un altro server o aggiungi memoria.",
-      "cpu": "Una build lo tiene occupato per un minuto. Se continua, apri il server e scegli <strong>CPU</strong> per trovare l'App, poi limitala o spostala."
+      "cpu": "Una build può tenere occupato un server per un minuto. Se continua, apri il server e scegli <strong>CPU</strong> per trovare l'App, poi limitala o spostala."
     },
     "problems": {
       "offline": "{name} è offline",
@@ -122,8 +122,8 @@
       "memory": "{name} ha poca memoria",
       "cpu": "{name} è molto occupato"
     },
-    "allFine": "Tutti i server stanno bene",
-    "oneFine": "Il tuo server sta bene",
+    "allFine": "Tutti i server funzionano bene",
+    "oneFine": "Il tuo server funziona bene",
     "attention": "{count, plural, one {# server richiede attenzione} other {# server richiedono attenzione}}",
     "seeAll": "Vedi tutti i server",
     "allQuiet": "{count, plural, one {# server} other {# server}}, niente richiede il tuo intervento ora.",
@@ -164,7 +164,7 @@
       "lastDay": "Ultimo giorno",
       "lastDays": "{count, plural, one {Ultimo giorno} other {Ultimi # giorni}}",
       "range": "Intervallo di tempo",
-      "needsUpdate": "Il filtro dei log per intervallo di tempo arriva con il prossimo aggiornamento di questo server, che {brand} installa da solo",
+      "needsUpdate": "Il filtro dei log per intervallo di tempo arriva con il prossimo aggiornamento di questo server, che {brand} installa automaticamente",
       "showTimestamps": "Mostra gli orari",
       "format": "Formato",
       "formatLabel": "Formato dell'orario",
@@ -213,7 +213,7 @@
     "between": "{from} - {to}",
     "since": "Dal {date}",
     "until": "Fino al {date}",
-    "allTime": "Sempre",
+    "allTime": "Da sempre",
     "dateBetween": "Dal {from} al {to}",
     "filterByDate": "Filtra per data",
     "dateTitle": "Data: {summary}",
@@ -229,7 +229,7 @@
     "description": "Un registro di tutto quello che succede nel tuo workspace.",
     "noMatchTitle": "Nessuna attività corrispondente",
     "noneTitle": "Ancora nessuna attività",
-    "noMatch": "Nessuno ha fatto niente del genere in questo intervallo. Allarga i filtri per vedere di più.",
+    "noMatch": "In questo intervallo non è successo niente del genere. Allarga i filtri per vedere di più.",
     "none": "Mentre fai il deploy delle App, gestisci i database e inviti membri, tutto comparirà qui.",
     "types": {
       "deployment": "Deploy",
@@ -293,8 +293,8 @@
       },
       "trigger": {
         "ui": "{person} ha usato “{action}”.",
-        "cron": "Partita da sola, all'orario previsto.",
-        "event": "Partita dopo “{action}”.",
+        "cron": "Avviata automaticamente, all'orario previsto.",
+        "event": "Avviata dopo “{action}”.",
         "webhook": "Chiamata da fuori, tramite “{action}”."
       },
       "stateChanged": {

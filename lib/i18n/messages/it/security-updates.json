@@ -1,26 +1,26 @@
 {
   "level": {
-    "exploited": "Usata in attacchi",
+    "exploited": "Sfruttata in attacchi",
     "critical": "Critica",
     "high": "Importante"
   },
   "shield": "{count, plural, one {# aggiornamento di sicurezza} other {# aggiornamenti di sicurezza}}",
-  "shieldExploited": "{count, plural, one {# aggiornamento di sicurezza} other {# aggiornamenti di sicurezza}}, {exploited, plural, one {# già usato in attacchi} other {# già usati in attacchi}}",
+  "shieldExploited": "{count, plural, one {# aggiornamento di sicurezza} other {# aggiornamenti di sicurezza}}, {exploited, plural, one {# per una falla già sfruttata} other {# per falle già sfruttate}}",
   "subjects": {
     "apps": "{count, plural, one {# App ha bisogno} other {# App hanno bisogno}} di aggiornamenti di sicurezza",
     "databases": "{count, plural, one {# database ha bisogno} other {# database hanno bisogno}} di aggiornamenti di sicurezza",
     "both": "{apps, plural, one {# App} other {# App}} e {databases, plural, one {# database} other {# database}} hanno bisogno di aggiornamenti di sicurezza",
-    "exploited": "{count, plural, one {# di questi esegue} other {# di questi eseguono}} qualcosa già usato in attacchi."
+    "exploited": "{count, plural, one {# di questi esegue} other {# di questi eseguono}} software già sfruttato in attacchi."
   },
   "applyFixes": "Applica le correzioni per chiudere falle di sicurezza note.",
   "updates": "{count, plural, one {# aggiornamento} other {# aggiornamenti}}",
   "showTheseApps": "Mostra queste App",
   "showAllApps": "Mostra tutte le App",
-  "usedInAttacks": "usata in attacchi",
+  "usedInAttacks": "sfruttata in attacchi",
   "andMore": "e altri {count}",
   "banner": {
     "available": "{count, plural, one {# aggiornamento di sicurezza disponibile} other {# aggiornamenti di sicurezza disponibili}}",
-    "exploited": "{count, plural, one {# è già usato} other {# sono già usati}} in attacchi.",
+    "exploited": "{count, plural, one {# corregge una falla già sfruttata} other {# correggono falle già sfruttate}} in attacchi.",
     "applyIt": "Applicalo per chiudere una falla di sicurezza nota.",
     "applyThem": "Applicali per chiudere falle di sicurezza note.",
     "update": "Aggiorna",
@@ -31,7 +31,7 @@
   },
   "database": {
     "title": "Aggiornare il database?",
-    "body": "{brand} scarica la build più recente dell'immagine di <strong>{name}</strong> e lo riavvia su di essa. I suoi dati restano.",
+    "body": "{brand} scarica la build più recente dell'immagine di <strong>{name}</strong> e riavvia il database con quella. I suoi dati restano.",
     "consequence": "Il database si riavvia, quindi le App che lo usano perdono la connessione per qualche secondo.",
     "updated": "Database aggiornato"
   },
@@ -40,14 +40,14 @@
     "description": "Falle di sicurezza note in ciò che <strong>{name}</strong> esegue.",
     "off": "I controlli di sicurezza sono disattivati su questo {brand}.",
     "checking": "Controllo del nuovo deploy in corso",
-    "upToDate": "Aggiornato, controllato {ago}",
-    "notChecked": "Non ancora controllato",
+    "upToDate": "Tutto aggiornato, ultimo controllo {ago}",
+    "notChecked": "Ancora nessun controllo",
     "toApply": "Da applicare",
-    "waiting": "In attesa dei manutentori dell'immagine",
+    "waiting": "In attesa dei maintainer dell'immagine",
     "lessUrgent": "Meno urgenti",
     "buildOnly": "Solo build",
     "ignored": "Ignorati ({count})",
-    "checked": "Controllato {ago}",
+    "checked": "Ultimo controllo {ago}",
     "someNotChecked": "Alcune immagini non sono ancora state controllate"
   },
   "unreadable": {
@@ -59,18 +59,18 @@
     "failed": "Non è stato possibile controllare un'immagine."
   },
   "list": {
-    "stopIgnoring": "Smetti di ignorare",
+    "stopIgnoring": "Non ignorare più",
     "ignore": "Ignora",
     "inService": "in {service}",
     "ignoredUntil": "Ignorato fino al {date} da {name}",
     "ignoredUntilReason": "Ignorato fino al {date} da {name}: {reason}",
-    "advisories": "{count, plural, one {# avviso} other {# avvisi}}",
+    "advisories": "{count, plural, one {# avviso di sicurezza} other {# avvisi di sicurezza}}",
     "conditional": "Solo se il pacchetto è configurato in un certo modo"
   },
   "ignore": {
     "done": "{name} viene ignorato per {days, plural, one {# giorno} other {# giorni}}",
     "title": "Ignorare questo aggiornamento?",
-    "description": "<strong>{name}</strong> smette di contare e di avvisare fino ad allora. Una nuova falla al suo interno compare comunque.",
+    "description": "Fino ad allora <strong>{name}</strong> non viene conteggiato né segnalato. Una nuova falla compare comunque.",
     "reason": "Motivo",
     "reasonPlaceholder": "Non raggiungibile dall'esterno, corretto nella prossima release",
     "for": "Ignora per",
@@ -83,12 +83,12 @@
     "codeIndirect": "Incluso da un altro pacchetto: aggiungi un override per {pkg} {version}",
     "codeMaybeIndirect": "Aggiorna {pkg} alla versione {version}, o aggiungi un override se un altro pacchetto lo include",
     "code": "Aggiorna {pkg} alla versione {version} nel tuo codice",
-    "buildOnly": "Usato solo per fare la build dell'App: non gira mai",
-    "update": "Una build più recente di questa immagine corregge {flaws, plural, one {# falla nota} other {# falle note}}: aggiorna per averla",
+    "buildOnly": "Usato solo per fare la build dell'App: non viene mai eseguito",
+    "update": "Una build più recente di questa immagine corregge {flaws, plural, one {# falla nota} other {# falle note}}: aggiorna per installarla",
     "newerTag": "La versione {tag} è disponibile e corregge {flaws, plural, one {# falla nota} other {# falle note}}",
     "newerVersion": "Una versione più recente di questa immagine corregge {flaws, plural, one {# falla nota} other {# falle note}}",
-    "upstreamTag": "La versione {tag} {flaws, plural, one {ce l'ha} other {ce le ha}} ancora: in attesa dei manutentori dell'immagine",
-    "upstream": "La build più recente {flaws, plural, one {ce l'ha} other {ce le ha}} ancora: in attesa dei manutentori dell'immagine",
+    "upstreamTag": "La versione {tag} contiene ancora {flaws, plural, one {la falla} other {le falle}}: in attesa dei maintainer dell'immagine",
+    "upstream": "La build più recente contiene ancora {flaws, plural, one {la falla} other {le falle}}: in attesa dei maintainer dell'immagine",
     "unverifiedUnreadableTag": "La versione {tag} è uscita, ma {brand} non è riuscito a verificare se corregge {flaws, plural, one {# falla nota} other {# falle note}}",
     "unverifiedUnreadable": "È uscita una build più recente, ma {brand} non è riuscito a verificare se corregge {flaws, plural, one {# falla nota} other {# falle note}}",
     "unverifiedTag": "La versione {tag} è uscita: {brand} sta verificando se corregge {flaws, plural, one {# falla nota} other {# falle note}}",

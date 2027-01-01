@@ -1,14 +1,14 @@
 {
-  "notSignedIn": "Você não entrou",
+  "notSignedIn": "Você não está conectado",
   "notAuthenticated": "Não autenticado",
-  "hexColorInvalid": "Digite uma cor hexadecimal válida, ex.: #3b82f6.",
+  "hexColorInvalid": "Digite uma cor hex válida, ex.: #3b82f6.",
   "buildMethodUnknown": "Método de build desconhecido “{method}”. Use auto, railpack, dockerfile ou compose.",
   "domainNotFound": "Domínio não encontrado",
   "sharedVariableNotFound": "Variável compartilhada não encontrada",
   "liveListTooLong": "No máximo {max} itens por lista ao vivo",
   "backupArtifactsNotDeleted": "Não foi possível excluir todos os arquivos de backup (falhou em {count, plural, one {# destino} other {# destinos}}) - confira se o destino está acessível e tente de novo.",
   "routing": {
-    "notApplied": "Salvo, mas não foi possível aplicar na App em execução: {error}. Use Recarregar na App para tentar de novo.",
+    "notApplied": "Salvo, mas não foi possível aplicar no App em execução: {error}. Use Recarregar no App para tentar de novo.",
     "domainNotApplied": "O domínio foi {done, select, removed {removido} other {salvo}}, mas a rota dele não foi aplicada: {error}."
   },
   "notADate": "{what, select, cursor {O cursor da página} other {{what}}} não é uma data. Use ISO 8601, por exemplo 2026-11-03T10:00:00Z.",

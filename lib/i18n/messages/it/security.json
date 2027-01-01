@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Sicurezza",
-    "description": "Come questo account dimostra che sei tu, e dove è connesso."
+    "description": "Come questo account verifica che sei tu, e dove è connesso."
   },
   "tabs": {
     "signin": "Accesso",
@@ -20,7 +20,7 @@
       "passkey": "Password e una passkey.",
       "weak": "Chiunque la scopra può accedere al posto tuo."
     },
-    "info": "Cosa può dimostrare questo account su di te: una password che conosci, un codice dal telefono e una passkey che solo il tuo dispositivo può produrre."
+    "info": "Come questo account può verificare che sei tu: una password che conosci, un codice dal telefono e una passkey che solo il tuo dispositivo può produrre."
   },
   "password": {
     "mismatch": "Le nuove password non coincidono",
@@ -44,8 +44,8 @@
     "info": "Un codice dal telefono, in aggiunta alla password. Chi scopre la tua password non riesce comunque ad accedere.",
     "on": "Attivata",
     "enabledHint": "L'accesso chiede un codice dalla tua app di autenticazione.",
-    "passkeyCarrying": "La tua passkey è già il tuo secondo fattore. Un'app di autenticazione è una riserva.",
-    "passkeyIdle": "La tua passkey vale come secondo fattore, ma questa sessione è entrata con la password.",
+    "passkeyCarrying": "La tua passkey è già il tuo secondo fattore. Un'app di autenticazione fa da riserva.",
+    "passkeyIdle": "La tua passkey vale come secondo fattore, ma in questa sessione hai usato la password.",
     "passkeyFirst": "Accedi con la tua passkey per attivarla.",
     "passwordOnly": "La password è l'unica cosa che protegge questo account.",
     "turnOn": "Attiva",
@@ -58,7 +58,7 @@
     "requiredBy": "{team} richiede l'autenticazione a due fattori, quindi non puoi disattivarla finché ne sei membro.",
     "turnOffBody": "Il tuo account torna a essere protetto solo da una password.",
     "codesTitle": "I tuoi nuovi codici di recupero",
-    "codesHint": "Ognuno ti fa accedere una volta. È l'unica volta che vengono mostrati.",
+    "codesHint": "Ognuno ti fa accedere una volta. È l'unica volta in cui vengono mostrati.",
     "codesCopied": "Codici di recupero copiati",
     "saved": "Li ho salvati"
   },
@@ -71,18 +71,18 @@
       },
       "scan": {
         "label": "Scansione",
-        "title": "Inquadralo con il telefono",
+        "title": "Inquadra il codice con il telefono",
         "blurb": "Apri la tua app di autenticazione e punta qui la fotocamera."
       },
       "verify": {
         "label": "Verifica",
-        "title": "Inserisci il codice che mostra",
-        "blurb": "Così hai la prova che l'app funziona prima che qualcosa dipenda da lei."
+        "title": "Inserisci il codice mostrato dall'app",
+        "blurb": "Così verifichi che l'app funziona prima che ti serva per accedere."
       },
       "codes": {
         "label": "Recupero",
         "title": "Salva i codici di recupero",
-        "blurb": "Mostrati una volta e mai più - solo sostituiti. Ognuno ti fa accedere una sola volta se perdi il telefono."
+        "blurb": "Mostrati una volta sola. Potrai sostituirli, ma non rivederli. Ognuno ti fa accedere una sola volta se perdi il telefono."
       }
     },
     "enrolmentFailed": "Attivazione non riuscita",
@@ -94,7 +94,7 @@
     "description": "Configura un'app di autenticazione in quattro passaggi.",
     "passwordPlaceholder": "La tua password",
     "needApp": "Ti serve un'app di autenticazione sul telefono",
-    "byHand": "Oppure inseriscilo a mano",
+    "byHand": "Oppure inserisci la chiave a mano",
     "codeLabel": "Codice di autenticazione",
     "codeHint": "Il codice cambia ogni 30 secondi. Se viene rifiutato, aspetta il successivo.",
     "savedCheck": "Ho salvato i miei codici di recupero in un posto sicuro",
@@ -122,9 +122,9 @@
     "wrongHost": "Le passkey funzionano solo su {url}. Tu sei su {host}.",
     "unsupported": "Questo browser non supporta le passkey.",
     "addedToast": "Passkey aggiunta",
-    "addDescription": "Il dispositivo ti chiederà impronta, volto o PIN. Non ne esce altro che una chiave pubblica.",
+    "addDescription": "Il dispositivo ti chiederà impronta, volto o PIN. Ne esce solo una chiave pubblica.",
     "currentPassword": "Password attuale",
-    "nameInfo": "La vedi solo tu. Dalle il nome del dispositivo che la contiene, così saprai quale rimuovere più avanti.",
+    "nameInfo": "Lo vedi solo tu. Usa il nome del dispositivo che contiene la passkey, così saprai quale rimuovere più avanti.",
     "name": "Nome",
     "rename": "Rinomina",
     "remove": "Rimuovi",
@@ -139,7 +139,7 @@
   "passkeyError": {
     "wrongPlaceUrl": "Le passkey funzionano solo su {url}. Apri lì il pannello e riprova.",
     "wrongPlace": "Le passkey funzionano solo sull'indirizzo del pannello, in https.",
-    "cancelled": "Annullato, o è scaduto il tempo. Riprova.",
+    "cancelled": "Operazione annullata o scaduta. Riprova.",
     "alreadyRegistered": "Quel dispositivo ha già una passkey per questo account.",
     "unusableDevice": "Quel dispositivo non può contenere una passkey utilizzabile da {brand}. Prova con il telefono, o con una chiave di sicurezza con PIN.",
     "refused": "Il dispositivo ha rifiutato di creare la passkey. Provane un altro.",
@@ -153,27 +153,27 @@
   "devices": {
     "signedOut": "Dispositivo disconnesso",
     "noneSignedIn": "Nessun altro dispositivo era connesso",
-    "signedOutOthers": "{count, plural, one {Disconnesso # altro dispositivo} other {Disconnessi # altri dispositivi}}",
+    "signedOutOthers": "{count, plural, one {# altro dispositivo disconnesso} other {# altri dispositivi disconnessi}}",
     "others": "Altri dispositivi",
     "othersInfo": "Ogni altro browser o app con accesso a questo account. Se ne disconnetti uno, dovrà accedere di nuovo.",
-    "signOutOthers": "Esci ovunque tranne qui",
+    "signOutOthers": "Disconnetti tutti gli altri",
     "signOutOthersTitle": "Disconnetti tutti gli altri dispositivi",
     "signOutOthersBody": "{count, plural, one {Un altro dispositivo è connesso e dovrà} other {# altri dispositivi sono connessi e dovranno}} accedere di nuovo. <strong>Questo dispositivo resta connesso.</strong>",
-    "signThemOut": "Disconnettili",
+    "signThemOut": "Disconnetti",
     "emptyTitle": "Nessun altro dispositivo",
     "emptyDescription": "Solo questo dispositivo ha effettuato l'accesso al tuo account.",
     "device": "Dispositivo",
     "ip": "Indirizzo IP",
-    "lastSeen": "Ultimo accesso",
-    "lastSeenInfo": "Le sessioni si aggiornano mentre vengono usate, quindi il dato è preciso a circa quindici minuti, non al secondo.",
-    "signedIn": "Connesso",
+    "lastSeen": "Ultima attività",
+    "lastSeenInfo": "Si aggiorna mentre ogni dispositivo viene usato, quindi è preciso a circa quindici minuti.",
+    "signedIn": "Accesso",
     "unknown": "Sconosciuto",
     "signOut": "Disconnetti",
     "signOutTitle": "Disconnettere il dispositivo?",
     "signOutBody": "{device} dovrà accedere di nuovo. Se non lo riconosci, cambia anche la password.",
-    "signItOut": "Disconnettilo",
+    "signItOut": "Disconnetti",
     "thisDevice": "Questo dispositivo",
-    "signedInAgo": "connesso {when}"
+    "signedInAgo": "accesso {when}"
   },
   "lock": {
     "title": "Autenticazione a due fattori obbligatoria",

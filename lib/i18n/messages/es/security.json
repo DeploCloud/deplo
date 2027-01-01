@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Seguridad",
-    "description": "Cómo demuestra esta cuenta que eres tú, y dónde tiene la sesión iniciada."
+    "description": "Cómo comprueba esta cuenta que eres tú y en qué dispositivos tiene la sesión iniciada."
   },
   "tabs": {
     "signin": "Inicio de sesión",
@@ -20,14 +20,14 @@
       "passkey": "Contraseña y una llave de acceso.",
       "weak": "Cualquiera que la descubra puede iniciar sesión como tú."
     },
-    "info": "Lo que esta cuenta puede demostrar sobre ti: una contraseña que conoces, un código de tu teléfono y una llave de acceso que solo tu dispositivo puede generar."
+    "info": "Con qué puede comprobar esta cuenta que eres tú: una contraseña que conoces, un código de tu teléfono y una llave de acceso que solo tu dispositivo puede generar."
   },
   "password": {
     "mismatch": "Las contraseñas nuevas no coinciden",
     "changedSignIn": "Contraseña cambiada. Vuelve a iniciar sesión con la nueva.",
     "changedOthers": "Contraseña cambiada. Se cerró la sesión en todos los demás dispositivos.",
     "title": "Contraseña",
-    "infoAll": "Cambiarla cierra la sesión en todos los dispositivos, incluido este - tendrás que volver a iniciar sesión.",
+    "infoAll": "Cambiarla cierra la sesión en todos los dispositivos, incluido este: tendrás que volver a iniciar sesión.",
     "infoOthers": "Cambiarla cierra la sesión en todos los demás dispositivos. Este sigue con la sesión iniciada.",
     "current": "Contraseña actual",
     "currentPlaceholder": "La que usas para iniciar sesión",
@@ -41,10 +41,10 @@
     "currentPassword": "Contraseña actual",
     "codePlaceholder": "Código de la app de autenticación, o un código de recuperación",
     "title": "Verificación en dos pasos",
-    "info": "Un código de tu teléfono, además de tu contraseña. Quien descubra tu contraseña sigue sin poder iniciar sesión.",
+    "info": "Un código de tu teléfono, además de tu contraseña. Quien descubra tu contraseña seguirá sin poder iniciar sesión.",
     "on": "Activada",
     "enabledHint": "Al iniciar sesión se pide un código de tu app de autenticación.",
-    "passkeyCarrying": "Tu llave de acceso ya es tu segundo factor. Una app de autenticación es un repuesto.",
+    "passkeyCarrying": "Tu llave de acceso ya es tu segundo factor. Una app de autenticación sirve de respaldo.",
     "passkeyIdle": "Tu llave de acceso cuenta como segundo factor, pero esta sesión se inició con tu contraseña.",
     "passkeyFirst": "Inicia sesión con tu llave de acceso para activarla.",
     "passwordOnly": "Tu contraseña es lo único que protege esta cuenta.",
@@ -67,7 +67,7 @@
       "password": {
         "label": "Confirmar",
         "title": "Confirma que eres tú",
-        "blurb": "Nadie más que tú añade un segundo factor a tu cuenta."
+        "blurb": "Solo tú puedes añadir un segundo factor a tu cuenta."
       },
       "scan": {
         "label": "Escanear",
@@ -77,19 +77,19 @@
       "verify": {
         "label": "Verificar",
         "title": "Escribe el código que muestra",
-        "blurb": "Así compruebas que la app funciona antes de que algo dependa de ella."
+        "blurb": "Así compruebas que la app funciona antes de depender de ella para iniciar sesión."
       },
       "codes": {
         "label": "Recuperación",
         "title": "Guarda tus códigos de recuperación",
-        "blurb": "Se muestran una vez y nunca más - solo se sustituyen. Cada uno te permite iniciar sesión una sola vez si pierdes el teléfono."
+        "blurb": "Se muestran una sola vez. Más adelante puedes reemplazarlos, pero no volver a verlos. Cada uno te permite iniciar sesión una vez si pierdes el teléfono."
       }
     },
-    "enrolmentFailed": "No se pudo activar",
+    "enrolmentFailed": "No se pudo configurar",
     "enabled": "La verificación en dos pasos está activada",
     "codesCopied": "Códigos de recuperación copiados",
     "fileTitle": "Códigos de recuperación de {brand}",
-    "fileHint": "Cada código funciona una vez. Guárdalos en un lugar al que puedas llegar sin esta cuenta.",
+    "fileHint": "Cada código funciona una vez. Guárdalos donde puedas acceder a ellos sin esta cuenta.",
     "title": "Activar la verificación en dos pasos",
     "description": "Configura una app de autenticación en cuatro pasos.",
     "passwordPlaceholder": "Tu contraseña",
@@ -132,7 +132,7 @@
     "renameDescription": "Solo tú ves este nombre.",
     "renamed": "Nombre de la llave de acceso cambiado",
     "removeTitle": "¿Quitar la llave de acceso?",
-    "removeDescription": "{name} deja de iniciar tu sesión. La llave de acceso sigue en ese dispositivo hasta que también la borres allí.",
+    "removeDescription": "Ya no podrás iniciar sesión con {name}. La llave de acceso sigue en ese dispositivo hasta que también la elimines allí.",
     "removed": "Llave de acceso quitada",
     "registered": "{count, plural, one {# registrada} other {# registradas}}"
   },
@@ -165,7 +165,7 @@
     "device": "Dispositivo",
     "ip": "Dirección IP",
     "lastSeen": "Última actividad",
-    "lastSeenInfo": "Las sesiones se renuevan a medida que se usan, así que este dato tiene una precisión de unos quince minutos, no al segundo.",
+    "lastSeenInfo": "Se actualiza cuando se usa cada dispositivo, así que tiene una precisión de unos quince minutos.",
     "signedIn": "Sesión iniciada",
     "unknown": "Desconocido",
     "signOut": "Cerrar sesión",
@@ -181,13 +181,13 @@
     "staffDescription": "Esta instancia aloja clientes, así que sus administradores necesitan la verificación en dos pasos. Actívala para continuar.",
     "turnOn": "Activar la verificación en dos pasos",
     "usePasskey": "Cierra sesión y vuelve a entrar con tu llave de acceso.",
-    "addPasskey": "O <link>añade una llave de acceso</link> - también cuenta.",
+    "addPasskey": "O <link>añade una llave de acceso</link>: también cuenta.",
     "switchTeam": "O cambia a un equipo que no la exija:"
   },
   "setupKey": {
     "copied": "Clave de configuración copiada",
     "title": "Clave de configuración TOTP",
-    "info": "Tu app de autenticación puede llamarla secreto, clave o código de configuración. Es lo que lleva el código QR.",
+    "info": "Tu app de autenticación puede llamarla secreto, clave o código de configuración. Es lo que contiene el código QR.",
     "hidden": "Clave de configuración oculta",
     "hide": "Ocultar",
     "show": "Mostrar"

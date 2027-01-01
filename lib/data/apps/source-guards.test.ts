@@ -45,7 +45,7 @@ test("a refused compose file reads in the panel's language and keeps English as 
         );
         assert.equal(
           e.localized,
-          "`traefik` è un nome a cui risponde l'infrastruttura di Deplo, e il proxy lo cerca dentro la tua rete - due servizi con lo stesso nome si dividono il traffico. Rinomina il servizio, o il suo `hostname:` se è quello a usare il nome.",
+          "`traefik` è un nome a cui risponde l'infrastruttura di Deplo, e il proxy lo cerca dentro la tua rete - due servizi con lo stesso nome si dividono il traffico. Rinomina il servizio, o il suo `hostname:` se il nome viene da lì.",
         );
         return true;
       },

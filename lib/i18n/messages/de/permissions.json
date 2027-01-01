@@ -1,7 +1,7 @@
 {
   "picker": {
     "title": "Berechtigungen",
-    "hint": "Jede Aktion, die {brand} absichern kann, mit je einer Berechtigung. Hake genau an, was diese Rolle können soll - such nach dem, was sie erreichen soll.",
+    "hint": "Jede Aktion, die {brand} einschränken kann, mit je einer Berechtigung. Hake genau an, was diese Rolle können soll - suche nach dem, womit sie arbeiten soll.",
     "granted": "{granted} von {total} vergeben",
     "clearAll": "Alle entfernen",
     "search": "Berechtigungen suchen",
@@ -9,16 +9,16 @@
     "noMatch": "Keine Berechtigung passt zu deiner Suche.",
     "selectAll": "Alle auswählen",
     "unselectAll": "Auswahl aufheben",
-    "outOfReach": "Außer Reichweite",
+    "outOfReach": "Ohne Wirkung",
     "instanceOnly": "Gilt in jedem Team: Ein Instanz-Admin vergibt sie Person für Person unter Einstellungen → Benutzer.",
     "sensitive": "Sensible Berechtigung",
     "sensitiveTip": "Sensibel: Damit lassen sich Daten löschen oder Zugriffe weitergeben. Vergib sie bewusst.",
     "alwaysGranted": "Immer vergeben",
     "alwaysGrantedLabel": "{permission}, immer vergeben",
-    "alwaysGrantedTip": "Immer vergeben: Jedes Mitglied sieht das Team, daher lässt sich diese nicht entziehen.",
+    "alwaysGrantedTip": "Immer vergeben: Jedes Mitglied sieht das Team, daher lässt sich diese Berechtigung nicht entziehen.",
     "matches": "{count, plural, one {# Berechtigung passt zu „{query}“.} other {# Berechtigungen passen zu „{query}“.}}",
     "notInPlan": "Nicht im Tarif dieses Teams enthalten",
-    "notAllowed": "Für dieses Team deaktiviert"
+    "notAllowed": "Für dieses Team ausgeschaltet"
   },
   "grants": {
     "mountHostVolumes": "Serverordner einbinden"
@@ -46,7 +46,7 @@
     },
     "integrations": {
       "label": "Integrationen & API",
-      "description": "Alles, womit {brand} im Namen des Teams spricht."
+      "description": "Alles, womit {brand} im Namen des Teams kommuniziert."
     },
     "observability": {
       "label": "Logs & Monitoring",
@@ -60,7 +60,7 @@
   "caps": {
     "view": {
       "label": "Team ansehen",
-      "description": "Nur-Lese-Zugriff auf Apps, Datenbanken, Deployments und Einstellungen.",
+      "description": "Nur Lesezugriff auf Apps, Datenbanken, Deployments und Einstellungen.",
       "keywords": "lesen zugriff dashboard ansehen"
     },
     "create_apps": {
@@ -74,7 +74,7 @@
       "keywords": "redeploy build release veröffentlichen"
     },
     "rollback_apps": {
-      "label": "Apps zurücksetzen",
+      "label": "Rollback von Apps",
       "description": "Eine App auf ein früheres Deployment zurücksetzen, ohne neuen Build.",
       "keywords": "rollback zurücksetzen vorherige version rückgängig wiederherstellen"
     },
@@ -90,7 +90,7 @@
     },
     "delete_apps": {
       "label": "Apps löschen",
-      "description": "Apps und ihren Deploy-Verlauf endgültig löschen.",
+      "description": "Apps und ihren Deployment-Verlauf endgültig löschen.",
       "keywords": "entfernen zerstören löschen"
     },
     "move_apps": {
@@ -125,17 +125,17 @@
     },
     "manage_basic_auth": {
       "label": "HTTP-Basic-Auth verwalten",
-      "description": "Eine App hinter Benutzername und Passwort stellen, bevor die Anfrage sie erreicht.",
+      "description": "Vor dem Öffnen einer App Benutzernamen und Passwort verlangen.",
       "keywords": "passwort schützen zugriff login sperre"
     },
     "manage_env": {
       "label": "Umgebungsvariablen verwalten",
-      "description": "Die Variablen einer App und die gemeinsamen des Teams hinzufügen, bearbeiten, importieren und löschen.",
-      "keywords": "env variablen secrets konfiguration gemeinsam"
+      "description": "Die Variablen einer App und die geteilten des Teams hinzufügen, bearbeiten, importieren und löschen.",
+      "keywords": "env variablen secrets konfiguration geteilt gemeinsam"
     },
     "reveal_secrets": {
       "label": "Geheime Werte anzeigen",
-      "description": "Den Wert einer maskierten Variable, eines Verbindungsstrings oder eines Passworts wieder auslesen.",
+      "description": "Den Wert einer maskierten Variable, eines Verbindungs-Strings oder eines Passworts wieder auslesen.",
       "keywords": "anzeigen aufdecken entschlüsseln passwort verbindung"
     },
     "create_folders": {
@@ -150,7 +150,7 @@
     },
     "delete_folders": {
       "label": "Ordner löschen",
-      "description": "Einen Ordner entfernen (seine Apps wandern wieder heraus, sie werden nicht gelöscht).",
+      "description": "Einen Ordner entfernen (seine Apps werden herausverschoben, nicht gelöscht).",
       "keywords": "entfernen löschen"
     },
     "create_projects": {
@@ -165,7 +165,7 @@
     },
     "delete_projects": {
       "label": "Projects löschen",
-      "description": "Ein Project mit seinen Environments und deren gemeinsamen Variablen entfernen.",
+      "description": "Ein Project mit seinen Environments und deren geteilten Variablen entfernen.",
       "keywords": "entfernen zerstören löschen"
     },
     "manage_environments": {
@@ -181,7 +181,7 @@
     "configure_databases": {
       "label": "Datenbanken konfigurieren",
       "description": "Name, Logo, Image, Erreichbarkeit, Ressourcenlimits und Passwort einer Datenbank ändern.",
-      "keywords": "einstellungen umbenennen image ressourcen passwort rotieren port"
+      "keywords": "einstellungen umbenennen image ressourcen passwort erneuern rotieren port"
     },
     "control_databases": {
       "label": "Datenbanken starten & stoppen",
@@ -220,7 +220,7 @@
     },
     "manage_backup_destinations": {
       "label": "Backup-Ziele verwalten",
-      "description": "Die Orte verbinden, testen und entfernen, an denen Backups gespeichert werden, und mit Geheime Werte anzeigen den Schlüssel herunterladen, der sie entschlüsselt.",
+      "description": "Die Orte verbinden, testen und entfernen, an denen Backups gespeichert werden, und mit „Geheime Werte anzeigen“ den Schlüssel herunterladen, der sie entschlüsselt.",
       "keywords": "bucket s3 server festplatte speicher remote zugangsdaten minio garage pfad wiederherstellungsschlüssel"
     },
     "manage_registries": {
@@ -235,12 +235,12 @@
     },
     "manage_tokens": {
       "label": "API-Tokens nutzen",
-      "description": "Die eigenen API-Tokens in diesem Team handeln lassen, aus Skripten, CI und anderen Clients.",
+      "description": "Die eigenen API-Tokens in diesem Team nutzen, aus Skripten, CI und anderen Clients.",
       "keywords": "api zugriff token bearer cli automatisierung"
     },
     "manage_mcp": {
       "label": "KI-Agenten verbinden",
-      "description": "Die eigenen KI-Agenten dieses Team über MCP steuern lassen. MCP für das ganze Team abzuschalten ist eine Team-Einstellung.",
+      "description": "Die eigenen KI-Agenten dieses Team über MCP steuern lassen. MCP für das ganze Team zu deaktivieren ist eine Team-Einstellung.",
       "keywords": "mcp ki ai agent assistent llm claude cursor copilot chatgpt gemini"
     },
     "manage_notifications": {
@@ -255,8 +255,8 @@
     },
     "view_metrics": {
       "label": "Monitoring ansehen",
-      "description": "CPU-, Speicher-, Festplatten- und Netzwerknutzung live und im Verlauf sehen.",
-      "keywords": "monitoring cpu speicher festplatte diagramme statistiken"
+      "description": "Nutzung von CPU, Arbeitsspeicher, Festplatte und Netzwerk live und im Verlauf sehen.",
+      "keywords": "monitoring cpu arbeitsspeicher ram speicher festplatte diagramme statistiken"
     },
     "manage_monitoring": {
       "label": "Monitoring-Einstellungen ändern",
@@ -265,7 +265,7 @@
     },
     "view_activity": {
       "label": "Aktivitätsprotokoll ansehen",
-      "description": "Nachlesen, was jede Person im Team getan hat.",
+      "description": "Nachlesen, was alle im Team getan haben.",
       "keywords": "audit verlauf ereignisse protokoll aktivität"
     },
     "manage_members": {

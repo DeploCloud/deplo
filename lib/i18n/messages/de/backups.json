@@ -329,7 +329,7 @@
   "space": {
     "barTip": "{backups} Backups · {other} durch anderes belegt · {free} frei",
     "notMeasured": "Wird beim Test gemessen",
-    "label": "{free} frei von {total} · {pct}% belegt",
+    "label": "{free} frei von {total} · {pct} % belegt",
     "none": "Noch keine",
     "stored": "{size} in {count, plural, one {# Backup} other {# Backups}}",
     "notMeasuredCell": "Nicht gemessen",
@@ -386,7 +386,7 @@
     "encrypted": "verschlüsselt",
     "recoveryKey": "Wiederherstellungsschlüssel",
     "recoveryKeyInfo": "Der Wiederherstellungsschlüssel des Ziels, aus dem diese Datei stammt. Du findest ihn unter Speicher → Ziele oder in der Schlüsseldatei, die du gespeichert hast.",
-    "uploading": "{percent}% hochgeladen",
+    "uploading": "{percent} % hochgeladen",
     "restoring": "{kind, select, app {Die App wird auf ihrem Server wiederhergestellt} other {Die Datenbank wird auf ihrem Server wiederhergestellt}}",
     "loadFailed": "Die Läufe konnten nicht geladen werden",
     "title": "{name} wiederherstellen",

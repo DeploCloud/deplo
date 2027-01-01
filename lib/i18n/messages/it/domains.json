@@ -31,7 +31,7 @@
   },
   "nameField": {
     "label": "Dominio",
-    "info": "Il nome host da instradare a questa App, es. app.example.com. Punta il DNS sul server per verificarlo.",
+    "info": "L'hostname da instradare a questa App, es. app.example.com. Punta il DNS sul server per verificarlo.",
     "generateInfo": "Ottieni un Instant URL: un indirizzo .deplo.site gratuito. Le altre impostazioni restano come sono. Salva per applicarlo.",
     "generate": "Genera"
   },
@@ -171,7 +171,7 @@
     "waitingAuto": "In attesa del DNS, controllato in automatico",
     "pointHere": "Puntalo su questo server.",
     "pointHereRecords": "Puntalo su questo server: <records></records>.",
-    "cachesForget": "Le cache DNS smettono di usare il vecchio record di {name}",
+    "cachesForget": "Il vecchio record di {name} sparisce dalle cache",
     "hitVerify": "Quando il record è pronto, ricontrolla il dominio.",
     "onItsOwn": "L'instradamento parte automaticamente quando il record è pronto.",
     "automatic": "Controllato in automatico, sui name server del dominio."

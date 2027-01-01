@@ -9,7 +9,7 @@
       "templates": "App Store",
       "activity": "Aktivität",
       "monitoring": "Monitoring",
-      "pullRequests": "Pull-Requests",
+      "pullRequests": "Pull Requests",
       "cronJobs": "Cronjobs",
       "domains": "Domains",
       "environment": "Variablen",
@@ -64,20 +64,20 @@
       "toAllApps": "Zurück zu allen Apps",
       "appOverview": "App-Übersicht",
       "deploymentHistory": "Deployment-Verlauf",
-      "previews": "Vorschau-Deployments für offene Pull-Requests",
+      "previews": "Vorschau-Deployments für offene Pull Requests",
       "cronJobs": "Geplante Befehle und ihr Ausführungsverlauf",
       "domains": "Eigene Domains & Routing",
       "environment": "Umgebungsvariablen",
       "console": "Konsole",
       "appLogs": "Laufzeit- & Build-Logs",
       "liveUsage": "Ressourcennutzung live",
-      "backups": "Backups und Wiederherstellung",
+      "backups": "Backups & Wiederherstellung",
       "whoChanged": "Wer was wann geändert hat",
       "appSettings": "App-Einstellungen",
       "toAppOverview": "Zurück zur App-Übersicht",
       "nameLogo": "Name & Logo",
       "deploySource": "Deploy-Quelle, Build & Auto-Deploy",
-      "previewSettings": "Vorschau-Deployments und alles, was sie prägt",
+      "previewSettings": "Vorschau-Deployments und alle Einstellungen dazu",
       "volumes": "Persistente Volumes",
       "limits": "RAM, CPU & weitere Limits",
       "basicAuth": "HTTP-Basic-Auth",
@@ -101,7 +101,7 @@
       "preferences": "Wie {brand} für dich aussieht",
       "agents": "Verbinde deine eigenen KI-Agenten über MCP mit {brand}",
       "security": "Zwei-Faktor-Authentifizierung",
-      "tokens": "Deine persönlichen Bearer-Tokens und was jedes darf",
+      "tokens": "Deine persönlichen API-Tokens und was jedes darf",
       "servers": "Die Server, auf denen deine Apps laufen",
       "certificates": "Deine eigenen Zertifikate, installiert dort, wo ihre Domains laufen",
       "users": "Benutzerverwaltung für die ganze Instanz",
@@ -109,7 +109,7 @@
       "extensionSettings": "Erweiterungen dieser Instanz und ihre Einstellungen",
       "teams": "Alle Teams dieser Instanz: eines sperren, schließen oder einschränken",
       "teamResources": "Was dein Team nutzen kann und was es gerade nutzt",
-      "networkLogs": "Wessen App sich verbunden oder einen Besuch beantwortet hat, für Missbrauchsmeldungen",
+      "networkLogs": "Wessen App sich wohin verbunden oder einen Besuch beantwortet hat, für Missbrauchsmeldungen",
       "appUpdates": "Version und automatische Updates"
     },
     "section": {
@@ -118,7 +118,7 @@
       "system": "System"
     },
     "disabled": {
-      "previewsNeedGithub": "Pull-Request-Vorschauen brauchen eine App, die von GitHub deployt. Ändere die Deploy-Quelle unter Deployments."
+      "previewsNeedGithub": "Pull-Request-Vorschauen brauchen eine App, die aus GitHub deployt wird. Ändere die Deploy-Quelle unter „Deployments“."
     },
     "group": {
       "navigation": "Navigation",
@@ -195,9 +195,9 @@
     "turnedOff": "In den Benachrichtigungseinstellungen ausgeschaltet",
     "notifications": "Benachrichtigungen auf diesem Gerät",
     "iosDescription": "Es öffnet sich im Vollbild, und <strong>Warnungen können auf diesem Handy ankommen</strong>.",
-    "iosShare": "Tippe in der Safari-Leiste auf <icon></icon> Teilen",
-    "iosAdd": "Tippe auf <icon></icon> Zum Home-Bildschirm",
-    "iosOpen": "Tippe auf Hinzufügen und öffne {brand} dann vom Home-Bildschirm"
+    "iosShare": "Tippe in der Safari-Leiste auf <icon></icon> „Teilen“",
+    "iosAdd": "Tippe auf <icon></icon> „Zum Home-Bildschirm“",
+    "iosOpen": "Tippe auf „Hinzufügen“ und öffne {brand} dann vom Home-Bildschirm"
   },
   "mainNav": "Hauptmenü",
   "home": "{brand}-Startseite",
@@ -215,7 +215,7 @@
     },
     "securityFix": {
       "title": "Sicherheitsupdate für {product}",
-      "description": "{product} {version} behebt eine Sicherheitslücke. Du hast v{current}.",
+      "description": "{product} {version} behebt eine Sicherheitslücke. Du nutzt v{current}.",
       "cta": "Jetzt aktualisieren"
     }
   },

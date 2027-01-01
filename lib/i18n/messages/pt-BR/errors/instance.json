@@ -4,13 +4,13 @@
     "commitUnreadable": "O {brand} não conseguiu ler esse commit.",
     "newest": "O {brand} já está na versão mais recente (v{version}).",
     "running": "O {brand} já está atualizando para {kind, select, commit {o commit {ref}} other {a v{ref}}}. Espere terminar.",
-    "runningBy": "O {brand} já está atualizando para {kind, select, commit {o commit {ref}} other {a v{ref}}}, iniciado por {actor}. Espere terminar.",
+    "runningBy": "A atualização do {brand} para {kind, select, commit {o commit {ref}} other {a v{ref}}} já está em andamento, iniciada por {actor}. Espere terminar.",
     "hostNotServer": "A máquina onde o {brand} roda não é um dos servidores dele, então o {brand} não consegue se atualizar aqui.",
     "startFailed": "O {brand} não conseguiu iniciar a atualização",
-    "startFailedHere": "O {brand} não conseguiu iniciar a atualização neste host"
+    "startFailedHere": "O {brand} não conseguiu iniciar a atualização neste servidor"
   },
   "developerMode": {
-    "needsCanary": "O modo desenvolvedor precisa primeiro das versões canary ativadas.",
+    "needsCanary": "Ative primeiro as versões canary para usar o modo desenvolvedor.",
     "branchInvalid": "\"{branch}\" não é um nome de branch.",
     "off": "O modo desenvolvedor está desativado.",
     "branchMissing": "{repo} não tem um branch chamado {branch}."
@@ -18,13 +18,13 @@
   "securityUpdates": {
     "advisoryCount": "Informe entre 1 e 500 alertas de segurança",
     "advisoryId": "Isso não é o id de um alerta de segurança",
-    "oneTarget": "Informe exatamente uma App ou um banco de dados",
+    "oneTarget": "Informe exatamente um App ou um banco de dados",
     "days": "Ignorar por 30, 90 ou 180 dias"
   },
   "panelAddress": {
     "notAddress": "\"{raw}\" não é um endereço. Use um domínio como deplo.example.com",
     "credentials": "O endereço do painel não pode ter um nome de usuário ou uma senha",
-    "path": "O endereço do painel é um host, sem um caminho depois dele",
+    "path": "O endereço do painel é só um nome de host, sem caminho depois dele",
     "ip": "O endereço do painel é um nome de domínio, não um endereço IP. O {brand} gera um para você se você não tiver nenhum.",
     "hostname": "\"{host}\" não é um nome de host válido"
   },
@@ -35,17 +35,17 @@
     "routeRefused": "O proxy deste servidor recusou a alteração",
     "newAddressRefused": "O proxy deste servidor recusou o novo endereço do painel",
     "fallbackInUse": "{domain} é o endereço do painel neste momento. Primeiro dê um domínio ao painel.",
-    "notAdoptable": "Este painel é publicado por conta própria, desde antes de o {brand} poder gerenciá-lo, e o {brand} não sabe onde ele escuta. Execute de novo o instalador para entregá-lo.",
+    "notAdoptable": "Este painel é publicado por conta própria, desde antes de o {brand} poder gerenciá-lo, e o {brand} não sabe em que porta ele responde. Execute o instalador de novo para passar o controle ao {brand}.",
     "stillOn": "{error}. O painel continua em {address}."
   },
   "tunnel": {
-    "servesPanel": "O painel é servido por um Cloudflare Tunnel. Altere ou desative em Avançado, Acesso ao painel.",
+    "servesPanel": "O painel é servido por um Cloudflare Tunnel. Altere-o ou desative-o em Avançado, Acesso ao painel.",
     "servesHttps": "A Cloudflare serve o HTTPS do painel pelo túnel, então não há nada para mudar aqui.",
     "noProxy": "O {brand} não instalou o proxy neste servidor, então não consegue executar um túnel aqui.",
     "off": "O painel não é servido por um Cloudflare Tunnel",
     "tokenRefused": "A Cloudflare recusou este token para o túnel do painel. Ele precisa de Cloudflare Tunnel: Edit na conta em que o túnel está.",
     "noOtherAddress": "Primeiro dê ao painel outro endereço para onde ir",
-    "sameAddress": "{hostname} só chega ao painel pelo túnel. Escolha outro endereço.",
+    "sameAddress": "{hostname} só leva ao painel pelo túnel. Escolha outro endereço.",
     "connectTimeout": "O túnel não se conectou à Cloudflare em um minuto. Verifique se este servidor consegue acessar a internet"
   },
   "autoUpdates": {
@@ -66,25 +66,25 @@
     "hostMissing": "Adicione o endereço do servidor SMTP",
     "portInvalid": "A porta é um número de 1 a 65535",
     "keyMissing": "Adicione a chave de API do Resend",
-    "off": "O envio de e-mail está desligado. Escolha como o {brand} envia e-mails em Configurações → Plataforma.",
+    "off": "O envio de e-mail está desativado. Escolha como o {brand} envia e-mails em Configurações → Plataforma.",
     "senderMissing": "Primeiro adicione o endereço do remetente na aba Marca",
     "noAddress": "Sua conta não tem um endereço de e-mail para receber o teste"
   },
   "extensions": {
     "manifest": "O manifesto da extensão deve ser um objeto JSON.",
-    "slug": "O slug do manifesto deve ter de 3 a 48 letras minúsculas, dígitos ou hífens, começando com uma letra ou um dígito.",
+    "slug": "O slug do manifesto deve ter de 3 a 48 letras minúsculas, dígitos ou hifens, começando com uma letra ou um dígito.",
     "version": "A versão do manifesto deve ser um número de versão como 1.2.0.",
     "installed": "{name} já está instalada: desinstale-a primeiro.",
     "notFound": "Instalação da extensão não encontrada",
     "notStaged": "O envio expirou ou já foi instalado. Envie o pacote de novo.",
     "storageChanged": "{name} tem dados de uma instalação anterior que esta versão excluiria ou mudaria: {changes}. Exclua-os em Dados de extensões removidas para instalar esta versão.",
     "dataNotFound": "Esses dados já foram excluídos ou pertencem a uma extensão instalada.",
-    "notNewer": "{name} {installed} está instalada, e a {version} não é mais nova. Para voltar a uma versão anterior, desinstale-a primeiro: os dados dela são mantidos.",
+    "notNewer": "{name} {installed} está instalada, e a versão {version} não é mais nova. Para voltar a uma versão anterior, desinstale-a primeiro: os dados dela são mantidos.",
     "updateStorageChanged": "{name} {version} apagaria ou alteraria dados que a versão instalada guarda: {changes}. Uma atualização só pode adicionar dados.",
-    "updatedMeanwhile": "Alguém já atualizou {name} para a {version}. Recarregue a página e envie o arquivo de novo.",
+    "updatedMeanwhile": "Alguém já atualizou {name} para a versão {version}. Recarregue a página e envie o arquivo de novo.",
     "notUpdated": "Não foi possível atualizar a extensão: {error}",
     "developerOnly": "Extensões só podem ser enviadas no modo desenvolvedor. Um administrador da instância o ativa em Configurações → Plataforma.",
-    "profileOnly": "{name} é feita para provedores de hospedagem: um {brand} de hospedagem a baixa sozinho, então não pode ser enviada.",
+    "profileOnly": "{name} é feita para provedores de hospedagem: um {brand} de hospedagem a baixa sozinho, então não dá para enviá-la.",
     "profileOwned": "{name} faz parte deste {brand} de hospedagem: ela se atualiza sozinha e não pode ser substituída nem desinstalada.",
     "slugReserved": "O slug {slug} é da extensão que vem com este {brand} de hospedagem. Dê outro slug à sua no manifesto dela.",
     "settingRequired": "Preencha {label}: a extensão precisa disso.",
@@ -95,10 +95,10 @@
     "paused": "A extensão está pausada após erros repetidos. Tente de novo mais tarde.",
     "busy": "A extensão tem trabalho demais agora. Tente de novo em instantes.",
     "off": "A extensão está desativada ou não está mais instalada.",
-    "betaInUse": "Primeiro desinstale todas as extensões: elas precisam disto ligado.",
-    "betaProfile": "A extensão de hospedagem faz parte desta instância e precisa disto ligado."
+    "betaInUse": "Primeiro desinstale todas as extensões: elas precisam deste recurso ativado.",
+    "betaProfile": "A extensão de hospedagem faz parte desta instância e precisa deste recurso ativado."
   },
-  "betaOff": "{label} é um recurso beta e está desligado. Um administrador da instância o liga em Configurações → Plataforma.",
+  "betaOff": "{label} é um recurso beta e está desativado. Um administrador da instância o ativa em Configurações → Plataforma.",
   "networkLogDays": "Guarde os logs de rede por um número inteiro de dias, no mínimo 1.",
   "betaUnknown": "Esse recurso beta não existe."
 }

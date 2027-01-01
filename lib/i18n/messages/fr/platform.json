@@ -14,27 +14,27 @@
     "tunnel": "Cloudflare Tunnel",
     "changeAddress": "Changer l'adresse",
     "moveTo": "Déplacer le panneau vers {url} ?",
-    "serveAt": "Servir le panneau sur {url} ?",
+    "serveAt": "Rendre le panneau accessible sur {url} ?",
     "proxyRestarts": "Le proxy redémarre : les sites de ce serveur sont injoignables quelques secondes",
     "notPointingHere": "Ne pointe pas vers ce serveur"
   },
   "address": {
     "source": {
       "stored": "Définie ici",
-      "environment": "Par l'installateur",
+      "environment": "Définie par l'installateur",
       "request": "Déduite de votre navigateur"
     },
     "info": "Les commandes d'installation, les deploy hooks et les liens d'invitation utilisent cette adresse. Faites d'abord pointer son DNS vers ce serveur.",
     "required": "Saisissez l'adresse sur laquelle {brand} répond",
-    "tunnelNote": "Le Cloudflare Tunnel ci-dessous sert le panneau, son adresse se change donc là.",
+    "tunnelNote": "Le panneau passe par le Cloudflare Tunnel ci-dessous : c'est là que son adresse se change.",
     "addServerHint": "Ajoutez ce serveur dans Paramètres → Serveurs et {brand} vous indiquera vers quelle adresse le faire pointer.",
     "checking": "Vérification de l'endroit où pointe cette adresse",
     "pointsHere": "pointe vers ce serveur",
-    "resolvesElsewhere": "Elle se résout ailleurs",
-    "notResolving": "Elle ne se résout pas encore",
-    "notHereYet": "{host} ne pointe pas encore vers ce serveur, le panneau ne s'ouvrira donc pas là-bas",
-    "moved": "Le panneau se déplace vers {host}",
-    "movedHint": "Ouvrez-le là-bas dans quelques secondes et reconnectez-vous.",
+    "resolvesElsewhere": "Elle pointe ailleurs",
+    "notResolving": "Elle ne pointe encore nulle part",
+    "notHereYet": "{host} ne pointe pas encore vers ce serveur : le panneau ne s'ouvrira pas à cette adresse",
+    "moved": "Le panneau passe à l'adresse {host}",
+    "movedHint": "Ouvrez-le à cette adresse dans quelques secondes et reconnectez-vous.",
     "openMoved": "Ouvrir",
     "answersWith": "Répond avec <mono>{ips}</mono>",
     "type": "Type",
@@ -42,20 +42,20 @@
     "value": "Valeur"
   },
   "backupAddress": {
-    "info": "L'adresse générée qui répond quand votre domaine ne répond pas. Sans elle, récupérer un panneau au domaine cassé demande une commande sur le serveur, en SSH.",
-    "noServer": "Ajoutez ce serveur dans Paramètres → Serveurs et {brand} en génère une.",
-    "ownAddress": "C'est l'adresse du panneau lui-même pour l'instant. Donnez-lui d'abord un domaine.",
+    "info": "L'adresse générée qui répond quand votre domaine ne répond pas. Sans elle, si votre domaine tombe en panne, il faut une commande sur le serveur, en SSH, pour retrouver le panneau.",
+    "noServer": "Ajoutez ce serveur dans Paramètres → Serveurs et {brand} en générera une.",
+    "ownAddress": "C'est l'adresse actuelle du panneau. Donnez-lui d'abord un domaine.",
     "confirmTitle": "Désactiver l'adresse de secours ?",
     "confirmBody": "Le panneau répond sur <strong>{host} et nulle part ailleurs</strong>.",
-    "consequence": "Si ce domaine, son DNS ou son certificat tombe en panne, pour revenir il faudra une commande sur le serveur, en SSH.",
-    "confirm": "La désactiver"
+    "consequence": "Si ce domaine, son DNS ou son certificat tombe en panne, il faudra une commande sur le serveur, en SSH, pour retrouver l'accès.",
+    "confirm": "Désactiver"
   },
   "https": {
     "unencrypted": "Toute personne qui se connecte envoie son mot de passe en clair.",
     "untrusted": "Le navigateur ne reconnaît pas le certificat. Avec votre propre domaine, il le reconnaît."
   },
   "tunnel": {
-    "info": "Cloudflare achemine le trafic du panneau par une connexion qu'ouvre ce serveur, le panneau fonctionne donc derrière un routeur à la maison ou au bureau.",
+    "info": "Cloudflare achemine le trafic du panneau par une connexion que ce serveur ouvre : le panneau fonctionne même derrière le routeur d'une maison ou d'un bureau.",
     "unchanged": "L'adresse reste la même, et Cloudflare commence à acheminer son trafic.",
     "turnOff": "Désactiver le tunnel",
     "turnOn": "Activer le tunnel",
@@ -68,7 +68,7 @@
     "down": "Le tunnel n'est pas connecté. Vérifiez que ce serveur a accès à internet.",
     "setup": {
       "titleChange": "Changer l'adresse du tunnel",
-      "titleNew": "Servir le panneau via Cloudflare",
+      "titleNew": "Faire passer le panneau par Cloudflare",
       "description": "{brand} crée le tunnel et son enregistrement DNS dans votre compte Cloudflare.",
       "hostInfo": "Un nom dans un domaine de votre compte Cloudflare. {brand} le fait pointer vers le tunnel.",
       "tokenInfo": "{brand} le conserve chiffré et s'en sert pour créer, vérifier et supprimer le tunnel.",
@@ -95,22 +95,22 @@
       "manual": "{count, plural, other {# à corriger à la main}}",
       "minor": "{count, plural, one {# mineur} other {# mineurs}}"
     },
-    "unchanged": "Le panneau répond déjà sur cette adresse, rien ne change donc.",
+    "unchanged": "Le panneau répond déjà à cette adresse : rien ne change.",
     "everything": "Tout ce qui est lié à l'ancienne adresse cesse d'y fonctionner.",
     "nothingTied": "Rien sur cette instance n'est encore lié à l'ancienne adresse.",
     "getBackIn": "Vous pouvez toujours revenir via <mono>{url}</mono>",
     "rows": {
-      "passkeys": "{passkeys, plural, one {# clé d'accès} other {# clés d'accès}} sur {people, plural, one {# compte} other {# comptes}} {passkeys, plural, one {cesse} other {cessent}} de fonctionner - chacun en enregistre une nouvelle",
-      "deployHooks": "{count, plural, one {# deploy hook garde} other {# deploy hooks gardent}} l'ancienne adresse - recopiez chaque URL depuis les paramètres de l'App",
-      "inviteLinks": "{count, plural, one {# lien d'invitation pointe} other {# liens d'invitation pointent}} vers l'ancienne adresse - copiez-les et renvoyez-les",
-      "push": "{count, plural, one {# abonnement aux notifications s'arrête} other {# abonnements aux notifications s'arrêtent}} - chacun les réactive",
+      "passkeys": "{passkeys, plural, one {# clé d'accès} other {# clés d'accès}} sur {people, plural, one {# compte} other {# comptes}} {passkeys, plural, one {cesse} other {cessent}} de fonctionner : chacun devra en enregistrer une nouvelle",
+      "deployHooks": "{count, plural, one {# deploy hook garde} other {# deploy hooks gardent}} l'ancienne adresse : recopiez chaque URL depuis les paramètres de l'App",
+      "inviteLinks": "{count, plural, one {# lien d'invitation pointe vers l'ancienne adresse : copiez-le et renvoyez-le} other {# liens d'invitation pointent vers l'ancienne adresse : copiez-les et renvoyez-les}}",
+      "push": "{count, plural, one {# abonnement aux notifications s'arrête} other {# abonnements aux notifications s'arrêtent}} : chaque personne devra réactiver le sien",
       "mcp": "{count, plural, one {# client IA connecté doit} other {# clients IA connectés doivent}} se reconnecter",
-      "servers": "{count, plural, one {# serveur attend} other {# serveurs attendent}} encore la commande d'installation - générez-la à nouveau",
-      "sessions": "{sessions, plural, one {# connexion} other {# connexions}} sur {people, plural, one {# compte} other {# comptes}} {sessions, plural, one {se termine} other {se terminent}} - tout le monde se reconnecte, vous compris"
+      "servers": "{count, plural, one {# serveur attend} other {# serveurs attendent}} encore la commande d'installation : générez-la à nouveau",
+      "sessions": "{sessions, plural, one {# session} other {# sessions}} sur {people, plural, one {# compte} other {# comptes}} {sessions, plural, one {se termine} other {se terminent}} : tout le monde devra se reconnecter, vous compris"
     }
   },
   "updates": {
-    "safeInfo": "{product} sauvegarde d'abord sa base de données, garde chaque paramètre et remet l'ancienne version si la nouvelle échoue.",
+    "safeInfo": "{product} sauvegarde d'abord sa base de données, conserve tous les paramètres et rétablit l'ancienne version si la nouvelle échoue.",
     "commitTarget": "le commit {sha}",
     "confirmTitle": "Mettre à jour {product} vers {target} ?",
     "confirmTitleFleet": "Mettre à jour {product} vers {target}, puis {count, plural, one {son serveur} other {ses # serveurs}} ?",
@@ -129,17 +129,17 @@
       "max": "<strong>{name}</strong> va s'arrêter : elle fonctionne jusqu'à {product} {version}. Ses données sont conservées.",
       "api": "<strong>{name}</strong> va s'arrêter : elle utilise la version {version} de l'API des extensions. Ses données sont conservées."
     },
-    "refused": "La mise à jour vers {product} {version} ne s'est pas installée",
-    "refusedAny": "Une mise à jour ne s'est pas installée",
+    "refused": "La mise à jour vers {product} {version} n'a pas pu être installée",
+    "refusedAny": "Une mise à jour n'a pas pu être installée",
     "readFirst": "Avant de passer à {version}",
-    "manual": "Exécutez-la sur la machine où tourne {product}. Vos Apps continuent de tourner.",
+    "manual": "À exécuter sur la machine où tourne {product}. Vos Apps continuent de tourner.",
     "hero": {
       "stalled": "La mise à jour n'a pas abouti",
       "stillOnLog": "{product} est toujours en {version}. Le journal de la mise à jour a été écrit dans {log}.",
       "stillOn": "{product} est toujours en {version}.",
       "startedBy": "{actor} l'a lancée.",
       "automatic": "Une mise à jour automatique.",
-      "reloads": "Cette page se recharge automatiquement quand {product} revient.",
+      "reloads": "Cette page se recharge automatiquement dès que {product} est de nouveau en ligne.",
       "step": {
         "build": "Build de la nouvelle version.",
         "check": "Vérification du serveur.",
@@ -149,19 +149,19 @@
         "start": "Démarrage de la nouvelle version."
       },
       "couldNotUpdate": "{product} n'a pas pu se mettre à jour",
-      "couldNotCheck": "Impossible de vérifier les mises à jour",
-      "historyFailed": "L'historique des versions ne s'est pas chargé.",
+      "couldNotCheck": "Impossible de rechercher les mises à jour",
+      "historyFailed": "L'historique des versions n'a pas pu être chargé.",
       "youreOn": "Vous êtes en {version}.",
       "commitBlocked": "Le commit {sha} ne peut pas encore être installé",
       "gettingReady": "Préparation de la prochaine mise à jour",
       "cantInstall": "{product} {version} ne peut pas encore être installé",
       "devOff": "Activez le mode développeur pour recevoir les nouveaux commits",
-      "devOffLine": "Mettez le canal sur Canary dans Général, puis cliquez dix fois sur la version dans À propos de {product}. Ou attendez la prochaine version.",
+      "devOffLine": "Mettez le canal sur Canary dans Général, puis cliquez dix fois sur la version dans « À propos de {product} ». Ou attendez la prochaine version.",
       "needsAttention": "Un serveur demande votre attention",
       "updatingServers": "Mise à jour de vos serveurs",
       "serversOn": "Serveurs à la dernière version : {done} sur {total, plural, other {#}}.",
       "devNone": "Rien à installer sur {branch} pour le moment.",
-      "devNewest": "Le plus récent sur {branch}.",
+      "devNewest": "Le dernier commit de {branch}.",
       "devNewer": "En avance sur {branch}.",
       "label": {
         "ok": "À jour",
@@ -190,13 +190,13 @@
   "changelog": {
     "unreadable": "Impossible de lire l'historique des versions",
     "empty": "Aucune version pour l'instant",
-    "emptyBody": "{product} publie ses notes de version sur GitHub. Rien n'a encore été tagué.",
+    "emptyBody": "{product} publie ses notes de version sur GitHub. Aucune version n'y est encore publiée.",
     "saved": "{error} Affichage des notes de version enregistrées par {product} la dernière fois.",
     "installed": "Installée",
     "available": "Mise à jour disponible",
     "canary": "Canary",
     "dev": "Dev",
-    "noNotes": "Cette version est sortie sans notes.",
+    "noNotes": "Cette version a été publiée sans notes.",
     "openOnGithub": "Ouvrir sur GitHub",
     "contributors": "Contributeurs",
     "showLess": "Afficher moins",
@@ -204,10 +204,10 @@
   },
   "updateLog": {
     "title": "Journal des mises à jour",
-    "description": "Chaque mise à jour de {product} sur les 90 derniers jours, à l'heure de <strong>{tz}</strong>.",
+    "description": "Chaque mise à jour de {product} des 90 derniers jours, à l'heure de <strong>{tz}</strong>.",
     "loading": "Chargement du journal des mises à jour",
     "empty": "Aucune mise à jour pour l'instant",
-    "emptyBody": "Chaque mise à jour de {product} apparaît ici, avec qui l'a lancée et comment elle s'est passée.",
+    "emptyBody": "Chaque mise à jour de {product} apparaît ici, avec la personne qui l'a lancée et son résultat.",
     "by": {
       "automatic": "Automatique",
       "installer": "Installateur",
@@ -217,10 +217,10 @@
       "running": "Mise à jour vers {version}",
       "updated": "Mis à jour vers {version}",
       "rolledBack": "Rollback de {version}",
-      "failed": "{version} ne s'est pas installée",
+      "failed": "{version} n'a pas pu être installée",
       "skipped": "Installation de {version} différée",
       "postponed": "{version} reportée",
-      "held": "{version} a besoin de vous"
+      "held": "{version} demande votre intervention"
     },
     "today": "Aujourd'hui",
     "yesterday": "Hier",
@@ -251,16 +251,16 @@
   },
   "autoUpdate": {
     "title": "Mises à jour automatiques",
-    "info": "Les nouvelles versions stables s'installent seules la nuit, à la première de trois vérifications où aucun deploy ni sauvegarde n'est en cours.",
+    "info": "Les nouvelles versions stables s'installent automatiquement la nuit, à la première de trois vérifications où aucun deploy ni aucune sauvegarde n'est en cours.",
     "options": "Options des mises à jour automatiques",
     "postpone": "Reporter d'une nuit",
     "postponedToast": "Reportée d'une nuit",
     "changeSchedule": "Changer l'horaire",
     "line": {
       "provider": "Les mises à jour de {product} sont gérées par la personne qui administre cette installation.",
-      "canary": "Les versions canary ne s'installent que lorsque vous cliquez sur Mettre à jour.",
-      "host": "{product} ne peut pas se mettre à jour seul sur cette machine.",
-      "off": "Désactivées. Les nouvelles versions s'installent quand vous cliquez sur Mettre à jour.",
+      "canary": "Les versions canary ne s'installent que lorsque vous cliquez sur « Mettre à jour ».",
+      "host": "{product} ne peut pas se mettre à jour automatiquement sur cette machine.",
+      "off": "Désactivées. Les nouvelles versions s'installent quand vous cliquez sur « Mettre à jour ».",
       "byHand": "{version} doit être installée à la main.",
       "installs": "{version} s'installe automatiquement {when} ({timezone}).",
       "postponed": "Reportée {times, plural, one {une fois} other {# fois}}, la dernière par {name}.",
@@ -279,10 +279,10 @@
       "title": "Quand {product} se met à jour",
       "description": "{product} vérifie <strong>trois fois, à une heure d'intervalle</strong>, et installe à la première vérification où rien n'est en cours.",
       "hour": "Première vérification",
-      "hourInfo": "Vérifie à {first}, {second} et {last}.",
+      "hourInfo": "Vérifications à {first}, {second} et {last}.",
       "timezone": "Fuseau horaire",
-      "timezoneInfo": "Au départ, le fuseau horaire de la machine où tourne {product}.",
-      "moved": "Mises à jour automatiques déplacées"
+      "timezoneInfo": "Par défaut, le fuseau horaire de la machine où tourne {product}.",
+      "moved": "Horaire des mises à jour automatiques modifié"
     },
     "at": {
       "today": "aujourd'hui à {time}",
@@ -291,9 +291,9 @@
     }
   },
   "fleet": {
-    "paused": "Mises à jour arrêtées sur {name} : son nouvel agent du serveur n'est pas resté en marche, les autres serveurs gardent donc leur version.",
-    "behindAll": "{product} met à jour chacun d'eux automatiquement et réessaie une mise à jour échouée pendant 24 heures.",
-    "behindSome": "{product} met à jour automatiquement les serveurs qu'il peut joindre et réessaie une mise à jour échouée pendant 24 heures. Chaque ligne dit ce qu'il faut aux autres.",
+    "paused": "Mises à jour arrêtées sur {name}, car son nouvel agent n'est pas resté actif : les autres serveurs gardent leur version.",
+    "behindAll": "{product} met chacun d'eux à jour automatiquement et retente pendant 24 heures une mise à jour échouée.",
+    "behindSome": "{product} met à jour automatiquement les serveurs qu'il peut joindre et retente pendant 24 heures une mise à jour échouée. Pour les autres, chaque ligne indique quoi faire.",
     "behindNone": "{product} ne peut pas joindre ces serveurs pour les mettre à jour. Chaque ligne indique comment le reconnecter.",
     "readMore": "Lire la suite",
     "behindTitle": "{count, plural, one {# serveur est} other {# serveurs sont}} en retard sur la v{version}",
@@ -360,15 +360,15 @@
     "perApp": "par App",
     "logs": {
       "title": "Logs",
-      "info": "Jusqu'où une page de logs peut remonter. Les logs tournent selon leur taille, une fenêtre plus ancienne peut donc revenir vide."
+      "info": "Jusqu'où remonte une page de logs. Les plus anciens s'effacent selon leur taille : une période ancienne peut donc être vide."
     },
     "deployments": {
       "title": "Deploys",
-      "info": "Les anciens de chaque App, avec leurs logs de build. Celui en ligne et ceux vers lesquels vous pouvez revenir restent toujours."
+      "info": "Les anciens deploys de chaque App, avec leurs logs de build. Celui en ligne et ceux vers lesquels vous pouvez revenir sont toujours gardés."
     },
     "activity": {
       "title": "Activité",
-      "info": "Combien de temps une entrée reste, dans chaque équipe."
+      "info": "Durée de conservation d'une entrée, dans toutes les équipes."
     },
     "connections": {
       "title": "Connexions",
@@ -378,12 +378,12 @@
       "title": "Visites",
       "info": "Qui a visité les Apps, jusqu'à 10 Go sur chaque serveur."
     },
-    "notApplied": "Pas encore changé sur {servers} : chacun le prend à sa prochaine connexion."
+    "notApplied": "Pas encore changé sur {servers} : le changement s'appliquera quand chacun se reconnectera."
   },
   "usage": {
     "title": "Statistiques d'utilisation",
-    "info": "La désactivation arrête le prochain rapport et efface l'id de l'instance. Une réactivation démarre un nouvel historique, impossible à relier à l'ancien.",
-    "description": "Un rapport anonyme par jour avec versions, compteurs et fonctions activées, et rien qui nomme cette instance.",
+    "info": "La désactivation arrête le prochain rapport et efface l'identifiant de l'instance. Une réactivation démarre un nouvel historique, impossible à relier à l'ancien.",
+    "description": "Un rapport anonyme par jour : versions, compteurs et fonctionnalités activées, sans rien qui nomme cette instance.",
     "forcedOff": "Désactivées par l'installation",
     "lastSent": "Dernier envoi : {when}",
     "never": "Jamais",
@@ -391,18 +391,18 @@
     "noReport": "Aucun rapport",
     "preview": {
       "title": "Ce qui serait envoyé",
-      "description": "Le rapport tel qu'il est maintenant, à partir des données réelles. <strong>Rien dedans ne nomme cette instance.</strong>",
-      "instanceId": "Id de l'instance :",
+      "description": "Le rapport tel qu'il est maintenant, à partir des données réelles. <strong>Rien n'y nomme cette instance.</strong>",
+      "instanceId": "Identifiant de l'instance :",
       "assigned": "attribué au premier envoi",
       "building": "Préparation du rapport"
     },
-    "recipient": "Les statistiques d'utilisation anonymes vont à {product}, le logiciel sur lequel tourne cette plateforme."
+    "recipient": "Les statistiques d'utilisation anonymes sont envoyées à {product}, le logiciel sur lequel tourne cette plateforme."
   },
   "betaFeatures": {
     "features": {
       "extensions": {
         "label": "Extensions",
-        "description": "Installez des paquets qui ajoutent des fonctions au panneau."
+        "description": "Installez des paquets qui ajoutent des fonctionnalités au panneau."
       }
     }
   },
@@ -418,9 +418,9 @@
   "registrationLink": {
     "title": "Lien d'inscription",
     "revoked": "Lien révoqué",
-    "joins": "rejoint {teams}",
-    "joinsPreassigned": "rejoint des équipes préattribuées",
-    "ownTeam": "crée sa propre équipe",
+    "joins": "pour rejoindre {teams}",
+    "joinsPreassigned": "pour rejoindre des équipes préattribuées",
+    "ownTeam": "pour créer sa propre équipe",
     "createdBy": "Créé par {name} · {scope}",
     "revoke": "Révoquer",
     "copy": "Copier le lien d'inscription",
@@ -428,7 +428,7 @@
     "hide": "Masquer le lien d'inscription",
     "expiredHint": "Ce lien a expiré. Révoquez-le et créez-en un nouveau.",
     "oldHint": "Ce lien a été créé avant que les liens puissent être affichés à nouveau. Révoquez-le et créez-en un nouveau.",
-    "expired": "Expiré {ago} - créez un nouveau lien",
+    "expired": "Expiré {ago} : créez un nouveau lien",
     "expires": "Expire dans <b>{left}</b> · {at}",
     "atToday": "aujourd'hui, {day} à {time}",
     "atTomorrow": "demain, {day} à {time}",
@@ -436,8 +436,8 @@
   },
   "newRepos": {
     "title": "Suggérer les nouveaux dépôts",
-    "onlyYou": "Rien que pour vous",
-    "description": "Affiche dans la Vue d'ensemble les dépôts créés ces 7 derniers jours, prêts pour un deploy."
+    "onlyYou": "Pour vous uniquement",
+    "description": "Affiche dans la vue d'ensemble les dépôts créés ces 7 derniers jours, prêts pour un deploy."
   },
   "branding": {
     "identity": "Identité",
@@ -445,19 +445,19 @@
     "email": "E-mail",
     "name": {
       "title": "Nom",
-      "description": "Dans les titres des pages, les e-mails et chaque message. Laissez vide pour garder {product}."
+      "description": "Dans les titres des pages, les e-mails et tous les messages. Laissez vide pour garder {product}."
     },
     "logoLight": {
       "title": "Logo clair",
-      "description": "La barre latérale et la connexion en thème clair, et les e-mails."
+      "description": "La barre latérale et la page de connexion en thème clair, et les e-mails."
     },
     "logoDark": {
       "title": "Logo sombre",
-      "description": "La barre latérale et la connexion en thème sombre. Sans lui, le logo clair s'affiche."
+      "description": "La barre latérale et la page de connexion en thème sombre. S'il manque, le logo clair s'affiche."
     },
     "icon": {
       "title": "Icône",
-      "description": "Carrée : l'onglet du navigateur, l'écran d'accueil et l'app installée."
+      "description": "Carrée : pour l'onglet du navigateur, l'écran d'accueil et l'app installée."
     },
     "supportUrl": {
       "title": "Assistance",
@@ -476,7 +476,7 @@
     },
     "senderAddress": {
       "title": "Adresse de l'expéditeur",
-      "description": "L'adresse d'où viennent les e-mails de l'instance. Votre fournisseur d'e-mail doit l'autoriser.",
+      "description": "L'adresse d'où partent les e-mails de l'instance. Votre fournisseur d'e-mail doit l'autoriser.",
       "placeholder": "no-reply@example.com"
     },
     "signature": {
@@ -485,7 +485,7 @@
     },
     "poweredBy": {
       "title": "Propulsé par {product}",
-      "description": "Sous la connexion, la barre latérale et les e-mails de l'instance, à côté de votre nom ou logo."
+      "description": "Sous la page de connexion, la barre latérale et les e-mails de l'instance, à côté de votre nom ou logo."
     },
     "docsLinks": {
       "title": "Liens vers le manuel",
@@ -510,7 +510,7 @@
   "email": {
     "title": "Envoi des e-mails",
     "description": "Comment {brand} envoie ses propres e-mails. L'expéditeur, la signature et le logo sont dans l'onglet Image de marque.",
-    "info": "Les équipes gardent leurs propres alertes par e-mail. C'est l'adresse depuis laquelle la plateforme écrit elle-même.",
+    "info": "Les équipes gardent leurs propres alertes par e-mail. Cette adresse ne sert qu'aux e-mails de la plateforme elle-même.",
     "off": "Désactivé",
     "test": "Envoyer un e-mail de test",
     "testSent": "E-mail de test envoyé à {email}"
@@ -518,20 +518,20 @@
   "extensions": {
     "uploadShort": "Téléverser",
     "emptyTitle": "Aucune extension installée",
-    "emptyDescription": "Les extensions ajoutent des fonctions au panneau. Téléversez un paquet .depx, ou déposez-le sur cette page.",
+    "emptyDescription": "Les extensions ajoutent des fonctionnalités au panneau. Téléversez un paquet .depx, ou déposez-le sur cette page.",
     "emptyNoUploads": "Les extensions ajoutent des fonctionnalités au panneau. Il n'y en a pas encore pour ce {brand}.",
     "loadFailed": "Impossible de charger les extensions",
     "unverified": "Non vérifiée",
     "unverifiedHint": "Non signée par le marketplace : elle a été téléversée à la main.",
-    "profile": "Partie de ce {brand} d'hébergement",
+    "profile": "Fait partie de ce {brand} d'hébergement",
     "developmentKey": "Clé de développement",
     "developmentKeyHint": "Signée avec la clé d'un build de test, pas celle d'une version publiée.",
     "incompatible": "Incompatible",
     "incompatibleHint": "Cette version de {brand} ne peut pas l'exécuter",
     "incompatibleBody": {
-      "min": "Elle a besoin de {brand} {version} ou plus récent. Son code et ses pages sont arrêtés et ses données sont conservées. Mettez {brand} à jour pour la retrouver.",
-      "max": "Elle fonctionne jusqu'à {brand} {version}. Son code et ses pages sont arrêtés et ses données sont conservées. Envoyez une version plus récente de l'extension, ou désinstallez-la.",
-      "api": "Elle utilise la version {version} de l'API des extensions, que {brand} n'a plus. Son code et ses pages sont arrêtés et ses données sont conservées. Envoyez une version plus récente de l'extension, ou désinstallez-la."
+      "min": "Elle a besoin de {brand} {version} ou plus récent. Son code et ses pages sont arrêtés et ses données sont conservées. Mettez {brand} à jour pour la réactiver.",
+      "max": "Elle fonctionne jusqu'à {brand} {version}. Son code et ses pages sont arrêtés et ses données sont conservées. Téléversez une version plus récente de l'extension, ou désinstallez-la.",
+      "api": "Elle utilise la version {version} de l'API des extensions, que {brand} n'a plus. Son code et ses pages sont arrêtés et ses données sont conservées. Téléversez une version plus récente de l'extension, ou désinstallez-la."
     },
     "uninstall": "Désinstaller",
     "uninstallTitle": "Désinstaller {name} ?",
@@ -542,9 +542,9 @@
     "uninstallData": {
       "label": "Les données de l'extension",
       "keep": "Garder les données de l'extension",
-      "keepHint": "{size} restent : en réinstallant {name}, elle les retrouve.",
+      "keepHint": "{size} restent : si vous réinstallez {name}, elle les retrouve.",
       "delete": "Supprimer les données de l'extension",
-      "deleteHint": "{size} sont supprimés définitivement. Impossible d'annuler."
+      "deleteHint": "{size} sont supprimés définitivement. Cette action est irréversible."
     },
     "uploading": "Téléversement de {file}",
     "checking": "Vérification de {file}",
@@ -553,7 +553,7 @@
     "drop": "Déposez le .depx pour le téléverser",
     "failed": {
       "size": "Échec de la vérification de taille",
-      "paths": "Échec de la vérification des chemins",
+      "paths": "Échec de la vérification des chemins de fichiers",
       "checksums": "Échec de la vérification des sommes de contrôle",
       "signature": "Échec de la vérification de signature",
       "manifest": "Échec de la vérification du manifest",
@@ -649,21 +649,21 @@
       "serversRead": "Voit vos serveurs",
       "serversManage": "Gère les serveurs",
       "storage": "Garde ses propres données",
-      "cron": "S'exécute seule selon un horaire",
+      "cron": "S'exécute automatiquement à heures fixes",
       "toast": "Affiche de courts messages dans le panneau",
       "fetch": "Appelle {host}",
       "fetchConfigurable": "Appelle l'adresse définie dans « {setting} »",
       "events": "Est prévenue quand {event} se produit",
-      "slot": "Affiche dans le panneau · {place}",
+      "slot": "S'affiche dans le panneau · {place}",
       "unknown": "{name}"
     },
     "update": {
       "title": "Mettre à jour {name} ?",
       "versions": "De la {from} à la {to}, par {author}",
       "unverifiedBody": "Le marketplace ne l'a pas signé. Ne mettez à jour que si vous faites confiance à l'origine du fichier.",
-      "asksMoreTitle": "Elle demande plus qu'avant",
+      "asksMoreTitle": "Elle demande davantage qu'avant",
       "asksMoreBody": "Tant que vous ne mettez pas à jour, la {from} reste installée et continue de tourner.",
-      "asksMoreBecause": "Ce qui demande plus :",
+      "asksMoreBecause": "Ce qui demande davantage :",
       "reloaded": "Quelqu'un a déjà mis à jour {name} vers la {version}. {brand} revérifie le fichier par rapport à la {version}.",
       "nothingMore": "Elle ne demande rien de nouveau. Tant que vous ne mettez pas à jour, la {from} reste installée.",
       "onlyCode": "Elle ne demande rien de nouveau : seul son code change. Tant que vous ne mettez pas à jour, la {from} reste installée.",
@@ -671,14 +671,14 @@
       "changed": "Ce qui change",
       "removed": "Ce qu'elle retire",
       "takenFromAll": "Retirée de tous les rôles et membres",
-      "quota": "Peut garder jusqu'à {after} Mo de données, avant {before} Mo",
+      "quota": "Peut garder jusqu'à {after} Mo de données, au lieu de {before} Mo",
       "settingsTitle": "Elle a besoin de ses paramètres",
       "settingsBody": "Après la mise à jour, remplissez {labels} dans ses paramètres. D'ici là, elle peut ne pas fonctionner.",
       "wasLabel": "Avant : « {label} »",
       "before": "Avant :",
       "now": "Maintenant :",
       "function": "Fonction « {name} »",
-      "schedule": "S'exécute seule : « {id} »",
+      "schedule": "S'exécute automatiquement : « {id} »",
       "page": "Page « {title} »",
       "db": {
         "table": "Nouvelle table de données « {table} »",
@@ -687,7 +687,7 @@
         "index": "Recherches plus rapides dans « {table} »"
       },
       "confirm": "Mettre à jour",
-      "done": "{name} mise à jour en {version}",
+      "done": "{name} mise à jour vers {version}",
       "webhook": "Peut être appelée de l'extérieur : « {label} »",
       "check": "Rechercher des mises à jour",
       "none": "{name} {version} est la version la plus récente"
@@ -701,18 +701,18 @@
       "removed": "Retiré à l'enregistrement",
       "keep": "Le garder",
       "allowPrivate": "Autoriser une adresse privée",
-      "allowPrivateInfo": "Pour un serveur de votre propre réseau. L'adresse et les services de {brand} restent fermés.",
+      "allowPrivateInfo": "Pour un serveur de votre propre réseau. L'adresse et les services de {brand} restent inaccessibles.",
       "missingTitle": "Elle attend ses paramètres",
       "missingBody": "Remplissez {labels} pour qu'elle fonctionne.",
       "open": "Ouvrir les paramètres",
-      "webhookInfo": "Collez-la dans le service qui l'appelle. Toute personne ayant cette adresse le peut.",
+      "webhookInfo": "Collez-la dans le service qui l'appelle. Quiconque a cette adresse peut le faire.",
       "webhookCopy": "Copier l'adresse",
       "webhookShow": "Afficher l'adresse",
       "webhookHide": "Masquer l'adresse",
       "webhookPublic": "Tout le monde peut l'appeler : l'extension vérifie la clé.",
       "approved": "Adresses que {name} peut contacter",
-      "approvedNone": "Aucune pour l'instant. On les ajoute depuis les pages de {name}.",
-      "approvedInfo": "{brand} laisse l'extension envoyer des requêtes à celles-ci aussi. On les approuve depuis ses pages.",
+      "approvedNone": "Aucune pour l'instant. Vous les ajoutez depuis les pages de {name}.",
+      "approvedInfo": "{brand} laisse aussi l'extension envoyer des requêtes à ces adresses. Elles s'approuvent depuis ses propres pages.",
       "approvedPrivate": "Adresse privée"
     },
     "webhookSync": "Répond à l'appelant",
@@ -725,8 +725,8 @@
       "found": {
         "title": "Où la trouver",
         "team": "« {title} » dans le menu de l'équipe",
-        "instance": "« {title} » dans les Paramètres, sous Système",
-        "schedule": "Travaille seule · {when}",
+        "instance": "« {title} » dans Paramètres, sous Système",
+        "schedule": "S'exécute automatiquement · {when}",
         "none": "Elle n'ajoute rien au panneau."
       },
       "edit": "Modifier",
@@ -735,7 +735,7 @@
         "title": "Données",
         "used": "Espace utilisé",
         "of": "{used} sur {max}",
-        "none": "Elle ne garde aucune donnée à elle."
+        "none": "Elle ne conserve aucune donnée."
       },
       "activityEmpty": "Ce que {name} fait dans cette équipe apparaît ici. Le reste est sous « {filter} »."
     },
@@ -745,7 +745,7 @@
       "app_sidebar": "Une ligne sur la page de chaque App",
       "app_page": "Une entrée dans le menu de chaque App",
       "app_settings": "Une entrée dans les paramètres de chaque App",
-      "app_monitoring": "Un graphique dans le monitoring de chaque App",
+      "app_monitoring": "Un graphique dans la supervision de chaque App",
       "app_domains": "Un bouton au-dessus des domaines de chaque App",
       "app_variables": "Des entrées dans le menu qui ajoute une variable",
       "app_logs": "Un bouton au-dessus des logs de chaque App",
@@ -755,7 +755,7 @@
       "database_details": "Une ligne sur la page de chaque base de données",
       "server_line": "Une ligne sur la carte de chaque serveur",
       "overview_add": "Des entrées dans le menu Ajouter de la vue d'ensemble",
-      "notifications_add": "Un canal dans les notifications",
+      "notifications_add": "Un canal dans Notifications",
       "search": "Des entrées dans la recherche"
     }
   },

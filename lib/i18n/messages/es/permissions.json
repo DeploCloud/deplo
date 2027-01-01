@@ -1,18 +1,18 @@
 {
   "picker": {
     "title": "Permisos",
-    "hint": "Cada acción que {brand} puede limitar, un permiso cada una. Marca exactamente lo que este rol debe poder hacer - busca por aquello a lo que quieres que tenga acceso.",
+    "hint": "Cada permiso es una acción que {brand} puede limitar. Marca exactamente lo que debe poder hacer este rol; busca por aquello con lo que va a trabajar.",
     "granted": "{granted} de {total} concedidos",
     "clearAll": "Quitar todos",
     "search": "Buscar permisos",
-    "clearSearch": "Borrar la búsqueda",
+    "clearSearch": "Borrar búsqueda",
     "noMatch": "Ningún permiso coincide con tu búsqueda.",
     "selectAll": "Seleccionar todo",
     "unselectAll": "Deseleccionar todo",
     "outOfReach": "Fuera de alcance",
     "instanceOnly": "Vale en todos los equipos: lo da un administrador de la instancia, persona por persona, en Configuración → Usuarios.",
     "sensitive": "Permiso sensible",
-    "sensitiveTip": "Sensible: puede destruir datos o ceder el acceso. Concédelo a conciencia.",
+    "sensitiveTip": "Sensible: puede destruir datos o dar acceso a otros. Concédelo a conciencia.",
     "alwaysGranted": "Siempre concedido",
     "alwaysGrantedLabel": "{permission}, siempre concedido",
     "alwaysGrantedTip": "Siempre concedido: todo miembro ve el equipo, así que no se puede quitar.",
@@ -26,11 +26,11 @@
   "categories": {
     "apps": {
       "label": "Apps",
-      "description": "Crear, hacer deploy y ejecutar las Apps del equipo."
+      "description": "Crear las Apps del equipo, hacer su deploy y ejecutarlas."
     },
     "app-config": {
       "label": "Configuración de las Apps",
-      "description": "Dónde responde una App, cómo está configurada y de qué está hecha."
+      "description": "La dirección de una App, cómo está configurada y de qué está hecha."
     },
     "organization": {
       "label": "Carpetas y Projects",
@@ -46,7 +46,7 @@
     },
     "integrations": {
       "label": "Integraciones y API",
-      "description": "Todo aquello con lo que {brand} habla en nombre del equipo."
+      "description": "Todo aquello con lo que {brand} se comunica en nombre del equipo."
     },
     "observability": {
       "label": "Logs y monitoreo",
@@ -54,7 +54,7 @@
     },
     "team": {
       "label": "Administración del equipo",
-      "description": "El equipo en sí, sus personas y su acceso."
+      "description": "El equipo en sí, sus miembros y su acceso."
     }
   },
   "caps": {
@@ -125,7 +125,7 @@
     },
     "manage_basic_auth": {
       "label": "Gestionar la autenticación HTTP básica",
-      "description": "Poner una App detrás de un usuario y una contraseña, antes de que la solicitud llegue a ella.",
+      "description": "Pedir un nombre de usuario y una contraseña antes de abrir una App.",
       "keywords": "contraseña proteger acceso login bloqueo"
     },
     "manage_env": {
@@ -135,7 +135,7 @@
     },
     "reveal_secrets": {
       "label": "Revelar valores secretos",
-      "description": "Volver a leer el valor de una variable oculta, una cadena de conexión o una contraseña.",
+      "description": "Ver el valor de una variable oculta, una cadena de conexión o una contraseña.",
       "keywords": "mostrar revelar descifrar contraseña conexión"
     },
     "create_folders": {
@@ -150,12 +150,12 @@
     },
     "delete_folders": {
       "label": "Eliminar carpetas",
-      "description": "Quitar una carpeta (sus Apps vuelven a salir, no se eliminan).",
+      "description": "Eliminar una carpeta (sus Apps salen de ella, no se eliminan).",
       "keywords": "quitar borrar"
     },
     "create_projects": {
       "label": "Crear Projects",
-      "description": "Añadir un Project - una carpeta con sus propios Environments.",
+      "description": "Añadir un Project: una carpeta con sus propios Environments.",
       "keywords": "nuevo project grupo"
     },
     "organize_projects": {
@@ -165,7 +165,7 @@
     },
     "delete_projects": {
       "label": "Eliminar Projects",
-      "description": "Quitar un Project con sus Environments y sus variables compartidas.",
+      "description": "Eliminar un Project con sus Environments y sus variables compartidas.",
       "keywords": "quitar destruir borrar"
     },
     "manage_environments": {
@@ -181,7 +181,7 @@
     "configure_databases": {
       "label": "Configurar bases de datos",
       "description": "Cambiar el nombre, el logo, la imagen, la exposición, los límites de recursos y la contraseña de una base de datos.",
-      "keywords": "configuración renombrar imagen recursos contraseña rotar puerto"
+      "keywords": "configuración renombrar imagen recursos contraseña renovar rotar puerto"
     },
     "control_databases": {
       "label": "Iniciar y detener bases de datos",
@@ -230,7 +230,7 @@
     },
     "manage_git": {
       "label": "Gestionar conexiones de Git",
-      "description": "Conectar y desconectar los proveedores Git del equipo.",
+      "description": "Conectar y desconectar los proveedores de Git del equipo.",
       "keywords": "github repositorio conectar oauth"
     },
     "manage_tokens": {
@@ -265,7 +265,7 @@
     },
     "view_activity": {
       "label": "Ver el registro de actividad",
-      "description": "Leer el rastro de lo que ha hecho cada persona del equipo.",
+      "description": "Ver todo lo que hizo cada persona del equipo.",
       "keywords": "auditoría historial eventos rastro actividad"
     },
     "manage_members": {
@@ -275,7 +275,7 @@
     },
     "manage_roles": {
       "label": "Gestionar roles",
-      "description": "Crear, editar, restablecer y eliminar los roles de esta página - incluido lo que conceden.",
+      "description": "Crear, editar, restablecer y eliminar los roles de esta página, incluido lo que conceden.",
       "keywords": "permisos roles control de acceso"
     },
     "manage_team": {

@@ -3,35 +3,35 @@
   "alreadyAdded": "Domaine déjà ajouté",
   "pathAlreadyAdded": "Ce domaine est déjà ajouté avec ce chemin",
   "portRequired": "Le port de l'App est obligatoire",
-  "dnsMisconfigured": "Le DNS de ce domaine est mal configuré - corrigez son DNS et vérifiez-le à nouveau avant d'en faire le domaine principal.",
-  "redirectsElsewhere": "{name} redirige vers {target}, il ne peut donc pas être le domaine principal - modifiez plutôt la redirection sur {target}.",
+  "dnsMisconfigured": "Le DNS de ce domaine est mal configuré. Corrigez-le et vérifiez-le à nouveau avant d'en faire le domaine principal.",
+  "redirectsElsewhere": "{name} redirige vers {target} : il ne peut pas être le domaine principal. Modifiez plutôt la redirection sur {target}.",
   "route": {
-    "containerRequired": "Choisissez le service auquel mène ce domaine",
-    "containerUnsupported": "Choisir un service n'est possible que pour les stacks compose : une App à image unique en a exactement un, utilisez donc le champ Port de l'App.",
+    "containerRequired": "Sélectionnez le service auquel mène ce domaine",
+    "containerUnsupported": "On ne choisit un service que pour une stack compose. Une App à image unique n'en a qu'un : utilisez le champ Port de l'App.",
     "containerMissing": "Aucun service nommé « {service} » dans le fichier compose",
     "middlewareInvalid": "Nom de middleware invalide : {name}",
-    "originInvalid": "« {origin} » n'est pas une origine - écrivez-la sous la forme https://app.acme.com, sans chemin.",
-    "originsTooMany": "Au maximum {max} origines autorisées par domaine."
+    "originInvalid": "« {origin} » n'est pas une origine. Écrivez-la sous la forme https://app.acme.com, sans chemin.",
+    "originsTooMany": "{max} origines autorisées au maximum par domaine."
   },
   "claim": {
-    "otherTeam": "{name} est déjà routé par une autre équipe sur ce {brand}. Un nom d'hôte appartient à une seule équipe.",
-    "otherTeamPreview": "{name} se trouve sous le domaine d'aperçus d'une autre équipe sur ce {brand}. Un nom d'hôte appartient à une seule équipe.",
-    "panelAddress": "{name} est l'adresse même de ce {brand}, une App ne peut donc pas y être servie.",
-    "previewBaseTaken": "{base} est servi par une autre équipe sur ce {brand}, des aperçus ne peuvent donc pas être publiés en dessous. Un domaine d'aperçus appartient à une seule équipe.",
-    "otherApp": "{name} est déjà routé par une autre App - retirez-le d'abord de celle-ci."
+    "otherTeam": "{name} est déjà utilisé par une autre équipe sur ce {brand}. Un nom d'hôte appartient à une seule équipe.",
+    "otherTeamPreview": "{name} fait partie du domaine des aperçus d'une autre équipe sur ce {brand}. Un nom d'hôte appartient à une seule équipe.",
+    "panelAddress": "{name} est l'adresse de ce {brand} : aucune App ne peut l'utiliser.",
+    "previewBaseTaken": "{base} est utilisé par une autre équipe sur ce {brand} : vous ne pouvez pas y publier d'aperçus. Un domaine des aperçus appartient à une seule équipe.",
+    "otherApp": "{name} est déjà utilisé par une autre App. Retirez-le d'abord de celle-ci."
   },
   "www": {
-    "noVariant": "{name} n'a pas de variante www à associer - la redirection www concerne le domaine propre d'un site, par ex. example.com.",
-    "pathRoute": "{name} route le chemin {path} - une redirection www s'applique à un nom d'hôte entier, elle ne peut donc pas être définie sur un domaine avec chemin.",
-    "counterpartPath": "{name} route le chemin {path} - retirez ce domaine avant de rediriger le nom d'hôte."
+    "noVariant": "{name} n'a pas de variante www à associer. La redirection www concerne le domaine principal d'un site, par ex. example.com.",
+    "pathRoute": "{name} ne couvre que le chemin {path}. Une redirection www s'applique à un nom d'hôte entier : elle n'est pas possible sur un domaine avec chemin.",
+    "counterpartPath": "{name} ne couvre que le chemin {path}. Retirez ce domaine avant de rediriger le nom d'hôte."
   },
   "dns": {
-    "notManaged": "{brand} ne gère pas l'enregistrement DNS de {name}, il ne peut donc pas changer la façon dont Cloudflare le sert",
-    "heldElsewhere": "Un autre domaine sur {name} détient son enregistrement DNS : changez son tunnel et son proxy là-bas",
+    "notManaged": "{brand} ne gère pas l'enregistrement DNS de {name} : il ne peut pas changer la façon dont Cloudflare le sert",
+    "heldElsewhere": "L'enregistrement DNS de {name} dépend d'un autre domaine de ce nom : changez le tunnel et le proxy depuis celui-ci",
     "connectionGone": "Sa connexion Cloudflare n'existe plus dans {brand}",
-    "noServer": "Cette App n'a pas encore de serveur, elle ne peut donc pas utiliser de tunnel",
-    "notConnected": "{name} n'est pas dans un domaine connecté au DNS automatique, il ne peut donc pas utiliser de Cloudflare Tunnel",
-    "noProxy": "{brand} n'a pas installé le proxy sur ce serveur, il ne peut donc pas y faire tourner de Cloudflare Tunnel.",
+    "noServer": "Cette App n'a pas encore de serveur : elle ne peut pas utiliser de tunnel",
+    "notConnected": "{name} ne fait pas partie d'un domaine connecté pour le DNS automatique : il ne peut pas utiliser de Cloudflare Tunnel",
+    "noProxy": "{brand} n'a pas installé le proxy de ce serveur : il ne peut pas y faire tourner de Cloudflare Tunnel.",
     "proxyRefused": "Le proxy de ce serveur a refusé la modification"
   },
   "provider": {
@@ -42,7 +42,7 @@
     "pickTeam": "Choisissez au moins une équipe",
     "teamsNotYours": "Vous ne pouvez choisir que des équipes où vous gérez les domaines",
     "otherAccount": "Ce jeton accède à {zone} dans un autre compte Cloudflare. Déconnectez le domaine, puis connectez-le avec ce jeton.",
-    "noTunnels": "Ce jeton ne peut pas gérer les Cloudflare Tunnels, et les domaines sous {zone} les utilisent.",
+    "noTunnels": "Ce jeton ne peut pas gérer les Cloudflare Tunnels, alors que des domaines de {zone} en utilisent.",
     "notFound": "Fournisseur DNS introuvable"
   },
   "cloudflare": {
@@ -51,26 +51,26 @@
     "tokenRefusedReason": "Cloudflare a refusé le jeton d'API : {reason}. Il lui faut l'accès en modification à Cloudflare Tunnel et au DNS.",
     "answered": "Cloudflare a répondu {status}",
     "answeredReason": "Cloudflare a répondu {status} : {reason}",
-    "zoneUnreachable": "{name} n'est pas dans un domaine auquel ce jeton Cloudflare peut accéder. Ajoutez le domaine à Cloudflare, ou donnez au jeton l'accès à ce domaine.",
+    "zoneUnreachable": "{name} ne fait pas partie d'un domaine auquel ce jeton Cloudflare a accès. Ajoutez le domaine à Cloudflare, ou donnez-y accès au jeton.",
     "noTunnel": "Cloudflare n'a pas renvoyé le nouveau tunnel",
     "noTunnelToken": "Cloudflare n'a pas renvoyé le jeton du tunnel",
     "noRecord": "Cloudflare n'a pas renvoyé le nouvel enregistrement DNS",
-    "recordTakenTunnel": "{name} a déjà un enregistrement {type} dans Cloudflare ({content}). Choisissez une adresse que rien d'autre n'utilise, ou supprimez d'abord cet enregistrement.",
-    "noAddress": "{brand} ne connaît pas l'adresse de ce serveur, il ne peut donc pas créer l'enregistrement DNS",
-    "recordTaken": "{name} a déjà un enregistrement {type} dans Cloudflare ({content}). Supprimez-le là-bas, ou choisissez un autre nom."
+    "recordTakenTunnel": "{name} a déjà un enregistrement {type} dans Cloudflare ({content}). Choisissez une adresse libre, ou supprimez d'abord cet enregistrement.",
+    "noAddress": "{brand} ne connaît pas l'adresse de ce serveur : il ne peut pas créer l'enregistrement DNS",
+    "recordTaken": "{name} a déjà un enregistrement {type} dans Cloudflare ({content}). Supprimez-le dans Cloudflare, ou choisissez un autre nom."
   },
   "certificates": {
     "notPem": "Ce n'est pas un certificat. Collez le texte PEM, qui commence par -----BEGIN CERTIFICATE-----",
     "unreadable": "{brand} n'a pas pu lire ce certificat : {error}",
     "keyUnreadable": "{brand} n'a pas pu lire cette clé privée. Collez le texte PEM, qui commence par -----BEGIN PRIVATE KEY-----, et retirez sa phrase secrète si elle en a une.",
     "chainReversed": "Cette chaîne est à l'envers. Mettez votre propre certificat en premier et les intermédiaires après.",
-    "keyMismatch": "Cette clé privée n'appartient pas à ce certificat",
+    "keyMismatch": "Cette clé privée ne correspond pas à ce certificat",
     "expired": "Ce certificat a expiré le {date}. Renouvelez-le et téléversez le nouveau.",
     "notYetValid": "Ce certificat n'est pas valide avant le {date}. Téléversez-le à cette date ou après.",
     "otherTeams": "Un certificat qui couvre {host} appartient à d'autres équipes. Demandez à un administrateur de l'instance de le partager avec cette équipe.",
     "notListed": "Ce certificat n'est pas dans la liste",
     "teamsGone": "Une ou plusieurs des équipes choisies n'existent plus.",
-    "foreign": "D'autres équipes servent déjà des noms en dessous : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Partagez-le aussi avec ces équipes.",
+    "foreign": "D'autres équipes utilisent déjà des noms que ce certificat couvre : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Partagez-le aussi avec ces équipes.",
     "inUse": "{action, select, add {Ce certificat laisserait des domaines sans certificat} delete {Ce certificat ne peut pas être supprimé} other {Ce certificat ne peut pas encore être retiré à ces équipes}}, car ces domaines l'utilisent encore : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Passez-les d'abord sur un autre certificat."
   },
   "address": {
@@ -78,7 +78,7 @@
     "scheme": "{label} doit être une URL {scheme}",
     "internal": "{label} ne doit pas pointer vers une adresse privée ou interne",
     "invalidHost": "{label} doit être un nom d'hôte valide",
-    "unresolved": "{label} est introuvable. Vérifiez le nom ou réessayez dans un instant"
+    "unresolved": "{label} : adresse introuvable. Vérifiez le nom ou réessayez dans un instant"
   },
-  "letsencryptLimit": "Cette équipe a atteint sa limite de {max} domaines Let's Encrypt. Retirez un domaine avec certificat, ou ajoutez le domaine sans certificat, avant d'en ajouter un autre."
+  "letsencryptLimit": "Cette équipe a atteint sa limite de {max} domaines Let's Encrypt. Pour en ajouter un autre, retirez d'abord un domaine avec certificat, ou ajoutez le nouveau sans certificat."
 }

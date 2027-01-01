@@ -1,7 +1,7 @@
 {
   "create": {
     "title": "Neues Team erstellen",
-    "description": "Ein abgeschotteter Bereich für Apps, Domains, Datenbanken und Mitglieder. <strong>Du wirst sein Inhaber.</strong>",
+    "description": "Ein eigener, getrennter Bereich für Apps, Domains, Datenbanken und Mitglieder. <strong>Du wirst sein Inhaber.</strong>",
     "nameLabel": "Teamname",
     "namePlaceholder": "Acme Inc",
     "submit": "Team erstellen",
@@ -38,7 +38,7 @@
         "active": "Aktiv",
         "suspended": "Gesperrt",
         "closing": "Schließt am {date}",
-        "held": "Angehalten: dieses {brand} wurde kopiert",
+        "held": "Angehalten: Dieses {brand} wurde kopiert",
         "heldTip": "Diese Schließung wurde vor der Kopie festgelegt und wird hier daher nicht ausgeführt. Um hier zu löschen, brich die Schließung ab und schließe erneut."
       },
       "reasonTip": "Grund: {reason}",
@@ -53,7 +53,7 @@
       "close": "Team schließen",
       "cancelClose": "Schließung abbrechen",
       "reason": "Grund",
-      "reasonPlaceholder": "Nur das Team der Instanz sieht das",
+      "reasonPlaceholder": "Nur intern sichtbar",
       "payUrl": "Zahlungslink",
       "payUrlHint": "Optional. Mitglieder sehen ihn im Hinweis zur Sperrung.",
       "payUrlPlaceholder": "https://",
@@ -107,7 +107,7 @@
       },
       "ceiling": {
         "title": "Berechtigungen für {team}",
-        "description": "Das Höchste, was ein Mitglied dieses Teams darf, Inhaber eingeschlossen.",
+        "description": "Was Mitglieder dieses Teams höchstens dürfen, Inhaber eingeschlossen.",
         "presets": "Vorlagen",
         "preset": {
           "none": "Kein Limit",
@@ -127,7 +127,7 @@
       },
       "quota": {
         "title": "Ressourcen von {team}",
-        "description": "Was der Plan dieses Teams umfasst. Das Team sieht diese Werte, sie begrenzen nichts.",
+        "description": "Was der Tarif dieses Teams umfasst. Das Team sieht diese Werte, sie begrenzen nichts.",
         "field": {
           "memoryMb": "Arbeitsspeicher",
           "diskGb": "Festplatte",
@@ -137,7 +137,7 @@
           "maxApps": "Apps",
           "maxDatabases": "Datenbanken",
           "backupGb": "Backup-Speicher",
-          "upgradeUrl": "Link zum größeren Plan"
+          "upgradeUrl": "Link zum größeren Tarif"
         },
         "unit": {
           "cores": "Kerne",
@@ -145,18 +145,18 @@
           "count": "max.",
           "mbit": "Mbit/s"
         },
-        "blankHint": "Lass leer, was der Plan nicht enthält.",
-        "remove": "Plan entfernen",
+        "blankHint": "Lass leer, was der Tarif nicht enthält.",
+        "remove": "Tarif entfernen",
         "saved": "Ressourcen gespeichert",
-        "removed": "Plan entfernt",
-        "none": "Kein Plan",
-        "limited": "Plan festgelegt",
+        "removed": "Tarif entfernt",
+        "none": "Kein Tarif",
+        "limited": "Tarif festgelegt",
         "cores": "{count, plural, one {# Kern} other {# Kerne}}",
         "disk": "{size} Festplatte"
       },
       "limits": {
         "title": "Limits von {team}",
-        "description": "Das Höchste, was dieses Team nutzen sollte. Das Team sieht diese Werte, sie blockieren nichts.",
+        "description": "Was dieses Team höchstens nutzen sollte. Das Team sieht diese Werte, sie blockieren nichts.",
         "blankHint": "Lass ein Feld leer, um kein Limit zu setzen.",
         "remove": "Limits entfernen",
         "saved": "Limits gespeichert",
@@ -190,7 +190,7 @@
     "cpuOf": "{used} von {total, plural, one {# Kern} other {# Kernen}}",
     "usedOf": "{used} von {total}",
     "trafficValue": "{out} gesendet, {in} empfangen",
-    "speedLimit": "{speed} Mbit/s in deinem Plan",
+    "speedLimit": "{speed} Mbit/s in deinem Tarif",
     "checked": "Geprüft",
     "columns": {
       "name": "Name",
@@ -205,7 +205,7 @@
     "apps": "Apps",
     "databases": "Datenbanken",
     "backups": "Backup-Speicher",
-    "upgrade": "Plan vergrößern",
+    "upgrade": "Tarif upgraden",
     "network": {
       "title": "Netzwerk",
       "addresses": "Deine Adressen",
@@ -219,7 +219,7 @@
       "subnetUseMany": "{held} in Benutzung, auf {server}",
       "useAddress": "Adresse nutzen",
       "useTitle": "Eine Adresse aus {cidr} nutzen",
-      "useDescription": "Ihre Ports öffnen hier, spätestens beim nächsten Deployment. Apps einer Umgebung gehen über ihre erste Adresse hinaus.",
+      "useDescription": "Ihre Ports öffnen sich hier, spätestens beim nächsten Deployment. Apps eines Environments gehen über ihre erste Adresse ins Internet.",
       "address": "Adresse",
       "forWhom": "Wer sie bekommt",
       "wholeTeam": "Das ganze Team",

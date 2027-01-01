@@ -4,7 +4,7 @@
     "tooManyEntries": "Il file compose si espande in troppe voci - scrivi per esteso le sue ancore YAML.",
     "invalid": "File docker-compose non valido: {error}",
     "noServices": "Il file compose non ha servizi di cui fare il deploy",
-    "cannotJoinProxy": "Il servizio {service} non può entrare nella rete del proxy",
+    "cannotJoinProxy": "Il servizio {service} non può collegarsi alla rete del proxy",
     "linkTimeout": "{host} ha impiegato troppo tempo a rispondere.",
     "linkUnreachable": "{brand} non riesce a raggiungere {host}.",
     "linkStatus": "{host} ha risposto {status} per {file}.",
@@ -12,29 +12,29 @@
     "linkRedirects": "{file} ha troppi reindirizzamenti.",
     "linkMissing": "{host} non ha nessun file a questo indirizzo.",
     "linkNoServices": "Questo non è un file compose: non contiene servizi.",
-    "linkBuilds": "Il servizio \"{service}\" si compila dal codice sorgente, quindi serve il repository. Fai il deploy del repository da Git."
+    "linkBuilds": "Il servizio \"{service}\" richiede una build dal codice sorgente, quindi serve il repository. Fai invece il deploy del repository da Git."
   },
   "nameClash": {
-    "message": "A `{claim}` risponde già {owner} su quella rete, e le connessioni verrebbero divise tra i due. Rinominalo in {subject} (il servizio, o il suo `hostname:`) - `{free}` è libero - oppure scegli un altro Environment.",
+    "message": "A `{claim}` risponde già {owner} su quella rete, e le connessioni verrebbero divise tra i due. Per {subject} usa un altro nome (quello del servizio, o il suo `hostname:`) - `{free}` è libero - oppure scegli un altro Environment.",
     "thisApp": "questa App",
     "theDatabase": "il database"
   },
   "network": {
     "containerMode": "`network_mode: {value}` sul servizio `{service}` condivide la rete di un altro servizio, e così raggiunge ogni rete a cui quello è collegato. Usa invece la rete del tuo Environment.",
     "modeFromVariable": "`network_mode` sul servizio `{service}` viene da una variabile. {brand} non può sapere quale rete indichi, quindi viene rifiutato - scrivi il valore nel file compose.",
-    "deploManaged": "`network_mode: {value}` sul servizio `{service}` indica una rete gestita da {brand}. Entra invece nella rete del tuo Environment - togli `network_mode` e il servizio ci è già.",
-    "nameFromVariable": "La rete `{key}` prende il nome da una variabile, quindi {brand} non può sapere quale rete sia prima che parta. Scrivi il nome nel file compose, oppure togli `name:` e lascia che sia {brand} a collocare lo stack.",
+    "deploManaged": "`network_mode: {value}` sul servizio `{service}` indica una rete gestita da {brand}. Usa invece la rete del tuo Environment - togli `network_mode` e il servizio ne fa già parte.",
+    "nameFromVariable": "La rete `{key}` prende il nome da una variabile, quindi {brand} non può sapere quale rete sia prima dell'avvio. Scrivi il nome nel file compose, oppure togli `name:` e lascia che sia {brand} a collocare lo stack.",
     "tenantName": "La rete `{key}` prenderebbe un nome che appartiene a un altro team o a un'altra App. Rinominala nel file compose."
   },
   "panel": {
     "domainMissing": "Serve un dominio per pubblicare il pannello di {brand}",
     "backupEmpty": "L'indirizzo di riserva del pannello non può essere vuoto",
-    "invalidHostname": "\"{host}\" non è un nome host valido",
-    "noTarget": "{brand} non sa dove il suo proxy deve mandare il pannello su questo server"
+    "invalidHostname": "\"{host}\" non è un hostname valido",
+    "noTarget": "{brand} non sa a quale indirizzo il suo proxy deve inoltrare il pannello su questo server"
   },
   "proxy": {
-    "readOnlyMount": "Il proxy di questo server monta {mount} in sola lettura, quindi {brand} non può aggiungervi {purpose, select, certificate {un file di certificato} other {l'instradamento del pannello}}. Rendi scrivibile quel percorso, oppure punta --providers.file.directory a una cartella in cui {brand} possa aggiungere un file.",
-    "singleFile": "Il proxy di questo server carica un unico file di configurazione Traefik, quindi {brand} non può aggiungergli accanto {purpose, select, certificate {un file di certificato} other {l'instradamento del pannello}}. Puntalo invece a una cartella (--providers.file.directory).",
+    "readOnlyMount": "Il proxy di questo server monta {mount} in sola lettura, quindi {brand} non può aggiungervi {purpose, select, certificate {un file di certificato} other {l'instradamento del pannello}}. Rendi scrivibile quel percorso, oppure imposta --providers.file.directory su una cartella in cui {brand} possa aggiungere un file.",
+    "singleFile": "Il proxy di questo server carica un unico file di configurazione Traefik, quindi {brand} non può affiancargli {purpose, select, certificate {un file di certificato} other {l'instradamento del pannello}}. Fagli usare invece una cartella (--providers.file.directory).",
     "traefikUnreadable": "Impossibile leggere la configurazione Traefik di questo server: {error}",
     "traefikNotCompose": "La configurazione Traefik di questo server non è un file compose",
     "noTraefikService": "La configurazione Traefik di questo server non contiene un servizio Traefik",
@@ -44,15 +44,15 @@
     "badTunnelToken": "Cloudflare ha restituito un token del tunnel che {brand} non può usare"
   },
   "traefikLabels": {
-    "tooMany": "Usa al massimo 256 label di Traefik per servizio",
-    "invalid": "Label di Traefik non valida: {key}. Per l'instradamento usa traefik.http, traefik.tcp o traefik.udp.",
-    "duplicate": "Label di Traefik duplicata: {key}",
-    "tooLarge": "Le label di Traefik devono stare in 64 KiB e non contenere a capo né byte nulli",
-    "interpolated": "Scrivi direttamente i valori delle label di Traefik; usa $$ per un simbolo del dollaro letterale. Le variabili d'ambiente non possono cambiare i permessi del proxy.",
-    "valueMissing": "Scrivi un valore per la label di Traefik {key}",
+    "tooMany": "Usa al massimo 256 etichette Traefik per servizio",
+    "invalid": "Etichetta Traefik non valida: {key}. Per l'instradamento usa traefik.http, traefik.tcp o traefik.udp.",
+    "duplicate": "Etichetta Traefik duplicata: {key}",
+    "tooLarge": "Le etichette Traefik devono stare in 64 KiB e non contenere a capo né byte nulli",
+    "interpolated": "Scrivi direttamente i valori delle etichette Traefik; usa $$ per un simbolo del dollaro letterale. Le variabili d'ambiente non possono cambiare i permessi del proxy.",
+    "valueMissing": "Scrivi un valore per l'etichetta Traefik {key}",
     "anotherApps": "Il nome Traefik `{name}` è di un'altra App o di un dominio che questa non ha più. Usa un nome che non inizi con `deplo-`."
   },
   "volumes": {
-    "serviceMissing": "Il volume \"{volume}\" è impostato per montarsi nel servizio compose \"{service}\", che questo file compose non definisce. Scegli un servizio esistente in Impostazioni → Archiviazione."
+    "serviceMissing": "Il volume \"{volume}\" è impostato per il servizio compose \"{service}\", che questo file compose non definisce. Scegli un servizio esistente in Impostazioni → Archiviazione."
   }
 }

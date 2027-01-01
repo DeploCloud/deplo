@@ -19,7 +19,7 @@
   "youMightLike": "Das könnte dir auch gefallen",
   "moreIn": "Weitere {category}-Apps",
   "noMatch": {
-    "title": "Keine App passt",
+    "title": "Keine passende App",
     "description": "Versuche ein anderes Wort oder wähle eine andere Kategorie."
   },
   "offline": {
@@ -34,7 +34,7 @@
   "search": {
     "label": "Apps suchen",
     "seeAll": "Alle {count, number} Ergebnisse anzeigen",
-    "clear": "Suche löschen",
+    "clear": "Suche leeren",
     "popular": "Beliebte Suchen"
   },
   "variant": {
@@ -57,7 +57,7 @@
   },
   "trademarks": {
     "title": "Marken",
-    "body": "Produktnamen und Logos gehören ihren jeweiligen Inhabern. {brand} zeigt sie, um die Software zu kennzeichnen; das ist weder eine Verbindung noch eine Empfehlung."
+    "body": "Produktnamen und Logos gehören ihren jeweiligen Inhabern. {brand} zeigt sie, um die Software zu kennzeichnen; das bedeutet weder eine Zugehörigkeit noch eine Empfehlung."
   },
   "newMenu": {
     "new": "Neu",
@@ -66,7 +66,7 @@
     "submit": "App einreichen"
   },
   "composeLink": {
-    "title": "Eine Compose-Datei über einen Link deployen",
+    "title": "Compose-Datei über einen Link deployen",
     "description": "Der Assistent für eine neue App öffnet sich damit, sodass du sie lesen kannst, bevor sie läuft.",
     "label": "Link",
     "invalid": "Das ist kein https-Link zu einer Compose-Datei."

@@ -1,18 +1,18 @@
 {
   "picker": {
     "title": "Permessi",
-    "hint": "Ogni azione che {brand} può limitare ha un proprio permesso. Spunta esattamente ciò che questo ruolo deve poter fare - cerca in base a ciò a cui vuoi dare accesso.",
+    "hint": "Ogni azione che {brand} può limitare, con un permesso ciascuna. Seleziona esattamente ciò che questo ruolo deve poter fare - cerca in base a ciò su cui deve lavorare.",
     "granted": "{granted} di {total} concessi",
     "clearAll": "Rimuovi tutti",
     "search": "Cerca permessi",
-    "clearSearch": "Cancella la ricerca",
+    "clearSearch": "Svuota la ricerca",
     "noMatch": "Nessun permesso corrisponde alla ricerca.",
     "selectAll": "Seleziona tutto",
     "unselectAll": "Deseleziona tutto",
-    "outOfReach": "Fuori portata",
-    "instanceOnly": "Vale in ogni team: la dà un amministratore dell'istanza, persona per persona, in Impostazioni → Utenti.",
+    "outOfReach": "Senza effetto",
+    "instanceOnly": "Vale in ogni team: lo concede un amministratore dell'istanza, persona per persona, in Impostazioni → Utenti.",
     "sensitive": "Permesso sensibile",
-    "sensitiveTip": "Sensibile: può distruggere dati o cedere l'accesso. Concedilo con consapevolezza.",
+    "sensitiveTip": "Sensibile: può distruggere dati o cedere l'accesso. Concedilo solo se serve davvero.",
     "alwaysGranted": "Sempre concesso",
     "alwaysGrantedLabel": "{permission}, sempre concesso",
     "alwaysGrantedTip": "Sempre concesso: ogni membro vede il team, quindi non si può togliere.",
@@ -26,11 +26,11 @@
   "categories": {
     "apps": {
       "label": "App",
-      "description": "Creare, fare il deploy ed eseguire le App del team."
+      "description": "Creazione, deploy ed esecuzione delle App del team."
     },
     "app-config": {
       "label": "Configurazione delle App",
-      "description": "Dove risponde un'App, come è configurata e di cosa è fatta."
+      "description": "A quale indirizzo risponde un'App, come è configurata e di cosa è fatta."
     },
     "organization": {
       "label": "Cartelle e Project",
@@ -46,15 +46,15 @@
     },
     "integrations": {
       "label": "Integrazioni e API",
-      "description": "Tutto ciò con cui {brand} parla per conto del team."
+      "description": "Tutto ciò con cui {brand} comunica per conto del team."
     },
     "observability": {
       "label": "Log e monitoraggio",
-      "description": "Vedere cosa stanno facendo le App e i database del team."
+      "description": "Cosa stanno facendo le App e i database del team."
     },
     "team": {
       "label": "Amministrazione del team",
-      "description": "Il team stesso, le sue persone e il loro accesso."
+      "description": "Il team stesso, le persone che ne fanno parte e i loro accessi."
     }
   },
   "caps": {
@@ -65,7 +65,7 @@
     },
     "create_apps": {
       "label": "Creare App",
-      "description": "Aggiungere una nuova App da un repository, un'immagine, l'App Store o un upload.",
+      "description": "Aggiungere una nuova App da un repository, un'immagine, l'App Store o un archivio caricato.",
       "keywords": "nuova app aggiungi deploy sorgente template store app-store"
     },
     "deploy_apps": {
@@ -105,7 +105,7 @@
     },
     "manage_previews": {
       "label": "Gestire le anteprime delle pull request",
-      "description": "Attivare le anteprime delle pull request, cambiarne le impostazioni e fare il deploy, rifarlo o eliminarne una.",
+      "description": "Attivare le anteprime delle pull request, cambiarne le impostazioni, farne o rifarne il deploy ed eliminarle.",
       "keywords": "anteprima pull request pr branch effimera fork approva"
     },
     "manage_crons": {
@@ -124,9 +124,9 @@
       "keywords": "dns url https tls certificato instradamento"
     },
     "manage_basic_auth": {
-      "label": "Gestire l'autenticazione HTTP di base",
-      "description": "Mettere un'App dietro un nome utente e una password, prima che la richiesta la raggiunga.",
-      "keywords": "password proteggi accesso login blocco"
+      "label": "Gestire la basic auth HTTP",
+      "description": "Chiedere un nome utente e una password prima che un'App si apra.",
+      "keywords": "password proteggi accesso login blocco autenticazione"
     },
     "manage_env": {
       "label": "Gestire le variabili d'ambiente",
@@ -150,7 +150,7 @@
     },
     "delete_folders": {
       "label": "Eliminare cartelle",
-      "description": "Rimuovere una cartella (le sue App tornano fuori, non vengono eliminate).",
+      "description": "Rimuovere una cartella (le sue App ne escono, non vengono eliminate).",
       "keywords": "rimuovi elimina"
     },
     "create_projects": {
@@ -185,7 +185,7 @@
     },
     "control_databases": {
       "label": "Avviare e fermare i database",
-      "description": "Avviare, fermare, riavviare e rifare il deploy di un database.",
+      "description": "Avviare, fermare e riavviare un database, e rifarne il deploy.",
       "keywords": "riavvia rifai deploy ciclo di vita"
     },
     "delete_databases": {
@@ -194,8 +194,8 @@
       "keywords": "rimuovi distruggi elimina drop"
     },
     "move_databases": {
-      "label": "Spostare database",
-      "description": "Trasferire un database, con i suoi dati, in un altro team.",
+      "label": "Spostare i database",
+      "description": "Trasferire un database, con i suoi dati, a un altro team.",
       "keywords": "trasferisci team cedi"
     },
     "open_database_console": {
@@ -214,7 +214,7 @@
       "keywords": "recupera rollback importa sovrascrivi"
     },
     "delete_backups": {
-      "label": "Eliminare i backup",
+      "label": "Eliminare backup",
       "description": "Eliminare per sempre un singolo backup e il suo file, che non si potrà più ripristinare.",
       "keywords": "rimuovi file elimina pulisci punto di ripristino"
     },
@@ -224,9 +224,9 @@
       "keywords": "bucket s3 server disco archiviazione remoto credenziali minio garage percorso chiave di recupero"
     },
     "manage_registries": {
-      "label": "Gestire i registri di immagini",
-      "description": "Collegare e rimuovere registri di immagini privati.",
-      "keywords": "docker ghcr immagine credenziali pull registro"
+      "label": "Gestire i registry di immagini",
+      "description": "Collegare e rimuovere registry di immagini privati.",
+      "keywords": "docker ghcr immagine credenziali pull registry registro"
     },
     "manage_git": {
       "label": "Gestire le connessioni Git",
@@ -235,12 +235,12 @@
     },
     "manage_tokens": {
       "label": "Usare i token API",
-      "description": "Lasciare che i propri token API agiscano in questo team, da script, CI e altri client.",
+      "description": "Permettere ai propri token API di operare in questo team, da script, CI e altri client.",
       "keywords": "api accesso token bearer cli automazione"
     },
     "manage_mcp": {
       "label": "Collegare agenti AI",
-      "description": "Consentire ai propri agenti AI di operare in questo team via MCP. Disattivare MCP per tutto il team è un'impostazione del team.",
+      "description": "Permettere ai propri agenti AI di operare in questo team via MCP. Disattivare MCP per tutto il team è un'impostazione del team.",
       "keywords": "mcp ai agente assistente llm claude cursor copilot chatgpt gemini"
     },
     "manage_notifications": {
@@ -265,7 +265,7 @@
     },
     "view_activity": {
       "label": "Vedere il registro attività",
-      "description": "Leggere la traccia di ciò che ha fatto ognuno nel team.",
+      "description": "Leggere lo storico di ciò che ha fatto ogni membro del team.",
       "keywords": "audit storico eventi traccia attività"
     },
     "manage_members": {

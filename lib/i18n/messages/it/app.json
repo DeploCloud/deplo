@@ -9,7 +9,7 @@
   },
   "missingValues": {
     "title": "{count, plural, one {# variabile è ancora senza valore} other {# variabili sono ancora senza valore}}",
-    "description": "Sono elencate nel file .env.example dell'App, che senza questi valori potrebbe non avviarsi.",
+    "description": "Il file .env.example dell'App le elenca. Senza questi valori potrebbe non avviarsi.",
     "fill": "Compilale"
   },
   "pendingChanges": {
@@ -167,8 +167,8 @@
     "skeletonCommit": "a1b2c3d Messaggio del commit della build",
     "hint": {
       "pastedCompose": "Le modifiche al file compose arrivano in produzione al prossimo deploy.",
-      "autoOffTags": "Il deploy automatico è disattivato. I nuovi tag aspettano che tu rifaccia il deploy.",
-      "autoOffBranch": "Il deploy automatico è disattivato. I push su <code>{branch}</code> aspettano che tu rifaccia il deploy.",
+      "autoOffTags": "Il deploy automatico è disattivato. I nuovi tag aspettano un tuo deploy.",
+      "autoOffBranch": "Il deploy automatico è disattivato. I push su <code>{branch}</code> aspettano un tuo deploy.",
       "tags": "Ogni nuovo tag avvia un deploy in produzione.",
       "watchPaths": "I push su <code>{branch}</code> che modificano i percorsi monitorati avviano un deploy in produzione.",
       "branch": "Ogni push su <code>{branch}</code> avvia un deploy in produzione.",

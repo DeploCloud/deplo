@@ -16,44 +16,44 @@
   "apps": {
     "crashLoop": {
       "title": "{name} não para de reiniciar",
-      "body": "Ela inicia, para e inicia de novo. Os logs dizem o motivo."
+      "body": "Ele inicia, para e inicia de novo. Os logs mostram o motivo."
     },
     "crashRecovered": {
       "title": "{name} está em execução de novo",
-      "body": "Ela parou de reiniciar e está no ar."
+      "body": "Ele parou de reiniciar e está no ar."
     },
     "outOfMemory": {
       "title": "{name} ficou sem memória",
-      "body": "Ela usou toda a memória permitida e foi encerrada. Dê mais memória a ela em Recursos ou procure um vazamento nos logs."
+      "body": "Ele usou toda a memória permitida e foi encerrado. Dê mais memória a ele em Recursos ou procure um vazamento nos logs."
     },
     "unresponsive": {
       "title": "{name} parou de responder",
-      "body": "Ela estava no ar, mas não respondeu por {seconds} s, então o {brand} a reiniciou."
+      "body": "Ele estava no ar, mas não respondeu por {seconds} s, então o {brand} o reiniciou."
     },
     "restartsPaused": {
       "title": "{name} continua sem responder",
-      "body": "O {brand} a reiniciou várias vezes sem sucesso, então parou de reiniciá-la. A App continua em execução. Os logs dizem o motivo."
+      "body": "O {brand} o reiniciou várias vezes sem sucesso, então parou de tentar. O App continua em execução. Os logs mostram o motivo."
     },
     "answering": {
       "title": "{name} está em execução de novo",
-      "body": "Ela voltou a responder."
+      "body": "Ele voltou a responder."
     },
     "loopStopped": {
-      "title": "{name} foi parada",
-      "body": "Ela reiniciou {count, plural, one {# vez} other {# vezes}} em meia hora, então o {brand} a parou. Os logs dizem o motivo."
+      "title": "{name} foi parado",
+      "body": "Ele reiniciou {count, plural, one {# vez} other {# vezes}} em meia hora, então o {brand} o parou. Os logs mostram o motivo."
     },
     "storeUpdated": {
       "title": "{name} foi atualizado para {version}",
-      "body": "Estava na {previous}. Uma cópia dos dados anteriores fica guardada por 7 dias: para voltar a eles, escolha Voltar atrás nas configurações da App."
+      "body": "Ele estava na versão {previous}. Uma cópia dos dados anteriores fica guardada por 7 dias: para voltar a eles, escolha Voltar versão nas configurações do App."
     },
     "storeUpdateFailed": {
       "title": "A atualização de {name} para {version} falhou",
-      "body": "Está de novo na {previous}, com os dados dele. {error}",
-      "safe": "Os dados que {name} tinha antes da atualização ainda não voltaram. A cópia está segura: abra as configurações e escolha Voltar atrás.",
-      "kept": "Continua na {previous}. {error}"
+      "body": "Ele está de novo na versão {previous}, com os dados dele. {error}",
+      "safe": "Os dados que {name} tinha antes da atualização ainda não voltaram. A cópia está segura: abra as configurações do App e escolha Voltar versão.",
+      "kept": "Ele continua na versão {previous}. {error}"
     },
     "storeGoBackFailed": {
-      "title": "{name} não conseguiu voltar para {version}"
+      "title": "Não foi possível voltar {name} para {version}"
     }
   },
   "deployments": {
@@ -78,7 +78,7 @@
     "lost": {
       "title": "Cron job “{name}” perdido: o servidor dele parou",
       "body": "{reason} O comando pode ter ficado pela metade. O {brand} não o executa de novo por conta própria: use Executar agora se ele precisar rodar.",
-      "reason": "O servidor dele parou enquanto esta execução estava em andamento."
+      "reason": "O servidor dele parou enquanto o comando estava em execução."
     },
     "finished": {
       "title": "Cron job “{name}” concluído",
@@ -87,7 +87,7 @@
     "unknown": {
       "title": "Cron job “{name}”: resultado desconhecido",
       "body": "{reason} O comando pode ou não ter terminado.",
-      "reason": "O {brand} perdeu o controle desta execução."
+      "reason": "O {brand} perdeu esta execução de vista."
     },
     "failed": {
       "title": "O cron job “{name}” falhou",
@@ -110,7 +110,7 @@
     "failed": "O backup de {label} falhou",
     "missed": {
       "title": "Backup agendado de {label} perdido",
-      "body": "No horário dele, {why, select, down {não havia nada em execução, então nada foi salvo. Inicie de novo e o próximo roda como planejado.} restore {havia uma restauração em andamento. O próximo roda como planejado.} other {outro backup ainda estava em andamento. O próximo roda como planejado.}}"
+      "body": "{why, select, down {Não havia nada em execução no horário, então nada foi salvo. Inicie de novo e o próximo backup roda como planejado.} restore {Uma restauração estava em andamento no horário. O próximo backup roda como planejado.} other {Outro backup ainda estava em andamento no horário. O próximo roda como planejado.}}"
     },
     "done": {
       "title": "Backup de {label} concluído",
@@ -118,7 +118,7 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# backup foi interrompido} other {# backups foram interrompidos}}",
-      "body": "O {brand} reiniciou enquanto eles rodavam. Eles estão marcados como falhos."
+      "body": "O {brand} reiniciou enquanto eles rodavam. Eles foram marcados como falha."
     },
     "restoreFailed": "A restauração de {label} falhou",
     "restoreInterrupted": "O painel reiniciou antes do fim da restauração. Restaure de novo.",
@@ -127,19 +127,19 @@
       "body": "Os dados estão de volta no lugar."
     },
     "leftover": {
-      "title": "Backups restantes",
+      "title": "Backups que sobraram",
       "body": "Não foi possível remover de {destination} os backups de uma equipe excluída: {error}. Exclua manualmente o que sobrou em {prefix}.",
-      "appBody": "Não foi possível remover de {destination} os backups de uma App excluída: {error}. Exclua manualmente o que sobrou em {prefix}."
+      "appBody": "Não foi possível remover de {destination} os backups de um App excluído: {error}. Exclua manualmente o que sobrou em {prefix}."
     }
   },
   "servers": {
     "online": {
       "title": "{name} está online de novo",
-      "body": "O {brand} consegue alcançá-lo de novo."
+      "body": "O {brand} voltou a se conectar a ele."
     },
     "unmanageable": {
       "title": "{name} não consegue executar Apps",
-      "body": "O {brand} alcançou o servidor, mas não a parte que executa as Apps."
+      "body": "O {brand} se conectou ao servidor, mas não à parte que executa os Apps."
     },
     "offline": {
       "title": "{name} está offline",
@@ -167,14 +167,14 @@
       "body": "Agora em {value}%."
     },
     "cleanupFailed": "A limpeza falhou em {name}",
-    "leftovers": "Restos depois de uma exclusão",
+    "leftovers": "Sobras após uma exclusão",
     "startGivenUp": {
       "title": "{name} não iniciou de novo",
-      "body": "O {brand} tentou por 24 horas iniciar {name} de {team} em {server} depois do fim da suspensão, e parou de tentar. Continua parado até que alguém o inicie. Último erro: {reason}"
+      "body": "O {brand} tentou por 24 horas iniciar {name}, da equipe {team}, em {server} depois do fim da suspensão, e parou de tentar. Ele continua parado até que alguém o inicie. Último erro: {reason}"
     },
     "portsNotMoved": {
       "title": "Portas ainda em {address}",
-      "body": "O {brand} retirou {address} em {server}, mas não conseguiu mover todas as portas. Ele não vai para ninguém até que essas Apps e bancos de dados façam um novo deploy, sejam iniciados de novo ou excluídos."
+      "body": "O {brand} retomou {address} em {server}, mas não conseguiu tirar todas as portas dele. O endereço não vai para ninguém até que esses Apps e bancos de dados recebam um novo deploy, sejam iniciados de novo ou sejam excluídos."
     }
   },
   "domains": {
@@ -187,7 +187,7 @@
     "certificate": {
       "expired": "O certificado de {subject} expirou",
       "expiring": "O certificado de {subject} expira em {days, plural, one {# dia} other {# dias}}",
-      "body": "Nada renova automaticamente o seu próprio certificado. Envie o renovado e ele substitui este."
+      "body": "O seu próprio certificado não é renovado automaticamente. Envie o renovado e ele substitui este."
     }
   },
   "git": {
@@ -201,14 +201,14 @@
       "body": "O token dela expira em {date}. Substitua-o em Configurações → Git."
     },
     "missing": {
-      "connection": "Falta um acesso à conexão Git {label}",
-      "githubApp": "Falta um acesso à GitHub App {name}",
+      "connection": "Falta uma permissão na conexão Git {label}",
+      "githubApp": "Falta uma permissão no GitHub App {name}",
       "body": "O que o {brand} não consegue fazer: {unlocks}. Permita {permissions} e tudo volta a funcionar."
     }
   },
   "security": {
     "failedLogins": {
-      "title": "Tentativas de login com falha repetidas",
+      "title": "Várias tentativas de login com falha",
       "body": "Vários logins de {subject} foram recusados nos últimos dez minutos."
     },
     "updates": {
@@ -226,7 +226,7 @@
       "body": "Esta instância está na {current}."
     },
     "updated": {
-      "title": "{product} se atualizou para a {version}",
+      "title": "O {product} se atualizou para a {version}",
       "body": "Estava na {previous}."
     },
     "held": {
@@ -242,13 +242,13 @@
   "offlinePage": {
     "stopped": {
       "title": "Este site não está no ar",
-      "body": "A App por trás deste endereço não está em execução agora. Se ela for sua, abra o {brand} e veja o último deploy dela.",
-      "neutral": "A App por trás deste endereço não está em execução agora. Se ela for sua, veja o último deploy dela."
+      "body": "O App por trás deste endereço não está em execução agora. Se ele for seu, abra o {brand} e veja o último deploy dele.",
+      "neutral": "O App por trás deste endereço não está em execução agora. Se ele for seu, veja o último deploy dele."
     },
     "unknown": {
-      "title": "Nada é servido aqui",
-      "body": "Nenhuma App neste {brand} responde por este endereço. Se ele for seu, adicione-o como domínio à sua App.",
-      "neutral": "Nenhuma App aqui responde por este endereço. Se ele for seu, adicione-o como domínio à sua App."
+      "title": "Não há nada neste endereço",
+      "body": "Nenhum App neste {brand} responde por este endereço. Se ele for seu, adicione-o como domínio ao seu App.",
+      "neutral": "Nenhum App aqui responde por este endereço. Se ele for seu, adicione-o como domínio ao seu App."
     },
     "unavailable": "Este serviço está temporariamente indisponível."
   },
@@ -259,14 +259,14 @@
       "body": "Este é um teste do {brand}. Se você está lendo, as configurações de e-mail funcionam."
     },
     "activation": {
-      "subject": "Escolha sua senha para {brand}",
+      "subject": "Escolha sua senha para o {brand}",
       "body": "Olá, {name}!\n\nSua conta no {brand} está pronta. Abra este link para escolher uma senha e entrar:\n\n{url}\n\nO link dura 7 dias e funciona só uma vez. Se ele parar de funcionar, peça um novo."
     }
   },
   "extensions": {
     "paused": {
       "title": "A extensão {name} está pausada",
-      "body": "Ela continuava falhando, então o {brand} parou de executá-la. Mais tarde ela tenta de novo sozinha, ou você pode reativá-la agora."
+      "body": "Ela não parava de falhar, então o {brand} parou de executá-la. Mais tarde ela tenta de novo sozinha, ou você pode reativá-la agora."
     },
     "logFull": {
       "title": "O registro de extensões passou de 1 GB",

@@ -27,7 +27,7 @@
     "pwned": "Ce mot de passe est apparu dans une fuite de données. Choisissez-en un autre."
   },
   "instanceOwner": {
-    "none": "Cette instance n'a aucun propriétaire à transférer. Récupérez la propriété depuis le serveur avec `deplo recover owner`.",
+    "none": "Cette instance n'a pas de propriétaire : il n'y a rien à transférer. Récupérez la propriété depuis le serveur avec `deplo recover owner`.",
     "ownerOnly": "Seul le propriétaire de l'instance peut en transférer la propriété",
     "alreadyYours": "Vous êtes déjà propriétaire de cette instance",
     "suspended": "Vous ne pouvez pas transférer la propriété à un compte suspendu",

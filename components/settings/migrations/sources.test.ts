@@ -126,7 +126,7 @@ test("the token help says a token reads one team", () => {
     const copy = copyFor(kind);
     assert.match(
       copy.tokenInfo,
-      new RegExp(`(one|second) ${copy.teamLabel}`, "i"),
+      new RegExp(`(one|second|only the) ${copy.teamLabel}`, "i"),
       String(kind),
     );
     assert.doesNotMatch(

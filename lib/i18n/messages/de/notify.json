@@ -20,15 +20,15 @@
     },
     "crashRecovered": {
       "title": "{name} läuft wieder",
-      "body": "Sie startet nicht mehr neu und ist erreichbar."
+      "body": "Sie startet nicht mehr ständig neu und ist erreichbar."
     },
     "outOfMemory": {
-      "title": "{name} hat keinen Arbeitsspeicher mehr",
-      "body": "Sie hat ihren ganzen Arbeitsspeicher verbraucht und wurde beendet. Gib ihr unter Ressourcen mehr oder such in den Logs nach einem Leck."
+      "title": "{name} ist der Arbeitsspeicher ausgegangen",
+      "body": "Sie hat den gesamten erlaubten Arbeitsspeicher verbraucht und wurde beendet. Gib ihr unter „Ressourcen“ mehr oder suche in den Logs nach einem Speicherleck."
     },
     "unresponsive": {
       "title": "{name} antwortet nicht mehr",
-      "body": "Sie lief, hat aber {seconds} s lang nicht geantwortet, darum hat {brand} sie neu gestartet."
+      "body": "Sie lief, hat aber {seconds} Sekunden lang nicht geantwortet, darum hat {brand} sie neu gestartet."
     },
     "restartsPaused": {
       "title": "{name} antwortet immer noch nicht",
@@ -44,30 +44,30 @@
     },
     "storeUpdated": {
       "title": "{name} wurde auf {version} aktualisiert",
-      "body": "Vorher lief {previous}. Eine Kopie der früheren Daten bleibt 7 Tage: Um dahin zurückzukehren, wähle Zurückkehren in den Einstellungen der App."
+      "body": "Vorher lief {previous}. Eine Kopie der früheren Daten wird 7 Tage aufbewahrt: Um dorthin zurückzukehren, wähle „Zurückkehren“ in den Einstellungen der App."
     },
     "storeUpdateFailed": {
       "title": "Das Update von {name} auf {version} ist fehlgeschlagen",
-      "body": "Sie läuft wieder mit {previous} und ihren Daten. {error}",
-      "safe": "Die Daten von {name} von vor dem Update sind noch nicht zurück. Die Kopie ist sicher: Öffne die Einstellungen und wähle Zurückkehren.",
-      "kept": "Sie ist weiter auf {previous}. {error}"
+      "body": "Sie läuft wieder auf {previous}, mit ihren Daten. {error}",
+      "safe": "Die Daten von {name} von vor dem Update fehlen noch. Ihre Kopie ist sicher: Wähle in den Einstellungen der App „Zurückkehren“.",
+      "kept": "Sie läuft weiter auf {previous}. {error}"
     },
     "storeGoBackFailed": {
-      "title": "{name} konnte nicht zu {version} zurückkehren"
+      "title": "{name} konnte nicht auf {version} zurückgesetzt werden"
     }
   },
   "deployments": {
     "deployed": {
-      "title": "{name} deployt",
+      "title": "{name} wurde deployt",
       "body": "Die neue Version ist live."
     },
     "rolledBack": {
-      "title": "{name} zurückgesetzt",
+      "title": "Rollback von {name} abgeschlossen",
       "body": "Eine frühere Version ist wieder live."
     },
     "failed": {
       "title": "Deployment von {name} fehlgeschlagen",
-      "body": "Das Build-Log enthält den Fehler, der es gestoppt hat."
+      "body": "Das Build-Log zeigt den Fehler, an dem es gescheitert ist."
     },
     "interrupted": {
       "title": "{count, plural, one {# Deployment wurde unterbrochen} other {# Deployments wurden unterbrochen}}",
@@ -76,24 +76,24 @@
   },
   "crons": {
     "lost": {
-      "title": "Cronjob „{name}“ verloren: sein Server wurde gestoppt",
-      "body": "{reason} Der Befehl ist vielleicht nur halb fertig. {brand} führt ihn nicht von selbst erneut aus: Nutze Jetzt ausführen, wenn er laufen soll.",
-      "reason": "Sein Server wurde gestoppt, während dieser Lauf lief."
+      "title": "Lauf des Cronjobs „{name}“ verloren: Sein Server wurde gestoppt",
+      "body": "{reason} Der Befehl ist vielleicht nur halb erledigt. {brand} startet ihn nicht von selbst neu: Nutze „Jetzt ausführen“, wenn er noch einmal laufen soll.",
+      "reason": "Sein Server wurde gestoppt, während der Befehl lief."
     },
     "finished": {
       "title": "Cronjob „{name}“ abgeschlossen",
-      "body": "Der Befehl wurde erfolgreich beendet{attempts, plural, =1 {} other { nach # Versuchen}}."
+      "body": "Der Befehl wurde{attempts, plural, =1 {} other { nach # Versuchen}} erfolgreich abgeschlossen."
     },
     "unknown": {
       "title": "Cronjob „{name}“: Ergebnis unbekannt",
       "body": "{reason} Der Befehl wurde vielleicht abgeschlossen, vielleicht auch nicht.",
-      "reason": "{brand} hat diesen Lauf aus den Augen verloren."
+      "reason": "{brand} weiß nicht, wie dieser Lauf ausgegangen ist."
     },
     "failed": {
       "title": "Cronjob „{name}“ fehlgeschlagen",
-      "body": "{reason}{attempts, plural, =1 {} other { nach # Versuchen}}.",
+      "body": "{reason}{attempts, plural, =1 {} other {, nach # Versuchen}}.",
       "exitCode": "Der Befehl wurde mit Code {code} beendet",
-      "timedOut": "Der Befehl lief nach {seconds} Sekunden noch und wurde gestoppt{attempts, plural, =1 {} other { nach # Versuchen}}."
+      "timedOut": "Der Befehl lief nach {seconds} Sekunden noch und wurde{attempts, plural, =1 {} other { nach # Versuchen}} gestoppt."
     }
   },
   "databases": {
@@ -103,14 +103,14 @@
     },
     "ready": {
       "title": "Datenbank {name} ist bereit",
-      "body": "Die Einrichtung ist fertig und sie nimmt Verbindungen an."
+      "body": "Sie ist fertig eingerichtet und nimmt Verbindungen an."
     }
   },
   "backups": {
     "failed": "Backup von {label} fehlgeschlagen",
     "missed": {
       "title": "Geplantes Backup von {label} verpasst",
-      "body": "Zu seiner Zeit {why, select, down {lief nichts, was gesichert werden konnte. Starte es wieder, dann läuft das nächste wie geplant.} restore {lief eine Wiederherstellung davon. Das nächste läuft wie geplant.} other {lief noch ein anderes Backup davon. Das nächste läuft wie geplant.}}"
+      "body": "{why, select, down {Die App oder Datenbank lief zur geplanten Zeit nicht, daher wurde nichts gespeichert. Starte sie wieder, dann läuft das nächste Backup wie geplant.} restore {Zur geplanten Zeit lief gerade eine Wiederherstellung. Das nächste Backup läuft wie geplant.} other {Zur geplanten Zeit lief noch ein anderes Backup. Das nächste läuft wie geplant.}}"
     },
     "done": {
       "title": "{label} gesichert",
@@ -124,7 +124,7 @@
     "restoreInterrupted": "Das Panel wurde neu gestartet, bevor die Wiederherstellung fertig war. Starte sie erneut.",
     "restored": {
       "title": "{label} wiederhergestellt",
-      "body": "Die Daten wurden wiederhergestellt."
+      "body": "Die Daten sind wieder da."
     },
     "leftover": {
       "title": "Übrig gebliebene Backups",
@@ -146,16 +146,16 @@
       "body": "Der Server antwortet nicht mehr."
     },
     "refused": {
-      "title": "{name} wurde abgelehnt",
-      "body": "Der Server hat nicht die Identität vorgelegt, der {brand} vertraut."
+      "title": "Verbindung von {name} abgelehnt",
+      "body": "Der Server hat sich nicht mit der Identität ausgewiesen, der {brand} vertraut."
     },
     "agentTooOld": {
-      "title": "{name} ist unbrauchbar, bis sein Server-Agent aktualisiert ist",
+      "title": "{name} ist nicht nutzbar, bis sein Server-Agent aktualisiert ist",
       "body": "Sein Server-Agent ist zu alt für diese Version von {brand}, und das Update ist fehlgeschlagen: {error}"
     },
     "keyNotRenewed": {
       "title": "Der Schlüssel des Server-Agents auf {name} konnte nicht erneuert werden",
-      "body": "{reason} Der Server arbeitet weiter, und {brand} versucht es in 12 Stunden erneut."
+      "body": "{reason} Der Server läuft weiter, und {brand} versucht es in 12 Stunden erneut."
     },
     "high": {
       "title": "{server}: {metric, select, cpu {CPU} mem {Arbeitsspeicher} other {Festplatte}} bei {value} %",
@@ -170,19 +170,19 @@
     "leftovers": "Reste nach dem Löschen",
     "startGivenUp": {
       "title": "{name} wurde nicht wieder gestartet",
-      "body": "{brand} hat nach dem Ende der Sperre 24 Stunden lang versucht, {name} von {team} auf {server} zu starten, und versucht es nicht mehr. Es bleibt aus, bis jemand es startet. Letzter Fehler: {reason}"
+      "body": "{brand} hat nach dem Ende der Sperre 24 Stunden lang versucht, {name} von {team} auf {server} zu starten, und versucht es nicht mehr. {name} bleibt gestoppt, bis jemand den Start auslöst. Letzter Fehler: {reason}"
     },
     "portsNotMoved": {
-      "title": "Ports noch auf {address}",
-      "body": "{brand} hat {address} auf {server} zurückgenommen, konnte aber nicht alle Ports verschieben. Die Adresse geht an niemanden, bis diese Apps und Datenbanken ein neues Deployment haben, neu gestartet oder gelöscht werden."
+      "title": "Auf {address} liegen noch Ports",
+      "body": "{brand} hat {address} auf {server} zurückgenommen, konnte aber nicht alle Ports verschieben. Die Adresse bekommt niemand, bis diese Apps und Datenbanken erneut deployt, neu gestartet oder gelöscht wurden."
     }
   },
   "domains": {
     "drift": {
       "title": "{name} zeigt nicht mehr hierher",
-      "pending": "Sie wird nicht mehr aufgelöst. Traffic und Zertifikatserneuerungen schlagen fehl.",
+      "pending": "Die Domain wird nicht mehr aufgelöst. Traffic und Zertifikatserneuerungen schlagen fehl.",
       "stray": "Ihr {type}-Eintrag zeigt jetzt auf {address}, nicht auf den Server von {app}.",
-      "elsewhere": "Ihr DNS antwortet jetzt mit einer Adresse, die nicht der Server von {app} ist."
+      "elsewhere": "Ihr DNS verweist jetzt auf eine Adresse, die nicht zum Server von {app} gehört."
     },
     "certificate": {
       "expired": "Das Zertifikat für {subject} ist abgelaufen",
@@ -193,7 +193,7 @@
   "git": {
     "failing": {
       "title": "Die Git-Verbindung {label} funktioniert nicht mehr",
-      "body": "{reason} Deployments daraus schlagen fehl, bis du das Token ersetzt.",
+      "body": "{reason} Deployments über diese Verbindung schlagen fehl, bis du das Token ersetzt.",
       "reason": "Der Anbieter hat das gespeicherte Token abgelehnt."
     },
     "expiring": {
@@ -201,8 +201,8 @@
       "body": "Ihr Token läuft am {date} ab. Ersetze es unter Einstellungen → Git."
     },
     "missing": {
-      "connection": "Der Git-Verbindung {label} fehlt ein Zugriff",
-      "githubApp": "Der GitHub App {name} fehlt ein Zugriff",
+      "connection": "Der Git-Verbindung {label} fehlt eine Berechtigung",
+      "githubApp": "Der GitHub App {name} fehlt eine Berechtigung",
       "body": "Was {brand} nicht kann: {unlocks}. Erlaube {permissions}, dann funktioniert es wieder."
     }
   },
@@ -213,7 +213,7 @@
     },
     "updates": {
       "title": "{count, plural, one {Sicherheitsupdate} other {Sicherheitsupdates}} für {name}",
-      "body": "{count, plural, one {# Sicherheitsupdate} other {# Sicherheitsupdates}} einzuspielen{exploited, plural, =0 {.} other {, # davon schon für Angriffe genutzt.}}"
+      "body": "{count, plural, one {# Sicherheitsupdate steht an} other {# Sicherheitsupdates stehen an}}{exploited, plural, =0 {.} other {, bei # wird die Lücke schon für Angriffe genutzt.}}"
     }
   },
   "updates": {
@@ -231,7 +231,7 @@
     },
     "held": {
       "title": "{product} {version} muss von Hand installiert werden",
-      "body": "Öffne den Tab Updates, um es zu installieren."
+      "body": "Öffne den Tab „Updates“, um die Version zu installieren."
     },
     "didNotTake": {
       "title": "Das automatische Update auf {version} hat nicht geklappt",
@@ -241,14 +241,14 @@
   },
   "offlinePage": {
     "stopped": {
-      "title": "Diese Seite läuft gerade nicht",
+      "title": "Diese Website läuft gerade nicht",
       "body": "Die App hinter dieser Adresse läuft gerade nicht. Wenn sie dir gehört, öffne {brand} und sieh dir ihr letztes Deployment an.",
       "neutral": "Die App hinter dieser Adresse läuft gerade nicht. Wenn sie dir gehört, sieh dir ihr letztes Deployment an."
     },
     "unknown": {
-      "title": "Hier wird nichts bereitgestellt",
-      "body": "Keine App auf diesem {brand} ist unter dieser Adresse erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu.",
-      "neutral": "Keine App hier ist unter dieser Adresse erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu."
+      "title": "Unter dieser Adresse gibt es nichts",
+      "body": "Auf diesem {brand} ist unter dieser Adresse keine App erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu.",
+      "neutral": "Hier ist unter dieser Adresse keine App erreichbar. Wenn sie dir gehört, füge sie deiner App als Domain hinzu."
     },
     "unavailable": "Dieser Dienst ist vorübergehend nicht verfügbar."
   },
@@ -260,30 +260,30 @@
     },
     "activation": {
       "subject": "Wähle dein Passwort für {brand}",
-      "body": "Hallo {name},\n\ndein Konto bei {brand} ist bereit. Öffne diesen Link, um ein Passwort zu wählen und dich anzumelden:\n\n{url}\n\nDer Link gilt 7 Tage und nur einmal. Wenn er nicht mehr funktioniert, bitte um einen neuen."
+      "body": "Hallo {name},\n\ndein Konto bei {brand} ist bereit. Öffne diesen Link, um ein Passwort zu wählen und dich anzumelden:\n\n{url}\n\nDer Link gilt 7 Tage und funktioniert nur einmal. Wenn er nicht mehr geht, bitte um einen neuen."
     }
   },
   "extensions": {
     "paused": {
       "title": "Die Erweiterung {name} ist pausiert",
-      "body": "Sie ist immer wieder fehlgeschlagen, darum führt {brand} sie nicht mehr aus. Später versucht sie es von selbst erneut, oder du schaltest sie jetzt wieder ein."
+      "body": "Sie ist immer wieder fehlgeschlagen, darum führt {brand} sie nicht mehr aus. Ein neuer Versuch folgt später von selbst, oder du schaltest sie jetzt wieder ein."
     },
     "logFull": {
       "title": "Das Erweiterungsprotokoll ist größer als 1 GB",
-      "body": "Es enthält nur noch wichtige Entscheidungen, und {brand} löscht diese nie, also wächst es weiter. Die Erweiterungen laufen weiter."
+      "body": "Es enthält nur noch wichtige Entscheidungen, die {brand} nie löscht, also wächst es weiter. Die Erweiterungen laufen weiter."
     }
   },
   "teamUsage": {
     "disk": {
       "title": "Deinem Team geht der Festplattenspeicher aus",
-      "body": "Es hat mindestens 80% des Festplattenspeichers aus seinem Tarif belegt. Lösche, was du nicht mehr brauchst, oder frage nach einem größeren Tarif."
+      "body": "Dein Team hat mindestens 80 % des Festplattenspeichers aus seinem Tarif belegt. Lösche, was du nicht mehr brauchst, oder frage nach einem größeren Tarif."
     },
     "backup": {
       "title": "Deinem Team geht der Backup-Speicher aus",
-      "body": "Es hat mindestens 80% des Backup-Speichers aus seinem Tarif belegt. Lösche Backups, die du nicht mehr brauchst, oder frage nach einem größeren Tarif."
+      "body": "Dein Team hat mindestens 80 % des Backup-Speichers aus seinem Tarif belegt. Lösche Backups, die du nicht mehr brauchst, oder frage nach einem größeren Tarif."
     },
     "limit": {
-      "body": "Es hat mindestens 80% seines Festplatten-Limits belegt. Lösche, was du nicht mehr brauchst, oder bitte einen Admin um mehr."
+      "body": "Dein Team hat mindestens 80 % seines Festplatten-Limits belegt. Lösche, was du nicht mehr brauchst, oder bitte einen Admin um mehr."
     }
   }
 }

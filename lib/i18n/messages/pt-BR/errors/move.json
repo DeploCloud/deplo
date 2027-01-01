@@ -2,20 +2,20 @@
   "address": {
     "missing": "Digite o endereço do {brand} antigo.",
     "plainHttp": "Use o endereço https do {brand} antigo: uma transferência leva todos os segredos, então nunca passa por http sem criptografia.",
-    "invalid": "Isso não é um endereço web.",
+    "invalid": "Isso não é um endereço da web.",
     "notHttps": "Use o endereço https do {brand} antigo.",
     "credentials": "Digite o endereço do {brand} antigo sem nome de usuário nem senha."
   },
   "notEmpty": {
-    "workloads": "Precisa de um {brand} vazio, e este já tem Apps ou bancos de dados. Traga só algumas equipes.",
-    "people": "Precisa de um {brand} vazio, e este já tem outras equipes ou pessoas. Traga só algumas equipes."
+    "workloads": "Exige um {brand} vazio, e este já tem Apps ou bancos de dados. Traga só algumas equipes.",
+    "people": "Exige um {brand} vazio, e este já tem outras equipes ou pessoas. Traga só algumas equipes."
   },
   "alreadyUnderWay": "Uma transferência para este {brand} já está em andamento: abra-a para tentar de novo ou cancelá-la.",
-  "retryNotEmpty": "Este {brand} já tem Apps, bancos de dados, equipes ou pessoas próprias, e copiar de novo as substituiria. Cancele a transferência: nada é excluído aqui.",
+  "retryNotEmpty": "Este {brand} já tem os próprios Apps, bancos de dados, equipes ou pessoas, e copiar de novo os substituiria. Cancele a transferência: nada é excluído aqui.",
   "isThisDeplo": "Esse endereço é este {brand}: digite o endereço do {brand} de onde você está saindo.",
   "oldIsOlder": "O {brand} antigo roda uma versão anterior ({version}): atualize-o e conecte de novo.",
   "thisIsOlder": "Este {brand} é mais antigo que o antigo ({version}): atualize este {brand} e conecte de novo.",
-  "profileDiffers": "O {brand} antigo tem um perfil diferente deste: mude apenas entre dois Padrão ou dois Hospedagem.",
+  "profileDiffers": "O {brand} antigo tem um perfil diferente deste: a transferência só funciona entre dois Padrão ou entre dois Hospedagem.",
   "dedicatedIpsStay": "{count, plural, one {{teams} perde o IP dedicado} other {Estas equipes perdem os IPs dedicados: {teams}}}. As máquinas novas não têm os endereços das antigas: depois da transferência, atribua os que elas têm.",
   "notAMoveCode": "Isso não é um código de transferência: crie um no {brand} antigo em Configurações → Plataforma → Migrações.",
   "noPanelAddress": "Este {brand} ainda não tem endereço: defina-o em Configurações, para que o {brand} antigo possa mandar as pessoas para cá.",
@@ -37,13 +37,13 @@
   "finishedNoCancel": "Esta transferência terminou, então não pode mais ser cancelada.",
   "stillRunning": "A transferência ainda está em andamento: espere ela parar.",
   "finishOnlyAfterCopy": "Só uma transferência que parou depois da cópia pode terminar sem o {brand} antigo.",
-  "oldAnswersAgain": "O {brand} antigo voltou a responder: tente de novo em vez disso.",
+  "oldAnswersAgain": "O {brand} antigo voltou a responder: tente de novo.",
   "changedMeanwhile": "Esta transferência mudou enquanto isso: recarregue a página.",
-  "leaveOutOnlyDeploying": "Só uma transferência que está fazendo deploy de Apps aqui pode deixar uma de fora.",
-  "leaveOutOnlyFailed": "Só uma App ou banco de dados que falhou pode ficar de fora.",
+  "leaveOutOnlyDeploying": "Só uma transferência que está fazendo deploy de Apps aqui pode deixar um de fora.",
+  "leaveOutOnlyFailed": "Só um App ou banco de dados que falhou pode ficar de fora.",
   "paused": {
     "message": "{name} está pausado enquanto uma cópia deste {brand} lê os dados. Tente de novo em alguns minutos.",
-    "thisApp": "Esta App",
+    "thisApp": "Este App",
     "thisDatabase": "Este banco de dados"
   },
   "frozen": "Um {brand} está sendo copiado para cá de {peer}. As alterações estão pausadas até os dados chegarem.",

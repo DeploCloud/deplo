@@ -4,16 +4,16 @@
     "recentActivity": "Attività recenti",
     "noActivity": "Nessuna attività recente.",
     "viewAllActivity": "Vedi tutte le attività",
-    "noCreateApps": "Non hai il permesso di creare App. Chiedi a un admin del team il permesso “{permission}”.",
+    "noCreateApps": "Non hai il permesso di creare App. Chiedi a un amministratore del team il permesso “{permission}”.",
     "noMatch": "Nessuna App corrisponde alla ricerca",
-    "noMatchHint": "Prova un'altra ricerca, o cancellala per vedere tutto.",
-    "noSecurityUpdate": "Nessuna App ha bisogno di un aggiornamento di sicurezza",
+    "noMatchHint": "Prova un'altra ricerca, o svuotala per vedere tutto.",
+    "noSecurityUpdate": "Nessuna App richiede aggiornamenti di sicurezza",
     "noSecurityUpdateHint": "Tutto quello che {brand} ha controllato è aggiornato.",
     "folderEmpty": "Questa cartella è vuota",
-    "folderEmptyHint": "Crea un'App qui, trascina le App su questa cartella dalla panoramica, o usa il menu “Sposta nella cartella” di un'App.",
+    "folderEmptyHint": "Crea un'App qui, trascina le App su questa cartella dalla panoramica, o usa “Sposta in una cartella” nel menu di un'App.",
     "environmentEmpty": "Nessuna App in questo Environment",
     "projectEmpty": "Questo Project è vuoto",
-    "projectEmptyHint": "Crea un'App qui, trascina le App su questo Project dalla panoramica, o usa il menu “Sposta nella cartella” di un'App.",
+    "projectEmptyHint": "Crea un'App qui, trascina le App su questo Project dalla panoramica, o usa “Sposta in una cartella” nel menu di un'App.",
     "noApps": "Ancora nessuna App",
     "noAppsHint": "Importa un repository Git o scegline una dall'App Store per fare il deploy della tua prima App.",
     "newApp": "Nuova App",
@@ -55,7 +55,7 @@
     "viewDeploymentsTip": "Apri la panoramica e i deploy di questa App",
     "settings": "Impostazioni",
     "settingsTip": "Apri le impostazioni di questa App",
-    "moveToFolder": "Sposta nella cartella",
+    "moveToFolder": "Sposta in una cartella",
     "moveToFolderTip": "Sposta questa App in una cartella",
     "ungrouped": "Senza cartella",
     "ungroupedTip": "Riporta al livello principale (senza cartella)",
@@ -63,14 +63,14 @@
     "moveToEnvironment": "Sposta in un Environment",
     "moveToEnvironmentTip": "Sposta questa App in un altro Environment di questo Project",
     "moveTo": "Sposta in {name}",
-    "outOfProject": "Fuori dal Project",
+    "outOfProject": "Togli dal Project",
     "outOfProjectTip": "Riporta al livello principale della panoramica, fuori da questo Project",
     "delete": "Elimina",
     "deleteTip": "Elimina per sempre questa App e i suoi deploy",
     "menu": "Menu dell'App",
     "deleteTitle": "Eliminare l'App?",
-    "deleteBody": "Eliminare <strong>{name}</strong> la rimuove per sempre.",
-    "deleteConsequence": "Vengono eliminati anche i suoi dati, deploy, domini, variabili e backup, con ogni copia dei dati rimasta su un server.",
+    "deleteBody": "<strong>{name}</strong> verrà eliminata per sempre.",
+    "deleteConsequence": "Vengono eliminati anche i suoi dati, deploy, domini, variabili e backup, insieme a ogni copia dei dati rimasta su un server.",
     "deleteConfirm": "Elimina App",
     "deleted": "App eliminata",
     "nameLabel": "Nome dell'App",
@@ -79,7 +79,7 @@
     "noGithubApp": "Nessuna GitHub App collegata - un repository privato non verrà clonato",
     "on": "su",
     "noDeployments": "Ancora nessun deploy",
-    "migrating": "È ancora in trasferimento con una migrazione",
+    "migrating": "Migrazione ancora in corso",
     "skeletonCommit": "Nuovo deploy dell'ultimo commit"
   },
   "folderCard": {
@@ -92,13 +92,13 @@
     "openTip": "Apri questa cartella",
     "renameTip": "Rinomina questa cartella",
     "colourTip": "Cambia il colore di questa cartella",
-    "moveToFolder": "Sposta nella cartella",
+    "moveToFolder": "Sposta in una cartella",
     "moveTip": "Metti questa cartella dentro un'altra, o riportala al livello principale",
     "topLevel": "Livello principale",
     "topLevelTip": "Sposta al livello principale",
     "moveInto": "Sposta in {name}",
     "deleteTip": "Elimina la cartella - le sue App tornano al livello principale",
-    "share": "Condividi la cartella",
+    "share": "Condividi cartella",
     "shareTip": "Condividi questa cartella con altri membri",
     "menu": "Menu della cartella",
     "openNamed": "Apri la cartella {name}",
@@ -116,7 +116,7 @@
     "rename": "Rinomina",
     "changeColour": "Cambia colore",
     "delete": "Elimina",
-    "deleteConsequence": "I loro dati e volumi se ne vanno con loro. Non si può annullare."
+    "deleteConsequence": "Vengono eliminati anche i loro dati e volumi. Non si può annullare."
   },
   "projectCard": {
     "renamed": "Project rinominato",
@@ -131,7 +131,7 @@
     "deleteKeepApps": "<strong>{name}</strong> viene rimosso, ma le sue App restano - tornano al livello principale della panoramica.",
     "deleteConfirm": "Elimina Project",
     "deleted": "Project eliminato",
-    "migrating": "È ancora in trasferimento con una migrazione",
+    "migrating": "Migrazione ancora in corso",
     "skeletonName": "Nome del Project"
   },
   "createProject": {
@@ -157,7 +157,7 @@
   "environments": {
     "added": "Environment aggiunto",
     "renamed": "Environment rinominato",
-    "nowDefault": "{name} ora è il predefinito",
+    "nowDefault": "{name} ora è l'Environment predefinito",
     "environment": "Environment",
     "manage": "Gestisci {name}",
     "default": "Predefinito",
@@ -172,7 +172,7 @@
     "add": "Aggiungi",
     "saving": "Salvataggio",
     "deleteTitle": "Eliminare l'Environment?",
-    "deleteBody": "Con {name} vengono eliminate le sue variabili, e le sue App e i suoi database passano all'Environment predefinito. Non si può annullare.",
+    "deleteBody": "Le sue variabili vengono eliminate con {name}, mentre App e database passano all'Environment predefinito. Non si può annullare.",
     "thisEnvironment": "questo Environment",
     "deleteConfirm": "Elimina Environment",
     "deleted": "Environment eliminato"
@@ -202,13 +202,13 @@
   },
   "deleteApps": {
     "title": "Elimina tutte le App",
-    "bodyAny": "Ferma ed elimina per sempre ogni App al suo interno, con i loro deploy, domini e variabili d'ambiente.",
-    "body": "{count, plural, one {Ferma ed elimina per sempre l'App al suo interno, con i suoi deploy, domini e variabili d'ambiente.} other {Ferma ed elimina per sempre tutte le # App al suo interno, con i loro deploy, domini e variabili d'ambiente.}}"
+    "bodyAny": "Ferma ed elimina per sempre tutte le App al suo interno, con i loro deploy, domini e variabili.",
+    "body": "{count, plural, one {Ferma ed elimina per sempre l'App al suo interno, con i suoi deploy, domini e variabili.} other {Ferma ed elimina per sempre tutte le # App al suo interno, con i loro deploy, domini e variabili.}}"
   },
   "share": {
     "loadFailed": "Impossibile caricare gli accessi",
     "shared": "Condivisa con @{username}",
-    "removed": "@{username} rimosso",
+    "removed": "Accesso di @{username} rimosso",
     "viewOnly": "Solo visualizzazione",
     "title": "Condividi “{name}”",
     "description": "Dai ad altri membri l'accesso a questa cartella e alle App al suo interno.",
@@ -226,7 +226,7 @@
     "share": "Condividi"
   },
   "bulkDelete": {
-    "apps": "{count, plural, one {# App viene eliminata per sempre} other {# App vengono eliminate per sempre}}, con deploy, domini e variabili d'ambiente.",
+    "apps": "{count, plural, one {# App viene eliminata per sempre} other {# App vengono eliminate per sempre}}, con deploy, domini e variabili.",
     "foldersWithApps": "{count, plural, one {# cartella viene rimossa con tutte le App al suo interno.} other {# cartelle vengono rimosse con tutte le App al loro interno.}}",
     "foldersKeepApps": "{count, plural, one {# cartella viene rimossa - le App al suo interno tornano al livello principale.} other {# cartelle vengono rimosse - le App al loro interno tornano al livello principale.}}",
     "projectsWithApps": "{count, plural, one {# Project viene rimosso con tutte le App al suo interno.} other {# Project vengono rimossi con tutte le App al loro interno.}}",
@@ -251,7 +251,7 @@
     "drag": "Trascina per spostare o riordinare"
   },
   "moves": {
-    "apps": "{count, plural, one {Spostata # App} other {Spostate # App}}",
+    "apps": "{count, plural, one {# App spostata} other {# App spostate}}",
     "toFolder": "Spostata nella cartella",
     "outOfFolder": "Tolta dalla cartella",
     "foldersOut": "{count, plural, one {# cartella spostata fuori} other {# cartelle spostate fuori}}",
@@ -272,7 +272,7 @@
     "start": {
       "label": "Avvia",
       "title": "Avviare {count, plural, other {# App}}?",
-      "confirm": "Avvia le App",
+      "confirm": "Avvia App",
       "description": "Avvia {count, plural, one {l'App} other {tutte le # App}} in {name}. Quelle già in esecuzione restano come sono.",
       "selected": "Avvia {count, plural, one {l'App selezionata} other {le # App selezionate}}. Quelle già in esecuzione restano come sono.",
       "done": "{count, plural, one {# App avviata} other {# App avviate}}",
@@ -281,7 +281,7 @@
     "stop": {
       "label": "Ferma",
       "title": "Fermare {count, plural, other {# App}}?",
-      "confirm": "Ferma le App",
+      "confirm": "Ferma App",
       "description": "Ferma {count, plural, one {l'App} other {tutte le # App}} in {name}. I loro siti restano offline finché non le riavvii.",
       "selected": "Ferma {count, plural, one {l'App selezionata} other {le # App selezionate}}. I loro siti restano offline finché non le riavvii.",
       "done": "{count, plural, one {# App fermata} other {# App fermate}}",
@@ -290,7 +290,7 @@
     "restart": {
       "label": "Riavvia",
       "title": "Riavviare {count, plural, other {# App}}?",
-      "confirm": "Riavvia le App",
+      "confirm": "Riavvia App",
       "description": "Ferma e riavvia {count, plural, one {l'App} other {tutte le # App}} in {name}. I loro siti vanno offline per un momento.",
       "selected": "Ferma e riavvia {count, plural, one {l'App selezionata} other {le # App selezionate}}. I loro siti vanno offline per un momento.",
       "done": "{count, plural, one {# App riavviata} other {# App riavviate}}",
@@ -299,11 +299,11 @@
     "redeploy": {
       "label": "Rifai il deploy",
       "title": "Rifare il deploy di {count, plural, other {# App}}?",
-      "confirm": "Rifai il deploy delle App",
+      "confirm": "Rifai il deploy",
       "description": "Rifà il deploy {count, plural, one {dell'App} other {di tutte le # App}} in {name}. Ognuna riparte dalla propria sorgente.",
       "selected": "Rifà il deploy {count, plural, one {dell'App selezionata} other {delle # App selezionate}}. Ognuna riparte dalla propria sorgente.",
-      "done": "Nuovo deploy di {count, plural, one {# App} other {# App}}",
-      "partial": "Nuovo deploy di {ok} su {count, plural, one {# App} other {# App}} - {error}"
+      "done": "Nuovo deploy avviato per {count, plural, one {# App} other {# App}}",
+      "partial": "Nuovo deploy avviato per {ok} di {count, plural, one {# App} other {# App}} - {error}"
     }
   }
 }

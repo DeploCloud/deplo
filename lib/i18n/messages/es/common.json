@@ -60,7 +60,7 @@
     "staleTitle": "{brand} se actualizó",
     "staleBody": "Esta pestaña sigue usando la versión anterior. Recárgala para usar la nueva.",
     "interruptedTitle": "Conexión interrumpida",
-    "interruptedBody": "La página se quedó a medio cargar. Recárgala para volver a cargarla."
+    "interruptedBody": "La página dejó de cargarse a medias. Recárgala para continuar."
   },
   "copy": "Copiar",
   "copied": "Copiado",

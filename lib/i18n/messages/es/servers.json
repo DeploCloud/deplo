@@ -1,12 +1,12 @@
 {
   "agentUpdate": {
-    "reinstall": "Inutilizable - reinstala su agente del servidor",
-    "unlinked": "Inutilizable - todavía no se ha conectado a {brand}",
-    "unusable": "Inutilizable - {state}",
+    "reinstall": "Inutilizable: reinstala su agente del servidor",
+    "unlinked": "Inutilizable: todavía no se ha conectado a {brand}",
+    "unusable": "Inutilizable: {state}",
     "updating": "{brand} lo está actualizando",
     "running": "Actualizando el agente del servidor",
     "noReturn": "Actualización detenida: el nuevo agente del servidor no se mantuvo activo",
-    "gaveUp": "La actualización falló (se abandonó tras 24 h)",
+    "gaveUp": "La actualización falló (se dejó de intentar tras 24 h)",
     "retryingNow": "reintentando ahora",
     "retryingIn": "reintentando en {minutes} min",
     "busy": "Esperando a que termine un deploy, {when}",
@@ -14,25 +14,25 @@
     "retry": "Reintentar ahora",
     "banner": {
       "one": {
-        "updatable": "{name} no se puede usar hasta que su agente del servidor se actualice.",
+        "updatable": "{name} no se puede usar hasta que se actualice su agente del servidor.",
         "reinstall": "{name} no se puede usar hasta que se reinstale su agente del servidor.",
         "unlinked": "{name} todavía no se ha conectado a {brand}."
       },
       "manyUnlinked": "{count} servidores todavía no se han conectado a {brand}.",
       "many": "{count} servidores no se pueden usar hasta que sus agentes del servidor {until, select, u {se actualicen} r {se reinstalen} ur {se actualicen o se reinstalen} un {se actualicen o se conecten a {brand}} rn {se reinstalen o se conecten a {brand}} other {se actualicen, se reinstalen o se conecten a {brand}}}.",
       "openUpdates": "Abrir Actualizaciones",
-      "openServer": "Abrir el servidor",
+      "openServer": "Abrir servidor",
       "openServers": "Abrir Servidores"
     }
   },
   "uses": {
     "everything": {
       "label": "Todo",
-      "title": "Ejecuta tus deploys y hace su build."
+      "title": "Ejecuta tus deploys y los compila."
     },
     "build": {
       "label": "Solo build",
-      "title": "Este servidor solo hace el build de imágenes, para las Apps que se ejecutan en tus otros servidores. Aquí no se hace ningún deploy y no tiene proxy."
+      "title": "Este servidor solo compila imágenes, para las Apps que se ejecutan en tus otros servidores. Aquí no se hace ningún deploy y no tiene proxy."
     },
     "storage": {
       "label": "Solo copias de seguridad",
@@ -40,17 +40,17 @@
     },
     "import": {
       "label": "Origen de la migración",
-      "title": "El host de otra plataforma. {brand} instaló ahí su agente del servidor para leer los datos que se importan, y lo quita cuando termina la migración."
+      "title": "El servidor de otra plataforma. {brand} instaló ahí su agente del servidor para leer los datos que se importan, y lo quita cuando termina la migración."
     }
   },
   "roles": {
     "everything": {
       "title": "Todo",
-      "description": "Ejecuta Apps y hace su build"
+      "description": "Ejecuta Apps y las compila"
     },
     "build": {
       "title": "Build",
-      "description": "Hace builds para otros servidores"
+      "description": "Compila para otros servidores"
     },
     "storage": {
       "title": "Copias de seguridad",
@@ -64,13 +64,13 @@
   },
   "bulk": {
     "copied": "{count, plural, one {# dirección copiada} other {# direcciones copiadas}}",
-    "checkStatus": "Comprobar el estado",
+    "checkStatus": "Comprobar estado",
     "copyAddresses": "Copiar direcciones"
   },
   "workloads": {
     "loadFailed": "No se pudieron cargar las Apps",
     "emptyTitle": "Nada en este servidor",
-    "emptyDescription": "Las Apps y bases de datos que se colocan aquí aparecen con su estado en vivo.",
+    "emptyDescription": "Las Apps y bases de datos de este servidor aparecen aquí con su estado en vivo.",
     "search": "Buscar Apps o equipos",
     "facets": {
       "team": "Equipo",
@@ -130,27 +130,27 @@
   "add": {
     "trigger": "Añadir",
     "title": "Añadir un servidor",
-    "commandDescription": "Ejecútalo una vez en el servidor. El agente del servidor se instala solo y se conecta.",
+    "commandDescription": "Ejecútalo una vez en el servidor. El agente del servidor se instala y se conecta solo.",
     "description": "Ponle nombre y ejecuta en él el comando de instalación. Se conecta a {brand} por su cuenta, así que no hay ninguna dirección que escribir.",
     "commandLabel": "Comando de instalación (se muestra una vez)",
-    "commandNote": "El comando lleva un token de un solo uso que caduca en una hora más o menos. Solo se muestra ahora; si lo pierdes, genera otro desde el menú del servidor.",
-    "httpWarning": "Este panel está en una dirección http, así que el instalador se descarga por una conexión sin cifrar. Dale a {brand} un dominio con HTTPS antes de añadir servidores por una red no fiable.",
+    "commandNote": "El comando contiene un token de un solo uso que caduca en una hora aproximadamente. Solo se muestra ahora; si lo pierdes, genera otro desde el menú del servidor.",
+    "httpWarning": "Este panel usa una dirección http, así que el instalador se descarga por una conexión sin cifrar. Dale a {brand} un dominio con HTTPS antes de añadir servidores por una red no fiable.",
     "nameLabel": "Nombre visible",
-    "roleInfo": "Cambia lo que el comando de instalación prepara en el host. La mayoría de los servidores deberían hacerlo todo.",
+    "roleInfo": "Cambia lo que el comando de instalación prepara en el servidor. La mayoría de los servidores deberían hacerlo todo.",
     "roleLabel": "Tipo de servidor",
     "unencryptedLabel": "Entiendo que este servidor se instala por una conexión sin cifrar",
-    "unencryptedHint": "Este {brand} está en una dirección http, así que cualquiera entre el servidor y {brand} puede cambiar el instalador o quedarse con su token. En una red no fiable, dale antes a {brand} un dominio con HTTPS.",
+    "unencryptedHint": "Este {brand} usa una dirección http, así que cualquiera entre el servidor y {brand} puede cambiar el instalador o quedarse con su token. En una red no fiable, dale antes a {brand} un dominio con HTTPS.",
     "submit": "Añadir servidor",
-    "registered": "{name} registrado - ejecuta en él el comando de instalación",
-    "sharedUserIdsLabel": "Este servidor no puede mantener separados los usuarios de los contenedores de los clientes",
-    "sharedUserIdsHint": "Solo para un contenedor pequeño o una máquina virtual que no puede dar usuarios propios a cada contenedor. Allí las Apps de los clientes quedan menos separadas."
+    "registered": "{name} registrado: ejecuta en él el comando de instalación",
+    "sharedUserIdsLabel": "Este servidor no puede aislar entre sí a los usuarios de las Apps de los clientes",
+    "sharedUserIdsHint": "Solo para un contenedor pequeño o una máquina virtual que no puede dar usuarios propios a cada contenedor. Allí las Apps de los clientes quedan menos aisladas."
   },
   "readiness": {
     "verdicts": {
-      "ready": "Listo para deploy",
-      "degraded": "Admite deploy, con avisos",
-      "notReady": "No está listo para deploy",
-      "provisioning": "Todavía preparándose"
+      "ready": "Listo para hacer deploy",
+      "degraded": "Listo para hacer deploy, con advertencias",
+      "notReady": "No está listo para hacer deploy",
+      "provisioning": "Todavía en preparación"
     },
     "counts": {
       "fail": "{count, plural, one {# fallido} other {# fallidos}}",
@@ -162,17 +162,17 @@
       "agent": "Agente",
       "docker": "Docker",
       "routing": "Enrutamiento",
-      "capacity": "Capacidad del host",
+      "capacity": "Capacidad del servidor",
       "build": "Métodos de build",
       "config": "Configuración de {brand}"
     },
     "groupInfo": {
-      "routing": "{brand} busca un contenedor activo con \"traefik\" en su imagen o nombre, y prueba los puertos 80 y 443 del host. No puede saber si es el que instaló.",
-      "capacity": "Medido en el sistema de archivos raíz del host, desde el que se ejecuta el agente del servidor. Si las imágenes de Docker están en otro volumen, no lo describe.",
+      "routing": "{brand} busca un contenedor activo con \"traefik\" en su imagen o nombre, y prueba los puertos 80 y 443 del servidor. No puede saber si es el que instaló.",
+      "capacity": "Medido en el sistema de archivos raíz del servidor, desde el que se ejecuta el agente del servidor. Si las imágenes de Docker están en otro volumen, no lo describe.",
       "build": "Compatible significa que el agente de este servidor sabe usar el método de build. Lo que necesita se descarga en el primer build que lo usa: {brand} no puede comprobarlo desde aquí."
     },
-    "title": "Preparación para deploy de {serverName}",
-    "description": "Lo que este servidor puede hacer de verdad, preguntado en vivo. <strong>No se guarda nada</strong> - vuelve a ejecutarlo cuando quieras.",
+    "title": "¿Está {serverName} listo para hacer deploy?",
+    "description": "Lo que este servidor puede hacer de verdad, comprobado en vivo. <strong>No se guarda nada</strong>: repítelo cuando quieras.",
     "checkingServer": "Comprobando {serverName}",
     "checking": "Comprobando",
     "runAgain": "Ejecutar de nuevo"
@@ -184,7 +184,7 @@
     "add": "Añadir",
     "teamCount": "{count, plural, one {# equipo} other {# equipos}}",
     "emptyTitle": "Ningún servidor conectado",
-    "emptyDescription": "Usa Añadir arriba para registrar tu primer host Linux y luego ejecuta en la máquina el comando de instalación que te da.",
+    "emptyDescription": "Usa Añadir, arriba, para registrar tu primer servidor Linux y luego ejecuta en él, una sola vez, el comando de instalación que te da.",
     "refreshTip": "Volver a comprobar todos los servidores",
     "refresh": "Actualizar",
     "refreshing": "Actualizando",
@@ -193,20 +193,20 @@
   },
   "menu": {
     "label": "Menú del servidor",
-    "checkStatus": "Comprobar el estado",
+    "checkStatus": "Comprobar estado",
     "manage": "Gestionar",
-    "copyAddress": "Copiar la dirección"
+    "copyAddress": "Copiar dirección"
   },
   "agent": {
     "tooOld": "Agente demasiado antiguo",
     "version": "agente v{version}",
     "updateTip": "Este {brand} usa el agente v{expected}. {brand} actualiza este servidor por su cuenta.",
-    "noVersion": "Todavía no se ha informado ninguna versión del agente.",
+    "noVersion": "Todavía no se conoce la versión del agente.",
     "unknown": "agente -",
-    "tooOldTip": "Este servidor se está actualizando. {brand} lo reintenta por su cuenta; un administrador de la instancia puede reintentarlo ahora.",
-    "reinstallTip": "Este servidor no se puede usar hasta que se reinstale su agente del servidor. Un administrador de la instancia puede hacerlo desde la pestaña Avanzado del servidor.",
-    "cantReachTip": "Este servidor no puede conectar con {brand}. Comprueba que está conectado a internet.",
-    "cantReachAtTip": "Este servidor no puede conectar con {brand} en {host}. Comprueba que está conectado a internet."
+    "tooOldTip": "Este servidor se está actualizando. {brand} reintenta por su cuenta; un administrador de la instancia puede hacerlo ahora.",
+    "reinstallTip": "Este servidor no se puede usar hasta que se reinstale su agente. Un administrador de la instancia puede hacerlo desde la pestaña Avanzado del servidor.",
+    "cantReachTip": "Este servidor no puede conectar con {brand}. Comprueba que esté conectado a internet.",
+    "cantReachAtTip": "Este servidor no puede conectar con {brand} en {host}. Comprueba que esté conectado a internet."
   },
   "health": {
     "labels": {
@@ -214,24 +214,24 @@
       "warning": "Degradado",
       "error": "Error",
       "offline": "Sin conexión",
-      "provisioning": "Preparando"
+      "provisioning": "En preparación"
     },
     "checked": "Comprobado {ago}",
-    "provisioningTip": "Esperando a que el agente de este servidor se conecte. Ejecuta el comando de instalación en el host.",
+    "provisioningTip": "Esperando a que el agente de este servidor se conecte. Ejecuta el comando de instalación en el servidor.",
     "checkingTip": "Comprobando el agente de este servidor",
     "staleTip": "Última comprobación {ago}. Su estado puede haber cambiado desde entonces.",
     "neverTip": "Este servidor todavía no se ha comprobado.",
     "checking": "Comprobando",
     "unknown": "Desconocido",
     "toasts": {
-      "upToDate": "Comprobado hace un momento - el estado está al día",
+      "upToDate": "Comprobado hace un momento: el estado está al día",
       "online": "El servidor está en línea",
-      "provisioning": "El servidor todavía se está preparando",
+      "provisioning": "El servidor todavía está en preparación",
       "status": "El servidor está {status, select, warning {con avisos} error {con errores} offline {sin conexión} other {{status}}}",
       "allOnline": "Todos los servidores están en línea",
-      "needAttention": "{bad} de {total, plural, one {# servidor} other {# servidores}} {bad, plural, one {necesita} other {necesitan}} atención"
+      "needAttention": "{bad} de {total, plural, one {# servidor} other {# servidores}} {bad, plural, one {requiere} other {requieren}} atención"
     },
-    "offlineAdvice": "Comprueba que la máquina está encendida y conectada a internet."
+    "offlineAdvice": "Comprueba que la máquina esté encendida y conectada a internet."
   },
   "card": {
     "hostTitle": "Este servidor también ejecuta {brand}. Quitarlo deja {brand} sin servicio.",
@@ -243,8 +243,8 @@
     "connectedFrom": "Conectado desde <mono>{address}</mono>",
     "removing": "{brand} está quitando su agente del servidor de esta máquina.",
     "removeFailed": "{brand} no pudo quitar su agente: {error}",
-    "sharedUserIds": "{name} no puede mantener separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Añádelo de nuevo y acéptalo en Avanzado, o instálalo en una máquina virtual.",
-    "agentTooOld": "El agente del servidor {name} es demasiado antiguo para decir si mantiene separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. {brand} lo actualiza por su cuenta."
+    "sharedUserIds": "{name} no puede aislar entre sí a los usuarios de las Apps de los clientes, así que {brand} no lo usa. Añádelo de nuevo y acéptalo en Avanzado, o instálalo en una máquina virtual.",
+    "agentTooOld": "El agente del servidor de {name} es demasiado antiguo para indicar si aísla entre sí a los usuarios de las Apps de los clientes, así que {brand} no lo usa. {brand} lo actualiza por su cuenta."
   },
   "detail": {
     "pageTitle": "{name} · Servidores",
@@ -257,7 +257,7 @@
       "both": "{containers} y {volumes}",
       "untouched": "Sus Apps conservan {what} sin tocar, para que decidas tú:"
     },
-    "sharedUserIds": "Usuarios no separados"
+    "sharedUserIds": "Usuarios no aislados"
   },
   "rename": {
     "done": "Servidor renombrado",
@@ -266,13 +266,13 @@
   "install": {
     "title": "Comando de instalación para {name}",
     "description": "Ejecútalo una vez en el servidor. Instala el agente del servidor, que <strong>se conecta a {brand} por su cuenta</strong>.",
-    "note": "El comando lleva un token de un solo uso que caduca en una hora más o menos. Si lo pierdes, consigue otro desde el menú de este servidor."
+    "note": "El comando contiene un token de un solo uso que caduca en una hora aproximadamente. Si lo pierdes, genera otro desde el menú de este servidor."
   },
   "clock": {
     "inSync": "Sincronizado",
     "ahead": "{amount} por delante de {brand}",
     "behind": "{amount} por detrás de {brand}",
-    "skewTip": "Un reloj tan desfasado rompe la renovación de certificados y los códigos de dos factores. Revisa la sincronización horaria de este servidor."
+    "skewTip": "Con un reloj tan desfasado fallan la renovación de certificados y los códigos 2FA. Revisa la sincronización horaria de este servidor."
   },
   "tabs": {
     "overview": "Resumen",
@@ -286,16 +286,16 @@
     "menuLabel": "Acciones del servidor",
     "rename": "Cambiar nombre",
     "restartWorkloads": "Reiniciar Apps y bases de datos",
-    "restartRouting": "Reiniciar el enrutamiento",
+    "restartRouting": "Reiniciar enrutamiento",
     "restartPanel": "Reiniciar {brand}",
     "freeDisk": "Liberar espacio en disco",
-    "showInstall": "Mostrar el comando de instalación",
-    "reinstall": "Reinstalar el agente del servidor",
-    "remove": "Quitar el servidor",
+    "showInstall": "Mostrar comando de instalación",
+    "reinstall": "Reinstalar agente del servidor",
+    "remove": "Quitar servidor",
     "restartAll": "Reiniciar todo",
     "restarting": "Reiniciando",
     "routingRestarted": "Enrutamiento reiniciado",
-    "panelRestarting": "{brand} se está reiniciando - esta página no estará disponible un momento",
+    "panelRestarting": "{brand} se está reiniciando: esta página no estará disponible un momento",
     "cleanupStarted": "Limpiando {name} en segundo plano. Actividad muestra lo que liberó.",
     "confirm": {
       "workloadsTitle": "¿Reiniciar todo en {name}?",
@@ -303,7 +303,7 @@
       "panelTitle": "¿Reiniciar {brand}?",
       "workloads": "Cada App y base de datos de este servidor se detiene y se vuelve a iniciar, de una en una. <strong>Cada una queda inaccesible un momento.</strong>",
       "traefik": "<strong>Todos los sitios de este servidor quedan inaccesibles</strong> durante los pocos segundos que tarda Traefik en volver. Tus Apps siguen en marcha.",
-      "panel": "Este panel desaparece unos segundos y vuelve solo. <strong>Tus Apps y bases de datos siguen atendiendo tráfico.</strong>"
+      "panel": "Este panel deja de responder unos segundos y vuelve solo. <strong>Tus Apps y bases de datos siguen atendiendo tráfico.</strong>"
     },
     "report": {
       "failed": "Reiniciados {restarted}; {failed} fallaron: {list}",
@@ -313,19 +313,19 @@
     }
   },
   "remove": {
-    "removed": "{name} quitado - ahora limpia el host",
+    "removed": "{name} quitado: ahora limpia el servidor",
     "finishTitle": "Termina la limpieza en {name}",
-    "finishDescription": "{brand} ya no confía en este servidor, pero <strong>su agente del servidor sigue funcionando ahí</strong>. Ejecuta esto en el host, como root.",
+    "finishDescription": "{brand} ya no confía en este servidor, pero <strong>su agente del servidor sigue funcionando ahí</strong>. Ejecuta esto en el servidor, como root.",
     "uninstallLabel": "Comando de desinstalación",
-    "uninstallNote": "Quita el agente del servidor, sus certificados, el contenedor <code>{proxy}</code> y la red de {brand}. <strong>Tus datos se conservan</strong> - añade <code>{flag}</code> para borrarlos también, sin vuelta atrás.",
+    "uninstallNote": "Quita el agente del servidor, sus certificados, el contenedor <code>{proxy}</code> y la red de {brand}. <strong>Tus datos se conservan</strong>: añade <code>{flag}</code> para eliminarlos también, sin vuelta atrás.",
     "rowHost": "El servidor que ejecuta {brand} no se puede quitar.",
-    "rowOther": "{brand} olvida este servidor. Recibes el comando para limpiar el host.",
+    "rowOther": "{brand} deja de gestionar este servidor. Recibes el comando para limpiarlo.",
     "confirmTitle": "¿Quitar {name}?",
-    "blocked": "Esto todavía lo usa. <strong>Mueve o quita cada uno</strong> antes.",
-    "clear": "Esto revoca la confianza en el agente del servidor y <strong>olvida el servidor</strong>.",
+    "blocked": "Lo que aparece aquí todavía lo usa. Primero <strong>mueve o quita cada elemento</strong>.",
+    "clear": "Esto desconecta el agente del servidor y <strong>olvida el servidor</strong>.",
     "checking": "Comprobando qué se ejecuta todavía aquí",
-    "copying": "{names} todavía {count, plural, one {copia sus} other {copian sus}} datos fuera de este servidor. Quitarlo ahora deja esos datos atrás.",
-    "nothingUninstalled": "No se desinstala nada del host: el agente del servidor, Traefik y la red de {brand} siguen funcionando. El comando para quitarlos viene después.",
+    "copying": "{names} todavía {count, plural, one {está copiando sus} other {están copiando sus}} datos fuera de este servidor. Si lo quitas ahora, esos datos se quedan en él.",
+    "nothingUninstalled": "No se desinstala nada en el servidor: el agente del servidor, Traefik y la red de {brand} siguen funcionando. El comando para quitarlos viene después.",
     "removing": "Quitando"
   },
   "blockers": {
@@ -339,7 +339,7 @@
     "moveTo": "Mover a",
     "destination": {
       "title": "¿Quitar el destino?",
-      "description": "Quitar <strong>{name}</strong> de {team} también borra {count, plural, one {# programación de copias} other {# programaciones de copias}}.",
+      "description": "Al quitar <strong>{name}</strong> de {team} también {count, plural, one {se elimina # programación de copias} other {se eliminan # programaciones de copias}}.",
       "filesDeleted": "Los archivos de copia también se eliminan, y después no se podrá restaurar nada desde ellos.",
       "filesStay": "Los archivos de copia se quedan en el servidor, y nada en {brand} podrá volver a abrirlos.",
       "offline": "El servidor está sin conexión, así que sus archivos de copia se quedan ahí y nada en {brand} podrá volver a abrirlos.",
@@ -370,7 +370,7 @@
     },
     "role": {
       "title": "Tipo de servidor",
-      "info": "Un servidor que solo hace builds compila para las Apps de tus otros servidores, así que esos pueden seguir siendo pequeños.",
+      "info": "Un servidor que solo compila hace los builds de las Apps de tus otros servidores, así que esos pueden ser pequeños.",
       "confirmTitle": "¿Cambiar el tipo de servidor?",
       "stuckTitle": "No se puede cambiar el tipo de servidor",
       "confirm": "Cambiar tipo"
@@ -380,8 +380,8 @@
       "info": "Los deploys de más esperan en una cola. Los demás servidores no se ven afectados."
     },
     "buildFallback": {
-      "title": "Hacer builds para otros servidores",
-      "description": "Cuando su propio servidor de build no funciona",
+      "title": "Compilar para otros servidores",
+      "description": "Cuando su propio servidor de build no está disponible",
       "info": "Solo para Apps cuyo servidor tiene el mismo tipo de procesador que este."
     },
     "address": {
@@ -397,7 +397,7 @@
     },
     "timezone": {
       "title": "Zona horaria",
-      "info": "La zona en la que esta máquina da su propia hora. Nada en {brand} cambia con ella: las copias de seguridad y la limpieza van en UTC.",
+      "info": "La zona horaria del reloj de esta máquina. No cambia nada en {brand}: las copias de seguridad y la limpieza usan UTC.",
       "fromAgent": "Leída del agente del servidor"
     },
     "warnings": {
@@ -417,7 +417,7 @@
     "nothingYet": "Nada todavía",
     "summary": "{apps, plural, one {# App} other {# Apps}} y {databases, plural, one {# base de datos} other {# bases de datos}} de {teams, plural, one {# equipo} other {# equipos}}",
     "seeAll": "Ver todo",
-    "empty": "Las Apps y bases de datos que se colocan en este servidor aparecen aquí.",
+    "empty": "Las Apps y bases de datos de este servidor aparecen aquí.",
     "upToDate": "Al día",
     "details": "Detalles",
     "role": "Tipo",
@@ -427,7 +427,7 @@
     "processor": "Procesador",
     "processorValue": "{count, plural, one {# núcleo} other {# núcleos}} · {arch}",
     "uptime": "Tiempo activo",
-    "hostUnavailable": "Detalles del host no disponibles",
+    "hostUnavailable": "Detalles del servidor no disponibles",
     "moreDetails": "Más detalles",
     "machine": {
       "title": "Acerca de {name}",
@@ -473,11 +473,11 @@
     "noHistory": "Aún no se ha dado ninguna dirección a un equipo. Este historial se guarda 24 meses.",
     "heldSince": "Desde {from}",
     "heldFromTo": "Del {from} al {to}",
-    "checkTitle": "Qué alcanzan las Apps de los clientes",
+    "checkTitle": "A qué pueden acceder las Apps de los clientes",
     "checkDescription": "Cargando la última comprobación.",
     "notChecked": "Aún sin comprobar.",
-    "findings": "Comprobado {when}: {count, plural, one {# cosa responde} other {# cosas responden}} aunque las Apps de los clientes no deberían alcanzarlas.",
-    "noFindings": "Comprobado {when}: las Apps de los clientes no alcanzan nada que no deban.",
+    "findings": "Comprobado {when}: las Apps de los clientes pueden acceder a {count, plural, one {# destino que debería estar cerrado} other {# destinos que deberían estar cerrados}}.",
+    "noFindings": "Comprobado {when}: las Apps de los clientes no pueden acceder a nada que no deban.",
     "checkAgain": "Volver a comprobar",
     "reachable": "Accesible",
     "closed": "Cerrado",

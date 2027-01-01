@@ -190,7 +190,7 @@ test("an App that already has such a slug cannot save a network named like anoth
         compose: `${COMPOSE}    networks: [0a1b2c3d4e5f6071]\nnetworks:\n  0a1b2c3d4e5f6071: {}\n`,
       } as Parameters<typeof updateAppSource>[1]),
     ),
-    /belongs to another team or App/,
+    /belongs to another team or app/,
   );
 });
 
@@ -216,7 +216,7 @@ test("an App that already has such a network still moves on a standard Deplo, no
     );
   try {
     slot[PROFILE] = "hosting";
-    await assert.rejects(save(), /belongs to another team or App/);
+    await assert.rejects(save(), /belongs to another team or app/);
     slot[PROFILE] = "standard";
     await save();
   } finally {

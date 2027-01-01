@@ -1,7 +1,7 @@
 {
   "notFound": "Database non trovato",
   "partOfTeam": "Il tuo ruolo copre solo una parte di questo team, non i suoi database.",
-  "createdNotConnected": "{db} è stato creato, ma non è stato possibile collegarlo a {app}: {why}",
+  "createdNotConnected": "Database {db} creato, ma non è stato possibile collegarlo a {app}: {why}",
   "environmentConnected": "{db} è collegato a {apps}. Scollega ogni App prima di cambiarne l'Environment.",
   "otherApps": "{count, plural, one {# altra App} other {# altre App}}",
   "agentTooOld": "L'agente di questo server è troppo vecchio per aggiornare l'immagine di un database. {brand} lo aggiorna automaticamente; riprova tra qualche minuto.",
@@ -28,15 +28,15 @@
     "noAlphanumeric": "Il nome deve contenere almeno una lettera o un numero."
   },
   "image": {
-    "deploNamespace": "Questo database usa `{image}`, un nome sotto `deplo/`, dove {brand} tiene le immagini che costruisce per le App su questo server. Usa un'immagine da un registry, o lascia che {brand} la costruisca dal suo codice.",
-    "deploVariable": "Questo database prende il nome dell'immagine da una variabile, quindi {brand} non può capire se è una delle immagini che {brand} costruisce per le App (sotto `deplo/`). Scrivi il nome dell'immagine per esteso; una variabile nel tag va bene."
+    "deploNamespace": "Questo database usa `{image}`, un nome sotto `deplo/`, dove {brand} tiene le immagini che crea per le App su questo server. Usa un'immagine da un registry, o lascia che sia {brand} a fare la build dal codice sorgente.",
+    "deploVariable": "Questo database prende il nome dell'immagine da una variabile, quindi {brand} non può capire se è una di quelle che crea per le App (sotto `deplo/`). Scrivi il nome dell'immagine per esteso; una variabile nel tag va bene."
   },
   "port": {
     "required": "Serve una porta del server per esporre pubblicamente il database",
     "invalid": "La porta {port} non è valida - scegli una porta non privilegiata ({min}-{max})",
     "taken": "La porta {port} è già in uso su {server}. Scegli un'altra porta.",
     "noneFree": "Impossibile trovare automaticamente una porta libera su questo server. Inseriscine una a mano.",
-    "needsDedicatedIp": "Un database pubblico richiede un indirizzo tutto tuo. Chiedi al tuo provider un IP dedicato sul server di questo database."
+    "needsDedicatedIp": "Un database pubblico richiede un IP dedicato. Chiedine uno al tuo provider per il server di questo database."
   },
   "server": {
     "noneAvailable": "Nessun server disponibile",
@@ -45,7 +45,7 @@
     "notProvisioned": "Il server {server} non è ancora pronto"
   },
   "delete": {
-    "notRemoved": "{db} NON è stato eliminato: {server} non è riuscito a rimuoverlo: {error}. Non è stato rimosso nulla da {brand}. Riprova, oppure eliminalo comunque e {brand} continuerà a tentare la rimozione su quel server.",
+    "notRemoved": "{db} NON è stato eliminato: {server} non è riuscito a rimuoverlo ({error}). Non è stato rimosso nulla da {brand}. Riprova, oppure eliminalo comunque e {brand} continuerà a tentare la rimozione su quel server.",
     "unreachable": "{db} NON è stato eliminato: {server} non è raggiungibile ({error}). Non è stato rimosso nulla da {brand}. Riprova quando {server} torna online, oppure eliminalo comunque e {brand} continuerà a tentare la rimozione su quel server.",
     "itsServer": "il suo server"
   },
@@ -64,11 +64,11 @@
   },
   "password": {
     "unsafe": "La password non può contenere $ o spazi",
-    "mysqlUnsafe": "Un nuovo database MySQL non accetta apici o barre rovesciate nella password. Scegline una senza.",
+    "mysqlUnsafe": "Un nuovo database MySQL non accetta apici singoli o barre rovesciate nella password. Scegline una che non li contenga.",
     "notRunning": "Avvia il database prima di cambiarne la password.",
     "runFailed": "Non è stato possibile cambiare la password nel database: {error}",
     "rejected": "Il motore ha rifiutato il cambio di password: {error}",
-    "rejectedExit": "Il motore ha rifiutato il cambio di password (uscita {code})",
+    "rejectedExit": "Il motore ha rifiutato il cambio di password (codice di uscita {code})",
     "notSynced": "La password è stata cambiata ma la configurazione del database non è stata aggiornata ({error}). Rifai il deploy per allinearla."
   },
   "move": {
@@ -89,7 +89,7 @@
   },
   "reach": {
     "otherTeam": "{db} appartiene a un altro team. Collega invece uno dei database di questo team.",
-    "otherServer": "{db} gira su un server diverso da {app} e non è raggiungibile pubblicamente. Sposta uno dei due accanto all'altro, oppure attiva l'accesso pubblico per {db}.",
+    "otherServer": "{db} gira su un server diverso da {app} e non è raggiungibile pubblicamente. Sposta uno dei due sullo stesso server dell'altro, oppure attiva l'accesso pubblico per {db}.",
     "otherEnvironment": "{db} è {dbPlace, select, none {fuori da ogni Environment} other {in {dbPlace}}} e {app} è {appPlace, select, none {fuori da ogni Environment} other {in {appPlace}}}. Per raggiungerlo, {db} deve essere {appPlace, select, none {fuori da ogni Environment, come {app}} other {in {appPlace}, lo stesso Environment di {app}}}{apart, select, yes {, sullo stesso server} other {}}, oppure avere l'accesso pubblico attivo."
   }
 }

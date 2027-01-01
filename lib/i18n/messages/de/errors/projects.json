@@ -5,7 +5,7 @@
     "tooLong": "Der Project-Name darf höchstens {max} Zeichen lang sein."
   },
   "reorderDenied": "Dir fehlt die Berechtigung, Projects neu anzuordnen",
-  "partialAccess": "Dein Zugriff gilt nur für einen Teil dieses Projects, daher kann diese Änderung nicht vorgenommen werden.",
+  "partialAccess": "Du hast nur Zugriff auf einen Teil dieses Projects und kannst diese Änderung daher nicht vornehmen.",
   "appOutOfScope": "Deine Rolle gilt nur für einen Teil dieses Teams, daher kann keine App aus diesem Teil verschoben werden.",
   "environment": {
     "notFound": "Environment nicht gefunden",

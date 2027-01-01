@@ -27,7 +27,7 @@
     "pwned": "Esta contraseña ha aparecido en una filtración de datos. Elige otra."
   },
   "instanceOwner": {
-    "none": "Esta instancia no tiene propietario que transferir. Recupera la propiedad desde el servidor con `deplo recover owner`.",
+    "none": "Esta instancia no tiene un propietario que pueda transferirla. Recupera la propiedad desde el servidor con `deplo recover owner`.",
     "ownerOnly": "Solo el propietario de la instancia puede transferir la propiedad",
     "alreadyYours": "Ya eres el propietario de esta instancia",
     "suspended": "No puedes transferir la propiedad a una cuenta suspendida",
@@ -35,10 +35,10 @@
   },
   "delete": {
     "self": "No puedes eliminar tu propia cuenta. Pide a otro administrador de la instancia que lo haga.",
-    "instanceOwner": "La cuenta del propietario de la instancia no se puede eliminar. Transfiere primero la propiedad."
+    "instanceOwner": "La cuenta del propietario de la instancia no se puede eliminar. Primero transfiere la propiedad."
   },
   "sessions": {
-    "current": "Es el dispositivo que estás usando ahora mismo. Cierra sesión para terminar esta sesión.",
-    "gone": "Ese dispositivo ya no tiene la sesión iniciada."
+    "current": "Es el dispositivo que estás usando ahora. Para terminar esta sesión, ciérrala.",
+    "gone": "Ese dispositivo ya no tiene una sesión iniciada."
   }
 }

@@ -1,8 +1,8 @@
 {
-  "title": "{brand} App Store",
+  "title": "App Store do {brand}",
   "template": "App",
   "lead": "{count, number} Apps, bancos de dados e serviços, com um clique cada.",
-  "allTemplates": "Todas as Apps",
+  "allTemplates": "Todos os Apps",
   "allSubtitle": "{count, plural, one {# App} other {# Apps}}, de A a Z",
   "browseByCategory": "Navegar por categoria",
   "results": "{count, plural, one {# App} other {# Apps}}",
@@ -19,7 +19,7 @@
   "youMightLike": "Você também pode gostar",
   "moreIn": "Mais Apps de {category}",
   "noMatch": {
-    "title": "Nenhuma App corresponde",
+    "title": "Nenhum App encontrado",
     "description": "Tente outra palavra ou escolha outra categoria."
   },
   "offline": {
@@ -27,8 +27,8 @@
     "description": "O {brand} não conseguiu acessar a App Store. Verifique o acesso à internet deste servidor e tente de novo."
   },
   "gone": {
-    "title": "Essa App não está disponível",
-    "description": "Ela pode ter sido renomeada ou removida da App Store, ou a App Store não pôde ser acessada.",
+    "title": "Esse App não está disponível",
+    "description": "Ele pode ter sido renomeado ou removido da App Store, ou a App Store não pôde ser acessada.",
     "back": "Voltar à App Store"
   },
   "search": {
@@ -56,18 +56,18 @@
     "alt": "Captura de tela {n, number} de {name}"
   },
   "trademarks": {
-    "title": "Marcas",
+    "title": "Marcas registradas",
     "body": "Os nomes e logotipos dos produtos pertencem aos seus respectivos donos. O {brand} os mostra para identificar o software, o que não é uma afiliação nem um endosso."
   },
   "newMenu": {
     "new": "Novo",
     "compose": "Arquivo Compose",
     "composeLink": "Arquivo Compose a partir de um link",
-    "submit": "Enviar uma App"
+    "submit": "Sugerir um App"
   },
   "composeLink": {
     "title": "Fazer deploy de um arquivo Compose a partir de um link",
-    "description": "O assistente de nova App abre com ele, para você ler antes de ela rodar.",
+    "description": "O assistente de novo App abre com ele, para você ler antes de rodar.",
     "label": "Link",
     "invalid": "Isso não é um link https para um arquivo Compose."
   }

@@ -146,7 +146,7 @@ test("a refused network_mode reads in the panel's language and keeps English as 
         );
         assert.equal(
           e.localized,
-          "`network_mode: deplo-victim_default` sul servizio `s` indica una rete gestita da Deplo. Entra invece nella rete del tuo Environment - togli `network_mode` e il servizio ci è già.",
+          "`network_mode: deplo-victim_default` sul servizio `s` indica una rete gestita da Deplo. Usa invece la rete del tuo Environment - togli `network_mode` e il servizio ne fa già parte.",
         );
         return true;
       },

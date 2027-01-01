@@ -12,9 +12,9 @@
   "noSession": "Essa sessão não existe",
   "teamSessionsFull": "Sua equipe tem sessões ao vivo demais abertas. Feche uma e tente de novo.",
   "sessionsFull": "Há sessões ao vivo demais neste {brand} agora. Tente de novo em instantes.",
-  "restoreTarget": "Indique exatamente uma App ou um banco de dados para restaurar",
+  "restoreTarget": "Informe exatamente um App ou um banco de dados para restaurar",
   "noFile": "Nenhum arquivo foi enviado",
   "unknownEngine": "Tipo de banco de dados desconhecido",
   "unknownAction": "Ação desconhecida",
-  "registryFailed": "A pesquisa no registry falhou"
+  "registryFailed": "A consulta ao registry falhou"
 }

@@ -7,7 +7,7 @@
     "folder": "Cartella",
     "subfolder": "Sottocartella",
     "project": "Project",
-    "subfolderDescription": "Questa cartella verrà creata dentro “{name}”. Poi ci sposti le App dalla griglia."
+    "subfolderDescription": "Questa cartella verrà creata dentro “{name}”. Poi potrai spostarci le App dalla griglia."
   },
   "beta": "Beta",
   "copyToClipboard": "Copia negli appunti",
@@ -31,7 +31,7 @@
     "bulkActions": "Azioni multiple",
     "selected": "{count, plural, one {# selezionato} other {# selezionati}}",
     "selectAll": "Seleziona tutto",
-    "clear": "Annulla la selezione"
+    "clear": "Deseleziona tutto"
   },
   "confirm": {
     "confirm": "Conferma",
@@ -41,22 +41,22 @@
   "dataCopy": {
     "titleMigration": "I dati di {name} non sono arrivati con la migrazione",
     "titleMove": "I dati di {name} non sono arrivati dal server precedente",
-    "bodyMove": "La sua archiviazione è vuota, quindi non si avvia: rifai il deploy per copiare di nuovo i dati, o accetta di partire senza.",
+    "bodyMove": "La sua archiviazione è vuota, quindi non si avvia: rifai il deploy per copiare di nuovo i dati, o accetta di partire senza dati.",
     "recopy": "Copia di nuovo i dati",
     "app": {
-      "body": "La sua archiviazione è vuota, quindi il deploy resta in attesa finché i dati non vengono copiati di nuovo o accetti di partire senza.",
+      "body": "La sua archiviazione è vuota, quindi il deploy resta in attesa finché i dati non vengono copiati di nuovo o non accetti di partire senza dati.",
       "anyway": "Fai comunque il deploy",
       "confirmTitle": "Fare il deploy di {name} senza i suoi dati?",
       "confirmBody": "<strong>{name}</strong> partirà con un'archiviazione vuota.",
-      "consequence": "Quello che teneva in quei volumi non tornerà.",
+      "consequence": "I dati che erano in quei volumi non si potranno recuperare.",
       "success": "Deploy di {name} in corso"
     },
     "database": {
-      "body": "La sua archiviazione è vuota, quindi l'avvio resta in attesa finché i dati non vengono copiati di nuovo o accetti di partire senza.",
+      "body": "La sua archiviazione è vuota, quindi l'avvio resta in attesa finché i dati non vengono copiati di nuovo o non accetti di partire senza dati.",
       "anyway": "Avvia comunque",
       "confirmTitle": "Avviare {name} senza i suoi dati?",
-      "confirmBody": "<strong>{name}</strong> inizializzerà un database nuovo e vuoto su quel volume.",
-      "consequence": "I dati che dovevano esserci non torneranno.",
+      "confirmBody": "<strong>{name}</strong> creerà un database nuovo e vuoto su quel volume.",
+      "consequence": "I dati che dovevano esserci non si potranno recuperare.",
       "success": "{name} può essere avviato di nuovo"
     }
   },
@@ -95,24 +95,24 @@
   "networkSweep": {
     "title": "{count, plural, one {# App o database è ancora sulla vecchia rete condivisa} other {# App e database sono ancora sulla vecchia rete condivisa}}",
     "retrying": "Spostamento delle App e dei database rimanenti",
-    "body": "Niente è fermo: continuano a funzionare, e ognuno si sposta al prossimo deploy. Attività dice quali e perché."
+    "body": "Nulla è offline: tutto continua a funzionare, e ogni elemento si sposta al prossimo deploy. In Attività vedi quali e perché."
   },
   "outsideAccess": {
     "title": "Fuori dai tuoi permessi",
-    "description": "Il tuo ruolo raggiunge solo una parte di questo team. Questa pagina è per i ruoli che lo raggiungono tutto."
+    "description": "Il tuo ruolo dà accesso solo a una parte di questo team. Questa pagina è per i ruoli che hanno accesso a tutto il team."
   },
   "recopy": {
     "nothingLeft": "{panel} non ha più niente per {name}, quindi non c'è niente da copiare.",
-    "failed": "{count, plural, one {# volume non è arrivato. Il report della migrazione dice quale.} other {# volumi non sono arrivati. Il report della migrazione dice quali.}}",
-    "copied": "{count, plural, one {Copiato # volume in {name}} other {Copiati # volumi in {name}}}",
+    "failed": "{count, plural, one {# volume non è stato copiato. Il report della migrazione dice quale.} other {# volumi non sono stati copiati. Il report della migrazione dice quali.}}",
+    "copied": "{count, plural, one {# volume copiato in {name}} other {# volumi copiati in {name}}}",
     "title": "Copia di nuovo i dati",
     "description": "<strong>{name}</strong> ha ancora questi dati. <strong>Entrambi i lati restano fermi</strong> durante la copia.",
     "descriptionLoading": "Da dove è stato importato.",
     "notMigrated": "{name} non viene da una migrazione, quindi non c'è niente da copiare di nuovo.",
     "token": "Token API di {panel}",
     "tokenHint": "{brand} cancella il token alla fine di una migrazione, quindi gli serve di nuovo per leggere {url}.",
-    "noVolumes": "{panel} dice che {name} non usa nessun volume, quindi non c'è niente da copiare.",
-    "unreachable": "{brand} non raggiunge la macchina con questi dati, quindi la copia non partirebbe. Prima controlla quel server in Server."
+    "noVolumes": "Secondo {panel}, {name} non ha volumi, quindi non c'è niente da copiare.",
+    "unreachable": "{brand} non riesce a raggiungere la macchina con questi dati, quindi la copia non partirebbe. Prima controlla quel server in Server."
   },
   "reveal": {
     "lockedHint": "Segreto - nascosto, e non si può più rileggere.",
@@ -136,7 +136,7 @@
     "day": "Giorno",
     "dayInfo": "In quale giorno della settimana viene eseguito.",
     "dayOfMonth": "Giorno del mese",
-    "dayOfMonthInfo": "In quale giorno del mese viene eseguito. Si ferma a {max} apposta - un giorno successivo salterebbe in silenzio i mesi che non lo hanno.",
+    "dayOfMonthInfo": "In quale giorno del mese viene eseguito. Si ferma a {max} di proposito - un giorno successivo salterebbe, senza avvisare, i mesi che non lo hanno.",
     "custom": "Espressione cron personalizzata",
     "cronLabel": "Espressione cron",
     "time": "Ora ({timezone})",
@@ -172,22 +172,22 @@
       "monthlyCompact": "Ogni mese, il {day, selectordinal, other {#}} {at}"
     },
     "weekdays": {
-      "sunday": "Domenica",
-      "monday": "Lunedì",
-      "tuesday": "Martedì",
-      "wednesday": "Mercoledì",
-      "thursday": "Giovedì",
-      "friday": "Venerdì",
-      "saturday": "Sabato"
+      "sunday": "domenica",
+      "monday": "lunedì",
+      "tuesday": "martedì",
+      "wednesday": "mercoledì",
+      "thursday": "giovedì",
+      "friday": "venerdì",
+      "saturday": "sabato"
     },
     "weekdaysShort": {
-      "sunday": "Dom",
-      "monday": "Lun",
-      "tuesday": "Mar",
-      "wednesday": "Mer",
-      "thursday": "Gio",
-      "friday": "Ven",
-      "saturday": "Sab"
+      "sunday": "dom",
+      "monday": "lun",
+      "tuesday": "mar",
+      "wednesday": "mer",
+      "thursday": "gio",
+      "friday": "ven",
+      "saturday": "sab"
     }
   },
   "serverMove": {
@@ -223,7 +223,7 @@
     "discord": "Unisciti al nostro Discord",
     "discordHint": "Ricevi aiuto e novità dalla community.",
     "twoFactor": "Attiva la 2FA",
-    "twoFactorHint": "Chiedi un secondo passaggio quando accedi.",
+    "twoFactorHint": "Richiede un secondo passaggio quando accedi.",
     "docs": "Leggi la documentazione",
     "start": "Inizia"
   },
@@ -267,13 +267,13 @@
     "unreachable": "Il server su cui gira questa App non risponde a {brand}, quindi l'App risulta offline. La pagina Server spiega perché.",
     "crashing": "La tua App continua ad andare in crash: si avvia, si ferma e riparte. La scheda Log spiega perché.",
     "crashingCount": "La tua App continua ad andare in crash: si avvia, si ferma e riparte. Si è riavviata {count, plural, one {# volta} other {# volte}}. La scheda Log spiega perché.",
-    "nothingRunning": "Il deploy di questa App c'è, ma nessuna sua parte è in esecuzione sul server.",
-    "notRunning": "Il deploy di questa App c'è, ma non è in esecuzione sul server. La scheda Log mostra il suo ultimo output.",
+    "nothingRunning": "Il deploy di questa App è stato fatto, ma nessuna sua parte è in esecuzione sul server.",
+    "notRunning": "Il deploy di questa App è stato fatto, ma l'App non è in esecuzione sul server. La scheda Log mostra il suo ultimo output.",
     "unhealthy": "È tutto in esecuzione, ma {names} non supera il suo health check: è in esecuzione, ma non funziona.",
     "aPartOfIt": "una sua parte",
     "restartsPaused": "{brand} ha riavviato questa App più volte e ancora non risponde, quindi ha smesso di riavviarla. L'App è ancora in esecuzione. La scheda Log spiega perché.",
     "restoring": "{brand} sta ripristinando un backup. L'App è ferma durante la scrittura e si riavvia da sola.",
-    "unread": "{brand} non è riuscito a controllare questa App proprio ora e continua a riprovare."
+    "unread": "{brand} non riesce a controllare questa App in questo momento e continua a riprovare."
   },
   "open": "Apri {name}",
   "advancedSettings": "Impostazioni avanzate",

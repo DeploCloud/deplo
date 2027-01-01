@@ -64,7 +64,7 @@
       "toAllApps": "Torna a tutte le App",
       "appOverview": "Panoramica dell'App",
       "deploymentHistory": "Cronologia dei deploy",
-      "previews": "Anteprime di deploy per le pull request aperte",
+      "previews": "Deploy di anteprima per le pull request aperte",
       "cronJobs": "Comandi pianificati e cronologia delle esecuzioni",
       "domains": "Domini personalizzati e routing",
       "environment": "Variabili d'ambiente",
@@ -76,11 +76,11 @@
       "appSettings": "Impostazioni dell'App",
       "toAppOverview": "Torna alla panoramica dell'App",
       "nameLogo": "Nome e logo",
-      "deploySource": "Origine del deploy, build e deploy automatico",
-      "previewSettings": "Anteprime di deploy, e tutto ciò che le definisce",
+      "deploySource": "Sorgente del deploy, build e deploy automatico",
+      "previewSettings": "Deploy di anteprima, con tutte le loro impostazioni",
       "volumes": "Volumi persistenti",
       "limits": "RAM, CPU e altri limiti",
-      "basicAuth": "Basic auth HTTP",
+      "basicAuth": "HTTP Basic Auth",
       "appAdvanced": "Console, cron job e zona pericolosa",
       "toStorage": "Torna all'archiviazione",
       "dbOverview": "Panoramica del database",
@@ -96,14 +96,14 @@
       "roles": "Cosa può fare un membro in questo team",
       "notifications": "Avvisi e canali di invio",
       "registries": "Registry delle immagini",
-      "git": "Provider git collegati",
+      "git": "Provider Git collegati",
       "account": "Il tuo account personale",
-      "preferences": "Come vedi {brand}",
+      "preferences": "Come appare {brand} per te",
       "agents": "Collega i tuoi agenti AI a {brand} via MCP",
       "security": "Autenticazione a due fattori",
-      "tokens": "I tuoi token personali, e cosa può fare ciascuno",
+      "tokens": "I tuoi token API personali, e cosa può fare ciascuno",
       "servers": "I server su cui girano le tue App",
-      "certificates": "I tuoi certificati, installati dove sono serviti i loro domini",
+      "certificates": "I tuoi certificati, installati sui server dei loro domini",
       "users": "Gestione degli utenti di tutta l'istanza",
       "instance": "Questa istanza: indirizzo, aggiornamenti, marchio e migrazioni",
       "extensionSettings": "Le estensioni di questa istanza e le loro impostazioni",
@@ -118,7 +118,7 @@
       "system": "Sistema"
     },
     "disabled": {
-      "previewsNeedGithub": "Le anteprime delle pull request richiedono un'App che fa il deploy da GitHub. Cambia l'origine del deploy in Deploy."
+      "previewsNeedGithub": "Le anteprime delle pull request richiedono un'App che fa il deploy da GitHub. Cambia la sorgente del deploy in Deploy."
     },
     "group": {
       "navigation": "Navigazione",
@@ -191,7 +191,7 @@
     "forTeam": "Per {team}",
     "installFirst": "Prima installa {brand} per ricevere qui gli avvisi",
     "unsupported": "Questo browser non può mostrare avvisi",
-    "askAdmin": "Chiedi a un admin di attivare gli avvisi sul telefono",
+    "askAdmin": "Chiedi a un amministratore di attivare gli avvisi sul telefono",
     "turnedOff": "Disattivati nelle impostazioni delle notifiche",
     "notifications": "Notifiche su questo dispositivo",
     "iosDescription": "Si apre a schermo intero, e <strong>gli avvisi possono arrivare su questo telefono</strong>.",
@@ -210,7 +210,7 @@
   "tips": {
     "twoFactor": {
       "title": "Attiva la 2FA",
-      "description": "Un codice dal tuo telefono oltre alla password, così rubarla non basta.",
+      "description": "Un codice dal tuo telefono oltre alla password, così una password rubata non basta.",
       "cta": "Configurala"
     },
     "securityFix": {
@@ -254,7 +254,7 @@
   },
   "connection": {
     "paused": "Navigazione e azioni sono in pausa finché il server non è raggiungibile.",
-    "pausedHint": "Puoi restare su questa pagina - riprende da sola quando il server torna.",
+    "pausedHint": "Puoi restare su questa pagina - riprende da sola quando il server torna online.",
     "restored": "Di nuovo online",
     "lost": "Connessione persa",
     "pausedNote": "· azioni in pausa",
@@ -262,7 +262,7 @@
     "retry": "Riprova ora"
   },
   "migrationNotice": {
-    "title": "Ancora in trasferimento con una migrazione",
+    "title": "Migrazione ancora in corso",
     "description": "Qui non si può cambiare niente finché la migrazione non finisce. Seguila in Impostazioni → Piattaforma → Migrazioni."
   },
   "migration": {
@@ -272,9 +272,9 @@
     "notPicked": "{brand} non ha ancora avviato questa migrazione. Parte da sola entro un paio di minuti.",
     "copying": "Copia dei dati: {step}",
     "importing": "Importazione: {step}",
-    "bringing": "{actor} sta portando una piattaforma in questo team.",
+    "bringing": "{actor} sta migrando un'altra piattaforma in questo team.",
     "finished": "Migrazione completata",
-    "openReport": "{counts} Apri il report; chiudendolo questo avviso sparisce."
+    "openReport": "{counts} Apri il report; quando lo chiudi, questo avviso sparisce."
   },
   "poweredBy": "Powered by {product}",
   "brandLinks": {

@@ -17,7 +17,7 @@
     "updated": "Image mise à jour",
     "removed": "Image supprimée",
     "saveFailed": "Impossible d'enregistrer l'image",
-    "unsupported": "Image non prise en charge - utilisez PNG, JPEG ou WebP",
+    "unsupported": "Image non prise en charge : utilisez PNG, JPEG ou WebP",
     "tooLarge": "Cette image est trop lourde",
     "teamTitle": "Image de l'équipe",
     "profileTitle": "Photo de profil",
@@ -41,22 +41,22 @@
   "dataCopy": {
     "titleMigration": "Les données de {name} n'ont pas suivi la migration",
     "titleMove": "Les données de {name} ne sont pas arrivées de son ancien serveur",
-    "bodyMove": "Son stockage est vide, elle reste donc arrêtée : relancez le deploy pour copier à nouveau les données, ou acceptez de démarrer sans elles.",
+    "bodyMove": "Son stockage est vide : elle reste arrêtée. Relancez le deploy pour recopier les données, ou acceptez de démarrer sans elles.",
     "recopy": "Copier à nouveau les données",
     "app": {
       "body": "Son stockage est vide : le deploy attend que les données soient recopiées ou que vous acceptiez de démarrer sans elles.",
       "anyway": "Lancer le deploy quand même",
       "confirmTitle": "Lancer le deploy de {name} sans ses données ?",
       "confirmBody": "<strong>{name}</strong> démarrera sur un stockage vide.",
-      "consequence": "Tout ce qu'elle gardait dans ces volumes est perdu pour de bon.",
+      "consequence": "Tout ce qu'elle gardait dans ces volumes est définitivement perdu.",
       "success": "Lancement du deploy de {name}"
     },
     "database": {
       "body": "Son stockage est vide : le démarrage attend que les données soient recopiées ou que vous acceptiez de démarrer sans elles.",
       "anyway": "Démarrer quand même",
       "confirmTitle": "Démarrer {name} sans ses données ?",
-      "confirmBody": "<strong>{name}</strong> initialisera une toute nouvelle base de données vide sur ce volume.",
-      "consequence": "Les données qui devaient s'y trouver sont perdues pour de bon.",
+      "confirmBody": "<strong>{name}</strong> créera une toute nouvelle base de données vide sur ce volume.",
+      "consequence": "Les données qui devaient s'y trouver sont définitivement perdues.",
       "success": "{name} peut de nouveau démarrer"
     }
   },
@@ -95,27 +95,27 @@
   "networkSweep": {
     "title": "{count, plural, one {# App ou base de données est encore sur l'ancien réseau partagé} other {# Apps et bases de données sont encore sur l'ancien réseau partagé}}",
     "retrying": "Déplacement des Apps et bases de données restantes",
-    "body": "Rien n'est en panne : tout continue de tourner, et chacun se déplace à son prochain deploy. La page Activité indique lesquels et pourquoi."
+    "body": "Rien n'est en panne : tout continue de tourner, et chaque élément change de réseau à son prochain deploy. Activité indique lesquels et pourquoi."
   },
   "outsideAccess": {
-    "title": "Hors de votre accès",
-    "description": "Votre rôle couvre une partie de cette équipe. Cette page est réservée aux rôles qui la couvrent entièrement."
+    "title": "Pas d'accès à cette page",
+    "description": "Votre rôle ne couvre qu'une partie de cette équipe. Cette page est réservée aux rôles qui la couvrent entièrement."
   },
   "recopy": {
-    "nothingLeft": "{panel} n'a plus rien pour {name}, il n'y a donc rien à copier.",
+    "nothingLeft": "{panel} n'a plus rien pour {name} : il n'y a rien à copier.",
     "failed": "{count, plural, one {# volume n'a pas été copié. Le rapport de la migration indique lequel.} other {# volumes n'ont pas été copiés. Le rapport de la migration indique lesquels.}}",
     "copied": "{count, plural, one {# volume copié dans {name}} other {# volumes copiés dans {name}}}",
     "title": "Copier à nouveau les données",
     "description": "<strong>{name}</strong> détient encore ces données. <strong>Les deux côtés sont arrêtés</strong> pendant la copie.",
-    "descriptionLoading": "D'où ceci a été importé.",
-    "notMigrated": "{name} ne vient pas d'une migration, il n'y a donc rien à recopier.",
-    "token": "Jeton d'API {panel}",
-    "tokenHint": "{brand} efface le jeton à la fin d'une migration, il en a donc de nouveau besoin pour lire {url}.",
-    "noVolumes": "{panel} indique que {name} n'a aucun volume, il n'y a donc rien à copier.",
-    "unreachable": "{brand} ne peut pas joindre la machine où se trouvent ces données, la copie ne démarrerait donc pas. Vérifiez d'abord ce serveur dans Serveurs."
+    "descriptionLoading": "L'origine de cet import.",
+    "notMigrated": "{name} ne vient pas d'une migration : il n'y a rien à recopier.",
+    "token": "Jeton d'API de {panel}",
+    "tokenHint": "{brand} efface le jeton à la fin d'une migration : il en a de nouveau besoin pour lire {url}.",
+    "noVolumes": "{panel} indique que {name} n'a aucun volume : il n'y a rien à copier.",
+    "unreachable": "{brand} ne peut pas joindre la machine où se trouvent ces données : la copie ne démarrerait pas. Vérifiez d'abord ce serveur dans Serveurs."
   },
   "reveal": {
-    "lockedHint": "Secret - masqué, et impossible à relire.",
+    "lockedHint": "Secret : masqué, et impossible à relire.",
     "hidden": "Valeur secrète, masquée",
     "reveal": "Afficher la valeur",
     "hide": "Masquer la valeur",
@@ -134,17 +134,17 @@
     "label": "Planification",
     "info": "La fréquence d'exécution. Choisissez une fréquence : les détails nécessaires apparaissent à côté. Écrire une expression cron à la main est la dernière option de la liste.",
     "day": "Jour",
-    "dayInfo": "Le jour de la semaine de l'exécution.",
+    "dayInfo": "Le jour de la semaine où l'exécution a lieu.",
     "dayOfMonth": "Jour du mois",
-    "dayOfMonthInfo": "Le jour du mois de l'exécution. S'arrête à {max} exprès : un jour plus tardif sauterait sans prévenir les mois qui ne l'ont pas.",
+    "dayOfMonthInfo": "Le jour du mois où l'exécution a lieu. Limité exprès à {max} : un jour plus tardif sauterait, sans prévenir, les mois qui ne l'ont pas.",
     "custom": "Expression cron personnalisée",
     "cronLabel": "Expression cron",
     "time": "Heure ({timezone})",
     "timeInfo": "L'heure d'exécution, en {timezone}. La ligne ci-dessous indique à quelle heure cela tombe dans votre fuseau horaire.",
     "customSchedule": "Planification personnalisée",
     "nextRun": "· prochaine exécution <at>{when}</at>, heure locale",
-    "invalid": "Expression cron invalide. Utilisez 5 champs - minute heure jour mois jour-de-la-semaine.",
-    "dstSkip": "{zone} saute de {from} à {to} ({day}) : ce jour-là, rien ne s'exécute à cette heure.",
+    "invalid": "Expression cron invalide. Utilisez 5 champs : minute heure jour mois jour-de-la-semaine.",
+    "dstSkip": "{zone} passe directement de {from} à {to} ({day}) : ce jour-là, rien ne s'exécute à cette heure.",
     "groups": {
       "minutes": "Minutes",
       "hours": "Heures",
@@ -165,11 +165,11 @@
     },
     "phrase": {
       "daily": "Tous les jours à {at}",
-      "dailyCompact": "Quotidien, {at}",
+      "dailyCompact": "Chaque jour, {at}",
       "weekly": "Chaque semaine le {weekday} à {at}",
-      "weeklyCompact": "Hebdomadaire, {weekday} {at}",
+      "weeklyCompact": "Chaque semaine, {weekday} {at}",
       "monthly": "Chaque mois le {day, selectordinal, one {#er} other {#}} à {at}",
-      "monthlyCompact": "Mensuel, le {day, selectordinal, one {#er} other {#}} à {at}"
+      "monthlyCompact": "Chaque mois, le {day, selectordinal, one {#er} other {#}} à {at}"
     },
     "weekdays": {
       "sunday": "dimanche",
@@ -199,15 +199,15 @@
     "move": "Déplacer",
     "title": "Déplacer {name} vers un autre serveur ?",
     "redeployDescription": "Relance son deploy sur le serveur choisi et <strong>y copie ses données</strong>.",
-    "restartDescription": "Redémarre sur le serveur choisi et <strong>y copie ses données</strong>.",
+    "restartDescription": "La redémarre sur le serveur choisi et <strong>y copie ses données</strong>.",
     "consequence": "{name} est hors ligne pendant la copie. Si la copie échoue, {name} reste sur {server}.",
     "moveTo": "Déplacer vers",
     "pick": "Choisir un serveur",
-    "neighbours": "Elle ne pourra plus joindre {names} par son nom : {count, plural, one {il reste} other {ils restent}} sur {server}.",
+    "neighbours": "Elle ne pourra plus joindre {names} par {count, plural, one {son nom : elle reste} other {leur nom : elles restent}} sur {server}.",
     "usedBy": "{names} ne {count, plural, one {pourra} other {pourront}} plus la joindre par son nom : {count, plural, one {elle reste} other {elles restent}} sur {server}."
   },
   "serverRole": {
-    "host": "Hôte {brand}",
+    "host": "Serveur de {brand}",
     "remote": "Distant"
   },
   "view": {
@@ -264,15 +264,15 @@
     "suspended": "Suspendue"
   },
   "appStatus": {
-    "unreachable": "Le serveur de cette App ne répond pas à {brand}, elle est donc considérée hors ligne. La page Serveurs indique pourquoi.",
+    "unreachable": "Le serveur de cette App ne répond pas à {brand} : elle est considérée hors ligne. La page Serveurs indique pourquoi.",
     "crashing": "Votre App plante sans cesse : elle démarre, s'arrête et redémarre. L'onglet Logs indique pourquoi.",
     "crashingCount": "Votre App plante sans cesse : elle démarre, s'arrête et redémarre. Elle a redémarré {count, plural, one {# fois} other {# fois}}. L'onglet Logs indique pourquoi.",
-    "nothingRunning": "Le deploy de cette App est fait, mais rien ne tourne sur son serveur.",
-    "notRunning": "Le deploy de cette App est fait, mais elle ne tourne pas sur son serveur. L'onglet Logs montre sa dernière sortie.",
-    "unhealthy": "Tout tourne, mais {names} échoue à son health check : démarré, mais hors service.",
+    "nothingRunning": "Le deploy de cette App est terminé, mais aucune de ses parties ne tourne sur son serveur.",
+    "notRunning": "Le deploy de cette App est terminé, mais elle ne tourne pas sur son serveur. L'onglet Logs montre sa dernière sortie.",
+    "unhealthy": "Tout tourne, mais le health check échoue pour {names} : en marche, mais hors service.",
     "aPartOfIt": "une partie de l'App",
-    "restartsPaused": "{brand} a redémarré cette App plusieurs fois et elle ne répond toujours pas, il a donc cessé de la redémarrer. L'App tourne encore. L'onglet Logs indique pourquoi.",
-    "restoring": "{brand} restaure une sauvegarde. L'App est arrêtée pendant l'écriture, et redémarre d'elle-même.",
+    "restartsPaused": "{brand} a redémarré cette App plusieurs fois et elle ne répond toujours pas : il a cessé de la redémarrer. L'App tourne encore. L'onglet Logs indique pourquoi.",
+    "restoring": "{brand} restaure une sauvegarde. L'App est arrêtée pendant l'écriture, puis redémarre automatiquement.",
     "unread": "{brand} n'a pas pu vérifier cette App à l'instant et continue d'essayer."
   },
   "open": "Ouvrir {name}",

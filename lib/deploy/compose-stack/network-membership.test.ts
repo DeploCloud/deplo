@@ -319,7 +319,7 @@ test("a stack's own network is never named like another tenant's", () => {
   ]) {
     assert.throws(
       () => stack(key!, slug!),
-      /belongs to another team or App/,
+      /belongs to another team or app/,
       slug,
     );
     assert.doesNotThrow(() => stack(key!, slug!, "{}", false), slug);

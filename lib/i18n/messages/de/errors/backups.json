@@ -6,15 +6,15 @@
   "databaseRequired": "Wähle eine Datenbank, die gesichert werden soll",
   "appRequired": "Wähle eine App, die gesichert werden soll",
   "stillRunning": "Dieses Backup läuft noch - warte, bis es fertig ist",
-  "alreadyRunning": "Ein Backup davon läuft bereits. Warte, bis es fertig ist, oder stoppe es im Tab Backups.",
+  "alreadyRunning": "Hier läuft schon ein Backup. Warte, bis es fertig ist, oder stoppe es im Tab „Backups“.",
   "canceled": "Dieses Backup wurde abgebrochen",
-  "targetDeleted": "Das Backup von {label} wurde gestoppt: seine App oder Datenbank wurde während des Laufs gelöscht",
-  "notDownloadable": "Dieses Backup wurde nicht erfolgreich abgeschlossen und kann nicht heruntergeladen werden",
-  "notRestorable": "Dieses Backup wurde nicht erfolgreich abgeschlossen und kann nicht wiederhergestellt werden",
+  "targetDeleted": "Das Backup von {label} wurde gestoppt: Die App oder Datenbank wurde währenddessen gelöscht",
+  "notDownloadable": "Dieses Backup ist nicht vollständig und lässt sich nicht herunterladen",
+  "notRestorable": "Dieses Backup ist nicht vollständig und lässt sich nicht wiederherstellen",
   "noServerReaches": "Kein Server dieser Instanz erreicht das Ziel, in dem dieses Backup liegt",
   "fileNotDeleted": "Die Backup-Datei konnte nicht gelöscht werden.",
   "artifactsNotDeleted": "{count, plural, one {# Backup-Datei konnte} other {# Backup-Dateien konnten}} nicht gelöscht werden.",
-  "targetNotDeleted": "Nicht jedes Backup konnte gelöscht werden (fehlgeschlagen bei {count, plural, one {# Ziel} other {# Zielen}}). {kind, select, app {Die App} other {Die Datenbank}} wurde nicht gelöscht - prüfe, ob das Ziel erreichbar ist, und versuche es erneut.",
+  "targetNotDeleted": "Einige Backups konnten nicht gelöscht werden (fehlgeschlagen bei {count, plural, one {# Ziel} other {# Zielen}}). {kind, select, app {Die App} other {Die Datenbank}} wurde nicht gelöscht - prüfe, ob das Ziel erreichbar ist, und versuche es erneut.",
   "schedule": {
     "invalid": "„{cron}“ ist kein gültiger Cron-Ausdruck. Verwende 5 Felder - Minute Stunde Tag Monat Wochentag - zum Beispiel „{example}“ für täglich um 03:00 UTC.",
     "tooFrequent": "Ein Backup kann höchstens alle 15 Minuten laufen - wähle bestimmte Minuten, zum Beispiel „0,30 * * * *“.",
@@ -22,23 +22,23 @@
   },
   "restore": {
     "running": "Für {kind, select, app {diese App} other {diese Datenbank}} läuft bereits eine Wiederherstellung - warte, bis sie fertig ist",
-    "busy": "{kind, select, app {Diese App} other {Diese Datenbank}} ist mit einem Deployment, einem Umzug oder einer anderen Änderung beschäftigt - versuche es erneut, wenn das vorbei ist",
-    "neverDeployed": "Diese App wurde auf ihrem Server noch nie deployt, daher gibt es noch kein Ziel für die Wiederherstellung. Deploye sie einmal und stelle das Backup dann darüber wieder her."
+    "busy": "Für {kind, select, app {diese App} other {diese Datenbank}} läuft gerade ein Deployment, ein Umzug oder eine andere Änderung - versuche es erneut, wenn das fertig ist",
+    "neverDeployed": "Diese App wurde auf ihrem Server noch nie deployt, daher gibt es noch nichts, worin sich das Backup wiederherstellen lässt. Deploye sie einmal und stelle das Backup dann wieder her."
   },
   "artifact": {
     "empty": "Die Datei ist leer.",
-    "notArtifact": "Diese Datei ist kein Backup. Lade die Datei hoch, die ein Backup erzeugt hat: die .tar.gz / .dump.gz, die du aus {brand} herunterlädst, oder die .age-Datei im Ziel.",
-    "notAppBackup": "Das ist kein App-Backup. Ein App-Backup ist ein tar-Archiv ihrer Volumes und Dateien, und das hier ist keins. Wenn es ein Datenbank-Dump ist, stelle ihn im Tab Backups dieser Datenbank wieder her.",
+    "notArtifact": "Das ist keine Backup-Datei. Lade eine Datei hoch, die ein Backup erzeugt hat: die .tar.gz oder .dump.gz, die du aus {brand} herunterlädst, oder die .age-Datei aus dem Ziel.",
+    "notAppBackup": "Das ist kein App-Backup, also kein tar-Archiv mit den Volumes und Dateien einer App. Falls es ein Datenbank-Dump ist, stelle ihn im Tab „Backups“ dieser Datenbank wieder her.",
     "baseBackup": "Das ist ein Basis-Backup einer Postgres-Datenbank, kein Dump. {brand} stellt eine Datenbank nur aus einem Dump wieder her.",
-    "appNotDump": "Das ist ein App-Backup, kein Datenbank-Dump. Stelle es im Tab Backups dieser App wieder her.",
+    "appNotDump": "Das ist ein App-Backup, kein Datenbank-Dump. Stelle es im Tab „Backups“ dieser App wieder her.",
     "encrypted": "Die Datei ist verschlüsselt. Füge den Wiederherstellungsschlüssel des Ziels ein, aus dem sie stammt.",
     "notKey": "Das ist kein Wiederherstellungsschlüssel. Ein Wiederherstellungsschlüssel ist eine Zeile, die mit AGE-SECRET-KEY-1 beginnt.",
-    "wrongKey": "Dieser Wiederherstellungsschlüssel öffnet die Datei nicht. Prüfe, ob es der Schlüssel des Ziels ist, aus dem sie stammt."
+    "wrongKey": "Dieser Wiederherstellungsschlüssel passt nicht zu dieser Datei. Prüfe, ob es der Schlüssel des Ziels ist, aus dem sie stammt."
   },
   "destination": {
     "notFound": "Ziel nicht gefunden",
-    "bucketRequired": "Der Bucket ist erforderlich",
-    "keysRequired": "Zugriffsschlüssel und Secret sind erforderlich",
+    "bucketRequired": "Gib einen Bucket an",
+    "keysRequired": "Access Key ID und Secret Access Key sind erforderlich",
     "bucketName": "Bucket-Namen dürfen Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche enthalten und müssen mit einem Buchstaben oder einer Ziffer beginnen",
     "region": "Die Region darf Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche enthalten",
     "endpointInvalid": "Der Endpoint muss eine gültige URL sein",
@@ -46,20 +46,20 @@
     "endpointNoHost": "Der Endpoint muss einen Host enthalten",
     "serverRequired": "Wähle einen Server, auf dem die Backups liegen sollen",
     "noAgent": "{server} hat noch keinen verbundenen Agent",
-    "migrationSource": "{server} ist eine Migrationsquelle - {brand} leiht ihn sich nur zum Importieren. Wähle einen Server aus deiner Flotte.",
+    "migrationSource": "{server} ist eine Migrationsquelle - {brand} nutzt ihn nur vorübergehend zum Importieren. Wähle einen deiner eigenen Server.",
     "pathAbsolute": "Der Backup-Ordner muss ein absoluter Pfad sein, etwa /mnt/backups",
     "notEncrypted": "Die Backups dieses Ziels sind nicht verschlüsselt, daher hat es keinen Wiederherstellungsschlüssel",
     "keyUnreadable": "Der Wiederherstellungsschlüssel dieses Ziels konnte nicht gelesen werden. Er wurde mit einem anderen DEPLO_SECRET verschlüsselt, daher kann auch diese Instanz die Backups in diesem Ziel nicht entschlüsseln.",
-    "encryptedFiles": "{count, plural, one {Die Backup-Datei in {name} ist} other {Die # Backup-Dateien in {name} sind}} verschlüsselt, und wenn du das Ziel entfernst, wird der einzige Schlüssel gelöscht, der sie öffnet. Lade zuerst den Wiederherstellungsschlüssel herunter, oder lösche auch die Backup-Dateien.",
-    "noServerReaches": "Kein Server dieser Instanz erreicht dieses Ziel, um seine Backup-Dateien zu löschen",
+    "encryptedFiles": "{count, plural, one {Die Backup-Datei in {name} ist} other {Die # Backup-Dateien in {name} sind}} verschlüsselt. Wenn du das Ziel entfernst, wird auch der einzige Schlüssel gelöscht, der sie öffnet. Lade zuerst den Wiederherstellungsschlüssel herunter oder lösche auch die Backup-Dateien.",
+    "noServerReaches": "Kein Server dieser Instanz erreicht dieses Ziel, daher lassen sich seine Backup-Dateien nicht löschen",
     "filesNotDeleted": "{count, plural, one {# Backup-Datei konnte} other {# Backup-Dateien konnten}} nicht gelöscht werden. Das Ziel wurde nicht entfernt.",
     "s3Args": {
-      "tooMany": "Das sind {count} Flags - {max} ist das Maximum für ein Ziel.",
+      "tooMany": "Das sind {count} Flags. Für ein Ziel sind höchstens {max} möglich.",
       "tooLong": "Das Argument, das mit „{start}“ beginnt, ist länger als {max} Zeichen.",
       "notPlain": "„{token}“ ist kein einfaches Flag. Schreib jedes einzeln als --flag=value, ohne Anführungszeichen und ohne Shell-Syntax.",
       "noValue": "„{token}“ braucht einen Wert, etwa {token}=true.",
-      "unknown": "{brand} kennt „{name}“ nicht. Die Flags, die es anwendet, sind: {allowed}.",
-      "notBoolean": "„{name}“ nimmt true oder false, nicht „{value}“."
+      "unknown": "{brand} kennt „{name}“ nicht. Diese Flags sind möglich: {allowed}.",
+      "notBoolean": "„{name}“ erlaubt nur true oder false, nicht „{value}“."
     }
   }
 }

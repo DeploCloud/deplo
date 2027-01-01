@@ -172,7 +172,7 @@
     "archUnknown": "architecture inconnue",
     "archMismatch": "{arch}, pas {serverArch}",
     "fallback": "Compiler ailleurs si ce serveur est indisponible",
-    "fallbackInfo": "Les serveurs de build de secours se choisissent dans Paramètres → Serveurs. L'hôte {brand} en est un, sauf si vous en décidez autrement.",
+    "fallbackInfo": "Les serveurs de build de secours se choisissent dans Paramètres → Serveurs. Le serveur de {brand} en est un, sauf si vous en décidez autrement.",
     "fallbackOn": "Le deploy a lieu quand même, avec un build sur {server}.",
     "fallbackOff": "Le deploy échoue. Aucun autre serveur ne prend le build en charge.",
     "fallbackLabel": "Compiler ailleurs si le serveur de build est indisponible",

@@ -15,8 +15,16 @@ the source; a key exists in every language or falls back to English.
 
 ## Voice
 
-- **você** ("Crie sua primeira App"). Infinitive for buttons ("Salvar", "Adicionar domínio"). Brazilian spelling and words ("arquivo", "tela", "excluir").
-- **a App**, **o Environment**, **o Project**, **o deploy**.
+- **você** ("Crie seu primeiro App"). Infinitive for buttons ("Salvar", "Adicionar domínio"). Brazilian spelling and words ("arquivo", "tela", "excluir").
+- **o App**, always masculine, as Brazilians say it: "um App", "seu App", "este App", "do App", "os Apps", "o GitHub App". Everything that agrees with it is masculine too ("App parado", "ele"). "A app" is European Portuguese. Only **a App Store** is feminine.
+- **o Environment**, **o Project**, **o deploy**.
+- **o {brand}**, always with its article: "O {brand} verifica", "no {brand}", "do {brand}". Only a name standing alone as a title goes without.
+- **a Cloudflare**, feminine, but "um Cloudflare Tunnel" and "o Let's Encrypt".
+- Borrowed nouns keep one gender: **a stack**, **a label**, **a pull request**; **o branch**, **o build**, **o registry**, **o health check**, **o commit**, **o push**.
+- A result is noun + participle, never a verb without a subject: "Domínio adicionado", "App {app} criado". The participle agrees with the noun.
+- An empty list is "Nenhum App ainda", "Nenhum banco de dados ainda", never "Ainda sem Apps".
+- "newest first" is "do mais recente para o mais antigo"; "e.g." is "ex.:"; "This can't be undone" is "Não dá para desfazer".
+- Say what happens on its own once: **automaticamente** for a check or a setting, "sozinho" only for the {brand}, a server or an App that acts.
 - Sentence case for titles, buttons and menu items, like the English source.
 - No ellipsis, ever, and no new punctuation the English does not have. Keep the same `<strong>` and
   `<link>` tags around the same words.
@@ -24,7 +32,7 @@ the source; a key exists in every language or falls back to English.
   reverse proxy, bind mount) every Português (Brasil) message avoids too, translated or not.
 - Same length as the English where you can: the English copy caps (120 modal, 160 tooltip, 200
   paragraph) apply here with a 30% margin.
-- In ICU plurals, keep contractions (`na`, `no`, `da`, `do`) inside the branches (`{count, plural, one {na App} other {em todas as # Apps}}`, never `em {..., one {a App}}`) and omit `#` after a singular definite article (`one {a App}`, never `one {a # App}`). Keep **App** feminine (`a App`, `as Apps`) and **build** masculine (`o build`).
+- In ICU plurals, keep contractions (`na`, `no`, `da`, `do`) inside the branches (`{count, plural, one {no App} other {em todos os # Apps}}`, never `em {..., one {o App}}`) and omit `#` after a singular definite article (`one {o App}`, never `one {o # App}`). Keep **App** (`o App`, `os Apps`) and **build** (`o build`) masculine.
 
 ## Words to avoid
 
@@ -32,17 +40,23 @@ the source; a key exists in every language or falls back to English.
   "projeto" and the like), and "service" in any form for an App.
 - "Container", "Docker" or "daemon" on a screen that is not about them.
 - Literal English calques: use **acessa / tem acesso a / se conecta a** instead of _alcança / chega a_ (for permissions, scope and network reach), **diretamente** instead of _no lugar_ (for _in place_), and **equipe** / **função** instead of _time_ / _papel_.
+- _registro_ for an image registry (it is a DNS or log record), _tarefa cron_, _íntegro_, _verificação de saúde_, _reinicialização_, _desmontagem_, _novamente_, _buscar_, _sob medida_, _ligado / desligado_ for a switch.
+- _travar_ for a crash: **cair** is a crash, **travada** is stuck.
+- _host_ for a machine: it is the **servidor**. Keep "nome de host" for a hostname, "host do registry" and "host SMTP" for a field.
 
 ## Terms
 
 | English                         | Português (Brasil)                 |
 | ------------------------------- | ---------------------------------- |
-| App                             | App                                |
+| App                             | App (m.)                           |
 | Environment                     | Environment                        |
 | Project                         | Project                            |
 | deploy (verb)                   | fazer deploy                       |
 | deploy, deployment (noun)       | deploy (m.), deploys               |
 | redeploy                        | fazer deploy de novo               |
+| rebuild from scratch (App)      | refazer do zero                    |
+| rebuild (database)              | recriar                            |
+| teardown                        | remoção                            |
 | Team                            | equipe (f.)                        |
 | active team                     | equipe ativa                       |
 | member                          | membro                             |
@@ -50,17 +64,23 @@ the source; a key exists in every language or falls back to English.
 | permission (Capability in code) | permissão                          |
 | owner                           | proprietário                       |
 | instance                        | instância                          |
+| move this {brand}               | transferir, transferência          |
 | instance admin                  | administrador da instância         |
 | server                          | servidor                           |
 | server agent                    | agente do servidor                 |
 | folder                          | pasta                              |
 | domain                          | domínio                            |
+| subdomain, name under a domain  | subdomínio                         |
+| DNS record                      | registro DNS                       |
+| hostname                        | nome de host                       |
+| host (the machine), host port   | servidor, porta do servidor        |
 | certificate                     | certificado                        |
 | database                        | banco de dados                     |
+| engine                          | motor                              |
 | backup (noun)                   | backup (m.)                        |
 | back up (verb)                  | fazer backup                       |
 | restore                         | restaurar                          |
-| backup destination              | destino dos backups                |
+| backup destination              | destino de backup                  |
 | rollback / roll back            | rollback / voltar para esta versão |
 | build (noun, verb)              | build (m.), fazer build            |
 | logs                            | logs                               |
@@ -71,21 +91,31 @@ the source; a key exists in every language or falls back to English.
 | API token                       | token de API                       |
 | deploy hook                     | deploy hook                        |
 | webhook                         | webhook                            |
-| pull request preview            | prévia da pull request             |
+| pull request preview            | prévia de pull request             |
+| pull request previews           | prévias de pull requests           |
+| preview override                | variável de prévia                 |
 | preview                         | prévia                             |
 | App Store (the section)         | App Store (f., a App Store)        |
 | an entry in the App Store       | App                                |
 | template (token preset)         | modelo                             |
 | one-click App                   | App com um clique                  |
 | Git connection                  | conexão Git                        |
+| Git provider, Git host          | provedor Git                       |
 | repository                      | repositório                        |
 | branch                          | branch (m.)                        |
 | commit                          | commit                             |
 | volume                          | volume                             |
+| registry, registries            | registry (m.), registries          |
+| Compose file                    | arquivo Compose                    |
+| stack                           | stack (f.)                         |
+| label (Traefik)                 | label (f.)                         |
 | storage                         | armazenamento                      |
 | disk                            | disco                              |
 | memory (RAM)                    | memória                            |
 | CPU                             | CPU (f.)                           |
+| uploaded archive                | arquivo compactado                 |
+| screenshot                      | captura de tela                    |
+| plain (not a secret)            | normal                             |
 | monitoring                      | monitoramento                      |
 | activity                        | atividade                          |
 | overview                        | visão geral                        |
@@ -103,12 +133,19 @@ the source; a key exists in every language or falls back to English.
 | two-factor authentication       | autenticação de dois fatores       |
 | password                        | senha                              |
 | sign in / sign out              | Entrar / Sair                      |
+| sign-in, sign-in link           | login, link de login               |
+| sign out (another device)       | desconectar                        |
+| username                        | nome de usuário                    |
 | invite                          | convite, convidar                  |
 | MCP server                      | servidor MCP                       |
 | connected client (MCP)          | cliente conectado                  |
 | cron job                        | cron job                           |
 | console                         | console                            |
-| health / healthy                | saúde / íntegro                    |
+| health / healthy                | saúde / saudável                   |
+| unhealthy (status)              | com problemas                      |
+| health check                    | health check (m.)                  |
+| crash, keep crashing            | cair, não parar de cair            |
+| restart (noun)                  | reinício                           |
 | port                            | porta                              |
 | address (URL, IP)               | endereço                           |
 | Learn more                      | Saiba mais                         |
@@ -120,6 +157,8 @@ the source; a key exists in every language or falls back to English.
 | Save                      | Salvar                           |
 | Cancel                    | Cancelar                         |
 | Delete                    | Excluir                          |
+| Destroy (a preview)       | Excluir                          |
+| Wipe (data)               | Apagar                           |
 | Remove                    | Remover                          |
 | Edit                      | Editar                           |
 | Add                       | Adicionar                        |
@@ -133,7 +172,11 @@ the source; a key exists in every language or falls back to English.
 | Back                      | Voltar                           |
 | Next / Continue           | Avançar / Continuar              |
 | Done                      | Concluído                        |
-| Retry / Try again         | Tentar novamente                 |
+| Retry / Try again         | Tentar de novo                   |
+| Retry now                 | Tentar agora                     |
+| Change password           | Alterar senha                    |
+| Rotate password           | Trocar senha                     |
+| Go back (App version)     | Voltar versão                    |
 | Select all / Unselect all | Selecionar tudo / Desmarcar tudo |
 | Import / Export           | Importar / Exportar              |
 | Start / Stop / Restart    | Iniciar / Parar / Reiniciar      |
@@ -142,17 +185,23 @@ the source; a key exists in every language or falls back to English.
 
 ## Status
 
-| English             | Português (Brasil)  |
-| ------------------- | ------------------- |
-| Running             | Em execução         |
-| Stopped             | Parada              |
-| Starting / Stopping | Iniciando / Parando |
-| Restarting          | Reiniciando         |
-| Building            | Fazendo build       |
-| Deploying           | Fazendo deploy      |
-| Queued              | Na fila             |
-| Ready / Succeeded   | Pronta / Concluído  |
-| Failed / Error      | Falhou / Erro       |
-| Canceled            | Cancelado           |
-| Online / Offline    | Online / Offline    |
-| Unhealthy           | Com problemas       |
+| English                   | Português (Brasil)      |
+| ------------------------- | ----------------------- |
+| Running                   | Em execução             |
+| Stopped                   | Parado                  |
+| Not running               | Fora de execução        |
+| Stopped (a run, a backup) | Interrompido            |
+| Starting / Stopping       | Iniciando / Parando     |
+| Restarting                | Reiniciando             |
+| Building                  | Fazendo build           |
+| Deploying                 | Fazendo deploy          |
+| Queued                    | Na fila                 |
+| Ready / Succeeded         | Pronto / Concluído      |
+| Failed / Error            | Falhou / Erro           |
+| Canceled                  | Cancelado               |
+| Skipped                   | Pulado                  |
+| Provisioning              | Preparando              |
+| On / Off                  | Ativado / Desativado    |
+| Reachable / Unreachable   | Acessível / Inacessível |
+| Online / Offline          | Online / Offline        |
+| Unhealthy                 | Com problemas           |

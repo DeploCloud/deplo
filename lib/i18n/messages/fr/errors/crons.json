@@ -2,42 +2,42 @@
   "notFound": "Tâche cron introuvable",
   "runNotFound": "Exécution introuvable",
   "runFinished": "Cette exécution est déjà terminée",
-  "switchedOff": "Les tâches cron sont désactivées ici. Activez-les d'abord dans les Paramètres.",
-  "tooMany": "Au plus {max} tâches cron par App ou base de données.",
+  "switchedOff": "Les tâches cron sont désactivées ici. Activez-les d'abord dans Paramètres.",
+  "tooMany": "{max} tâches cron au maximum par App ou base de données.",
   "nameTaken": "Une tâche cron nommée « {name} » existe déjà ici",
-  "rootNeedsHostFolders": "Cette App accède au serveur, donc exécuter une tâche en root exige l'autorisation « Lier des dossiers du serveur ». Exécutez-la avec un autre utilisateur.",
+  "rootNeedsHostFolders": "Cette App accède au serveur : pour exécuter une tâche en root, il faut l'autorisation « Lier des dossiers du serveur ». Exécutez-la avec un autre utilisateur.",
   "name": {
     "required": "Donnez un nom à la tâche cron",
     "tooLong": "Le nom doit faire {max} caractères au maximum"
   },
   "command": {
-    "required": "Donnez à la tâche cron une commande à exécuter",
-    "tooLong": "Gardez la commande sous {max} caractères - mettez un long script dans l'image"
+    "required": "Indiquez la commande que la tâche cron doit exécuter",
+    "tooLong": "La commande doit faire moins de {max} caractères. Mettez un script plus long dans l'image."
   },
   "schedule": {
-    "required": "Donnez une planification à la tâche cron",
-    "invalid": "« {cron} » n'est pas une expression cron valide. Utilisez 5 champs - minute heure jour mois jour de la semaine - par exemple « {example} » pour tous les jours à 03:00 UTC.",
-    "never": "Cette planification ne se déclenche jamais - vérifiez le jour et le mois"
+    "required": "Indiquez quand la tâche cron doit s'exécuter",
+    "invalid": "« {cron} » n'est pas une expression cron valide. Utilisez 5 champs (minute, heure, jour, mois, jour de la semaine), par exemple « {example} » pour tous les jours à 03:00 UTC.",
+    "never": "Cette planification ne se déclencherait jamais. Vérifiez le jour et le mois."
   },
   "timezone": "« {timezone} » n'est pas un fuseau horaire. Choisissez-en un dans la liste, comme « Europe/Rome ».",
   "shell": "Le shell doit être sh ou bash",
   "overlap": "Le chevauchement doit être skip ou allow",
-  "keepRuns": "Gardez entre {min} et {max} exécutions dans l'historique",
+  "keepRuns": "L'historique doit garder entre {min} et {max} exécutions",
   "workdir": "Le répertoire de travail doit être un chemin absolu",
   "runAs": "L'utilisateur doit être un nom ou un uid, éventuellement avec :groupe",
-  "timeout": "Gardez le délai entre 1 seconde et 24 heures",
-  "attempts": "Autorisez entre 1 et {max} tentatives",
-  "overBudget": "{attempts} tentatives de {minutes} minutes pourraient durer {hours} heures. Baissez le délai ou les tentatives pour tenir en 24 heures.",
+  "timeout": "Le délai maximal doit être compris entre 1 seconde et 24 heures",
+  "attempts": "Le nombre de tentatives doit être compris entre 1 et {max}",
+  "overBudget": "{attempts} tentatives de {minutes} minutes pourraient durer {hours} heures. Réduisez le délai maximal ou le nombre de tentatives pour tenir en 24 heures.",
   "env": {
     "tooMany": "La tâche peut avoir au plus {max} variables",
-    "nameInvalid": "« {key} » n'est pas un nom de variable valide - utilisez des lettres, des chiffres et des tirets bas",
-    "reserved": "« {key} » est réservé - donnez un autre nom à la variable",
+    "nameInvalid": "« {key} » n'est pas un nom de variable valide. Utilisez des lettres, des chiffres et des tirets bas.",
+    "reserved": "« {key} » est réservé. Donnez un autre nom à la variable.",
     "multiline": "« {key} » doit tenir sur une seule ligne",
     "duplicate": "« {key} » apparaît deux fois",
     "valueMissing": "Donnez une valeur à « {key} »"
   },
   "service": {
-    "database": "Une base de données n'a pas de services à choisir - laissez le champ vide",
+    "database": "Une base de données n'a aucun service à choisir. Laissez le champ vide.",
     "unknown": "Aucun service nommé « {service} » dans cette App"
   }
 }
