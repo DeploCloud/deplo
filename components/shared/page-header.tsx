@@ -24,7 +24,7 @@ export function PageHeader({
   const Heading = ({ page: "h1", section: "h2", group: "h3" } as const)[level];
   return (
     // On a phone the action sits beside the title and the description runs full width below.
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+    <div className="grid grid-cols-[minmax(min-content,1fr)_minmax(0,auto)] items-center gap-x-3 gap-y-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       <div className="space-y-1 max-sm:contents">
         <Heading
           className={cn(

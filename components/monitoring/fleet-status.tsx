@@ -203,8 +203,8 @@ function FleetStatusFrame({
       ) : (
         <StatusMark key={tone} tone={tone} />
       )}
-      <div className="min-w-0 flex-1">
-        <h2 className="text-2xl font-semibold tracking-tight">
+      <div className="min-w-0 flex-1 basis-60">
+        <h2 className="text-2xl font-semibold tracking-tight text-balance max-md:text-xl">
           <Bone loading={loading}>{title}</Bone>
         </h2>
         <div className="mt-1.5 text-sm text-muted-foreground">

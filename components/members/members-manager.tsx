@@ -77,7 +77,7 @@ export function MembersManager({
           <Button variant="outline" size="sm" asChild>
             <Link href="/settings/users">
               <UserCog className="size-4" />
-              {t("list.manageUsers")}
+              <span className="max-sm:sr-only">{t("list.manageUsers")}</span>
             </Link>
           </Button>
         </Bone>

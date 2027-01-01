@@ -93,31 +93,30 @@ export function ListToolbar({
 
   return (
     <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
-      <div className="flex w-full gap-2 md:contents">
-        <div className="relative min-w-[11rem] flex-1 basis-full sm:basis-auto">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => onQuery(e.target.value)}
-            placeholder={placeholder}
-            aria-label={placeholder}
-            className="h-9 pl-9"
-          />
-        </div>
-        {sheet && (
-          <FilterSheet
-            active={active}
-            onClear={hasFacets ? clear : undefined}
-            label={hasFacets ? t("filters.label") : t("view.label")}
-          >
-            {sections}
-            {sort}
-            {view && onView && (
-              <ViewChoice view={view} onView={onView} listLabel={listLabel} />
-            )}
-          </FilterSheet>
-        )}
+      {/* One wrapping row: a small action stays beside the filters, a wide one drops under them. */}
+      <div className="relative min-w-40 flex-1 md:min-w-44">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(e) => onQuery(e.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className="h-9 pl-9"
+        />
       </div>
+      {sheet && (
+        <FilterSheet
+          active={active}
+          onClear={hasFacets ? clear : undefined}
+          label={hasFacets ? t("filters.label") : t("view.label")}
+        >
+          {sections}
+          {sort}
+          {view && onView && (
+            <ViewChoice view={view} onView={onView} listLabel={listLabel} />
+          )}
+        </FilterSheet>
+      )}
 
       <div className={cn("contents", sheet && "max-md:hidden")}>
         {hasFacets && (
