@@ -25,13 +25,16 @@ export const trustedSigner = (s: string | null): s is Signer =>
 /** The install checks on the profile's package, which must be signed with DeploCloud's key; whoever installs it checks `compat`. */
 export function checkProfilePackage(
   zip: Uint8Array,
-): { checked: CheckResult & { ok: true } } | { error: string } {
+):
+  { checked: CheckResult & { ok: true } } | { error: string; newer?: boolean } {
   if (!productionKey)
     return { error: "this build has no key to check it with" };
   const checked = checkPackage(zip, {
     deploVersion: null,
     publicKey: productionKey,
   });
-  if (!checked.ok) return { error: checked.message };
+  // Files come before the manifest: one that only fails here asks for something this build has never heard of.
+  if (!checked.ok)
+    return { error: checked.message, newer: checked.check === "manifest" };
   return checked.verified ? { checked } : { error: "it is not signed" };
 }

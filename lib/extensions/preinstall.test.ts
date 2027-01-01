@@ -45,7 +45,7 @@ import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
 import { ensureTeamRoles } from "../data/roles/builtin-roles";
 import { UserError } from "../i18n/user-error";
 import { nowIso } from "../ids";
-import { packDepx } from "./depx-test-helpers";
+import { packDepx, UPTIME, zipDepx } from "./depx-test-helpers";
 import { installationDir, unpackInto } from "./files";
 import {
   __resetProfileExtensionForTest,
@@ -308,6 +308,27 @@ test("a version this Deplo cannot run is passed over for the newest it can, and 
   assert.equal((await rows())[0].version, "1.1.0");
   assert.equal(await night(), "current");
   assert.deepEqual(github.downloads(), ["1.0.0", "2.0.0", "1.1.0"]);
+});
+
+test("a version that asks for what this Deplo has never heard of is passed over too", async () => {
+  await ship(pkg("1.0.0"));
+  await publishAs(
+    "2.0.0",
+    zipDepx({
+      "manifest.json": JSON.stringify({
+        ...UPTIME,
+        slug: "hosting",
+        version: "2.0.0",
+        profile: "hosting",
+        permissions: ["events.subscribe: moon.landed"],
+      }),
+      "worker/index.mjs": "export default {};\n",
+    }),
+  );
+  assert.equal(await boot(), "installed");
+  assert.equal((await rows())[0].version, "1.0.0");
+  assert.equal(await night(), "current");
+  assert.deepEqual(github.downloads(), ["2.0.0", "1.0.0"]);
 });
 
 test("one this Deplo stopped is replaced by a version it can run, at once", async () => {

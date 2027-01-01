@@ -55,7 +55,12 @@ async function newestFitting(versions: string[]) {
     .slice(0, MOST_TRIED)) {
     const zip = await downloadVersion(version);
     const read = checkProfilePackage(zip);
-    if ("error" in read) throw new Error(`${version}: ${read.error}`);
+    if ("error" in read) {
+      if (!read.newer) throw new Error(`${version}: ${read.error}`);
+      console.warn(`[deplo] hosting extension ${version}: ${read.error}`);
+      unfit.add(version);
+      continue;
+    }
     const { manifest } = read.checked;
     // Or an old package, signed as it is, could pass for a new version.
     if (manifest.slug !== PROFILE_SLUG || manifest.version !== version)
