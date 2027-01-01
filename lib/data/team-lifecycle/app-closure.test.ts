@@ -14,7 +14,7 @@ import { getAppBySlug, listApps } from "../apps/listing";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { seedApp } from "../app-graph-test-helpers";
 import { withKeyedLock } from "../keyed-mutex";
-import { lifecycleLock } from "./suspension";
+import { lifecycleLock, suspendTeam } from "./suspension";
 import { setTeamClosureGraceDays } from "./closure";
 import {
   cancelAppClosure,
@@ -22,6 +22,7 @@ import {
   reactivateApp,
   runDueAppClosures,
   scheduleAppClosure,
+  suspendApp,
 } from "./app-suspension";
 import { markTeamDeleteWhenEmpty } from "./empty-team";
 import { listInstanceTeamApps } from "./list";
@@ -296,4 +297,34 @@ test("the last live App closed at once leaves the closing ones their days", asyn
     .from(teamsTable)
     .where(eq(teamsTable.id, TEAM_A));
   assert.equal(team.at, kept);
+});
+
+test("reactivating an App whose closure took its team along starts both; a team staff stopped stays", async () => {
+  const teamStop = async () => {
+    const [team] = await db
+      .select({ s: teamsTable.suspendedAt })
+      .from(teamsTable)
+      .where(eq(teamsTable.id, TEAM_A));
+    return team.s;
+  };
+  await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+  for (const id of ["prj_web", "prj_other"]) await staff(() => closeApp(id));
+  for (const id of ["prj_web", "prj_other"])
+    await staff(() => cancelAppClosure(id));
+  assert.ok(await teamStop(), "a cancelled closure leaves the team suspended");
+
+  await staff(() => reactivateApp("prj_web"));
+  assert.equal(await teamStop(), null);
+  assert.equal(await status("prj_web"), "active");
+  assert.equal(await status("prj_other"), "idle", "still suspended on its own");
+
+  await staff(() => reactivateApp("prj_other"));
+  await staff(() => suspendApp("prj_web"));
+  await staff(() => suspendTeam(TEAM_A));
+  await staff(() => reactivateApp("prj_web"));
+  assert.ok(
+    await teamStop(),
+    "another App was running: staff stopped it whole",
+  );
+  assert.equal(await status("prj_web"), "idle");
 });

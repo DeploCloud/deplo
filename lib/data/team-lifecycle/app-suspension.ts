@@ -55,6 +55,7 @@ import {
 import {
   checkedPayUrl,
   lifecycleLock,
+  releaseTeamSuspension,
   teamState,
   type SuspensionOptions,
 } from "./suspension";
@@ -269,7 +270,34 @@ async function writePayUrl(
 /** Staff: lift an App's suspension, starting again what was running when it began. */
 export async function reactivateApp(appId: string): Promise<TeamSwitchResult> {
   await requireInstanceAdmin();
-  return releaseAppSuspension(appId, { actor: await actorName() });
+  const actor = await actorName();
+  const result = await releaseAppSuspension(appId, { actor });
+  const teamId = await stoppedWithItsApps(appId);
+  return teamId ? releaseTeamSuspension(teamId, { actor }) : result;
+}
+
+// A team kept only for its Apps stops with the last one to close, and starts with the first to run again.
+// One with another App not suspended was stopped whole by staff, and only the team's own button undoes that.
+async function stoppedWithItsApps(appId: string): Promise<string | null> {
+  const { teamId } = await appState(appId);
+  const [team] = await getDb()
+    .select({ on: teamsTable.deleteWhenEmpty, at: teamsTable.suspendedAt })
+    .from(teamsTable)
+    .where(eq(teamsTable.id, teamId))
+    .limit(1);
+  if (!team?.on || !team.at) return null;
+  const [live] = await getDb()
+    .select({ id: appsTable.id })
+    .from(appsTable)
+    .where(
+      and(
+        eq(appsTable.teamId, teamId),
+        ne(appsTable.id, appId),
+        isNull(appsTable.suspendedAt),
+      ),
+    )
+    .limit(1);
+  return live ? null : teamId;
 }
 
 /** Ungated, for the hosting engine too. A closing App needs its closure cancelled first. */

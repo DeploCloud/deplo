@@ -17,6 +17,7 @@ import {
   workloadServerUsage,
   workloadTraffic,
 } from "../../db/schema/control-plane/quotas";
+import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import type {
   TeamTraffic,
   TeamUsage,
@@ -413,7 +414,13 @@ async function recordWorkloads(
           inArray(teamWorkloadUsage.workloadId, ids),
         ),
       );
-    if (rows.length) await tx.insert(teamWorkloadUsage).values(rows);
+    // Deleted while this was measured: its row would hang on nothing.
+    const [team] = await tx
+      .select({ id: teamsTable.id })
+      .from(teamsTable)
+      .where(eq(teamsTable.id, teamId))
+      .for("key share");
+    if (team && rows.length) await tx.insert(teamWorkloadUsage).values(rows);
   });
 }
 
