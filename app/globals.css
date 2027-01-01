@@ -27,17 +27,18 @@
   --secondary-foreground: #18181b;
 
   --muted: #f4f4f5;
-  --muted-foreground: #71717a;
+  --muted-foreground: #696971;
 
   --accent: #f4f4f5;
   --accent-foreground: #18181b;
 
-  --destructive: #ef3e3e;
+  --destructive: #c41c1c;
+  --destructive-fill: #d93636;
   --destructive-foreground: #ffffff;
 
-  --success: #00794d;
+  --success: #00734a;
   --warning: #a35200;
-  --info: #0068d6;
+  --info: #0062cc;
 
   /* Black in both themes: an app's ANSI colours are tuned for a dark background.
      The xterm theme reads it back at runtime, so the two never drift. */
@@ -70,7 +71,7 @@
 
   --border: #e4e4e7;
   --input: #e4e4e7;
-  --ring: #a1a1aa;
+  --ring: #85858f;
 
   /* Editor syntax: VS Code Light+ / Dark+, so a compose file reads the way it
      does in an editor. The frame around it stays on Deplo tokens. */
@@ -140,7 +141,7 @@
 
   --border: #242424;
   --input: #2e2e2e;
-  --ring: #525252;
+  --ring: #6b6b6b;
 
   --code-key: #569cd6;
   --code-string: #ce9178;
@@ -178,6 +179,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-fill: var(--destructive-fill);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -259,7 +261,7 @@
   );
   --color-destructive-hover: color-mix(
     in srgb,
-    var(--destructive) 90%,
+    var(--destructive-fill) 90%,
     var(--background)
   );
 
