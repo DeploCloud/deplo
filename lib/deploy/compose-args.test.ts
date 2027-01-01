@@ -43,7 +43,7 @@ test("the flags that choose the stack are refused", () => {
   ]) {
     const problem = validateComposeUpArgs(denied);
     assert.ok(problem, `${denied} must be refused`);
-    assert.match(problem!, /Deplo's to set/);
+    assert.match(problem!, /Deplo sets/);
   }
 });
 

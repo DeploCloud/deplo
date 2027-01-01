@@ -14,7 +14,7 @@
   "storage": {
     "description": "Managed databases, backup destinations and scheduled backups.",
     "lockedDescription": "Databases, backup destinations and backups.",
-    "outsideDescription": "Your role reaches part of this team. Databases and destinations belong to the whole of it.",
+    "outsideDescription": "Your role reaches only part of this team. Databases and destinations belong to the whole team.",
     "tabs": {
       "databases": "Databases",
       "destinations": "Destinations",
@@ -51,7 +51,7 @@
     },
     "cronJobs": {
       "lockedTitle": "You cannot manage cron jobs here",
-      "lockedDescription": "A cron job runs commands inside the database, so it needs both \"{cron}\" and \"{console}\". Ask a team admin."
+      "lockedDescription": "A cron job runs commands inside the database, so it needs both the \"{cron}\" and \"{console}\" permissions. Ask a team admin."
     },
     "advancedInfo": "Turn on the advanced features, override the engine image or command, rebuild the database from scratch, or delete it.",
     "consoleFeature": "Open a terminal in the database and run <mono>psql</mono>, <mono>redis-cli</mono> or any other client. No SSH needed.",
@@ -70,7 +70,7 @@
     "environmentInfo": "Apps reach this database by name only from the same environment and the same server: a network does not span machines.",
     "submit": "Create database",
     "creating": "Creating {engine}",
-    "provisioning": "Database {name} is provisioning"
+    "provisioning": "Database {name} is being created"
   },
   "fields": {
     "name": "Name",
@@ -98,7 +98,7 @@
     "portProblem": "Pick a port between {min} and {max}, or click Generate.",
     "noChangePermission": "You don't have permission to change this database",
     "noPublishPermission": "You don't have permission to publish ports",
-    "needsDedicatedIp": "A public database needs an address of your own, and your databases use the server's shared one.",
+    "needsDedicatedIp": "A public database needs a dedicated IP, and your databases use the server's shared one.",
     "hostPort": "Host port",
     "hostPortInfo": "Port clients connect to. Use a free unprivileged port ({min}-{max}), or click Generate.",
     "exposePublicly": "Expose publicly",
@@ -143,7 +143,7 @@
   "status": {
     "unreachable": "The server this database runs on is not answering {brand}, so the database counts as offline. The Servers page shows why.",
     "crashing": "Your database keeps crashing: it starts, stops, and starts again. The Logs tab shows why.",
-    "crashingCount": "Your database keeps crashing: it starts, stops, and starts again. It has restarted {count, plural, other {# times}}. The Logs tab shows why.",
+    "crashingCount": "Your database keeps crashing: it starts, stops, and starts again. It has restarted {count, plural, one {# time} other {# times}}. The Logs tab shows why.",
     "missing": "This database should be running, but it is missing from its server. Redeploy to recreate it.",
     "notRunning": "This database is meant to be running, but it is not. The Logs tab shows its last output.",
     "unhealthy": "The database is up but failing its health check - running, but the engine isn't answering.",
@@ -154,10 +154,10 @@
     "relabelBody": "This database was created before live status, logs and the terminal were available. Click <strong>Redeploy</strong> above to enable them - the data volume is preserved.",
     "label": "Health",
     "healthy": "Healthy",
-    "noHealthcheck": "No healthcheck",
+    "noHealthcheck": "No health check",
     "up": "Up {time}",
     "noRestarts": "No restarts",
-    "restarted": "{count, plural, other {Restarted # times}}",
+    "restarted": "{count, plural, one {Restarted # time} other {Restarted # times}}",
     "unread": "Could not check just now, retrying"
   },
   "stats": {
@@ -170,8 +170,8 @@
   },
   "connection": {
     "settings": "Connection settings",
-    "internalIn": "Apps in {environment} on {server} reach it by name. A network lives on one machine, so another server never does.",
-    "internalOutside": "Apps outside any project on {server} reach it by name. A network lives on one machine, so another server never does.",
+    "internalIn": "Apps in {environment} on {server} reach it by name. Apps on other servers can't: a network stays on one machine.",
+    "internalOutside": "Apps outside any project on {server} reach it by name. Apps on other servers can't: a network stays on one machine.",
     "unencrypted": "Traffic is not encrypted - only the engine password protects it.",
     "notPublished": "Not published",
     "database": "Database",
@@ -204,8 +204,8 @@
     "connect": "Connect app",
     "none": "No app gets this database's connection string from {brand} yet.",
     "unreachable": "Unreachable",
-    "unlink": "Unlink",
-    "unlinkNamed": "Unlink {name}",
+    "unlink": "Disconnect",
+    "unlinkNamed": "Disconnect {name}",
     "unlinked": "{app} no longer follows {database}",
     "unlinkedDescription": "Its variables keep their current value.",
     "dialogDescription": "The app gets <strong>{name}</strong>'s connection string as a variable.",
@@ -264,7 +264,7 @@
     "versionInfo": "Docker Hub tags load as you type. Downgrading across major versions can leave a data volume the new engine can't read.",
     "versionIgnored": "A custom image is set, so the version tag is ignored.",
     "customImage": "Custom image",
-    "customImageInfo": "Runs instead of the derived engine image, e.g. timescale/timescaledb:2.15-pg16. Leave empty for the standard image.",
+    "customImageInfo": "Runs instead of the standard engine image, e.g. timescale/timescaledb:2.15-pg16. Leave empty for the standard image.",
     "customImagePlaceholder": "default: {type} {version}",
     "customCommand": "Custom command",
     "customCommandInfo": "Replaces the container's start command verbatim. Leave empty to use the image default.",
@@ -288,7 +288,7 @@
     "rebuildConfirmBody": "The database and its data volume are destroyed, then a <strong>fresh, empty database</strong> is provisioned with the same settings.",
     "rebuildConsequence": "All data is erased. Restore a backup afterwards to bring it back.",
     "rebuilt": "Database rebuilt from scratch",
-    "deleteDescription": "Permanently destroy this database and all its data, including any backup schedules attached to it."
+    "deleteDescription": "Permanently delete this database with all its data, its backup schedules and its stored backups."
   },
   "delete": {
     "title": "Delete database?",

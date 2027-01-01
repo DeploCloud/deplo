@@ -155,7 +155,7 @@ test("no approval on file mints nothing", async () => {
     as(OWNER, () =>
       mintMcpConnection({ clientId: CLIENT, capabilities: ["view"] }),
     ),
-    /not pending any more/i,
+    /not pending anymore/i,
   );
   assert.equal((await pg.query(`select id from api_tokens`)).rows.length, 0);
 });
@@ -167,7 +167,7 @@ test("a stale approval mints nothing either", async () => {
     as(OWNER, () =>
       mintMcpConnection({ clientId: CLIENT, capabilities: ["view"] }),
     ),
-    /not pending any more/i,
+    /not pending anymore/i,
   );
 });
 
@@ -178,7 +178,7 @@ test("one person's approval does not let another mint", async () => {
     as(MEMBER, () =>
       mintMcpConnection({ clientId: CLIENT, capabilities: ["view"] }),
     ),
-    /not pending any more/i,
+    /not pending anymore/i,
   );
 });
 

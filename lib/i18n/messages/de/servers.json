@@ -40,7 +40,7 @@
     },
     "import": {
       "label": "Migrationsquelle",
-      "title": "Der Host einer anderen Plattform. {brand} hat dort seinen Server-Agent installiert, um die importierten Daten zu lesen, und entfernt ihn nach der Migration."
+      "title": "Der Server einer anderen Plattform. {brand} hat dort seinen Server-Agent installiert, um die importierten Daten zu lesen, und entfernt ihn nach der Migration."
     }
   },
   "roles": {
@@ -136,7 +136,7 @@
     "commandNote": "Der Befehl enthält ein Einmal-Token, das nach etwa einer Stunde abläuft. Es wird nur jetzt angezeigt; wenn du es verlierst, erzeuge ein neues über das Menü des Servers.",
     "httpWarning": "Dieses Panel läuft unter einer http-Adresse, das Installationsprogramm wird also unverschlüsselt geladen. Gib {brand} eine Domain mit HTTPS, bevor du Server über ein nicht vertrauenswürdiges Netz hinzufügst.",
     "nameLabel": "Anzeigename",
-    "roleInfo": "Ändert, was der Installationsbefehl auf dem Host einrichtet. Die meisten Server sollten alles machen.",
+    "roleInfo": "Ändert, was der Installationsbefehl auf dem Server einrichtet. Die meisten Server sollten alles machen.",
     "roleLabel": "Servertyp",
     "unencryptedLabel": "Mir ist klar, dass dieser Server über eine unverschlüsselte Verbindung installiert wird",
     "unencryptedHint": "Dieses {brand} läuft unter einer http-Adresse, also kann jeder zwischen dem Server und {brand} das Installationsprogramm austauschen oder sein Token abgreifen. In einem nicht vertrauenswürdigen Netz gib {brand} zuerst eine Domain mit HTTPS.",
@@ -162,13 +162,13 @@
       "agent": "Agent",
       "docker": "Docker",
       "routing": "Routing",
-      "capacity": "Host-Kapazität",
+      "capacity": "Server-Kapazität",
       "build": "Build-Methoden",
       "config": "{brand}-Konfiguration"
     },
     "groupInfo": {
-      "routing": "{brand} sucht einen laufenden Container mit \"traefik\" im Image oder Namen und testet die Ports 80 und 443 auf dem Host. Ob es der eigene ist, kann es nicht erkennen.",
-      "capacity": "Gemessen auf dem Root-Dateisystem des Hosts, von dem der Server-Agent läuft. Liegen die Images von Docker auf einem eigenen Volume, beschreibt das dieses nicht.",
+      "routing": "{brand} sucht einen laufenden Container mit „traefik“ im Image oder Namen und testet die Ports 80 und 443 auf dem Server. Ob es der eigene ist, kann es nicht erkennen.",
+      "capacity": "Gemessen auf dem Root-Dateisystem des Servers, von dem der Server-Agent läuft. Liegen die Images von Docker auf einem eigenen Volume, beschreibt das dieses nicht.",
       "build": "Unterstützt heißt, der Agent dieses Servers kennt die Build-Methode. Was sie braucht, wird beim ersten Build damit geladen: {brand} kann das von hier nicht prüfen."
     },
     "title": "Deploy-Bereitschaft von {serverName}",
@@ -184,7 +184,7 @@
     "add": "Hinzufügen",
     "teamCount": "{count, plural, one {# Team} other {# Teams}}",
     "emptyTitle": "Keine Server verbunden",
-    "emptyDescription": "Registriere über Hinzufügen oben deinen ersten Linux-Host und führe dann den einmaligen Installationsbefehl auf der Maschine aus.",
+    "emptyDescription": "Registriere über Hinzufügen oben deinen ersten Linux-Server und führe dann den einmaligen Installationsbefehl auf der Maschine aus.",
     "refreshTip": "Jeden Server erneut prüfen",
     "refresh": "Aktualisieren",
     "refreshing": "Wird aktualisiert",
@@ -217,7 +217,7 @@
       "provisioning": "Wird eingerichtet"
     },
     "checked": "Geprüft {ago}",
-    "provisioningTip": "Wartet darauf, dass sich der Agent dieses Servers meldet. Führe den Installationsbefehl auf dem Host aus.",
+    "provisioningTip": "Wartet darauf, dass sich der Agent dieses Servers meldet. Führe den Installationsbefehl auf dem Server aus.",
     "checkingTip": "Agent dieses Servers wird geprüft",
     "staleTip": "Zuletzt geprüft {ago}. Sein Status kann sich seitdem geändert haben.",
     "neverTip": "Dieser Server wurde noch nicht geprüft.",
@@ -244,7 +244,7 @@
     "removing": "{brand} entfernt seinen Server-Agent von dieser Maschine.",
     "removeFailed": "{brand} konnte seinen Agent nicht entfernen: {error}",
     "sharedUserIds": "{name} kann die Container-Benutzer der Kunden nicht voneinander trennen, deshalb nutzt {brand} ihn nicht. Füge ihn erneut hinzu und akzeptiere das unter Erweitert, oder installiere ihn auf einer virtuellen Maschine.",
-    "agentTooOld": "Der Server-Agent auf {name} ist zu alt, um zu sagen, ob er die Container-Benutzer der Kunden voneinander trennt, deshalb nutzt {brand} den Server nicht. Aktualisiere ihn zuerst."
+    "agentTooOld": "Der Server-Agent auf {name} ist zu alt, um zu sagen, ob er die Container-Benutzer der Kunden voneinander trennt, deshalb nutzt {brand} den Server nicht. {brand} aktualisiert ihn von allein."
   },
   "detail": {
     "pageTitle": "{name} · Server",
@@ -313,19 +313,19 @@
     }
   },
   "remove": {
-    "removed": "{name} entfernt - räume jetzt den Host auf",
+    "removed": "{name} entfernt - räume jetzt den Server auf",
     "finishTitle": "Aufräumen auf {name} abschließen",
-    "finishDescription": "{brand} vertraut diesem Server nicht mehr, aber <strong>sein Server-Agent läuft dort noch</strong>. Führe das auf dem Host als root aus.",
+    "finishDescription": "{brand} vertraut diesem Server nicht mehr, aber <strong>sein Server-Agent läuft dort noch</strong>. Führe das auf dem Server als root aus.",
     "uninstallLabel": "Deinstallationsbefehl",
     "uninstallNote": "Entfernt den Server-Agent, seine Zertifikate, den Container <code>{proxy}</code> und das {brand}-Netzwerk. <strong>Deine Daten bleiben</strong> - füge <code>{flag}</code> hinzu, um sie unwiderruflich mitzulöschen.",
     "rowHost": "Der Server, auf dem {brand} läuft, kann nicht entfernt werden.",
-    "rowOther": "{brand} vergisst diesen Server. Du bekommst den Befehl, um den Host aufzuräumen.",
+    "rowOther": "{brand} vergisst diesen Server. Du bekommst den Befehl, um den Server aufzuräumen.",
     "confirmTitle": "{name} entfernen?",
     "blocked": "Diese nutzen ihn noch. <strong>Verschiebe oder entferne jedes davon</strong> zuerst.",
     "clear": "Das entzieht dem Server-Agent das Vertrauen und <strong>vergisst den Server</strong>.",
     "checking": "Prüfe, was hier noch läuft",
     "copying": "{names} {count, plural, one {kopiert noch seine} other {kopieren noch ihre}} Daten von diesem Server. Ihn jetzt zu entfernen lässt diese Daten zurück.",
-    "nothingUninstalled": "Auf dem Host wird nichts deinstalliert: Server-Agent, Traefik und das {brand}-Netzwerk laufen weiter. Der Befehl zum Entfernen kommt als Nächstes.",
+    "nothingUninstalled": "Auf dem Server wird nichts deinstalliert: Server-Agent, Traefik und das {brand}-Netzwerk laufen weiter. Der Befehl zum Entfernen kommt als Nächstes.",
     "removing": "Wird entfernt"
   },
   "blockers": {
@@ -427,7 +427,7 @@
     "processor": "Prozessor",
     "processorValue": "{count, plural, one {# Kern} other {# Kerne}} · {arch}",
     "uptime": "Laufzeit",
-    "hostUnavailable": "Host-Details nicht verfügbar",
+    "hostUnavailable": "Server-Details nicht verfügbar",
     "moreDetails": "Mehr Details",
     "machine": {
       "title": "Über {name}",

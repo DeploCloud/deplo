@@ -1,7 +1,7 @@
 {
   "title": "Nouvelle App",
   "backToTemplates": "Retour à l'App Store",
-  "deploy": "Deploy",
+  "deploy": "Lancer le deploy",
   "next": "Suivant",
   "reset": "Réinitialiser",
   "dismiss": "Masquer",
@@ -11,11 +11,11 @@
   "readFromPackageJson": "Lu depuis package.json",
   "page": {
     "cantCreateTitle": "Vous ne pouvez pas créer d'Apps",
-    "cantCreateDescription": "Demandez à un admin de l'équipe l'autorisation de créer des Apps, ou choisissez dans la vue d'ensemble une App que vous avez déjà.",
+    "cantCreateDescription": "Demandez à un administrateur de l'équipe l'autorisation de créer des Apps, ou choisissez dans la vue d'ensemble une App que vous avez déjà.",
     "detectedTitle": "Importer un nouveau dépôt",
     "detectedDescription": "Choisissez-en un à configurer. {brand} le compile et le met en ligne.",
     "templateGoneTitle": "Cette App n'est pas disponible",
-    "templateGoneDescription": "{brand} n'a pas pu charger cette App depuis l'App Store. Choisissez-en une autre, ou faites le deploy depuis Git ou une image Docker.",
+    "templateGoneDescription": "{brand} n'a pas pu charger cette App depuis l'App Store. Choisissez-en une autre, ou lancez le deploy depuis Git ou une image Docker.",
     "repoGoneTitle": "Ce dépôt n'est pas disponible",
     "repoGoneDescription": "Ce bouton Deploy doit pointer vers un dépôt public GitHub ou GitLab.",
     "composeGoneTitle": "Ce fichier compose n'est pas disponible",
@@ -39,21 +39,21 @@
     "enterName": "Saisissez un nom pour l'App",
     "selectServer": "Choisissez le serveur du deploy",
     "fixCompose": "Corrigez les erreurs du compose avant le deploy",
-    "writeCompose": "Écrivez un stack docker-compose pour le deploy",
+    "writeCompose": "Écrivez une stack docker-compose pour le deploy",
     "selectRepo": "Choisissez un dépôt pour le deploy",
     "enterRepoUrl": "Saisissez une URL de dépôt Git valide",
     "enterImage": "Saisissez la référence d'une image Docker",
     "uploadFailed": "App créée, mais le téléversement a échoué ({error}). Téléversez l'archive depuis les paramètres.",
     "unknownError": "erreur inconnue",
     "deploymentStarted": "Deploy lancé",
-    "createdUploadLater": "App créée - téléversez une archive depuis les paramètres pour faire le deploy",
-    "createdNeedsDeployer": "App créée - il faut quelqu'un avec l'autorisation de faire le deploy"
+    "createdUploadLater": "App créée - téléversez une archive depuis les paramètres pour lancer le deploy",
+    "createdNeedsDeployer": "App créée - il faut quelqu'un avec l'autorisation de lancer le deploy"
   },
   "sources": {
     "groupLabel": "Source",
     "github": {
       "label": "GitHub",
-      "blurb": "Faites le deploy d'un dépôt à chaque push."
+      "blurb": "Lancez le deploy d'un dépôt à chaque push."
     },
     "git": {
       "label": "Git",
@@ -65,7 +65,7 @@
     },
     "compose": {
       "label": "Compose",
-      "blurb": "Lancez un stack docker-compose tel qu'il est écrit."
+      "blurb": "Lancez une stack docker-compose telle qu'elle est écrite."
     },
     "upload": {
       "label": "Téléversement",
@@ -78,11 +78,11 @@
   },
   "sourceFields": {
     "imageLabel": "Image Docker",
-    "imageInfo": "Récupère une image déjà construite depuis n'importe quel registre. Aucun build. Commencez à taper pour chercher."
+    "imageInfo": "Récupère une image déjà compilée depuis n'importe quel registre. Aucun build. Saisissez un nom pour chercher."
   },
   "details": {
     "deployFrom": "Deploy depuis {source}",
-    "hostAccess": "Ce stack accède au serveur lui-même, il lui faut donc l'autorisation d'accès à l'hôte.",
+    "hostAccess": "Cette stack accède au serveur lui-même : il lui faut l'autorisation « Lier des dossiers du serveur ».",
     "templateIntro": "{brand} l'installe sur votre serveur et lui donne une adresse.",
     "skeletonName": "Nom de l'App",
     "skeletonDescription": "Ce que fait cette App et à quoi elle sert, en une courte ligne de texte simple.",
@@ -101,7 +101,7 @@
     "detectionPaused": "La détection reprend à {time}, la limite de GitHub est atteinte.",
     "buildCommand": "Commande de build",
     "buildCommandInfo": "Exécutée pour compiler l'App. Laissez-la vide et le builder la trouve.",
-    "startCommand": "Commande de deploy",
+    "startCommand": "Commande de démarrage",
     "startCommandInfo": "Exécutée pour démarrer votre App. Laissez-la vide et le builder la trouve.",
     "detectedAtBuild": "Détectée au build",
     "autoDeploy": "Deploys automatiques",
@@ -155,15 +155,15 @@
   },
   "nameClash": {
     "title": "Noms déjà utilisés",
-    "description": "<strong>{owners}</strong> répond déjà à ces noms ici, et un réseau ne peut pas répondre deux fois au même nom.",
+    "description": "<strong>{owners}</strong> utilise déjà ces noms ici, et dans un réseau chaque nom ne peut servir qu'une fois.",
     "becomes": "devient",
-    "hint": "Tout ce qui, dans le stack, utilisait un service renommé est mis à jour en conséquence. Vous préférez vos propres noms ? Annulez et modifiez le stack sous Avancé.",
-    "rename": "Renommer et faire le deploy"
+    "hint": "Tout ce qui, dans la stack, utilisait un service renommé est aussi mis à jour. Pour garder vos propres noms, annulez et modifiez la stack sous Avancé.",
+    "rename": "Renommer et lancer le deploy"
   },
   "card": {
-    "actions": "Actions de deploy",
+    "actions": "Actions du deploy",
     "moreOptions": "Plus d'options de deploy",
-    "createWithoutDeploy": "Créer sans faire de deploy"
+    "createWithoutDeploy": "Créer sans lancer de deploy"
   },
   "alerts": {
     "notes": "{count, plural, one {# note} other {# notes}}",
@@ -175,7 +175,7 @@
     "signInCancelled": "La connexion à GitHub a été annulée",
     "signInFailed": "La connexion à GitHub n'a pas fonctionné. Réessayez.",
     "noDestinations": "Connectez GitHub, GitLab, Bitbucket ou Gitea pour que {brand} puisse créer le dépôt. <link>Connecter un compte Git</link>",
-    "intro": "{brand} crée un dépôt pour vous, et chaque push sur celui-ci refait le deploy.",
+    "intro": "{brand} crée un dépôt pour vous, et chaque push sur celui-ci relance le deploy.",
     "account": "Compte Git",
     "accountInfo": "Le compte ou le groupe auquel appartient le nouveau dépôt.",
     "chooseAccount": "Choisir un compte",
@@ -221,13 +221,13 @@
     "buildStage": "Étape de build",
     "buildStagePlaceholder": "dernière étape",
     "buildStageHelp": "L'étape à construire dans un Dockerfile multi-étapes.",
-    "composeFile": "Fichier Compose",
+    "composeFile": "Fichier compose",
     "composeFilePlaceholder": "docker-compose.yml",
-    "composeFileHelp": "Chemin dans votre dépôt. Vide, il cherche compose.yaml, compose.yml, docker-compose.yaml ou docker-compose.yml.",
+    "composeFileHelp": "Chemin dans votre dépôt. Laissez vide pour trouver compose.yaml, compose.yml, docker-compose.yaml ou docker-compose.yml.",
     "spa": "Application monopage",
     "spaInfo": "Renvoie tout chemin inconnu vers index.html, pour que le routage côté client fonctionne.",
     "alwaysRailpack": "Toujours compiler avec Railpack",
-    "alwaysRailpackInfo": "Ignore votre Dockerfile et votre fichier Compose, même si votre code en a un.",
+    "alwaysRailpackInfo": "Ignore votre Dockerfile et votre fichier compose, même si votre code en a un.",
     "framework": "Framework",
     "frameworkInfo": "Détecté à chaque deploy. N'en choisissez un que si {brand} s'est trompé : il définit aussi le port.",
     "detectAutomatically": "Détecter automatiquement",
@@ -286,7 +286,7 @@
     "urlInfo": "L'URL HTTPS de clonage du dépôt.",
     "urlPlaceholder": "https://git.example.com/acme/site.git",
     "branch": "Branche de production",
-    "branchInfo": "La branche que {brand} clone et dont il fait le deploy.",
+    "branchInfo": "La branche que {brand} clone et dont il lance le deploy.",
     "branchPlaceholder": "main",
     "clonedWith": "Cloné avec les identifiants {provider}."
   },
@@ -312,25 +312,25 @@
     "noMatchFilters": "Aucun dépôt ne correspond à vos filtres.",
     "change": "Changer",
     "branch": "Branche",
-    "branchInfo": "La branche que {brand} clone et dont il fait le deploy. Les nouveaux push peuvent relancer un deploy."
+    "branchInfo": "La branche que {brand} clone pour le deploy. Les nouveaux push peuvent relancer le deploy."
   },
   "newRepos": {
     "detected": "{count, plural, one {Nouveau dépôt détecté} other {Nouveaux dépôts détectés}}",
     "hide": "{count, plural, one {Masquer ce dépôt} other {Masquer ces dépôts}}",
     "stop": "Ne plus suggérer de dépôts",
-    "stopped": "Suggestions désactivées. Réactivez-les dans Paramètres, Git.",
+    "stopped": "Suggestions désactivées. Réactivez-les dans Paramètres → Git.",
     "emptyTitle": "Aucun nouveau dépôt",
     "emptyDescription": "Les dépôts créés la semaine dernière apparaissent ici.",
     "created": "Créé {time} · {branch}"
   },
   "repoLink": {
     "title": "Aucune GitHub App n'est liée à cette App",
-    "body": "Cette App fait son deploy depuis <name>{repo}</name> via une GitHub App, mais aucune n'est enregistrée - un dépôt privé ne sera pas cloné, et les push ne peuvent pas en faire le deploy.",
+    "body": "Le deploy de cette App part de <name>{repo}</name> via une GitHub App, mais aucune n'est enregistrée : un dépôt privé ne sera pas cloné, et les push ne lanceront aucun deploy.",
     "settings": "Paramètres de la source du deploy"
   },
   "upload": {
     "art": "Une archive qui tombe dans un bac ouvert",
-    "saved": "Archive enregistrée - cliquez sur Enregistrer et faire le deploy pour la mettre en ligne",
+    "saved": "Archive enregistrée - cliquez sur Deploy pour la mettre en ligne",
     "failed": "Le téléversement a échoué",
     "uploaded": "{size} · téléversée {time}",
     "ready": "{size} · prête pour le deploy",

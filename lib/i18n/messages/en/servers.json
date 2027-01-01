@@ -130,10 +130,10 @@
   "add": {
     "trigger": "Add",
     "title": "Add a server",
-    "commandDescription": "Run this once on the server. The server agent installs itself and calls home.",
+    "commandDescription": "Run this once on the server. The server agent installs itself and connects on its own.",
     "description": "Name it, then run the install command on it. It connects to {brand} by itself, so there is no address to type.",
     "commandLabel": "Install command (shown once)",
-    "commandNote": "The command embeds a single-use token that expires in about an hour. It is shown only now; if you lose it, re-mint one from the server’s menu.",
+    "commandNote": "The command contains a single-use token that expires in about an hour. It is shown only now; if you lose it, get another one from the server’s menu.",
     "httpWarning": "This panel is on an http address, so the installer is downloaded over an unencrypted connection. Give {brand} a domain with HTTPS before adding servers over an untrusted network.",
     "nameLabel": "Display name",
     "roleInfo": "Changes what the install command sets up on the host. Most servers should do everything.",
@@ -173,8 +173,8 @@
     },
     "title": "Deploy readiness for {serverName}",
     "description": "What this server can actually do, asked live. <strong>Nothing is stored</strong> - re-run it whenever you like.",
-    "checkingServer": "Checking {serverName}…",
-    "checking": "Checking…",
+    "checkingServer": "Checking {serverName}",
+    "checking": "Checking",
     "runAgain": "Run again"
   },
   "list": {
@@ -184,7 +184,7 @@
     "add": "Add",
     "teamCount": "{count, plural, one {# team} other {# teams}}",
     "emptyTitle": "No servers connected",
-    "emptyDescription": "Use Add above to register your first Linux host, then run the one-time install command it gives you on the box.",
+    "emptyDescription": "Use Add above to register your first Linux server, then run the one-time install command it gives you on that server.",
     "refreshTip": "Re-check every server",
     "refresh": "Refresh",
     "refreshing": "Refreshing",
@@ -217,11 +217,11 @@
       "provisioning": "Provisioning"
     },
     "checked": "Checked {ago}",
-    "provisioningTip": "Waiting for this server's agent to call home. Run the install command on the host.",
-    "checkingTip": "Checking this server's agent…",
+    "provisioningTip": "Waiting for this server's agent to connect. Run the install command on the host.",
+    "checkingTip": "Checking this server's agent",
     "staleTip": "Last checked {ago}. Its status may have changed since.",
     "neverTip": "This server hasn't been checked yet.",
-    "checking": "Checking…",
+    "checking": "Checking",
     "unknown": "Unknown",
     "toasts": {
       "upToDate": "Checked a moment ago - status is up to date",
@@ -244,7 +244,7 @@
     "removing": "{brand} is removing its server agent from this machine.",
     "removeFailed": "{brand} could not remove its agent: {error}",
     "sharedUserIds": "{name} cannot keep customers' container users apart, so {brand} does not use it. Add it again and accept that under Advanced, or install it on a virtual machine.",
-    "agentTooOld": "The server agent on {name} is too old to say whether it keeps customers' container users apart, so {brand} does not use it. Update it first."
+    "agentTooOld": "The server agent on {name} is too old to say whether it keeps customers' container users apart, so {brand} does not use it. {brand} updates it on its own."
   },
   "detail": {
     "pageTitle": "{name} · Servers",
@@ -266,7 +266,7 @@
   "install": {
     "title": "Install command for {name}",
     "description": "Run this once on the server. It installs the server agent, which <strong>connects to {brand} on its own</strong>.",
-    "note": "The command embeds a single-use token that expires in about an hour. If you lose it, get another one from this server's menu."
+    "note": "The command contains a single-use token that expires in about an hour. If you lose it, get another one from this server's menu."
   },
   "clock": {
     "inSync": "In sync",
@@ -309,7 +309,7 @@
       "failed": "Restarted {restarted}; {failed} failed: {list}",
       "nothingSkipped": "Nothing to restart, {skipped} left alone",
       "nothingRunning": "Nothing is running on this server",
-      "restarted": "{count, plural, one {Restarted # workload} other {Restarted # workloads}}{skipped, plural, =0 {} other {, left # alone}}"
+      "restarted": "{count, plural, one {Restarted # app or database} other {Restarted # apps and databases}}{skipped, plural, =0 {} other {, left # alone}}"
     }
   },
   "remove": {
@@ -319,10 +319,10 @@
     "uninstallLabel": "Uninstall command",
     "uninstallNote": "Removes the server agent, its certificates, the <code>{proxy}</code> container and the {brand} network. <strong>Your data survives</strong> - add <code>{flag}</code> to delete it too, irreversibly.",
     "rowHost": "The server running {brand} cannot be removed.",
-    "rowOther": "{brand} forgets this server. You get the command to clean up the host.",
+    "rowOther": "{brand} stops managing this server. You get the command to clean up the host.",
     "confirmTitle": "Remove {name}?",
     "blocked": "These still use it. <strong>Move or remove each one</strong> first.",
-    "clear": "This revokes the server agent’s trust and <strong>forgets the server</strong>.",
+    "clear": "This cuts the server agent off and <strong>forgets the server</strong>.",
     "checking": "Checking what still runs here",
     "copying": "{names} still {count, plural, one {copies its} other {copy their}} data off this server. Removing it now leaves that data behind.",
     "nothingUninstalled": "Nothing on the host is uninstalled: the server agent, Traefik and the {brand} network keep running. The command to remove them comes next.",
@@ -370,7 +370,7 @@
     },
     "role": {
       "title": "Server type",
-      "info": "A server that only builds compiles for apps on your other servers, so those can stay small.",
+      "info": "A build-only server builds the apps that run on your other servers, so those can stay small.",
       "confirmTitle": "Change the server type?",
       "stuckTitle": "Can't change the server type",
       "confirm": "Change type"
@@ -397,7 +397,7 @@
     },
     "timezone": {
       "title": "Timezone",
-      "info": "The zone this machine reports its own time in. Nothing in {brand} moves with it: backups and cleanup run on UTC.",
+      "info": "The time zone this machine uses for its own clock. It changes nothing in {brand}: backups and cleanup run on UTC.",
       "fromAgent": "Read from the server agent"
     },
     "warnings": {
@@ -482,6 +482,6 @@
     "reachable": "Reachable",
     "closed": "Closed",
     "passed": "{count, plural, one {# check passed} other {# checks passed}}",
-    "freeUsual": "Free. The server goes out from it"
+    "freeUsual": "Free. The server reaches the internet from it"
   }
 }

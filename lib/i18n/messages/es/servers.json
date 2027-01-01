@@ -154,7 +154,7 @@
     },
     "counts": {
       "fail": "{count, plural, one {# fallido} other {# fallidos}}",
-      "warn": "{count, plural, one {# aviso} other {# avisos}}",
+      "warn": "{count, plural, one {# advertencia} other {# advertencias}}",
       "skip": "{count, plural, one {# omitido} other {# omitidos}}",
       "pass": "{count, plural, one {# superado} other {# superados}}"
     },
@@ -205,8 +205,8 @@
     "unknown": "agente -",
     "tooOldTip": "Este servidor se está actualizando. {brand} lo reintenta por su cuenta; un administrador de la instancia puede reintentarlo ahora.",
     "reinstallTip": "Este servidor no se puede usar hasta que se reinstale su agente del servidor. Un administrador de la instancia puede hacerlo desde la pestaña Avanzado del servidor.",
-    "cantReachTip": "Este servidor no puede llegar a {brand}. Comprueba que está conectado a internet.",
-    "cantReachAtTip": "Este servidor no puede llegar a {brand} en {host}. Comprueba que está conectado a internet."
+    "cantReachTip": "Este servidor no puede conectar con {brand}. Comprueba que está conectado a internet.",
+    "cantReachAtTip": "Este servidor no puede conectar con {brand} en {host}. Comprueba que está conectado a internet."
   },
   "health": {
     "labels": {
@@ -214,7 +214,7 @@
       "warning": "Degradado",
       "error": "Error",
       "offline": "Sin conexión",
-      "provisioning": "Preparándose"
+      "provisioning": "Preparando"
     },
     "checked": "Comprobado {ago}",
     "provisioningTip": "Esperando a que el agente de este servidor se conecte. Ejecuta el comando de instalación en el host.",
@@ -238,13 +238,13 @@
     "accessTitle": "Qué equipos pueden hacer deploy en este servidor",
     "notInstalled": "Todavía no instalado",
     "lastAnswered": "Última respuesta {ago}",
-    "notChecked": "Todavía no comprobado",
+    "notChecked": "Todavía sin comprobar",
     "manage": "Gestionar {name}",
     "connectedFrom": "Conectado desde <mono>{address}</mono>",
     "removing": "{brand} está quitando su agente del servidor de esta máquina.",
     "removeFailed": "{brand} no pudo quitar su agente: {error}",
     "sharedUserIds": "{name} no puede mantener separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Añádelo de nuevo y acéptalo en Avanzado, o instálalo en una máquina virtual.",
-    "agentTooOld": "El agente del servidor {name} es demasiado antiguo para decir si mantiene separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Actualízalo primero."
+    "agentTooOld": "El agente del servidor {name} es demasiado antiguo para decir si mantiene separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. {brand} lo actualiza por su cuenta."
   },
   "detail": {
     "pageTitle": "{name} · Servidores",
@@ -340,11 +340,11 @@
     "destination": {
       "title": "¿Quitar el destino?",
       "description": "Quitar <strong>{name}</strong> de {team} también borra {count, plural, one {# programación de copias} other {# programaciones de copias}}.",
-      "filesDeleted": "Los archivos de copia también se borran, y después no se puede restaurar nada a partir de ellos.",
+      "filesDeleted": "Los archivos de copia también se eliminan, y después no se podrá restaurar nada desde ellos.",
       "filesStay": "Los archivos de copia se quedan en el servidor, y nada en {brand} podrá volver a abrirlos.",
       "offline": "El servidor está sin conexión, así que sus archivos de copia se quedan ahí y nada en {brand} podrá volver a abrirlos.",
-      "alsoDelete": "Borrar también {count, plural, one {el archivo de copia} other {los # archivos de copia}}",
-      "confirm": "Quitar el destino",
+      "alsoDelete": "Eliminar también {count, plural, one {el archivo de copia} other {los # archivos de copia}}",
+      "confirm": "Quitar destino",
       "removed": "Destino quitado"
     }
   },
@@ -478,10 +478,10 @@
     "notChecked": "Aún sin comprobar.",
     "findings": "Comprobado {when}: {count, plural, one {# cosa responde} other {# cosas responden}} aunque las Apps de los clientes no deberían alcanzarlas.",
     "noFindings": "Comprobado {when}: las Apps de los clientes no alcanzan nada que no deban.",
-    "checkAgain": "Comprobar de nuevo",
-    "reachable": "Alcanzable",
+    "checkAgain": "Volver a comprobar",
+    "reachable": "Accesible",
     "closed": "Cerrado",
     "passed": "{count, plural, one {# comprobación superada} other {# comprobaciones superadas}}",
-    "freeUsual": "Libre. El servidor sale por ella"
+    "freeUsual": "Libre. Es la dirección con la que el servidor sale a internet"
   }
 }

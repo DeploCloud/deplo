@@ -16,5 +16,5 @@
   "noFile": "Nenhum arquivo foi enviado",
   "unknownEngine": "Tipo de banco de dados desconhecido",
   "unknownAction": "Ação desconhecida",
-  "registryFailed": "A busca no registry falhou"
+  "registryFailed": "A pesquisa no registry falhou"
 }

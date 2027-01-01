@@ -11,16 +11,16 @@
     "emptyTitle": "Nenhum host Git conectado",
     "emptyDescription": "Conecte um host e os repositórios dele ficam prontos para importar, com deploy a cada push.",
     "removeAppTitle": "Remover o GitHub App?",
-    "removeAppDescription": "As Apps importadas por ele param o deploy automático e os clones privados falham até você reconectar.",
+    "removeAppDescription": "As Apps que usam este GitHub App param de fazer deploy a cada push, e os clones privados falham até você reconectá-lo.",
     "appRemoved": "GitHub App removido",
     "removeTitle": "Remover esta conexão?",
     "removeUsed": "{count, plural, one {<strong># App</strong> faz deploy por ela.} other {<strong># Apps</strong> fazem deploy por ela.}}",
     "removeUnused": "Os clones privados por ela vão falhar até você reconectar.",
-    "removeConsequence": "Eles param o deploy automático, e os clones privados falham até você escolher o repositório de novo em cada App.",
+    "removeConsequence": "Os pushes deixam de disparar o deploy, e os clones privados falham até você escolher o repositório de novo em cada App.",
     "removed": "Conexão removida",
     "manage": "Gerenciar",
     "installations": "{count, plural, one {# instalação} other {# instalações}}",
-    "appMissingAccess": "Falta acesso ao {brand} no GitHub",
+    "appMissingAccess": "Falta um acesso do {brand} no GitHub",
     "updateOnGithub": "Atualizar no GitHub",
     "apps": "{count, plural, one {# App} other {# Apps}}",
     "test": "Testar conexão",
@@ -117,10 +117,10 @@
     "name": "Nome",
     "sending": "Enviando",
     "sendTest": "Enviar um teste",
-    "saveToTest": "Salve para testar",
+    "saveToTest": "Salve antes de testar",
     "saving": "Salvando",
     "removeTitle": "Remover o canal?",
-    "removeDescription": "{name} deixa de receber alertas, e as assinaturas dele são esquecidas.",
+    "removeDescription": "{name} deixa de receber alertas, e as configurações são excluídas.",
     "thisChannel": "Este canal",
     "removed": "Canal removido",
     "needsSetup": "Precisa configurar",
@@ -183,7 +183,7 @@
         "label": "Apps"
       },
       "crons": {
-        "label": "Tarefas cron"
+        "label": "Cron jobs"
       },
       "databases": {
         "label": "Bancos de dados"
@@ -266,12 +266,12 @@
         "description": "Um comando agendado terminou com sucesso."
       },
       "cron_run_lost": {
-        "label": "Tarefa cron perdida com o servidor",
+        "label": "Cron job perdido: servidor parado",
         "description": "O servidor de um comando agendado parou antes de ele terminar. O {brand} não o executa de novo sozinho. Você é avisado uma vez por execução."
       },
       "backup_succeeded": {
         "label": "Backup concluído",
-        "description": "Um backup terminou e foi enviado."
+        "description": "Um backup terminou e foi salvo."
       },
       "backup_failed": {
         "label": "Backup falhou",

@@ -24,7 +24,7 @@
     "applyIt": "Spiele es ein, um eine bekannte Sicherheitslücke zu schließen.",
     "applyThem": "Spiele sie ein, um bekannte Sicherheitslücken zu schließen.",
     "update": "Aktualisieren",
-    "updating": "Wird aktualisiert",
+    "updating": "Update läuft",
     "redeployHint": "Erneut deployen, um den neueren Build des Images zu holen",
     "use": "{tag} verwenden",
     "details": "Details"

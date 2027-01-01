@@ -1,11 +1,11 @@
 {
   "updated": {
     "title": "{brand} se actualizó",
-    "body": "Esta pestaña sigue usando la versión anterior. Al recargarla tendrás la nueva."
+    "body": "Esta pestaña sigue usando la versión anterior. Recárgala para usar la nueva."
   },
   "interrupted": {
     "title": "Conexión interrumpida",
-    "body": "La página dejó de cargarse a medias. Al recargarla vuelve a cargarse."
+    "body": "La página se quedó a medio cargar. Recárgala para volver a cargarla."
   },
   "failed": {
     "title": "Algo salió mal",

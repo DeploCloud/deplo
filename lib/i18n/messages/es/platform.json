@@ -27,7 +27,7 @@
     "info": "Los comandos de instalación, los deploy hooks y los enlaces de invitación usan esta dirección. Primero apunta su DNS a este servidor.",
     "required": "Escribe la dirección en la que responde {brand}",
     "tunnelNote": "El Cloudflare Tunnel de abajo sirve el panel, así que su dirección se cambia allí.",
-    "addServerHint": "Añade este servidor en Configuración, Servidores y {brand} te dirá a qué dirección apuntarlo.",
+    "addServerHint": "Añade este servidor en Configuración → Servidores y {brand} te dirá a qué dirección apuntarlo.",
     "checking": "Comprobando adónde apunta esta dirección",
     "pointsHere": "apunta a este servidor",
     "resolvesElsewhere": "Resuelve a otro sitio",
@@ -43,7 +43,7 @@
   },
   "backupAddress": {
     "info": "La dirección generada que responde cuando tu dominio no lo hace. Sin ella, recuperar un panel con el dominio roto exige un comando en el servidor, por SSH.",
-    "noServer": "Añade este servidor en Configuración, Servidores y {brand} generará una.",
+    "noServer": "Añade este servidor en Configuración → Servidores y {brand} generará una.",
     "ownAddress": "Ahora mismo es la propia dirección del panel. Dale primero un dominio.",
     "confirmTitle": "¿Desactivar la dirección de respaldo?",
     "confirmBody": "El panel responde en <strong>{host} y en ningún otro sitio</strong>.",
@@ -52,7 +52,7 @@
   },
   "https": {
     "unencrypted": "Quien inicie sesión envía su contraseña sin cifrar.",
-    "untrusted": "El navegador no reconoce el certificado. Con tu propia dirección tendrás uno que sí reconozca."
+    "untrusted": "El navegador no reconoce el certificado. Con un dominio propio, sí lo reconoce."
   },
   "tunnel": {
     "info": "Cloudflare lleva el tráfico del panel por una conexión que abre este servidor, así el panel funciona detrás de un router de casa u oficina.",
@@ -114,8 +114,8 @@
     "commitTarget": "el commit {sha}",
     "confirmTitle": "¿Actualizar {product} a {target}?",
     "confirmTitleFleet": "¿Actualizar {product} a {target} y luego {count, plural, one {su servidor} other {sus # servidores}}?",
-    "confirmDev": "La máquina donde corre {product} <strong>compila el commit</strong> y luego reinicia el panel. Tarda varios minutos.",
-    "confirmRelease": "La máquina donde corre {product} descarga la nueva versión y reinicia el panel. Tarda alrededor de un <strong>minuto</strong>.",
+    "confirmDev": "La máquina donde se ejecuta {product} <strong>compila el commit</strong> y luego reinicia el panel. Tarda varios minutos.",
+    "confirmRelease": "La máquina donde se ejecuta {product} descarga la nueva versión y reinicia el panel. Tarda alrededor de un <strong>minuto</strong>.",
     "confirmConsequence": "El panel no está disponible mientras se reinicia. Las Apps, sitios y bases de datos siguen funcionando.",
     "update": "Actualizar",
     "tryAgainIn": "Reintenta en {time}",
@@ -132,7 +132,7 @@
     "refused": "La actualización a {product} {version} no se instaló",
     "refusedAny": "Una actualización no se instaló",
     "readFirst": "Antes de actualizar a {version}",
-    "manual": "Ejecútalo en la máquina donde corre {product}. Tus Apps siguen funcionando.",
+    "manual": "Ejecútalo en la máquina donde se ejecuta {product}. Tus Apps siguen funcionando.",
     "hero": {
       "stalled": "La actualización no se completó",
       "stillOnLog": "{product} sigue en {version}. La máquina guardó la ejecución en {log}.",
@@ -218,7 +218,7 @@
       "updated": "Actualizado a {version}",
       "rolledBack": "Rollback de {version}",
       "failed": "{version} no se instaló",
-      "skipped": "Esperó a {version}",
+      "skipped": "Se esperó para instalar la {version}",
       "postponed": "{version} pospuesta",
       "held": "{version} te necesita"
     },
@@ -281,7 +281,7 @@
       "hour": "Primera comprobación",
       "hourInfo": "Comprueba a las {first}, a las {second} y a las {last}.",
       "timezone": "Zona horaria",
-      "timezoneInfo": "Al principio es la zona horaria de la máquina donde corre {product}.",
+      "timezoneInfo": "Al principio es la zona horaria de la máquina donde se ejecuta {product}.",
       "moved": "Actualizaciones automáticas movidas"
     },
     "at": {
@@ -325,7 +325,7 @@
     "noFile": "Este paquete no incluye un archivo de licencia; su código fuente lleva la licencia."
   },
   "facts": {
-    "runsOn": "Corre en",
+    "runsOn": "Se ejecuta en",
     "agent": "Agente del servidor",
     "notAdded": "Servidor no añadido",
     "profile": "Perfil",
@@ -342,7 +342,7 @@
     "transfer": "Transferir",
     "confirmTitle": "¿Ceder esta instancia a otro administrador?",
     "confirmBody": "Pasa a ser la única persona que puede editar su propia cuenta o transferir la propiedad.",
-    "consequence": "Sigues siendo administrador de la instancia, pero puede degradarte, y solo esa persona puede devolverte la corona.",
+    "consequence": "Sigues siendo administrador de la instancia, pero esa persona puede degradarte, y solo ella puede devolverte la propiedad.",
     "confirm": "Transferir la propiedad",
     "transferred": "Propiedad de la instancia transferida",
     "successor": "Cederla a",
@@ -712,7 +712,7 @@
       "webhookPublic": "Cualquiera puede llamarla: la extensión comprueba la clave.",
       "approved": "Direcciones que {name} puede contactar",
       "approvedNone": "Ninguna por ahora. Se añaden desde las páginas de {name}.",
-      "approvedInfo": "{brand} permite que la extensión envíe peticiones también a estas. Se aprueban desde sus páginas.",
+      "approvedInfo": "{brand} permite que la extensión envíe solicitudes también a estas. Se aprueban desde sus páginas.",
       "approvedPrivate": "Dirección privada"
     },
     "webhookSync": "Responde a quien la llama",

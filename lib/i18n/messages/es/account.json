@@ -18,9 +18,9 @@
     "sampleHandle": "usuario"
   },
   "email": {
-    "info": "Adonde llegan los avisos de inicio de sesión y las notificaciones. Para cambiarlo hace falta tu contraseña actual.",
-    "update": "Actualizar email",
-    "updated": "Email actualizado"
+    "info": "Aquí llegan los avisos de inicio de sesión y las notificaciones. Para cambiarlo necesitas tu contraseña actual.",
+    "update": "Cambiar correo",
+    "updated": "Correo cambiado"
   },
   "shortcuts": {
     "changeHere": "Cámbiala aquí",
@@ -50,8 +50,8 @@
     "headerFallback": "Cuenta y permisos en toda la instancia.",
     "about": "Acerca de {title}",
     "reactivated": "Cuenta reactivada",
-    "ownerLocked": "Esta cuenta es la dueña de la instancia. Solo su propietario puede cambiarla: ningún otro administrador puede degradarla, suspenderla, restablecerla ni eliminarla. La propiedad solo cambia si el propietario la transfiere.",
-    "passwordInfo": "Opcional: déjala en blanco para conservar la actual. Una contraseña nueva vale en cuanto guardas y nadie recibe un email, así que entrégala tú.",
+    "ownerLocked": "Esta cuenta es la propietaria de la instancia. Solo quien la usa puede cambiarla: ningún otro administrador puede degradarla, suspenderla, restablecerla ni eliminarla. La propiedad solo cambia si su propietario la transfiere.",
+    "passwordInfo": "Opcional: déjala en blanco para conservar la actual. La contraseña nueva se aplica en cuanto guardas y nadie recibe un correo, así que comunícasela tú.",
     "passwordOwnerOnly": "Solo el propietario de la instancia puede restablecer su propia contraseña",
     "passwordKeep": "Déjala en blanco para conservar la contraseña actual",
     "saveChanges": "Guardar cambios",
@@ -66,50 +66,50 @@
     },
     "permissions": {
       "title": "Permisos",
-      "info": "En toda la instancia: valen en cada equipo y en cada servidor. Lo que esta persona puede hacer en un equipo se define aparte, en la página Miembros de ese equipo.",
+      "info": "En toda la instancia: se aplican en cada equipo y en cada servidor. Lo que esta persona puede hacer en un equipo se define aparte, en la página Miembros de ese equipo.",
       "adminInfo": "Gestiona a todos los usuarios, crea enlaces de registro y administra cada equipo y servidor. También tiene todos los permisos avanzados.",
-      "ownerAlwaysAdmin": "El propietario de la instancia siempre es administrador: primero transfiere la propiedad.",
-      "notYourOwn": "No puedes cambiar tu propio estado de administrador: tiene que hacerlo otro administrador de la instancia.",
+      "ownerAlwaysAdmin": "El propietario siempre es administrador de la instancia: primero transfiere la propiedad.",
+      "notYourOwn": "No puedes cambiar tu propio rol de administrador: lo hace otro administrador de la instancia.",
       "servers": "Acceso a los servidores",
-      "adminIncludes": "Un administrador de la instancia ya tiene todo lo de abajo.",
+      "adminIncludes": "Un administrador de la instancia ya tiene todo lo que aparece abajo.",
       "ports": "Publicar puertos",
       "portsInfo": "Deja que un stack de compose abra un puerto en el propio servidor, con el ports: de un servicio. Los dominios públicos y las rutas no lo necesitan.",
-      "foldersInfo": "Deja que esta cuenta apunte una App a una carpeta que ya existe en el servidor (el tipo Bind en los ajustes de Almacenamiento de una App).",
+      "foldersInfo": "Deja que esta cuenta conecte una App a una carpeta que ya existe en el servidor (el tipo Bind en la configuración de Almacenamiento de una App).",
       "traefik": "Configurar Traefik",
       "traefikInfo": "Permite etiquetas de proxy personalizadas, incluidas rutas que pueden afectar a otros equipos del mismo servidor.",
       "extension": "Extensión {name}",
       "extensionInfo": "Permite a esta persona usarla en todos los equipos a los que pertenece. Viene de la extensión {name} y desaparece si se desinstala.",
       "extensionSettings": "Cambiar su configuración",
-      "extensionSettingsInfo": "Permite a esta persona cambiar la configuración de {name}, un valor para toda la instancia, incluidas las direcciones a las que llama. Los webhooks, las actualizaciones y la desinstalación siguen siendo de los administradores de la instancia."
+      "extensionSettingsInfo": "Permite a esta persona cambiar la configuración de {name}, única para toda la instancia, incluidas las direcciones a las que llama. Los webhooks, las actualizaciones y desinstalarla quedan para los administradores."
     },
     "secondFactors": {
       "title": "Segundos factores",
       "removePasskeys": "Quitar llaves de acceso",
-      "removePasskeysInfo": "Para quien ya no tiene su dispositivo. Hasta que se quite, una llave de acceso perdida sigue cumpliendo la regla de dos pasos de su equipo."
+      "removePasskeysInfo": "Para quien ya no tiene su dispositivo. Hasta que la quites, la llave de acceso perdida sigue cumpliendo la regla de verificación en dos pasos de su equipo."
     },
     "danger": {
       "title": "Zona de peligro",
       "info": "A diferencia de todo lo anterior, esto se aplica en cuanto lo confirmas: no espera a Guardar cambios.",
-      "resetTwoFactor": "Restablecer dos pasos",
+      "resetTwoFactor": "Restablecer 2FA",
       "resetTwoFactorInfo": "Para quien perdió el teléfono y los códigos de recuperación. Su cuenta vuelve a usar solo la contraseña.",
       "reactivateInfo": "Deja que esta persona vuelva a iniciar sesión. Todo lo que tenía sigue ahí.",
       "reactivate": "Reactivar",
       "suspendInfo": "Cierra su sesión y bloquea el inicio de sesión. Equipos, Apps y datos se conservan, y puedes deshacerlo aquí cuando quieras.",
       "suspend": "Suspender",
       "delete": "Eliminar cuenta",
-      "deleteInfo": "Elimina para siempre a esta persona y, si lo indicas, lo que posee. No se puede deshacer; suspender es la opción reversible.",
+      "deleteInfo": "Elimina para siempre a esta persona y, si lo indicas, todo lo que es suyo. No se puede deshacer: si quizá vuelvas a necesitar la cuenta, suspéndela.",
       "deleteButton": "Eliminar"
     },
     "confirm": {
       "suspendDescription": "Su sesión se cierra al instante y no puede volver a entrar hasta que la reactives.",
-      "suspendConsequence": "Sus equipos, Apps y todo lo que posee se conservan: no se elimina nada.",
+      "suspendConsequence": "Se conservan sus equipos, sus Apps y todo lo que es suyo: no se elimina nada.",
       "resetTitle": "¿Restablecer la verificación en dos pasos de @{username}?",
-      "resetDescription": "Su app de autenticación y sus códigos de recuperación dejan de funcionar, y el próximo inicio de sesión pide solo la contraseña.",
-      "resetConsequence": "Comprueba que sea realmente esa persona quien lo pide.",
+      "resetDescription": "Su app de autenticación y sus códigos de recuperación dejan de funcionar, y entrará solo con la contraseña.",
+      "resetConsequence": "Comprueba que es realmente esa persona quien lo pide.",
       "resetDone": "Verificación en dos pasos restablecida",
       "passkeysTitle": "{count, plural, one {¿Quitar la llave de acceso de @{username}?} other {¿Quitar las # llaves de acceso de @{username}?}}",
-      "passkeysDescription": "Ya no puede iniciar sesión con ningún dispositivo que registró, y su cuenta vuelve a usar solo la contraseña.",
-      "passkeysConsequence": "Hazlo cuando el dispositivo ya no esté: comprueba que sea realmente esa persona quien lo pide.",
+      "passkeysDescription": "Ya no podrá iniciar sesión con ningún dispositivo registrado. Sin una app de autenticación, basta con la contraseña.",
+      "passkeysConsequence": "Hazlo si ya no tiene el dispositivo, y comprueba que es realmente esa persona quien lo pide.",
       "passkeysDone": "Llaves de acceso quitadas"
     }
   }

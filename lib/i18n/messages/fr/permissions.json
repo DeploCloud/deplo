@@ -10,7 +10,7 @@
     "selectAll": "Tout sélectionner",
     "unselectAll": "Tout désélectionner",
     "outOfReach": "Hors de portée",
-    "instanceOnly": "Vaut dans toutes les équipes : un administrateur de l'instance la donne personne par personne, dans Paramètres > Utilisateurs.",
+    "instanceOnly": "Vaut dans toutes les équipes : un administrateur de l'instance la donne personne par personne, dans Paramètres → Utilisateurs.",
     "sensitive": "Autorisation sensible",
     "sensitiveTip": "Sensible : elle peut détruire des données ou céder l'accès. Accordez-la en connaissance de cause.",
     "alwaysGranted": "Toujours accordée",
@@ -26,7 +26,7 @@
   "categories": {
     "apps": {
       "label": "Apps",
-      "description": "Créer, faire le deploy et faire tourner les Apps de l'équipe."
+      "description": "Créer les Apps de l'équipe, lancer leurs deploys et les faire tourner."
     },
     "app-config": {
       "label": "Configuration des Apps",
@@ -69,8 +69,8 @@
       "keywords": "nouvelle app ajouter deploy source modèle store app-store"
     },
     "deploy_apps": {
-      "label": "Faire un deploy d'Apps",
-      "description": "Faire un deploy, refaire un deploy et annuler un deploy en cours.",
+      "label": "Lancer le deploy des Apps",
+      "description": "Lancer ou relancer un deploy, et annuler un deploy en cours.",
       "keywords": "redeploy build publier livrer"
     },
     "rollback_apps": {
@@ -105,7 +105,7 @@
     },
     "manage_previews": {
       "label": "Gérer les aperçus de pull requests",
-      "description": "Activer les aperçus de pull requests, changer leurs paramètres, et faire ou refaire le deploy d'un aperçu, ou en supprimer un.",
+      "description": "Activer les aperçus de pull requests, changer leurs paramètres, et lancer ou relancer le deploy d'un aperçu, ou en supprimer un.",
       "keywords": "aperçu pull request pr branch éphémère fork approuver"
     },
     "manage_crons": {
@@ -125,7 +125,7 @@
     },
     "manage_basic_auth": {
       "label": "Gérer l'authentification HTTP basique",
-      "description": "Placer une App derrière un identifiant et un mot de passe, avant que la requête ne l'atteigne.",
+      "description": "Protéger une App par un nom d'utilisateur et un mot de passe, demandés avant chaque accès.",
       "keywords": "mot de passe protéger accès connexion verrou"
     },
     "manage_env": {
@@ -165,7 +165,7 @@
     },
     "delete_projects": {
       "label": "Supprimer des Projects",
-      "description": "Retirer un Project et tout ce qui appartient à ses Environments.",
+      "description": "Retirer un Project avec ses Environments et leurs variables partagées.",
       "keywords": "retirer détruire effacer"
     },
     "manage_environments": {
@@ -185,7 +185,7 @@
     },
     "control_databases": {
       "label": "Démarrer et arrêter des bases de données",
-      "description": "Démarrer, arrêter, redémarrer et refaire le deploy d'une base de données.",
+      "description": "Démarrer, arrêter, redémarrer et relancer le deploy d'une base de données.",
       "keywords": "redémarrer redeploy cycle de vie"
     },
     "delete_databases": {
@@ -205,7 +205,7 @@
     },
     "manage_backups": {
       "label": "Gérer les sauvegardes",
-      "description": "Créer, modifier, désactiver et lancer à la demande les plannings de sauvegarde.",
+      "description": "Créer, modifier et désactiver les plannings de sauvegarde, et lancer une sauvegarde à la demande.",
       "keywords": "planning dump snapshot cron lancer backup"
     },
     "restore_backups": {
@@ -215,7 +215,7 @@
     },
     "delete_backups": {
       "label": "Supprimer des sauvegardes",
-      "description": "Supprimer définitivement une sauvegarde précise, en retirant le fichier depuis lequel on la restaurait.",
+      "description": "Supprimer définitivement une sauvegarde précise et son fichier : elle ne pourra plus être restaurée.",
       "keywords": "retirer fichier purger effacer point de restauration"
     },
     "manage_backup_destinations": {
@@ -230,7 +230,7 @@
     },
     "manage_git": {
       "label": "Gérer les connexions Git",
-      "description": "Connecter et déconnecter les GitHub Apps de l'équipe.",
+      "description": "Connecter et déconnecter les fournisseurs Git de l'équipe.",
       "keywords": "github dépôt connecter oauth"
     },
     "manage_tokens": {

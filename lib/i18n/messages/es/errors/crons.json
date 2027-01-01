@@ -27,7 +27,7 @@
   "runAs": "El usuario debe ser un nombre o un uid, opcionalmente con :grupo",
   "timeout": "Mantén el tiempo límite entre 1 segundo y 24 horas",
   "attempts": "Permite entre 1 y {max} intentos",
-  "overBudget": "{attempts} intentos de {minutes} minutos podrían durar {hours} horas. Baja el tiempo límite o los reintentos para que quepan en 24 horas.",
+  "overBudget": "{attempts} intentos de {minutes} minutos podrían durar {hours} horas. Baja el tiempo límite o los intentos para que quepan en 24 horas.",
   "env": {
     "tooMany": "El job puede tener como máximo {max} variables",
     "nameInvalid": "\"{key}\" no es un nombre de variable válido - usa letras, dígitos y guiones bajos",

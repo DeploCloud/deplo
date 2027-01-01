@@ -140,9 +140,9 @@ test("restart/redeploy/rebuild: gated while provisioning with the curated messag
     status: "provisioning",
   });
   await asUser1(async () => {
-    await assert.rejects(restartDatabase("db_prov"), /still provisioning/);
-    await assert.rejects(redeployDatabase("db_prov"), /still provisioning/);
-    await assert.rejects(wipeDatabase("db_prov"), /still provisioning/);
+    await assert.rejects(restartDatabase("db_prov"), /still being created/);
+    await assert.rejects(redeployDatabase("db_prov"), /still being created/);
+    await assert.rejects(wipeDatabase("db_prov"), /still being created/);
   });
 });
 

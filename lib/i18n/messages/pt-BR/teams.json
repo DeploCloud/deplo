@@ -39,7 +39,7 @@
         "suspended": "Suspensa",
         "closing": "Encerra em {date}",
         "held": "Em espera: este {brand} foi copiado",
-        "heldTip": "Este encerramento foi definido antes da cópia, então não é executado aqui. Para excluir aqui, cancele o encerramento e encerre novamente."
+        "heldTip": "Este encerramento foi definido antes da cópia, então não é executado aqui. Para excluir aqui, cancele o encerramento e encerre de novo."
       },
       "reasonTip": "Motivo: {reason}",
       "plan": {
@@ -77,7 +77,7 @@
       "cancelCloseDescription": "Nada é excluído. A equipe continua suspensa até você reativá-la.",
       "closeCancelled": "Encerramento cancelado",
       "apps": "Apps",
-      "pendingStops": "Ainda não parado: {names}. {brand} continua tentando.",
+      "pendingStops": "Ainda não parado: {names}. O {brand} continua tentando.",
       "appsDialog": {
         "title": "Apps de {team}",
         "description": "Suspenda ou encerre uma única App enquanto o resto da equipe continua.",

@@ -94,7 +94,7 @@
   },
   "networkSweep": {
     "title": "{count, plural, one {# App o base de datos sigue en la antigua red compartida} other {# Apps y bases de datos siguen en la antigua red compartida}}",
-    "retrying": "Moviendo los stacks restantes",
+    "retrying": "Moviendo las Apps y bases de datos restantes",
     "body": "No hay nada caído: siguen funcionando, y cada una se mueve en su próximo deploy. Actividad indica cuáles y por qué."
   },
   "outsideAccess": {

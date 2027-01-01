@@ -11,19 +11,19 @@
     "emptyTitle": "Nessun host Git collegato",
     "emptyDescription": "Collega un host e i suoi repository sono pronti da importare, con un deploy a ogni push.",
     "removeAppTitle": "Rimuovere la GitHub App?",
-    "removeAppDescription": "Le App importate da qui perdono il deploy automatico e i clone privati falliscono finché non la ricolleghi.",
+    "removeAppDescription": "Le App che usano questa GitHub App non fanno più il deploy a ogni push, e i clone privati falliscono finché non la ricolleghi.",
     "appRemoved": "GitHub App rimossa",
     "removeTitle": "Rimuovere questa connessione?",
     "removeUsed": "{count, plural, one {<strong># App</strong> fa il deploy da qui.} other {<strong># App</strong> fanno il deploy da qui.}}",
     "removeUnused": "I clone privati da qui falliranno finché non la ricolleghi.",
-    "removeConsequence": "Perdono il deploy automatico e i clone privati falliscono finché non riscegli il repository in ogni App.",
+    "removeConsequence": "I push non fanno più partire il deploy, e i clone privati falliscono finché non riscegli il repository in ogni App.",
     "removed": "Connessione rimossa",
     "manage": "Gestisci",
     "installations": "{count, plural, one {# installazione} other {# installazioni}}",
     "appMissingAccess": "A {brand} mancano dei permessi su GitHub",
     "updateOnGithub": "Aggiorna su GitHub",
     "apps": "{count, plural, one {# App} other {# App}}",
-    "test": "Prova la connessione",
+    "test": "Testa connessione",
     "edit": "Modifica",
     "failing": "Questa connessione ha smesso di funzionare",
     "failingFallback": "Il provider ha rifiutato il token salvato.",
@@ -117,10 +117,10 @@
     "name": "Nome",
     "sending": "Invio",
     "sendTest": "Invia una prova",
-    "saveToTest": "Salva per provare",
+    "saveToTest": "Salva prima di inviare la prova",
     "saving": "Salvataggio",
     "removeTitle": "Rimuovere il canale?",
-    "removeDescription": "{name} smette di ricevere avvisi, e ciò a cui era iscritto viene dimenticato.",
+    "removeDescription": "{name} smette di ricevere avvisi e le sue impostazioni vengono eliminate.",
     "thisChannel": "Questo canale",
     "removed": "Canale rimosso",
     "needsSetup": "Da configurare",
@@ -266,12 +266,12 @@
         "description": "Un comando pianificato è terminato con successo."
       },
       "cron_run_lost": {
-        "label": "Cron job perso con il suo server",
-        "description": "Il server che eseguiva un comando pianificato si è fermato prima della fine. {brand} non lo riesegue da solo. Ti avvisa una volta per esecuzione."
+        "label": "Cron job perso: server fermo",
+        "description": "Il server che eseguiva un comando pianificato si è fermato prima della fine. {brand} non lo riesegue automaticamente. Ti avvisa una volta per esecuzione."
       },
       "backup_succeeded": {
         "label": "Backup completato",
-        "description": "Un backup è terminato ed è stato caricato."
+        "description": "Un backup è terminato ed è stato salvato."
       },
       "backup_failed": {
         "label": "Backup non riuscito",
@@ -346,7 +346,7 @@
         "description": "Una versione più recente di {brand} corregge una falla di sicurezza di questa istanza. Si ripete ogni 3 giorni finché non aggiorni."
       },
       "deplo_auto_updated": {
-        "label": "{brand} si è aggiornato da solo",
+        "label": "{brand} si è aggiornato automaticamente",
         "description": "Un aggiornamento automatico ha installato una nuova versione di {brand}."
       },
       "deplo_auto_update_stopped": {
@@ -386,8 +386,8 @@
         "description": "Un token API è stato revocato."
       },
       "two_factor_policy_changed": {
-        "label": "Requisito dei due fattori cambiato",
-        "description": "È cambiato il requisito di accesso a due fattori del team."
+        "label": "Obbligo di 2FA modificato",
+        "description": "È cambiato l'obbligo di autenticazione a due fattori del team."
       },
       "team_ownership_changed": {
         "label": "Proprietario del team cambiato",
@@ -414,7 +414,7 @@
         "description": "Un dominio non punta più al server che lo serve."
       },
       "store_app_updated": {
-        "label": "App aggiornata da sola",
+        "label": "App aggiornata automaticamente",
         "description": "{brand} ha installato un aggiornamento dall'App Store."
       },
       "store_app_update_failed": {

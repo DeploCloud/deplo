@@ -11,12 +11,12 @@
     "emptyTitle": "Kein Git-Host verbunden",
     "emptyDescription": "Verbinde einen Host, und seine Repositorys lassen sich importieren und bei jedem Push deployen.",
     "removeAppTitle": "GitHub App entfernen?",
-    "removeAppDescription": "Apps, die von hier importieren, deployen nicht mehr automatisch, und private Klone scheitern bis zum erneuten Verbinden.",
+    "removeAppDescription": "Apps, die über diese GitHub App deployen, deployen nicht mehr bei jedem Push, und private Klone scheitern, bis du sie neu verbindest.",
     "appRemoved": "GitHub App entfernt",
     "removeTitle": "Diese Verbindung entfernen?",
     "removeUsed": "{count, plural, one {<strong># App</strong> deployt darüber.} other {<strong># Apps</strong> deployen darüber.}}",
     "removeUnused": "Private Klone darüber scheitern, bis du sie erneut verbindest.",
-    "removeConsequence": "Sie deployen nicht mehr automatisch, und private Klone scheitern, bis du das Repository in jeder App neu auswählst.",
+    "removeConsequence": "Pushes lösen kein Deployment mehr aus, und private Klone scheitern, bis du das Repository in jeder App neu auswählst.",
     "removed": "Verbindung entfernt",
     "manage": "Verwalten",
     "installations": "{count, plural, one {# Installation} other {# Installationen}}",
@@ -117,10 +117,10 @@
     "name": "Name",
     "sending": "Wird gesendet",
     "sendTest": "Test senden",
-    "saveToTest": "Zum Testen speichern",
+    "saveToTest": "Zum Testen zuerst speichern",
     "saving": "Wird gespeichert",
     "removeTitle": "Kanal entfernen?",
-    "removeDescription": "{name} erhält keine Warnungen mehr, und was er abonniert hatte, wird vergessen.",
+    "removeDescription": "{name} erhält keine Warnungen mehr, und die Einstellungen dafür werden gelöscht.",
     "thisChannel": "Dieser Kanal",
     "removed": "Kanal entfernt",
     "needsSetup": "Muss eingerichtet werden",
@@ -266,12 +266,12 @@
         "description": "Ein geplanter Befehl wurde erfolgreich beendet."
       },
       "cron_run_lost": {
-        "label": "Cronjob mit seinem Server verloren",
+        "label": "Cronjob verloren: Server gestoppt",
         "description": "Der Server eines geplanten Befehls stoppte, bevor er fertig war. {brand} führt ihn nicht selbst erneut aus. Du wirst einmal pro Lauf benachrichtigt."
       },
       "backup_succeeded": {
         "label": "Backup abgeschlossen",
-        "description": "Ein Backup wurde fertig und hochgeladen."
+        "description": "Ein Backup wurde abgeschlossen und gespeichert."
       },
       "backup_failed": {
         "label": "Backup fehlgeschlagen",
@@ -391,7 +391,7 @@
       },
       "team_ownership_changed": {
         "label": "Teaminhaber geändert",
-        "description": "Das Team wurde an einen anderen Inhaber übergeben."
+        "description": "Das Team wurde an einen anderen Inhaber übertragen."
       },
       "failed_logins": {
         "label": "Wiederholt fehlgeschlagene Anmeldungen",

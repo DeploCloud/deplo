@@ -8,15 +8,15 @@
     "working": "{name} is working",
     "sampleApp": "{brand} GitHub App",
     "sampleAccount": "account",
-    "emptyTitle": "No git host connected",
+    "emptyTitle": "No Git host connected",
     "emptyDescription": "Connect a host and its repositories are yours to import and deploy on every push.",
     "removeAppTitle": "Remove GitHub App?",
-    "removeAppDescription": "Apps importing from this App will stop auto-deploying and private clones will fail until you reconnect.",
+    "removeAppDescription": "Apps that deploy through this GitHub App stop deploying on push, and private clones fail until you reconnect it.",
     "appRemoved": "GitHub App removed",
     "removeTitle": "Remove this connection?",
     "removeUsed": "{count, plural, one {<strong># app</strong> deploys through it.} other {<strong># apps</strong> deploy through it.}}",
     "removeUnused": "Private clones through it will fail until you reconnect.",
-    "removeConsequence": "They stop auto-deploying, and private clones fail until you pick the repository again in each app.",
+    "removeConsequence": "Pushes stop deploying, and private clones fail until you pick the repository again in each app.",
     "removed": "Connection removed",
     "manage": "Manage",
     "installations": "{count, plural, one {# installation} other {# installations}}",
@@ -29,7 +29,7 @@
     "failingFallback": "The provider rejected the stored token.",
     "replaceToken": "Replace the token",
     "tokenMissingAccess": "This token is missing access on {name}",
-    "tokenMissingNote": "Mint a replacement token with these ticked, then swap it in here.",
+    "tokenMissingNote": "Create a new token with these ticked, then paste it in here.",
     "checked": "Checked {when}",
     "connected": "Connected",
     "tokenExpires": "Token expires {date}",
@@ -46,12 +46,12 @@
       "title": "Connect {provider}",
       "description": "Paste a token once. Every app in this team can deploy from it.",
       "address": "Address",
-      "addressInfo": "The address you open in a browser, not the API address. A bare domain becomes https://.",
+      "addressInfo": "The address you open in a browser, not the API address. If you leave out http:// or https://, https:// is used.",
       "usernameInfo": "The account the token belongs to. Leave the suggested value unless your provider says otherwise.",
       "token": "Access token",
       "needs": "Needs {scopes}.",
       "createOne": "Create one",
-      "privateTitle": "This git server is on my own network",
+      "privateTitle": "This Git server is on my own network",
       "privateHint": "Allows a private address like 10.0.0.5 or a hostname that resolves to one. Off by default so a mistyped address cannot reach inside your network."
     },
     "callback": {
@@ -117,10 +117,10 @@
     "name": "Name",
     "sending": "Sending",
     "sendTest": "Send a test",
-    "saveToTest": "Save to test",
+    "saveToTest": "Save first to test it",
     "saving": "Saving",
     "removeTitle": "Remove channel?",
-    "removeDescription": "{name} stops receiving alerts, and what it was subscribed to is forgotten.",
+    "removeDescription": "{name} stops receiving alerts, and its settings are deleted.",
     "thisChannel": "This channel",
     "removed": "Channel removed",
     "needsSetup": "Needs setup",
@@ -235,7 +235,7 @@
       },
       "app_out_of_memory": {
         "label": "App ran out of memory",
-        "description": "An app used all the memory it may use and was killed."
+        "description": "An app used all the memory it is allowed and was stopped."
       },
       "team_usage_high": {
         "label": "Team space almost used",
@@ -266,12 +266,12 @@
         "description": "A scheduled command completed successfully."
       },
       "cron_run_lost": {
-        "label": "Cron job lost with its server",
-        "description": "The server running a scheduled command stopped before it finished. {brand} does not run it again on its own. You hear once per run."
+        "label": "Cron job lost: server stopped",
+        "description": "The server running a scheduled command stopped before the command finished. {brand} does not run it again on its own. You get one alert per run."
       },
       "backup_succeeded": {
         "label": "Backup finished",
-        "description": "A backup completed and was uploaded."
+        "description": "A backup completed and was saved."
       },
       "backup_failed": {
         "label": "Backup failed",
@@ -310,7 +310,7 @@
         "description": "A server is too far behind this version of {brand}, and updating it failed."
       },
       "server_resources_high": {
-        "label": "Server running hot",
+        "label": "Server under heavy load",
         "description": "A server's CPU or memory has been near full for a while."
       },
       "server_disk_low": {
@@ -327,7 +327,7 @@
       },
       "teardown_abandoned": {
         "label": "Leftovers after a delete",
-        "description": "{brand} could not remove what was still running, or the backups, of something you deleted."
+        "description": "{brand} could not remove everything you deleted: something is still running, or its backups are still there."
       },
       "start_given_up": {
         "label": "Not started again after a suspension",
@@ -351,7 +351,7 @@
       },
       "deplo_auto_update_stopped": {
         "label": "Automatic update stopped",
-        "description": "An automatic update did not take, or a new version has to be installed by hand."
+        "description": "An automatic update did not work, or a new version has to be installed by hand."
       },
       "extension_paused": {
         "label": "Extension paused",
@@ -395,7 +395,7 @@
       },
       "failed_logins": {
         "label": "Repeated failed sign-ins",
-        "description": "An account was hit with repeated wrong passwords."
+        "description": "Someone entered the wrong password for an account several times."
       },
       "certificate_expiring": {
         "label": "Certificate expiring",
@@ -407,7 +407,7 @@
       },
       "git_access_missing": {
         "label": "Git provider is missing access",
-        "description": "A git host no longer allows something {brand} needs."
+        "description": "A Git host no longer allows something {brand} needs."
       },
       "domain_dns_drift": {
         "label": "Domain points elsewhere",
@@ -419,7 +419,7 @@
       },
       "store_app_update_failed": {
         "label": "App update failed",
-        "description": "An update from the App Store did not work, and the version from before runs again."
+        "description": "An update from the App Store did not work, and the previous version is running again."
       }
     }
   }

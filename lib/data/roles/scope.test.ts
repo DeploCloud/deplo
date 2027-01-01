@@ -23,7 +23,7 @@ import {
 import { loadRoleScopes, resolveRoleScope, writeRoleScope } from "./scope";
 
 const h = setupRoleScope();
-const GONE = /isn't in this team any more/;
+const GONE = /isn't in this team anymore/;
 
 const environment = (id: string, projectId: string) => ({
   id,
@@ -94,7 +94,10 @@ test("a limited actor can only hand out what their own role reaches, and never t
     GONE,
   );
   await assert.rejects(() => resolve({ folderIds: [FLD_IN] }), GONE);
-  await assert.rejects(() => resolve(null), /can't give a role the whole/);
+  await assert.rejects(
+    () => resolve(null),
+    /can't give a role access to all of it/,
+  );
 });
 
 test("writing a role's scope replaces the last one, and null clears it", async () => {

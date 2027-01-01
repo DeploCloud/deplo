@@ -11,19 +11,19 @@
     "emptyTitle": "Ningún host de Git conectado",
     "emptyDescription": "Conecta un host y sus repositorios quedan listos para importar, con un deploy en cada push.",
     "removeAppTitle": "¿Quitar la GitHub App?",
-    "removeAppDescription": "Las Apps importadas desde aquí pierden el deploy automático y los clones privados fallan hasta que la reconectes.",
+    "removeAppDescription": "Las Apps que usan esta GitHub App dejan de hacer deploy con cada push, y los clones privados fallan hasta que la reconectes.",
     "appRemoved": "GitHub App quitada",
     "removeTitle": "¿Quitar esta conexión?",
     "removeUsed": "{count, plural, one {<strong># App</strong> hace deploy a través de ella.} other {<strong># Apps</strong> hacen deploy a través de ella.}}",
     "removeUnused": "Los clones privados a través de ella fallarán hasta que la reconectes.",
-    "removeConsequence": "Pierden el deploy automático y los clones privados fallan hasta que vuelvas a elegir el repositorio en cada App.",
+    "removeConsequence": "Los push dejan de lanzar el deploy, y los clones privados fallan hasta que vuelvas a elegir el repositorio en cada App.",
     "removed": "Conexión quitada",
     "manage": "Gestionar",
     "installations": "{count, plural, one {# instalación} other {# instalaciones}}",
     "appMissingAccess": "A {brand} le faltan permisos en GitHub",
     "updateOnGithub": "Actualizar en GitHub",
     "apps": "{count, plural, one {# App} other {# Apps}}",
-    "test": "Probar la conexión",
+    "test": "Probar conexión",
     "edit": "Editar",
     "failing": "Esta conexión dejó de funcionar",
     "failingFallback": "El proveedor rechazó el token guardado.",
@@ -117,10 +117,10 @@
     "name": "Nombre",
     "sending": "Enviando",
     "sendTest": "Enviar una prueba",
-    "saveToTest": "Guarda para probar",
+    "saveToTest": "Guarda antes de probarlo",
     "saving": "Guardando",
     "removeTitle": "¿Quitar el canal?",
-    "removeDescription": "{name} deja de recibir alertas y se borran sus suscripciones.",
+    "removeDescription": "{name} deja de recibir alertas y su configuración se elimina.",
     "thisChannel": "Este canal",
     "removed": "Canal quitado",
     "needsSetup": "Falta configurarlo",
@@ -266,12 +266,12 @@
         "description": "Un comando programado terminó correctamente."
       },
       "cron_run_lost": {
-        "label": "Cron job perdido con su servidor",
+        "label": "Cron job perdido: servidor detenido",
         "description": "El servidor que ejecutaba un comando programado se detuvo antes de que terminara. {brand} no lo vuelve a ejecutar solo. Avisa una vez por ejecución."
       },
       "backup_succeeded": {
         "label": "Copia de seguridad terminada",
-        "description": "Una copia de seguridad terminó y se subió."
+        "description": "Una copia de seguridad terminó y se guardó."
       },
       "backup_failed": {
         "label": "Copia de seguridad fallida",

@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Connectez vos agents IA à {brand}, avec une connexion que vous seul contrôlez. Elle atteint chaque équipe qui l'autorise."
+    "description": "Connectez vos agents IA à {brand}, avec une connexion que vous seul contrôlez. Elle couvre chaque équipe qui l'autorise."
   },
   "agents": {
     "claude-web": {
@@ -59,7 +59,7 @@
     "description": "Vous seul les voyez. <strong>Retirer</strong> coupe un agent immédiatement.",
     "removeTitle": "Retirer {name} ?",
     "removeBody": "<strong>{name}</strong> est déconnecté et son jeton supprimé.",
-    "removeConsequence": "Il cesse de fonctionner immédiatement, dans chaque équipe qu'il atteignait. Cette action est irréversible.",
+    "removeConsequence": "Il cesse de fonctionner immédiatement, dans chaque équipe à laquelle il avait accès. Cette action est irréversible.",
     "removed": "Agent retiré",
     "removeName": "Retirer {name}",
     "lastUsed": "Dernière utilisation {when}",
@@ -82,14 +82,14 @@
   "leave": {
     "title": "Partir avant que l'agent se connecte ?",
     "description": "{brand} n'affiche ce jeton qu'une fois. Si vous partez maintenant, vous devrez en créer un nouveau pour cet agent.",
-    "confirm": "Partir quand même",
+    "confirm": "Quitter quand même",
     "cancel": "Rester sur cette page"
   },
   "enable": {
     "title": "Les agents IA sont désactivés dans {team}",
     "lead": "Les membres pourront alors connecter leurs propres agents. Chacun ne fait que ce que son jeton autorise.",
     "turnOn": "Activer les agents IA pour cette équipe",
-    "askAdmin": "Un admin de l'équipe doit les activer avant qu'un agent puisse se connecter."
+    "askAdmin": "Un administrateur de l'équipe doit les activer avant qu'un agent puisse se connecter."
   },
   "picker": {
     "title": "Quel agent connectez-vous ?",
@@ -125,10 +125,10 @@
     "permissionsTitle": "Ce que {agent} peut faire",
     "permissionsTitleAny": "Ce que cet agent peut faire",
     "permissionsLead": "Partez d'un modèle, puis cochez exactement ce dont il a besoin.",
-    "templateInfo": "Un ensemble de départ que vous pouvez ensuite ajuster. Personnalisé apparaît dès que les cases ne correspondent plus à aucun.",
+    "templateInfo": "Un ensemble de départ que vous pouvez ensuite ajuster. « Personnalisé » apparaît dès que les cases ne correspondent plus à aucun modèle.",
     "permissionsHint": "Cochez exactement ce que cet agent doit pouvoir faire. Un secret ne peut jamais être lu via MCP, quelles que soient les cases cochées ici.",
-    "accessTitle": "Ce que {agent} peut atteindre",
-    "accessTitleAny": "Ce que cet agent peut atteindre",
+    "accessTitle": "Ce à quoi {agent} a accès",
+    "accessTitleAny": "Ce à quoi cet agent a accès",
     "accessBody": "<strong>Rien de coché signifie chaque équipe</strong> à laquelle vous pouvez connecter des agents. Cochez-en une pour le limiter.",
     "accessInfo": "Où cet agent peut travailler. Rien de coché, c'est chaque équipe à laquelle vous pouvez connecter des agents ; une case le limite à celle-ci."
   }

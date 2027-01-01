@@ -4,7 +4,7 @@
   "createdNotConnected": "{db} foi criado, mas não foi possível conectá-lo a {app}: {why}",
   "environmentConnected": "{db} está conectado a {apps}. Desconecte todas as Apps antes de mudar o Environment dele.",
   "otherApps": "{count, plural, one {# outra App} other {# outras Apps}}",
-  "agentTooOld": "O agente deste servidor é antigo demais para atualizar a imagem de um banco de dados. {brand} o atualiza sozinho; tente de novo em alguns minutos.",
+  "agentTooOld": "O agente deste servidor é antigo demais para atualizar a imagem de um banco de dados. O {brand} o atualiza sozinho; tente de novo em alguns minutos.",
   "agentError": "erro do agente",
   "provisioning": "O banco de dados ainda está sendo criado - espere terminar antes de {action, select, start {iniciá-lo ou pará-lo} restart {reiniciá-lo} redeploy {fazer deploy de novo} rebuild {reconstruí-lo} other {editá-lo}}.",
   "clickhouseTemplate": "Novos bancos de dados ClickHouse vêm da App ClickHouse na App Store.",
@@ -18,8 +18,8 @@
   "nameTaken": "Já existe um banco de dados chamado \"{name}\" nesta equipe.",
   "nameClash": "{clash}. Escolha outro nome.",
   "hostClash": {
-    "stackExists": "um stack de banco de dados chamado \"{host}\" já existe em {server}",
-    "stackRemoving": "um stack de banco de dados chamado \"{host}\" ainda está sendo removido de {server}",
+    "stackExists": "uma stack de banco de dados chamado \"{host}\" já existe em {server}",
+    "stackRemoving": "uma stack de banco de dados chamado \"{host}\" ainda está sendo removido de {server}",
     "appUses": "uma App já usa o nome \"{host}\""
   },
   "name": {
@@ -28,8 +28,8 @@
     "noAlphanumeric": "O nome deve conter pelo menos uma letra ou um número."
   },
   "image": {
-    "deploNamespace": "Este banco de dados usa `{image}`, um nome em `deplo/`, onde {brand} guarda as imagens que faz build para as Apps deste servidor. Use uma imagem de um registry, ou deixe {brand} fazer build desta a partir do código.",
-    "deploVariable": "Este banco de dados pega o nome da imagem de uma variável, então {brand} não consegue saber se é uma das imagens que {brand} faz build para as Apps (em `deplo/`). Escreva o nome da imagem por extenso; uma variável na tag não tem problema."
+    "deploNamespace": "Este banco de dados usa `{image}`, um nome em `deplo/`, onde o {brand} guarda as imagens que faz build para as Apps deste servidor. Use uma imagem de um registry, ou deixe o {brand} fazer build desta a partir do código.",
+    "deploVariable": "Este banco de dados pega o nome da imagem de uma variável, então o {brand} não consegue saber se é uma das imagens que o {brand} faz build para as Apps (em `deplo/`). Escreva o nome da imagem por extenso; uma variável na tag não tem problema."
   },
   "port": {
     "required": "É preciso uma porta do servidor para expor o banco de dados publicamente",
@@ -76,7 +76,7 @@
     "nothingToMove": "{volumes} não está nesse servidor, então não havia nada para mover",
     "copyFailed": "Falha ao copiar os dados de {db} para {server}: {error}. A mudança foi desfeita - o banco de dados continua no servidor original.",
     "copyFailedStopped": "Falha ao copiar os dados de {db} para {server}: {error}. A mudança foi desfeita - o banco de dados continua no servidor original, mas não iniciou lá: clique em Iniciar.",
-    "justMoved": "{db} acabou de ser movido para outro servidor. Recarregue a página e tente novamente."
+    "justMoved": "{db} acabou de ser movido para outro servidor. Recarregue a página e tente de novo."
   },
   "transfer": {
     "provisioning": "{db} ainda está sendo criado - tente de novo daqui a pouco.",

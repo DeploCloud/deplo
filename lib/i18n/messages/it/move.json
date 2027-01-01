@@ -13,7 +13,7 @@
     "lead": "Incolla il codice di trasferimento che mostra. Non si sposta nulla finché non inizi.",
     "addressInfo": "Il suo indirizzo https: un trasferimento porta con sé ogni segreto, quindi non passa mai su http in chiaro.",
     "address": "Indirizzo del vecchio {brand}",
-    "codeInfo": "Sul vecchio {brand}: Impostazioni, Migrazioni, poi Trasferisci questo {brand} su un'altra macchina.",
+    "codeInfo": "Sul vecchio {brand}: Impostazioni → Piattaforma → Migrazioni, poi Tra {brand}, Questo {brand} verso un altro {brand}.",
     "code": "Codice di trasferimento",
     "connect": "Collegati"
   },

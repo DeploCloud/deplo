@@ -56,11 +56,11 @@
   },
   "pageError": {
     "title": "Qualcosa è andato storto",
-    "body": "Si è verificato un errore imprevisto durante la visualizzazione di questa pagina.",
+    "body": "Si è verificato un errore imprevisto durante il caricamento di questa pagina.",
     "staleTitle": "{brand} è stato aggiornato",
-    "staleBody": "Questa scheda usa ancora la versione precedente. Ricaricando prendi quella nuova.",
+    "staleBody": "Questa scheda usa ancora la versione precedente. Ricaricala per passare a quella nuova.",
     "interruptedTitle": "Connessione interrotta",
-    "interruptedBody": "La pagina si è fermata a metà caricamento. Ricaricando riprende."
+    "interruptedBody": "Il caricamento della pagina si è interrotto a metà. Ricaricala per riprendere."
   },
   "copy": "Copia",
   "copied": "Copiato",

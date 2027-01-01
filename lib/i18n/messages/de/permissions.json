@@ -10,9 +10,9 @@
     "selectAll": "Alle auswählen",
     "unselectAll": "Auswahl aufheben",
     "outOfReach": "Außer Reichweite",
-    "instanceOnly": "Gilt in jedem Team: Ein Instanz-Admin vergibt sie Person für Person unter Einstellungen > Benutzer.",
+    "instanceOnly": "Gilt in jedem Team: Ein Instanz-Admin vergibt sie Person für Person unter Einstellungen → Benutzer.",
     "sensitive": "Sensible Berechtigung",
-    "sensitiveTip": "Sensibel: Damit lassen sich Daten zerstören oder Zugriff weitergeben. Vergib sie bewusst.",
+    "sensitiveTip": "Sensibel: Damit lassen sich Daten löschen oder Zugriffe weitergeben. Vergib sie bewusst.",
     "alwaysGranted": "Immer vergeben",
     "alwaysGrantedLabel": "{permission}, immer vergeben",
     "alwaysGrantedTip": "Immer vergeben: Jedes Mitglied sieht das Team, daher lässt sich diese nicht entziehen.",
@@ -165,7 +165,7 @@
     },
     "delete_projects": {
       "label": "Projects löschen",
-      "description": "Ein Project entfernen und alles, was zu seinen Environments gehört.",
+      "description": "Ein Project mit seinen Environments und deren gemeinsamen Variablen entfernen.",
       "keywords": "entfernen zerstören löschen"
     },
     "manage_environments": {
@@ -205,7 +205,7 @@
     },
     "manage_backups": {
       "label": "Backups verwalten",
-      "description": "Backup-Zeitpläne erstellen, bearbeiten, deaktivieren und bei Bedarf ausführen.",
+      "description": "Backup-Zeitpläne erstellen, bearbeiten und deaktivieren und bei Bedarf ein Backup ausführen.",
       "keywords": "zeitplan dump snapshot cron ausführen backup"
     },
     "restore_backups": {
@@ -215,7 +215,7 @@
     },
     "delete_backups": {
       "label": "Backups löschen",
-      "description": "Ein einzelnes Backup endgültig löschen und damit die Datei, aus der es wiederhergestellt wurde.",
+      "description": "Ein einzelnes Backup und seine Datei endgültig löschen, sodass es nicht mehr wiederhergestellt werden kann.",
       "keywords": "entfernen datei bereinigen löschen wiederherstellungspunkt"
     },
     "manage_backup_destinations": {
@@ -230,7 +230,7 @@
     },
     "manage_git": {
       "label": "Git-Verbindungen verwalten",
-      "description": "Die GitHub Apps des Teams verbinden und trennen.",
+      "description": "Die Git-Anbieter des Teams verbinden und trennen.",
       "keywords": "github repository verbinden oauth"
     },
     "manage_tokens": {

@@ -44,7 +44,7 @@
     },
     "storeUpdated": {
       "title": "{name} se actualizó a {version}",
-      "body": "Estaba en {previous}. Una copia de sus datos de antes se guarda 7 días: Volver atrás en sus ajustes la repone."
+      "body": "Estaba en {previous}. Una copia de los datos anteriores se guarda 7 días: para recuperarlos, elige Volver atrás en los ajustes de la App."
     },
     "storeUpdateFailed": {
       "title": "Falló la actualización de {name} a {version}",
@@ -114,7 +114,7 @@
     },
     "done": {
       "title": "Copia de seguridad de {label} completada",
-      "body": "{size} subidos."
+      "body": "{size} guardados."
     },
     "interrupted": {
       "title": "{count, plural, one {# copia de seguridad interrumpida} other {# copias de seguridad interrumpidas}}",

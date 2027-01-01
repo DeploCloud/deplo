@@ -33,14 +33,14 @@
     "closed": "Dieser Pull-Request ist geschlossen, daher wird seine Vorschau nicht neu gebaut",
     "approveFork": "Gib diesen Pull-Request aus einem Fork frei, bevor er gebaut wird",
     "moved": "Seit du diesen Pull Request geöffnet hast, sind neue Commits dazugekommen. Sieh sie dir an und gib ihn dann erneut frei.",
-    "baseDomainInvalid": "\"{domain}\" ist kein Hostname. Verwende etwas wie preview.example.com und richte einen Wildcard-DNS-Eintrag auf diesen Server.",
+    "baseDomainInvalid": "„{domain}“ ist kein Hostname. Verwende etwas wie preview.example.com und richte einen Wildcard-DNS-Eintrag auf diesen Server.",
     "limitRange": "Halte das Vorschaulimit zwischen 1 und 50",
     "idleRange": "Halte das Inaktivitätslimit zwischen 1 und 365 Tagen",
     "serverNotInTeam": "Dieser Server steht diesem Team nicht zur Verfügung",
     "serverNoApps": "Auf diesem Server wird nichts deployt - wähle einen, auf dem Apps laufen",
     "portRange": "Gib einen Port zwischen 1 und 65535 ein",
     "labelsTooMany": "Halte den Label-Filter bei 20 Labels oder weniger",
-    "variableNameInvalid": "\"{key}\" ist kein gültiger Variablenname - verwende Buchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben oder Unterstrich",
+    "variableNameInvalid": "„{key}“ ist kein gültiger Variablenname - verwende Buchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben oder Unterstrich",
     "refusal": {
       "previewsOff": "Pull-Request-Vorschauen sind für diese App ausgeschaltet.",
       "notGithub": "Pull-Request-Vorschauen brauchen eine App, die aus einem GitHub-Repository deployt wird.",
@@ -53,5 +53,5 @@
     "needsDomain": "{brand} kennt die Adresse von {server} nicht, daher brauchen dessen Vorschauen eine Vorschau-Domain. Setze eine in den Vorschau-Einstellungen der App.",
     "thisServer": "diesem Server"
   },
-  "hostReachRevoked": "Die Compose-Datei von {app} greift auf den Server zu, und wer sie gespeichert hat, darf einer App keinen Zugriff mehr auf den Server geben. Ein Admin stellt das mit „Serverordner einbinden“ unter Einstellungen -> Benutzer wieder her, oder jemand mit dieser Berechtigung speichert das Compose erneut."
+  "hostReachRevoked": "Die Compose-Datei von {app} greift auf den Server zu, und wer sie gespeichert hat, darf einer App keinen Zugriff mehr auf den Server geben. Ein Admin stellt das mit „Serverordner einbinden“ unter Einstellungen → Benutzer wieder her, oder jemand mit dieser Berechtigung speichert das Compose erneut."
 }

@@ -40,7 +40,7 @@ describe("the replicas guard", () => {
     ])
       assert.equal(
         guard(app, 2),
-        "An App that keeps data on its own disk runs one copy. Keep the data in a database to run more.",
+        "An app that keeps data on its own disk runs one copy. Keep the data in a database to run more.",
       );
   });
 

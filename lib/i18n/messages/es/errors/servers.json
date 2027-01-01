@@ -20,23 +20,23 @@
   "removal": {
     "apps": "Primero mueve o elimina las Apps de este servidor, todavía asignadas: {names}{more, plural, =0 {} one { y otra más} other { y # más}}",
     "databases": "Primero mueve o elimina las bases de datos de este servidor, todavía alojadas aquí: {names}{more, plural, =0 {} one { y otra más} other { y # más}}",
-    "destinations": "Primero quita los destinos de las copias guardados en este servidor, que todavía apuntan aquí: {names}{more, plural, =0 {} one { y otro más} other { y # más}}. El diálogo Quitar servidor de la página de este servidor los lista y los quita uno a uno.",
+    "destinations": "Primero quita los destinos de copias guardados en este servidor, que todavía apuntan aquí: {names}{more, plural, =0 {} one { y otro más} other { y # más}}. El diálogo Quitar servidor de la página de este servidor los lista y los quita uno a uno.",
     "gone": "{kind, select, app {Esa App ya no está} database {Esa base de datos ya no está} other {Ese destino ya no está}} en este servidor.",
     "deploHost": "{server} es el host donde se ejecuta {brand} - no se puede quitar, porque dejaría a este panel sin su propio servidor.",
-    "failed": "No se pudo quitar {server} (se restableció su confianza): {error}",
+    "failed": "No se pudo quitar {server}, así que sigue conectado: {error}",
     "notMigrationSource": "{server} es un servidor de tu flota, no un origen de migración. Quítalo desde su propia página si quieres eliminarlo.",
-    "stranded": "{names}{more, plural, =0 {} one { y otra más} other { y # más}} {count, plural, one {estaba} other {estaban}} en plena mudanza desde {server}: los datos siguen en ese servidor y {brand} acaba de olvidar dónde. Cópialos a otro sitio antes de desinstalar con --purge-data."
+    "stranded": "{names}{more, plural, =0 {} one { y otra más} other { y # más}} {count, plural, one {se estaba moviendo} other {se estaban moviendo}} desde {server}: los datos siguen en ese servidor y {brand} ya no les sigue la pista. Cópialos a otro sitio antes de desinstalar con --purge-data."
   },
   "teamAccess": {
-    "stillUsed": "Estos equipos todavía tienen Apps, bases de datos o destinos de las copias en este servidor: {teams}. Muévelos o elimínalos antes de revocar el acceso del equipo."
+    "stillUsed": "Estos equipos todavía tienen Apps, bases de datos o destinos de copias en este servidor: {teams}. Muévelos o elimínalos antes de revocar el acceso del equipo."
   },
   "address": {
     "foundByDeplo": "{brand} encuentra por sí mismo las direcciones de un servidor. Para escribir la que usan sus dominios generados, abre su pestaña Avanzado.",
     "required": "La dirección es obligatoria",
-    "invalid": "Introduce una dirección IP o un nombre de host, como 203.0.113.10, 2001:db8::1 o server.example.com.",
+    "invalid": "Escribe una dirección IP o un hostname, como 203.0.113.10, 2001:db8::1 o server.example.com.",
     "familyUnknown": "Tipo de dirección \"{family}\" desconocido. Elige \"ipv4\" o \"ipv6\".",
     "familyMissing": "{server} no tiene una dirección {family} que {brand} pueda usar, así que sus dominios generados no pueden moverse ahí.",
-    "manualInvalid": "Introduce una dirección IPv4 como 203.0.113.7 o una dirección IPv6 pública como 2001:db8::1."
+    "manualInvalid": "Escribe una dirección IPv4 como 203.0.113.7 o una dirección IPv6 pública como 2001:db8::1."
   },
   "enroll": {
     "unencrypted": "Este {brand} está en una dirección http, así que el comando de instalación viaja sin cifrar. Confirma que lo aceptas, o primero dale a {brand} un dominio con HTTPS.",
@@ -69,7 +69,7 @@
     "releaseUnavailable": "No se pudo descargar de GitHub la versión del agente que instala este {brand}. Vuelve a intentarlo en un minuto.",
     "newerThanRelease": "Este servidor ya ejecuta el agente v{version}, más reciente que la v{release} que instala este {brand}. No hay nada que instalar.",
     "old": {
-      "network": "El agente de este servidor es demasiado antiguo para poner un stack en su propia red. Actualízalo desde Servidores y vuelve a hacer el deploy.",
+      "network": "El agente de este servidor es demasiado antiguo para dar a un stack su propia red. {brand} actualiza este servidor por su cuenta; vuelve a hacer el deploy cuando termine.",
       "selfUpdate": "El agente de este servidor es demasiado antiguo para actualizarse en remoto (versión objetivo v{version}). Vuelve a ejecutar el comando de instalación para actualizarlo.",
       "uninstall": "El agente de este servidor es demasiado antiguo para desinstalarse solo. Ejecuta en su lugar el comando de desinstalación en el host.",
       "backups": "El agente de este servidor es demasiado antiguo para hacer copias de seguridad. {brand} actualiza este servidor por su cuenta; vuelve a intentarlo cuando termine.",
@@ -84,13 +84,13 @@
       "cleanup": "El agente de este servidor es demasiado antiguo para liberar espacio en disco. {brand} actualiza este servidor por su cuenta; vuelve a intentarlo cuando termine.",
       "cron": "El agente de este servidor es demasiado antiguo para ejecutar cron jobs. {brand} actualiza este servidor por su cuenta; vuelve a intentarlo cuando termine.",
       "hostOps": "El agente de este servidor es demasiado antiguo para gestionar el host. {brand} actualiza este servidor por su cuenta; vuelve a intentarlo cuando termine.",
-      "controlPlaneUpdate": "El agente de este servidor es demasiado antiguo para actualizar {brand}. {brand} actualiza primero este servidor por su cuenta, o ejecuta el comando de abajo en la máquina.",
-      "canary": "El agente del host de {brand} es demasiado antiguo para instalar una versión canary. Actualiza primero el agente de ese servidor.",
-      "commit": "El agente del host de {brand} es demasiado antiguo para compilar un commit. Actualiza primero el agente de ese servidor."
+      "controlPlaneUpdate": "El agente de este servidor es demasiado antiguo para actualizar {brand}. {brand} actualiza primero este servidor por su cuenta. Para no esperar, ejecuta el comando de abajo en la máquina.",
+      "canary": "El agente del host de {brand} es demasiado antiguo para instalar una versión canary. {brand} actualiza ese servidor por su cuenta; vuelve a intentarlo cuando termine.",
+      "commit": "El agente del host de {brand} es demasiado antiguo para hacer el build de un commit. {brand} actualiza ese servidor por su cuenta; vuelve a intentarlo cuando termine."
     }
   },
   "health": {
-    "untrusted": "El certificado del agente no es el que consideramos de confianza para este servidor. Vuelve a generar el comando de instalación para aprovisionarlo de nuevo.",
+    "untrusted": "El certificado del agente no es el que {brand} considera de confianza para este servidor. Genera un nuevo comando de instalación y ejecútalo en el servidor para configurarlo de nuevo.",
     "certExpired": "El certificado del agente ha caducado (o aún no es válido). El host está activo - vuelve a ejecutar el comando de instalación en este servidor para aprovisionar de nuevo el certificado.",
     "timedOut": "Este servidor no respondió a tiempo - puede estar sobrecargado o ser inalcanzable.",
     "offline": "Este servidor está sin conexión. Comprueba que la máquina está encendida y conectada a internet."
@@ -98,12 +98,12 @@
   "readinessMigrationSource": "{server} es un origen de migración - ahí no se hace deploy de nada, así que no hay preparación que comprobar.",
   "hosting": {
     "sharedUserIds": "{server} no puede mantener separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Añádelo de nuevo y acéptalo en Avanzado, o instálalo en una máquina virtual.",
-    "agentTooOld": "El agente del servidor {server} es demasiado antiguo para decir si mantiene separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. Actualízalo primero.",
+    "agentTooOld": "El agente del servidor {server} es demasiado antiguo para decir si mantiene separados los usuarios de los contenedores de los clientes, así que {brand} no lo usa. {brand} lo actualiza por su cuenta.",
     "unavailable": "{server} no se puede usar en este momento. Elige otro servidor o pregunta a tu proveedor.",
-    "auditTooOld": "Este agente del servidor es demasiado antiguo para comprobar qué alcanzan las Apps de los clientes. Actualízalo primero."
+    "auditTooOld": "Este agente del servidor es demasiado antiguo para comprobar a qué se conectan las Apps de los clientes. {brand} lo actualiza por su cuenta; vuelve a intentarlo cuando termine."
   },
   "ipPool": {
-    "agentTooOld": "Este agente del servidor es demasiado antiguo para las direcciones dedicadas. Actualízalo primero.",
+    "agentTooOld": "Este agente del servidor es demasiado antiguo para las direcciones dedicadas. {brand} lo actualiza por su cuenta; vuelve a intentarlo cuando termine.",
     "dockerTooOld": "Docker en este servidor es demasiado antiguo para que el tráfico de un equipo salga de su propia dirección. Necesita la versión 28 o posterior.",
     "notAnAddress": "{address} no es una dirección IP.",
     "kindInvalid": "Elige compartida o dedicada.",
@@ -114,13 +114,13 @@
     "portsLeftOn": "{address} aún no se puede asignar: los puertos de {names} siguen en ella. Se libera cuando hagan otro deploy o se inicien de nuevo, o se quiten de este servidor.",
     "appElsewhere": "Esa App no está en este equipo, o no está en este servidor.",
     "notAssigned": "Esa dirección ya no está asignada.",
-    "usual": "{address} no puede ser de un solo equipo: {server} sale por ella, igual que todos los equipos sin una dirección propia.",
+    "usual": "{address} no puede ser de un solo equipo: es la dirección con la que {server}, y cada equipo sin una propia, sale a internet.",
     "notASubnet": "{cidr} no es una subred. Escríbela como 203.0.113.0/29, de /16 a /32, o como 2001:db8::/64, de /32 a /128.",
     "subnetOverlaps": "{cidr} se solapa con {other}, que está en {server}.",
     "subnetInUse": "{count, plural, one {# dirección} other {# direcciones}} de {cidr} en uso. Recupéralas primero.",
     "subnetFull": "Este equipo ya usa {max} direcciones en este servidor, el máximo posible.",
     "notYours": "{address} no está en una subred de este equipo, o se dejó fuera de ella.",
-    "wholeTeamOnly": "Solo quien ve todo el equipo puede darle una dirección. Elige una App."
+    "wholeTeamOnly": "Solo quien tiene acceso a todo el equipo puede darle una dirección. Elige en su lugar una sola App."
   },
   "networkLogs": {
     "hostingOnly": "Solo un {brand} de hosting guarda logs de red.",

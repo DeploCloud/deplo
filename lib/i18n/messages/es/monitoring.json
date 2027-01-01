@@ -4,7 +4,7 @@
     "cleanable": "Se puede limpiar",
     "system": "Sistema e imágenes en uso",
     "free": "Libre",
-    "cleanableSub": "Imágenes antiguas y caché de build.",
+    "cleanableSub": "Imágenes antiguas y caché del build.",
     "systemSub": "{brand}, el sistema operativo y aquello sobre lo que se ejecutan las Apps",
     "measuring": "Midiendo qué usa el disco.",
     "unknown": "Este servidor todavía no puede decir qué usa su disco.",
@@ -15,14 +15,14 @@
     "used": "usados"
   },
   "cleanup": {
-    "tip": "{brand} lo hace cada noche y cuando el disco se llena. Quita todas las imágenes y la caché de build sin usar de este servidor, sean de {brand} o no.",
+    "tip": "{brand} lo hace cada noche y cuando el disco se llena. Quita todas las imágenes y la caché del build sin usar de este servidor, sean de {brand} o no.",
     "button": "Limpiar"
   },
   "noData": "Sin datos",
   "saveMetrics": {
     "label": "Guardar métricas en el servidor",
     "options": "Opciones de monitoreo",
-    "hint": "Los gráficos sobreviven a una recarga. Si está desactivado, empiezan vacíos cada vez.",
+    "hint": "Conserva los gráficos al recargar la página. Si está desactivado, empiezan vacíos cada vez.",
     "requires": "Requiere el permiso {permission}"
   },
   "picker": {
@@ -133,7 +133,7 @@
   "page": {
     "title": "Monitoreo",
     "description": "CPU, memoria, disco y red en tiempo real en todos tus servidores.",
-    "outsideDescription": "Tu rol solo abarca una parte de este equipo. Los hosts son de todo el equipo."
+    "outsideDescription": "Tu rol solo da acceso a una parte de este equipo. Los servidores son de todo el equipo, así que no puedes verlos aquí."
   },
   "dashboard": {
     "noServersTitle": "Todavía no hay servidores",

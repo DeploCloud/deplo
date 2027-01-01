@@ -86,7 +86,7 @@ test("blocks removal while an App still lives on the server, naming it", async (
   await assert.rejects(
     () => asAdmin(() => removeServer(SERVER)),
     (e: Error) => {
-      assert.match(e.message, /Move or delete the apps/i);
+      assert.match(e.message, /These apps are still on this server/i);
       assert.match(e.message, /web/);
       return true;
     },
@@ -158,7 +158,7 @@ test("blocks removal while a database is hosted - a clean message, not a raw FK 
   await assert.rejects(
     () => asAdmin(() => removeServer(SERVER)),
     (e: Error) => {
-      assert.match(e.message, /Move or delete the databases/i);
+      assert.match(e.message, /These databases are still on this server/i);
       assert.match(e.message, /pg-main/);
       assert.doesNotMatch(e.message, /foreign key|violates/i);
       return true;
@@ -206,7 +206,7 @@ test("warns (but does not block) when an App is mid-move OFF the server", async 
   );
   assert.ok(result.warning, "a stranded-volume hazard must be surfaced");
   assert.match(result.warning!, /api/);
-  assert.match(result.warning!, /mid-move/i);
+  assert.match(result.warning!, /still moving off/i);
 });
 
 test("refuses to remove the host running Deplo itself", async () => {

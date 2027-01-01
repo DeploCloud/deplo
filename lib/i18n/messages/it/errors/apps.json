@@ -21,7 +21,7 @@
   "server": {
     "notInTeam": "Quel server non è disponibile per questo team.",
     "noApps": "Quel server non esegue App.",
-    "noneAvailable": "Nessun server disponibile - aggiungi un server da Impostazioni, Server ed esegui prima il suo comando di installazione.",
+    "noneAvailable": "Nessun server disponibile - aggiungi un server da Impostazioni → Server ed esegui prima il suo comando di installazione.",
     "buildServerNotInTeam": "Quel server di build non è disponibile per questo team.",
     "backupsOnlyBuild": "Quel server conserva solo backup - non può fare build.",
     "migrationSource": "Quel server è una sorgente di migrazione - esiste solo per importare da un'altra piattaforma.",
@@ -76,7 +76,7 @@
     "imageRef": "Inserisci un riferimento di immagine valido (per esempio nginx:1.27 o ghcr.io/org/app).",
     "repoMissing": "Scegli il repository da cui questa App fa il deploy.",
     "composeMissing": "Incolla il file compose che questa App esegue.",
-    "rootOutsideRepo": "La cartella principale deve essere una cartella dentro il repository, senza \"..\".",
+    "rootOutsideRepo": "La cartella radice deve essere una cartella dentro il repository, senza \"..\".",
     "composeFilePath": "Il file compose deve essere un percorso dentro il repository, come docker-compose.yml o deploy/compose.yaml",
     "dataNotCopied": "I dati di {app} non sono arrivati dalla migrazione - copiali di nuovo, o scegli “Fai comunque il deploy” nella sua pagina, prima di spostarla.",
     "moveWhileBusy": "{app} è occupata con un deploy, una copia dei dati o un ripristino. Aspetta che finisca, poi spostala sull'altro server.",
@@ -101,7 +101,7 @@
     "portAddressFromVariable": "Il servizio `{service}` prende l'indirizzo di una porta da una variabile, quindi {brand} non può sapere se è tuo. Scrivi l'indirizzo per esteso, oppure toglilo."
   },
   "composeArgs": {
-    "tooMany": "Sono {count} argomenti - {max} è il massimo che un avvio accetta.",
+    "tooMany": "Sono {count} argomenti. Puoi aggiungerne al massimo {max}.",
     "flagFirst": "Solo flag aggiuntivi: \"{token}\" non è un flag. {brand} scrive già il comando di avvio, quindi inizia con un flag come --pull.",
     "tooLong": "L'argomento che inizia con \"{start}\" supera i {max} caratteri.",
     "notPlain": "\"{token}\" non è un semplice flag o valore. Scrivili uno per uno, senza virgolette e senza sintassi della shell - il comando viene eseguito direttamente, non in una shell.",
@@ -148,8 +148,8 @@
     "notFound": "Non trovato",
     "undecryptable": "Non è stato possibile decifrare la password salvata per \"{username}\". Imposta una nuova password per questa credenziale.",
     "usernameInvalid": "Il nome utente non può contenere spazi, ':' o ','",
-    "userExists": "Esiste già un utente con quel nome",
-    "renderUndecryptable": "Impossibile preparare la basic auth per l'utente \"{username}\": non è stato possibile decifrare la sua password salvata. Imposta di nuovo le credenziali di basic auth di questa App."
+    "userExists": "Esiste già una credenziale con quel nome utente",
+    "renderUndecryptable": "Impossibile preparare la basic auth per \"{username}\": non è stato possibile decifrare la password salvata. Imposta una nuova password per questa credenziale."
   },
   "traefikLabels": {
     "authorRevoked": "L'account che ha salvato queste label di Traefik non ha più il permesso. Un utente autorizzato deve salvarle di nuovo.",

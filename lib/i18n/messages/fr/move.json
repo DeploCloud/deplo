@@ -13,7 +13,7 @@
     "lead": "Collez le code de transfert qu'il affiche. Rien ne bouge tant que vous ne lancez pas.",
     "addressInfo": "Son adresse https : un transfert transporte chaque secret, il ne passe donc jamais par du http en clair.",
     "address": "Adresse de l'ancien {brand}",
-    "codeInfo": "Sur l'ancien {brand} : Paramètres, Migrations, puis Transférer ce {brand} vers une autre machine.",
+    "codeInfo": "Sur l'ancien {brand} : Paramètres → Plateforme → Migrations, puis Entre {brand}, Ce {brand} vers un autre {brand}.",
     "code": "Code de transfert",
     "connect": "Connecter"
   },
@@ -69,7 +69,7 @@
     "checkAgain": "Vérifier à nouveau",
     "start": "Lancer le transfert",
     "startTitle": "Lancer le transfert ?",
-    "startBody": "Ce {brand} copie tout depuis l'ancien, puis <strong>fait le deploy de chaque App ici</strong>.",
+    "startBody": "Ce {brand} copie tout depuis l'ancien, puis <strong>lance le deploy de chaque App ici</strong>.",
     "startConsequence": "Tout ce qui est sur ce {brand} est remplacé par les données de l'ancien {brand}, et vous vous reconnectez avec votre compte de {url}.",
     "oldHostInfo": "L'ancien {brand} tourne sur ce serveur. Il continue d'y tourner.",
     "oldHost": "Ancien {brand}",
@@ -125,7 +125,7 @@
     "copiedOf": "{copied} sur {total}",
     "skip": "Ignorer",
     "skipTitle": "Ignorer {name} ?",
-    "skipBody": "Le transfert continue sans.",
+    "skipBody": "Le transfert continue sans cela.",
     "skipConsequence": "Il reste en dehors de ce {brand} : ajoutez-le manuellement."
   }
 }

@@ -57,15 +57,15 @@
     },
     "git": {
       "label": "Git",
-      "blurb": "GitLab, Bitbucket, Gitea or any git server."
+      "blurb": "GitLab, Bitbucket, Gitea or any Git server."
     },
     "dockerImage": {
-      "label": "Docker Image",
+      "label": "Docker image",
       "blurb": "Run an image that is already built."
     },
     "compose": {
       "label": "Compose",
-      "blurb": "Bring up a docker-compose stack as written."
+      "blurb": "Run a docker-compose stack as written."
     },
     "upload": {
       "label": "Upload",
@@ -82,13 +82,13 @@
   },
   "details": {
     "deployFrom": "Deploy from {source}",
-    "hostAccess": "This stack reaches the server itself, so it needs the host access permission.",
+    "hostAccess": "This stack reaches the server itself, so it needs the “Bind server folders” permission.",
     "templateIntro": "{brand} sets it up on your server and gives it an address.",
     "skeletonName": "App name",
     "skeletonDescription": "What this app does and what people use it for, in one short line of plain text.",
     "skeletonServer": "main-server",
     "nameLabel": "App name",
-    "nameInfo": "Shown everywhere in {brand}. It also seeds the app's URL, which is frozen after creation.",
+    "nameInfo": "Shown everywhere in {brand}. The app's URL is made from it too, and does not change after creation.",
     "namePlaceholder": "my-app",
     "inputsTitle": "Needed to start",
     "inputsHint": "The App needs these to work. You can change them later in Variables.",
@@ -98,11 +98,11 @@
     "title": "Set up the app",
     "description": "{brand} read your repository. Change anything that looks wrong.",
     "detectedCaption": "Detected in your repository",
-    "detectionPaused": "Detection resumes at {time}, GitHub's limit is used up.",
+    "detectionPaused": "GitHub's limit is used up. Detection resumes at {time}.",
     "buildCommand": "Build command",
-    "buildCommandInfo": "Run to compile the app. Leave it empty and the builder works it out.",
-    "startCommand": "Deploy command",
-    "startCommandInfo": "Run to start your app. Leave it empty and the builder works it out.",
+    "buildCommandInfo": "Builds your app. Leave it empty and the builder works it out.",
+    "startCommand": "Start command",
+    "startCommandInfo": "Starts your app. Leave it empty and the builder works it out.",
     "detectedAtBuild": "Detected at build time",
     "autoDeploy": "Automatic deployments",
     "autoDeployHint": "Deploy on every push to {branch}."
@@ -133,7 +133,7 @@
     "edit": "Edit compose"
   },
   "composeDialog": {
-    "description": "{brand} folds in routing, variables and volumes, then brings this up as written."
+    "description": "{brand} adds routing, variables and volumes, then starts the stack as written."
   },
   "domains": {
     "title": "Domains",
@@ -155,9 +155,9 @@
   },
   "nameClash": {
     "title": "Names already in use",
-    "description": "<strong>{owners}</strong> already answers to these names here, and one network cannot answer to a name twice.",
+    "description": "<strong>{owners}</strong> already uses these names here, and a name can only be used once in a network.",
     "becomes": "becomes",
-    "hint": "Everything in the stack that used a renamed service follows it. Prefer your own names? Cancel and edit the stack under Advanced.",
+    "hint": "Everything in the stack that used a renamed service is updated too. To keep your own names, cancel and edit the stack under Advanced.",
     "rename": "Rename and deploy"
   },
   "card": {
@@ -172,7 +172,7 @@
   "clone": {
     "cloningFrom": "Cloning from {host}",
     "defaultBranch": "default branch",
-    "signInCancelled": "GitHub sign-in was cancelled",
+    "signInCancelled": "GitHub sign-in was canceled",
     "signInFailed": "GitHub sign-in didn't work. Try again.",
     "noDestinations": "Connect GitHub, GitLab, Bitbucket or Gitea so {brand} can create the repository. <link>Connect a Git account</link>",
     "intro": "{brand} creates a repository for you, so every push to it deploys again.",
@@ -188,7 +188,7 @@
     "signIn": "Sign in with GitHub",
     "outdatedApp": "{brand}'s GitHub App on {login} is older than the Deploy button. A new one comes with everything it needs, and your apps move to it.",
     "recreate": "Recreate GitHub App",
-    "unreachable": "Not listed, didn't answer: {list}"
+    "unreachable": "Not listed because they didn't answer: {list}"
   },
   "buildConfig": {
     "method": "Build method",
@@ -201,7 +201,7 @@
     "autoDetected": "(auto-detected)",
     "runtime": "Runtime",
     "nodeVersion": "Node.js version",
-    "nodeVersionInfo": "Pins the Node.js major, kept in sync with the real Node releases. Leave blank to read it from your project.",
+    "nodeVersionInfo": "Pins the major version of Node.js. The list follows the official releases. Leave blank to read it from your project.",
     "nodeVersionPlaceholder": "Default (auto-detect)",
     "containerPort": "Internal port",
     "portInfo": "The port your app listens on. Its domains route here."
@@ -241,9 +241,9 @@
     "onPush": "On push to branch",
     "onTag": "On new tag",
     "submodules": "Include submodules",
-    "submodulesInfo": "Clones nested submodule repos too (<code>git clone --recurse-submodules</code>) from the same git server, so their code is there at build time. Leave off if yours has none",
+    "submodulesInfo": "Also clones nested submodules (<code>git clone --recurse-submodules</code>) from the same Git server, so their code is there at build time. Leave it off if you have none.",
     "submodulesInfoLabel": "What are submodules?",
-    "submodulesHint": "Clone the repository's git submodules.",
+    "submodulesHint": "Clone the repository's Git submodules.",
     "watchPaths": "Watch paths",
     "optional": "(optional)",
     "watchPathsInfo": "Only auto-deploy when a changed file matches one of these globs (one per line). Leave empty to deploy on any change."
@@ -278,8 +278,8 @@
     "provider": "Provider",
     "providerInfo": "Which credentials {brand} clones with. A connected provider also gets you auto-deploy on push; Repository URL clones a public repo.",
     "connectedProviders": "Connected providers",
-    "connectProvider": "Connect a git provider",
-    "manageProviders": "Manage git providers",
+    "connectProvider": "Connect a Git provider",
+    "manageProviders": "Manage Git providers",
     "failing": "This connection stopped working. Replace its token in Settings → Git.",
     "openRepo": "Open repository on {provider}",
     "noRepos": "No repositories this {provider} token can reach.",
@@ -292,7 +292,7 @@
   },
   "repos": {
     "label": "Repository",
-    "info": "Search the repositories this credential can reach. Don't see one? Grant it access on your git provider.",
+    "info": "Search the repositories this credential can reach. Don't see one? Grant it access on your Git provider.",
     "private": "Private",
     "public": "Public",
     "all": "All",
@@ -318,7 +318,7 @@
     "detected": "{count, plural, one {New repository detected} other {New repositories detected}}",
     "hide": "{count, plural, one {Hide this repository} other {Hide these repositories}}",
     "stop": "Stop suggesting repositories",
-    "stopped": "Suggestions are off. Turn them back on in Settings, Git.",
+    "stopped": "Suggestions are off. Turn them back on in Settings → Git.",
     "emptyTitle": "No new repositories",
     "emptyDescription": "Repositories created in the last week show up here.",
     "created": "Created {time} · {branch}"
@@ -330,7 +330,7 @@
   },
   "upload": {
     "art": "An archive dropping into an open tray",
-    "saved": "Archive saved - click Save & Deploy to deploy it",
+    "saved": "Archive saved - click Deploy to put it online",
     "failed": "Upload failed",
     "uploaded": "{size} · uploaded {time}",
     "ready": "{size} · ready to deploy",

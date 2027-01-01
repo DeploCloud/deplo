@@ -32,7 +32,7 @@
     "notRouted": "Questo pannello non è servito tramite un proxy gestito da {brand}. Prima dagli un indirizzo con un dominio, qui sopra.",
     "noDeploHost": "Il server su cui gira {brand} non è ancora aggiunto qui, quindi {brand} non gestisce l'indirizzo del pannello.",
     "noProxy": "{brand} non ha installato il proxy su questo server, quindi non gestisce come viene servito il pannello.",
-    "routeRefused": "Il proxy su questo server ha rifiutato la modifica",
+    "routeRefused": "Il proxy di questo server ha rifiutato la modifica",
     "newAddressRefused": "Il proxy su questo server ha rifiutato il nuovo indirizzo del pannello",
     "fallbackInUse": "{domain} è l'indirizzo del pannello in questo momento. Prima dai un dominio al pannello.",
     "notAdoptable": "Questo pannello è pubblicato da solo, da prima che {brand} potesse gestirlo, e {brand} non sa dove resta in ascolto. Esegui di nuovo l'installer per affidarglielo.",
@@ -46,7 +46,7 @@
     "tokenRefused": "Cloudflare ha rifiutato questo token per il tunnel del pannello. Serve Cloudflare Tunnel: Edit sull'account in cui si trova il tunnel.",
     "noOtherAddress": "Prima dai al pannello un altro indirizzo su cui spostarsi",
     "sameAddress": "{hostname} raggiunge il pannello solo tramite il tunnel. Scegli un altro indirizzo.",
-    "connectTimeout": "Il tunnel non si è collegato a Cloudflare entro un minuto. Verifica che questo server possa raggiungere internet"
+    "connectTimeout": "Il tunnel non si è collegato a Cloudflare entro un minuto. Controlla che questo server possa raggiungere internet"
   },
   "autoUpdates": {
     "hour": "Scegli un'ora tra 00:00 e 23:00.",
@@ -84,7 +84,7 @@
     "updatedMeanwhile": "Qualcuno ha già aggiornato {name} alla {version}. Ricarica la pagina, poi carica di nuovo il file.",
     "notUpdated": "Non è stato possibile aggiornare l'estensione: {error}",
     "developerOnly": "Le estensioni si possono caricare solo in modalità sviluppatore. Un amministratore dell'istanza la attiva in Impostazioni → Piattaforma.",
-    "profileOnly": "{name} è pensata per i provider di hosting: un {brand} per hosting la scarica da solo, quindi non si può caricare.",
+    "profileOnly": "{name} è pensata per i provider di hosting: un {brand} per hosting la scarica automaticamente, quindi non si può caricare.",
     "profileOwned": "{name} fa parte di questo {brand} per hosting: si aggiorna da sola e non si può sostituire né disinstallare.",
     "slugReserved": "Lo slug {slug} è dell'estensione inclusa in questo {brand} per hosting. Dai alla tua un altro slug nel suo manifest.",
     "settingRequired": "Compila {label}: l'estensione ne ha bisogno.",
@@ -94,7 +94,7 @@
     "noPermission": "Non hai il permesso di farlo.",
     "paused": "L'estensione è in pausa dopo errori ripetuti. Riprova più tardi.",
     "busy": "L'estensione ha troppo da fare in questo momento. Riprova tra poco.",
-    "off": "L'estensione è spenta o non è più installata.",
+    "off": "L'estensione è disattivata o non è più installata.",
     "betaInUse": "Prima disinstalla tutte le estensioni: hanno bisogno che resti attiva.",
     "betaProfile": "L'estensione per hosting fa parte di questa istanza e ha bisogno che resti attiva."
   },

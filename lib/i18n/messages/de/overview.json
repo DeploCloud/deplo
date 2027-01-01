@@ -60,7 +60,7 @@
     "ungrouped": "Ohne Gruppe",
     "ungroupedTip": "Zurück auf die oberste Ebene verschieben (ohne Gruppe)",
     "moveInto": "In {name} verschieben",
-    "moveToEnvironment": "In Environment verschieben",
+    "moveToEnvironment": "Ins Environment verschieben",
     "moveToEnvironmentTip": "Diese App in ein anderes Environment dieses Projects verschieben",
     "moveTo": "Nach {name} verschieben",
     "outOfProject": "Aus dem Project",
@@ -70,7 +70,7 @@
     "menu": "App-Menü",
     "deleteTitle": "App löschen?",
     "deleteBody": "Das Löschen entfernt <strong>{name}</strong> endgültig.",
-    "deleteConsequence": "Ihre Daten, jede Kopie, die ein Server davon aufbewahrt hat, Deployments, Domains, Variablen und jedes gespeicherte Backup werden mit gelöscht.",
+    "deleteConsequence": "Auch ihre Daten, Deployments, Domains, Variablen und Backups werden gelöscht, samt jeder Kopie der Daten, die noch auf einem Server liegt.",
     "deleteConfirm": "App löschen",
     "deleted": "App gelöscht",
     "nameLabel": "App-Name",
@@ -132,7 +132,7 @@
     "deleteConfirm": "Project löschen",
     "deleted": "Project gelöscht",
     "migrating": "Wird noch von einer Migration übernommen",
-    "skeletonName": "Name des Projects"
+    "skeletonName": "Project-Name"
   },
   "createProject": {
     "created": "Project erstellt",
@@ -172,7 +172,7 @@
     "add": "Hinzufügen",
     "saving": "Wird gespeichert",
     "deleteTitle": "Environment löschen?",
-    "deleteBody": "Wenn du {name} löschst, werden auch seine Variablen und sein isoliertes Deploy-Ziel gelöscht. Das lässt sich nicht rückgängig machen.",
+    "deleteBody": "Mit {name} werden auch die Variablen gelöscht, Apps und Datenbanken wechseln ins Standard-Environment. Das lässt sich nicht rückgängig machen.",
     "thisEnvironment": "dieses Environment",
     "deleteConfirm": "Environment löschen",
     "deleted": "Environment gelöscht"
@@ -259,7 +259,7 @@
     "outOfProject": "Aus dem Project verschoben"
   },
   "search": {
-    "placeholder": "Apps durchsuchen"
+    "placeholder": "Apps suchen"
   },
   "dropZone": {
     "title": "Zum Deployen ablegen",

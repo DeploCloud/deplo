@@ -492,7 +492,7 @@ test("an admin can't hand out what they don't hold on the node themselves", asyn
           }),
         TEAM_A,
       ),
-    /isn't in this team any more/,
+    /isn't in this team anymore/,
     "a folder they cannot see must answer as one that isn't there",
   );
 

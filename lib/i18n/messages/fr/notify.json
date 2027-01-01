@@ -44,12 +44,12 @@
     },
     "storeUpdated": {
       "title": "{name} a été mise à jour vers {version}",
-      "body": "Elle était en {previous}. Une copie de ses données d'avant est gardée 7 jours : Revenir en arrière dans ses réglages la remet."
+      "body": "Elle était en {previous}. Une copie des données précédentes est gardée 7 jours : pour y revenir, choisissez Revenir en arrière dans les paramètres de l'App."
     },
     "storeUpdateFailed": {
       "title": "La mise à jour de {name} vers {version} a échoué",
       "body": "Elle est de nouveau en {previous}, avec ses données. {error}",
-      "safe": "Les données que {name} avait avant la mise à jour ne sont pas encore revenues. Leur copie est en sécurité : ouvrez ses réglages et choisissez Revenir en arrière.",
+      "safe": "Les données que {name} avait avant la mise à jour ne sont pas encore revenues. Leur copie est en sécurité : ouvrez ses paramètres et choisissez Revenir en arrière.",
       "kept": "Elle est toujours en {previous}. {error}"
     },
     "storeGoBackFailed": {
@@ -71,7 +71,7 @@
     },
     "interrupted": {
       "title": "{count, plural, one {# deploy a été interrompu} other {# deploys ont été interrompus}}",
-      "body": "{brand} a redémarré pendant leur build. Refaites le deploy quand vous êtes prêt."
+      "body": "{brand} a redémarré pendant leur build. Relancez le deploy quand vous êtes prêt."
     }
   },
   "crons": {
@@ -114,7 +114,7 @@
     },
     "done": {
       "title": "Sauvegarde de {label} terminée",
-      "body": "{size} envoyés."
+      "body": "{size} enregistrés."
     },
     "interrupted": {
       "title": "{count, plural, one {# sauvegarde a été interrompue} other {# sauvegardes ont été interrompues}}",
@@ -150,8 +150,8 @@
       "body": "Le serveur n'a pas présenté l'identité à laquelle {brand} fait confiance."
     },
     "agentTooOld": {
-      "title": "{name} est inutilisable tant que son agent du serveur n'est pas mis à jour",
-      "body": "Son agent du serveur est trop ancien pour cette version de {brand}, et la mise à jour a échoué : {error}"
+      "title": "{name} est inutilisable tant que son agent n'est pas mis à jour",
+      "body": "Son agent est trop ancien pour cette version de {brand}, et la mise à jour a échoué : {error}"
     },
     "keyNotRenewed": {
       "title": "Impossible de renouveler la clé de l'agent du serveur sur {name}",
@@ -170,11 +170,11 @@
     "leftovers": "Restes après une suppression",
     "startGivenUp": {
       "title": "{name} n'a pas redémarré",
-      "body": "{brand} a essayé pendant 24 heures de démarrer {name} de {team} sur {server} après la levée de sa suspension, puis a cessé d'essayer. L'arrêt dure jusqu'à ce que quelqu'un le démarre. Dernière erreur : {reason}"
+      "body": "{brand} a essayé pendant 24 heures de démarrer {name} de {team} sur {server} après la levée de sa suspension, puis a cessé d'essayer. L'arrêt dure jusqu'à ce que quelqu'un le démarre. Dernière erreur : {reason}"
     },
     "portsNotMoved": {
       "title": "Ports encore sur {address}",
-      "body": "{brand} a repris {address} sur {server}, mais n'a pas pu en déplacer tous les ports. Elle n'est donnée à personne tant que ces Apps et bases de données ne sont pas de nouveau déployées ou démarrées, ou supprimées."
+      "body": "{brand} a repris {address} sur {server}, mais n'a pas pu en déplacer tous les ports. Elle n'est donnée à personne tant que ces Apps et bases de données n'ont pas un nouveau deploy, ne redémarrent pas ou ne sont pas supprimées."
     }
   },
   "domains": {
@@ -256,11 +256,11 @@
     "poweredBy": "Propulsé par {product}",
     "test": {
       "subject": "E-mail de test de {brand}",
-      "body": "Ceci est un test de {brand}. Si vous le lisez, ses réglages d'e-mail fonctionnent."
+      "body": "Ceci est un test de {brand}. Si vous le lisez, ses paramètres d'e-mail fonctionnent."
     },
     "activation": {
       "subject": "Choisissez votre mot de passe pour {brand}",
-      "body": "Bonjour {name},\n\nVotre compte sur {brand} est prêt. Ouvrez ce lien pour choisir un mot de passe et vous connecter :\n\n{url}\n\nLe lien dure 7 jours et ne fonctionne qu'une fois. S'il ne fonctionne plus, demandez-en un nouveau."
+      "body": "Bonjour {name},\n\nVotre compte sur {brand} est prêt. Ouvrez ce lien pour choisir un mot de passe et vous connecter :\n\n{url}\n\nLe lien dure 7 jours et ne fonctionne qu'une fois. S'il ne fonctionne plus, demandez-en un nouveau."
     }
   },
   "extensions": {
@@ -270,20 +270,20 @@
     },
     "logFull": {
       "title": "Le journal des extensions dépasse 1 Go",
-      "body": "Il ne contient plus que des décisions importantes, que {brand} ne supprime jamais : il continue donc de grandir. Les extensions continuent de fonctionner."
+      "body": "Il ne contient plus que des décisions importantes, que {brand} ne supprime jamais : il continue donc de grandir. Les extensions continuent de fonctionner."
     }
   },
   "teamUsage": {
     "disk": {
       "title": "Votre équipe manque bientôt d'espace disque",
-      "body": "Elle a utilisé au moins 80% de l'espace disque de son offre. Supprimez ce dont vous n'avez plus besoin, ou demandez une offre plus grande."
+      "body": "Elle a utilisé au moins 80 % de l'espace disque de son offre. Supprimez ce dont vous n'avez plus besoin, ou demandez une offre plus grande."
     },
     "backup": {
       "title": "Votre équipe manque bientôt d'espace de sauvegarde",
-      "body": "Elle a utilisé au moins 80% de l'espace de sauvegarde de son offre. Supprimez les sauvegardes dont vous n'avez plus besoin, ou demandez une offre plus grande."
+      "body": "Elle a utilisé au moins 80 % de l'espace de sauvegarde de son offre. Supprimez les sauvegardes dont vous n'avez plus besoin, ou demandez une offre plus grande."
     },
     "limit": {
-      "body": "Elle a utilisé au moins 80% de sa limite de disque. Supprimez ce dont vous n'avez plus besoin, ou demandez-en plus à un administrateur."
+      "body": "Elle a utilisé au moins 80 % de sa limite de disque. Supprimez ce dont vous n'avez plus besoin, ou demandez-en plus à un administrateur."
     }
   }
 }

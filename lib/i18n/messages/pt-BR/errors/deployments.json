@@ -3,13 +3,13 @@
   "previewRebuild": "Um deploy de prévia é refeito a partir da prévia dele",
   "runsNow": "Esta é a versão que a App executa, então ela fica no histórico. Faça outro deploy para excluí-la.",
   "rollback": {
-    "noImage": "Esta App não faz build de uma imagem que {brand} possa rodar de novo, então não tem para onde voltar. Só uma App que faz deploy de um repositório ou de um arquivo enviado pode.",
+    "noImage": "Esta App não faz build de uma imagem que o {brand} possa rodar de novo, então não tem para onde voltar. Só uma App que faz deploy de um repositório ou de um arquivo enviado pode.",
     "productionOnly": "Só é possível voltar para um deploy de produção - a prévia de uma pull request é removida junto com a pull request.",
     "notReady": "Só é possível voltar para um deploy que terminou com sucesso (este está {status, select, queued {na fila} building {fazendo build} error {com erro} canceled {cancelado} other {{status}}}).",
     "isRollback": "Este deploy já é um rollback. Volte para o deploy que fez build da imagem.",
     "alreadyRunning": "A App já está rodando este deploy.",
     "sameCommit": "A App já está rodando este commit.",
-    "noImageLeft": "Este deploy não deixou nenhuma imagem para voltar. Só uma App da qual {brand} faz build - de um repositório ou de um arquivo enviado - pode fazer rollback.",
+    "noImageLeft": "Este deploy não deixou nenhuma imagem para voltar. Só uma App da qual o {brand} faz build - de um repositório ou de um arquivo enviado - pode fazer rollback.",
     "otherServer": "Este deploy rodou em outro servidor, e a imagem dele ficou lá. Só é possível voltar para builds do servidor atual desta App.",
     "imageGone": "A imagem deste deploy não é mais mantida no servidor. {app} mantém {count, plural, one {# rollback} other {# rollbacks}} - aumente isso em Configurações → Deploys para manter mais."
   },
@@ -44,13 +44,13 @@
     "refusal": {
       "previewsOff": "As prévias de pull requests estão desativadas para esta App.",
       "notGithub": "As prévias de pull requests precisam de uma App que faça deploy de um repositório do GitHub.",
-      "forkInlineEnv": "Um fork não pode ter prévia enquanto o arquivo compose desta App tiver valores de ambiente escritos dentro dele. Mova-os para as variáveis da App.",
-      "forkHostReach": "Um fork não pode ter prévia enquanto esta App acessar o servidor (um Bind de uma pasta do servidor, ou uma configuração compose privilegiada).",
+      "forkInlineEnv": "Um fork não pode ter prévia enquanto o arquivo Compose desta App tiver valores de ambiente escritos dentro dele. Mova-os para as variáveis da App.",
+      "forkHostReach": "Um fork não pode ter prévia enquanto esta App acessar o servidor (um Bind de uma pasta do servidor, ou uma configuração do Compose privilegiada).",
       "forkDenied": "Esta pull request vem de um fork, e esta App não faz build de pull requests de forks.",
       "awaitingApproval": "Esta pull request vem de um fork e precisa que um responsável a aprove antes do build.",
       "evicted": "Esta prévia foi parada para ficar dentro do limite de {max} da App. Faça deploy de novo para trazê-la de volta."
     },
-    "needsDomain": "{brand} não conhece o endereço de {server}, então as prévias dele precisam de um domínio das prévias. Defina um nas configurações de prévias da App.",
+    "needsDomain": "O {brand} não conhece o endereço de {server}, então as prévias dele precisam de um domínio das prévias. Defina um nas configurações de prévias da App.",
     "thisServer": "este servidor"
   },
   "hostReachRevoked": "O compose de {app} acessa o servidor, e quem o salvou não tem mais permissão para deixar uma App acessar o servidor. Um administrador restaura isso com “Vincular pastas do servidor” em Configurações → Usuários, ou alguém com essa permissão salva o compose de novo."

@@ -10,10 +10,10 @@
     "picture": "Immagine per {name}"
   },
   "choose": {
-    "title": "Benvenuto in {brand}.",
+    "title": "Benvenuto su {brand}.",
     "lead": "Cosa succede a ciò che {panel} esegue qui?",
     "clean": "Riparti da zero",
-    "cleanBlurb": "{panel} e tutto ciò che contiene vengono eliminati per sempre.",
+    "cleanBlurb": "{panel} e tutte le sue app vengono eliminati per sempre.",
     "migrate": "Porta qui i tuoi dati",
     "migrateBlurb": "Le tue App e i database si spostano qui, poi {panel} se ne va."
   },
@@ -90,7 +90,7 @@
       "urlLabel": "Indirizzo di {brand}",
       "urlInfo": "L'indirizzo su cui apri quel {brand}. I suoi dati arrivano passando da lì, quindi laggiù non si installa nulla.",
       "tokenLabel": "Token API",
-      "tokenInfo": "In quel {brand}: Impostazioni, Token API, limitato a un team, con {permission}. Un token legge un solo team, quindi aggiungine uno per ciascuno.",
+      "tokenInfo": "In quel {brand}: Impostazioni → Token API, limitato a un team, con {permission}. Un token legge un solo team, quindi aggiungine uno per ciascuno.",
       "teamLabel": "team",
       "scanIdle": "Controlla questo {brand}",
       "scanBusy": "Lettura di quel {brand}"
@@ -138,7 +138,7 @@
     "uncovered": "Ancora su quel pannello: {teams}.",
     "bringOver": "Portalo qui",
     "title": "I tuoi Project sono su {brand}",
-    "lead": "Non c'è ancora nessun deploy. Apri un'App, controllala e premi Deploy quando sei pronto a ricevere traffico.",
+    "lead": "Non c'è ancora nessun deploy. Apri un'App, controllala e premi Deploy quando vuoi metterla online qui.",
     "failedTitle": "{count, plural, one {# cosa non è arrivata} other {# cose non sono arrivate}}",
     "failedLead": "Il log dice quali e perché. Sistema il problema e migra di nuovo: ciò che è già arrivato resta.",
     "showLog": "Mostra il log"
@@ -206,7 +206,7 @@
     "noPorts": "Non puoi pubblicare porte, quindi {count, plural, one {# database arriva} other {# database arrivano}} senza accesso pubblico.",
     "portsUnchecked": "{brand} non può controllare le porte su {servers}. Aggiorna lì l'agente del server, o controllale dopo la migrazione.",
     "noServerTitle": "Nessun server su cui fare il deploy",
-    "noServerDescription": "Aggiungi un server in Impostazioni, Server prima di migrare.",
+    "noServerDescription": "Aggiungi un server in Impostazioni → Server prima di migrare.",
     "nothingTitle": "Niente da portare",
     "nothingDescription": "Non ci sono progetti su {panel}, o il token non riesce a vederli.",
     "onPanel": "su {panel}",
@@ -214,7 +214,7 @@
     "teamEmpty": "Niente da portare da questo team.",
     "liveCopySummary": "Lascialo in funzione",
     "liveCopy": "Lascia tutto in funzione su {panel}",
-    "liveCopyHint": "Crea una copia per test o staging. I database arrivano come istantanea, i file vengono copiati mentre le App continuano a scrivere, e cron, backup e deploy al push arrivano spenti. Scegli tu quando passare.",
+    "liveCopyHint": "Crea una copia per test o staging. I database arrivano come istantanea, i file vengono copiati mentre le App continuano a scrivere, e cron, backup e deploy al push arrivano disattivati. Scegli tu quando passare.",
     "stopped": "<n>{count}</n> {count, plural, one {servizio viene fermato su {panel} all'avvio e non viene riavviato.} other {servizi vengono fermati su {panel} all'avvio e non vengono riavviati.}}",
     "replaced": "Già qui: {names}. I dati portati da una migrazione precedente vengono copiati di nuovo e sostituiscono quelli attuali.",
     "replaceTitle": "Sostituire i dati qui?",
@@ -240,7 +240,7 @@
     "checkAgain": "Controlla di nuovo",
     "agentUnreachable": "{brand} non riesce a raggiungere l'agente su questa macchina.",
     "askAdminAddress": "Chiedi a un amministratore dell'istanza di cambiarne l'indirizzo.",
-    "wrongMachine": "Anche una macchina che risponde può essere quella sbagliata. Ogni volume dei servizi che ospita arriverebbe vuoto.",
+    "wrongMachine": "Controlla che sia la macchina giusta. Se è quella sbagliata, i dati arrivano vuoti.",
     "adoptable": "{brand} raggiunge già questa macchina come {name}. Niente da installare.",
     "use": "Usa {name}",
     "register": "Registra",
@@ -283,7 +283,7 @@
     "portTaken": "La porta {port} è occupata su {server}.",
     "expose": "Esponi pubblicamente",
     "hostPortInfo": "La porta del server a cui si collegano i client. Usa una porta libera non privilegiata (1024-65535).",
-    "hostPort": "Porta dell'host"
+    "hostPort": "Porta del server"
   },
   "connect": {
     "viewLogs": "Vedi i log",
@@ -359,7 +359,7 @@
     "unreadableAgain": "{brand} non è riuscito a leggere di nuovo il pannello."
   },
   "run": {
-    "nothingSelected": "Non è selezionato niente, quindi non c'è niente da migrare.",
+    "nothingSelected": "Non è selezionato nulla, quindi non c'è nulla da migrare.",
     "startFailed": "{brand} non è riuscito ad avviare la migrazione.",
     "teamFailed": "{brand} non è riuscito a creare il team.",
     "stopped": "La migrazione è stata fermata. Il suo report è in Migrazioni passate."

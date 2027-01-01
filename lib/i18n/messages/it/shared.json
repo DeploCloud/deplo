@@ -94,7 +94,7 @@
   },
   "networkSweep": {
     "title": "{count, plural, one {# App o database è ancora sulla vecchia rete condivisa} other {# App e database sono ancora sulla vecchia rete condivisa}}",
-    "retrying": "Spostamento di quelli rimanenti",
+    "retrying": "Spostamento delle App e dei database rimanenti",
     "body": "Niente è fermo: continuano a funzionare, e ognuno si sposta al prossimo deploy. Attività dice quali e perché."
   },
   "outsideAccess": {
@@ -240,7 +240,7 @@
     "starting": "Avvio",
     "stopping": "Arresto",
     "restoring": "Ripristino",
-    "provisioning": "Preparazione",
+    "provisioning": "In preparazione",
     "pending": "In attesa",
     "unverified": "Non verificato",
     "blocked": "Da approvare",
@@ -269,7 +269,7 @@
     "crashingCount": "La tua App continua ad andare in crash: si avvia, si ferma e riparte. Si è riavviata {count, plural, one {# volta} other {# volte}}. La scheda Log spiega perché.",
     "nothingRunning": "Il deploy di questa App c'è, ma nessuna sua parte è in esecuzione sul server.",
     "notRunning": "Il deploy di questa App c'è, ma non è in esecuzione sul server. La scheda Log mostra il suo ultimo output.",
-    "unhealthy": "È tutto in esecuzione, ma {names} non supera il controllo di stato - gira, ma non funziona.",
+    "unhealthy": "È tutto in esecuzione, ma {names} non supera il suo health check: è in esecuzione, ma non funziona.",
     "aPartOfIt": "una sua parte",
     "restartsPaused": "{brand} ha riavviato questa App più volte e ancora non risponde, quindi ha smesso di riavviarla. L'App è ancora in esecuzione. La scheda Log spiega perché.",
     "restoring": "{brand} sta ripristinando un backup. L'App è ferma durante la scrittura e si riavvia da sola.",

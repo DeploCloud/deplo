@@ -58,7 +58,7 @@
     }
   },
   "toolbar": {
-    "search": "Buscar servidores",
+    "search": "Pesquisar servidores",
     "team": "Equipe",
     "usedFor": "Usado para"
   },
@@ -71,7 +71,7 @@
     "loadFailed": "Não foi possível carregar as Apps",
     "emptyTitle": "Nada neste servidor",
     "emptyDescription": "Apps e bancos de dados colocados aqui aparecem com o status ao vivo.",
-    "search": "Buscar Apps ou equipes",
+    "search": "Pesquisar Apps ou equipes",
     "facets": {
       "team": "Equipe",
       "status": "Status",
@@ -124,7 +124,7 @@
     "specificDescription": "Só as equipes que você escolher",
     "selected": "{count, plural, one {# equipe selecionada.} other {# equipes selecionadas.}}",
     "noTeams": "Nenhuma equipe para escolher.",
-    "search": "Buscar equipes",
+    "search": "Pesquisar equipes",
     "noMatch": "Nenhuma equipe encontrada"
   },
   "add": {
@@ -189,7 +189,7 @@
     "refresh": "Atualizar",
     "refreshing": "Atualizando",
     "noMatchTitle": "Nenhum servidor correspondente",
-    "noMatchDescription": "Nenhum servidor corresponde à busca e ao filtro atuais."
+    "noMatchDescription": "Nenhum servidor corresponde à pesquisa e ao filtro atuais."
   },
   "menu": {
     "label": "Menu do servidor",
@@ -243,8 +243,8 @@
     "connectedFrom": "Conectado de <mono>{address}</mono>",
     "removing": "O {brand} está removendo o agente do servidor desta máquina.",
     "removeFailed": "O {brand} não conseguiu remover o agente: {error}",
-    "sharedUserIds": "{name} não consegue manter separados os usuários dos contêineres dos clientes, então {brand} não o usa. Adicione-o de novo e aceite isso em Avançado, ou instale-o em uma máquina virtual.",
-    "agentTooOld": "O agente do servidor {name} é antigo demais para dizer se mantém separados os usuários dos contêineres dos clientes, então {brand} não usa esse servidor. Atualize-o primeiro."
+    "sharedUserIds": "{name} não consegue manter separados os usuários dos contêineres dos clientes, então o {brand} não o usa. Adicione-o de novo e aceite isso em Avançado, ou instale-o em uma máquina virtual.",
+    "agentTooOld": "O agente do servidor {name} é antigo demais para dizer se mantém separados os usuários dos contêineres dos clientes, então o {brand} não usa esse servidor. O {brand} o atualiza sozinho."
   },
   "detail": {
     "pageTitle": "{name} · Servidores",
@@ -340,10 +340,10 @@
     "destination": {
       "title": "Remover destino?",
       "description": "Remover <strong>{name}</strong> de {team} também apaga {count, plural, one {# agendamento de backup} other {# agendamentos de backup}}.",
-      "filesDeleted": "Os arquivos de backup também são apagados, e depois nada pode ser restaurado a partir deles.",
+      "filesDeleted": "Os arquivos de backup também são excluídos, e depois disso nada pode ser restaurado a partir deles.",
       "filesStay": "Os arquivos de backup ficam no servidor, e nada no {brand} consegue abri-los de novo.",
       "offline": "O servidor está offline, então os arquivos de backup ficam lá e nada no {brand} consegue abri-los de novo.",
-      "alsoDelete": "Apagar também {count, plural, one {o arquivo de backup} other {os # arquivos de backup}}",
+      "alsoDelete": "Excluir também {count, plural, one {o arquivo de backup} other {os # arquivos de backup}}",
       "confirm": "Remover destino",
       "removed": "Destino removido"
     }
@@ -482,6 +482,6 @@
     "reachable": "Alcançável",
     "closed": "Fechado",
     "passed": "{count, plural, one {# verificação aprovada} other {# verificações aprovadas}}",
-    "freeUsual": "Livre. O servidor sai por ele"
+    "freeUsual": "Livre. É o endereço pelo qual o servidor acessa a internet"
   }
 }

@@ -226,7 +226,7 @@
     "role": {
       "owner": "proprietario",
       "member": "membro",
-      "viewer": "osservatore"
+      "viewer": "lettore"
     },
     "reorder": "Riordina {name}",
     "settingsFor": "Impostazioni di {name}"
@@ -258,18 +258,18 @@
     "restored": "Di nuovo online",
     "lost": "Connessione persa",
     "pausedNote": "· azioni in pausa",
-    "checking": "Verifica",
+    "checking": "Controllo",
     "retry": "Riprova ora"
   },
   "migrationNotice": {
     "title": "Ancora in trasferimento con una migrazione",
-    "description": "Qui non si può cambiare niente finché l'esecuzione non finisce, in Impostazioni → Piattaforma → Migrazioni."
+    "description": "Qui non si può cambiare niente finché la migrazione non finisce. Seguila in Impostazioni → Piattaforma → Migrazioni."
   },
   "migration": {
     "waiting": "Migrazione in attesa",
     "step": "Migrazione {step}/{total}",
     "running": "Migrazione in corso",
-    "notPicked": "Il pannello non ha ancora preso in carico questa migrazione. Parte da sola entro un paio di minuti.",
+    "notPicked": "{brand} non ha ancora avviato questa migrazione. Parte da sola entro un paio di minuti.",
     "copying": "Copia dei dati: {step}",
     "importing": "Importazione: {step}",
     "bringing": "{actor} sta portando una piattaforma in questo team.",

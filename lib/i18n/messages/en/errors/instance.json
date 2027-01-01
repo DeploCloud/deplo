@@ -39,7 +39,7 @@
     "stillOn": "{error}. The panel is still on {address}."
   },
   "tunnel": {
-    "servesPanel": "The panel is served through a Cloudflare Tunnel. Change or turn it off under Advanced, Panel access.",
+    "servesPanel": "The panel is served through a Cloudflare Tunnel. Change it or turn it off under Advanced, Panel access.",
     "servesHttps": "Cloudflare serves the panel's HTTPS through the tunnel, so there is nothing to change here.",
     "noProxy": "{brand} did not install the proxy on this server, so it cannot run a tunnel here.",
     "off": "The panel is not served through a Cloudflare Tunnel",

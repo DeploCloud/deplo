@@ -6,7 +6,7 @@
   "fileIsBinary": "Questo file non è di testo, quindi non si può modificare qui. Resta montato com'è.",
   "fileIsFolder": "Questo percorso è una cartella, non un file. Resta montato com'è.",
   "fileTooLarge": "Questo file è troppo grande per modificarlo qui (massimo 1 MiB). Resta montato com'è.",
-  "fileUnwritable": "Questo percorso non si può scrivere da qui. Resta montato com'è.",
+  "fileUnwritable": "Da qui non è possibile scrivere in questo percorso. Resta montato com'è.",
   "githubHourlyLimit": "Il limite orario di GitHub è esaurito. Riprova tra {time}.",
   "healthCommandMissing": "Indica il comando da eseguire, o passa a un controllo HTTP.",
   "healthPathRelative": "Il percorso deve iniziare con una barra.",

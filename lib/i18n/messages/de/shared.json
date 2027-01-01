@@ -94,7 +94,7 @@
   },
   "networkSweep": {
     "title": "{count, plural, one {# App oder Datenbank ist noch im alten gemeinsamen Netzwerk} other {# Apps und Datenbanken sind noch im alten gemeinsamen Netzwerk}}",
-    "retrying": "Die übrigen Stacks werden verschoben",
+    "retrying": "Die übrigen Apps und Datenbanken werden verschoben",
     "body": "Nichts ist ausgefallen: Sie laufen weiter, und jede zieht beim nächsten Deployment um. Unter Aktivität steht, welche und warum."
   },
   "outsideAccess": {
@@ -222,7 +222,7 @@
     "description": "Dein Konto und dein Team sind bereit. Deploye deine erste App, wann immer du willst.",
     "discord": "Tritt unserem Discord bei",
     "discordHint": "Hilfe und Neuigkeiten aus der Community.",
-    "twoFactor": "2FA einschalten",
+    "twoFactor": "2FA aktivieren",
     "twoFactorHint": "Beim Anmelden einen zweiten Schritt verlangen.",
     "docs": "Dokumentation lesen",
     "start": "Loslegen"
@@ -269,7 +269,7 @@
     "crashingCount": "Deine App stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Sie wurde {count, plural, other {# Mal}} neu gestartet. Der Tab Logs zeigt, warum.",
     "nothingRunning": "Diese App ist deployt, aber nichts davon läuft auf ihrem Server.",
     "notRunning": "Diese App ist deployt, läuft aber nicht auf ihrem Server. Der Tab Logs zeigt ihre letzte Ausgabe.",
-    "unhealthy": "Alles läuft, aber {names} besteht die Zustandsprüfung nicht - gestartet, aber nicht funktionsfähig.",
+    "unhealthy": "Alles läuft, aber {names} besteht den Health-Check nicht - gestartet, aber nicht funktionsfähig.",
     "aPartOfIt": "ein Teil davon",
     "restartsPaused": "{brand} hat diese App mehrmals neu gestartet und sie antwortet immer noch nicht, daher gibt es keine weiteren Neustarts. Die App läuft weiter. Der Tab Logs zeigt, warum.",
     "restoring": "{brand} spielt ein Backup ein. Die App ist offline, solange es geschrieben wird, und startet danach von selbst wieder.",

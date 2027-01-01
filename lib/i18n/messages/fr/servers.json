@@ -1,6 +1,6 @@
 {
   "agentUpdate": {
-    "reinstall": "Inutilisable - réinstallez son agent du serveur",
+    "reinstall": "Inutilisable - réinstallez son agent",
     "unlinked": "Inutilisable - pas encore connecté à {brand}",
     "unusable": "Inutilisable - {state}",
     "updating": "{brand} le met à jour",
@@ -14,8 +14,8 @@
     "retry": "Réessayer maintenant",
     "banner": {
       "one": {
-        "updatable": "{name} est inutilisable tant que son agent du serveur n'est pas mis à jour.",
-        "reinstall": "{name} est inutilisable tant que son agent du serveur n'est pas réinstallé.",
+        "updatable": "{name} est inutilisable tant que son agent n'est pas mis à jour.",
+        "reinstall": "{name} est inutilisable tant que son agent n'est pas réinstallé.",
         "unlinked": "{name} ne s'est pas encore connecté à {brand}."
       },
       "manyUnlinked": "{count} serveurs ne se sont pas encore connectés à {brand}.",
@@ -40,7 +40,7 @@
     },
     "import": {
       "label": "Source de la migration",
-      "title": "L'hôte d'une autre plateforme. {brand} y a installé son agent du serveur pour lire les données importées, et le retire une fois la migration terminée."
+      "title": "L'hôte d'une autre plateforme. {brand} y a installé son agent pour lire les données importées, et le retire une fois la migration terminée."
     }
   },
   "roles": {
@@ -74,11 +74,11 @@
     "search": "Rechercher des Apps ou des équipes",
     "facets": {
       "team": "Équipe",
-      "status": "État",
+      "status": "Statut",
       "type": "Type"
     },
     "statuses": {
-      "running": "En cours",
+      "running": "En cours d'exécution",
       "stopped": "Arrêté",
       "failing": "En échec"
     },
@@ -91,7 +91,7 @@
       "type": "Type",
       "team": "Équipe",
       "project": "Project",
-      "status": "État",
+      "status": "Statut",
       "cpu": "CPU",
       "memory": "Mémoire",
       "restarts": "Redémarrages"
@@ -117,9 +117,9 @@
   },
   "teamAccess": {
     "label": "Accès des équipes",
-    "info": "Les équipes autorisées à faire un deploy sur ce serveur.",
+    "info": "Les équipes autorisées à lancer un deploy sur ce serveur.",
     "allTeams": "Toutes les équipes",
-    "allDescription": "Chaque équipe peut faire un deploy ici",
+    "allDescription": "Chaque équipe peut lancer un deploy ici",
     "specificTeams": "Équipes précises",
     "specificDescription": "Seulement les équipes que vous choisissez",
     "selected": "{count, plural, one {# équipe sélectionnée.} other {# équipes sélectionnées.}}",
@@ -130,8 +130,8 @@
   "add": {
     "trigger": "Ajouter",
     "title": "Ajouter un serveur",
-    "commandDescription": "Exécutez-la une fois sur le serveur. L'agent du serveur s'installe tout seul et se connecte.",
-    "description": "Nommez-le, puis exécutez-y la commande d'installation. Il se connecte à {brand} tout seul, aucune adresse à saisir.",
+    "commandDescription": "Exécutez-la une fois sur le serveur. L'agent du serveur s'installe automatiquement et se connecte.",
+    "description": "Nommez-le, puis exécutez-y la commande d'installation. Il se connecte à {brand} automatiquement, aucune adresse à saisir.",
     "commandLabel": "Commande d'installation (affichée une fois)",
     "commandNote": "La commande contient un jeton à usage unique qui expire au bout d'une heure environ. Elle n'est affichée que maintenant ; si vous la perdez, générez-en une autre depuis le menu du serveur.",
     "httpWarning": "Ce panneau est sur une adresse http, donc l'installateur se télécharge par une connexion non chiffrée. Donnez à {brand} un domaine en HTTPS avant d'ajouter des serveurs via un réseau non fiable.",
@@ -200,11 +200,11 @@
   "agent": {
     "tooOld": "Agent trop ancien",
     "version": "agent v{version}",
-    "updateTip": "Ce {brand} utilise l'agent v{expected}. {brand} met ce serveur à jour tout seul.",
+    "updateTip": "Ce {brand} utilise l'agent v{expected}. {brand} met ce serveur à jour automatiquement.",
     "noVersion": "Aucune version de l'agent signalée pour l'instant.",
     "unknown": "agent -",
-    "tooOldTip": "Ce serveur est en cours de mise à jour. {brand} réessaie tout seul ; un administrateur de l'instance peut réessayer maintenant.",
-    "reinstallTip": "Ce serveur est inutilisable tant que son agent du serveur n'est pas réinstallé. Un administrateur de l'instance peut le faire depuis l'onglet Avancé du serveur.",
+    "tooOldTip": "Ce serveur est en cours de mise à jour. {brand} réessaie automatiquement ; un administrateur de l'instance peut réessayer maintenant.",
+    "reinstallTip": "Ce serveur est inutilisable tant que son agent n'est pas réinstallé. Un administrateur de l'instance peut le faire depuis l'onglet Avancé du serveur.",
     "cantReachTip": "Ce serveur ne parvient pas à joindre {brand}. Vérifiez qu'il est connecté à internet.",
     "cantReachAtTip": "Ce serveur ne parvient pas à joindre {brand} à {host}. Vérifiez qu'il est connecté à internet."
   },
@@ -235,16 +235,16 @@
   },
   "card": {
     "hostTitle": "Ce serveur exécute aussi {brand} lui-même. Le retirer arrête {brand}.",
-    "accessTitle": "Les équipes qui peuvent faire un deploy sur ce serveur",
+    "accessTitle": "Les équipes qui peuvent lancer un deploy sur ce serveur",
     "notInstalled": "Pas encore installé",
     "lastAnswered": "Dernière réponse {ago}",
     "notChecked": "Pas encore vérifié",
     "manage": "Gérer {name}",
     "connectedFrom": "Connecté depuis <mono>{address}</mono>",
-    "removing": "{brand} retire son agent du serveur de cette machine.",
+    "removing": "{brand} retire son agent de cette machine.",
     "removeFailed": "{brand} n'a pas pu retirer son agent : {error}",
     "sharedUserIds": "{name} ne peut pas séparer les utilisateurs des conteneurs des clients, donc {brand} ne l'utilise pas. Ajoutez-le à nouveau et acceptez-le dans Avancé, ou installez-le sur une machine virtuelle.",
-    "agentTooOld": "L'agent du serveur {name} est trop ancien pour dire s'il sépare les utilisateurs des conteneurs des clients, donc {brand} n'utilise pas ce serveur. Mettez-le à jour d'abord."
+    "agentTooOld": "L'agent du serveur {name} est trop ancien pour dire s'il sépare les utilisateurs des conteneurs des clients, donc {brand} n'utilise pas ce serveur. {brand} le met à jour automatiquement."
   },
   "detail": {
     "pageTitle": "{name} · Serveurs",
@@ -265,7 +265,7 @@
   },
   "install": {
     "title": "Commande d'installation pour {name}",
-    "description": "Exécutez-la une fois sur le serveur. Elle installe l'agent du serveur, qui <strong>se connecte à {brand} tout seul</strong>.",
+    "description": "Exécutez-la une fois sur le serveur. Elle installe l'agent du serveur, qui <strong>se connecte à {brand} automatiquement</strong>.",
     "note": "La commande contient un jeton à usage unique qui expire au bout d'une heure environ. Si vous la perdez, obtenez-en une autre depuis le menu de ce serveur."
   },
   "clock": {
@@ -303,7 +303,7 @@
       "panelTitle": "Redémarrer {brand} ?",
       "workloads": "Chaque App et base de données de ce serveur est arrêtée puis relancée, une à la fois. <strong>Chacune est brièvement injoignable.</strong>",
       "traefik": "<strong>Tous les sites de ce serveur sont injoignables</strong> pendant les quelques secondes où Traefik redémarre. Vos Apps continuent de tourner.",
-      "panel": "Ce tableau de bord disparaît quelques secondes et revient tout seul. <strong>Vos Apps et bases de données continuent de servir le trafic.</strong>"
+      "panel": "Ce tableau de bord disparaît quelques secondes et revient automatiquement. <strong>Vos Apps et bases de données continuent de servir le trafic.</strong>"
     },
     "report": {
       "failed": "{restarted} redémarrés ; {failed} en échec : {list}",
@@ -315,7 +315,7 @@
   "remove": {
     "removed": "{name} retiré - nettoyez maintenant l'hôte",
     "finishTitle": "Terminer le nettoyage sur {name}",
-    "finishDescription": "{brand} ne fait plus confiance à ce serveur, mais <strong>son agent du serveur tourne encore là-bas</strong>. Exécutez ceci sur l'hôte, en root.",
+    "finishDescription": "{brand} ne fait plus confiance à ce serveur, mais <strong>son agent tourne encore là-bas</strong>. Exécutez ceci sur l'hôte, en root.",
     "uninstallLabel": "Commande de désinstallation",
     "uninstallNote": "Retire l'agent du serveur, ses certificats, le conteneur <code>{proxy}</code> et le réseau de {brand}. <strong>Vos données sont conservées</strong> - ajoutez <code>{flag}</code> pour les supprimer aussi, définitivement.",
     "rowHost": "Le serveur qui exécute {brand} ne peut pas être retiré.",
@@ -352,7 +352,7 @@
     "problems": {
       "noName": "Le serveur a besoin d'un nom",
       "noConcurrency": "Choisissez combien de deploys tournent en même temps",
-      "noTeam": "Choisissez au moins une équipe qui peut faire un deploy ici",
+      "noTeam": "Choisissez au moins une équipe qui peut lancer un deploy ici",
       "noAddress": "Saisissez l'adresse vers laquelle pointent les domaines gratuits"
     },
     "sections": {
@@ -366,7 +366,7 @@
       "info": "Seulement le nom affiché dans {brand}. La machine garde le sien."
     },
     "access": {
-      "title": "Qui peut faire un deploy"
+      "title": "Qui peut lancer un deploy"
     },
     "role": {
       "title": "Type de serveur",
@@ -386,7 +386,7 @@
     },
     "address": {
       "title": "Les domaines gratuits pointent vers",
-      "info": "Choisissez IPv6 quand les visiteurs n'atteignent ce serveur qu'en IPv6, ou saisissez l'adresse quand il est derrière un routeur.",
+      "info": "Choisissez IPv6 quand les visiteurs ne joignent ce serveur qu'en IPv6, ou saisissez l'adresse quand il est derrière un routeur.",
       "automatic": "{family} automatique",
       "notFound": "introuvable",
       "checking": "vérification",
@@ -421,7 +421,7 @@
     "upToDate": "À jour",
     "details": "Détails",
     "role": "Type",
-    "access": "Qui peut faire un deploy",
+    "access": "Qui peut lancer un deploy",
     "agent": "Agent du serveur",
     "system": "Système",
     "processor": "Processeur",
@@ -473,15 +473,15 @@
     "noHistory": "Aucune adresse n'a encore été donnée à une équipe. Cet historique est conservé 24 mois.",
     "heldSince": "Depuis le {from}",
     "heldFromTo": "Du {from} au {to}",
-    "checkTitle": "Ce que les Apps des clients atteignent",
+    "checkTitle": "Ce que les Apps des clients peuvent joindre",
     "checkDescription": "Chargement de la dernière vérification.",
     "notChecked": "Pas encore vérifié.",
-    "findings": "Vérifié {when} : {count, plural, one {# cible répond} other {# cibles répondent}} alors que les Apps des clients ne devraient pas les atteindre.",
-    "noFindings": "Vérifié {when} : les Apps des clients n'atteignent rien qu'elles ne devraient pas.",
+    "findings": "Vérifié {when} : {count, plural, one {# cible répond} other {# cibles répondent}} alors que les Apps des clients ne devraient pas pouvoir les joindre.",
+    "noFindings": "Vérifié {when} : les Apps des clients ne joignent rien d'interdit.",
     "checkAgain": "Vérifier à nouveau",
     "reachable": "Joignable",
     "closed": "Fermé",
     "passed": "{count, plural, one {# vérification réussie} other {# vérifications réussies}}",
-    "freeUsual": "Libre. Le serveur sort par elle"
+    "freeUsual": "Libre. C'est l'adresse par laquelle le serveur accède à internet"
   }
 }

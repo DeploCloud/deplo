@@ -1,23 +1,23 @@
 {
   "notFound": "Migration nicht gefunden",
   "alreadyRunning": "{actor} hat in diesem Team schon eine laufende Migration. Warte, bis sie fertig ist, oder stoppe sie unter Einstellungen → Plattform → Migrationen.",
-  "alreadyReverted": "Dieser Import wurde schon wieder zurückgenommen.",
+  "alreadyReverted": "Diese Migration wurde bereits rückgängig gemacht.",
   "privateAddress": "Nur ein Instanz-Admin kann {brand} auf eine private Adresse richten",
   "apiKeyMissing": "Füge den API-Schlüssel des Panels ein",
-  "runNotInTeam": "Dieser Importlauf gehört nicht zu diesem Team.",
+  "runNotInTeam": "Diese Migration gehört nicht zu diesem Team.",
   "projectGone": "Dieses Project ist nicht mehr auf der Quellinstanz.",
   "serverNotInTeam": "Dieser Server ist für dieses Team nicht verfügbar.",
   "panelSilent": "{panel} hat diesmal für {service} nicht geantwortet. Nichts wurde kopiert und hier hat sich nichts geändert - führe die Kopie erneut aus.",
   "serviceGone": "Dieser Dienst ist nicht mehr auf der {panel}-Instanz.",
   "nothingLanded": "Dieser Import hat für {service} nichts angelegt, also gibt es hier nichts, wohin seine Daten kopiert werden können. Importiere zuerst seine Konfiguration.",
   "stillMigrating": "{name} wird noch von einer Migration übernommen. Warte, bis sie fertig ist, oder stoppe sie unter Einstellungen → Plattform → Migrationen - bis dahin schreibt die Migration {what, select, app {diese App} database {diese Datenbank} project {dieses Project} environment {dieses Environment} other {dieses {what}}}.",
-  "dataNotCopied": "Die Daten von {name} sind nicht angekommen: {error}. Wenn du es jetzt startest, läuft es mit leerem Speicher. Hol die Daten selbst rüber, oder wähle auf seiner Seite \"Trotzdem deployen\", um es ohne sie zu starten.",
+  "dataNotCopied": "Die Daten von {name} sind nicht angekommen: {error}. Wenn du es jetzt startest, läuft es mit leerem Speicher. Hol die Daten selbst rüber, oder wähle auf seiner Seite „Trotzdem deployen“, um es ohne sie zu starten.",
   "start": {
     "nothingSelected": "Nichts ist ausgewählt, also gibt es nichts zu migrieren.",
     "liveCopyDeploOnly": "Eine Kopie, bei der die Quelle weiterläuft, gibt es nur beim Umzug von einem anderen {brand}.",
     "queuedNothingSelected": "Ein Team in der Warteschlange hat nichts zum Migrieren ausgewählt.",
     "cannotCreateProjects": "Du kannst in einem der gewählten Teams keine Projects anlegen.",
-    "queuedTeamName": "Ein Team in der Warteschlange braucht einen Namen, unter dem es ankommt."
+    "queuedTeamName": "Gib dem neuen Team einer Migration in der Warteschlange einen Namen."
   },
   "source": {
     "cannotMove": "Du kannst eine Migrationsquelle nicht aus diesem Team verschieben.",
@@ -38,7 +38,7 @@
   "deplo": {
     "serviceGone": "Dieser Dienst ist nicht mehr auf dem {brand}, von dem du umziehst.",
     "cannotStop": "Dieses Token kann nicht stoppen, was es umziehen würde (ihm fehlt {missing, select, apps {Apps starten & stoppen} databases {Datenbanken starten & stoppen} other {Apps starten & stoppen und Datenbanken starten & stoppen}}), und die Kopie stoppt jeden Dienst, bevor sie seine Daten liest. {recipe}",
-    "tokenRecipe": "Erstelle eins in diesem {brand} unter Einstellungen, API-Tokens, beschränkt auf das Team, das du umziehst, mit Geheime Werte anzeigen, Apps starten & stoppen und Datenbanken starten & stoppen.",
+    "tokenRecipe": "Erstelle eins in diesem {brand} unter Einstellungen → API-Tokens, beschränkt auf das Team, das du umziehst, mit Geheime Werte anzeigen, Apps starten & stoppen und Datenbanken starten & stoppen.",
     "tokenRefused": "Dieses {brand} hat das Token abgelehnt. Es ist vielleicht abgelaufen oder widerrufen. {recipe}",
     "tokenRefusedSaid": "Dieses {brand} hat das Token abgelehnt ({said}). Es ist vielleicht abgelaufen oder widerrufen. {recipe}",
     "answered": "Dieses {brand} hat mit {status} geantwortet",

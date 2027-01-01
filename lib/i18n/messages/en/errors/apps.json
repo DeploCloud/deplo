@@ -2,7 +2,7 @@
   "notFound": "App not found",
   "beingDeleted": "This app is being deleted",
   "createdUnfinished": "{app} was created, but not everything was set up: {error}",
-  "notSuspended": "This App is not suspended.",
+  "notSuspended": "This app is not suspended.",
   "name": {
     "required": "App name is required.",
     "tooLong": "App name must be {max} characters or fewer."
@@ -21,7 +21,7 @@
   "server": {
     "notInTeam": "That server isn't available to this team.",
     "noApps": "That server doesn't run apps.",
-    "noneAvailable": "No server available - add a server from Settings, Servers and run its install command first.",
+    "noneAvailable": "No server available - add a server in Settings → Servers and run its install command first.",
     "buildServerNotInTeam": "That build server isn't available to this team.",
     "backupsOnlyBuild": "That server holds backups only - it has no Docker to build with.",
     "migrationSource": "That server is a migration source - it only exists to import from another platform.",
@@ -48,7 +48,7 @@
     "tooMany": "An app can publish at most {max} ports.",
     "composeOwns": "A compose stack publishes its ports in its own compose file.",
     "taken": "Port {port} is already published on this server. Pick a different one.",
-    "needsDedicatedIp": "Ports need an address of your own. Ask your provider for a dedicated IP, then this App can publish them on it."
+    "needsDedicatedIp": "Publishing ports needs a dedicated IP. Ask your provider for one, then this app can publish them on it."
   },
   "resources": {
     "wholeNumber": "{label} must be a whole number.",
@@ -66,21 +66,21 @@
       "cpuShares": "CPU shares",
       "pidsLimit": "Process limit",
       "shmSizeMb": "Shared memory",
-      "storageGb": "Disk limit",
-      "nofile": "Open-files limit",
-      "nproc": "Process (ulimit) limit",
-      "oomScoreAdj": "OOM score adjust"
+      "storageGb": "Disk quota",
+      "nofile": "Open files",
+      "nproc": "User processes",
+      "oomScoreAdj": "OOM priority"
     }
   },
   "source": {
     "imageRef": "Enter a valid image reference (e.g. nginx:1.27 or ghcr.io/org/app@sha256:…).",
-    "repoMissing": "Choose the repository this App deploys from.",
-    "composeMissing": "Paste the compose file this App runs.",
+    "repoMissing": "Choose the repository this app deploys from.",
+    "composeMissing": "Paste the compose file this app runs.",
     "rootOutsideRepo": "The root directory must be a folder inside the repository, without \"..\".",
     "composeFilePath": "The compose file must be a path inside the repository, like docker-compose.yml or deploy/compose.yaml",
     "dataNotCopied": "{app}'s data did not come across from its migration - copy it again, or choose \"Deploy anyway\" on its page, before moving it.",
     "moveWhileBusy": "{app} is busy with a deploy, a data copy or a restore. Wait until it finishes, then move it to the other server.",
-    "portTaken": "Port {port} is already published on {server}. Change it under Ports first, or pick another server.",
+    "portTaken": "Port {port} is already published on {server}. Change it under Published ports first, or pick another server.",
     "thatServer": "that server",
     "moveDeployFailed": "The move was saved, but starting the initial deploy on the new server failed ({error}). Trigger a production deploy to complete the move and migrate the data."
   },
@@ -96,21 +96,21 @@
     "reservedName": "`{name}` is a name {brand}'s own infrastructure answers to, and the proxy resolves it from inside your network - two containers claiming one name split the traffic between them. Rename the service, or its `hostname:` if that is what this names.",
     "hostnameFromVariable": "`hostname` on service `{service}` is filled in from a variable, so {brand} cannot tell which name that container answers to on its network. Write the value in the compose file.",
     "swappableEnvFile": "Service `{service}` reads its env file `{file}` from `./{folder}`, which service `{writer}` can write to, so a container could swap that file for a link to a secret on the server. Mount that folder read-only (`:ro`), or keep the env file outside it.",
-    "portNeedsDedicatedIp": "Service `{service}` publishes a port, and ports need an address of your own. Ask your provider for a dedicated IP.",
+    "portNeedsDedicatedIp": "Service `{service}` publishes a port, and that needs a dedicated IP. Ask your provider for one.",
     "portAddressNotYours": "Service `{service}` publishes a port on {address}, which is not one of your team's addresses. Leave the address out and {brand} uses yours.",
     "portAddressFromVariable": "Service `{service}` takes the address of a port from a variable, so {brand} cannot tell whether it is yours. Write the address out, or leave it out."
   },
   "composeArgs": {
-    "tooMany": "That is {count} arguments - {max} is the most a bring-up can take.",
+    "tooMany": "That is {count} arguments. The most you can add is {max}.",
     "flagFirst": "Extra flags only: \"{token}\" isn't one. {brand} already supplies \"docker compose … up -d\", so start with a flag like --pull.",
     "tooLong": "\"{start}…\" is longer than {max} characters.",
     "notPlain": "\"{token}\" isn't a plain flag or value. Write each one separately, with no quotes, and no shell syntax - the command is run directly, not through a shell.",
-    "reserved": "\"{name}\" is {brand}'s to set - it decides which stack comes up.",
+    "reserved": "{brand} sets \"{name}\" itself - it decides which stack comes up.",
     "unknownFlag": "\"{name}\" isn't a flag of compose up. Write each flag in full, like --wait or --timeout=60."
   },
   "replicas": {
     "range": "Replicas must be a whole number from 1 to {max}",
-    "keepsData": "An App that keeps data on its own disk runs one copy. Keep the data in a database to run more.",
+    "keepsData": "An app that keeps data on its own disk runs one copy. Keep the data in a database to run more.",
     "composeOwns": "A compose stack sets replicas in its own YAML",
     "stickyNeedsMore": "Sticky sessions need more than one replica"
   },
@@ -137,7 +137,7 @@
     "nameClash": "The volume name \"{name}\" clashes with another app's storage. Pick a different name."
   },
   "files": {
-    "envFile": "The .env file is written by {brand} from the app's variables - edit those in Environment.",
+    "envFile": "The .env file is written by {brand} from the app's variables - edit those under Environment.",
     "traversal": "Path traversal is not allowed",
     "tooLarge": "File is too large to save (1 MiB max)",
     "serverSilent": "The server that runs this app didn't answer, so {brand} couldn't read this file. It may be offline.",
@@ -148,12 +148,12 @@
     "notFound": "Not found",
     "undecryptable": "The stored password for \"{username}\" could not be decrypted. Set a new password for this credential.",
     "usernameInvalid": "Username can't contain spaces, ':' or ','",
-    "userExists": "A user with that name already exists",
-    "renderUndecryptable": "Cannot render basic-auth for user \"{username}\": its stored password could not be decrypted. Re-set the basic-auth credentials for this app."
+    "userExists": "A credential with that username already exists",
+    "renderUndecryptable": "Cannot set up basic auth for \"{username}\": the stored password could not be decrypted. Set a new password for this credential."
   },
   "traefikLabels": {
     "authorRevoked": "The account that saved these Traefik labels no longer has permission. An authorized user must save them again.",
-    "composeOwns": "Edit Traefik labels in this app's Compose file"
+    "composeOwns": "Edit Traefik labels in this app's compose file"
   },
   "transfer": {
     "previewServerClosed": "{team} can't use the server this app's previews run on ({server}). Set previews to run on the app's own server first."
@@ -167,7 +167,7 @@
     "signedInAsOther": "You're signed in to GitHub as {login}, not {account}. Sign in as {account} to create a repository there.",
     "copyFailed": "{brand} created {url} but couldn't copy the code into it ({error}). Delete that repository on GitHub, then try again.",
     "providerCantCreate": "{brand} can't create repositories on a plain {provider} server.",
-    "ownerGone": "That account or group isn't available any more.",
+    "ownerGone": "That account or group is no longer available.",
     "notPublicRepo": "This link doesn't point at a public GitHub or GitLab repository.",
     "destinationMissing": "Pick where to create the repository.",
     "repoName": {
@@ -177,27 +177,27 @@
     }
   },
   "suspended": {
-    "readOnly": "This App is suspended, so it can't be changed. Its backups can still be downloaded."
+    "readOnly": "This app is suspended, so it can't be changed. Its backups can still be downloaded."
   },
   "closing": {
-    "cancelFirst": "This App is closing. Cancel the closure before reactivating it."
+    "cancelFirst": "This app is closing. Cancel the closure before reactivating it."
   },
   "store": {
     "catalogSilent": "The App Store didn't answer. Try again in a moment.",
     "untrusted": "This version of {app} isn't signed by the App Store, so {brand} won't install it.",
     "releaseGone": "That version of {app} isn't in the App Store.",
-    "managed": "{brand} keeps this App updated from the App Store, so its source cannot be changed. Choose Customize in its settings to change it yourself.",
+    "managed": "{brand} keeps this app updated from the App Store, so its source cannot be changed. Choose Customize in its settings to change it yourself.",
     "updating": "{name} is being updated. Wait for the update to finish.",
     "needsNewerDeplo": "This version of {app} needs a newer {brand}. Update {brand} first.",
-    "notManaged": "{brand} doesn't keep this App updated from the App Store.",
-    "noMatch": "This App isn't an unchanged version from the App Store, so {brand} can't keep it updated.",
-    "upToDate": "This App is already up to date.",
+    "notManaged": "{brand} doesn't keep this app updated from the App Store.",
+    "noMatch": "This app isn't an unchanged version from the App Store, so {brand} can't keep it updated.",
+    "upToDate": "This app is already up to date.",
     "nothingToGoBack": "There is no copy of an earlier version to go back to.",
-    "composeHidden": "{brand} looks after this App's source, so it isn't shown.",
-    "versionMissing": "The App Store is missing a version between this one and the newest, so this App can't be updated yet. Try again later.",
+    "composeHidden": "{brand} looks after this app's source, so it isn't shown.",
+    "versionMissing": "The App Store is missing a version between this one and the newest, so this app can't be updated yet. Try again later.",
     "busy": "{name} is busy with something else. Wait for it to finish, then try again.",
     "goBackFirst": "The data from before the last update isn't back yet. Choose Go back first.",
-    "variableUnknown": "The new version needs the variable {name}, and {brand} can't work out its value. Add {name} in Variables, then try again.",
+    "variableUnknown": "The new version needs the variable {name}, and {brand} can't work out its value. Add {name} under Environment, then try again.",
     "copyFailed": "The copy of its data could not be made: {error}",
     "deployFailed": "The deploy of version {version} failed. Its log says why.",
     "stepFailed": "A step of the update failed in {part}: {error}",

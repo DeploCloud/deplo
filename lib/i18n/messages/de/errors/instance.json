@@ -7,11 +7,11 @@
     "runningBy": "{brand} aktualisiert bereits auf {kind, select, commit {Commit {ref}} other {v{ref}}}, gestartet von {actor}. Warte, bis das abgeschlossen ist.",
     "hostNotServer": "Die Maschine, auf der {brand} läuft, ist keiner seiner Server, daher kann {brand} sich hier nicht selbst aktualisieren.",
     "startFailed": "{brand} konnte das Update nicht starten",
-    "startFailedHere": "{brand} konnte das Update auf diesem Host nicht starten"
+    "startFailedHere": "{brand} konnte das Update auf diesem Server nicht starten"
   },
   "developerMode": {
     "needsCanary": "Der Entwicklermodus braucht zuerst aktivierte Canary-Versionen.",
-    "branchInvalid": "\"{branch}\" ist kein Branch-Name.",
+    "branchInvalid": "„{branch}“ ist kein Branch-Name.",
     "off": "Der Entwicklermodus ist aus.",
     "branchMissing": "{repo} hat keinen Branch namens {branch}."
   },
@@ -22,11 +22,11 @@
     "days": "Für 30, 90 oder 180 Tage ignorieren"
   },
   "panelAddress": {
-    "notAddress": "\"{raw}\" ist keine Adresse. Nutze eine Domain wie deplo.example.com",
+    "notAddress": "„{raw}“ ist keine Adresse. Nutze eine Domain wie deplo.example.com",
     "credentials": "Die Panel-Adresse darf keinen Benutzernamen und kein Passwort enthalten",
     "path": "Die Panel-Adresse ist ein Host, ohne Pfad dahinter",
     "ip": "Die Panel-Adresse ist ein Domainname, keine IP-Adresse. {brand} erzeugt dir einen, wenn du keinen hast.",
-    "hostname": "\"{host}\" ist kein gültiger Hostname"
+    "hostname": "„{host}“ ist kein gültiger Hostname"
   },
   "panel": {
     "notRouted": "Dieses Panel wird nicht über einen Proxy ausgeliefert, den {brand} verwaltet. Gib ihm zuerst oben eine Adresse mit Domain.",
@@ -35,7 +35,7 @@
     "routeRefused": "Der Proxy auf diesem Server hat die Änderung abgelehnt",
     "newAddressRefused": "Der Proxy auf diesem Server hat die neue Panel-Adresse abgelehnt",
     "fallbackInUse": "{domain} ist gerade die Adresse des Panels. Gib dem Panel zuerst eine Domain.",
-    "notAdoptable": "Dieses Panel wird eigenständig veröffentlicht, aus der Zeit, bevor {brand} es verwalten konnte, und {brand} weiß nicht, wo es lauscht. Führe das Installationsprogramm erneut aus, um es zu übergeben.",
+    "notAdoptable": "Dieses Panel wird eigenständig veröffentlicht, aus der Zeit, bevor {brand} es verwalten konnte, und {brand} weiß nicht, unter welchem Port es läuft. Führe das Installationsprogramm erneut aus, damit {brand} es übernimmt.",
     "stillOn": "{error}. Das Panel ist weiterhin unter {address}."
   },
   "tunnel": {
@@ -57,8 +57,8 @@
     "nameTooLong": "Der Name darf höchstens {max} Zeichen haben",
     "textTooLong": "Dieses Feld darf höchstens {max} Zeichen haben",
     "signatureTooLong": "Die Signatur darf höchstens {max} Zeichen haben",
-    "badUrl": "\"{url}\" ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
-    "badAddress": "\"{address}\" ist keine E-Mail-Adresse",
+    "badUrl": "„{url}“ ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
+    "badAddress": "„{address}“ ist keine E-Mail-Adresse",
     "imageUnsupported": "Lade ein PNG-, JPEG-, WebP-, SVG-, GIF- oder ICO-Bild bis 2 MB hoch"
   },
   "zoneInvalid": "Gib eine Domain wie apps.example.com ein.",

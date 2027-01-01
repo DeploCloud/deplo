@@ -27,7 +27,7 @@
     "info": "Installationsbefehle, Deploy-Hooks und Einladungslinks werden aus dieser Adresse gebaut. Richte zuerst ihr DNS auf diesen Server.",
     "required": "Gib die Adresse ein, unter der {brand} antwortet",
     "tunnelNote": "Der Cloudflare Tunnel unten stellt das Panel bereit, daher wird seine Adresse dort geändert.",
-    "addServerHint": "Füge diesen Server unter Einstellungen, Server hinzu, dann sagt dir {brand}, auf welche Adresse er zeigen soll.",
+    "addServerHint": "Füge diesen Server unter Einstellungen → Server hinzu, dann sagt dir {brand}, auf welche Adresse er zeigen soll.",
     "checking": "Prüfe, wohin diese Adresse zeigt",
     "pointsHere": "zeigt auf diesen Server",
     "resolvesElsewhere": "Sie löst woandershin auf",
@@ -43,7 +43,7 @@
   },
   "backupAddress": {
     "info": "Die generierte Adresse, die antwortet, wenn deine Domain es nicht tut. Ohne sie braucht die Rettung eines Panels mit kaputter Domain einen Befehl auf dem Server, per SSH.",
-    "noServer": "Füge diesen Server unter Einstellungen, Server hinzu, dann erzeugt {brand} eine.",
+    "noServer": "Füge diesen Server unter Einstellungen → Server hinzu, dann erzeugt {brand} eine.",
     "ownAddress": "Das ist gerade die eigene Adresse des Panels. Gib ihm zuerst eine Domain.",
     "confirmTitle": "Ersatzadresse ausschalten?",
     "confirmBody": "Das Panel antwortet unter <strong>{host} und nirgendwo sonst</strong>.",
@@ -52,7 +52,7 @@
   },
   "https": {
     "unencrypted": "Wer sich anmeldet, sendet sein Passwort unverschlüsselt.",
-    "untrusted": "Der Browser erkennt das Zertifikat nicht an. Mit einer eigenen Adresse bekommst du ein anerkanntes."
+    "untrusted": "Der Browser erkennt das Zertifikat nicht an. Mit einer eigenen Domain schon."
   },
   "tunnel": {
     "info": "Cloudflare leitet den Verkehr des Panels über eine Verbindung, die dieser Server öffnet, so funktioniert das Panel hinter einem Router zu Hause oder im Büro.",
@@ -73,7 +73,7 @@
       "hostInfo": "Ein Name in einer Domain deines Cloudflare-Kontos. {brand} richtet ihn auf den Tunnel.",
       "tokenInfo": "{brand} speichert ihn verschlüsselt und nutzt ihn, um den Tunnel anzulegen, zu prüfen und zu löschen.",
       "token": "Cloudflare-API-Token",
-      "keepToken": "Leer lassen, um den gespeicherten zu behalten",
+      "keepToken": "Leer lassen, um das gespeicherte zu behalten",
       "tokenNeeds": "Braucht Cloudflare Tunnel: Edit und DNS: Edit. <link>Einen erstellen</link>"
     },
     "off": {
@@ -218,7 +218,7 @@
       "updated": "Auf {version} aktualisiert",
       "rolledBack": "{version} zurückgerollt",
       "failed": "{version} nicht installiert",
-      "skipped": "Auf {version} gewartet",
+      "skipped": "Installation von {version} aufgeschoben",
       "postponed": "{version} verschoben",
       "held": "{version} braucht dich"
     },
@@ -336,16 +336,16 @@
   },
   "owner": {
     "title": "Inhaber der Instanz",
-    "info": "Der Inhaber ist das eine Konto, das kein anderer Admin herabstufen, sperren oder löschen kann. Nur er kann die Instanz an jemand anderen übergeben.",
+    "info": "Der Inhaber ist das eine Konto, das kein anderer Admin herabstufen, sperren oder löschen kann. Nur er kann die Instanz an jemand anderen übertragen.",
     "nobody": "Diese Instanz hat noch keinen Inhaber.",
-    "noOther": "Es gibt keinen anderen Instanz-Admin, an den du sie übergeben kannst. Mach zuerst jemanden unter Benutzer zum Admin.",
-    "transfer": "Übergeben",
-    "confirmTitle": "Diese Instanz an einen anderen Admin übergeben?",
+    "noOther": "Es gibt keinen anderen Instanz-Admin, an den du sie übertragen kannst. Mach zuerst jemanden unter „Benutzer“ zum Admin.",
+    "transfer": "Übertragen",
+    "confirmTitle": "Diese Instanz an einen anderen Admin übertragen?",
     "confirmBody": "Diese Person kann dann als Einzige ihr eigenes Konto bearbeiten oder die Inhaberschaft übertragen.",
-    "consequence": "Du bleibst Instanz-Admin, aber diese Person kann dich herabstufen, und nur sie kann dir die Krone zurückgeben.",
+    "consequence": "Du bleibst Instanz-Admin, aber diese Person kann dich herabstufen, und nur sie kann dir die Inhaberschaft zurückgeben.",
     "confirm": "Inhaberschaft übertragen",
     "transferred": "Inhaberschaft der Instanz übertragen",
-    "successor": "Übergeben an",
+    "successor": "Übertragen an",
     "pick": "Wähle einen Instanz-Admin",
     "search": "Admins suchen",
     "noMatch": "Kein Admin passt dazu",
@@ -498,8 +498,8 @@
       "nameTooLong": "Der Name darf höchstens {max} Zeichen haben",
       "textTooLong": "Dieses Feld darf höchstens {max} Zeichen haben",
       "signatureTooLong": "Die Signatur darf höchstens {max} Zeichen haben",
-      "badUrl": "\"{url}\" ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
-      "badAddress": "\"{address}\" ist keine E-Mail-Adresse"
+      "badUrl": "„{url}“ ist kein Link. Verwende einen, der mit https://, http:// oder mailto: beginnt",
+      "badAddress": "„{address}“ ist keine E-Mail-Adresse"
     }
   },
   "generatedZone": {
@@ -560,7 +560,7 @@
       "static": "Prüfung der statischen Dateien fehlgeschlagen",
       "code": "Prüfung des Codes fehlgeschlagen",
       "conflict": "Bereits installiert",
-      "other": "Hochladen fehlgeschlagen"
+      "other": "Upload fehlgeschlagen"
     },
     "install": {
       "title": "{name} installieren?",
@@ -572,7 +572,7 @@
       "functionsHint": "Die Standardrollen jedes Teams erhalten sie bei der Installation. Ändere sie später unter Rollen.",
       "reach": {
         "resource": "Eine App, eine Datenbank oder ein Project",
-        "team": "Das ganze Team",
+        "team": "Ganzes Team",
         "instance": "Die ganze Instanz"
       },
       "givenTo": "Für {roles}",
@@ -610,7 +610,7 @@
       "appsRead": "Liest deine Apps",
       "appsCreate": "Erstellt Apps",
       "appsDeploy": "Deployt deine Apps",
-      "appsRollback": "Setzt deine Apps auf einen früheren Deploy zurück",
+      "appsRollback": "Setzt deine Apps auf ein früheres Deployment zurück",
       "appsControl": "Startet, stoppt und startet deine Apps neu",
       "appsConfigure": "Ändert die Einstellungen deiner Apps",
       "appsDelete": "Löscht Apps",

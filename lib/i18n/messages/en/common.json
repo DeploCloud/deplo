@@ -56,7 +56,7 @@
   },
   "pageError": {
     "title": "Something went wrong",
-    "body": "An unexpected error occurred while rendering this page.",
+    "body": "An unexpected error occurred while loading this page.",
     "staleTitle": "{brand} was updated",
     "staleBody": "This tab is still running the previous version. Reloading picks up the new one.",
     "interruptedTitle": "Connection interrupted",

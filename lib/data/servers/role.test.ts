@@ -92,7 +92,7 @@ test("a host that still runs something cannot be retired into either role", asyn
     for (const role of ["build", "storage"] as const) {
       await assert.rejects(
         () => setServerRole(SERVER_1, role),
-        /Move or delete the apps/,
+        /These apps are still on this server/,
         `${role} was accepted while an app still lived there`,
       );
     }

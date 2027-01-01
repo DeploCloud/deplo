@@ -12,8 +12,8 @@
   },
   "previews": {
     "needGithub": {
-      "title": "Les aperçus de pull requests demandent un dépôt GitHub",
-      "description": "Cette App ne fait pas son deploy depuis un dépôt GitHub connecté, donc {brand} ne reçoit jamais ses pull requests.",
+      "title": "Les aperçus de pull requests nécessitent un dépôt GitHub",
+      "description": "Le deploy de cette App ne part pas d'un dépôt GitHub connecté : {brand} ne reçoit donc jamais ses pull requests.",
       "action": "Paramètres de la source du deploy"
     },
     "off": {
@@ -24,7 +24,7 @@
     "newPreview": "Nouvel aperçu",
     "building": "Build de l'aperçu en cours",
     "dialog": {
-      "title": "Faire le deploy d'une pull request",
+      "title": "Lancer le deploy d'une pull request",
       "description": "Choisissez une pull request ouverte et {brand} lui crée un aperçu avec sa propre URL.",
       "search": "Rechercher les pull requests ouvertes",
       "none": "Aucune pull request ouverte sur ce dépôt",
@@ -32,34 +32,34 @@
       "to": "vers",
       "draft": "Brouillon",
       "fork": "Fork",
-      "otherBase": "pas la branche que suit cette App",
-      "deploy": "Faire le deploy"
+      "otherBase": "pas la branche suivie par cette App",
+      "deploy": "Lancer le deploy"
     },
-    "redeploy": "Refaire le deploy de l'aperçu",
+    "redeploy": "Relancer le deploy de l'aperçu",
     "needsApproval": "Approbation requise",
-    "evicted": "À la limite de {max} aperçus, celui-ci était le moins récemment utilisé. Un nouveau deploy le ramène à la même adresse.",
+    "evicted": "Arrêté à la limite de {max} aperçus, car c'était le moins récemment utilisé. Un nouveau deploy le ramène à la même adresse.",
     "offline": "Hors ligne : son serveur s'est arrêté",
-    "review": "Vérifier et faire le deploy",
+    "review": "Vérifier et lancer le deploy",
     "open": "Ouvrir l'aperçu",
-    "buildLogs": "Logs du build",
+    "buildLogs": "Logs de build",
     "fork": "fork",
-    "offlineHint": "Refaites le deploy pour le lancer sur un autre serveur",
-    "evictedHint": "Refaites le deploy pour rétablir cette adresse",
+    "offlineHint": "Relancez le deploy pour qu'il tourne sur un autre serveur",
+    "evictedHint": "Relancez le deploy pour rétablir cette adresse",
     "notDeployed": "Aucun deploy",
     "approve": {
-      "title": "Faire le deploy du code de ce fork ?",
+      "title": "Lancer le deploy du code de ce fork ?",
       "description": "La pull request #{number} vient de <strong>{repo}</strong>, un dépôt que vous ne contrôlez pas. Vous approuvez le commit <code>{sha}</code>.",
       "aFork": "un fork",
-      "consequence": "Approuver exécute ce code sur votre serveur. Un nouveau commit attend de nouveau votre approbation. L'aperçu d'un fork ne reçoit aucune variable de l'App, seulement ses surcharges d'aperçu non secrètes.",
-      "confirm": "Approuver et faire le deploy"
+      "consequence": "En approuvant, vous exécutez ce code sur votre serveur. Un nouveau commit attend de nouveau votre approbation. L'aperçu d'un fork ne reçoit aucune variable de l'App, seulement ses surcharges d'aperçu non secrètes.",
+      "confirm": "Approuver et lancer le deploy"
     },
     "openTip": "Ouvrir cet aperçu dans un nouvel onglet",
-    "logsTip": "Ouvrir les logs du build de cet aperçu",
+    "logsTip": "Ouvrir les logs de build de cet aperçu",
     "redeployStarted": "Nouveau deploy lancé",
     "openPullRequest": "Ouvrir la pull request",
-    "destroyed": "Aperçu détruit",
-    "destroy": "Détruire l'aperçu",
-    "atLimit": "Limite de {max} aperçus actifs atteinte. La prochaine pull request en aura quand même un : l'aperçu le moins récemment utilisé est arrêté pour faire de la place.",
+    "destroyed": "Aperçu supprimé",
+    "destroy": "Supprimer l'aperçu",
+    "atLimit": "Limite de {max} aperçus actifs atteinte. La prochaine pull request en aura quand même un : l'aperçu le moins récemment utilisé sera arrêté pour faire de la place.",
     "columns": {
       "pr": "Pull request",
       "status": "Statut",
@@ -90,11 +90,11 @@
   },
   "phases": {
     "label": "Étapes du build",
-    "tip": "{label} · {time} · démarré à {clock}",
+    "tip": "{label} · {time} · début à {clock}",
     "initialize": "Initialisation",
     "clone": "Clonage",
     "extract": "Extraction",
-    "pull": "Pull",
+    "pull": "Téléchargement",
     "prepare": "Préparation",
     "build": "Build",
     "deploy": "Deploy"
@@ -111,13 +111,13 @@
       "title": "Ce deploy est en file d'attente",
       "noPosition": "En attente d'un créneau de build libre sur son serveur.",
       "next": "C'est le prochain. Le build démarre dès qu'un créneau se libère.",
-      "ahead": "{count, plural, one {Il démarre dès que le build devant lui est terminé.} other {Il démarre dès que les # builds devant lui sont terminés.}}",
+      "ahead": "{count, plural, one {Il démarre dès que le build qui le précède est terminé.} other {Il démarre dès que les # builds qui le précèdent sont terminés.}}",
       "position": "N° {position} dans la file"
     },
     "waiting": {
       "title": "En attente de GitHub",
       "reason": "GitHub retient ce deploy.",
-      "line": "{reason} Ce deploy démarre tout seul.",
+      "line": "{reason} Ce deploy démarre automatiquement.",
       "startsIn": "Démarre dans {time}",
       "starting": "Démarrage"
     }
@@ -136,11 +136,11 @@
     "source": "Source",
     "back": "Retour aux deploys",
     "framework": "Framework",
-    "builtWith": "Compilé avec",
+    "builtWith": "Méthode de build",
     "runsOn": "Tourne sur",
-    "builtOn": "Compilé sur",
+    "builtOn": "Serveur de build",
     "domainCount": "{count, plural, one {# domaine} other {# domaines}}",
-    "needAttention": "{count, plural, one {# demande de l'attention} other {# demandent de l'attention}}",
+    "needAttention": "{count, plural, one {# à vérifier} other {# à vérifier}}",
     "manage": "Gérer",
     "skeletonCreated": "Quelqu'un il y a 2 j",
     "skeletonCommit": "a1b2c3d Message du commit du build",
@@ -161,7 +161,7 @@
     },
     "console": {
       "title": "Console",
-      "line": "Lancer une commande dans l'App en ligne"
+      "line": "Lancer une commande dans l'App en cours d'exécution"
     },
     "environment": {
       "title": "Variables d'environnement",
@@ -169,8 +169,8 @@
     }
   },
   "sections": {
-    "buildLogs": "Logs du build",
-    "showIssues": "Afficher avertissements et erreurs",
+    "buildLogs": "Logs de build",
+    "showIssues": "Afficher les avertissements et les erreurs",
     "summary": "Résumé du deploy",
     "domains": "Domaines"
   },
@@ -182,27 +182,27 @@
   },
   "empty": {
     "title": "Aucun deploy pour l'instant",
-    "app": "Faites un deploy de cette App et chaque build arrive ici, avec ses logs.",
-    "team": "Dès que vous faites le deploy d'une App, chaque build apparaît ici."
+    "app": "Lancez le deploy de cette App : chaque build apparaît ici, avec ses logs.",
+    "team": "Dès que vous lancez le deploy d'une App, chaque build apparaît ici."
   },
   "actions": {
     "redeployStarted": "Nouveau deploy lancé",
     "buildStopped": "Build arrêté",
     "canceled": "Deploy annulé",
     "alreadyFinished": "Ce deploy est déjà terminé",
-    "openTip": "Ouvrir ce deploy - logs du build et détails",
+    "openTip": "Ouvrir ce deploy : logs de build et détails",
     "open": "Ouvrir le deploy",
     "visitTip": "Ouvrir l'App en ligne dans un nouvel onglet",
     "visit": "Visiter l'App en ligne",
     "menu": "Actions du deploy",
-    "redeploy": "Refaire le deploy",
+    "redeploy": "Relancer le deploy",
     "rollback": "Rollback",
     "openPullRequest": "Ouvrir la pull request",
     "stopBuild": "Arrêter le build",
     "cancel": "Annuler le deploy",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer ce deploy ?",
-    "deleteDescription": "Cela retire le deploy et ses logs du build. L'App en cours n'est pas touchée, mais c'est irréversible.",
+    "deleteDescription": "Le deploy et ses logs de build sont supprimés. L'App en cours d'exécution n'est pas touchée, mais c'est irréversible.",
     "deleteConfirm": "Supprimer le deploy",
     "deleted": "Deploy supprimé"
   },
@@ -237,7 +237,7 @@
     "stopped": "{count, plural, one {# build arrêté} other {# builds arrêtés}}",
     "stopAll": "Arrêter tous les builds",
     "moreActions": "Plus d'actions",
-    "deleteFinished": "Supprimer tous les terminés",
+    "deleteFinished": "Supprimer les deploys terminés",
     "selectNone": "Aucun deploy terminé à sélectionner",
     "deselectAll": "Tout désélectionner",
     "selectFinished": "Sélectionner tous les deploys terminés",
@@ -259,27 +259,27 @@
     "deleteSelected": "{count, plural, one {Supprimer # deploy} other {Supprimer # deploys}}",
     "clear": "Effacer",
     "deleteSelectedTitle": "{count, plural, one {Supprimer # deploy ?} other {Supprimer # deploys ?}}",
-    "deleteSelectedDescription": "Les deploys sélectionnés et leurs logs du build sont retirés.",
-    "consequence": "Les Apps en cours ne sont pas touchées, mais c'est irréversible.",
+    "deleteSelectedDescription": "Les deploys sélectionnés et leurs logs de build sont supprimés.",
+    "consequence": "Les Apps en cours d'exécution ne sont pas touchées, mais c'est irréversible.",
     "delete": "Supprimer",
     "deleteAllTitle": "{count, plural, one {Supprimer # deploy terminé ?} other {Supprimer # deploys terminés ?}}",
     "deleteAllAtLeast": "{count, plural, one {Supprimer au moins # deploy terminé ?} other {Supprimer au moins # deploys terminés ?}}",
-    "deleteAllDescription": "Chaque deploy terminé pour <strong>{scope}</strong> est retiré, avec ses logs du build. Les builds en cours restent.",
+    "deleteAllDescription": "Chaque deploy terminé pour <strong>{scope}</strong> est supprimé, avec ses logs de build. Les builds en cours restent.",
     "deleteAll": "Tout supprimer",
     "stopAllTitle": "{count, plural, one {Arrêter # build en cours ?} other {Arrêter # builds en cours ?}}",
-    "stopAllDescription": "Chaque deploy en file d'attente ou en build pour <strong>{scope}</strong> est annulé.",
-    "stopAllConsequence": "Un build déjà lancé sur son serveur peut se terminer en arrière-plan, mais son résultat ne partira pas en deploy."
+    "stopAllDescription": "Chaque deploy en file d'attente ou en cours de build pour <strong>{scope}</strong> est annulé.",
+    "stopAllConsequence": "Un build déjà lancé sur son serveur peut se terminer en arrière-plan, mais son résultat ne sera pas mis en ligne."
   },
   "row": {
-    "migrating": "Une migration est encore en cours pour cette App",
+    "migrating": "Une migration est encore en train de transférer cette App",
     "suspended": "Cette App est suspendue",
-    "cancelFirst": "Annulez ce build avant de pouvoir le supprimer",
-    "running": "L'App exécute cette version, elle ne peut pas être supprimée",
-    "select": "Sélectionner pour suppression",
+    "cancelFirst": "Annulez d'abord ce build pour pouvoir le supprimer",
+    "running": "L'App tourne sur cette version : impossible de la supprimer",
+    "select": "Sélectionner pour le supprimer",
     "selectLabel": "Sélectionner le deploy {sha}",
-    "openLogs": "Ouvrir les logs du build de ce deploy",
-    "builtOn": "Compilé sur {server}, puis publié ici",
-    "builtHere": "Compilé et publié sur {server}",
+    "openLogs": "Ouvrir les logs de build de ce deploy",
+    "builtOn": "Build fait sur {server}, puis mis en ligne ici",
+    "builtHere": "Build fait et mis en ligne sur {server}",
     "by": "par"
   },
   "page": {

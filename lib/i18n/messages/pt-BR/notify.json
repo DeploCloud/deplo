@@ -44,7 +44,7 @@
     },
     "storeUpdated": {
       "title": "{name} foi atualizado para {version}",
-      "body": "Estava na {previous}. Uma cópia dos dados de antes fica guardada por 7 dias: Voltar atrás nas configurações a repõe."
+      "body": "Estava na {previous}. Uma cópia dos dados anteriores fica guardada por 7 dias: para voltar a eles, escolha Voltar atrás nas configurações da App."
     },
     "storeUpdateFailed": {
       "title": "A atualização de {name} para {version} falhou",
@@ -114,7 +114,7 @@
     },
     "done": {
       "title": "Backup de {label} concluído",
-      "body": "{size} enviados."
+      "body": "{size} salvos."
     },
     "interrupted": {
       "title": "{count, plural, one {# backup foi interrompido} other {# backups foram interrompidos}}",
@@ -255,12 +255,12 @@
   "instanceEmail": {
     "poweredBy": "Com tecnologia {product}",
     "test": {
-      "subject": "E-mail de teste de {brand}",
-      "body": "Este é um teste de {brand}. Se você está lendo, as configurações de e-mail funcionam."
+      "subject": "E-mail de teste do {brand}",
+      "body": "Este é um teste do {brand}. Se você está lendo, as configurações de e-mail funcionam."
     },
     "activation": {
       "subject": "Escolha sua senha para {brand}",
-      "body": "Olá, {name}!\n\nSua conta em {brand} está pronta. Abra este link para escolher uma senha e entrar:\n\n{url}\n\nO link dura 7 dias e funciona só uma vez. Se ele parar de funcionar, peça um novo."
+      "body": "Olá, {name}!\n\nSua conta no {brand} está pronta. Abra este link para escolher uma senha e entrar:\n\n{url}\n\nO link dura 7 dias e funciona só uma vez. Se ele parar de funcionar, peça um novo."
     }
   },
   "extensions": {

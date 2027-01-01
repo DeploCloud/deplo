@@ -4,7 +4,7 @@
     "recentActivity": "Activité récente",
     "noActivity": "Aucune activité récente.",
     "viewAllActivity": "Voir toute l'activité",
-    "noCreateApps": "Vous n'avez pas l'autorisation de créer des Apps. Demandez à un admin de l'équipe l'autorisation « {permission} ».",
+    "noCreateApps": "Vous n'avez pas l'autorisation de créer des Apps. Demandez à un administrateur de l'équipe l'autorisation « {permission} ».",
     "noMatch": "Aucune App ne correspond à votre recherche",
     "noMatchHint": "Essayez une autre recherche, ou effacez-la pour tout voir.",
     "noSecurityUpdate": "Aucune App n'a besoin d'une mise à jour de sécurité",
@@ -15,7 +15,7 @@
     "projectEmpty": "Ce Project est vide",
     "projectEmptyHint": "Créez une App ici, faites glisser des Apps sur ce Project depuis la vue d'ensemble, ou utilisez le menu « Déplacer vers un dossier » d'une App.",
     "noApps": "Aucune App pour l'instant",
-    "noAppsHint": "Importez un dépôt Git ou choisissez-en une dans l'App Store pour faire le deploy de votre première App.",
+    "noAppsHint": "Importez un dépôt Git ou choisissez-en une dans l'App Store pour lancer le deploy de votre première App.",
     "newApp": "Nouvelle App",
     "backToOverview": "Retour à la vue d'ensemble",
     "browseTemplates": "Parcourir l'App Store"
@@ -47,10 +47,10 @@
     "stopped": "App arrêtée",
     "reload": "Recharger",
     "reloadTip": "Réappliquer les domaines et l'authentification basique à l'App en cours, sans nouveau build",
-    "deploy": "Faire le deploy",
+    "deploy": "Lancer le deploy",
     "deployTip": "Compiler et démarrer cette App pour la première fois",
-    "redeploy": "Refaire le deploy",
-    "redeployTip": "Refaire le deploy du dernier build réussi",
+    "redeploy": "Relancer le deploy",
+    "redeployTip": "Relancer le deploy du dernier build réussi",
     "viewDeployments": "Voir les deploys",
     "viewDeploymentsTip": "Ouvrir la vue d'ensemble et les deploys de cette App",
     "settings": "Paramètres",
@@ -70,7 +70,7 @@
     "menu": "Menu de l'App",
     "deleteTitle": "Supprimer l'App ?",
     "deleteBody": "Supprimer <strong>{name}</strong> la retire définitivement.",
-    "deleteConsequence": "Ses données, chaque copie mise de côté par un serveur, ses deploys, domaines, variables et toutes ses sauvegardes partent avec elle.",
+    "deleteConsequence": "Ses données, deploys, domaines, variables et sauvegardes sont aussi supprimés, avec toute copie des données restée sur un serveur.",
     "deleteConfirm": "Supprimer l'App",
     "deleted": "App supprimée",
     "nameLabel": "Nom de l'App",
@@ -139,7 +139,7 @@
     "title": "Nouveau Project",
     "description": "Un dossier avancé : <strong>chaque Environment</strong> a ses propres Apps et variables partagées.",
     "name": "Nom du Project",
-    "namePlaceholder": "ex. Acme Platform",
+    "namePlaceholder": "par ex. Acme Platform",
     "creating": "Création",
     "create": "Créer le Project",
     "withSelection": "Créez un Project et déplacez-y {count, plural, one {l'App sélectionnée} other {les # Apps sélectionnées}}."
@@ -167,12 +167,12 @@
     "new": "Nouvel Environment",
     "renameTitle": "Renommer l'Environment",
     "name": "Nom de l'Environment",
-    "namePlaceholder": "ex. Staging",
-    "adding": "Ajout",
+    "namePlaceholder": "par ex. Staging",
+    "adding": "Ajout en cours",
     "add": "Ajouter",
     "saving": "Enregistrement",
     "deleteTitle": "Supprimer l'Environment ?",
-    "deleteBody": "Supprimer {name} supprime aussi ses variables et sa cible de deploy isolée. Cette action est irréversible.",
+    "deleteBody": "Supprimer {name} supprime aussi ses variables ; ses Apps et bases de données passent dans l'Environment par défaut. Cette action est irréversible.",
     "thisEnvironment": "cet Environment",
     "deleteConfirm": "Supprimer l'Environment",
     "deleted": "Environment supprimé"
@@ -181,7 +181,7 @@
     "default": "Par défaut (sans couleur)",
     "custom": "Couleur personnalisée",
     "pick": "Choisir une couleur personnalisée",
-    "invalid": "Saisissez une couleur hexadécimale valide, ex. #3b82f6.",
+    "invalid": "Saisissez une couleur hexadécimale valide, par ex. #3b82f6.",
     "colours": {
       "slate": "Ardoise",
       "red": "Rouge",
@@ -262,7 +262,7 @@
     "placeholder": "Rechercher des Apps"
   },
   "dropZone": {
-    "title": "Déposez pour faire le deploy",
+    "title": "Déposez pour lancer le deploy",
     "formats": ".tar.gz, .tgz, .tar ou .zip"
   },
   "bulkActions": {
@@ -297,11 +297,11 @@
       "partial": "{ok} sur {count, plural, one {# App} other {# Apps}} redémarrées - {error}"
     },
     "redeploy": {
-      "label": "Refaire le deploy",
-      "title": "Refaire le deploy de {count, plural, one {# App} other {# Apps}} ?",
-      "confirm": "Refaire le deploy des Apps",
-      "description": "Refait le deploy de {count, plural, one {l'App} other {les # Apps}} de {name}. Chacune repart de sa propre source.",
-      "selected": "Refait le deploy {count, plural, one {de l'App sélectionnée} other {des # Apps sélectionnées}}. Chacune repart de sa propre source.",
+      "label": "Relancer le deploy",
+      "title": "Relancer le deploy de {count, plural, one {# App} other {# Apps}} ?",
+      "confirm": "Relancer le deploy des Apps",
+      "description": "Relance le deploy de {count, plural, one {l'App} other {les # Apps}} de {name}. Chacune repart de sa propre source.",
+      "selected": "Relance le deploy {count, plural, one {de l'App sélectionnée} other {des # Apps sélectionnées}}. Chacune repart de sa propre source.",
       "done": "Nouveau deploy de {count, plural, one {# App} other {# Apps}}",
       "partial": "Nouveau deploy de {ok} sur {count, plural, one {# App} other {# Apps}} - {error}"
     }

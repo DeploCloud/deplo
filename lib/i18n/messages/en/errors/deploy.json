@@ -20,11 +20,11 @@
     "theDatabase": "the database"
   },
   "network": {
-    "containerMode": "`network_mode: {value}` on service `{service}` joins another container's network namespace, which reaches every network that container is on. Use your own Environment's network instead.",
+    "containerMode": "`network_mode: {value}` on service `{service}` joins another container's network namespace, which reaches every network that container is on. Use your own environment's network instead.",
     "modeFromVariable": "`network_mode` on service `{service}` is filled in from a variable. {brand} cannot tell which network that names, so it is refused - write the value in the compose file.",
-    "deploManaged": "`network_mode: {value}` on service `{service}` names a network {brand} manages. Join your own Environment's network instead - remove `network_mode` and the service is on it already.",
+    "deploManaged": "`network_mode: {value}` on service `{service}` names a network {brand} manages. Join your own environment's network instead - remove `network_mode` and the service is on it already.",
     "nameFromVariable": "The network `{key}` takes its name from a variable, so {brand} cannot tell which network it is before it runs. Write the name in the compose file, or drop `name:` and let {brand} place the stack.",
-    "tenantName": "The network `{key}` would get a name that belongs to another team or App. Rename it in the compose file."
+    "tenantName": "The network `{key}` would get a name that belongs to another team or app. Rename it in the compose file."
   },
   "panel": {
     "domainMissing": "A domain is required to publish the {brand} panel",
@@ -50,7 +50,7 @@
     "tooLarge": "Traefik labels must fit in 64 KiB and contain no line breaks or null bytes",
     "interpolated": "Write Traefik label values directly; use $$ for a literal dollar sign. Environment variables cannot change proxy permissions.",
     "valueMissing": "Write a value for Traefik label {key}",
-    "anotherApps": "The Traefik name `{name}` belongs to another App or to a domain this one no longer has. Use a name that does not start with `deplo-`."
+    "anotherApps": "The Traefik name `{name}` belongs to another app or to a domain this one no longer has. Use a name that does not start with `deplo-`."
   },
   "volumes": {
     "serviceMissing": "Volume \"{volume}\" is set to mount into compose service \"{service}\", which this compose file does not define. Pick an existing service in Settings → Storage."

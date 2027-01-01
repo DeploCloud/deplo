@@ -41,7 +41,7 @@ test("an unreachable database names both places and the one it needs", () => {
   );
   assert.equal(
     reachHint(named, store),
-    "orders is outside any environment and web is in Shop / Production. To reach it, orders has to be in Shop / Production, the same environment as web, or have public access on.",
+    "orders is outside any environment and web is in Shop / Production. To reach it, orders has to be in Shop / Production, the same environment as web, or have public access turned on.",
   );
   assert.match(
     reachHint(named, { ...store, serverId: "srv_2" })!,

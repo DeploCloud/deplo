@@ -1,7 +1,7 @@
 {
   "deployment": "Deploy",
   "appliedNextDeploy": "Appliqué au prochain deploy.",
-  "example": "ex. {value}",
+  "example": "par ex. {value}",
   "skeleton": {
     "serverName": "Nom du serveur",
     "otherServer": "Autre serveur"
@@ -9,24 +9,24 @@
   "sections": {
     "resourcesInfo": "Limitez la RAM, le CPU, le disque et les processus que cette App peut utiliser. Appliqué au prochain deploy.",
     "pullRequestsInfo": "Donnez à chaque pull request ouverte son propre deploy, sur sa propre URL, supprimé à la fermeture de la pull request.",
-    "advancedInfo": "Activez les fonctions avancées, reconstruisez l'App de zéro, confiez-la à une autre équipe ou supprimez-la définitivement.",
+    "advancedInfo": "Activez les fonctions avancées, reconstruisez l'App de zéro, transférez-la à une autre équipe ou supprimez-la définitivement.",
     "features": "Fonctions",
-    "featuresInfo": "Des extras puissants, hors du parcours quotidien jusqu'à ce que vous en ayez besoin.",
+    "featuresInfo": "Des options puissantes, à l'écart tant que vous n'en avez pas besoin.",
     "buildTriggers": "Build et déclencheurs",
     "buildTriggersInfo": "Comment les builds réutilisent leur cache, où ils tournent et ce qui peut en lancer un depuis l'extérieur de {brand}."
   },
   "pullRequests": {
     "needsGithub": "Les aperçus de pull requests nécessitent un dépôt GitHub",
-    "deploysFrom": "Cette App fait son deploy depuis {source, select, image {une image déjà construite} upload {une archive téléversée} compose {un fichier compose} other {une simple URL Git}}, donc {brand} ne reçoit jamais ses pull requests. Connectez-la à un dépôt GitHub et ces réglages s'activent.",
+    "deploysFrom": "Le deploy de cette App part {source, select, image {d'une image déjà construite} upload {d'une archive téléversée} compose {d'un fichier compose} other {d'une simple URL Git}} : {brand} ne reçoit donc jamais ses pull requests. Connectez-la à un dépôt GitHub pour activer ces paramètres.",
     "fromStore": "Cette App vient de l'App Store, elle n'a donc pas de pull requests à prévisualiser."
   },
   "general": {
     "nameRequired": "L'App a besoin d'un nom",
-    "unsupported": "Image non prise en charge - utilisez PNG, JPEG, WebP, GIF ou SVG",
+    "unsupported": "Image non prise en charge : utilisez PNG, JPEG, WebP, GIF ou SVG",
     "tooLarge": "Image trop lourde (max {size})",
     "unreadable": "Impossible de lire l'image",
     "logo": "Logo",
-    "logoInfo": "Affiché pour cette App dans le tableau de bord. Pris automatiquement du favicon de l'App - remplacez-le quand vous voulez",
+    "logoInfo": "Affiché pour cette App dans le tableau de bord. Repris automatiquement du favicon de l'App : remplacez-le quand vous voulez",
     "replace": "Remplacer l'image",
     "upload": "Téléverser une image",
     "detect": "Détecter depuis la source",
@@ -35,7 +35,7 @@
   },
   "build": {
     "title": "Build",
-    "info": "Comment {brand} transforme votre code en App en cours d'exécution.",
+    "info": "Comment {brand} transforme votre code en une App qui tourne.",
     "portInfo": "Le port sur lequel votre App écoute. {brand} y envoie son trafic.",
     "detected": "Commandes détectées dans votre code",
     "installCommand": "Commande d'installation",
@@ -44,12 +44,12 @@
     "startHelp": "Remplace la commande qui démarre votre App.",
     "outputDirectory": "Dossier de sortie",
     "outputHelp": "Sert ce dossier comme site statique. Laissez-le vide pour une App qui lance son propre serveur.",
-    "nodeInfo": "Fixe la version majeure de Node.js. Vide, elle est lue dans votre dépôt.",
+    "nodeInfo": "La version majeure de Node.js à utiliser. Laissez vide pour la lire dans votre dépôt.",
     "nodePlaceholder": "lue dans votre dépôt"
   },
   "rootDirectory": {
     "label": "Dossier racine",
-    "info": "Pour un monorepo, ex. \"apps/web\". Laissez ./ pour compiler depuis la racine du dépôt.",
+    "info": "Pour un monorepo, par ex. \"apps/web\". Laissez ./ pour compiler depuis la racine du dépôt.",
     "hint": "Le dossier depuis lequel l'App est compilée."
   },
   "source": {
@@ -57,23 +57,23 @@
     "info": "Où {brand} prend le code ou l'image que cette App exécute.",
     "willNotClone": "Ce dépôt ne peut pas être cloné",
     "webhookFailed": "{brand} n'a pas pu ajouter le webhook de push",
-    "webhookHint": "Ajoutez-le dans les réglages de webhooks de votre dépôt pour qu'un push fasse un deploy.",
+    "webhookHint": "Ajoutez-le dans les paramètres de webhooks de votre dépôt pour que chaque push lance un deploy.",
     "copyWebhook": "Copier l'URL du webhook",
-    "imageInfo": "Commencez à taper pour chercher dans les registres ; ajoutez <code>:</code> pour choisir un tag. Une coche verte confirme que l'image existe.",
-    "composeInfo": "Le fichier Compose qui définit les services de cette stack. {brand} compile ou récupère l'image de chaque service et les déploie ensemble.",
+    "imageInfo": "Saisissez un nom pour chercher dans les registres ; ajoutez <code>:</code> pour choisir un tag. Une coche verte confirme que l'image existe.",
+    "composeInfo": "Le fichier compose qui définit les services de cette stack. {brand} compile ou récupère l'image de chaque service, puis les lance ensemble.",
     "uploadFirst": "Téléversez une archive ci-dessus avant d'enregistrer",
     "enterRepoUrl": "Saisissez l'URL d'un dépôt",
-    "composeEmpty": "Le fichier Compose ne peut pas être vide",
-    "fixCompose": "Corrigez les erreurs du compose avant d'enregistrer",
-    "uploadBeforeDeploy": "Téléversez une archive ci-dessus avant le deploy"
+    "composeEmpty": "Le fichier compose ne peut pas être vide",
+    "fixCompose": "Corrigez les erreurs du fichier compose avant d'enregistrer",
+    "uploadBeforeDeploy": "Téléversez une archive ci-dessus avant de lancer le deploy"
   },
   "releases": {
     "title": "Versions",
-    "info": "Comment le nouveau code passe en ligne, et à quelle vitesse vous pouvez revenir en arrière.",
+    "info": "Comment le nouveau code est mis en ligne, et à quelle vitesse vous pouvez revenir en arrière.",
     "deployOnPush": "Deploy à chaque push",
-    "everyTag": "Chaque nouveau tag passe en ligne.",
-    "everyPush": "Chaque push sur {branch} passe en ligne.",
-    "deployOnPushInfo": "Désactivez-le pour ne faire un deploy que quand vous cliquez sur Deploy.",
+    "everyTag": "Chaque nouveau tag est mis en ligne.",
+    "everyPush": "Chaque push sur {branch} est mis en ligne.",
+    "deployOnPushInfo": "Désactivez-le pour que rien ne soit mis en ligne tant que vous ne lancez pas le deploy vous-même.",
     "trigger": "Déclencheur",
     "pathFiltered": "filtré par chemin",
     "submodules": "sous-modules",
@@ -83,7 +83,7 @@
     "rollbackUnit": "{count, plural, one {rollback} other {rollbacks}}"
   },
   "screenshots": {
-    "title": "Captures des deploys",
+    "title": "Captures d'écran des deploys",
     "info": "Prises dans un navigateur privé sur le serveur de l'App. Les désactiver supprime celles enregistrées.",
     "description": "Affiche une image du site après chaque deploy."
   },
@@ -95,28 +95,28 @@
   "restartLoop": {
     "title": "Protection contre les redémarrages en boucle",
     "info": "Une App qui plante et redémarre sans fin consomme le CPU du serveur et remplit son disque de logs.",
-    "description": "S'arrête après 10 redémarrages en 30 minutes."
+    "description": "Arrête l'App après 10 redémarrages en 30 minutes."
   },
   "restartUnresponsive": {
     "title": "Redémarrer quand elle ne répond plus",
     "info": "Désactivez-le pour une App censée répondre lentement. S'applique à partir du prochain deploy.",
-    "needsAgent": "Le redémarrage automatique nécessite un agent du serveur plus récent. {brand} le met à jour tout seul.",
+    "needsAgent": "Le redémarrage automatique nécessite un agent du serveur plus récent. {brand} le met à jour automatiquement.",
     "paused": "Ne répond pas · redémarrages en pause. Ils reprennent après votre prochain deploy, un redémarrage manuel ou 30 minutes calmes.",
-    "ownCheck": "Redémarre l'App quand elle échoue sans cesse à son propre health check.",
-    "default": "Redémarre l'App après 3 vérifications échouées d'affilée. Sans health check propre, toute réponse sur / compte."
+    "ownCheck": "Redémarre l'App quand son propre health check échoue de façon répétée.",
+    "default": "Redémarre l'App après 3 vérifications échouées d'affilée. Si elle n'a pas de health check, toute réponse sur / compte."
   },
   "traefik": {
     "invalid": "Écrivez un label clé=valeur par ligne",
     "title": "Labels Traefik",
-    "info": "Remplacez les réglages du proxy avec une clé=valeur par ligne. Des routes personnalisées complètes remplacent les routes automatiques.",
-    "warning": "Ces labels peuvent toucher d'autres Apps de ce serveur. Les labels de l'image restent bloqués ; les aperçus utilisent le routage automatique."
+    "info": "Remplacez les paramètres du proxy avec une clé=valeur par ligne. Des routes personnalisées complètes remplacent les routes automatiques.",
+    "warning": "Ces labels peuvent affecter d'autres Apps de ce serveur. Les labels de l'image restent bloqués ; les aperçus utilisent le routage automatique."
   },
   "console": {
     "description": "Ouvrez un terminal dans l'App en cours d'exécution, avec son propre utilisateur et sans sandbox. Pas besoin de SSH.",
     "open": "Ouvrir la console",
     "confirmTitle": "Activer la console ?",
     "confirmBody": "Toute personne ayant l'autorisation console obtient un <strong>shell dans cette App</strong>, avec ses propres privilèges.",
-    "confirm": "L'activer"
+    "confirm": "Activer"
   },
   "replicas": {
     "title": "Répliques",
@@ -126,86 +126,86 @@
   },
   "buildCache": {
     "title": "Cache de build",
-    "info": "Réutilise ce que le dernier build a produit, pour qu'un deploy sans changement prenne quelques secondes. Désactivé, chaque deploy récupère des dépendances neuves et va plus lentement.",
+    "info": "Réutilise ce que le dernier build a produit, pour qu'un deploy sans changement prenne quelques secondes. Sans lui, chaque deploy télécharge à nouveau les dépendances et va plus lentement.",
     "clearedToast": "Cache de build vidé",
-    "pendingDescription": "Vidé - le prochain deploy compile de zéro, puis remet en cache.",
-    "description": "Réutilise les couches du dernier build de cette App. Désactivé, tout est recompilé à chaque deploy.",
-    "offTip": "Inutile tant que le cache de build est désactivé - chaque build part déjà de zéro.",
-    "armedTip": "Déjà prévu. Le prochain deploy compile de zéro.",
-    "clearTip": "Le prochain deploy compile de zéro, puis remet en cache. Seule cette App est concernée - le cache du serveur est partagé, donc rien n'y est supprimé.",
+    "pendingDescription": "Vidé : le prochain deploy repart de zéro, puis remplit à nouveau le cache.",
+    "description": "Réutilise les couches du dernier build de cette App. Sans lui, tout est recompilé à chaque deploy.",
+    "offTip": "Inutile tant que le cache de build est désactivé : chaque build part déjà de zéro.",
+    "armedTip": "Déjà vidé. Le prochain deploy repart de zéro.",
+    "clearTip": "Le prochain deploy repart de zéro, puis remplit à nouveau le cache. Seule cette App est concernée : le cache du serveur est partagé, rien n'y est donc supprimé.",
     "cleared": "Vidé",
     "clear": "Vider le cache"
   },
   "composeFlags": {
-    "info": "Ajoutés à la fin de la commande que {brand} exécute. Le projet et ses fichiers restent ceux de {brand}, donc un flag ne peut jamais le diriger vers une autre App.",
-    "description": "Ajoutez des flags à la commande qui lance cette App, comme <code>--wait</code>. Laissez vide pour la valeur par défaut."
+    "info": "Ajoutées à la fin de la commande que {brand} exécute. {brand} définit toujours lui-même le projet et ses fichiers : une option ne peut donc jamais viser une autre App.",
+    "description": "Ajoutez des options à la commande qui lance cette App, comme <code>--wait</code>. Laissez vide pour la commande par défaut."
   },
   "danger": {
     "title": "Zone de danger",
-    "info": "Confiez cette App à une autre équipe, ou supprimez-la définitivement avec toutes ses données. Chaque action vous demande d'abord de taper le nom de l'App.",
-    "transferDescription": "Confiez cette App à une autre équipe. Elle continue de tourner ; cette équipe perd l'accès.",
+    "info": "Transférez cette App à une autre équipe, ou supprimez-la définitivement avec toutes ses données. Chaque action vous demande d'abord de saisir le nom de l'App.",
+    "transferDescription": "Transférez cette App à une autre équipe. Elle continue de tourner ; cette équipe y perd l'accès.",
     "transfer": "Transférer",
-    "deleteDescription": "Supprime définitivement l'App, ses deploys, domaines et variables d'environnement. Action irréversible."
+    "deleteDescription": "Supprime définitivement l'App, ses deploys, ses domaines et ses variables d'environnement. Action irréversible."
   },
   "deployHook": {
     "title": "Deploy hook",
-    "info": "Fait le deploy de cette App quand un webhook git, un job de CI ou un script l'appelle. L'appel exige aussi un jeton d'API, donc l'URL seule ne déploie rien.",
-    "description": "Envoyez un POST à cette URL pour faire le deploy de l'App. Désactivez-le et chaque appel est refusé.",
+    "info": "Lance un deploy de cette App quand un webhook Git, un job de CI ou un script l'appelle. L'appel exige aussi un jeton d'API : l'URL seule ne suffit pas.",
+    "description": "Envoyez un POST à cette URL pour lancer un deploy de l'App. Une fois le hook désactivé, tous les appels sont refusés.",
     "copy": "Copier l'URL du deploy hook",
     "reveal": "Afficher l'URL du deploy hook",
     "hide": "Masquer l'URL du deploy hook",
     "rotateTitle": "Régénérer l'URL du deploy hook ?",
     "rotateDescription": "L'URL actuelle cesse de fonctionner immédiatement.",
-    "rotateConsequence": "Tout ce qui l'utilise déjà - un webhook git, un job de CI - doit être mis à jour avec la nouvelle.",
+    "rotateConsequence": "Tout ce qui l'utilise déjà (un webhook Git, un job de CI) doit être mis à jour avec la nouvelle.",
     "rotateConfirm": "Régénérer l'URL",
     "rotated": "Deploy hook régénéré",
     "rotate": "Régénérer l'URL du deploy hook",
-    "tokenHint": "Les appels exigent un jeton d'API avec <strong>{permission}</strong>. Créez-en un dans <link>Jetons d'API</link> - le modèle <strong>Deploy hook & CI</strong> est exactement ça."
+    "tokenHint": "Les appels exigent un jeton d'API avec <strong>{permission}</strong>. Créez-en un dans <link>Jetons d'API</link> : le modèle <strong>Deploy hook & CI</strong> est fait pour ça."
   },
   "buildServer": {
     "info": "Compiler sur un autre serveur libère de cette charge celui qui exécute l'App. Seul un serveur avec la même architecture CPU peut compiler pour lui.",
-    "always": "Compile toujours sur {server}, où elle tourne.",
-    "auto": "Utilise un serveur de build automatiquement.",
-    "noBuildServer": "Pas encore de serveur de build dans cette flotte, donc elle compile sur {server}.",
-    "elsewhere": "Compile sur {builder}, puis tourne sur {server}.",
+    "always": "Toujours compilée sur {server}, où elle tourne.",
+    "auto": "Utilise automatiquement un serveur de build.",
+    "noBuildServer": "Pas encore de serveur de build dans cette flotte : l'App est donc compilée sur {server}.",
+    "elsewhere": "Compilée sur {builder}, puis exécutée sur {server}.",
     "self": "{server} (le serveur de cette App)",
     "archUnknown": "architecture inconnue",
     "archMismatch": "{arch}, pas {serverArch}",
     "fallback": "Compiler ailleurs si ce serveur est indisponible",
-    "fallbackInfo": "Les serveurs sont marqués comme secours de build dans Paramètres → Serveurs. L'hôte de {brand} en est un tant que vous n'en décidez pas autrement.",
-    "fallbackOn": "Le deploy part quand même, en compilant sur {server}.",
-    "fallbackOff": "Le deploy échoue à la place. Personne d'autre n'est sollicité pour compiler.",
+    "fallbackInfo": "Les serveurs de build de secours se choisissent dans Paramètres → Serveurs. L'hôte {brand} en est un, sauf si vous en décidez autrement.",
+    "fallbackOn": "Le deploy a lieu quand même, avec un build sur {server}.",
+    "fallbackOff": "Le deploy échoue. Aucun autre serveur ne prend le build en charge.",
     "fallbackLabel": "Compiler ailleurs si le serveur de build est indisponible",
     "itsOwnServer": "son propre serveur"
   },
   "healthCheck": {
     "title": "Health check",
-    "description": "Demandez à l'App si elle fonctionne vraiment, pas seulement si elle tourne.",
+    "description": "Vérifie que l'App fonctionne vraiment, pas seulement qu'elle tourne.",
     "type": "Vérification",
-    "typeInfo": "HTTP demande un chemin à l'App, depuis le serveur, donc ça marche avec n'importe quelle image. Commande exécute une ligne shell dans l'App et lit son code de sortie.",
+    "typeInfo": "HTTP demande un chemin à l'App, depuis le serveur, et fonctionne donc avec n'importe quelle image. Commande exécute une ligne shell dans l'App et lit son code de sortie.",
     "http": "Requête HTTP",
     "command": "Commande",
     "path": "Chemin",
-    "pathInfo": "Le chemin que {brand} demande. Tout ce qui est sous 400 est opérationnel.",
-    "portInfo": "Le port dans l'App. Laissez-le vide pour utiliser le port de l'App.",
+    "pathInfo": "Le chemin que {brand} demande. Toute réponse inférieure à 400 veut dire que l'App est opérationnelle.",
+    "portInfo": "Le port à l'intérieur de l'App. Laissez vide pour utiliser celui de l'App.",
     "portPlaceholder": "Le port de l'App",
-    "commandInfo": "Passe par un shell, donc un pipe ou un repli fonctionne. Une sortie 0 signifie opérationnel.",
+    "commandInfo": "Exécutée dans un shell : un pipe ou une commande de repli fonctionne. Un code de sortie 0 veut dire que l'App est opérationnelle.",
     "fields": {
       "intervalS": {
         "label": "Intervalle",
         "info": "Secondes entre deux vérifications."
       },
       "timeoutS": {
-        "label": "Délai",
-        "info": "Secondes qu'une vérification peut durer avant de compter comme un échec."
+        "label": "Délai maximal",
+        "info": "Durée maximale d'une vérification, en secondes, avant qu'elle compte comme un échec."
       },
       "retries": {
         "label": "Tentatives",
-        "info": "Échecs consécutifs avant que l'App soit déclarée non opérationnelle."
+        "info": "Échecs consécutifs avant que l'App soit déclarée en erreur."
       },
       "startPeriodS": {
         "label": "Période de démarrage",
-        "info": "Secondes de grâce pendant que l'App démarre, durant lesquelles un échec ne compte pas."
+        "info": "Secondes accordées à l'App pour démarrer, pendant lesquelles un échec ne compte pas."
       }
     }
   },
@@ -215,41 +215,41 @@
     "duplicate": "Cette App publie {port} deux fois.",
     "add": "Ajouter un port",
     "title": "Ports publiés",
-    "info": "Un port du serveur relié directement à l'App : ni certificat ni proxy. Pour HTTP, utilisez un domaine. Sur une adresse IPv6, l'App doit aussi écouter en IPv6.",
-    "description": "Atteignez cette App sur un port du serveur, pour tout ce qui n'est pas un site web.",
+    "info": "Un port du serveur relié directement à l'App : ni certificat ni proxy. Pour HTTP, utilisez un domaine. Sur une adresse IPv6, l'App doit aussi écouter en IPv6.",
+    "description": "Rendez cette App accessible sur un port du serveur, pour tout ce qui n'est pas un site web.",
     "noPermission": "Vous n'avez pas l'autorisation de publier des ports",
-    "needsDedicatedIp": "Les ports demandent une adresse à vous, et vos Apps utilisent celle partagée du serveur.",
+    "needsDedicatedIp": "Pour publier des ports, il faut une IP dédiée, et vos Apps utilisent l'IP partagée du serveur.",
     "hostPort": "Port du serveur",
     "protocol": "Protocole"
   },
   "storage": {
     "title": "Stockage monté",
-    "info": "Un Volume est de l'espace disque que {brand} crée, un File est un fichier de configuration que vous écrivez ici, un Bind partage un dossier déjà présent sur le serveur.",
+    "info": "Un Volume est un espace disque que {brand} crée, un Fichier est un fichier de configuration que vous écrivez ici, un Bind partage un dossier déjà présent sur le serveur.",
     "appliedNextProduction": "Appliqué au prochain deploy de production.",
     "unknownError": "Une erreur est survenue"
   },
   "previews": {
     "deployPullRequests": "Deploy des pull requests",
-    "intro": "Chaque pull request ouverte sur <branch></branch> reçoit son propre deploy et sa propre URL. Encore récent - attendez-vous à quelques imperfections, et dites-le-nous.",
+    "intro": "Chaque pull request ouverte sur <branch></branch> reçoit son propre deploy et sa propre URL. C'est encore récent : attendez-vous à quelques imperfections, et signalez-les-nous.",
     "howBuilt": "Comment les aperçus sont compilés",
     "domain": "Domaine des aperçus",
-    "domainInfo": "Vide, chaque aperçu reçoit une adresse générée qui fonctionne, sans DNS. Définissez votre domaine et pointez un enregistrement wildcard vers ce serveur.",
-    "httpsInfo": "Donnez à chaque aperçu son propre certificat. Nécessite un domaine des aperçus - une adresse générée ne peut jamais en avoir un.",
+    "domainInfo": "Laissez vide pour que chaque aperçu reçoive une adresse générée, sans DNS à configurer. Ou indiquez votre domaine et pointez un enregistrement wildcard vers ce serveur.",
+    "httpsInfo": "Donne à chaque aperçu son propre certificat. Nécessite un domaine des aperçus : une adresse générée ne peut jamais en avoir un.",
     "domainFirst": "Définissez d'abord un domaine des aperçus",
     "rebuild": "Recompiler à chaque commit",
-    "rebuildInfo": "Désactivé, un aperçu est compilé une fois et seul Refaire le deploy le met à jour - ce que veut une image lourde ou un builder facturé à l'usage.",
+    "rebuildInfo": "Si l'option est désactivée, un aperçu n'est compilé qu'une fois et seul « Relancer le deploy » le met à jour. Utile quand les builds sont lourds ou facturés à l'usage.",
     "live": "Aperçus actifs",
-    "liveInfo": "Combien d'aperçus tournent en même temps. À la limite, une nouvelle pull request remplace celle que personne n'a touchée depuis le plus longtemps, et Refaire le deploy la ramène.",
-    "portInfo": "Le port sur lequel un aperçu répond. Vide, c'est celui de l'App ({port}), ce qui garde l'aperçu fidèle à la production.",
+    "liveInfo": "Combien d'aperçus tournent en même temps. Une fois la limite atteinte, une nouvelle pull request remplace l'aperçu resté le plus longtemps sans activité ; « Relancer le deploy » le ramène.",
+    "portInfo": "Le port sur lequel un aperçu répond. Laissez vide pour utiliser celui de l'App ({port}) et garder l'aperçu fidèle à la production.",
     "portPlaceholder": "Comme l'App ({port})",
     "labels": "Seulement les pull requests avec le label",
-    "labelsInfo": "Un label par ligne. Avec un label ici, seules les pull requests qui en portent un reçoivent un aperçu. Vide, toutes les pull requests comptent.",
+    "labelsInfo": "Un label par ligne. Dès qu'il y en a un, seules les pull requests qui en portent un reçoivent un aperçu. Laissez vide pour les inclure toutes.",
     "drafts": "Compiler les brouillons",
-    "draftsInfo": "Désactivé, une pull request en brouillon attend d'être marquée prête pour la revue. Faire le deploy d'une pull request à la main couvre l'exception.",
+    "draftsInfo": "Si l'option est désactivée, une pull request en brouillon attend d'être marquée prête pour la revue. Vous pouvez toujours en lancer le deploy à la main.",
     "comment": "Commenter la pull request",
-    "commentInfo": "Publie l'URL de l'aperçu dans un seul commentaire, tenu à jour. Nécessite l'autorisation Pull requests: write sur votre GitHub App.",
+    "commentInfo": "Publie l'URL de l'aperçu dans un seul commentaire, tenu à jour. Nécessite l'autorisation « Pull requests: write » sur votre GitHub App.",
     "ttl": "Supprimer après",
-    "ttlInfo": "Jours sans activité sur une pull request avant que {brand} supprime son aperçu. Chaque nouveau commit remet le compteur à zéro, donc une pull request active n'expire jamais.",
+    "ttlInfo": "Jours sans activité sur une pull request avant que {brand} supprime son aperçu. Chaque nouveau commit remet le compteur à zéro : une pull request active n'expire donc jamais.",
     "forks": "Pull requests de forks",
     "forksInfo": "Le code d'un fork n'est pas le vôtre, et il tourne sur votre serveur. Un aperçu de fork ne reçoit jamais les variables secrètes de cette App.",
     "forkPolicy": {
@@ -257,30 +257,30 @@
       "deny": "Les ignorer",
       "allow": "Les compiler automatiquement"
     },
-    "serverInfo": "Quel serveur exécute les aperçus. Celui de l'App est le choix le plus simple ; une machine libre éloigne les builds de pull requests de celle qui sert vos utilisateurs.",
+    "serverInfo": "Le serveur qui exécute les aperçus. Celui de l'App est le choix sûr par défaut ; un serveur à part tient les builds de pull requests à l'écart de celui qui sert vos utilisateurs.",
     "sameAsApp": "Comme l'App",
     "sameAsAppNamed": "Comme l'App ({server})",
     "offTitle": "Désactiver les aperçus de pull requests ?",
     "offDescription": "Les pull requests ouvertes ne reçoivent plus d'aperçu.",
-    "offConsequence": "{count, plural, one {L'aperçu actif est supprimé, avec ses données.} other {Les # aperçus actifs sont supprimés, avec leurs données.}}",
+    "offConsequence": "{count, plural, one {L'aperçu en cours d'exécution est supprimé, avec ses données.} other {Les # aperçus en cours d'exécution sont supprimés, avec leurs données.}}",
     "offConfirm": "Désactiver et supprimer"
   },
   "resources": {
     "title": "Limites de ressources",
-    "stackDescription": "Limitez la part de l'hôte que chaque service de cette App peut utiliser. Vide signifie sans limite ; la limite propre à un service l'emporte.",
-    "description": "Limitez la part de l'hôte que {noun, select, database {cette base de données} other {cette App}} peut utiliser. Vide signifie sans limite.",
+    "stackDescription": "Limitez la part du serveur que chaque service de cette App peut utiliser. Un champ vide veut dire sans limite ; la limite propre à un service l'emporte.",
+    "description": "Limitez la part du serveur que {noun, select, database {cette base de données} other {cette App}} peut utiliser. Un champ vide veut dire sans limite.",
     "appliedRedeploy": "Appliqué au prochain deploy.",
-    "clearAll": "Tout vider",
+    "clearAll": "Tout effacer",
     "size": "Taille",
     "noLimit": "Sans limite",
-    "uncapped": "Illimité",
+    "uncapped": "Illimitée",
     "presets": {
       "nano": "Nano",
       "micro": "Micro",
       "small": "Petite",
       "medium": "Moyenne",
       "large": "Grande",
-      "custom": "Sur mesure"
+      "custom": "Personnalisée"
     },
     "hostHas": "{host} a {memory} et {cpu}",
     "suggested": "Suggestion : <value>{size} · {memory}, {cpu}</value>",
@@ -290,15 +290,15 @@
     "capOf": "{cap} sur {full}",
     "noLimitOf": "Sans limite sur {full}",
     "using": "Utilise {used} · pic {peak}",
-    "notRunningPeak": "Arrêtée · pic {peak}",
-    "notRunning": "Arrêtée",
+    "notRunningPeak": "À l'arrêt · pic {peak}",
+    "notRunning": "À l'arrêt",
     "usingSkeleton": "Utilise 128 MB · pic 256 MB",
     "memory": "Limite de mémoire",
     "memoryInfo": "Plafond strict de RAM. Au-delà, l'App est redémarrée (OOM-killed). En MB - 1024 = 1 GB, 2048 = 2 GB.",
-    "memoryBelowPeak": "Sous le pic récent - à cette taille, l'App serait arrêtée de force.",
+    "memoryBelowPeak": "Sous le pic récent : à cette taille, l'App serait arrêtée de force.",
     "cpu": "Limite de CPU",
     "cpuInfo": "Cœurs CPU maximum. 0.5 = un demi-cœur, 2 = deux cœurs. Fractions autorisées.",
-    "cpuBelowPeak": "Sous le pic récent - {noun, select, database {la base de données} other {l'App}} serait ralentie.",
+    "cpuBelowPeak": "Sous le pic récent : {noun, select, database {la base de données} other {l'App}} serait ralentie.",
     "cores": "cœurs",
     "advanced": {
       "title": "Limites avancées",
@@ -306,46 +306,46 @@
       "cpu": "CPU",
       "processes": "Processus et fichiers",
       "storage": "Stockage",
-      "pressure": "Sous pression mémoire",
+      "pressure": "Quand la mémoire manque",
       "weight": "poids",
       "count": "nombre",
       "score": "score",
       "memoryReservation": "Réservation mémoire",
-      "memoryReservationInfo": "Plancher souple de RAM que l'ordonnanceur tente de garder disponible pour cette App en cas de contention. Doit être ≤ la limite de mémoire.",
+      "memoryReservationInfo": "Quantité de RAM que le serveur tente de garder disponible pour cette App quand la mémoire manque. Doit être ≤ à la limite de mémoire.",
       "swap": "Limite de swap",
       "swapInfo": "Plafond total mémoire + swap. Nécessite une limite de mémoire, et doit être ≥ à celle-ci (la différence est le swap que l'App peut utiliser).",
       "cpuShares": "Parts de CPU",
-      "cpuSharesInfo": "Poids CPU relatif quand l'hôte est chargé (1024 par défaut) - 2048 reçoit deux fois la part de 1024. Ne limite pas l'usage au repos.",
-      "cpuset": "Cœurs fixés",
-      "cpusetInfo": "Fixe l'App sur des cœurs précis de l'hôte, ex. \"0\", \"0,1\" ou \"0-3\". Laissez vide pour tourner sur n'importe quel cœur.",
+      "cpuSharesInfo": "Poids CPU relatif quand le serveur est chargé (1024 par défaut) : 2048 reçoit deux fois la part de 1024. Sans effet quand le CPU est libre.",
+      "cpuset": "Cœurs attribués",
+      "cpusetInfo": "Limite l'App à des cœurs précis du serveur, par ex. \"0\", \"0,1\" ou \"0-3\". Laissez vide pour qu'elle tourne sur n'importe quel cœur.",
       "pids": "Limite de processus",
-      "pidsInfo": "Nombre maximum de processus/threads que l'App peut lancer - une protection contre les fork bombs et les processus incontrôlés.",
+      "pidsInfo": "Nombre maximum de processus/threads que l'App peut lancer : une protection contre les fork bombs et les processus incontrôlés.",
       "nofile": "Fichiers ouverts",
-      "nofileInfo": "Maximum de descripteurs de fichiers ouverts (ulimit nofile). Augmentez-le pour les serveurs très connectés qui obtiennent 'too many open files'.",
+      "nofileInfo": "Nombre maximum de descripteurs de fichiers ouverts (ulimit nofile). Augmentez-le si un serveur avec beaucoup de connexions renvoie 'too many open files'.",
       "nproc": "Processus par utilisateur",
       "nprocInfo": "Plafond de processus par utilisateur (ulimit nproc). Souvent redondant avec la limite de processus ci-dessus.",
       "shm": "Mémoire partagée",
-      "shmInfo": "Taille de /dev/shm (segment de mémoire partagée). 64 MB par défaut ; augmentez-la pour les Apps qui en veulent plus (certaines bases de données, Chromium/Puppeteer).",
+      "shmInfo": "Taille de /dev/shm (segment de mémoire partagée). 64 MB par défaut ; augmentez-la pour les Apps qui en demandent plus (certaines bases de données, Chromium/Puppeteer).",
       "disk": "Quota disque",
-      "diskInfo": "Limite la couche inscriptible, pas le stockage des Volumes. Nécessite le support de l'hôte (XFS + pquota ou devicemapper), sinon le deploy est refusé.",
+      "diskInfo": "Limite la couche inscriptible, pas le stockage des Volumes. Le serveur doit le prendre en charge (XFS + pquota ou devicemapper), sinon le deploy est refusé.",
       "oom": "Priorité OOM",
-      "oomInfoProtect": "De -1000 à 1000. Si l'hôte manque de mémoire, les scores les plus élevés sont arrêtés en premier - un négatif protège cette App.",
-      "oomInfo": "De -1000 à 1000. Les scores les plus élevés sont arrêtés en premier quand l'hôte manque de mémoire. Un négatif exige l'autorisation des dossiers du serveur.",
-      "oomNegative": "Les valeurs négatives exigent l'autorisation des dossiers du serveur."
+      "oomInfoProtect": "De -1000 à 1000. Si le serveur manque de mémoire, les scores les plus élevés sont arrêtés en premier : un score négatif protège cette App.",
+      "oomInfo": "De -1000 à 1000. Les scores les plus élevés sont arrêtés en premier quand le serveur manque de mémoire. Un score négatif exige l'autorisation « Lier des dossiers du serveur ».",
+      "oomNegative": "Les valeurs négatives exigent l'autorisation « Lier des dossiers du serveur »."
     }
   },
   "transfer": {
     "title": "Transférer {name} à une autre équipe ?",
-    "titleTo": "Transférer {name} à {team} ?",
+    "titleTo": "Transférer {name} à {team} ?",
     "description": "Ses domaines, variables et deploys la suivent.",
     "handBack": "<strong>Seule la nouvelle équipe peut la rendre.</strong>",
-    "stopsReaching": "Elle n'atteint plus {names}, qui {count, plural, one {reste} other {restent}} dans cette équipe.",
+    "stopsReaching": "Elle ne peut plus joindre {names}, qui {count, plural, one {reste} other {restent}} dans cette équipe.",
     "losesAccess": "Cette équipe y perd l'accès.",
     "confirm": "Transférer l'App",
     "success": "App transférée",
     "loadFailed": "Impossible de charger les équipes qui peuvent recevoir cette App. Fermez cette fenêtre et réessayez.",
-    "noTargets": "Vous n'appartenez à aucune autre équipe qui pourrait recevoir cette App. Une équipe de destination doit vous compter comme membre autorisé à y faire des deploys.",
-    "destinationInfo": "Seules les équipes dont vous êtes membre, et où vous pouvez faire un deploy, peuvent recevoir une App.",
+    "noTargets": "Vous n'appartenez à aucune autre équipe qui pourrait recevoir cette App. Il faut être membre de l'équipe de destination et pouvoir y lancer des deploys.",
+    "destinationInfo": "Seules les équipes dont vous êtes membre, et où vous pouvez lancer un deploy, peuvent recevoir une App.",
     "destination": "Équipe de destination",
     "pickTeam": "Choisir une équipe",
     "blocked": "{team} ne peut pas utiliser le serveur où tourne cette App ({server}). Un administrateur de l'instance donne accès à un serveur dans Paramètres → Serveurs.",
@@ -354,13 +354,13 @@
     "crons": "{count, plural, one {# tâche cron est supprimée} other {# tâches cron sont supprimées}}.",
     "people": "{count, plural, one {# personne} other {# personnes}}",
     "tokens": "{count, plural, one {# jeton d'API} other {# jetons d'API}}",
-    "losingAccess": "Accès perdu pour {who} n'ayant accès qu'à cette App.",
-    "repositoryLost": "Le deploy automatique s'arrête : reconnectez le dépôt depuis {team}.",
-    "dedicatedIpFreed": "{count, plural, one {Son IP dédiée {ips} est libérée} other {Ses IP dédiées {ips} sont libérées}} : l'App ne {count, plural, one {l'emporte} other {les emporte}} pas.",
+    "losingAccess": "{who} ayant accès uniquement à cette App : accès perdu.",
+    "repositoryLost": "Le deploy automatique s'arrête : reconnectez le dépôt depuis {team}.",
+    "dedicatedIpFreed": "{count, plural, one {Son IP dédiée {ips} est libérée : l'App ne l'emporte pas.} other {Ses IP dédiées {ips} sont libérées : l'App ne les emporte pas.}}",
     "portsClose": "Ses ports ouverts se ferment jusqu'à ce que {team} ait une IP dédiée sur ce serveur.",
     "restarts": "Elle redémarre brièvement.",
     "losesAccessTo": "Cette équipe perd l'accès à {names}.",
-    "othersStopReaching": "{apps} {count, plural, one {ne joindra} other {ne joindront}} plus {name}.",
+    "othersStopReaching": "{apps} {count, plural, one {ne pourra} other {ne pourront}} plus joindre {name}.",
     "databasesToo": "Transférer aussi {count, plural, one {sa base de données} other {ses bases de données}}",
     "databaseShared": "{apps} {count, plural, one {l'utilise} other {l'utilisent}} aussi.",
     "databaseNotAllowed": "Il vous faut l'autorisation de déplacer des bases de données dans les deux équipes."
@@ -378,7 +378,7 @@
     "starting": "Lancement de la reconstruction"
   },
   "updates": {
-    "keeps": "{brand} garde cette App à jour depuis l'App Store.",
+    "keeps": "{brand} tient cette App à jour depuis l'App Store.",
     "version": "Version {version}",
     "open": "Voir les mises à jour",
     "needsYou": "La version {version} demande une décision de votre part",
@@ -389,29 +389,29 @@
       "security": "Mise à jour de sécurité vers la version {version}"
     },
     "when": {
-      "soon": "{brand} l'installe tout seul dans la journée qui vient.",
-      "from": "{brand} l'installe tout seul à partir du {date}.",
-      "stopped": "{brand} l'installe tout seul une fois l'App en cours d'exécution.",
-      "off": "Les mises à jour automatiques sont désactivées, elle vous attend donc.",
-      "held": "{brand} ne réessaie pas cette version tout seul, elle vous attend donc.",
-      "needsYou": "Elle change quelque chose que vous devez savoir, {brand} ne l'installe donc pas tout seul.",
-      "outside": "{brand} ne peut pas copier toutes ses données, elle vous attend donc."
+      "soon": "{brand} l'installera automatiquement d'ici un jour.",
+      "from": "{brand} l'installera automatiquement à partir du {date}.",
+      "stopped": "{brand} l'installera automatiquement dès que l'App tournera.",
+      "off": "Les mises à jour automatiques sont désactivées : à vous de l'installer.",
+      "held": "{brand} ne réessaiera pas cette version automatiquement : à vous de l'installer.",
+      "needsYou": "Elle change quelque chose que vous devez savoir : {brand} ne l'installera pas automatiquement.",
+      "outside": "{brand} ne peut pas copier toutes ses données : à vous de l'installer."
     },
     "auto": {
       "title": "Mises à jour automatiques",
-      "description": "Les nouvelles versions s'installent seules la nuit, quelques jours après leur sortie. Celles de sécurité n'attendent pas.",
+      "description": "Les nouvelles versions s'installent automatiquement la nuit, quelques jours après leur sortie. Celles de sécurité n'attendent pas.",
       "info": "Avant chaque mise à jour, {brand} copie les données de l'App. Si la nouvelle version ne marche pas, l'ancienne revient avec ses données."
     },
     "update": {
-      "action": "Mettre à jour maintenant",
+      "action": "Mettre à jour",
       "title": "Mettre à jour vers la version {version} ?",
       "body": "L'App est <strong>hors ligne</strong> pendant que {brand} copie ses données. Si la nouvelle version ne marche pas, l'ancienne revient.",
-      "outside": "Hors de la copie : {names}. Ce que la nouvelle version y change ne peut pas être remis, faites-en d'abord une sauvegarde."
+      "outside": "Hors de la copie : {names}. Ce que la nouvelle version y change ne pourra pas être rétabli : faites-en d'abord une sauvegarde."
     },
     "back": {
       "action": "Revenir en arrière",
       "title": "Revenir à la version {version} ?",
-      "body": "L'App est hors ligne pendant que {brand} remet la version {version}, avec ses données du <strong>{date}</strong>.",
+      "body": "L'App est hors ligne pendant que {brand} remet la version {version}, avec ses données telles qu'elles étaient le <strong>{date}</strong>.",
       "lost": "Tout ce qui a été écrit dans l'App depuis est perdu."
     },
     "running": {
@@ -421,7 +421,7 @@
     },
     "phase": {
       "starting": "Préparation",
-      "copying": "Copie des données de l'App, hors ligne pour l'instant",
+      "copying": "Copie des données de l'App, qui est donc hors ligne pour l'instant",
       "before": "Préparation des données pour la nouvelle version",
       "deploying": "Démarrage de la nouvelle version",
       "after": "Fin de la mise à jour",
@@ -429,32 +429,32 @@
       "restoring": "Remise en place de l'ancienne version et de ses données"
     },
     "last": {
-      "done": "Mise à jour vers la version {version} faite",
-      "doneAuto": "Installée toute seule {ago}.",
+      "done": "Mise à jour vers la version {version} terminée",
+      "doneAuto": "Installée automatiquement {ago}.",
       "doneYou": "Installée {ago}.",
-      "failed": "La mise à jour vers la version {version} n'a pas marché",
+      "failed": "La mise à jour vers la version {version} a échoué",
       "failedBody": "{brand} a remis la version {version} avec ses données, {ago}.",
       "stuck": "La version {version} n'est pas encore revenue",
       "stuckBody": "{brand} n'a pas pu remettre les données que l'App avait avant la mise à jour. La copie est en sécurité.",
-      "undone": "Retour à la version {version}",
+      "undone": "Retour à la version {version} terminé",
       "undoneBody": "Vous êtes revenu de la version {version}, {ago}.",
       "failedKept": "{brand} a gardé la version {version}, {ago}."
     },
     "customize": {
       "action": "Personnaliser",
-      "description": "Changez vous-même la façon dont l'App est faite. {brand} cesse alors de la mettre à jour.",
+      "description": "Modifiez vous-même la façon dont l'App est construite. {brand} cesse alors de la mettre à jour.",
       "title": "Personnaliser cette App ?",
-      "body": "L'App continue de tourner telle quelle et vous la modifiez vous-même, dans <strong>Deploys</strong>, dans ses paramètres.",
+      "body": "L'App continue de tourner telle quelle et vous pouvez la modifier, sous <strong>Deploys</strong> dans ses paramètres.",
       "cost": "Les mises à jour s'arrêtent, celles de sécurité comprises, et vous ne pouvez pas revenir à une version antérieure.",
-      "done": "L'App est à vous de modifier"
+      "done": "Vous pouvez maintenant modifier l'App"
     },
     "manage": {
-      "title": "Laisser {brand} la garder à jour",
-      "description": "L'App est la version {version} de l'App Store, sans changement, {brand} peut donc la mettre à jour pour vous.",
+      "title": "Laisser {brand} la tenir à jour",
+      "description": "L'App est la version {version} de l'App Store, non modifiée : {brand} peut donc la mettre à jour pour vous.",
       "action": "Activer",
-      "confirm": "Laisser {brand} garder cette App à jour ?",
-      "body": "Les nouvelles versions s'installent seules, après une copie des données. Pour modifier l'App à nouveau, utilisez <strong>Personnaliser</strong>.",
-      "done": "{brand} garde maintenant l'App à jour"
+      "confirm": "Laisser {brand} tenir cette App à jour ?",
+      "body": "Les nouvelles versions s'installent automatiquement, après une copie des données de l'App. Pour la modifier à nouveau vous-même, utilisez <strong>Personnaliser</strong>.",
+      "done": "{brand} tient maintenant l'App à jour"
     },
     "blocked": {
       "silent": {
@@ -466,8 +466,8 @@
         "body": "Elle sera proposée ici une fois {brand} lui-même mis à jour."
       },
       "missing": {
-        "title": "La prochaine version n'est pas encore là",
-        "body": "Il manque à l'App Store une version entre celle-ci et la plus récente. {brand} n'en saute jamais, l'App l'attend donc."
+        "title": "La prochaine version n'est pas encore disponible",
+        "body": "Il manque à l'App Store une version entre celle-ci et la plus récente. {brand} n'en saute jamais : l'App attend donc qu'elle arrive."
       }
     }
   }

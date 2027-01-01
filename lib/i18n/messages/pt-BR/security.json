@@ -137,14 +137,14 @@
     "registered": "{count, plural, one {# registrada} other {# registradas}}"
   },
   "passkeyError": {
-    "wrongPlaceUrl": "Chaves de acesso só funcionam em {url}. Abra o painel lá e tente novamente.",
+    "wrongPlaceUrl": "Chaves de acesso só funcionam em {url}. Abra o painel lá e tente de novo.",
     "wrongPlace": "Chaves de acesso só funcionam no endereço do próprio painel, com https.",
-    "cancelled": "Cancelado, ou o tempo acabou. Tente novamente.",
+    "cancelled": "Cancelado, ou o tempo acabou. Tente de novo.",
     "alreadyRegistered": "Esse dispositivo já tem uma chave de acesso para esta conta.",
     "unusableDevice": "Esse dispositivo não consegue guardar uma chave de acesso que o {brand} possa usar. Tente seu celular, ou uma chave de segurança com PIN.",
     "refused": "Seu dispositivo se recusou a criar a chave de acesso. Tente outro.",
     "unsupported": "Este navegador ou dispositivo não consegue criar uma chave de acesso.",
-    "failed": "Não funcionou. Tente novamente."
+    "failed": "Não funcionou. Tente de novo."
   },
   "art": {
     "steps": "Senha, celular e chave de acesso diante de um escudo, {count} das três ativas",
@@ -155,13 +155,13 @@
     "noneSignedIn": "Nenhum outro dispositivo estava conectado",
     "signedOutOthers": "{count, plural, one {# outro dispositivo desconectado} other {# outros dispositivos desconectados}}",
     "others": "Outros dispositivos",
-    "othersInfo": "Cada outro navegador ou cliente com uma sessão desta conta. Desconecte um e a próxima solicitação dele é recusada.",
+    "othersInfo": "Cada outro navegador ou aplicativo conectado a esta conta. Se você desconectar um, ele precisará entrar de novo.",
     "signOutOthers": "Sair de todos os outros",
     "signOutOthersTitle": "Desconectar todos os outros dispositivos",
     "signOutOthersBody": "{count, plural, one {Outro dispositivo está conectado e precisa} other {# outros dispositivos estão conectados e precisam}} entrar de novo. <strong>Este dispositivo continua conectado.</strong>",
     "signThemOut": "Desconectá-los",
     "emptyTitle": "Nenhum outro dispositivo",
-    "emptyDescription": "Este é o único com uma sessão da sua conta.",
+    "emptyDescription": "Só este dispositivo está conectado à sua conta.",
     "device": "Dispositivo",
     "ip": "Endereço IP",
     "lastSeen": "Última atividade",

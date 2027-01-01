@@ -15,7 +15,7 @@
     "instanceOwner": "That account owns the instance - only its owner can change it.",
     "notMember": "They are not in this team",
     "teamWideOnly": "{permission} applies to the whole team, so it can't be given on a single project, folder or app",
-    "gone": "One of those isn't in this team any more",
+    "gone": "One of those isn't in this team anymore",
     "notThereYourself": "You don't have {permission} there yourself, so you can't give it away"
   },
   "ownership": {

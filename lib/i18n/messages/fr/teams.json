@@ -17,7 +17,7 @@
   },
   "lifecycle": {
     "banner": {
-      "suspended": "Cette équipe est suspendue : elle est arrêtée et en lecture seule. Vous pouvez encore télécharger les sauvegardes.",
+      "suspended": "Cette équipe est suspendue : elle est arrêtée et en lecture seule. Vous pouvez encore télécharger les sauvegardes.",
       "appSuspended": "Cette App est suspendue : elle est arrêtée et en lecture seule. Vous pouvez encore télécharger ses sauvegardes.",
       "pay": "Payer maintenant"
     },
@@ -38,10 +38,10 @@
         "active": "Active",
         "suspended": "Suspendue",
         "closing": "Ferme le {date}",
-        "held": "En attente : ce {brand} a été copié",
+        "held": "En attente : ce {brand} a été copié",
         "heldTip": "Cette fermeture a été décidée avant la copie, elle ne s'exécute donc pas ici. Pour supprimer ici, annulez la fermeture et fermez à nouveau."
       },
-      "reasonTip": "Motif : {reason}",
+      "reasonTip": "Motif : {reason}",
       "plan": {
         "all": "Toutes",
         "limited": "{count} sur {total}"
@@ -62,18 +62,18 @@
       "changePayUrlDescription": "Les membres voient aussitôt le nouveau lien. Laissez vide pour le retirer.",
       "savePayUrl": "Enregistrer le lien",
       "payUrlSaved": "Lien de paiement enregistré",
-      "suspendTitle": "Suspendre {team} ?",
+      "suspendTitle": "Suspendre {team} ?",
       "suspendDescription": "Chaque App et base de données s'arrête et les membres ne peuvent rien modifier. Données et sauvegardes restent.",
       "suspended": "Équipe suspendue",
-      "reactivateTitle": "Réactiver {team} ?",
+      "reactivateTitle": "Réactiver {team} ?",
       "reactivateDescription": "Ce qui tournait lors de la suspension redémarre, et les membres peuvent de nouveau modifier.",
       "reactivated": "Équipe réactivée",
-      "notStarted": "{count, plural, one {# App ou base de données n'a pas démarré} other {# Apps ou bases de données n'ont pas démarré}} : {names}",
-      "closeTitle": "Fermer {team} ?",
+      "notStarted": "{count, plural, one {# App ou base de données n'a pas démarré} other {# Apps ou bases de données n'ont pas démarré}} : {names}",
+      "closeTitle": "Fermer {team} ?",
       "closeDescription": "Elle s'arrête maintenant et sera supprimée avec ses données le {date}. Annulable jusque-là.",
       "closeNowDescription": "Elle s'arrête maintenant et sera supprimée pour toujours avec ses données. Non annulable.",
       "closing": "L'équipe ferme le {date}",
-      "cancelCloseTitle": "Garder {team} ?",
+      "cancelCloseTitle": "Garder {team} ?",
       "cancelCloseDescription": "Rien n'est supprimé. L'équipe reste suspendue jusqu'à ce que vous la réactiviez.",
       "closeCancelled": "Fermeture annulée",
       "apps": "Apps",
@@ -110,7 +110,7 @@
         "description": "Le maximum que peut faire un membre de cette équipe, propriétaires compris.",
         "presets": "Modèles",
         "preset": {
-          "none": "Aucune limite",
+          "none": "Sans limite",
           "singleApp": "Une App",
           "managed": "Géré",
           "custom": "Personnalisé"
@@ -161,7 +161,7 @@
         "remove": "Retirer les limites",
         "saved": "Limites enregistrées",
         "removed": "Limites retirées",
-        "none": "Aucune limite",
+        "none": "Sans limite",
         "limited": "Limites définies"
       },
       "editQuota": "Définir les ressources",
@@ -171,7 +171,7 @@
         "close": "Fermer le port 25",
         "opened": "Les Apps de {team} peuvent envoyer des e-mails sur le port 25.",
         "closed": "Les Apps de {team} ne peuvent plus envoyer d'e-mails sur le port 25.",
-        "notApplied": "Pas encore changé sur {servers} : chacun le prend à sa prochaine connexion, ou au prochain deploy là-bas."
+        "notApplied": "Pas encore changé sur {servers} : chacun le prend à sa prochaine connexion, ou au prochain deploy là-bas."
       }
     }
   },
@@ -219,13 +219,13 @@
       "subnetUseMany": "{held} utilisées, sur {server}",
       "useAddress": "Utiliser une adresse",
       "useTitle": "Utiliser une adresse de {cidr}",
-      "useDescription": "Ses ports s'ouvrent ici, au plus tard au prochain déploiement. Les Apps d'un même environnement sortent par leur première adresse.",
+      "useDescription": "Ses ports s'ouvrent ici, au plus tard au prochain deploy. Les Apps d'un même Environment sortent par leur première adresse.",
       "address": "Adresse",
       "forWhom": "Qui la reçoit",
       "wholeTeam": "Toute l'équipe",
       "used": "{address} est utilisée",
       "leave": "Ne plus utiliser",
-      "leaveTitle": "Ne plus utiliser {address} ?",
+      "leaveTitle": "Ne plus utiliser {address} ?",
       "leaveDescription": "Les domaines qui pointent dessus cessent de fonctionner, et les ports ouverts dessus se ferment ou passent sur une autre de vos adresses.",
       "smtp": "Envoi direct d'e-mails (port 25)",
       "smtpOpenHint": "Vos Apps peuvent envoyer des e-mails directement aux autres serveurs de messagerie.",
@@ -235,9 +235,9 @@
     }
   },
   "lastApp": {
-    "one": "C'est la dernière App de cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises.",
-    "oneHosting": "C'est la dernière App de cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdent leur compte.",
-    "many": "Il ne reste ensuite aucune App dans cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises.",
-    "manyHosting": "Il ne reste ensuite aucune App dans cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdent leur compte."
+    "one": "C'est la dernière App de cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises.",
+    "oneHosting": "C'est la dernière App de cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdent leur compte.",
+    "many": "Il ne reste ensuite aucune App dans cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises.",
+    "manyHosting": "Il ne reste ensuite aucune App dans cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdent leur compte."
   }
 }

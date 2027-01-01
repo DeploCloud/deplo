@@ -20,7 +20,7 @@ test("only an explicit refusal blocks a deploy - everything else fails open", ()
   assert.equal(isRefusal(new Error("GitHub repo check failed (500)")), false);
   assert.equal(isRefusal(new Error("GitHub repo check failed (502)")), false);
   assert.equal(
-    isRefusal(new Error("Could not mint GitHub installation token (500)")),
+    isRefusal(new Error("Could not get a GitHub installation token (500)")),
     false,
   );
   assert.equal(isRefusal(new Error("GitHub installation not found")), false);

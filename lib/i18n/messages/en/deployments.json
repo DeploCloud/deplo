@@ -37,7 +37,7 @@
     },
     "redeploy": "Redeploy preview",
     "needsApproval": "Needs approval",
-    "evicted": "At the limit of {max} previews, this was the least recently touched. Redeploy brings it back on the same address.",
+    "evicted": "Stopped at the limit of {max} previews, as the least recently touched one. Redeploy brings it back on the same address.",
     "offline": "Offline: its server stopped",
     "review": "Review and deploy",
     "open": "Open preview",
@@ -145,8 +145,8 @@
     "skeletonCreated": "Someone 2d ago",
     "skeletonCommit": "a1b2c3d Commit message of the build",
     "domainHint": {
-      "pending": "This domain doesn’t resolve yet.",
-      "misconfigured": "This domain’s DNS doesn’t point here."
+      "pending": "This domain doesn't resolve yet.",
+      "misconfigured": "This domain's DNS doesn't point here."
     },
     "metaTitle": "Deployment"
   },
@@ -272,9 +272,9 @@
   },
   "row": {
     "migrating": "This app is still being brought over by a migration",
-    "suspended": "This App is suspended",
+    "suspended": "This app is suspended",
     "cancelFirst": "Cancel this build before it can be deleted",
-    "running": "The App runs this version, so it can't be deleted",
+    "running": "The app runs this version, so it can't be deleted",
     "select": "Select for deletion",
     "selectLabel": "Select deployment {sha}",
     "openLogs": "Open this deployment's build logs",

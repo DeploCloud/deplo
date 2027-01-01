@@ -50,7 +50,7 @@
     "createdNeedsDeployer": "App creata - serve qualcuno con il permesso di fare il deploy"
   },
   "sources": {
-    "groupLabel": "Origine",
+    "groupLabel": "Sorgente",
     "github": {
       "label": "GitHub",
       "blurb": "Fai il deploy di un repository a ogni push."
@@ -82,7 +82,7 @@
   },
   "details": {
     "deployFrom": "Deploy da {source}",
-    "hostAccess": "Questo stack raggiunge il server stesso, quindi serve il permesso di accesso all'host.",
+    "hostAccess": "Questo stack accede al server stesso, quindi serve il permesso “Collegare cartelle del server”.",
     "templateIntro": "{brand} lo configura sul tuo server e gli dà un indirizzo.",
     "skeletonName": "Nome dell'App",
     "skeletonDescription": "Cosa fa questa App e a cosa serve, in una breve riga di testo semplice.",
@@ -101,7 +101,7 @@
     "detectionPaused": "Il rilevamento riprende alle {time}, il limite di GitHub è esaurito.",
     "buildCommand": "Comando di build",
     "buildCommandInfo": "Viene eseguito per compilare l'App. Lascialo vuoto e ci pensa il builder.",
-    "startCommand": "Comando di deploy",
+    "startCommand": "Comando di avvio",
     "startCommandInfo": "Viene eseguito per avviare l'App. Lascialo vuoto e ci pensa il builder.",
     "detectedAtBuild": "Rilevato durante la build",
     "autoDeploy": "Deploy automatici",
@@ -109,7 +109,7 @@
   },
   "advanced": {
     "deployTo": "Deploy su",
-    "selectServer": "Scegli un server",
+    "selectServer": "Seleziona un server",
     "envNone": "Ancora nessuna",
     "envCount": "{typed} inserite, {shared} condivise",
     "editVariables": "Modifica le variabili",
@@ -155,13 +155,13 @@
   },
   "nameClash": {
     "title": "Nomi già in uso",
-    "description": "<strong>{owners}</strong> risponde già a questi nomi qui, e una rete non può rispondere due volte allo stesso nome.",
+    "description": "<strong>{owners}</strong> usa già questi nomi qui, e in una rete ogni nome può essere usato una volta sola.",
     "becomes": "diventa",
     "hint": "Tutto ciò che nello stack usava un servizio rinominato lo segue. Preferisci i tuoi nomi? Annulla e modifica lo stack in Avanzate.",
     "rename": "Rinomina e fai il deploy"
   },
   "card": {
-    "actions": "Azioni di deploy",
+    "actions": "Azioni del deploy",
     "moreOptions": "Altre opzioni di deploy",
     "createWithoutDeploy": "Crea senza fare il deploy"
   },
@@ -221,13 +221,13 @@
     "buildStage": "Stage di build",
     "buildStagePlaceholder": "ultimo stage",
     "buildStageHelp": "Lo stage da costruire in un Dockerfile multi-stage.",
-    "composeFile": "File Compose",
+    "composeFile": "File compose",
     "composeFilePlaceholder": "docker-compose.yml",
     "composeFileHelp": "Percorso nel repository. Se vuoto cerca compose.yaml, compose.yml, docker-compose.yaml o docker-compose.yml.",
     "spa": "Single-page application",
     "spaInfo": "Manda ogni percorso sconosciuto a index.html, così il routing lato client funziona.",
     "alwaysRailpack": "Fai sempre la build con Railpack",
-    "alwaysRailpackInfo": "Ignora il tuo Dockerfile e il file Compose, anche se il codice ne ha uno.",
+    "alwaysRailpackInfo": "Ignora il tuo Dockerfile e il file compose, anche se il codice ne ha uno.",
     "framework": "Framework",
     "frameworkInfo": "Rilevato a ogni deploy. Sceglilo solo se {brand} ha sbagliato: imposta anche la porta.",
     "detectAutomatically": "Rileva in automatico",
@@ -318,7 +318,7 @@
     "detected": "{count, plural, one {Nuovo repository rilevato} other {Nuovi repository rilevati}}",
     "hide": "{count, plural, one {Nascondi questo repository} other {Nascondi questi repository}}",
     "stop": "Non suggerire più repository",
-    "stopped": "Suggerimenti disattivati. Riattivali in Impostazioni, Git.",
+    "stopped": "Suggerimenti disattivati. Riattivali in Impostazioni → Git.",
     "emptyTitle": "Nessun nuovo repository",
     "emptyDescription": "Qui compaiono i repository creati nell'ultima settimana.",
     "created": "Creato {time} · {branch}"
@@ -326,11 +326,11 @@
   "repoLink": {
     "title": "Nessuna GitHub App è collegata a questa App",
     "body": "Questa App fa il deploy da <name>{repo}</name> tramite una GitHub App, ma non ne è salvata nessuna - un repository privato non si clona, e i push non possono farne il deploy.",
-    "settings": "Impostazioni dell'origine del deploy"
+    "settings": "Impostazioni della sorgente del deploy"
   },
   "upload": {
     "art": "Un archivio che cade in un vassoio aperto",
-    "saved": "Archivio salvato - clicca Salva e fai il deploy per avviarlo",
+    "saved": "Archivio salvato - clicca Deploy per metterlo online",
     "failed": "Caricamento non riuscito",
     "uploaded": "{size} · caricato {time}",
     "ready": "{size} · pronto per il deploy",

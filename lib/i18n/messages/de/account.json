@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Konto",
-    "description": "Die Angaben deines persönlichen Kontos.",
+    "description": "Deine persönlichen Kontodaten.",
     "loading": "Konto wird geladen"
   },
   "profile": {
@@ -15,16 +15,16 @@
     "handle": "Benutzername",
     "handleInfo": "Dein öffentlicher Benutzername in der ganzen Instanz. Kleinbuchstaben, Ziffern, - und _.",
     "sampleName": "Dein Name",
-    "sampleHandle": "benutzer"
+    "sampleHandle": "benutzername"
   },
   "email": {
-    "info": "Wohin Anmeldewarnungen und Benachrichtigungen gehen. Zum Ändern brauchst du dein aktuelles Passwort.",
+    "info": "Hierhin gehen Anmeldewarnungen und Benachrichtigungen. Zum Ändern brauchst du dein aktuelles Passwort.",
     "update": "E-Mail ändern",
     "updated": "E-Mail geändert"
   },
   "shortcuts": {
     "changeHere": "Hier ändern",
-    "twoFactor": "Zwei-Faktor",
+    "twoFactor": "2FA",
     "sessions": "Sitzungen",
     "noPasskeys": "Noch keine",
     "passkeys": "{count, plural, other {# registriert}}",
@@ -51,7 +51,7 @@
     "about": "Über {title}",
     "reactivated": "Konto reaktiviert",
     "ownerLocked": "Diesem Konto gehört die Instanz. Nur sein Inhaber kann es ändern: Kein anderer Admin kann es herabstufen, sperren, zurücksetzen oder löschen. Die Inhaberschaft wechselt nur, wenn der Inhaber sie überträgt.",
-    "passwordInfo": "Optional: leer lassen, um das aktuelle zu behalten. Ein neues Passwort gilt sofort beim Speichern, und niemand bekommt eine E-Mail, also gib es selbst weiter.",
+    "passwordInfo": "Optional: Lass das Feld leer, um das aktuelle zu behalten. Ein neues Passwort gilt sofort nach dem Speichern. Niemand bekommt dazu eine E-Mail, also gib es selbst weiter.",
     "passwordOwnerOnly": "Nur der Inhaber der Instanz kann sein eigenes Passwort zurücksetzen",
     "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten",
     "saveChanges": "Änderungen speichern",
@@ -73,43 +73,43 @@
       "servers": "Serverzugriff",
       "adminIncludes": "Ein Instanz-Admin hat bereits alles, was unten steht.",
       "ports": "Ports veröffentlichen",
-      "portsInfo": "Erlaubt einem Compose-Stack, über ports: eines Dienstes einen Port direkt auf dem Server zu öffnen. Öffentliche Domains und Routen brauchen das nicht.",
-      "foldersInfo": "Erlaubt diesem Konto, eine App auf einen Ordner zu richten, der schon auf dem Server existiert (die Art Bind in den Speicher-Einstellungen einer App).",
+      "portsInfo": "Erlaubt einem Compose-Stack, mit ports: an einem Dienst einen Port direkt auf dem Server zu belegen. Öffentliche Domains und Routen brauchen das nicht.",
+      "foldersInfo": "Erlaubt diesem Konto, einer App einen Ordner zuzuweisen, der schon auf dem Server liegt (Typ Bind in den Speicher-Einstellungen der App).",
       "traefik": "Traefik konfigurieren",
       "traefikInfo": "Erlaubt eigene Proxy-Labels, auch Routen, die andere Teams auf demselben Server betreffen können.",
       "extension": "Erweiterung {name}",
       "extensionInfo": "Diese Person darf sie in jedem Team nutzen, dem sie angehört. Sie stammt aus der Erweiterung {name} und verschwindet, wenn diese deinstalliert wird.",
       "extensionSettings": "Einstellungen ändern",
-      "extensionSettingsInfo": "Diese Person darf die Einstellungen von {name} ändern, ein Wert für die ganze Instanz, auch die Adressen, die sie aufruft. Webhooks, Updates und Deinstallation bleiben bei den Instanz-Admins."
+      "extensionSettingsInfo": "Diese Person darf die Einstellungen von {name} ändern, auch die Adressen, die die Erweiterung aufruft. Sie gelten für die ganze Instanz. Webhooks, Updates und Deinstallation bleiben bei den Instanz-Admins."
     },
     "secondFactors": {
       "title": "Zweite Faktoren",
       "removePasskeys": "Passkeys entfernen",
-      "removePasskeysInfo": "Für jemanden, dessen Gerät weg ist. Bis er entfernt ist, erfüllt ein toter Passkey weiter die Zwei-Faktor-Regel seines Teams."
+      "removePasskeysInfo": "Für Personen, deren Gerät weg ist. Solange du ihn nicht entfernst, erfüllt der verlorene Passkey weiter die Zwei-Faktor-Regel des Teams."
     },
     "danger": {
       "title": "Gefahrenzone",
-      "info": "Anders als alles darüber gilt das sofort nach deiner Bestätigung. Es wartet nicht auf Änderungen speichern.",
-      "resetTwoFactor": "Zwei-Faktor zurücksetzen",
+      "info": "Anders als alles darüber gilt das hier, sobald du es bestätigst. „Änderungen speichern“ ist dafür nicht nötig.",
+      "resetTwoFactor": "2FA zurücksetzen",
       "resetTwoFactorInfo": "Für jemanden, der Telefon und Wiederherstellungscodes verloren hat. Das Konto ist dann wieder nur per Passwort geschützt.",
-      "reactivateInfo": "Lässt diese Person sich wieder anmelden. Alles, was sie hatte, ist noch da.",
+      "reactivateInfo": "Die Person kann sich wieder anmelden. Alles, was sie hatte, ist noch da.",
       "reactivate": "Reaktivieren",
       "suspendInfo": "Meldet die Person ab und sperrt die Anmeldung. Teams, Apps und Daten bleiben erhalten, und du kannst es hier jederzeit rückgängig machen.",
       "suspend": "Sperren",
       "delete": "Konto löschen",
-      "deleteInfo": "Entfernt diese Person endgültig und, wenn du willst, was ihr gehört. Nicht rückgängig zu machen; Sperren ist die umkehrbare Wahl.",
+      "deleteInfo": "Entfernt diese Person endgültig und, wenn du willst, auch alles, was ihr gehört. Das lässt sich nicht rückgängig machen: Brauchst du das Konto vielleicht noch, sperre es stattdessen.",
       "deleteButton": "Löschen"
     },
     "confirm": {
       "suspendDescription": "Die Person wird sofort abgemeldet und kann sich erst wieder anmelden, wenn du sie reaktivierst.",
       "suspendConsequence": "Ihre Teams, Apps und alles, was ihr gehört, bleiben erhalten. Nichts wird gelöscht.",
-      "resetTitle": "Zwei-Faktor für @{username} zurücksetzen?",
+      "resetTitle": "2FA für @{username} zurücksetzen?",
       "resetDescription": "Authenticator und Wiederherstellungscodes funktionieren nicht mehr, und die nächste Anmeldung fragt nur das Passwort ab.",
-      "resetConsequence": "Prüfe, dass wirklich die Person selbst fragt.",
-      "resetDone": "Zwei-Faktor zurückgesetzt",
+      "resetConsequence": "Vergewissere dich, dass die Anfrage wirklich von der Person selbst kommt.",
+      "resetDone": "2FA zurückgesetzt",
       "passkeysTitle": "{count, plural, one {Passkey von @{username} entfernen?} other {# Passkeys von @{username} entfernen?}}",
-      "passkeysDescription": "Kein registriertes Gerät meldet die Person mehr an, und das Konto ist wieder nur per Passwort geschützt.",
-      "passkeysConsequence": "Tu das, wenn das Gerät weg ist, und prüfe, dass wirklich die Person selbst fragt.",
+      "passkeysDescription": "Mit den registrierten Geräten ist keine Anmeldung mehr möglich. Ohne Authenticator-App meldet sich die Person nur mit dem Passwort an.",
+      "passkeysConsequence": "Nur sinnvoll, wenn das Gerät weg ist. Vergewissere dich, dass die Anfrage wirklich von der Person selbst kommt.",
       "passkeysDone": "Passkeys entfernt"
     }
   }

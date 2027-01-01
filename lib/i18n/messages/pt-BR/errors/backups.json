@@ -18,7 +18,7 @@
   "schedule": {
     "invalid": "\"{cron}\" não é uma expressão cron válida. Use 5 campos - minuto hora dia mês dia da semana - por exemplo \"{example}\" para todo dia às 03:00 UTC.",
     "tooFrequent": "Um backup pode rodar no máximo a cada 15 minutos - escolha minutos específicos, por exemplo \"0,30 * * * *\".",
-    "timezone": "\"{timezone}\" não é um fuso horário que {brand} reconhece"
+    "timezone": "\"{timezone}\" não é um fuso horário que o {brand} reconhece"
   },
   "restore": {
     "running": "Já há uma restauração em andamento para {kind, select, app {esta App} other {este banco de dados}} - espere terminar",
@@ -29,7 +29,7 @@
     "empty": "O arquivo está vazio.",
     "notArtifact": "Esse arquivo não é um backup. Envie o arquivo que um backup gerou: o .tar.gz / .dump.gz que você baixa do {brand}, ou o arquivo .age que está no destino.",
     "notAppBackup": "Isso não é um backup de App. O backup de uma App é um arquivo tar dos volumes e arquivos dela, e este não é. Se for o dump de um banco de dados, restaure-o pela aba Backups desse banco de dados.",
-    "baseBackup": "Isso é um backup base de um banco de dados Postgres, não um dump. {brand} só restaura um banco de dados a partir de um dump.",
+    "baseBackup": "Isso é um backup base de um banco de dados Postgres, não um dump. O {brand} só restaura um banco de dados a partir de um dump.",
     "appNotDump": "Isso é um backup de App, não o dump de um banco de dados. Restaure-o pela aba Backups dessa App.",
     "encrypted": "Esse arquivo está criptografado. Cole a chave de recuperação do destino de onde ele veio.",
     "notKey": "Isso não é uma chave de recuperação. Uma chave de recuperação é uma linha que começa com AGE-SECRET-KEY-1.",
@@ -58,7 +58,7 @@
       "tooLong": "O argumento que começa com \"{start}\" passa de {max} caracteres.",
       "notPlain": "\"{token}\" não é uma flag simples. Escreva cada um separadamente como --flag=value, sem aspas nem sintaxe de shell.",
       "noValue": "\"{token}\" precisa de um valor, como {token}=true.",
-      "unknown": "{brand} não conhece \"{name}\". As flags que ele aplica são: {allowed}.",
+      "unknown": "O {brand} não conhece \"{name}\". As flags que ele aplica são: {allowed}.",
       "notBoolean": "\"{name}\" aceita true ou false, não \"{value}\"."
     }
   }

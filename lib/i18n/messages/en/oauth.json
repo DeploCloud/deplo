@@ -21,11 +21,11 @@
     "connectingAs": "Connecting as {name} · Not you? <logout>Log out</logout>",
     "reachTitle": "What {name} can reach",
     "reachDescription": "Nothing ticked means every team you can connect, now and later. Tick teams, projects, folders or apps to limit it.",
-    "scopeInfo": "Which teams this app may work in, and how much of each. Nothing ticked is every team you can connect agents to; a tick limits it to that.",
+    "scopeInfo": "Which teams this app may work in, and how much of each. Nothing ticked means every team you can connect agents to; ticking something limits it to that.",
     "doTitle": "What {name} may do",
     "doDescription": "Start from a template, then tick exactly what it needs.",
     "template": "Template",
-    "templateInfo": "A starting set you can then adjust. Custom appears once the ticks stop matching one.",
+    "templateInfo": "A starting set you can then adjust. Custom appears when your selection no longer matches a template.",
     "custom": "Custom",
     "permissionsHint": "Tick exactly what this app should be able to do. A secret can never be read over MCP, whatever is ticked here."
   },

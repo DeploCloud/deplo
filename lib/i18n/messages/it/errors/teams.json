@@ -46,8 +46,8 @@
   "notSuspended": "Questo team non è sospeso.",
   "suspended": {
     "readOnly": "Questo team è sospeso, quindi non si può modificare nulla. I suoi backup si possono ancora scaricare.",
-    "payUrlInvalid": "Il link per pagare deve essere un indirizzo https:// completo.",
-    "payUrlTooLong": "Il link per pagare può avere al massimo {max} caratteri."
+    "payUrlInvalid": "Il link di pagamento deve essere un indirizzo https:// completo.",
+    "payUrlTooLong": "Il link di pagamento può avere al massimo {max} caratteri."
   },
   "closing": {
     "cancelFirst": "Questo team è in chiusura. Annulla la chiusura prima di riattivarlo.",

@@ -11,7 +11,7 @@
     "linkTooLarge": "{file} è troppo grande (massimo {max} KiB).",
     "linkRedirects": "{file} ha troppi reindirizzamenti.",
     "linkMissing": "{host} non ha nessun file a questo indirizzo.",
-    "linkNoServices": "Questo file non è un file Compose: non ha servizi.",
+    "linkNoServices": "Questo non è un file compose: non contiene servizi.",
     "linkBuilds": "Il servizio \"{service}\" si compila dal codice sorgente, quindi serve il repository. Fai il deploy del repository da Git."
   },
   "nameClash": {

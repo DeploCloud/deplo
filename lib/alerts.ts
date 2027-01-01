@@ -55,12 +55,12 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
   store_app_update_failed: {
     label: "App update failed",
     description:
-      "An update from the App Store did not work, and the version from before runs again.",
+      "An update from the App Store did not work, and the previous version is running again.",
     defaultOn: true,
   },
   app_out_of_memory: {
     label: "App ran out of memory",
-    description: "An app used all the memory it may use and was killed.",
+    description: "An app used all the memory it is allowed and was stopped.",
     defaultOn: true,
   },
   team_usage_high: {
@@ -102,15 +102,15 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
     defaultOn: false,
   },
   cron_run_lost: {
-    label: "Cron job lost with its server",
+    label: "Cron job lost: server stopped",
     description:
-      "The server running a scheduled command stopped before it finished. Deplo does not run it again on its own. You hear once per run.",
+      "The server running a scheduled command stopped before the command finished. Deplo does not run it again on its own. You get one alert per run.",
     defaultOn: true,
   },
 
   backup_succeeded: {
     label: "Backup finished",
-    description: "A backup completed and was uploaded.",
+    description: "A backup completed and was saved.",
     defaultOn: false,
   },
   backup_failed: {
@@ -164,7 +164,7 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
     defaultOn: true,
   },
   server_resources_high: {
-    label: "Server running hot",
+    label: "Server under heavy load",
     description: "A server's CPU or memory has been near full for a while.",
     defaultOn: true,
   },
@@ -187,7 +187,7 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
   teardown_abandoned: {
     label: "Leftovers after a delete",
     description:
-      "Deplo could not remove what was still running, or the backups, of something you deleted.",
+      "Deplo could not remove everything you deleted: something is still running, or its backups are still there.",
     defaultOn: true,
   },
   start_given_up: {
@@ -222,7 +222,7 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
   deplo_auto_update_stopped: {
     label: "Automatic update stopped",
     description:
-      "An automatic update did not take, or a new version has to be installed by hand.",
+      "An automatic update did not work, or a new version has to be installed by hand.",
     defaultOn: true,
   },
   extension_paused: {
@@ -280,7 +280,8 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
   },
   failed_logins: {
     label: "Repeated failed sign-ins",
-    description: "An account was hit with repeated wrong passwords.",
+    description:
+      "Someone entered the wrong password for an account several times.",
     defaultOn: true,
   },
 
@@ -296,7 +297,7 @@ export const ALERT_META: Record<AlertKey, AlertMeta> = {
   },
   git_access_missing: {
     label: "Git provider is missing access",
-    description: "A git host no longer allows something Deplo needs.",
+    description: "A Git host no longer allows something Deplo needs.",
     defaultOn: true,
   },
   domain_dns_drift: {

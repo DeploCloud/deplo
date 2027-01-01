@@ -23,7 +23,7 @@
     "none": "Dieses Team hat keinen Hauptinhaber, dessen Inhaberschaft übertragen werden kann.",
     "ownerOnly": "Nur der Hauptinhaber des Teams kann die Inhaberschaft übertragen",
     "notMember": "Diese Person ist kein Mitglied dieses Teams",
-    "suspended": "Du kannst dieses Team nicht an ein gesperrtes Konto übergeben"
+    "suspended": "Du kannst dieses Team nicht an ein gesperrtes Konto übertragen"
   },
   "delete": {
     "notActive": "Das zu löschende Team ist nicht mehr das aktive Team - lade neu und versuche es erneut",

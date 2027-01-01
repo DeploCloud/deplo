@@ -13,7 +13,7 @@
     },
     "claude-code": {
       "blurb": "Ein Befehl im Terminal.",
-      "hint": "Einmal ausführen, in einem beliebigen Ordner. Ersetzt du einen älteren Token? Führe zuerst claude mcp remove {server} -s user aus."
+      "hint": "Einmal ausführen, in einem beliebigen Ordner. Ersetzt du ein älteres Token? Führe zuerst claude mcp remove {server} -s user aus."
     },
     "cursor": {
       "blurb": "Einmal für alle Projekte.",
@@ -73,16 +73,16 @@
     "done": "Fertig"
   },
   "discard": {
-    "title": "Zurückgehen und diesen Token löschen?",
-    "body": "Der Token wird nur einmal angezeigt, Zurückgehen <strong>löscht ihn</strong> also.",
-    "consequence": "Ein Agent, dem du ihn schon gegeben hast, funktioniert nicht mehr. Token erstellen erzeugt einen neuen.",
+    "title": "Zurückgehen und dieses Token löschen?",
+    "body": "Das Token wird nur einmal angezeigt, Zurückgehen <strong>löscht es</strong> also.",
+    "consequence": "Ein Agent, dem du es schon gegeben hast, funktioniert nicht mehr. „Token erstellen“ erzeugt ein neues.",
     "confirm": "Löschen und zurück",
     "done": "Token gelöscht"
   },
   "leave": {
-    "title": "Gehen, bevor sich der Agent verbindet?",
-    "description": "{brand} zeigt diesen Token nur einmal. Wenn du jetzt gehst, musst du für diesen Agenten einen neuen erstellen.",
-    "confirm": "Trotzdem gehen",
+    "title": "Seite verlassen, bevor sich der Agent verbindet?",
+    "description": "{brand} zeigt dieses Token nur einmal. Wenn du jetzt gehst, musst du für diesen Agenten ein neues erstellen.",
+    "confirm": "Trotzdem verlassen",
     "cancel": "Auf dieser Seite bleiben"
   },
   "enable": {
@@ -98,7 +98,7 @@
   },
   "permissions": {
     "title": "Was darf {agent} tun?",
-    "lead": "Er bekommt einen eigenen Token. Ändere oder entferne ihn jederzeit.",
+    "lead": "Er bekommt ein eigenes Token. Du kannst es jederzeit ändern oder entfernen.",
     "nameInfo": "So erscheint diese Verbindung unter Einstellungen → API-Tokens, wo du sie ändern oder widerrufen kannst.",
     "selected": "{count} ausgewählt",
     "changePermissions": "Berechtigungen ändern",
@@ -107,7 +107,7 @@
   "connect": {
     "webTitle": "{brand} als Connector in {agent} hinzufügen",
     "tokenTitle": "Füge das deinem Agenten hinzu",
-    "tokenLead": "Der Token steckt schon darin. Nur jetzt kann {brand} dieses Secret anzeigen.",
+    "tokenLead": "Das Token steckt schon darin. Nur jetzt kann {brand} dieses Secret anzeigen.",
     "checkAgain": "Erneut prüfen",
     "waiting": "Warte darauf, dass {agent} {brand} aufruft",
     "webNote": "Danach bittet {brand} dich, dich anzumelden und festzulegen, was er tun darf. Nichts wird geteilt, bevor du zustimmst.",
@@ -125,7 +125,7 @@
     "permissionsTitle": "Was {agent} tun darf",
     "permissionsTitleAny": "Was dieser Agent tun darf",
     "permissionsLead": "Beginne mit einer Vorlage und hake dann genau an, was er braucht.",
-    "templateInfo": "Ein Ausgangsset, das du danach anpassen kannst. Benutzerdefiniert erscheint, sobald die Häkchen zu keinem mehr passen.",
+    "templateInfo": "Ein Startset, das du danach anpassen kannst. „Individuell“ erscheint, sobald deine Auswahl keiner Vorlage mehr entspricht.",
     "permissionsHint": "Hake genau an, was dieser Agent können soll. Ein Secret ist über MCP nie lesbar, egal was hier angehakt ist.",
     "accessTitle": "Was {agent} erreichen kann",
     "accessTitleAny": "Was dieser Agent erreichen kann",

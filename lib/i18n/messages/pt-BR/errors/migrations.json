@@ -1,10 +1,10 @@
 {
   "notFound": "Migração não encontrada",
   "alreadyRunning": "{actor} já tem uma migração em andamento nesta equipe. Espere ela terminar, ou pare-a em Configurações → Plataforma → Migrações.",
-  "alreadyReverted": "Esta importação já foi desfeita.",
+  "alreadyReverted": "Esta migração já foi desfeita.",
   "privateAddress": "Só um administrador da instância pode apontar o {brand} para um endereço privado",
   "apiKeyMissing": "Cole a chave de API do painel",
-  "runNotInTeam": "Essa execução de importação não pertence a esta equipe.",
+  "runNotInTeam": "Essa migração não pertence a esta equipe.",
   "projectGone": "Esse Project não está mais na instância de origem.",
   "serverNotInTeam": "Esse servidor não está disponível para esta equipe.",
   "panelSilent": "{panel} não respondeu por {service} desta vez. Nada foi copiado e nada mudou aqui - execute a cópia de novo.",
@@ -17,7 +17,7 @@
     "liveCopyDeploOnly": "Uma cópia que mantém a origem rodando só é oferecida ao transferir de outro {brand}.",
     "queuedNothingSelected": "Uma equipe na fila não tem nada selecionado para migrar.",
     "cannotCreateProjects": "Você não pode criar Projects em uma das equipes escolhidas.",
-    "queuedTeamName": "Uma equipe na fila precisa de um nome com o qual chegar."
+    "queuedTeamName": "Dê um nome à nova equipe de uma migração na fila."
   },
   "source": {
     "cannotMove": "Você não pode mover uma origem de migração para fora dessa equipe.",
@@ -38,7 +38,7 @@
   "deplo": {
     "serviceGone": "Esse serviço não está mais no {brand} de onde você está saindo.",
     "cannotStop": "Este token não pode parar o que moveria (falta {missing, select, apps {Iniciar e parar Apps} databases {Iniciar e parar bancos de dados} other {Iniciar e parar Apps e Iniciar e parar bancos de dados}}), e a cópia para cada serviço antes de ler os dados. {recipe}",
-    "tokenRecipe": "Crie um nesse {brand} em Configurações, Tokens de API, limitado à equipe que você está transferindo, com Revelar valores secretos, Iniciar e parar Apps e Iniciar e parar bancos de dados.",
+    "tokenRecipe": "Crie um nesse {brand} em Configurações → Tokens de API, limitado à equipe que você está transferindo, com Revelar valores secretos, Iniciar e parar Apps e Iniciar e parar bancos de dados.",
     "tokenRefused": "Esse {brand} recusou o token. Ele pode ter expirado ou sido revogado. {recipe}",
     "tokenRefusedSaid": "Esse {brand} recusou o token ({said}). Ele pode ter expirado ou sido revogado. {recipe}",
     "answered": "Esse {brand} respondeu {status}",
@@ -56,14 +56,14 @@
     "tokenRecipe": "Crie um token novo com root marcado, de um admin ou owner, e conecte de novo.",
     "cannotReadValues": "Este token não pode ler valores, então cada variável e cada senha de banco de dados chegaria vazia. {recipe}",
     "cannotStop": "Este token não pode parar um serviço, e a etapa de dados para cada um antes de copiar os dados. {recipe}",
-    "cannotReadCompose": "Este token não pode ler arquivos compose, então cada serviço com um clique chegaria sem nada para fazer deploy. {recipe}"
+    "cannotReadCompose": "Este token não pode ler arquivos Compose, então cada serviço com um clique chegaria sem nada para fazer deploy. {recipe}"
   },
   "detect": {
     "deploRefused": "Esse {brand} recusou o token: ele pode ter expirado, sido revogado ou vir de outro {brand}. {recipe}",
     "isDeplo": "Isso é um {brand}. Cole um dos tokens de API dele - eles começam com deplo_. {recipe}",
     "deploToken": "Isso é um painel {name}, e o token é de um {brand}. Cole a chave de API do próprio {name}.",
     "refused": "Isso é um painel {name}, e ele recusou o token. {said}",
-    "unread": "{brand} não conseguiu ler {url} como {source, select, deplo {um {brand}} other {um painel Dokploy ou Coolify}}.\n{log}",
+    "unread": "O {brand} não conseguiu ler {url} como {source, select, deplo {um {brand}} other {um painel Dokploy ou Coolify}}.\n{log}",
     "check": "Verificação do {name}: {said}"
   }
 }

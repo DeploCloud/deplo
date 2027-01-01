@@ -66,7 +66,7 @@
     "appNotFound": "GitHub App non trovata"
   },
   "clone": {
-    "unreachable": "{brand} non è riuscito a raggiungere {host}.",
+    "unreachable": "{brand} non riesce a raggiungere {host}.",
     "notPublic": "{repo} non è un repository {provider} pubblico, oppure non esiste.",
     "githubLimited": "GitHub sta limitando quanto spesso {brand} può fare richieste. Riprova tra qualche minuto.",
     "tooLargeFiles": "Questo repository è troppo grande da copiare (massimo {max} MiB di file).",

@@ -1,7 +1,7 @@
 {
   "notFound": "App introuvable",
   "beingDeleted": "Cette App est en cours de suppression",
-  "createdUnfinished": "{app} a été créée, mais tout n'a pas été configuré : {error}",
+  "createdUnfinished": "{app} a été créée, mais tout n'a pas été configuré : {error}",
   "notSuspended": "Cette App n'est pas suspendue.",
   "name": {
     "required": "Le nom de l'App est obligatoire.",
@@ -21,17 +21,17 @@
   "server": {
     "notInTeam": "Ce serveur n'est pas disponible pour cette équipe.",
     "noApps": "Ce serveur n'exécute pas d'Apps.",
-    "noneAvailable": "Aucun serveur disponible - ajoutez un serveur depuis Paramètres, Serveurs et exécutez d'abord sa commande d'installation.",
+    "noneAvailable": "Aucun serveur disponible - ajoutez un serveur depuis Paramètres → Serveurs et exécutez d'abord sa commande d'installation.",
     "buildServerNotInTeam": "Ce serveur de build n'est pas disponible pour cette équipe.",
     "backupsOnlyBuild": "Ce serveur ne garde que des sauvegardes - il ne peut pas compiler.",
     "migrationSource": "Ce serveur est une source de migration - il ne sert qu'à importer depuis une autre plateforme.",
     "notFound": "Serveur introuvable",
-    "backupsOnly": "Ce serveur ne garde que des sauvegardes - rien n'y est déployé.",
-    "buildsOnly": "Ce serveur ne fait que compiler des images - rien n'y est déployé."
+    "backupsOnly": "Ce serveur ne garde que des sauvegardes : aucun deploy n'y est possible.",
+    "buildsOnly": "Ce serveur ne fait que des builds : aucun deploy n'y est possible."
   },
   "lifecycle": {
-    "notStopped": "Le stack sur le serveur de {app} n'a pas été arrêté : {error}",
-    "notStarted": "Le stack sur le serveur de {app} n'a pas été démarré : {error}",
+    "notStopped": "La stack sur le serveur de {app} n'a pas été arrêtée : {error}",
+    "notStarted": "La stack sur le serveur de {app} n'a pas été démarrée : {error}",
     "deploying": "Un deploy de {app} est en cours. Redémarrez-la quand il est terminé.",
     "moving": "{app} est en cours de déplacement vers un autre serveur et y démarre une fois ses données copiées. Arrêtez-la ensuite."
   },
@@ -46,15 +46,15 @@
     "targetInvalid": "Ce n'est pas un port valide dans l'App : {port}",
     "duplicate": "Cette App publie {port} deux fois.",
     "tooMany": "Une App peut publier {max} ports au maximum.",
-    "composeOwns": "Un stack compose publie ses ports dans son propre fichier compose.",
+    "composeOwns": "Une stack compose publie ses ports dans son propre fichier compose.",
     "taken": "Le port {port} est déjà publié sur ce serveur. Choisissez-en un autre.",
-    "needsDedicatedIp": "Les ports demandent une adresse à vous. Demandez une IP dédiée à votre fournisseur, puis cette App pourra les publier dessus."
+    "needsDedicatedIp": "Il faut une IP dédiée pour publier des ports. Demandez-en une à votre fournisseur : cette App pourra ensuite y publier les siens."
   },
   "resources": {
     "wholeNumber": "« {label} » doit être un nombre entier.",
     "atLeast": "« {label} » doit valoir au moins {min}.",
     "atMost": "« {label} » doit valoir au plus {max}.",
-    "cpuset": "Les cœurs fixés doivent être une liste comme \"0\", \"0,2\" ou \"0-3\".",
+    "cpuset": "Les cœurs fixés doivent être une liste comme « 0 », « 0,2 » ou « 0-3 ».",
     "reservationOverLimit": "La réservation mémoire ne peut pas dépasser la limite de mémoire.",
     "swapNeedsMemory": "Définissez une limite de mémoire avant une limite de swap - la valeur de swap est le total mémoire + swap.",
     "swapBelowMemory": "La limite de swap doit être au moins égale à la limite de mémoire (c'est le total mémoire + swap).",
@@ -74,11 +74,11 @@
   },
   "source": {
     "imageRef": "Saisissez une référence d'image valide (par exemple nginx:1.27 ou ghcr.io/org/app).",
-    "repoMissing": "Choisissez le dépôt depuis lequel cette App fait son deploy.",
+    "repoMissing": "Choisissez le dépôt dont part le deploy de cette App.",
     "composeMissing": "Collez le fichier compose que cette App exécute.",
-    "rootOutsideRepo": "Le dossier racine doit être un dossier du dépôt, sans \"..\".",
+    "rootOutsideRepo": "Le dossier racine doit être un dossier du dépôt, sans « .. ».",
     "composeFilePath": "Le fichier compose doit être un chemin dans le dépôt, comme docker-compose.yml ou deploy/compose.yaml",
-    "dataNotCopied": "Les données de {app} ne sont pas arrivées de sa migration - copiez-les à nouveau, ou choisissez « Faire le deploy quand même » sur sa page, avant de la déplacer.",
+    "dataNotCopied": "Les données de {app} ne sont pas arrivées de sa migration - copiez-les à nouveau, ou choisissez « Lancer le deploy quand même » sur sa page, avant de la déplacer.",
     "moveWhileBusy": "{app} est occupée par un deploy, une copie des données ou une restauration. Attendez la fin, puis déplacez-la vers l'autre serveur.",
     "portTaken": "Le port {port} est déjà publié sur {server}. Changez-le d'abord dans Ports publiés, ou choisissez un autre serveur.",
     "thatServer": "ce serveur",
@@ -101,38 +101,38 @@
     "portAddressFromVariable": "Le service `{service}` prend l'adresse d'un port dans une variable, donc {brand} ne peut pas vérifier qu'elle est à vous. Écrivez l'adresse en entier, ou retirez-la."
   },
   "composeArgs": {
-    "tooMany": "Cela fait {count} arguments - {max} est le maximum pour un démarrage.",
-    "flagFirst": "Uniquement des flags en plus : « {token} » n'en est pas un. {brand} fournit déjà la commande de démarrage, commencez donc par un flag comme --pull.",
+    "tooMany": "Cela fait {count} arguments. Vous pouvez en ajouter {max} au maximum.",
+    "flagFirst": "Uniquement des options en plus : « {token} » n'en est pas une. {brand} fournit déjà la commande de démarrage : commencez par une option comme --pull.",
     "tooLong": "L'argument qui commence par « {start} » dépasse {max} caractères.",
-    "notPlain": "« {token} » n'est pas un simple flag ou une simple valeur. Écrivez-les un par un, sans guillemets ni syntaxe de shell - la commande est exécutée directement, pas dans un shell.",
-    "reserved": "« {name} » est défini par {brand} - il décide quel stack démarre.",
-    "unknownFlag": "« {name} » n'est pas un flag de compose up. Écrivez chaque flag en entier, comme --wait ou --timeout=60."
+    "notPlain": "« {token} » n'est pas une simple option ou une simple valeur. Écrivez-les une par une, sans guillemets ni syntaxe de shell : la commande est exécutée directement, pas dans un shell.",
+    "reserved": "« {name} » est défini par {brand} : il décide quelle stack démarre.",
+    "unknownFlag": "« {name} » n'est pas une option de compose up. Écrivez chaque option en entier, comme --wait ou --timeout=60."
   },
   "replicas": {
     "range": "Le nombre de répliques doit être un entier de 1 à {max}",
     "keepsData": "Une App qui garde des données sur son propre disque tourne en une seule copie. Gardez les données dans une base de données pour en lancer davantage.",
-    "composeOwns": "Un stack compose définit ses répliques dans son propre YAML",
+    "composeOwns": "Une stack compose définit ses répliques dans son propre YAML",
     "stickyNeedsMore": "Garder chaque visiteur sur la même réplique demande plus d'une réplique"
   },
   "healthCheck": {
-    "composeOwns": "Le health check d'un stack compose se trouve dans son propre fichier compose.",
+    "composeOwns": "Le health check d'une stack compose se trouve dans son propre fichier compose.",
     "commandMissing": "Indiquez la commande à exécuter, ou passez la vérification en HTTP.",
     "pathRelative": "Le chemin doit commencer par une barre oblique.",
-    "timeoutTooLong": "Le délai d'attente doit être plus court que l'intervalle, sinon une vérification lente ne se termine jamais avant que la suivante commence."
+    "timeoutTooLong": "Le délai maximal doit être plus court que l'intervalle, sinon une vérification lente n'est jamais terminée quand la suivante commence."
   },
   "volumes": {
-    "mountPathInvalid": "Le chemin dans l'App doit être absolu, sans espaces, \":\" ni \"$\" : \"{path}\"",
-    "mountPathDotDot": "Le chemin dans l'App ne peut pas contenir \"..\" : \"{path}\"",
-    "mountPathReserved": "Le chemin dans l'App \"{path}\" est réservé par le système.",
-    "mountPathConfigFile": "Le chemin dans l'App \"{path}\" entre en conflit avec un fichier de configuration fourni avec l'App.",
-    "mountPathDuplicate": "Chemin dans l'App en double : \"{path}\"",
-    "filesPathRelative": "Le chemin dans les fichiers de cette App doit être relatif, par exemple \"config.toml\" : \"{path}\"",
-    "filesPathChars": "Le chemin dans les fichiers de cette App ne peut pas contenir d'espaces, \":\" ni \"$\" : \"{path}\"",
-    "filesPathDotDot": "Le chemin dans les fichiers de cette App ne peut pas contenir \"..\" : \"{path}\"",
-    "hostPathInvalid": "Le chemin sur le serveur doit être absolu, sans espaces, \":\" ni \"$\" : \"{path}\"",
-    "hostPathDotDot": "Le chemin sur le serveur ne peut pas contenir \"..\" : \"{path}\"",
+    "mountPathInvalid": "Le chemin dans l'App doit être absolu, sans espaces, « : » ni « $ » : « {path} »",
+    "mountPathDotDot": "Le chemin dans l'App ne peut pas contenir « .. » : « {path} »",
+    "mountPathReserved": "Le chemin dans l'App « {path} » est réservé par le système.",
+    "mountPathConfigFile": "Le chemin dans l'App « {path} » entre en conflit avec un fichier de configuration fourni avec l'App.",
+    "mountPathDuplicate": "Chemin dans l'App en double : « {path} »",
+    "filesPathRelative": "Le chemin dans les fichiers de cette App doit être relatif, par exemple « config.toml » : « {path} »",
+    "filesPathChars": "Le chemin dans les fichiers de cette App ne peut pas contenir d'espaces, « : » ni « $ » : « {path} »",
+    "filesPathDotDot": "Le chemin dans les fichiers de cette App ne peut pas contenir « .. » : « {path} »",
+    "hostPathInvalid": "Le chemin sur le serveur doit être absolu, sans espaces, « : » ni « $ » : « {path} »",
+    "hostPathDotDot": "Le chemin sur le serveur ne peut pas contenir « .. » : « {path} »",
     "propagationUnknown": "Propagation inconnue « {value} » - utilisez {options}.",
-    "nameInvalid": "Le nom de volume « {name} » ne peut contenir que des minuscules, des chiffres, \"-\"/\"_\" ({max} maximum).",
+    "nameInvalid": "Le nom de volume « {name} » ne peut contenir que des minuscules, des chiffres, « - » et « _ » ({max} maximum).",
     "nameDuplicate": "Nom de volume en double : « {name} »",
     "nameClash": "Le nom de volume « {name} » entre en conflit avec le stockage d'une autre App. Choisissez un autre nom."
   },
@@ -148,8 +148,8 @@
     "notFound": "Introuvable",
     "undecryptable": "Le mot de passe enregistré pour « {username} » n'a pas pu être déchiffré. Définissez un nouveau mot de passe pour cet identifiant.",
     "usernameInvalid": "Le nom d'utilisateur ne peut pas contenir d'espaces, ':' ni ','",
-    "userExists": "Un utilisateur portant ce nom existe déjà",
-    "renderUndecryptable": "Impossible de préparer la basic auth pour l'utilisateur « {username} » : son mot de passe enregistré n'a pas pu être déchiffré. Redéfinissez les identifiants de basic auth de cette App."
+    "userExists": "Un identifiant avec ce nom d'utilisateur existe déjà",
+    "renderUndecryptable": "Impossible de préparer la basic auth pour « {username} » : le mot de passe enregistré n'a pas pu être déchiffré. Définissez un nouveau mot de passe pour cet identifiant."
   },
   "traefikLabels": {
     "authorRevoked": "Le compte qui a enregistré ces labels Traefik n'a plus l'autorisation. Un utilisateur autorisé doit les enregistrer à nouveau.",
@@ -198,14 +198,14 @@
     "busy": "{name} est occupée à autre chose. Attendez la fin, puis réessayez.",
     "goBackFirst": "Les données d'avant la dernière mise à jour ne sont pas encore revenues. Choisissez d'abord Revenir en arrière.",
     "variableUnknown": "La nouvelle version a besoin de la variable {name}, et {brand} ne peut pas en déduire la valeur. Ajoutez {name} dans Variables, puis réessayez.",
-    "copyFailed": "La copie de ses données n'a pas pu être faite : {error}",
-    "deployFailed": "Le deploy de la version {version} a échoué. Son journal explique pourquoi.",
-    "stepFailed": "Une étape de la mise à jour a échoué dans {part} : {error}",
+    "copyFailed": "La copie de ses données n'a pas pu être faite : {error}",
+    "deployFailed": "Le deploy de la version {version} a échoué. Son log explique pourquoi.",
+    "stepFailed": "Une étape de la mise à jour a échoué dans {part} : {error}",
     "notUp": "{part} n'a pas démarré correctement.",
     "noAnswer": "L'App répondait avant la mise à jour, la nouvelle version ne répond pas.",
     "interrupted": "{brand} a redémarré pendant la mise à jour.",
-    "restoreFailed": "Les données d'avant n'ont pas encore pu être remises : {error} Leur copie est en sécurité : choisissez Revenir en arrière pour réessayer.",
-    "oldNotUp": "La version précédente n'a pas démarré : {error}",
+    "restoreFailed": "Les données d'avant n'ont pas encore pu être remises : {error} Leur copie est en sécurité : choisissez Revenir en arrière pour réessayer.",
+    "oldNotUp": "La version précédente n'a pas démarré : {error}",
     "backupTooOld": "Cette sauvegarde ne dit pas sur quelle version de {name} elle a été faite. Ses données sont peut-être trop anciennes pour la version actuelle, elle ne peut donc pas être restaurée ici."
   }
 }

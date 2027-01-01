@@ -19,23 +19,26 @@ test("on a shared address the form says why and links to the bigger plan", () =>
   const out = html({
     needsDedicatedIp: { upgradeUrl: "https://billing.example.com/up" },
   });
-  assert.match(out, /Ports need an address of your own/);
+  assert.match(out, /Publishing ports needs a dedicated IP/);
   assert.match(out, /href="https:\/\/billing\.example\.com\/up"/);
   assert.match(out, />Upgrade plan</);
 });
 
 test("without an upgrade link it still says why, and a plain refusal stays as before", () => {
   const noLink = html({ needsDedicatedIp: { upgradeUrl: null } });
-  assert.match(noLink, /Ports need an address of your own/);
+  assert.match(noLink, /Publishing ports needs a dedicated IP/);
   assert.doesNotMatch(noLink, /Upgrade plan/);
 
   const plain = html();
-  assert.doesNotMatch(plain, /Ports need an address of your own|Upgrade plan/);
+  assert.doesNotMatch(
+    plain,
+    /Publishing ports needs a dedicated IP|Upgrade plan/,
+  );
   assert.doesNotMatch(
     html({
       canExposePorts: true,
       needsDedicatedIp: { upgradeUrl: "https://billing.example.com/up" },
     }),
-    /Ports need an address of your own|Upgrade plan/,
+    /Publishing ports needs a dedicated IP|Upgrade plan/,
   );
 });

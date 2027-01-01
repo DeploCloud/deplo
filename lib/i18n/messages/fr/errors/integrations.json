@@ -45,7 +45,7 @@
     "redirectTo": "{provider} a répondu par une redirection ({status}) vers {to}. {brand} ne suit pas les redirections ici. Pointez cette connexion vers l'adresse qui répond directement.",
     "requestFailed": "La requête vers {provider} a échoué ({status})",
     "requestFailedDetail": "La requête vers {provider} a échoué ({status}) : {detail}",
-    "tokenRefused": "{provider} a refusé ce jeton ({status}). Il est peut-être mal saisi, expiré ou révoqué : créez-en un nouveau et collez-le ici."
+    "tokenRefused": "{provider} a refusé ce jeton ({status}). Il est peut-être mal saisi, expiré ou révoqué : créez-en un nouveau et collez-le ici."
   },
   "github": {
     "signIn": "La connexion à GitHub a échoué",
@@ -62,7 +62,7 @@
     "refused": "GitHub a refusé ({status})",
     "refusedDetail": "GitHub a refusé ({status}) : {detail}",
     "repoTaken": "{owner} a déjà un dépôt nommé {name}, ou GitHub a refusé ce nom. Choisissez un autre nom.",
-    "publicUrlMissing": "Définissez DEPLO_PUBLIC_URL sur une URL publique, joignable de l'extérieur (pas localhost), pour que GitHub puisse atteindre cette instance avant la connexion.",
+    "publicUrlMissing": "Définissez DEPLO_PUBLIC_URL sur une URL publique, accessible de l'extérieur (pas localhost), pour que GitHub puisse joindre cette instance avant la connexion.",
     "appNotFound": "GitHub App introuvable"
   },
   "clone": {

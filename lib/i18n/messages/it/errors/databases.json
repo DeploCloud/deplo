@@ -4,7 +4,7 @@
   "createdNotConnected": "{db} è stato creato, ma non è stato possibile collegarlo a {app}: {why}",
   "environmentConnected": "{db} è collegato a {apps}. Scollega ogni App prima di cambiarne l'Environment.",
   "otherApps": "{count, plural, one {# altra App} other {# altre App}}",
-  "agentTooOld": "L'agente di questo server è troppo vecchio per aggiornare l'immagine di un database. {brand} lo aggiorna da solo; riprova tra qualche minuto.",
+  "agentTooOld": "L'agente di questo server è troppo vecchio per aggiornare l'immagine di un database. {brand} lo aggiorna automaticamente; riprova tra qualche minuto.",
   "agentError": "errore dell'agente",
   "provisioning": "Il database è ancora in fase di creazione - aspetta che finisca prima di {action, select, start {avviarlo o fermarlo} restart {riavviarlo} redeploy {rifarne il deploy} rebuild {ricostruirlo} other {modificarlo}}.",
   "clickhouseTemplate": "I nuovi database ClickHouse si creano dall'App ClickHouse nell'App Store.",

@@ -23,7 +23,7 @@
   "restore": {
     "running": "Une restauration est déjà en cours pour {kind, select, app {cette App} other {cette base de données}} - attendez qu'elle se termine",
     "busy": "{kind, select, app {Cette App est occupée} other {Cette base de données est occupée}} par un deploy, un déplacement ou une autre modification - réessayez une fois terminé",
-    "neverDeployed": "Cette App n'a jamais eu de deploy sur son serveur, il n'y a donc rien dans quoi restaurer. Faites un deploy une fois, puis restaurez la sauvegarde par-dessus."
+    "neverDeployed": "Cette App n'a jamais eu de deploy sur son serveur, il n'y a donc rien dans quoi restaurer. Lancez un deploy une fois, puis restaurez la sauvegarde par-dessus."
   },
   "artifact": {
     "empty": "Ce fichier est vide.",
@@ -54,11 +54,11 @@
     "noServerReaches": "Aucun serveur de cette instance ne peut joindre cette destination pour supprimer ses fichiers de sauvegarde",
     "filesNotDeleted": "Impossible de supprimer {count, plural, one {# fichier de sauvegarde} other {# fichiers de sauvegarde}}. La destination n'a pas été retirée.",
     "s3Args": {
-      "tooMany": "Cela fait {count} flags - {max} est le maximum pour une destination.",
+      "tooMany": "Cela fait {count} options : le maximum est de {max} par destination.",
       "tooLong": "L'argument qui commence par « {start} » dépasse {max} caractères.",
-      "notPlain": "« {token} » n'est pas un simple flag. Écrivez-les un par un sous la forme --flag=value, sans guillemets ni syntaxe de shell.",
+      "notPlain": "« {token} » n'est pas une simple option. Écrivez-les une par une sous la forme --flag=value, sans guillemets ni syntaxe de shell.",
       "noValue": "« {token} » a besoin d'une valeur, comme {token}=true.",
-      "unknown": "{brand} ne connaît pas « {name} ». Les flags qu'il applique sont : {allowed}.",
+      "unknown": "{brand} ne connaît pas « {name} ». Les options qu'il applique sont : {allowed}.",
       "notBoolean": "« {name} » accepte true ou false, pas « {value} »."
     }
   }

@@ -53,5 +53,5 @@
     "needsDomain": "{brand} non conosce l'indirizzo di {server}, quindi le sue anteprime hanno bisogno di un dominio delle anteprime. Impostane uno nelle impostazioni delle anteprime dell'App.",
     "thisServer": "questo server"
   },
-  "hostReachRevoked": "Il compose di {app} accede al server, e chi l'ha salvato non ha più il permesso di far accedere un'App al server. Un amministratore lo ripristina con “Collegare cartelle del server” in Impostazioni -> Utenti, oppure chi ha quel permesso salva di nuovo il compose."
+  "hostReachRevoked": "Il compose di {app} accede al server, e chi l'ha salvato non ha più il permesso di far accedere un'App al server. Un amministratore lo ripristina con “Collegare cartelle del server” in Impostazioni → Utenti, oppure chi ha quel permesso salva di nuovo il compose."
 }

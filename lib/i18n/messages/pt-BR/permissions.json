@@ -1,16 +1,16 @@
 {
   "picker": {
     "title": "Permissões",
-    "hint": "Cada ação que o {brand} pode restringir, uma permissão para cada. Marque exatamente o que esta função deve poder fazer - busque pelo que você quer que ela alcance.",
+    "hint": "Cada ação que o {brand} pode restringir, uma permissão para cada. Marque exatamente o que esta função deve poder fazer - pesquise pelo que você quer que ela alcance.",
     "granted": "{granted} de {total} concedidas",
     "clearAll": "Limpar tudo",
-    "search": "Buscar permissões",
-    "clearSearch": "Limpar a busca",
-    "noMatch": "Nenhuma permissão corresponde à sua busca.",
+    "search": "Pesquisar permissões",
+    "clearSearch": "Limpar a pesquisa",
+    "noMatch": "Nenhuma permissão corresponde à sua pesquisa.",
     "selectAll": "Selecionar tudo",
     "unselectAll": "Desmarcar tudo",
     "outOfReach": "Fora de alcance",
-    "instanceOnly": "Vale em todos os times: um administrador da instância a concede pessoa por pessoa, em Configurações > Usuários.",
+    "instanceOnly": "Vale em todas as equipes: um administrador da instância a concede pessoa por pessoa, em Configurações → Usuários.",
     "sensitive": "Permissão sensível",
     "sensitiveTip": "Sensível: pode destruir dados ou entregar acesso. Conceda com cuidado.",
     "alwaysGranted": "Sempre concedida",
@@ -165,7 +165,7 @@
     },
     "delete_projects": {
       "label": "Excluir Projects",
-      "description": "Remover um Project e tudo o que pertence aos Environments dele.",
+      "description": "Remover um Project com os Environments dele e as variáveis compartilhadas deles.",
       "keywords": "remover destruir apagar"
     },
     "manage_environments": {
@@ -205,7 +205,7 @@
     },
     "manage_backups": {
       "label": "Gerenciar backups",
-      "description": "Criar, editar, desativar e executar sob demanda os agendamentos de backup.",
+      "description": "Criar, editar e desativar os agendamentos de backup, e fazer um backup na hora.",
       "keywords": "agendar dump snapshot cron executar backup"
     },
     "restore_backups": {
@@ -215,7 +215,7 @@
     },
     "delete_backups": {
       "label": "Excluir backups",
-      "description": "Excluir para sempre um backup específico, removendo o arquivo de onde ele era restaurado.",
+      "description": "Excluir para sempre um backup específico e o arquivo dele, que não poderá mais ser restaurado.",
       "keywords": "remover arquivo limpar apagar ponto de restauração"
     },
     "manage_backup_destinations": {
@@ -230,7 +230,7 @@
     },
     "manage_git": {
       "label": "Gerenciar conexões Git",
-      "description": "Conectar e desconectar as GitHub Apps da equipe.",
+      "description": "Conectar e desconectar os provedores Git da equipe.",
       "keywords": "github repositório conectar oauth"
     },
     "manage_tokens": {

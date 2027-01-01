@@ -5,10 +5,10 @@
   "instanceAdminOnly": "Solo un administrador de la instancia puede hacerlo",
   "staffTwoFactor": "Activa la verificación en dos pasos para gestionar la instancia",
   "partOfTeam": "Tu rol solo abarca una parte de este equipo, así que no tienes acceso a: {what}.",
-  "configureTraefik": "Necesitas el permiso “Configurar Traefik”. Un administrador de la instancia puede concedértelo en Configuración > Usuarios.",
+  "configureTraefik": "Necesitas el permiso “Configurar Traefik”. Un administrador de la instancia puede concedértelo en Configuración → Usuarios.",
   "publishPorts": "No tienes permiso para publicar puertos",
   "hostFolders": {
-    "reach": "No tienes permiso para dejar que una App acceda al servidor, y esta usa {reach}. Un administrador lo activa con “Vincular carpetas del servidor” en Configuración -> Usuarios.",
+    "reach": "No tienes permiso para dejar que una App acceda al servidor, y esta usa {reach}. Un administrador lo activa con “Vincular carpetas del servidor” en Configuración → Usuarios.",
     "add": "No tienes permiso para añadir un Bind (una carpeta en el servidor)",
     "folder": "una carpeta del servidor",
     "volume": "un volumen no declarado",

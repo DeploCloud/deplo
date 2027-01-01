@@ -4,7 +4,7 @@
   "movingPorts": "Spostamento delle porte",
   "preflight": {
     "agentTitle": "L'agente del server di questa macchina non risponde",
-    "agentBody": "{brand} legge un volume chiedendolo all'agente che sta sul disco che lo contiene, quindi non si può copiare nulla finché non risponde. {detail}",
+    "agentBody": "{brand} legge i dati tramite l'agente del server su questa macchina, quindi non si può copiare nulla finché non risponde. {detail}",
     "diskTitle": "{free} liberi su {total}",
     "diskBody": "Ogni volume che arriva viene scritto una seconda volta prima che il vecchio sparisca, quindi la copia ha bisogno di spazio per entrambi. Libera prima un po' di spazio, o porta meno progetti alla volta."
   },
@@ -12,7 +12,7 @@
     "takeOver": "Prendi il controllo della macchina",
     "takeLead": "{brand} prende le porte 80 e 443 da {platform}, ne eredita i certificati e lo toglie da questa macchina per sempre.",
     "takeDialogTitle": "Prendere la macchina da {platform}?",
-    "takeConsequence": "I suoi container, le reti, le immagini e la cartella vengono eliminati. I volumi di quei carichi di lavoro restano sul disco.",
+    "takeConsequence": "I suoi container, le reti, le immagini e la cartella vengono eliminati. I volumi di dati delle sue app restano sul disco.",
     "takeUnderstand": "Non ho altri team su questo {platform}",
     "takeUnderstandHint": "Un token legge un solo team. Tutto ciò che non è ancora stato portato resta su un pannello che smette di rispondere.",
     "takeConfirm": "Prendi il controllo",
@@ -21,8 +21,8 @@
     "deleteTrigger": "Eliminalo e prendi il controllo",
     "deleteDialogTitle": "Eliminare {platform} da questa macchina?",
     "deleteConsequence": "Le sue app, i team, le reti, le immagini e la cartella vengono eliminati e non viene importato nulla. I volumi restano sul disco finché non li rimuovi tu.",
-    "deleteUnderstand": "Capisco che ogni app e tutti i suoi dati su questa macchina vengono distrutti",
-    "deleteUnderstandHint": "Non è stato portato nulla e non ne resta traccia da nessuna parte.",
+    "deleteUnderstand": "Capisco che ogni app su questa macchina viene eliminata",
+    "deleteUnderstandHint": "Non è stato portato nulla in {brand}, e {brand} non ne conserva una copia.",
     "deleteConfirm": "Eliminalo",
     "description": "{brand} prende le porte 80 e 443, poi <strong>{platform} lascia questa macchina</strong>.",
     "portsBack": "Le porte sono state ripristinate. {platform} è di nuovo in esecuzione.",

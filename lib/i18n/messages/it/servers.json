@@ -153,7 +153,7 @@
       "provisioning": "Ancora in preparazione"
     },
     "counts": {
-      "fail": "{count, plural, one {# fallito} other {# falliti}}",
+      "fail": "{count, plural, one {# non riuscito} other {# non riusciti}}",
       "warn": "{count, plural, one {# avviso} other {# avvisi}}",
       "skip": "{count, plural, one {# saltato} other {# saltati}}",
       "pass": "{count, plural, one {# superato} other {# superati}}"
@@ -200,13 +200,13 @@
   "agent": {
     "tooOld": "Agente troppo vecchio",
     "version": "agente v{version}",
-    "updateTip": "Questo {brand} usa l'agente v{expected}. {brand} aggiorna questo server da solo.",
+    "updateTip": "Questo {brand} usa l'agente v{expected}. {brand} aggiorna automaticamente questo server.",
     "noVersion": "Nessuna versione dell'agente ancora segnalata.",
     "unknown": "agente -",
-    "tooOldTip": "Questo server è in aggiornamento. {brand} riprova da solo; un amministratore dell'istanza può riprovare subito.",
+    "tooOldTip": "Questo server è in aggiornamento. {brand} riprova automaticamente; un amministratore dell'istanza può riprovare subito.",
     "reinstallTip": "Questo server non si può usare finché il suo agente del server non viene reinstallato. Un amministratore dell'istanza può farlo dalla scheda Avanzate del server.",
-    "cantReachTip": "Questo server non riesce a raggiungere {brand}. Verifica che sia connesso a internet.",
-    "cantReachAtTip": "Questo server non riesce a raggiungere {brand} su {host}. Verifica che sia connesso a internet."
+    "cantReachTip": "Questo server non riesce a raggiungere {brand}. Controlla che sia connesso a internet.",
+    "cantReachAtTip": "Questo server non riesce a raggiungere {brand} su {host}. Controlla che sia connesso a internet."
   },
   "health": {
     "labels": {
@@ -231,10 +231,10 @@
       "allOnline": "Tutti i server sono online",
       "needAttention": "{bad} server su {total, plural, one {#} other {#}} {bad, plural, one {richiede} other {richiedono}} attenzione"
     },
-    "offlineAdvice": "Verifica che la macchina sia accesa e connessa a internet."
+    "offlineAdvice": "Controlla che la macchina sia accesa e connessa a internet."
   },
   "card": {
-    "hostTitle": "Su questo server gira anche {brand}. Rimuoverlo spegne {brand}.",
+    "hostTitle": "Su questo server gira anche {brand}. Se lo rimuovi, {brand} va offline.",
     "accessTitle": "Quali team possono fare il deploy su questo server",
     "notInstalled": "Non ancora installato",
     "lastAnswered": "Ultima risposta {ago}",
@@ -244,7 +244,7 @@
     "removing": "{brand} sta rimuovendo il suo agente del server da questa macchina.",
     "removeFailed": "{brand} non è riuscito a rimuovere il suo agente: {error}",
     "sharedUserIds": "{name} non riesce a tenere separati gli utenti dei container dei clienti, quindi {brand} non lo usa. Aggiungilo di nuovo e accettalo in Avanzate, oppure installalo su una macchina virtuale.",
-    "agentTooOld": "L'agente del server {name} è troppo vecchio per dire se tiene separati gli utenti dei container dei clienti, quindi {brand} non lo usa. Aggiornalo prima."
+    "agentTooOld": "L'agente del server {name} è troppo vecchio per dire se tiene separati gli utenti dei container dei clienti, quindi {brand} non lo usa. {brand} lo aggiorna automaticamente."
   },
   "detail": {
     "pageTitle": "{name} · Server",
@@ -291,7 +291,7 @@
     "freeDisk": "Libera spazio su disco",
     "showInstall": "Mostra il comando di installazione",
     "reinstall": "Reinstalla l'agente del server",
-    "remove": "Rimuovi il server",
+    "remove": "Rimuovi server",
     "restartAll": "Riavvia tutto",
     "restarting": "Riavvio",
     "routingRestarted": "Routing riavviato",
@@ -340,11 +340,11 @@
     "destination": {
       "title": "Rimuovere la destinazione?",
       "description": "Rimuovere <strong>{name}</strong> di {team} elimina anche {count, plural, one {# pianificazione di backup} other {# pianificazioni di backup}}.",
-      "filesDeleted": "Anche i file di backup vengono eliminati, e dopo non si può ripristinare niente da quei file.",
+      "filesDeleted": "Vengono eliminati anche i file di backup, e dopo non si potrà più ripristinare nulla.",
       "filesStay": "I file di backup restano sul server, e niente in {brand} potrà riaprirli.",
       "offline": "Il server è offline, quindi i suoi file di backup restano lì e niente in {brand} potrà riaprirli.",
       "alsoDelete": "Elimina anche {count, plural, one {il file di backup} other {i # file di backup}}",
-      "confirm": "Rimuovi la destinazione",
+      "confirm": "Rimuovi destinazione",
       "removed": "Destinazione rimossa"
     }
   },
@@ -416,7 +416,7 @@
     "runsHere": "Gira qui",
     "nothingYet": "Ancora niente",
     "summary": "{apps, plural, one {# App} other {# App}} e {databases, plural, one {# database} other {# database}} da {teams, plural, one {# team} other {# team}}",
-    "seeAll": "Vedi tutto",
+    "seeAll": "Vedi tutti",
     "empty": "Le App e i database messi su questo server compaiono qui.",
     "upToDate": "Aggiornato",
     "details": "Dettagli",
@@ -482,6 +482,6 @@
     "reachable": "Raggiungibile",
     "closed": "Chiuso",
     "passed": "{count, plural, one {# controllo superato} other {# controlli superati}}",
-    "freeUsual": "Libero. Il server esce da qui"
+    "freeUsual": "Libero. È l'indirizzo da cui il server va su internet"
   }
 }

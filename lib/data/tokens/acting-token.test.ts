@@ -82,7 +82,7 @@ test("a scoped API token can't mint a token reaching a team outside its scope (M
     );
     await assert.rejects(
       () => createToken({ name: "unscoped", capabilities: ["view"] }),
-      /can't mint an unscoped token/i,
+      /can't create an unscoped token/i,
     );
   });
 

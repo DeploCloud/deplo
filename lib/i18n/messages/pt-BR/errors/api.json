@@ -1,7 +1,7 @@
 {
   "notSignedIn": "Você não entrou",
   "notAuthenticated": "Não autenticado",
-  "hexColorInvalid": "Digite uma cor hexadecimal válida, por ex. #3b82f6.",
+  "hexColorInvalid": "Digite uma cor hexadecimal válida, ex.: #3b82f6.",
   "buildMethodUnknown": "Método de build desconhecido “{method}”. Use auto, railpack, dockerfile ou compose.",
   "domainNotFound": "Domínio não encontrado",
   "sharedVariableNotFound": "Variável compartilhada não encontrada",

@@ -91,7 +91,7 @@ test("a limited admin can neither widen a role nor reset one", async () => {
           scope: { projectIds: [PRC_OUT] },
         }),
       ),
-    /isn't in this team any more/,
+    /isn't in this team anymore/,
   );
 
   const viewer = (await as(ADMIN, () => listRoles())).find(

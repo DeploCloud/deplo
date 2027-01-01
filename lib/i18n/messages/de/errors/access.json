@@ -5,10 +5,10 @@
   "instanceAdminOnly": "Das kann nur ein Instanz-Admin",
   "staffTwoFactor": "Aktiviere die Zwei-Faktor-Authentifizierung, um diese Instanz zu verwalten",
   "partOfTeam": "Deine Rolle gilt nur für einen Teil dieses Teams und hat daher keinen Zugriff auf: {what}.",
-  "configureTraefik": "Du brauchst die Berechtigung „Traefik konfigurieren“. Ein Instanz-Admin kann sie unter Einstellungen > Benutzer erteilen.",
-  "publishPorts": "Du darfst keine Ports veröffentlichen",
+  "configureTraefik": "Du brauchst die Berechtigung „Traefik konfigurieren“. Ein Instanz-Admin kann sie unter Einstellungen → Benutzer erteilen.",
+  "publishPorts": "Du hast keine Berechtigung, Ports zu veröffentlichen",
   "hostFolders": {
-    "reach": "Du darfst einer App keinen Zugriff auf den Server geben, und diese nutzt {reach}. Ein Admin schaltet das mit „Serverordner einbinden“ unter Einstellungen -> Benutzer ein.",
+    "reach": "Du darfst einer App keinen Zugriff auf den Server geben, und diese nutzt {reach}. Ein Admin schaltet das mit „Serverordner einbinden“ unter Einstellungen → Benutzer ein.",
     "add": "Du darfst keinen Bind (einen Ordner auf dem Server) hinzufügen",
     "folder": "einen Ordner auf dem Server",
     "volume": "ein nicht deklariertes Volume",

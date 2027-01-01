@@ -51,13 +51,13 @@
     },
     "cronJobs": {
       "lockedTitle": "Qui non puoi gestire i cron job",
-      "lockedDescription": "Un cron job esegue comandi dentro il database, quindi servono sia \"{cron}\" sia \"{console}\". Chiedi a un amministratore del team."
+      "lockedDescription": "Un cron job esegue comandi dentro il database, quindi servono entrambi i permessi \"{cron}\" e \"{console}\". Chiedi a un amministratore del team."
     },
     "advancedInfo": "Attiva le funzioni avanzate, sostituisci l'immagine o il comando del motore, ricostruisci il database da zero oppure eliminalo.",
-    "consoleFeature": "Apri un terminale nel database ed esegui <mono>psql</mono>, <mono>redis-cli</mono> o qualsiasi altro client. Senza SSH.",
-    "connectionInfo": "Accesso pubblico e rotazione della password.",
+    "consoleFeature": "Apri un terminale nel database ed esegui <mono>psql</mono>, <mono>redis-cli</mono> o qualsiasi altro client. SSH non serve.",
+    "connectionInfo": "Accesso pubblico e cambio della password.",
     "resourcesInfo": "Limita quanta RAM, CPU, disco e processi può usare questo database. Si applica al prossimo deploy.",
-    "mysqlMemory": "{engine} di solito ha bisogno di almeno <strong>512 MB</strong> di memoria - con un limite più basso InnoDB può finire in un ciclo di riavvii."
+    "mysqlMemory": "{engine} di solito ha bisogno di almeno <strong>512 MB</strong> di memoria - con un limite più basso InnoDB può continuare a riavviarsi."
   },
   "create": {
     "button": "Nuovo database",
@@ -70,7 +70,7 @@
     "environmentInfo": "Le App raggiungono questo database per nome solo dallo stesso Environment e dallo stesso server: una rete non si estende su più macchine.",
     "submit": "Crea database",
     "creating": "Creazione di {engine}",
-    "provisioning": "Il database {name} è in preparazione"
+    "provisioning": "Il database {name} è in fase di creazione"
   },
   "fields": {
     "name": "Nome",
@@ -98,11 +98,11 @@
     "portProblem": "Scegli una porta tra {min} e {max}, oppure fai clic su Genera.",
     "noChangePermission": "Non hai il permesso di modificare questo database",
     "noPublishPermission": "Non hai il permesso di pubblicare porte",
-    "needsDedicatedIp": "Un database pubblico richiede un indirizzo tutto tuo, e i tuoi database usano quello condiviso del server.",
+    "needsDedicatedIp": "Un database pubblico richiede un IP dedicato, e i tuoi database usano quello condiviso del server.",
     "hostPort": "Porta del server",
     "hostPortInfo": "La porta a cui si collegano i client. Usa una porta non privilegiata libera ({min}-{max}), oppure fai clic su Genera.",
     "exposePublicly": "Esponi pubblicamente",
-    "exposeHint": "Pubblica la porta su internet. Lascialo spento se non serve."
+    "exposeHint": "Pubblica la porta su internet. Lascia disattivato se non serve."
   },
   "card": {
     "renamed": "Database rinominato",
@@ -144,9 +144,9 @@
     "unreachable": "Il server su cui gira questo database non risponde a {brand}, quindi il database risulta offline. La pagina Server spiega perché.",
     "crashing": "Il tuo database continua ad andare in crash: si avvia, si ferma e riparte. La scheda Log spiega perché.",
     "crashingCount": "Il tuo database continua ad andare in crash: si avvia, si ferma e riparte. Si è riavviato {count, plural, one {# volta} other {# volte}}. La scheda Log spiega perché.",
-    "missing": "Questo database dovrebbe essere in esecuzione, ma manca dal suo server. Rifai il deploy per ricrearlo.",
+    "missing": "Questo database dovrebbe essere in esecuzione, ma sul suo server non c'è. Rifai il deploy per ricrearlo.",
     "notRunning": "Questo database dovrebbe essere in esecuzione, ma non lo è. La scheda Log mostra il suo ultimo output.",
-    "unhealthy": "Il database è attivo ma non supera il controllo di stato - gira, ma il motore non risponde.",
+    "unhealthy": "Il database è attivo ma non supera il suo health check - è in esecuzione, ma il motore non risponde.",
     "unread": "{brand} non è riuscito a controllare questo database in questo momento e continua a riprovare."
   },
   "health": {
@@ -154,11 +154,11 @@
     "relabelBody": "Questo database è stato creato prima che esistessero stato in tempo reale, log e terminale. Fai clic su <strong>Rifai il deploy</strong> qui sopra per attivarli - il volume dei dati resta.",
     "label": "Stato",
     "healthy": "Funzionante",
-    "noHealthcheck": "Nessun controllo di stato",
+    "noHealthcheck": "Nessun health check",
     "up": "Attivo da {time}",
     "noRestarts": "Nessun riavvio",
     "restarted": "{count, plural, one {Riavviato # volta} other {Riavviato # volte}}",
-    "unread": "Controllo non riuscito ora, riprovo"
+    "unread": "Controllo non riuscito, nuovo tentativo in corso"
   },
   "stats": {
     "data": "Dati",
@@ -170,8 +170,8 @@
   },
   "connection": {
     "settings": "Impostazioni di connessione",
-    "internalIn": "Le App in {environment} su {server} lo raggiungono per nome. Una rete vive su una sola macchina, quindi un altro server non ci arriva mai.",
-    "internalOutside": "Le App fuori da ogni Project su {server} lo raggiungono per nome. Una rete vive su una sola macchina, quindi un altro server non ci arriva mai.",
+    "internalIn": "Le App in {environment} su {server} lo raggiungono per nome. Quelle su altri server no: una rete resta su una sola macchina.",
+    "internalOutside": "Le App fuori da ogni Project su {server} lo raggiungono per nome. Quelle su altri server no: una rete resta su una sola macchina.",
     "unencrypted": "Il traffico non è cifrato - lo protegge solo la password del motore.",
     "notPublished": "Non pubblicato",
     "database": "Database",
@@ -192,7 +192,7 @@
     "rotated": "Password cambiata",
     "rotate": "Cambia password",
     "rotateDescription": "Genera una nuova password del motore (o scegline una tu) e rigenera la stringa di connessione. Il database deve essere in esecuzione.",
-    "newPasswordInfo": "Lascia vuoto per generare una password robusta. Niente virgolette, spazi o caratteri da URL.",
+    "newPasswordInfo": "Lascia vuoto per generare una password sicura. Niente virgolette, spazi o caratteri da URL.",
     "newPassword": "Nuova password (facoltativa)",
     "newPasswordPlaceholder": "Lascia vuoto per generarla in automatico",
     "newConnection": "Nuova stringa di connessione",
@@ -203,7 +203,7 @@
     "title": "App collegate",
     "connect": "Collega App",
     "none": "Nessuna App riceve ancora da {brand} la stringa di connessione di questo database.",
-    "unreachable": "Non raggiungibile",
+    "unreachable": "Irraggiungibile",
     "unlink": "Scollega",
     "unlinkNamed": "Scollega {name}",
     "unlinked": "{app} non segue più {database}",
@@ -244,12 +244,12 @@
       "dataDir": "{dir} contiene i dati stessi. Un file lì finisce nel backup con loro e può impedire l'avvio del motore."
     },
     "title": "File di configurazione",
-    "description": "File che {brand} scrive accanto al database e monta al suo interno. Salvare li applica: il database viene <strong>ricreato</strong>.",
+    "description": "File che {brand} scrive accanto al database e monta al suo interno. Quando salvi vengono applicati: il database viene <strong>ricreato</strong>.",
     "empty": "Nessun file di configurazione. Il motore usa le sue impostazioni predefinite.",
     "fileName": "Nome del file",
     "fileNameInfo": "Il nome del file nella cartella dei file di questo database sul server.",
     "mountPath": "Percorso nel database",
-    "mountPathInfo": "Dove il motore lo legge al suo interno. Tutto ciò che sta sotto {dir} viene rifiutato - sono i dati stessi.",
+    "mountPathInfo": "Dove il motore legge il file, dentro il database. Tutto ciò che sta sotto {dir} viene rifiutato - sono i dati stessi.",
     "content": "Contenuto del file",
     "contentInfo": "Quello che {brand} scrive nel file.",
     "add": "Aggiungi file",
@@ -261,18 +261,18 @@
   "image": {
     "title": "Immagine e comando",
     "description": "Sostituisci l'immagine del motore o il suo comando di avvio. Le modifiche si applicano quando premi <strong>Rifai il deploy</strong>.",
-    "versionInfo": "I tag di Docker Hub arrivano mentre scrivi. Tornare indietro di una versione principale può lasciare un volume che il nuovo motore non sa leggere.",
+    "versionInfo": "I tag di Docker Hub arrivano mentre scrivi. Tornare a una versione major precedente può lasciare un volume dei dati che il nuovo motore non sa leggere.",
     "versionIgnored": "È impostata un'immagine personalizzata, quindi il tag della versione viene ignorato.",
     "customImage": "Immagine personalizzata",
-    "customImageInfo": "Gira al posto dell'immagine standard del motore, per esempio timescale/timescaledb:2.15-pg16. Lascia vuoto per l'immagine standard.",
+    "customImageInfo": "Viene usata al posto dell'immagine standard del motore, es. timescale/timescaledb:2.15-pg16. Lascia vuoto per l'immagine standard.",
     "customImagePlaceholder": "predefinita: {type} {version}",
     "customCommand": "Comando personalizzato",
     "customCommandInfo": "Sostituisce alla lettera il comando di avvio del database. Lascia vuoto per usare quello dell'immagine.",
     "customCommandPlaceholder": "predefinito dell'immagine",
-    "redisWarning": "Questo comando sostituisce quello predefinito di Redis, che imposta <code>--requirepass</code>. Senza, il database non ha password e la stringa di connessione salvata e i backup smetteranno di autenticarsi. Aggiungi <code>{flag}</code> a meno che tu non configuri l'autenticazione in un altro modo."
+    "redisWarning": "Questo comando sostituisce quello predefinito di Redis, che imposta <code>--requirepass</code>. Senza quell'opzione il database non ha password, e la stringa di connessione salvata e i backup non riescono più ad autenticarsi. Aggiungi <code>{flag}</code> a meno che tu non configuri l'autenticazione in un altro modo."
   },
   "general": {
-    "nameRequired": "Il database ha bisogno di un nome",
+    "nameRequired": "Dai un nome al database",
     "logoInfo": "Mostrato per questo database nella dashboard. Di default è il logo di {engine} - carica un'immagine per usarne una tua",
     "formats": "PNG, JPEG, WebP, GIF, SVG o ICO · fino a {size}. Rimuovilo per tornare al logo di <engine></engine>.",
     "name": "Nome del database",
@@ -280,19 +280,19 @@
   },
   "danger": {
     "description": "Ogni azione qui ti chiede prima di digitare il nome del database.",
-    "transferDescription": "Passa questo database a un altro team. Mantiene i suoi dati; questo team perde l'accesso.",
+    "transferDescription": "Trasferisci questo database a un altro team. Mantiene i suoi dati; questo team perde l'accesso.",
     "rebuildTitle": "Ricostruisci il database",
-    "rebuildDescription": "Cancella il volume dei dati e prepara un database nuovo e vuoto. Motore, versione e credenziali restano, quindi la stringa di connessione continua a funzionare.",
+    "rebuildDescription": "Cancella il volume dei dati e crea un database nuovo e vuoto. Motore, versione e credenziali restano, quindi la stringa di connessione continua a funzionare.",
     "rebuild": "Ricostruisci",
     "rebuildConfirmTitle": "Ricostruire {name}?",
-    "rebuildConfirmBody": "Il database e il suo volume dei dati vengono distrutti, poi si prepara un <strong>database nuovo e vuoto</strong> con le stesse impostazioni.",
-    "rebuildConsequence": "Tutti i dati vengono cancellati. Ripristina un backup dopo per riaverli.",
+    "rebuildConfirmBody": "Il database e il suo volume dei dati vengono eliminati, poi viene creato un <strong>database nuovo e vuoto</strong> con le stesse impostazioni.",
+    "rebuildConsequence": "Tutti i dati vengono cancellati. Per riaverli, ripristina poi un backup.",
     "rebuilt": "Database ricostruito da zero",
-    "deleteDescription": "Distruggi per sempre questo database e tutti i suoi dati, comprese le pianificazioni di backup collegate."
+    "deleteDescription": "Elimina per sempre questo database con tutti i suoi dati, le pianificazioni di backup e i backup salvati."
   },
   "delete": {
     "title": "Eliminare il database?",
-    "description": "{name} viene fermato e tutti i suoi dati, insieme a ogni backup che ha salvato, vengono distrutti per sempre.",
+    "description": "{name} viene fermato e tutti i suoi dati, insieme a ogni backup salvato, vengono eliminati per sempre.",
     "consequence": "Anche {apps} {count, plural, one {perde la sua} other {perdono la loro}} connessione al database.",
     "consequenceUnknown": "Non è stato possibile verificare quali App sono collegate. Anche ogni App collegata perde la connessione al database.",
     "confirm": "Elimina database",
@@ -304,21 +304,21 @@
   },
   "disconnect": {
     "title": "Prima scollega le App",
-    "description": "<strong>{name}</strong> è collegato a {apps}. Il suo Environment può cambiare quando nessuna App è collegata.",
+    "description": "<strong>{name}</strong> è collegato a {apps}. Potrai cambiarne l'Environment quando nessuna App sarà più collegata.",
     "consequence": "{count, plural, one {Quell'App smette di seguire {name}. Le sue variabili mantengono il valore di oggi, che smette di funzionare dopo lo spostamento.} other {Quelle App smettono di seguire {name}. Le loro variabili mantengono il valore di oggi, che smette di funzionare dopo lo spostamento.}}",
     "confirm": "Scollega tutte le App",
     "success": "App scollegate. Ora puoi cambiare l'Environment."
   },
   "moveWithApp": {
     "title": "Spostare anche {app}?",
-    "description": "{app} usa <strong>{name}</strong>, quindi si spostano insieme. Entrambi si riavviano per un attimo.",
+    "description": "{app} usa <strong>{name}</strong>, quindi si spostano insieme. Entrambi si riavviano brevemente.",
     "confirm": "Sposta entrambi",
     "success": "{name} e {app} spostati"
   },
   "transfer": {
     "title": "Trasferire {name} a un altro team?",
     "description": "I suoi dati e la stringa di connessione vengono trasferiti insieme al database. <strong>Solo il nuovo team può restituirlo.</strong>",
-    "stopsReaching": "{names} in questo team non lo raggiungeranno più.",
+    "stopsReaching": "Non sarà più raggiungibile da {names} in questo team.",
     "confirm": "Trasferisci database",
     "success": "Database trasferito",
     "loadFailed": "Impossibile caricare i team che possono ricevere questo database. Chiudi e riprova.",
@@ -326,8 +326,8 @@
     "destinationInfo": "Solo i team di cui fai parte, e dove puoi spostare database, possono riceverne uno.",
     "blocked": "{team} non può usare il server su cui gira questo database ({server}). Un amministratore dell'istanza dà a un team l'accesso a un server in Impostazioni → Server.",
     "nameTaken": "{team} ha già un database chiamato {name}. Prima rinominane uno.",
-    "leaves": "Lascia l'Environment {environment} e arriva al livello principale di {team}.",
-    "restarts": "Si riavvia per un attimo sulla rete di {team}; i suoi dati restano su {server}.",
+    "leaves": "Lascia l'Environment {environment} e passa al livello principale di {team}.",
+    "restarts": "Si riavvia brevemente sulla rete di {team}; i suoi dati restano su {server}.",
     "staysStopped": "Resta fermo, su {server}, con i suoi dati."
   },
   "environment": {
@@ -347,7 +347,7 @@
     "restarted": "{count, plural, one {# database riavviato} other {# database riavviati}}",
     "deleted": "{count, plural, one {# database eliminato} other {# database eliminati}}",
     "deleteTitle": "Eliminare {count, plural, one {# database} other {# database}}?",
-    "deleteDescription": "{count, plural, one {Questo database viene fermato, e tutti i suoi dati e ogni backup salvato vengono distrutti per sempre.} other {Questi database vengono fermati, e tutti i loro dati e ogni backup salvato vengono distrutti per sempre.}}",
+    "deleteDescription": "{count, plural, one {Questo database viene fermato, e tutti i suoi dati e ogni backup salvato vengono eliminati per sempre.} other {Questi database vengono fermati, e tutti i loro dati e ogni backup salvato vengono eliminati per sempre.}}",
     "deleteConfirm": "{count, plural, one {Elimina database} other {Elimina database}}"
   },
   "console": {

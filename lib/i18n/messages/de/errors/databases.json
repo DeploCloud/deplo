@@ -4,7 +4,7 @@
   "createdNotConnected": "{db} wurde erstellt, konnte aber nicht mit {app} verbunden werden: {why}",
   "environmentConnected": "{db} ist mit {apps} verbunden. Trenne jede App, bevor du das Environment änderst.",
   "otherApps": "{count, plural, one {# weiteren App} other {# weiteren Apps}}",
-  "agentTooOld": "Der Agent dieses Servers ist zu alt, um das Image einer Datenbank zu aktualisieren. {brand} aktualisiert ihn selbst; versuch es in ein paar Minuten erneut.",
+  "agentTooOld": "Der Agent dieses Servers ist zu alt, um das Image einer Datenbank zu aktualisieren. {brand} aktualisiert ihn selbst; versuche es in ein paar Minuten erneut.",
   "agentError": "Agent-Fehler",
   "provisioning": "Die Datenbank wird noch eingerichtet - warte, bis sie fertig ist, bevor du sie {action, select, start {startest oder stoppst} restart {neu startest} redeploy {erneut deployst} rebuild {neu aufbaust} other {bearbeitest}}.",
   "clickhouseTemplate": "Neue ClickHouse-Datenbanken entstehen aus der ClickHouse-App im App Store.",
@@ -15,12 +15,12 @@
   },
   "customCommandMultiline": "Der eigene Befehl muss in eine Zeile passen.",
   "customImageInvalid": "Das eigene Image muss ein einfacher Image-Verweis sein (repo[:tag] oder repo@digest), ohne Leerzeichen und Anführungszeichen.",
-  "nameTaken": "In diesem Team gibt es bereits eine Datenbank namens \"{name}\".",
+  "nameTaken": "In diesem Team gibt es bereits eine Datenbank namens „{name}“.",
   "nameClash": "{clash}. Wähle einen anderen Namen.",
   "hostClash": {
-    "stackExists": "ein Datenbank-Stack namens \"{host}\" existiert bereits auf {server}",
-    "stackRemoving": "ein Datenbank-Stack namens \"{host}\" wird gerade noch von {server} entfernt",
-    "appUses": "eine App verwendet bereits den Namen \"{host}\""
+    "stackExists": "ein Datenbank-Stack namens „{host}“ existiert bereits auf {server}",
+    "stackRemoving": "ein Datenbank-Stack namens „{host}“ wird gerade noch von {server} entfernt",
+    "appUses": "eine App verwendet bereits den Namen „{host}“"
   },
   "name": {
     "required": "Der Datenbankname ist erforderlich.",
@@ -45,20 +45,20 @@
     "notProvisioned": "Server {server} ist noch nicht eingerichtet"
   },
   "delete": {
-    "notRemoved": "{db} wurde NICHT gelöscht: {server} konnte sie nicht entfernen: {error}. Aus {brand} wurde nichts entfernt. Versuch es erneut, oder lösche sie trotzdem, und {brand} versucht das Entfernen auf diesem Server weiter.",
-    "unreachable": "{db} wurde NICHT gelöscht: {server} war nicht erreichbar ({error}). Aus {brand} wurde nichts entfernt. Versuch es erneut, sobald {server} wieder online ist, oder lösche sie trotzdem, und {brand} versucht das Entfernen auf diesem Server weiter.",
+    "notRemoved": "{db} wurde NICHT gelöscht: {server} konnte sie nicht entfernen: {error}. Aus {brand} wurde nichts entfernt. Versuche es erneut, oder lösche sie trotzdem, und {brand} versucht das Entfernen auf diesem Server weiter.",
+    "unreachable": "{db} wurde NICHT gelöscht: {server} war nicht erreichbar ({error}). Aus {brand} wurde nichts entfernt. Versuche es erneut, sobald {server} wieder online ist, oder lösche sie trotzdem, und {brand} versucht das Entfernen auf diesem Server weiter.",
     "itsServer": "ihr Server"
   },
   "files": {
-    "relative": "Der Dateiname muss relativ sein, zum Beispiel \"postgresql.conf\": \"{path}\"",
-    "chars": "Ein Dateiname darf keine Leerzeichen, \":\" oder \"$\" enthalten: \"{path}\"",
-    "dotDot": "Ein Dateiname darf kein \"..\" enthalten: \"{path}\"",
-    "mountInvalid": "Der Pfad in der Datenbank muss absolut sein, ohne Leerzeichen, \":\" oder \"$\": \"{path}\"",
-    "mountDotDot": "Der Pfad in der Datenbank darf kein \"..\" enthalten: \"{path}\"",
+    "relative": "Der Dateiname muss relativ sein, zum Beispiel „postgresql.conf“: „{path}“",
+    "chars": "Ein Dateiname darf keine Leerzeichen, „:“ oder „$“ enthalten: „{path}“",
+    "dotDot": "Ein Dateiname darf kein „..“ enthalten: „{path}“",
+    "mountInvalid": "Der Pfad in der Datenbank muss absolut sein, ohne Leerzeichen, „:“ oder „$“: „{path}“",
+    "mountDotDot": "Der Pfad in der Datenbank darf kein „..“ enthalten: „{path}“",
     "insideData": "{path} liegt im Datenordner dieser Engine ({dataDir}). Eine Datei dort würde mit den Daten gespeichert und mitgesichert - leg die Konfiguration woanders ab.",
     "tooLarge": "{path} ist zu groß zum Speichern (höchstens 1 MiB).",
-    "duplicateName": "Doppelter Dateiname: \"{path}\"",
-    "duplicateMount": "Doppelter Pfad in der Datenbank: \"{path}\"",
+    "duplicateName": "Doppelter Dateiname: „{path}“",
+    "duplicateMount": "Doppelter Pfad in der Datenbank: „{path}“",
     "notApplied": "Die Dateien wurden gespeichert, aber die Datenbank konnte nicht aktualisiert werden: {error}. Klick auf Erneut deployen, um es noch einmal zu versuchen.",
     "agentRefused": "der Agent hat die Änderung abgelehnt"
   },
@@ -79,8 +79,8 @@
     "justMoved": "{db} wurde gerade auf einen anderen Server verschoben. Lade die Seite neu und versuche es dann erneut."
   },
   "transfer": {
-    "provisioning": "{db} wird noch erstellt - versuch es gleich noch einmal.",
-    "nameTaken": "{team} hat bereits eine Datenbank namens \"{name}\". Benenne zuerst eine von beiden um."
+    "provisioning": "{db} wird noch erstellt - versuche es gleich noch einmal.",
+    "nameTaken": "{team} hat bereits eine Datenbank namens „{name}“. Benenne zuerst eine von beiden um."
   },
   "link": {
     "unreachable": "{key} kommt von {db}. {hint}",

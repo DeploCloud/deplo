@@ -42,7 +42,7 @@ test("the switch reads Restart when it stops answering, and says when Deplo has 
   assert.match(row(), /Restart when it stops answering/);
   assert.match(
     row({ paused: true }),
-    /Not answering · restarts paused\. It resumes after your next deploy, a manual restart, or 30 quiet minutes\./,
+    /Not answering · restarts paused\. They resume after your next deploy, a manual restart, or 30 quiet minutes\./,
   );
 });
 

@@ -4,7 +4,7 @@
   "movingPorts": "Ports werden verschoben",
   "preflight": {
     "agentTitle": "Der Server-Agent dieser Maschine antwortet nicht",
-    "agentBody": "{brand} liest ein Volume über den Agent auf der Festplatte, die es enthält, daher kann nichts kopiert werden, bis er antwortet. {detail}",
+    "agentBody": "{brand} liest die Daten über den Server-Agent auf dieser Maschine, daher kann nichts kopiert werden, bis er antwortet. {detail}",
     "diskTitle": "{free} von {total} frei",
     "diskBody": "Jedes übernommene Volume wird ein zweites Mal geschrieben, bevor das alte verschwindet, daher braucht die Kopie Platz für beide. Schaff zuerst Platz oder übernimm weniger Projects auf einmal."
   },
@@ -12,7 +12,7 @@
     "takeOver": "Maschine übernehmen",
     "takeLead": "{brand} übernimmt die Ports 80 und 443 von {platform}, erbt seine Zertifikate und entfernt es endgültig von dieser Maschine.",
     "takeDialogTitle": "Die Maschine von {platform} übernehmen?",
-    "takeConsequence": "Seine Container, Netzwerke, Images und sein Verzeichnis werden gelöscht. Die Volumes dieser Workloads bleiben auf der Festplatte.",
+    "takeConsequence": "Seine Container, Netzwerke, Images und sein Verzeichnis werden gelöscht. Die Daten-Volumes seiner Apps bleiben auf der Festplatte.",
     "takeUnderstand": "Ich habe keine weiteren Teams auf diesem {platform}",
     "takeUnderstandHint": "Ein Token liest ein Team. Alles, was noch nicht übernommen wurde, bleibt auf einem Panel, das nicht mehr antwortet.",
     "takeConfirm": "Übernehmen",
@@ -21,8 +21,8 @@
     "deleteTrigger": "Löschen und übernehmen",
     "deleteDialogTitle": "{platform} von dieser Maschine löschen?",
     "deleteConsequence": "Seine Apps, Teams, Netzwerke, Images und sein Verzeichnis werden gelöscht, und nichts wird übernommen. Die Volumes bleiben auf der Festplatte, bis du sie selbst entfernst.",
-    "deleteUnderstand": "Ich verstehe, dass jede App und alle ihre Daten auf dieser Maschine zerstört werden",
-    "deleteUnderstandHint": "Nichts wurde übernommen, und nichts davon wird irgendwo aufbewahrt.",
+    "deleteUnderstand": "Ich verstehe, dass jede App auf dieser Maschine gelöscht wird",
+    "deleteUnderstandHint": "Nichts wurde in {brand} übernommen, und {brand} behält keine Kopie davon.",
     "deleteConfirm": "Löschen",
     "description": "{brand} übernimmt die Ports 80 und 443, dann <strong>verschwindet {platform} von dieser Maschine</strong>.",
     "portsBack": "Die Ports wurden zurückgegeben. {platform} läuft wieder.",

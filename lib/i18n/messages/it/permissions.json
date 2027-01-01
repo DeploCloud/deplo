@@ -3,14 +3,14 @@
     "title": "Permessi",
     "hint": "Ogni azione che {brand} può limitare ha un proprio permesso. Spunta esattamente ciò che questo ruolo deve poter fare - cerca in base a ciò a cui vuoi dare accesso.",
     "granted": "{granted} di {total} concessi",
-    "clearAll": "Togli tutti",
+    "clearAll": "Rimuovi tutti",
     "search": "Cerca permessi",
     "clearSearch": "Cancella la ricerca",
     "noMatch": "Nessun permesso corrisponde alla ricerca.",
     "selectAll": "Seleziona tutto",
     "unselectAll": "Deseleziona tutto",
     "outOfReach": "Fuori portata",
-    "instanceOnly": "Vale in ogni team: la dà un instance admin, persona per persona, in Impostazioni > Utenti.",
+    "instanceOnly": "Vale in ogni team: la dà un amministratore dell'istanza, persona per persona, in Impostazioni → Utenti.",
     "sensitive": "Permesso sensibile",
     "sensitiveTip": "Sensibile: può distruggere dati o cedere l'accesso. Concedilo con consapevolezza.",
     "alwaysGranted": "Sempre concesso",
@@ -165,7 +165,7 @@
     },
     "delete_projects": {
       "label": "Eliminare Project",
-      "description": "Rimuovere un Project e tutto ciò che appartiene ai suoi Environment.",
+      "description": "Rimuovere un Project con i suoi Environment e le loro variabili condivise.",
       "keywords": "rimuovi distruggi elimina"
     },
     "manage_environments": {
@@ -205,7 +205,7 @@
     },
     "manage_backups": {
       "label": "Gestire i backup",
-      "description": "Creare, modificare, disattivare ed eseguire su richiesta le pianificazioni dei backup.",
+      "description": "Creare, modificare e disattivare le pianificazioni dei backup, e fare un backup su richiesta.",
       "keywords": "pianificazione dump snapshot cron esegui"
     },
     "restore_backups": {
@@ -215,7 +215,7 @@
     },
     "delete_backups": {
       "label": "Eliminare i backup",
-      "description": "Eliminare per sempre un singolo backup, rimuovendo il file da cui si ripristinava.",
+      "description": "Eliminare per sempre un singolo backup e il suo file, che non si potrà più ripristinare.",
       "keywords": "rimuovi file elimina pulisci punto di ripristino"
     },
     "manage_backup_destinations": {
@@ -230,7 +230,7 @@
     },
     "manage_git": {
       "label": "Gestire le connessioni Git",
-      "description": "Collegare e scollegare le GitHub App del team.",
+      "description": "Collegare e scollegare i provider Git del team.",
       "keywords": "github repository collega oauth"
     },
     "manage_tokens": {

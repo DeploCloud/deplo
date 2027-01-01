@@ -124,7 +124,7 @@
   "dialogs": {
     "permissionsTitle": "Cosa può fare {agent}",
     "permissionsTitleAny": "Cosa può fare questo agente",
-    "permissionsLead": "Parti da un template, poi spunta esattamente ciò che serve.",
+    "permissionsLead": "Parti da un template, poi spunta esattamente ciò che gli serve.",
     "templateInfo": "Un insieme di partenza che puoi poi modificare. Personalizzato compare quando le spunte non corrispondono più a nessuno.",
     "permissionsHint": "Spunta esattamente ciò che questo agente deve poter fare. Un segreto non si può mai leggere tramite MCP, qualunque cosa sia spuntata qui.",
     "accessTitle": "Cosa può raggiungere {agent}",

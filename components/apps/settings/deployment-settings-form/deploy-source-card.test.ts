@@ -11,7 +11,7 @@ test("a stack whose ports are not published says why, as Published ports does", 
       needsDedicatedIp: { upgradeUrl: "https://billing.example.com/up" },
     }),
   );
-  assert.match(out, /Ports need an address of your own/);
+  assert.match(out, /Publishing ports needs a dedicated IP/);
   assert.match(out, /href="https:\/\/billing\.example\.com\/up"/);
   assert.match(out, />Upgrade plan</);
   const noLink = renderServerView(
@@ -19,6 +19,6 @@ test("a stack whose ports are not published says why, as Published ports does", 
       needsDedicatedIp: { upgradeUrl: null },
     }),
   );
-  assert.match(noLink, /Ports need an address of your own/);
+  assert.match(noLink, /Publishing ports needs a dedicated IP/);
   assert.doesNotMatch(noLink, /Upgrade plan/);
 });

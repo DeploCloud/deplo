@@ -56,9 +56,9 @@
   },
   "pageError": {
     "title": "Etwas ist schiefgelaufen",
-    "body": "Beim Anzeigen dieser Seite ist ein unerwarteter Fehler aufgetreten.",
+    "body": "Beim Laden dieser Seite ist ein unerwarteter Fehler aufgetreten.",
     "staleTitle": "{brand} wurde aktualisiert",
-    "staleBody": "Dieser Tab läuft noch mit der vorherigen Version. Neu laden holt die neue.",
+    "staleBody": "In diesem Tab läuft noch die vorherige Version. Lade ihn neu, um zur neuen zu wechseln.",
     "interruptedTitle": "Verbindung unterbrochen",
     "interruptedBody": "Das Laden der Seite wurde unterbrochen. Lade sie neu, um es erneut zu versuchen."
   },

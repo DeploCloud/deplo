@@ -44,7 +44,7 @@ test("a call the route refuses keeps its reason and a code that says why", async
 });
 
 test("a server that is away is UNAVAILABLE, in the panel's own words", async () => {
-  const away = /^Can’t reach the server/;
+  const away = /^Can't reach the server/;
   answering(() => new Response("<h1>Bad Gateway</h1>", { status: 502 }));
   let e = await failure();
   assert.equal(e.code, "UNAVAILABLE");

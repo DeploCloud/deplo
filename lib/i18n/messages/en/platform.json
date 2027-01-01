@@ -27,7 +27,7 @@
     "info": "Install commands, deploy hooks and invite links are built from this address. Point its DNS at this server first.",
     "required": "Enter the address {brand} answers on",
     "tunnelNote": "The Cloudflare Tunnel below serves the panel, so its address changes there.",
-    "addServerHint": "Add this server on Settings, Servers and {brand} can tell you which address to point it at.",
+    "addServerHint": "Add this server in Settings → Servers and {brand} can tell you which address to point it at.",
     "checking": "Checking where this address points",
     "pointsHere": "points at this server",
     "resolvesElsewhere": "It resolves somewhere else",
@@ -43,7 +43,7 @@
   },
   "backupAddress": {
     "info": "The generated address that answers when your domain does not. Without it, recovering a panel whose domain broke means a command on the server, over SSH.",
-    "noServer": "Add this server under Settings, Servers and {brand} generates one.",
+    "noServer": "Add this server in Settings → Servers and {brand} generates one.",
     "ownAddress": "This is the panel's own address right now. Give it a domain first.",
     "confirmTitle": "Turn the backup address off?",
     "confirmBody": "The panel answers at <strong>{host} and nowhere else</strong>.",
@@ -52,7 +52,7 @@
   },
   "https": {
     "unencrypted": "Anyone signing in sends their password unencrypted.",
-    "untrusted": "The browser does not recognise the certificate. An address of your own gets one it does."
+    "untrusted": "The browser does not recognize the certificate. With a domain of your own, it does."
   },
   "tunnel": {
     "info": "Cloudflare carries the panel's traffic over a connection this server opens, so the panel works behind a home or office router.",
@@ -134,7 +134,7 @@
     "readFirst": "Before you update to {version}",
     "manual": "Run it on the machine that runs {product}. Your apps keep running.",
     "hero": {
-      "stalled": "The update did not take",
+      "stalled": "The update did not work",
       "stillOnLog": "{product} is still on {version}. The machine wrote the run to {log}.",
       "stillOn": "{product} is still on {version}.",
       "startedBy": "{actor} started it.",
@@ -218,7 +218,7 @@
       "updated": "Updated to {version}",
       "rolledBack": "{version} rolled back",
       "failed": "{version} did not install",
-      "skipped": "Waited on {version}",
+      "skipped": "Waited to install {version}",
       "postponed": "{version} postponed",
       "held": "{version} needs you"
     },
@@ -252,7 +252,7 @@
   "autoUpdate": {
     "title": "Automatic updates",
     "info": "New stable versions install themselves at night, at the first of three checks where nothing is deploying or backing up.",
-    "options": "Automatic updates options",
+    "options": "Automatic update options",
     "postpone": "Postpone one night",
     "postponedToast": "Postponed by one night",
     "changeSchedule": "Change schedule",
@@ -342,7 +342,7 @@
     "transfer": "Transfer",
     "confirmTitle": "Hand this instance to another admin?",
     "confirmBody": "They become the only person who can edit their own account or transfer ownership.",
-    "consequence": "You stay an instance admin, but they can demote you, and only they can give the crown back.",
+    "consequence": "You stay an instance admin, but they can demote you, and only they can give ownership back.",
     "confirm": "Transfer ownership",
     "transferred": "Instance ownership transferred",
     "successor": "Hand it to",
@@ -364,7 +364,7 @@
     },
     "deployments": {
       "title": "Deployments",
-      "info": "Past ones of each App, with their build logs. The live one and the ones you can roll back to always stay."
+      "info": "Past deployments of each App, with their build logs. The live one and the ones you can roll back to are always kept."
     },
     "activity": {
       "title": "Activity",
@@ -378,11 +378,11 @@
       "title": "Visits",
       "info": "Who visited the Apps, up to 10 GB on each server."
     },
-    "notApplied": "Not changed yet on {servers}: each one takes it when it next connects."
+    "notApplied": "Not changed yet on {servers}: the change applies when each one connects again."
   },
   "usage": {
     "title": "Usage statistics",
-    "info": "Off stops the next report and clears the instance id, so turning it on again starts a history that cannot be joined to the old one.",
+    "info": "Turning it off stops the next report and clears the instance id. Turning it on again starts a new history that can't be linked to the old one.",
     "description": "One anonymous report a day with versions, counts and feature switches, and nothing that names this instance.",
     "forcedOff": "Turned off by the install",
     "lastSent": "Last sent: {when}",
@@ -409,7 +409,7 @@
   "teamAgents": {
     "art": "Several AI agents reaching {brand} through one switch",
     "title": "AI agents",
-    "info": "Off, no member can reach this team from an agent, and the agents already connected stop working here.",
+    "info": "When off, no member can reach this team from an agent, and the agents already connected stop working here.",
     "allow": "Allow AI agents",
     "description": "Members can connect their own AI agents here.",
     "count": "{count, plural, =0 {No agents yet.} one {# agent connected.} other {# agents connected.}}",
@@ -426,9 +426,9 @@
     "copy": "Copy registration link",
     "reveal": "Reveal registration link",
     "hide": "Hide registration link",
-    "expiredHint": "This link has expired. Revoke it and mint a new one.",
-    "oldHint": "This link was minted before links could be shown again. Revoke it and mint a new one.",
-    "expired": "Expired {ago} - mint a new link",
+    "expiredHint": "This link has expired. Revoke it and create a new one.",
+    "oldHint": "This link was created before links could be shown again. Revoke it and create a new one.",
+    "expired": "Expired {ago} - create a new link",
     "expires": "Expires in <b>{left}</b> · {at}",
     "atToday": "today, {day} at {time}",
     "atTomorrow": "tomorrow, {day} at {time}",
@@ -445,7 +445,7 @@
     "email": "Email",
     "name": {
       "title": "Name",
-      "description": "In page titles, emails and every message. Empty keeps {product}."
+      "description": "In page titles, emails and every message. Leave it empty to keep {product}."
     },
     "logoLight": {
       "title": "Light logo",
@@ -489,7 +489,7 @@
     },
     "docsLinks": {
       "title": "Links to the manual",
-      "description": "Every “Learn more” opens the {product} manual. Off hides them all."
+      "description": "Every “Learn more” opens the {product} manual. Turn this off to hide them all."
     },
     "upload": "Upload",
     "replace": "Replace",
@@ -554,7 +554,7 @@
     "failed": {
       "size": "Size check failed",
       "paths": "File paths check failed",
-      "checksums": "Checksums check failed",
+      "checksums": "Checksum check failed",
       "signature": "Signature check failed",
       "manifest": "Manifest check failed",
       "static": "Static files check failed",

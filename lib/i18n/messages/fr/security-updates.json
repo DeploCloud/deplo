@@ -24,8 +24,8 @@
     "applyIt": "Appliquez-la pour combler une faille de sécurité connue.",
     "applyThem": "Appliquez-les pour combler des failles de sécurité connues.",
     "update": "Mettre à jour",
-    "updating": "Mise à jour",
-    "redeployHint": "Refaire le deploy pour récupérer le build le plus récent de l'image",
+    "updating": "Mise à jour en cours",
+    "redeployHint": "Relancer le deploy pour récupérer le build le plus récent de l'image",
     "use": "Utiliser {tag}",
     "details": "Détails"
   },
@@ -71,7 +71,7 @@
     "done": "{name} est ignoré pendant {days, plural, one {# jour} other {# jours}}",
     "title": "Ignorer cette mise à jour ?",
     "description": "<strong>{name}</strong> ne compte plus et n'alerte plus jusque-là. Toute nouvelle faille qui y apparaît s'affiche quand même.",
-    "reason": "Raison",
+    "reason": "Motif",
     "reasonPlaceholder": "Non accessible depuis l'extérieur, corrigé dans la prochaine version",
     "for": "Ignorer pendant",
     "days": "{count, plural, one {# jour} other {# jours}}"

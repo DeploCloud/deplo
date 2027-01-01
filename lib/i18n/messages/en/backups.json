@@ -6,7 +6,7 @@
   },
   "panel": {
     "title": "Backups",
-    "description": "Scheduled backups of this {kind, select, app {app} other {database}} to a backup destination, and restore.",
+    "description": "Back up this {kind, select, app {app} other {database}} on a schedule, and restore it from a backup.",
     "schedules": "Schedules",
     "noSchedulesTitle": "No schedules yet",
     "noSchedulesDescription": "{brand} can back this {kind, select, app {app} other {database}} up on its own, on a schedule you pick.",
@@ -62,8 +62,8 @@
     "restoreFromFile": "Restore from file"
   },
   "now": {
-    "appDescription": "Dump this app's volumes, files and compose/env snapshot to a destination now - no schedule needed.",
-    "databaseDescription": "Dump this database to a destination now - no schedule needed.",
+    "appDescription": "Back up this app's volumes, files, compose file and variables to a destination now - no schedule needed.",
+    "databaseDescription": "Back up this database to a destination now - no schedule needed.",
     "start": "Start backup",
     "finished": "Backup finished"
   },
@@ -79,7 +79,7 @@
     },
     "scheduleInfo": "How often this backup runs. Pick a frequency - the details it needs appear next to it. Writing a cron expression by hand is the last option in the list.",
     "timezone": "Timezone",
-    "timezoneInfo": "The clock this schedule is read on. Defaults to yours, so 03:00 means 03:00 where you are.",
+    "timezoneInfo": "The timezone this schedule follows. Defaults to yours, so 03:00 means 03:00 where you are.",
     "keep": "Keep",
     "keepInfo": "How many backups to keep here. After each successful run the older ones are removed, and the newest one is never removed.",
     "keepUnit": "{count, plural, one {backup} other {backups}}",
@@ -150,7 +150,7 @@
     "disable": "Disable",
     "onlySuccessDownload": "Only a successful backup can be downloaded",
     "onlySuccessRestore": "Only a successful backup can be restored",
-    "restoreTip": "Restore this backup in place",
+    "restoreTip": "Restore this backup over the current data",
     "downloadTip": "Download this backup file",
     "deleteTip": "Delete this backup permanently",
     "stopTip": "Stop this backup and discard what it has written"
@@ -165,7 +165,7 @@
     "cancelTitle": "Stop this backup?",
     "cancelConfirm": "Stop backup",
     "canceled": "Backup stopped",
-    "cancelDescription": "The dump stops on the server and nothing is kept: the half-written file is removed, so this leaves no backup behind.",
+    "cancelDescription": "The backup stops on the server and the half-written file is removed, so nothing is kept.",
     "restoreTitle": "Restore this backup?",
     "restoreDone": "Restore finished",
     "restoreDescription": "This overwrites <strong>{name}</strong> in place with the backup from {when}.",
@@ -222,7 +222,7 @@
     "empty": "No backup destinations yet",
     "notTested": "Not tested",
     "sameDiskTitle": "{kind, select, app {Same disk as this app} other {Same disk as this database}}",
-    "sameDiskBody": "{kind, select, app {{name} is on the server this app runs on.} other {{name} is on the server this database runs on.}} It protects against a mistake, not against a disk failure."
+    "sameDiskBody": "{kind, select, app {{name} is on the server this app runs on.} other {{name} is on the server this database runs on.}} A backup there protects against a mistake, not against a disk failure."
   },
   "create": {
     "add": "Add destination",
@@ -254,8 +254,8 @@
     "ownNetwork": "This bucket is on my own network",
     "ownNetworkHint": "Allows a private address like 10.0.0.5 or a hostname that resolves to one. Off by default so a mistyped endpoint cannot reach inside your network.",
     "flags": "Additional flags",
-    "flagsInfo": "Workarounds for a store that needs one. {brand} applies the flags it knows and refuses the rest, so nothing here can be set and quietly ignored.",
-    "flagsHint": "{count, plural, one {# flag is understood, and a server applies it} other {# flags are understood, and a server applies them}} once its agent is new enough. Example: <code>--s3-force-path-style=true</code>",
+    "flagsInfo": "Workarounds that some storage services need. {brand} refuses a flag it doesn't know, so none is ever quietly ignored.",
+    "flagsHint": "{count, plural, one {# flag is supported, and a server applies it} other {# flags are supported, and a server applies them}} once its agent is new enough. Example: <code>--s3-force-path-style=true</code>",
     "summary": {
       "managedFolder": "Managed folder",
       "ownNetwork": "Own network",
@@ -295,7 +295,7 @@
     "filesStayServer": "The backup files stay on the server.",
     "filesStayBucket": "Your bucket contents are not affected.",
     "filesDeleted": "The backup files are deleted too, and nothing can be restored from them afterwards.",
-    "keyFirstTitle": "Take the recovery key first",
+    "keyFirstTitle": "Download the recovery key first",
     "keyFirstDescription": "The {count, plural, one {# backup file} other {# backup files}} you keep are encrypted, and removing this destination deletes the only key that opens them.",
     "alsoDelete": "Also delete the {count, plural, one {# backup file} other {# backup files}}",
     "alsoDeleteServer": "Frees the space on the server. Without this they stay on disk and {brand} can no longer reach them.",
@@ -351,7 +351,7 @@
     "loading": "Loading the last test",
     "fullOutput": "Full output",
     "reproduce": "Reproduce this check",
-    "reproduceHint": "{brand} runs it inside the server's agent - these are the same calls for a shell",
+    "reproduceHint": "{brand} runs it inside the server's agent - these are the same calls, to run in a shell",
     "testAgain": "Test again",
     "ranOn": "Ran on",
     "noServer": "no server answered",
@@ -382,7 +382,7 @@
     "fileDescription": "This overwrites <strong>{name}</strong> in place with the file you upload.",
     "appKeepsSettings": "The volumes and files come from the file. The app keeps its current settings.",
     "backupFile": "Backup file",
-    "backupFileInfo": "The file a backup produced: the one {brand} downloads, or the .age artifact kept at the destination.",
+    "backupFileInfo": "The file a backup produced: the one {brand} downloads, or the .age file kept at the destination.",
     "encrypted": "encrypted",
     "recoveryKey": "Recovery key",
     "recoveryKeyInfo": "The recovery key of the destination this file came from. Take it from Storage → Destinations, or from the key file you saved.",

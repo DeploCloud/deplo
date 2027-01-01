@@ -45,7 +45,7 @@
     "toApply": "Da applicare",
     "waiting": "In attesa dei manutentori dell'immagine",
     "lessUrgent": "Meno urgenti",
-    "buildOnly": "Solo nella build",
+    "buildOnly": "Solo build",
     "ignored": "Ignorati ({count})",
     "checked": "Controllato {ago}",
     "someNotChecked": "Alcune immagini non sono ancora state controllate"

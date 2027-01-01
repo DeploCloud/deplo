@@ -18,13 +18,13 @@
     "sampleHandle": "identifiant"
   },
   "email": {
-    "info": "Là où arrivent les alertes de connexion et les notifications. Le changer demande votre mot de passe actuel.",
-    "update": "Mettre à jour l'email",
-    "updated": "Email mis à jour"
+    "info": "L'adresse où arrivent les alertes de connexion et les notifications. Pour la changer, il faut votre mot de passe actuel.",
+    "update": "Mettre à jour l'e-mail",
+    "updated": "E-mail mis à jour"
   },
   "shortcuts": {
-    "changeHere": "Le changer ici",
-    "twoFactor": "Double facteur",
+    "changeHere": "Modifier ici",
+    "twoFactor": "2FA",
     "sessions": "Sessions",
     "noPasskeys": "Aucune pour l'instant",
     "passkeys": "{count, plural, one {# enregistrée} other {# enregistrées}}",
@@ -50,8 +50,8 @@
     "headerFallback": "Compte et autorisations pour toute l'instance.",
     "about": "À propos de {title}",
     "reactivated": "Compte réactivé",
-    "ownerLocked": "Ce compte possède l'instance. Seul son propriétaire peut le modifier : aucun autre admin ne peut le rétrograder, le suspendre, le réinitialiser ou le supprimer. La propriété ne change que si le propriétaire la transfère.",
-    "passwordInfo": "Facultatif : laissez vide pour garder l'actuel. Un nouveau mot de passe s'applique dès l'enregistrement, sans email à personne : transmettez-le vous-même.",
+    "ownerLocked": "Ce compte possède l'instance. Seul son propriétaire peut le modifier : aucun autre administrateur ne peut le rétrograder, le suspendre, le réinitialiser ou le supprimer. La propriété ne change que si le propriétaire la transfère.",
+    "passwordInfo": "Facultatif : laissez vide pour garder l'actuel. Un nouveau mot de passe s'applique dès l'enregistrement et personne n'est prévenu par e-mail : transmettez-le vous-même.",
     "passwordOwnerOnly": "Seul le propriétaire de l'instance peut réinitialiser son propre mot de passe",
     "passwordKeep": "Laissez vide pour garder le mot de passe actuel",
     "saveChanges": "Enregistrer les modifications",
@@ -67,16 +67,16 @@
     "permissions": {
       "title": "Autorisations",
       "info": "Pour toute l'instance : elles valent dans chaque équipe et sur chaque serveur. Ce que cette personne peut faire dans une équipe se règle sur la page Membres de cette équipe.",
-      "adminInfo": "Gère tous les utilisateurs, crée des liens d'inscription et administre chaque équipe et serveur. Détient aussi tous les droits avancés.",
-      "ownerAlwaysAdmin": "Le propriétaire de l'instance est toujours admin de l'instance : transférez d'abord la propriété.",
-      "notYourOwn": "Vous ne pouvez pas changer votre propre statut d'admin : un autre admin de l'instance doit le faire.",
+      "adminInfo": "Gérer tous les utilisateurs, créer des liens d'inscription et administrer chaque équipe et chaque serveur. Donne aussi tous les droits avancés.",
+      "ownerAlwaysAdmin": "Le propriétaire de l'instance est toujours administrateur de l'instance : transférez d'abord la propriété.",
+      "notYourOwn": "Vous ne pouvez pas changer votre propre statut d'administrateur : un autre administrateur de l'instance doit le faire.",
       "servers": "Accès aux serveurs",
       "adminIncludes": "Un administrateur de l'instance a déjà tout ce qui suit.",
       "ports": "Publier des ports",
-      "portsInfo": "Permet à un stack compose d'ouvrir un port sur le serveur lui-même, avec le ports: d'un service. Les domaines publics et les routes n'en ont pas besoin.",
-      "foldersInfo": "Permet à ce compte de relier une App à un dossier qui existe déjà sur le serveur (le type Bind dans les réglages Stockage d'une App).",
+      "portsInfo": "Permet à une stack compose d'ouvrir un port sur le serveur lui-même, avec le ports: d'un service. Les domaines publics et les routes n'en ont pas besoin.",
+      "foldersInfo": "Permet à ce compte de relier une App à un dossier qui existe déjà sur le serveur (le type Bind dans les paramètres de stockage d'une App).",
       "traefik": "Configurer Traefik",
-      "traefikInfo": "Autorise des labels de proxy personnalisés, y compris des routes qui peuvent toucher d'autres équipes sur le même serveur.",
+      "traefikInfo": "Autorise des labels de proxy personnalisés, y compris des routes qui peuvent affecter d'autres équipes sur le même serveur.",
       "extension": "Extension {name}",
       "extensionInfo": "Permet à cette personne de l'utiliser dans toutes les équipes dont elle fait partie. Elle vient de l'extension {name} et disparaît si celle-ci est désinstallée.",
       "extensionSettings": "Modifier ses paramètres",
@@ -85,31 +85,31 @@
     "secondFactors": {
       "title": "Seconds facteurs",
       "removePasskeys": "Retirer les clés d'accès",
-      "removePasskeysInfo": "Pour quelqu'un qui n'a plus son appareil. Tant qu'elle n'est pas retirée, une clé d'accès perdue satisfait encore la règle de double facteur de son équipe."
+      "removePasskeysInfo": "Pour quelqu'un qui n'a plus son appareil. Tant qu'elle n'est pas retirée, une clé d'accès perdue satisfait encore l'exigence de 2FA de son équipe."
     },
     "danger": {
       "title": "Zone de danger",
-      "info": "Contrairement à tout ce qui précède, ces actions s'appliquent dès votre confirmation : elles n'attendent pas Enregistrer les modifications.",
-      "resetTwoFactor": "Réinitialiser le double facteur",
-      "resetTwoFactorInfo": "Pour quelqu'un qui a perdu son téléphone et ses codes de récupération. Son compte revient au seul mot de passe.",
+      "info": "Contrairement à tout ce qui précède, ces actions s'appliquent dès votre confirmation : elles n'attendent pas « Enregistrer les modifications ».",
+      "resetTwoFactor": "Réinitialiser la 2FA",
+      "resetTwoFactorInfo": "Pour quelqu'un qui a perdu son téléphone et ses codes de récupération. Son compte n'est alors plus protégé que par le mot de passe.",
       "reactivateInfo": "Permet à cette personne de se reconnecter. Tout ce qu'elle avait est toujours là.",
       "reactivate": "Réactiver",
-      "suspendInfo": "La déconnecte et bloque la connexion. Équipes, Apps et données sont conservées, et vous pouvez annuler ici à tout moment.",
+      "suspendInfo": "Déconnecte cette personne et bloque sa connexion. Ses équipes, Apps et données sont conservées, et vous pouvez revenir en arrière ici à tout moment.",
       "suspend": "Suspendre",
       "delete": "Supprimer le compte",
-      "deleteInfo": "Supprime définitivement cette personne et, si vous le choisissez, ce qu'elle possède. Irréversible ; la suspension est l'option réversible.",
+      "deleteInfo": "Supprime définitivement cette personne et, si vous le choisissez, ce qu'elle possède. Action irréversible : si le compte peut encore servir, suspendez-le plutôt.",
       "deleteButton": "Supprimer"
     },
     "confirm": {
       "suspendDescription": "Cette personne est déconnectée tout de suite et ne peut plus se connecter tant que vous ne la réactivez pas.",
       "suspendConsequence": "Ses équipes, ses Apps et tout ce qu'elle possède sont conservés : rien n'est supprimé.",
-      "resetTitle": "Réinitialiser le double facteur de @{username} ?",
+      "resetTitle": "Réinitialiser la 2FA de @{username} ?",
       "resetDescription": "Son application d'authentification et ses codes de récupération cessent de fonctionner, et la prochaine connexion ne demande que le mot de passe.",
-      "resetConsequence": "Vérifiez que c'est bien elle qui le demande.",
-      "resetDone": "Double facteur réinitialisé",
+      "resetConsequence": "Vérifiez que la demande vient bien de cette personne.",
+      "resetDone": "2FA réinitialisée",
       "passkeysTitle": "{count, plural, one {Retirer la clé d'accès de @{username} ?} other {Retirer les # clés d'accès de @{username} ?}}",
-      "passkeysDescription": "Plus aucun appareil enregistré ne la connecte, et son compte revient au seul mot de passe.",
-      "passkeysConsequence": "Faites-le quand l'appareil n'est plus là, et vérifiez que c'est bien elle qui le demande.",
+      "passkeysDescription": "Plus aucun appareil enregistré ne permet de se connecter. Sans application d'authentification, la connexion ne demande que le mot de passe.",
+      "passkeysConsequence": "À faire quand l'appareil est perdu. Vérifiez que la demande vient bien de cette personne.",
       "passkeysDone": "Clés d'accès retirées"
     }
   }

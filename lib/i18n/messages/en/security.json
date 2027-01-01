@@ -67,7 +67,7 @@
       "password": {
         "label": "Confirm",
         "title": "Confirm it's you",
-        "blurb": "Nobody but you adds a second factor to your account."
+        "blurb": "Only you can add a second factor to your account."
       },
       "scan": {
         "label": "Scan",
@@ -77,15 +77,15 @@
       "verify": {
         "label": "Verify",
         "title": "Enter the code it shows",
-        "blurb": "This proves the app works before anything starts depending on it."
+        "blurb": "This proves the app works before your sign-in depends on it."
       },
       "codes": {
         "label": "Recovery",
         "title": "Save your recovery codes",
-        "blurb": "Shown once and never again - only replaced. Each one signs you in a single time if you lose your phone."
+        "blurb": "Shown only once. You can replace them later, but not see them again. Each one signs you in a single time if you lose your phone."
       }
     },
-    "enrolmentFailed": "Enrolment failed",
+    "enrolmentFailed": "Setup failed",
     "enabled": "Two-factor authentication is on",
     "codesCopied": "Recovery codes copied",
     "fileTitle": "{brand} recovery codes",
@@ -139,7 +139,7 @@
   "passkeyError": {
     "wrongPlaceUrl": "Passkeys only work on {url}. Open the panel there and try again.",
     "wrongPlace": "Passkeys only work on the panel's own address, over https.",
-    "cancelled": "Cancelled, or it timed out. Try again.",
+    "cancelled": "Canceled, or it timed out. Try again.",
     "alreadyRegistered": "That device already has a passkey for this account.",
     "unusableDevice": "That device can't hold a passkey {brand} can use. Try your phone, or a security key with a PIN.",
     "refused": "Your device refused to create the passkey. Try a different one.",
@@ -155,22 +155,22 @@
     "noneSignedIn": "No other devices were signed in",
     "signedOutOthers": "{count, plural, one {Signed out # other device} other {Signed out # other devices}}",
     "others": "Other devices",
-    "othersInfo": "Every other browser or client holding a session for this account. Sign one out and its next request is rejected.",
+    "othersInfo": "Every other browser or app signed in to this account. Sign one out and it has to sign in again.",
     "signOutOthers": "Sign out everywhere else",
     "signOutOthersTitle": "Sign out every other device",
     "signOutOthersBody": "{count, plural, one {One other device is signed in and has} other {# other devices are signed in and have}} to sign in again. <strong>This device stays signed in.</strong>",
     "signThemOut": "Sign them out",
     "emptyTitle": "No other devices",
-    "emptyDescription": "This is the only thing holding a session for your account.",
+    "emptyDescription": "Only this device is signed in to your account.",
     "device": "Device",
     "ip": "IP address",
     "lastSeen": "Last seen",
-    "lastSeenInfo": "Sessions refresh as they are used, so this is accurate to about fifteen minutes rather than to the second.",
+    "lastSeenInfo": "Updated as each device is used, so this is accurate to about fifteen minutes.",
     "signedIn": "Signed in",
     "unknown": "Unknown",
     "signOut": "Sign out",
     "signOutTitle": "Sign out device?",
-    "signOutBody": "{device} will have to sign in again. If you do not recognise it, change your password too.",
+    "signOutBody": "{device} will have to sign in again. If you do not recognize it, change your password too.",
     "signItOut": "Sign it out",
     "thisDevice": "This device",
     "signedInAgo": "signed in {when}"

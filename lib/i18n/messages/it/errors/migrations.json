@@ -1,10 +1,10 @@
 {
   "notFound": "Migrazione non trovata",
   "alreadyRunning": "{actor} ha già una migrazione in corso in questo team. Aspetta che finisca, o fermala da Impostazioni → Piattaforma → Migrazioni.",
-  "alreadyReverted": "Questa importazione è già stata annullata.",
+  "alreadyReverted": "Questa migrazione è già stata annullata.",
   "privateAddress": "Solo un amministratore dell'istanza può far puntare {brand} a un indirizzo privato",
   "apiKeyMissing": "Incolla la chiave API del pannello",
-  "runNotInTeam": "Quell'esecuzione di importazione non appartiene a questo team.",
+  "runNotInTeam": "Quella migrazione non appartiene a questo team.",
   "projectGone": "Quel progetto non c'è più sull'istanza di origine.",
   "serverNotInTeam": "Quel server non è disponibile per questo team.",
   "panelSilent": "{panel} non ha risposto per {service} questa volta. Non è stato copiato nulla e qui non è cambiato nulla: esegui di nuovo la copia.",
@@ -17,7 +17,7 @@
     "liveCopyDeploOnly": "Una copia che lascia in funzione l'origine è disponibile solo quando ti trasferisci da un altro {brand}.",
     "queuedNothingSelected": "Un team in coda non ha nulla di selezionato da migrare.",
     "cannotCreateProjects": "Non puoi creare Project in uno dei team scelti.",
-    "queuedTeamName": "Un team in coda ha bisogno di un nome per essere importato."
+    "queuedTeamName": "Dai un nome al nuovo team di una migrazione in coda."
   },
   "source": {
     "cannotMove": "Non puoi spostare una sorgente di migrazione fuori da quel team.",
@@ -38,7 +38,7 @@
   "deplo": {
     "serviceGone": "Quel servizio non c'è più sul {brand} da cui ti stai trasferendo.",
     "cannotStop": "Questo token non può fermare ciò che dovrebbe spostare (gli manca {missing, select, apps {Avviare e fermare le App} databases {Avviare e fermare i database} other {Avviare e fermare le App e Avviare e fermare i database}}), e la copia ferma ogni servizio prima di leggerne i dati. {recipe}",
-    "tokenRecipe": "Creane uno in quel {brand} in Impostazioni, Token API, limitato al team che stai spostando, con Rivelare i valori segreti, Avviare e fermare le App e Avviare e fermare i database.",
+    "tokenRecipe": "Creane uno in quel {brand} in Impostazioni → Token API, limitato al team che stai spostando, con Rivelare i valori segreti, Avviare e fermare le App e Avviare e fermare i database.",
     "tokenRefused": "Quel {brand} ha rifiutato il token. Potrebbe essere scaduto o revocato. {recipe}",
     "tokenRefusedSaid": "Quel {brand} ha rifiutato il token ({said}). Potrebbe essere scaduto o revocato. {recipe}",
     "answered": "Quel {brand} ha risposto {status}",

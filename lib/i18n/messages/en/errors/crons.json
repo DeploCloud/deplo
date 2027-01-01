@@ -17,7 +17,7 @@
   "schedule": {
     "required": "Give the cron job a schedule",
     "invalid": "\"{cron}\" is not a valid cron expression. Use 5 fields - minute hour day month weekday - e.g. \"{example}\" for daily at 03:00 UTC.",
-    "never": "This schedule never comes up - check the day and the month"
+    "never": "This schedule would never run - check the day and the month"
   },
   "timezone": "\"{timezone}\" is not a timezone. Pick one from the list, like \"Europe/Rome\".",
   "shell": "The shell must be sh or bash",
@@ -27,7 +27,7 @@
   "runAs": "Run as must be a user or uid, optionally with :group",
   "timeout": "Keep the timeout between 1 second and 24 hours",
   "attempts": "Allow between 1 and {max} attempts",
-  "overBudget": "{attempts} attempts of {minutes} minutes could run for {hours} hours. Lower the timeout or the retries so they fit in 24 hours.",
+  "overBudget": "{attempts} attempts of {minutes} minutes could run for {hours} hours. Lower the timeout or the attempts so they fit in 24 hours.",
   "env": {
     "tooMany": "Keep the job to {max} variables or fewer",
     "nameInvalid": "\"{key}\" is not a valid variable name - use letters, digits and underscores",

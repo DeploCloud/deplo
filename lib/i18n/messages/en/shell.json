@@ -96,12 +96,12 @@
       "roles": "What a member can do in this team",
       "notifications": "Alerts & delivery channels",
       "registries": "Container image registries",
-      "git": "Connected git providers",
+      "git": "Connected Git providers",
       "account": "Your personal account",
       "preferences": "How {brand} looks for you",
       "agents": "Connect your own AI agents to {brand} over MCP",
       "security": "Two-factor authentication",
-      "tokens": "Your personal bearer tokens, and what each one may do",
+      "tokens": "Your personal API tokens, and what each one may do",
       "servers": "The servers your apps run on",
       "certificates": "Your own certificates, installed where their domains are served",
       "users": "Instance-wide user administration",
@@ -263,13 +263,13 @@
   },
   "migrationNotice": {
     "title": "Still being brought over by a migration",
-    "description": "Nothing here can be changed until the run finishes, in Settings → Platform → Migrations."
+    "description": "Nothing here can be changed until the migration finishes. Follow it in Settings → Platform → Migrations."
   },
   "migration": {
     "waiting": "Migration waiting",
     "step": "Migration {step}/{total}",
     "running": "Migration in progress",
-    "notPicked": "No control plane has picked this migration up yet. It starts on its own within a minute or two.",
+    "notPicked": "{brand} has not started this migration yet. It starts on its own within a minute or two.",
     "copying": "Copying data: {step}",
     "importing": "Importing: {step}",
     "bringing": "{actor} is bringing a platform into this team.",

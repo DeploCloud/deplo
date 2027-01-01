@@ -70,7 +70,7 @@
     "menu": "Menu da App",
     "deleteTitle": "Excluir a App?",
     "deleteBody": "Excluir <strong>{name}</strong> remove a App para sempre.",
-    "deleteConsequence": "Os dados dela, cada cópia que um servidor guardou deles, deploys, domínios, variáveis e todos os backups armazenados vão junto.",
+    "deleteConsequence": "Os dados, deploys, domínios, variáveis e backups dela também são excluídos, com qualquer cópia dos dados que ainda esteja em um servidor.",
     "deleteConfirm": "Excluir App",
     "deleted": "App excluída",
     "nameLabel": "Nome da App",
@@ -172,7 +172,7 @@
     "add": "Adicionar",
     "saving": "Salvando",
     "deleteTitle": "Excluir o Environment?",
-    "deleteBody": "Excluir {name} leva junto as variáveis e o espaço isolado de deploy dele. Isso não pode ser desfeito.",
+    "deleteBody": "Com {name} são excluídas as variáveis dele, e as Apps e bancos de dados vão para o Environment padrão. Isso não pode ser desfeito.",
     "thisEnvironment": "este Environment",
     "deleteConfirm": "Excluir Environment",
     "deleted": "Environment excluído"

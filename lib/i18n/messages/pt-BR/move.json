@@ -13,7 +13,7 @@
     "lead": "Cole o código de transferência que ele mostra. Nada é movido até você começar.",
     "addressInfo": "O endereço https dele: uma transferência leva todos os segredos, então nunca passa por http sem criptografia.",
     "address": "Endereço do {brand} antigo",
-    "codeInfo": "No {brand} antigo: Configurações, Migrações e depois Transferir este {brand} para outra máquina.",
+    "codeInfo": "No {brand} antigo: Configurações → Plataforma → Migrações e depois Entre {brand}, Este {brand} para outro {brand}.",
     "code": "Código de transferência",
     "connect": "Conectar"
   },

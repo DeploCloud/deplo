@@ -13,7 +13,7 @@
     "title": "Willkommen bei {brand}.",
     "lead": "Was passiert mit dem, was {panel} hier betreibt?",
     "clean": "Neu anfangen",
-    "cleanBlurb": "{panel} und alles darauf wird endgültig gelöscht.",
+    "cleanBlurb": "{panel} und alle Apps darauf werden endgültig gelöscht.",
     "migrate": "Deine Daten mitnehmen",
     "migrateBlurb": "Deine Apps und Datenbanken ziehen um, dann verschwindet {panel}."
   },
@@ -90,7 +90,7 @@
       "urlLabel": "{brand}-Adresse",
       "urlInfo": "Die Adresse, unter der du jenes {brand} öffnest. Seine Daten kommen darüber herein, dort wird also nichts installiert.",
       "tokenLabel": "API-Token",
-      "tokenInfo": "In jenem {brand}: Einstellungen, API-Tokens, auf ein Team beschränkt, mit {permission}. Ein Token liest ein Team, also füge für jedes eins hinzu.",
+      "tokenInfo": "In jenem {brand}: Einstellungen → API-Tokens, auf ein Team beschränkt, mit {permission}. Ein Token liest ein Team, also füge für jedes eins hinzu.",
       "teamLabel": "Team",
       "scanIdle": "Dieses {brand} prüfen",
       "scanBusy": "Jenes {brand} wird gelesen"
@@ -138,7 +138,7 @@
     "uncovered": "Noch auf jenem Panel: {teams}.",
     "bringOver": "Hierher holen",
     "title": "Deine Projects sind auf {brand}",
-    "lead": "Noch ist nichts deployt. Öffne eine App, prüfe sie und drück auf Deploy, wenn du den Traffic willst.",
+    "lead": "Noch ist nichts deployt. Öffne eine App, prüfe sie und klicke auf „Deployen“, wenn sie hier live gehen soll.",
     "failedTitle": "{count, plural, one {# Sache ist nicht angekommen} other {# Sachen sind nicht angekommen}}",
     "failedLead": "Das Log sagt, welche und warum. Behebe das und migriere noch einmal: Was schon da ist, bleibt.",
     "showLog": "Log anzeigen"
@@ -151,9 +151,9 @@
     "remove": "Aus {brand} entfernen",
     "confirmTitle": "{count, plural, one {Server entfernen?} other {Server entfernen?}}",
     "confirmBody": "{brand} deinstalliert sich von <strong>{names}</strong> und verfolgt {count, plural, one {diese Maschine} other {diese Maschinen}} nicht mehr.",
-    "consequence": "Dort verbliebene Daten lassen sich nicht mehr kopieren, schließ also zuerst den Import ab. Falls ein Host nicht erreichbar ist, nutze den Befehl unten.",
+    "consequence": "Dort verbliebene Daten lassen sich nicht mehr kopieren, schließ also zuerst den Import ab. Falls ein Server nicht erreichbar ist, nutze den Befehl unten.",
     "leftover": "Wird nicht mehr verfolgt. Sein Server-Agent ist noch auf dieser Maschine.",
-    "command": "Führe das auf jedem dieser Hosts als root aus, um den Server-Agent zu entfernen."
+    "command": "Führe das auf jedem dieser Server als root aus, um den Server-Agent zu entfernen."
   },
   "log": {
     "outcome": "Ergebnis",
@@ -206,9 +206,9 @@
     "noPorts": "Du darfst keine Ports veröffentlichen, also {count, plural, one {kommt # Datenbank} other {kommen # Datenbanken}} ohne öffentlichen Zugang.",
     "portsUnchecked": "{brand} kann die Ports auf {servers} nicht prüfen. Aktualisiere dort den Server-Agent oder prüfe sie nach der Migration.",
     "noServerTitle": "Kein Server zum Deployen",
-    "noServerDescription": "Füge vor der Migration unter Einstellungen, Server einen Server hinzu.",
+    "noServerDescription": "Füge vor der Migration unter Einstellungen → Server einen Server hinzu.",
     "nothingTitle": "Nichts mitzunehmen",
-    "nothingDescription": "Auf {panel} gibt es keine Projekte, oder der Token sieht sie nicht.",
+    "nothingDescription": "Auf {panel} gibt es keine Projekte, oder das Token sieht sie nicht.",
     "onPanel": "auf {panel}",
     "teamSkipped": "Hier ist nichts angehakt, also wird dieses Team übersprungen.",
     "teamEmpty": "Aus diesem Team gibt es nichts mitzunehmen.",
@@ -234,13 +234,13 @@
     "alreadyReachable": "Schon erreichbar",
     "cannotConnect": "Verbindung nicht möglich",
     "cannotUse": "Diese Maschine ist nicht nutzbar",
-    "waiting": "Warte auf den Server-Agent",
+    "waiting": "Warten auf den Server-Agent",
     "registering": "Wird registriert",
     "askAdmin": "Bitte einen Instanz-Admin, diese Maschine hinzuzufügen",
     "checkAgain": "Erneut prüfen",
     "agentUnreachable": "{brand} erreicht den Agent auf dieser Maschine nicht.",
     "askAdminAddress": "Bitte einen Instanz-Admin, ihre Adresse zu ändern.",
-    "wrongMachine": "Auch eine Maschine, die antwortet, kann die falsche sein. Jedes Volume ihrer Dienste wäre dann leer.",
+    "wrongMachine": "Prüfe, ob das die richtige Maschine ist. Ist es die falsche, kommen die Daten leer an.",
     "adoptable": "{brand} erreicht diese Maschine bereits als {name}. Nichts zu installieren.",
     "use": "{name} verwenden",
     "register": "Registrieren",
@@ -281,9 +281,9 @@
     "collapse": "{label} einklappen",
     "expand": "{label} ausklappen",
     "portTaken": "Port {port} ist auf {server} belegt.",
-    "expose": "Öffentlich freigeben",
+    "expose": "Öffentlich erreichbar machen",
     "hostPortInfo": "Der Port auf dem Server, mit dem sich Clients verbinden. Nimm einen freien, nicht privilegierten Port (1024-65535).",
-    "hostPort": "Host-Port"
+    "hostPort": "Server-Port"
   },
   "connect": {
     "viewLogs": "Logs ansehen",
@@ -310,11 +310,11 @@
     "removeThis": "{unit, select, organization {Diese Organisation entfernen} other {Dieses Team entfernen}}",
     "takeoverTitle": "Deinen VPS übernehmen",
     "takeoverHint": "Kommt {brand} auf die Maschine, auf der {name} schon läuft? Der Installer holt alles herüber und übernimmt die Ports für dich.",
-    "readDocs": "Doku lesen",
+    "readDocs": "Dokumentation lesen",
     "whichOne": "Welches ist es?",
     "caption": {
       "dokploy": "Der Schlüssel steht unter Settings, Profile, API/CLI.",
-      "coolify": "Der Token steht unter Keys & Tokens."
+      "coolify": "Das Token steht unter Keys & Tokens."
     }
   },
   "moving": {
@@ -345,7 +345,7 @@
     "takenOverTitle": "Diese Maschine gehört jetzt {brand}",
     "title": "Du bist auf {brand}",
     "opening": "{url} wird geöffnet",
-    "lead": "Noch ist nichts deployt. Öffne eine App, prüfe sie und drück auf Deploy, wenn du den Traffic willst.",
+    "lead": "Noch ist nichts deployt. Öffne eine App, prüfe sie und klicke auf „Deployen“, wenn du den Traffic willst.",
     "showLog": "Log anzeigen",
     "again": "Weitere migrieren",
     "open": "{brand} öffnen",
@@ -354,7 +354,7 @@
   "queue": {
     "pasteKey": "Füge zuerst den Schlüssel ein.",
     "keyListed": "Dieser Schlüssel steht schon auf der Liste.",
-    "teamListed": "{name} steht schon auf der Liste. Ein anderes Team braucht einen eigenen Token.",
+    "teamListed": "{name} steht schon auf der Liste. Ein anderes Team braucht ein eigenes Token.",
     "unreadable": "{brand} konnte das Panel nicht lesen.",
     "unreadableAgain": "{brand} konnte das Panel erneut nicht lesen."
   },
@@ -368,7 +368,7 @@
     "startingTitle": "Die Migration startet",
     "leaveTitle": "Migration verlassen?",
     "startingBody": "Bis sie gestartet ist, wird nichts gespeichert. Wenn du jetzt gehst, kann deine Auswahl verloren gehen.",
-    "leaveBody": "{brand} nimmt seinen Server-Agent wieder von den Maschinen, auf denen es einen installiert hat, wenn du nicht innerhalb von zehn Minuten zurückkommst.",
+    "leaveBody": "Wenn du nicht innerhalb von zehn Minuten zurückkommst, entfernt {brand} seinen Server-Agent von den Maschinen, auf denen es ihn installiert hat.",
     "leave": "Trotzdem verlassen",
     "stay": "Auf dieser Seite bleiben"
   }

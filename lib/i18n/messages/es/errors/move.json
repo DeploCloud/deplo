@@ -1,10 +1,10 @@
 {
   "address": {
-    "missing": "Introduce la dirección del {brand} anterior.",
+    "missing": "Escribe la dirección del {brand} anterior.",
     "plainHttp": "Usa la dirección https del {brand} anterior: un traslado lleva todos los secretos, así que nunca va por http sin cifrar.",
     "invalid": "Eso no es una dirección web.",
     "notHttps": "Usa la dirección https del {brand} anterior.",
-    "credentials": "Introduce la dirección del {brand} anterior sin nombre de usuario ni contraseña."
+    "credentials": "Escribe la dirección del {brand} anterior sin nombre de usuario ni contraseña."
   },
   "notEmpty": {
     "workloads": "Hace falta un {brand} vacío, y este ya tiene Apps o bases de datos. Trae solo algunos equipos.",
@@ -12,12 +12,12 @@
   },
   "alreadyUnderWay": "Ya hay un traslado en curso hacia este {brand}: ábrelo para reintentarlo o cancelarlo.",
   "retryNotEmpty": "Este {brand} ya tiene Apps, bases de datos, equipos o personas propias, y copiar de nuevo las reemplazaría. Cancela el traslado: aquí no se elimina nada.",
-  "isThisDeplo": "Esa dirección es este {brand}: introduce la dirección del {brand} desde el que te trasladas.",
+  "isThisDeplo": "Esa dirección es este {brand}: escribe la dirección del {brand} desde el que te trasladas.",
   "oldIsOlder": "El {brand} anterior tiene una versión más antigua ({version}): actualízalo y vuelve a conectar.",
   "thisIsOlder": "Este {brand} es más antiguo que el anterior ({version}): actualiza este {brand} y vuelve a conectar.",
   "profileDiffers": "El {brand} anterior tiene un perfil distinto al de este: el traslado se hace entre dos Estándar o dos Hosting.",
   "dedicatedIpsStay": "{count, plural, one {{teams} pierde su IP dedicada} other {Estos equipos pierden sus IP dedicadas: {teams}}}. Las máquinas nuevas no tienen las direcciones de las antiguas: después del traslado, asigna las que tienen.",
-  "notAMoveCode": "Eso no es un código de traslado: crea uno en el {brand} anterior en Configuración, Migraciones, Trasladar este {brand}.",
+  "notAMoveCode": "Eso no es un código de traslado: crea uno en el {brand} anterior en Configuración → Plataforma → Migraciones.",
   "noPanelAddress": "Este {brand} aún no tiene dirección: configúrala en Configuración, para que el {brand} anterior pueda enviar a la gente aquí.",
   "notADeplo": "Esa dirección respondió, pero no como un {brand}.",
   "connectionLost": "Este traslado perdió la conexión con el {brand} anterior.",

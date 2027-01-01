@@ -31,7 +31,7 @@
     "limitedTip": "Il suo ruolo {role} raggiunge solo una parte di questo team",
     "limitedTipNoRole": "Il ruolo assegnato raggiunge solo una parte di questo team",
     "tokens": "{tokens, plural, one {# token} other {# token}}{agents, plural, =0 {} one { · # agente} other { · # agenti}}",
-    "tokensTip": "I suoi token API personali che possono agire in questo team. Rimuovi il membro, o togli il permesso per i token API o gli agenti AI, per tagliarli fuori."
+    "tokensTip": "I suoi token API personali che possono agire in questo team. Per bloccarli, rimuovi il membro o togligli il permesso “Usare i token API” o “Collegare agenti AI”."
   },
   "delta": {
     "less": "Meno del ruolo",
@@ -61,7 +61,7 @@
     "added": "@{username} aggiunto al team"
   },
   "detail": {
-    "joined": "nel team da {time}",
+    "joined": "entrato nel team {time}",
     "manageAccount": "Gestisci account",
     "tabs": {
       "permissions": "Ruolo e permessi",
@@ -79,7 +79,7 @@
       "wholeTeamOnly": "I suoi permessi valgono solo su un team intero. Usa Seleziona tutto sotto Accesso, o spuntane uno che vale su una singola App, come {permission}.",
       "pickPermission": "Scegli almeno un permesso, o dagli il ruolo Viewer."
     },
-    "reachInfo": "È spuntato tutto ciò che il suo ruolo raggiunge. Togli la spunta a ciò che questa persona non deve toccare. Tutto ciò che sta sotto un elemento spuntato lo segue.",
+    "reachInfo": "È spuntato tutto ciò a cui il suo ruolo dà accesso. Togli la spunta a ciò che questa persona non deve toccare. Quello che fai su un elemento vale per tutto ciò che contiene.",
     "reachFixed": "Deciso dal suo ruolo: {role} è limitato a Environment specifici, che si cambiano solo sul ruolo.",
     "reachEmpty": "Questo team non ha ancora niente a cui dare accesso.",
     "pickerHint": "Compilato dal suo ruolo. Togli la spunta per levare qualcosa a questa persona, spunta per dargliene in più: il ruolo, e chiunque altro lo abbia, restano come sono.",
@@ -111,7 +111,7 @@
     "description": "Cosa può fare un membro in questo team. Assegna un ruolo a ogni membro nella pagina Membri.",
     "newTitle": "Nuovo ruolo",
     "pickTitle": "Scegli un ruolo per vedere cosa concede",
-    "pickManage": "Ogni ruolo è a sinistra. Aprine uno per cambiarne i permessi, e chi lo ha viene aggiornato, o creane uno nuovo da zero o da un ruolo esistente.",
+    "pickManage": "Ogni ruolo è a sinistra. Aprine uno per cambiare i permessi di tutti quelli che lo hanno, o creane uno nuovo, da zero o da un ruolo esistente.",
     "pickView": "Ogni ruolo è a sinistra. Aprine uno per vedere esattamente cosa può fare un membro che lo ha.",
     "rail": {
       "scratch": "Parti da zero",
@@ -122,10 +122,10 @@
       "memberCount": "{count, plural, one {# membro} other {# membri}}",
       "edited": "Modificato"
     },
-    "twoFactorRequired": "Due fattori obbligatori",
+    "twoFactorRequired": "2FA obbligatoria",
     "editor": {
       "copyName": "Copia di {name}",
-      "ownerLocked": "Il ruolo Owner ha sempre tutti i permessi e non si può modificare. Se un team potesse togliersi da solo la possibilità di amministrarsi, non avrebbe modo di tornare indietro.",
+      "ownerLocked": "Il ruolo Owner ha sempre tutti i permessi e non si può modificare. Altrimenti un team potrebbe chiudersi fuori per sempre.",
       "details": "Dettagli",
       "name": "Nome",
       "nameInfo": "Appare ovunque il ruolo viene assegnato: nella pagina Membri e nella finestra per aggiungere un membro.",
@@ -213,7 +213,7 @@
     "menu": "Menu di @{username}",
     "manageTip": "Vedi i dettagli e modifica i permessi globali di questo utente",
     "manage": "Gestisci utente",
-    "ownerAlwaysAdmin": "Il proprietario dell'istanza è sempre amministratore dell'istanza. Trasferisci prima la proprietà in Impostazioni, {brand}.",
+    "ownerAlwaysAdmin": "Il proprietario dell'istanza è sempre amministratore dell'istanza. Trasferisci prima la proprietà in Impostazioni → Piattaforma → Informazioni.",
     "adminTip": "Concedi o revoca il ruolo di amministratore dell'istanza",
     "removeAdmin": "Togli amministratore dell'istanza",
     "makeAdmin": "Rendi amministratore dell'istanza",
@@ -222,9 +222,9 @@
     "reactivate": "Riattiva account",
     "suspend": "Sospendi account",
     "noDeleteSelf": "Non puoi eliminare il tuo account.",
-    "ownerNoDelete": "L'account del proprietario dell'istanza non può essere eliminato. Trasferisci prima la proprietà in Impostazioni, {brand}.",
+    "ownerNoDelete": "L'account del proprietario dell'istanza non può essere eliminato. Trasferisci prima la proprietà in Impostazioni → Piattaforma → Informazioni.",
     "deleteTip": "Elimina per sempre questo account e, se vuoi, ciò che possiede",
-    "delete": "Elimina utente",
+    "delete": "Elimina account",
     "updated": "Utente aggiornato",
     "suspendTitle": "Sospendere @{username}?",
     "suspendDescription": "L'account non potrà più accedere. Le appartenenze ai team restano e puoi riattivarlo in qualsiasi momento.",
@@ -247,18 +247,18 @@
     "folders": "{count, plural, one {# cartella} other {# cartelle}}",
     "projects": "{count, plural, one {# Project} other {# Project}}",
     "createdApps": "{count, plural, one {Elimina anche l'App che ha creato} other {Elimina anche le # App che ha creato}}",
-    "createdAppsDetail": "Nei team che restano. Con loro se ne vanno volumi, domini e storico dei deploy. Se disattivo ⇒ le App restano attive e perdono solo il loro creatore.",
+    "createdAppsDetail": "Solo nei team che restano. Vengono eliminati anche volumi, domini e storico dei deploy. Se lasci disattivato, le App restano attive senza un creatore.",
     "owned": "Elimina anche {owned} di sua proprietà",
-    "ownedApps": "{count, plural, one {Si porta via l'App che contiene.} other {Si porta via le # App che contiene.}} Se disattivo ⇒ restano e passano alla gestione del team.",
-    "ownedEmpty": "{count, plural, one {È vuoto.} other {Sono vuoti.}} Se disattivo ⇒ restano, gestiti dal team da ora in poi.",
+    "ownedApps": "{count, plural, one {Viene eliminata anche l'App al loro interno.} other {Vengono eliminate anche le # App al loro interno.}} Se lasci disattivato, restano e le gestisce il team.",
+    "ownedEmpty": "{count, plural, one {Non contiene niente. Se lasci disattivato, resta e lo gestisce il team.} other {Non contengono niente. Se lasci disattivato, restano e li gestisce il team.}}",
     "founded": "{count, plural, one {Elimina anche il team che ha fondato} other {Elimina anche i # team che ha fondato}}",
-    "foundedDetail": "{people, plural, one {# altra persona perderebbe} other {# altre persone perderebbero}} tutto ciò che c'è dentro. Se disattivo ⇒ i team restano e passano al proprietario presente da più tempo, o al membro se non ci sono altri proprietari.",
-    "foundedDetailContents": "{people, plural, one {# altra persona perderebbe} other {# altre persone perderebbero}} tutto ciò che c'è dentro: {contents}. Se disattivo ⇒ i team restano e passano al proprietario presente da più tempo, o al membro se non ci sono altri proprietari.",
+    "foundedDetail": "{people, plural, one {# altra persona perderebbe} other {# altre persone perderebbero}} tutto ciò che c'è dentro. Se lasci disattivato, ogni team resta e passa al proprietario presente da più tempo, o al membro presente da più tempo se non c'è un altro proprietario.",
+    "foundedDetailContents": "{people, plural, one {# altra persona perderebbe} other {# altre persone perderebbero}} tutto ciò che c'è dentro: {contents}. Se lasci disattivato, ogni team resta e passa al proprietario presente da più tempo, o al membro presente da più tempo se non c'è un altro proprietario.",
     "otherMembers": "{count, plural, one {# altro membro} other {# altri membri}}",
     "always": "Rimosso sempre con l'account",
     "memberships": "La sua appartenenza a {count, plural, one {# team} other {# team}}, e ogni accesso a cartelle o Project che gli è stato dato.",
     "tokens": "{count, plural, one {# token API creato da lui, revocato} other {# token API creati da lui, revocati}} subito.",
-    "history": "Lo storico delle attività resta: il registro non viene mai modificato, quindi le voci mantengono il nome con cui sono state scritte e smettono di puntare a un account.",
+    "history": "Lo storico delle attività resta. Ogni voce mantiene il nome con cui è stata scritta, ma non punta più a un account.",
     "vacated": "È l'ultima persona che può gestire i membri in <strong>{teams}</strong>. Se ne occupa il membro attivo presente da più tempo, così il team resta gestibile.",
     "deleted": "@{username} eliminato",
     "deletedWith": "@{username} eliminato · rimossi {removed}"

@@ -88,7 +88,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   },
   manage_basic_auth: {
     label: "Manage HTTP basic auth",
-    description: "Put an app behind a username and password at the edge.",
+    description: "Ask for a username and password before an app opens.",
     keywords: "password protect access login gate",
   },
   manage_env: {
@@ -128,12 +128,13 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   },
   organize_projects: {
     label: "Organize projects",
-    description: "Rename projects and change their colour.",
+    description: "Rename projects and change their color.",
     keywords: "rename colour color",
   },
   delete_projects: {
     label: "Delete projects",
-    description: "Remove a project and everything scoped to its environments.",
+    description:
+      "Remove a project with its environments and their shared variables.",
     keywords: "remove destroy",
     sensitive: true,
   },
@@ -146,7 +147,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
 
   create_databases: {
     label: "Create databases",
-    description: "Provision a new managed database on one of the servers.",
+    description: "Create a new managed database on one of the servers.",
     keywords: "new postgres mysql redis mongo provision",
   },
   configure_databases: {
@@ -181,7 +182,8 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
 
   manage_backups: {
     label: "Manage backups",
-    description: "Create, edit, disable and run backup schedules on demand.",
+    description:
+      "Create, edit and disable backup schedules, and run a backup on demand.",
     keywords: "schedule dump snapshot cron run",
   },
   restore_backups: {
@@ -194,7 +196,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   delete_backups: {
     label: "Delete backups",
     description:
-      "Permanently delete a single backup, removing the file it was restored from.",
+      "Permanently delete a single backup and its file, so it can't be restored anymore.",
     keywords: "remove artifact purge prune erase restore point",
     sensitive: true,
   },
@@ -215,7 +217,7 @@ export const CAPABILITY_META: Record<Capability, CapabilityMeta> = {
   },
   manage_git: {
     label: "Manage Git connections",
-    description: "Connect and disconnect the team's GitHub apps.",
+    description: "Connect and disconnect the team's Git providers.",
     keywords: "github repository connect oauth",
   },
   manage_tokens: {
@@ -304,7 +306,7 @@ export const CAPABILITY_CATEGORIES: {
   {
     key: "apps",
     label: "Apps",
-    description: "Creating, shipping and running the team's apps.",
+    description: "Creating, deploying and running the team's apps.",
     caps: [
       "create_apps",
       "deploy_apps",
@@ -333,7 +335,7 @@ export const CAPABILITY_CATEGORIES: {
   {
     key: "organization",
     label: "Folders & projects",
-    description: "How the overview is organised.",
+    description: "How the overview is organized.",
     caps: [
       "create_folders",
       "organize_folders",
@@ -383,7 +385,7 @@ export const CAPABILITY_CATEGORIES: {
   {
     key: "observability",
     label: "Logs & monitoring",
-    description: "Seeing what the team's workloads are doing.",
+    description: "Seeing what the team's apps and databases are doing.",
     caps: ["view_logs", "view_metrics", "manage_monitoring", "view_activity"],
   },
   {

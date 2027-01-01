@@ -24,7 +24,7 @@
   },
   "offline": {
     "title": "A App Store está inacessível",
-    "description": "{brand} não conseguiu acessar a App Store. Verifique o acesso à internet deste servidor e tente de novo."
+    "description": "O {brand} não conseguiu acessar a App Store. Verifique o acesso à internet deste servidor e tente de novo."
   },
   "gone": {
     "title": "Essa App não está disponível",
@@ -32,10 +32,10 @@
     "back": "Voltar à App Store"
   },
   "search": {
-    "label": "Buscar Apps",
+    "label": "Pesquisar Apps",
     "seeAll": "Ver todos os {count, number} resultados",
-    "clear": "Limpar a busca",
-    "popular": "Buscas populares"
+    "clear": "Limpar a pesquisa",
+    "popular": "Pesquisas populares"
   },
   "variant": {
     "label": "Variante",
@@ -57,18 +57,18 @@
   },
   "trademarks": {
     "title": "Marcas",
-    "body": "Os nomes e logotipos dos produtos pertencem aos seus respectivos donos. {brand} os mostra para identificar o software, o que não é uma afiliação nem um endosso."
+    "body": "Os nomes e logotipos dos produtos pertencem aos seus respectivos donos. O {brand} os mostra para identificar o software, o que não é uma afiliação nem um endosso."
   },
   "newMenu": {
     "new": "Novo",
-    "compose": "Arquivo compose",
-    "composeLink": "Arquivo compose a partir de um link",
+    "compose": "Arquivo Compose",
+    "composeLink": "Arquivo Compose a partir de um link",
     "submit": "Enviar uma App"
   },
   "composeLink": {
-    "title": "Fazer deploy de um arquivo compose a partir de um link",
+    "title": "Fazer deploy de um arquivo Compose a partir de um link",
     "description": "O assistente de nova App abre com ele, para você ler antes de ela rodar.",
     "label": "Link",
-    "invalid": "Isso não é um link https para um arquivo compose."
+    "invalid": "Isso não é um link https para um arquivo Compose."
   }
 }

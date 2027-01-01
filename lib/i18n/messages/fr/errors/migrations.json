@@ -1,23 +1,23 @@
 {
   "notFound": "Migration introuvable",
   "alreadyRunning": "{actor} a déjà une migration en cours dans cette équipe. Attendez qu'elle se termine, ou arrêtez-la depuis Paramètres → Plateforme → Migrations.",
-  "alreadyReverted": "Cette importation a déjà été retirée.",
+  "alreadyReverted": "Cette migration a déjà été annulée.",
   "privateAddress": "Seul un administrateur de l'instance peut diriger {brand} vers une adresse privée",
   "apiKeyMissing": "Collez la clé d'API du panneau",
-  "runNotInTeam": "Cette exécution d'importation n'appartient pas à cette équipe.",
+  "runNotInTeam": "Cette migration n'appartient pas à cette équipe.",
   "projectGone": "Ce projet n'est plus sur l'instance source.",
   "serverNotInTeam": "Ce serveur n'est pas disponible pour cette équipe.",
   "panelSilent": "{panel} n'a pas répondu pour {service} cette fois. Rien n'a été copié et rien n'a changé ici - relancez la copie.",
   "serviceGone": "Ce service n'est plus sur l'instance {panel}.",
   "nothingLanded": "Cette importation n'a rien créé pour {service}, il n'y a donc rien ici où copier ses données. Importez d'abord sa configuration.",
   "stillMigrating": "{name} est encore en cours d'import par une migration. Attendez qu'elle se termine, ou arrêtez-la depuis Paramètres → Plateforme → Migrations - d'ici là, {what, select, app {cette App} database {cette base de données} project {ce Project} environment {cet Environment} other {ce {what}}} appartient à la migration.",
-  "dataNotCopied": "Les données de {name} ne sont pas arrivées : {error}. Le démarrer maintenant le ferait tourner sur un stockage vide. Rapatriez les données vous-même, ou choisissez « Faire le deploy quand même » sur sa page pour accepter de le démarrer sans elles.",
+  "dataNotCopied": "Les données de {name} ne sont pas arrivées : {error}. Le démarrer maintenant le ferait tourner sur un stockage vide. Rapatriez les données vous-même, ou choisissez « Lancer le deploy quand même » sur sa page pour accepter de le démarrer sans elles.",
   "start": {
     "nothingSelected": "Rien n'est sélectionné, il n'y a donc rien à migrer.",
     "liveCopyDeploOnly": "Une copie qui laisse tourner la source n'est proposée que lors d'un transfert depuis un autre {brand}.",
     "queuedNothingSelected": "Une équipe en file d'attente n'a rien de sélectionné à migrer.",
     "cannotCreateProjects": "Vous ne pouvez pas créer de Projects dans l'une des équipes choisies.",
-    "queuedTeamName": "Une équipe en file d'attente doit avoir un nom."
+    "queuedTeamName": "Donnez un nom à la nouvelle équipe d'une migration en file d'attente."
   },
   "source": {
     "cannotMove": "Vous ne pouvez pas déplacer une source de migration hors de cette équipe.",
@@ -38,7 +38,7 @@
   "deplo": {
     "serviceGone": "Ce service n'est plus sur le {brand} que vous quittez.",
     "cannotStop": "Ce jeton ne peut pas arrêter ce qu'il déplacerait (il lui manque {missing, select, apps {Démarrer et arrêter des Apps} databases {Démarrer et arrêter des bases de données} other {Démarrer et arrêter des Apps et Démarrer et arrêter des bases de données}}), et la copie arrête chaque service avant de lire ses données. {recipe}",
-    "tokenRecipe": "Créez-en un dans ce {brand} dans Paramètres, Jetons d'API, limité à l'équipe que vous déplacez, avec Afficher les valeurs secrètes, Démarrer et arrêter des Apps et Démarrer et arrêter des bases de données.",
+    "tokenRecipe": "Créez-en un dans ce {brand} dans Paramètres → Jetons d'API, limité à l'équipe que vous déplacez, avec Afficher les valeurs secrètes, Démarrer et arrêter des Apps et Démarrer et arrêter des bases de données.",
     "tokenRefused": "Ce {brand} a refusé le jeton. Il a peut-être expiré ou été révoqué. {recipe}",
     "tokenRefusedSaid": "Ce {brand} a refusé le jeton ({said}). Il a peut-être expiré ou été révoqué. {recipe}",
     "answered": "Ce {brand} a répondu {status}",
@@ -53,10 +53,10 @@
     "keyReadOnly": "Cette clé API est en lecture seule : chaque variable et chaque mot de passe de base de données arriverait masqué, et rien ne pourrait être arrêté avant la copie des données. Créez-en une avec un accès complet dans Dokploy, sous Settings, Profile, API/CLI, puis reconnectez-vous."
   },
   "coolify": {
-    "tokenRecipe": "Créez un nouveau jeton avec root coché, par un admin ou un owner, et reconnectez-vous.",
+    "tokenRecipe": "Créez un nouveau jeton avec root coché, par un administrateur ou un owner, et reconnectez-vous.",
     "cannotReadValues": "Ce jeton ne peut pas lire les valeurs, chaque variable et chaque mot de passe de base de données arriveraient donc vides. {recipe}",
     "cannotStop": "Ce jeton ne peut pas arrêter un service, et l'étape des données arrête chaque service avant de copier ses données. {recipe}",
-    "cannotReadCompose": "Ce jeton ne peut pas lire les fichiers compose, chaque service en un clic arriverait donc sans rien pour faire un deploy. {recipe}"
+    "cannotReadCompose": "Ce jeton ne peut pas lire les fichiers compose, chaque service en un clic arriverait donc sans rien pour lancer un deploy. {recipe}"
   },
   "detect": {
     "deploRefused": "Ce {brand} a refusé le jeton : il a peut-être expiré, été révoqué, ou il vient d'un autre {brand}. {recipe}",

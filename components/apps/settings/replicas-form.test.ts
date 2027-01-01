@@ -47,7 +47,7 @@ test("the refusal reads as the spec writes it", () => {
   assert.match(
     text({
       refusal:
-        "An App that keeps data on its own disk runs one copy. Keep the data in a database to run more.",
+        "An app that keeps data on its own disk runs one copy. Keep the data in a database to run more.",
     }),
     /runs one copy\. Keep the data in a database to run more\./,
   );

@@ -11,12 +11,12 @@
     "emptyTitle": "Aucun hôte Git connecté",
     "emptyDescription": "Connectez un hôte et ses dépôts sont prêts à être importés, avec un deploy à chaque push.",
     "removeAppTitle": "Retirer la GitHub App ?",
-    "removeAppDescription": "Les Apps importées d'ici perdent le deploy automatique et les clones privés échouent jusqu'à la reconnexion.",
+    "removeAppDescription": "Les Apps qui passent par cette GitHub App ne font plus de deploy à chaque push, et les clones privés échouent jusqu'à ce que vous la reconnectiez.",
     "appRemoved": "GitHub App retirée",
     "removeTitle": "Retirer cette connexion ?",
     "removeUsed": "{count, plural, one {<strong># App</strong> l'utilise pour ses deploys.} other {<strong># Apps</strong> l'utilisent pour leurs deploys.}}",
     "removeUnused": "Les clones privés qui l'utilisent échoueront jusqu'à ce que vous la reconnectiez.",
-    "removeConsequence": "Elles perdent le deploy automatique, et les clones privés échouent tant que vous ne rechoisissez pas le dépôt dans chaque App.",
+    "removeConsequence": "Les push ne déclenchent plus de deploy, et les clones privés échouent tant que vous ne rechoisissez pas le dépôt dans chaque App.",
     "removed": "Connexion retirée",
     "manage": "Gérer",
     "installations": "{count, plural, one {# installation} other {# installations}}",
@@ -44,7 +44,7 @@
     "connectDialog": {
       "connected": "Fournisseur connecté",
       "title": "Connecter {provider}",
-      "description": "Collez un jeton une seule fois. Chaque App de cette équipe peut faire son deploy avec.",
+      "description": "Collez un jeton une seule fois. Chaque App de cette équipe peut l'utiliser pour son deploy.",
       "address": "Adresse",
       "addressInfo": "L'adresse que vous ouvrez dans un navigateur, pas celle de l'API. Un domaine seul devient https://.",
       "usernameInfo": "Le compte auquel appartient le jeton. Gardez la valeur suggérée, sauf indication contraire de votre fournisseur.",
@@ -52,7 +52,7 @@
       "needs": "Nécessite {scopes}.",
       "createOne": "En créer un",
       "privateTitle": "Ce serveur Git est sur mon propre réseau",
-      "privateHint": "Autorise une adresse privée comme 10.0.0.5 ou un nom d'hôte qui y mène. Désactivé par défaut pour qu'une adresse mal tapée n'atteigne pas votre réseau interne."
+      "privateHint": "Autorise une adresse privée comme 10.0.0.5 ou un nom d'hôte qui y mène. Désactivé par défaut pour qu'une adresse mal saisie ne mène pas à votre réseau interne."
     },
     "callback": {
       "connected": "GitHub App connectée",
@@ -94,7 +94,7 @@
     },
     "secretInfo": {
       "ghcr": "Un jeton d'accès personnel <strong>classic</strong> avec le scope <code>read:packages</code>. Un jeton fine-grained ou un mot de passe de compte ne pourra rien récupérer.",
-      "dockerhub": "Un jeton d'accès avec la permission Read, créé dans les réglages de votre compte Docker Hub. Utilisez-le à la place de votre mot de passe.",
+      "dockerhub": "Un jeton d'accès avec la permission Read, créé dans les paramètres de votre compte Docker Hub. Utilisez-le à la place de votre mot de passe.",
       "gitlab": "Un deploy token avec le scope <code>read_registry</code>, avec le nom d'utilisateur que GitLab a affiché à sa création.",
       "generic": "Ce que ce registre fournit pour la lecture seule : un compte robot, un jeton IAM ou un mot de passe."
     }
@@ -117,10 +117,10 @@
     "name": "Nom",
     "sending": "Envoi",
     "sendTest": "Envoyer un test",
-    "saveToTest": "Enregistrez pour tester",
+    "saveToTest": "Enregistrez d'abord pour tester",
     "saving": "Enregistrement",
     "removeTitle": "Retirer le canal ?",
-    "removeDescription": "{name} ne reçoit plus d'alertes, et ses abonnements sont oubliés.",
+    "removeDescription": "{name} ne reçoit plus d'alertes, et ses paramètres sont supprimés.",
     "thisChannel": "Ce canal",
     "removed": "Canal retiré",
     "needsSetup": "À configurer",
@@ -239,7 +239,7 @@
       },
       "team_usage_high": {
         "label": "Espace de l'équipe presque épuisé",
-        "description": "Votre équipe a utilisé 80% de l'espace qui lui est attribué."
+        "description": "Votre équipe a utilisé 80 % de l'espace qui lui est attribué."
       },
       "database_ready": {
         "label": "Base de données prête",
@@ -266,12 +266,12 @@
         "description": "Une commande planifiée s'est terminée avec succès."
       },
       "cron_run_lost": {
-        "label": "Tâche cron perdue avec son serveur",
+        "label": "Tâche cron perdue : serveur arrêté",
         "description": "Le serveur d'une commande planifiée s'est arrêté avant la fin. {brand} ne la relance pas de lui-même. Vous êtes averti une fois par exécution."
       },
       "backup_succeeded": {
         "label": "Sauvegarde terminée",
-        "description": "Une sauvegarde s'est terminée et a été envoyée."
+        "description": "Une sauvegarde s'est terminée et a été enregistrée."
       },
       "backup_failed": {
         "label": "Échec de la sauvegarde",
@@ -295,7 +295,7 @@
       },
       "server_unmanageable": {
         "label": "Le serveur ne peut pas exécuter d'Apps",
-        "description": "{brand} atteint un serveur mais ne peut rien y démarrer ni arrêter."
+        "description": "{brand} joint un serveur, mais ne peut rien y démarrer ni arrêter."
       },
       "server_trust_changed": {
         "label": "Identité du serveur changée",
@@ -386,7 +386,7 @@
         "description": "Un jeton d'API a été révoqué."
       },
       "two_factor_policy_changed": {
-        "label": "Exigence de double facteur modifiée",
+        "label": "Exigence de 2FA modifiée",
         "description": "L'exigence de connexion à deux facteurs de l'équipe a changé."
       },
       "team_ownership_changed": {
@@ -414,7 +414,7 @@
         "description": "Un domaine ne pointe plus vers le serveur qui le sert."
       },
       "store_app_updated": {
-        "label": "App mise à jour toute seule",
+        "label": "App mise à jour automatiquement",
         "description": "{brand} a installé une mise à jour de l'App Store."
       },
       "store_app_update_failed": {

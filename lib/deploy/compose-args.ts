@@ -133,7 +133,7 @@ export function validateComposeUpArgs(raw: string): string | null {
   const p = composeUpArgsIssue(raw);
   switch (p?.id) {
     case "tooMany":
-      return `That is ${p.count} arguments - ${p.max} is the most a bring-up can take.`;
+      return `That is ${p.count} arguments. The most you can add is ${p.max}.`;
     case "flagFirst":
       return `Extra flags only: "${p.token}" isn't one. Deplo already supplies "docker compose … up -d", so start with a flag like --pull.`;
     case "tooLong":
@@ -141,7 +141,7 @@ export function validateComposeUpArgs(raw: string): string | null {
     case "notPlain":
       return `"${p.token}" isn't a plain flag or value. Write each one separately, with no quotes, and no shell syntax - the command is run directly, not through a shell.`;
     case "reserved":
-      return `"${p.name}" is Deplo's to set - it decides which stack comes up.`;
+      return `Deplo sets "${p.name}" itself - it decides which stack comes up.`;
     case "unknownFlag":
       return `"${p.name}" isn't a flag of compose up. Write each flag in full, like --wait or --timeout=60.`;
     default:

@@ -66,7 +66,7 @@ test("an empty file is refused before anything else", async () => {
 test("a file that is neither age nor gzip is refused", async () => {
   await assert.rejects(
     () => sniffArtifact(Buffer.from("PK\x03\x04 this is a zip"), APP),
-    /not a backup artifact/,
+    /not a backup file/,
   );
 });
 

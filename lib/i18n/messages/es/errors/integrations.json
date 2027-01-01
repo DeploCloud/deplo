@@ -30,11 +30,11 @@
   },
   "git": {
     "notFound": "Conexión de Git no encontrada",
-    "addressRequired": "Introduce la dirección de tu servidor git",
+    "addressRequired": "Escribe la dirección de tu servidor Git",
     "addressInvalid": "“{address}” no es una dirección válida",
     "tokenInAddress": "Pon el token en el campo del token, no en la dirección",
-    "tokenRequired": "Introduce un token de acceso",
-    "usernameRequired": "Introduce el nombre de usuario al que pertenece el token",
+    "tokenRequired": "Escribe un token de acceso",
+    "usernameRequired": "Escribe el nombre de usuario al que pertenece el token",
     "tokenRejected": "{provider} rechazó el token guardado: {error}",
     "tokenInRepoAddress": "Pon el token en una conexión de Git, no en la dirección",
     "repoAddressInvalid": "La dirección del repositorio debe ser una URL válida",
@@ -66,7 +66,7 @@
     "appNotFound": "No se encontró la GitHub App"
   },
   "clone": {
-    "unreachable": "{brand} no pudo contactar con {host}.",
+    "unreachable": "{brand} no pudo conectar con {host}.",
     "notPublic": "{repo} no es un repositorio público de {provider}, o no existe.",
     "githubLimited": "GitHub está limitando la frecuencia de las solicitudes de {brand}. Vuelve a intentarlo en unos minutos.",
     "tooLargeFiles": "Este repositorio es demasiado grande para copiarlo (máximo {max} MiB de archivos).",

@@ -4,7 +4,7 @@
     "inProgress": "{count} em andamento"
   },
   "tags": {
-    "pullRequestTip": "Build da pull request #{number}",
+    "pullRequestTip": "Build feito para a pull request #{number}",
     "rollbackTip": "Este deploy levou a App de volta a um build anterior",
     "rollback": "Rollback",
     "redeployTip": "Build refeito a partir do mesmo commit",
@@ -12,23 +12,23 @@
   },
   "previews": {
     "needGithub": {
-      "title": "Prévias de pull requests precisam de um repositório GitHub",
-      "description": "Esta App não faz deploy de um repositório GitHub conectado, então {brand} nunca recebe as pull requests dela.",
+      "title": "As prévias de pull requests precisam de um repositório do GitHub",
+      "description": "Esta App não faz deploy a partir de um repositório conectado do GitHub, então o {brand} nunca recebe as pull requests dela.",
       "action": "Configurações da origem do deploy"
     },
     "off": {
-      "title": "As prévias de pull requests estão desligadas para esta App",
-      "description": "Ligue-as e cada pull request aberta ganha seu próprio deploy com URL própria.",
+      "title": "As prévias de pull requests estão desativadas para esta App",
+      "description": "Ative-as e cada pull request aberta ganha o próprio deploy, com a própria URL.",
       "action": "Configurações de deploy"
     },
     "newPreview": "Nova prévia",
-    "building": "Fazendo build da prévia",
+    "building": "Fazendo o build da prévia",
     "dialog": {
       "title": "Fazer deploy de uma pull request",
-      "description": "Escolha uma pull request aberta e {brand} cria uma prévia com URL própria.",
+      "description": "Escolha uma pull request aberta e o {brand} cria uma prévia dela com URL própria.",
       "search": "Pesquisar pull requests abertas",
       "none": "Nenhuma pull request aberta neste repositório",
-      "noMatch": "Nada corresponde a essa busca",
+      "noMatch": "Nada corresponde a essa pesquisa",
       "to": "para",
       "draft": "Rascunho",
       "fork": "Fork",
@@ -37,29 +37,29 @@
     },
     "redeploy": "Fazer deploy da prévia de novo",
     "needsApproval": "Precisa de aprovação",
-    "evicted": "No limite de {max} prévias, esta era a menos usada recentemente. Um novo deploy a traz de volta no mesmo endereço.",
+    "evicted": "Parada no limite de {max} prévias, por ser a que estava há mais tempo sem uso. Fazer deploy de novo a traz de volta no mesmo endereço.",
     "offline": "Offline: o servidor dela parou",
     "review": "Revisar e fazer deploy",
     "open": "Abrir prévia",
     "buildLogs": "Logs do build",
     "fork": "fork",
-    "offlineHint": "Faça deploy de novo para rodá-la em outro servidor",
+    "offlineHint": "Faça deploy de novo para executá-la em outro servidor",
     "evictedHint": "Faça deploy de novo para trazer este endereço de volta",
     "notDeployed": "Sem deploy",
     "approve": {
       "title": "Fazer deploy do código deste fork?",
       "description": "A pull request #{number} vem de <strong>{repo}</strong>, um repositório que você não controla. Você está aprovando o commit <code>{sha}</code>.",
       "aFork": "um fork",
-      "consequence": "Aprovar roda esse código no seu servidor. Um novo commit espera sua aprovação de novo. A prévia de um fork não recebe as variáveis do App, só as substituições de prévia não secretas.",
+      "consequence": "Ao aprovar, esse código roda no seu servidor. Cada novo commit espera a sua aprovação. A prévia de um fork não recebe nenhuma variável da App, só as variáveis de prévia do tipo Normal.",
       "confirm": "Aprovar e fazer deploy"
     },
     "openTip": "Abrir esta prévia em uma nova aba",
     "logsTip": "Abrir os logs do build desta prévia",
     "redeployStarted": "Novo deploy iniciado",
     "openPullRequest": "Abrir pull request",
-    "destroyed": "Prévia destruída",
-    "destroy": "Destruir prévia",
-    "atLimit": "No limite de {max} prévias ativas. A próxima pull request ainda ganha uma: a prévia menos usada recentemente é parada para abrir espaço.",
+    "destroyed": "Prévia excluída",
+    "destroy": "Excluir prévia",
+    "atLimit": "Limite de {max} prévias ativas atingido. A próxima pull request ainda ganha uma: a prévia há mais tempo sem uso é parada para abrir espaço.",
     "columns": {
       "pr": "Pull request",
       "status": "Status",
@@ -70,23 +70,23 @@
     "skeletonTitle": "#12 Título da pull request",
     "intro": {
       "title": "Prévias de pull requests",
-      "description": "Cada pull request aberta para <branch></branch> ganha seu próprio deploy e sua própria URL."
+      "description": "Cada pull request aberta para <branch></branch> ganha o próprio deploy e a própria URL."
     }
   },
   "commit": {
     "view": "Ver o commit {sha} no GitHub",
     "verified": "Commit verificado",
     "unverified": "Commit não verificado",
-    "unverifiedHint": "O GitHub não conseguiu verificar a assinatura.",
+    "unverifiedHint": "O GitHub não conseguiu verificar a assinatura dele.",
     "readMore": "Ler mais",
     "messageTitle": "Mensagem do commit",
     "messageOf": "A mensagem completa do commit {sha}.",
     "messageOfBuild": "A mensagem completa do commit deste build."
   },
   "cover": {
-    "retaken": "Captura refeita",
-    "alt": "Captura de {site}",
-    "retake": "Refazer a captura"
+    "retaken": "Captura de tela refeita",
+    "alt": "Captura de tela de {site}",
+    "retake": "Refazer captura de tela"
   },
   "phases": {
     "label": "Etapas do build",
@@ -100,7 +100,7 @@
     "deploy": "Deploy"
   },
   "buildLog": {
-    "stopped": "Build parado",
+    "stopped": "Build interrompido",
     "alreadyFinished": "Este build já terminou",
     "lines": "{count, plural, one {# linha} other {# linhas}}",
     "hiddenLines": "{count, plural, one {# linha anterior não aparece} other {# linhas anteriores não aparecem}} aqui. Baixe o log para ler tudo.",
@@ -109,8 +109,8 @@
     "copy": "Copiar logs",
     "queue": {
       "title": "Este deploy está na fila",
-      "noPosition": "Aguardando uma vaga de build livre no servidor dele.",
-      "next": "É o próximo da fila. O build começa assim que uma vaga liberar.",
+      "noPosition": "Aguardando uma vaga de build no servidor dele.",
+      "next": "É o próximo da fila. O build começa assim que abrir uma vaga.",
       "ahead": "{count, plural, one {Ele começa quando o build à frente terminar.} other {Ele começa quando os # builds à frente terminarem.}}",
       "position": "#{position} na fila"
     },
@@ -136,16 +136,16 @@
     "source": "Origem",
     "back": "Voltar para os deploys",
     "framework": "Framework",
-    "builtWith": "Build com",
+    "builtWith": "Build feito com",
     "runsOn": "Roda em",
-    "builtOn": "Build em",
+    "builtOn": "Build feito em",
     "domainCount": "{count, plural, one {# domínio} other {# domínios}}",
     "needAttention": "{count, plural, one {# precisa de atenção} other {# precisam de atenção}}",
     "manage": "Gerenciar",
     "skeletonCreated": "Alguém há 2 d",
     "skeletonCommit": "a1b2c3d Mensagem do commit do build",
     "domainHint": {
-      "pending": "Este domínio ainda não resolve.",
+      "pending": "O DNS deste domínio ainda não responde.",
       "misconfigured": "O DNS deste domínio não aponta para cá."
     },
     "metaTitle": "Deploy"
@@ -153,7 +153,7 @@
   "shortcuts": {
     "logs": {
       "title": "Logs de execução",
-      "line": "Veja o que a App imprime enquanto roda"
+      "line": "Veja o que a App escreve enquanto roda"
     },
     "monitoring": {
       "title": "Monitoramento",
@@ -161,11 +161,11 @@
     },
     "console": {
       "title": "Console",
-      "line": "Executar um comando dentro da App no ar"
+      "line": "Execute um comando dentro da App no ar"
     },
     "environment": {
       "title": "Variáveis de ambiente",
-      "line": "Os valores com que esta App roda"
+      "line": "Os valores que esta App usa em execução"
     }
   },
   "sections": {
@@ -182,12 +182,12 @@
   },
   "empty": {
     "title": "Nenhum deploy ainda",
-    "app": "Faça deploy desta App e cada build aparece aqui, com seus logs.",
+    "app": "Faça deploy desta App e cada build aparece aqui, com os logs.",
     "team": "Quando você fizer deploy de uma App, cada build vai aparecer aqui."
   },
   "actions": {
     "redeployStarted": "Novo deploy iniciado",
-    "buildStopped": "Build parado",
+    "buildStopped": "Build interrompido",
     "canceled": "Deploy cancelado",
     "alreadyFinished": "Este deploy já terminou",
     "openTip": "Abrir este deploy - logs do build e detalhes",
@@ -202,7 +202,7 @@
     "cancel": "Cancelar o deploy",
     "delete": "Excluir",
     "deleteTitle": "Excluir este deploy?",
-    "deleteDescription": "Isso remove o deploy e os logs do build. A App em execução não é afetada, mas não dá para desfazer.",
+    "deleteDescription": "Isto remove o deploy e os logs do build. A App em execução não é afetada, mas não dá para desfazer.",
     "deleteConfirm": "Excluir deploy",
     "deleted": "Deploy excluído"
   },
@@ -223,8 +223,8 @@
     },
     "scope": {
       "or": "ou",
-      "apps": "{count, plural, one {a App} other {as Apps}} {names}",
-      "servers": "{count, plural, one {o servidor} other {os servidores}} {names}",
+      "apps": "{count, plural, one {App} other {Apps}} {names}",
+      "servers": "{count, plural, one {servidor} other {servidores}} {names}",
       "appsOnServers": "{apps} em {servers}",
       "thisApp": "esta App",
       "allApps": "todas as suas Apps",
@@ -234,12 +234,12 @@
   },
   "table": {
     "deleted": "{count, plural, one {# deploy excluído} other {# deploys excluídos}}",
-    "stopped": "{count, plural, one {# build parado} other {# builds parados}}",
+    "stopped": "{count, plural, one {# build interrompido} other {# builds interrompidos}}",
     "stopAll": "Parar todos os builds",
     "moreActions": "Mais ações",
     "deleteFinished": "Excluir todos os concluídos",
     "selectNone": "Nenhum deploy concluído para selecionar",
-    "deselectAll": "Desmarcar tudo",
+    "deselectAll": "Desmarcar todos",
     "selectFinished": "Selecionar todos os deploys concluídos",
     "selectAll": "Selecionar todos os deploys",
     "columns": {
@@ -264,26 +264,26 @@
     "delete": "Excluir",
     "deleteAllTitle": "{count, plural, one {Excluir # deploy concluído?} other {Excluir # deploys concluídos?}}",
     "deleteAllAtLeast": "{count, plural, one {Excluir pelo menos # deploy concluído?} other {Excluir pelo menos # deploys concluídos?}}",
-    "deleteAllDescription": "Cada deploy concluído de <strong>{scope}</strong> é removido, com os logs do build. Builds em andamento ficam.",
+    "deleteAllDescription": "Todos os deploys concluídos de <strong>{scope}</strong> são removidos, com os logs do build. Os builds em andamento são mantidos.",
     "deleteAll": "Excluir todos",
     "stopAllTitle": "{count, plural, one {Parar # build em andamento?} other {Parar # builds em andamento?}}",
-    "stopAllDescription": "Cada deploy na fila ou em build de <strong>{scope}</strong> é cancelado.",
+    "stopAllDescription": "Todos os deploys de <strong>{scope}</strong> na fila ou em build são cancelados.",
     "stopAllConsequence": "Um build que já está rodando no servidor pode terminar em segundo plano, mas o resultado não vai para o ar."
   },
   "row": {
-    "migrating": "Esta App ainda está sendo migrada",
+    "migrating": "Uma migração ainda está trazendo esta App",
     "suspended": "Esta App está suspensa",
-    "cancelFirst": "Cancele este build antes de poder excluí-lo",
-    "running": "A App executa esta versão, então ela não pode ser excluída",
+    "cancelFirst": "Cancele este build para poder excluí-lo",
+    "running": "A App está rodando esta versão, então ela não pode ser excluída",
     "select": "Selecionar para excluir",
     "selectLabel": "Selecionar o deploy {sha}",
     "openLogs": "Abrir os logs do build deste deploy",
-    "builtOn": "Build em {server}, depois publicado aqui",
-    "builtHere": "Build e publicação em {server}",
+    "builtOn": "Build feito em {server}, depois publicado aqui",
+    "builtHere": "Build feito e publicado em {server}",
     "by": "por"
   },
   "page": {
     "title": "Deploys",
-    "description": "Todos os deploys de todas as suas Apps e servidores, do mais recente ao mais antigo."
+    "description": "Todos os deploys de todas as suas Apps e servidores, do mais recente para o mais antigo."
   }
 }

@@ -55,8 +55,8 @@
     "backToOverview": "Retour à la vue d'ensemble"
   },
   "pageError": {
-    "title": "Une erreur s'est produite",
-    "body": "Une erreur inattendue s'est produite lors de l'affichage de cette page.",
+    "title": "Une erreur est survenue",
+    "body": "Une erreur inattendue est survenue lors du chargement de cette page.",
     "staleTitle": "{brand} a été mis à jour",
     "staleBody": "Cet onglet utilise encore la version précédente. Rechargez pour obtenir la nouvelle.",
     "interruptedTitle": "Connexion interrompue",

@@ -62,7 +62,7 @@ test("createToken refuses an expiry that has already passed", async () => {
     );
     await assert.rejects(
       createToken({ name: "Nonsense", expiresAt: "not-a-date" }),
-      /not a date/,
+      /expiry date is not valid/,
     );
   });
 });

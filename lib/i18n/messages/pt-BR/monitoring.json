@@ -22,7 +22,7 @@
   "saveMetrics": {
     "label": "Salvar métricas no servidor",
     "options": "Opções de monitoramento",
-    "hint": "Os gráficos sobrevivem a um recarregamento. Desligado, eles começam vazios toda vez.",
+    "hint": "Mantém os gráficos quando você recarrega a página. Desativado, eles começam vazios toda vez.",
     "requires": "Exige a permissão {permission}"
   },
   "picker": {
@@ -133,7 +133,7 @@
   "page": {
     "title": "Monitoramento",
     "description": "CPU, memória, disco e rede em tempo real em todos os seus servidores.",
-    "outsideDescription": "Sua função alcança parte desta equipe. Os hosts pertencem à equipe inteira."
+    "outsideDescription": "Sua função dá acesso só a uma parte desta equipe. Os servidores são da equipe inteira, então você não pode vê-los aqui."
   },
   "dashboard": {
     "noServersTitle": "Ainda sem servidores",
@@ -147,7 +147,7 @@
   },
   "logs": {
     "loading": "Carregando logs",
-    "search": "Buscar nos logs",
+    "search": "Pesquisar nos logs",
     "level": "Nível",
     "allLevels": "Todos os níveis",
     "levels": {
@@ -173,7 +173,7 @@
     },
     "title": "Logs",
     "databases": "Bancos de dados",
-    "searchTargets": "Buscar Apps e bancos de dados",
+    "searchTargets": "Pesquisar Apps e bancos de dados",
     "noTarget": "Nenhuma App ou banco de dados tem esse nome",
     "openInTab": "Abrir {name} em uma nova aba",
     "chooserTitle": "Quais logs você quer ver?",

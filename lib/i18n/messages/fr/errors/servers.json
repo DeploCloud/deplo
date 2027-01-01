@@ -8,8 +8,8 @@
     "importOnly": "{server} a été installé uniquement pour importer depuis une autre plateforme. Relancez la commande d'installation sur l'hôte pour l'utiliser comme un serveur normal.",
     "importByWizard": "Une source de migration est créée par l'assistant d'importation, qui installe l'agent sur l'hôte de l'autre plateforme pour vous.",
     "storageOnly": "Ce serveur a été installé uniquement pour garder des sauvegardes et ne peut pas exécuter d'Apps. Relancez la commande d'installation sur l'hôte pour changer cela.",
-    "previews": "Ces Apps exécutent leurs aperçus sur ce serveur : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Donnez-leur d'abord un autre serveur pour les aperçus.",
-    "builds": "Ces Apps compilent sur ce serveur : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Donnez-leur d'abord un autre serveur de build."
+    "previews": "Ces Apps exécutent leurs aperçus sur ce serveur : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Donnez-leur d'abord un autre serveur pour les aperçus.",
+    "builds": "Ces Apps compilent sur ce serveur : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Donnez-leur d'abord un autre serveur de build."
   },
   "backupsOnlyBuild": "{server} ne garde que des sauvegardes - il ne peut pas compiler.",
   "migrationSource": "{server} est une source de migration - {brand} ne fait que lire depuis ce serveur, il ne le gère pas.",
@@ -20,15 +20,15 @@
   "removal": {
     "apps": "Déplacez ou supprimez d'abord les Apps de ce serveur, encore assignées : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}",
     "databases": "Déplacez ou supprimez d'abord les bases de données de ce serveur, encore hébergées ici : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}",
-    "destinations": "Retirez d'abord les destinations des sauvegardes gardées sur ce serveur, qui pointent encore ici : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. La boîte de dialogue Retirer le serveur, sur la page de ce serveur, les liste et les retire une par une.",
+    "destinations": "Ces destinations de sauvegarde sont encore sur ce serveur : {names}{more, plural, =0 {} one { et # autre} other { et # autres}}. Retirez-les d'abord : la fenêtre « Retirer le serveur », sur la page de ce serveur, les liste et les retire une par une.",
     "gone": "{kind, select, app {Cette App n'est plus} database {Cette base de données n'est plus} other {Cette destination n'est plus}} sur ce serveur.",
     "deploHost": "{server} est l'hôte sur lequel tourne {brand} - il ne peut pas être retiré, car ce tableau de bord serait coupé de son propre serveur.",
-    "failed": "Impossible de retirer {server} (sa confiance a été rétablie) : {error}",
+    "failed": "Impossible de retirer {server}, qui reste donc connecté : {error}",
     "notMigrationSource": "{server} est un serveur de votre flotte, pas une source de migration. Retirez-le depuis sa propre page si vous voulez le supprimer.",
-    "stranded": "{names}{more, plural, =0 {} one { et # autre} other { et # autres}} {count, plural, one {était} other {étaient}} en cours de déplacement depuis {server} : les données sont encore sur ce serveur et {brand} vient d'oublier où. Copiez-les ailleurs avant de désinstaller avec --purge-data."
+    "stranded": "{names}{more, plural, =0 {} one { et # autre} other { et # autres}} {count, plural, one {était} other {étaient}} en cours de déplacement depuis {server} : les données sont encore sur ce serveur et {brand} n'en garde plus la trace. Copiez-les ailleurs avant de désinstaller avec --purge-data."
   },
   "teamAccess": {
-    "stillUsed": "Ces équipes ont encore des Apps, des bases de données ou des destinations des sauvegardes sur ce serveur : {teams}. Déplacez-les ou supprimez-les avant de retirer l'accès de l'équipe."
+    "stillUsed": "Ces équipes ont encore des Apps, des bases de données ou des destinations de sauvegarde sur ce serveur : {teams}. Déplacez-les ou supprimez-les avant de retirer l'accès de l'équipe."
   },
   "address": {
     "foundByDeplo": "{brand} trouve lui-même les adresses d'un serveur. Pour saisir celle qu'utilisent ses domaines générés, ouvrez son onglet Avancé.",
@@ -63,47 +63,47 @@
     "cantReachDeplo": "Ce serveur ne parvient pas à joindre {brand}. Vérifiez qu'il est connecté à internet.",
     "cantReachDeploAt": "Ce serveur ne parvient pas à joindre {brand} à {host}. Vérifiez qu'il est connecté à internet.",
     "upToDate": "Ce serveur exécute déjà l'agent v{version}. Rien à mettre à jour.",
-    "updatingOnItsOwn": "{brand} met à jour ce serveur tout seul. Réessayer n'apparaît qu'en cas d'échec.",
+    "updatingOnItsOwn": "{brand} met à jour ce serveur automatiquement. Réessayer n'apparaît qu'en cas d'échec.",
     "updateRunning": "Une mise à jour est déjà en cours sur ce serveur.",
-    "tooOld": "Ce serveur est en cours de mise à jour. {brand} réessaie tout seul ; un administrateur de l'instance peut réessayer maintenant.",
+    "tooOld": "Ce serveur est en cours de mise à jour. {brand} réessaie automatiquement ; un administrateur de l'instance peut réessayer maintenant.",
     "releaseUnavailable": "Impossible de télécharger depuis GitHub la version de l'agent qu'installe ce {brand}. Réessayez dans une minute.",
     "newerThanRelease": "Ce serveur exécute déjà l'agent v{version}, plus récent que la v{release} qu'installe ce {brand}. Rien à installer.",
     "old": {
-      "network": "L'agent de ce serveur est trop ancien pour placer un stack sur son propre réseau. Mettez-le à jour depuis Serveurs, puis refaites le deploy.",
+      "network": "L'agent de ce serveur est trop ancien pour donner à une stack son propre réseau. {brand} met ce serveur à jour automatiquement ; relancez le deploy ensuite.",
       "selfUpdate": "L'agent de ce serveur est trop ancien pour se mettre à jour à distance (cible v{version}). Relancez la commande d'installation pour le mettre à jour.",
       "uninstall": "L'agent de ce serveur est trop ancien pour se désinstaller lui-même. Exécutez plutôt la commande de désinstallation sur l'hôte.",
-      "backups": "L'agent de ce serveur est trop ancien pour faire des sauvegardes. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "backupDisk": "L'agent de ce serveur est trop ancien pour garder des sauvegardes sur son disque. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "backupEncrypt": "L'agent de ce serveur est trop ancien pour chiffrer les sauvegardes envoyées vers un bucket, et {brand} ne les écrit pas en clair. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "backupRead": "L'agent de ce serveur est trop ancien pour relire une sauvegarde depuis un bucket. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "restoreUpload": "L'agent de ce serveur est trop ancien pour restaurer en toute sécurité depuis un fichier envoyé : il prendrait la configuration du stack dans le fichier lui-même. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "restoreRedis": "L'agent de ce serveur est trop ancien pour restaurer une base de données Redis : elle reviendrait vide. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
+      "backups": "L'agent de ce serveur est trop ancien pour faire des sauvegardes. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "backupDisk": "L'agent de ce serveur est trop ancien pour garder des sauvegardes sur son disque. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "backupEncrypt": "L'agent de ce serveur est trop ancien pour chiffrer les sauvegardes envoyées vers un bucket, et {brand} ne les écrit pas en clair. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "backupRead": "L'agent de ce serveur est trop ancien pour relire une sauvegarde depuis un bucket. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "restoreUpload": "L'agent de ce serveur est trop ancien pour restaurer en toute sécurité depuis un fichier téléversé : il prendrait la configuration de la stack dans le fichier lui-même. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "restoreRedis": "L'agent de ce serveur est trop ancien pour restaurer une base de données Redis : elle reviendrait vide. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
       "metricsStream": "L'agent de ce serveur est antérieur au flux de télémétrie ; il est interrogé régulièrement à la place.",
-      "checkPort": "L'agent de ce serveur est trop ancien pour vérifier si un port est libre. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "volumeCopy": "L'agent du serveur {which, select, source {source} other {de destination}} est trop ancien pour copier des données entre serveurs. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "cleanup": "L'agent de ce serveur est trop ancien pour libérer de l'espace disque. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "cron": "L'agent de ce serveur est trop ancien pour exécuter des tâches cron. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "hostOps": "L'agent de ce serveur est trop ancien pour la gestion de l'hôte. {brand} met à jour ce serveur tout seul ; réessayez une fois que c'est fait.",
-      "controlPlaneUpdate": "L'agent de ce serveur est trop ancien pour mettre à jour {brand} lui-même. {brand} met d'abord à jour ce serveur tout seul, ou exécutez la commande ci-dessous sur la machine.",
-      "canary": "L'agent de l'hôte de {brand} est trop ancien pour installer une version canary. Mettez d'abord à jour l'agent de ce serveur.",
-      "commit": "L'agent de l'hôte de {brand} est trop ancien pour compiler un commit. Mettez d'abord à jour l'agent de ce serveur."
+      "checkPort": "L'agent de ce serveur est trop ancien pour vérifier si un port est libre. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "volumeCopy": "L'agent du serveur {which, select, source {source} other {de destination}} est trop ancien pour copier des données entre serveurs. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "cleanup": "L'agent de ce serveur est trop ancien pour libérer de l'espace disque. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "cron": "L'agent de ce serveur est trop ancien pour exécuter des tâches cron. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "hostOps": "L'agent de ce serveur est trop ancien pour la gestion du serveur. {brand} met à jour ce serveur automatiquement ; réessayez une fois que c'est fait.",
+      "controlPlaneUpdate": "L'agent de ce serveur est trop ancien pour mettre à jour {brand} lui-même. {brand} met d'abord à jour ce serveur automatiquement. Pour ne pas attendre, exécutez la commande ci-dessous sur la machine.",
+      "canary": "L'agent de l'hôte de {brand} est trop ancien pour installer une version canary. {brand} met ce serveur à jour automatiquement ; réessayez ensuite.",
+      "commit": "L'agent de l'hôte de {brand} est trop ancien pour faire le build d'un commit. {brand} met ce serveur à jour automatiquement ; réessayez ensuite."
     }
   },
   "health": {
-    "untrusted": "Le certificat de l'agent n'est pas celui auquel nous faisons confiance pour ce serveur. Générez de nouveau la commande d'installation pour le reprovisionner.",
+    "untrusted": "Le certificat de l'agent n'est pas celui auquel {brand} fait confiance pour ce serveur. Générez une nouvelle commande d'installation et exécutez-la sur le serveur pour le configurer à nouveau.",
     "certExpired": "Le certificat de l'agent a expiré (ou n'est pas encore valide). L'hôte est en ligne - relancez la commande d'installation sur ce serveur pour reprovisionner le certificat.",
     "timedOut": "Ce serveur n'a pas répondu à temps - il est peut-être surchargé, ou injoignable.",
     "offline": "Ce serveur est hors ligne. Vérifiez que la machine est allumée et connectée à internet."
   },
-  "readinessMigrationSource": "{server} est une source de migration - rien n'y est déployé, il n'y a donc aucune préparation à vérifier.",
+  "readinessMigrationSource": "{server} est une source de migration : aucun deploy n'y a lieu, il n'y a donc rien à vérifier.",
   "hosting": {
     "sharedUserIds": "{server} ne peut pas séparer les utilisateurs des conteneurs des clients, donc {brand} ne l'utilise pas. Ajoutez-le à nouveau en l'acceptant dans Avancé, ou installez-le sur une machine virtuelle.",
-    "agentTooOld": "L'agent du serveur {server} est trop ancien pour dire s'il sépare les utilisateurs des conteneurs des clients, donc {brand} n'utilise pas ce serveur. Mettez-le à jour d'abord.",
+    "agentTooOld": "L'agent du serveur {server} est trop ancien pour dire s'il sépare les utilisateurs des conteneurs des clients, donc {brand} n'utilise pas ce serveur. {brand} le met à jour automatiquement.",
     "unavailable": "{server} ne peut pas être utilisé pour le moment. Choisissez un autre serveur ou demandez à votre fournisseur.",
-    "auditTooOld": "Cet agent du serveur est trop ancien pour vérifier ce que les Apps des clients atteignent. Mettez-le à jour d'abord."
+    "auditTooOld": "Cet agent du serveur est trop ancien pour vérifier à quoi les Apps des clients ont accès. {brand} le met à jour automatiquement ; réessayez ensuite."
   },
   "ipPool": {
-    "agentTooOld": "Cet agent du serveur est trop ancien pour les adresses dédiées. Mettez-le à jour d'abord.",
+    "agentTooOld": "Cet agent du serveur est trop ancien pour les adresses dédiées. {brand} le met à jour automatiquement ; réessayez ensuite.",
     "dockerTooOld": "Docker sur ce serveur est trop ancien pour faire sortir le trafic d'une équipe par sa propre adresse. Il faut la version 28 ou plus récente.",
     "notAnAddress": "{address} n'est pas une adresse IP.",
     "kindInvalid": "Choisissez partagée ou dédiée.",
@@ -111,16 +111,16 @@
     "bindFailed": "{server} n'a pas pu prendre {address}. Vérifiez que l'adresse est routée vers lui.",
     "notDedicated": "{address} n'est pas une adresse dédiée de ce serveur. Marquez-la d'abord comme dédiée.",
     "taken": "{address} appartient déjà à une équipe.",
-    "portsLeftOn": "{address} ne peut pas encore être attribuée : les ports de {names} y sont encore. Elle se libère quand ils sont de nouveau déployés ou démarrés, ou retirés de ce serveur.",
+    "portsLeftOn": "{address} ne peut pas encore être attribuée : les ports de {names} y sont encore. Elle se libère après leur prochain deploy ou démarrage, ou quand ils sont retirés de ce serveur.",
     "appElsewhere": "Cette App n'est pas dans cette équipe, ou pas sur ce serveur.",
     "notAssigned": "Cette adresse n'est plus attribuée.",
-    "usual": "{address} ne peut pas appartenir à une seule équipe : {server} sort par elle, comme toutes les équipes sans adresse à elles.",
+    "usual": "{address} ne peut pas appartenir à une seule équipe : c'est l'adresse par laquelle {server}, et chaque équipe sans adresse à elle, accède à internet.",
     "notASubnet": "{cidr} n'est pas un sous-réseau. Écrivez-le comme 203.0.113.0/29, de /16 à /32, ou comme 2001:db8::/64, de /32 à /128.",
     "subnetOverlaps": "{cidr} chevauche {other}, qui est sur {server}.",
     "subnetInUse": "{count, plural, one {# adresse} other {# adresses}} de {cidr} en cours d'utilisation. Reprenez-les d'abord.",
     "subnetFull": "Cette équipe utilise déjà {max} adresses sur ce serveur, le maximum possible.",
     "notYours": "{address} n'est pas dans un sous-réseau de cette équipe, ou en est exclue.",
-    "wholeTeamOnly": "Seule une personne qui voit toute l'équipe peut lui donner une adresse. Choisissez une App."
+    "wholeTeamOnly": "Seule une personne qui a accès à toute l'équipe peut lui donner une adresse. Choisissez plutôt une seule App."
   },
   "networkLogs": {
     "hostingOnly": "Seul un {brand} d'hébergement tient des logs réseau.",

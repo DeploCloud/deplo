@@ -234,7 +234,7 @@ test("the last update says whether there is a way back", async () => {
   );
   assert.equal(await back(), false, "it was put back already");
   await pg.exec(
-    "update app_store_updates set error = 'This App is already up to date.'",
+    "update app_store_updates set error = 'This app is already up to date.'",
   );
   assert.equal(
     (await runWithLocale("it", () => read())).store.last.error,

@@ -94,7 +94,7 @@
   },
   "networkSweep": {
     "title": "{count, plural, one {# App ou banco de dados ainda está na rede compartilhada antiga} other {# Apps e bancos de dados ainda estão na rede compartilhada antiga}}",
-    "retrying": "Movendo os stacks restantes",
+    "retrying": "Movendo as Apps e bancos de dados restantes",
     "body": "Nada caiu: eles continuam rodando, e cada um muda no próximo deploy. A Atividade mostra quais e por quê."
   },
   "outsideAccess": {
@@ -110,9 +110,9 @@
     "descriptionLoading": "De onde isto foi importado.",
     "notMigrated": "{name} não veio de uma migração, então não há o que copiar de novo.",
     "token": "Token de API do {panel}",
-    "tokenHint": "{brand} apaga o token quando uma migração termina, então precisa dele de novo para ler {url}.",
+    "tokenHint": "O {brand} apaga o token quando uma migração termina, então precisa dele de novo para ler {url}.",
     "noVolumes": "{panel} diz que {name} não usa nenhum volume, então não há o que copiar.",
-    "unreachable": "{brand} não consegue alcançar a máquina onde estão esses dados, então a cópia não iniciaria. Verifique esse servidor em Servidores primeiro."
+    "unreachable": "O {brand} não consegue alcançar a máquina onde estão esses dados, então a cópia não iniciaria. Verifique esse servidor em Servidores primeiro."
   },
   "reveal": {
     "lockedHint": "Segredo - oculto, e nunca pode ser lido de novo.",
@@ -217,7 +217,7 @@
     "layout": "Layout"
   },
   "welcome": {
-    "takenOver": "{brand} assumiu esta máquina. {name} foi removido.",
+    "takenOver": "O {brand} assumiu esta máquina. {name} foi removido.",
     "title": "Seu {brand} está pronto.",
     "description": "Sua conta e sua equipe estão prontas. Faça deploy da sua primeira App quando quiser.",
     "discord": "Entre no nosso Discord",
@@ -271,8 +271,8 @@
     "notRunning": "Esta App tem deploy, mas não está rodando no servidor. A aba Logs mostra a última saída.",
     "unhealthy": "Tudo está rodando, mas {names} está falhando na verificação de saúde - no ar, mas sem funcionar.",
     "aPartOfIt": "uma parte dela",
-    "restartsPaused": "{brand} reiniciou esta App várias vezes e ela ainda não responde, então parou de reiniciá-la. A App continua rodando. A aba Logs mostra o motivo.",
-    "restoring": "{brand} está colocando um backup de volta no lugar. A App fica fora do ar enquanto ele é gravado, e volta sozinha.",
+    "restartsPaused": "O {brand} reiniciou esta App várias vezes e ela ainda não responde, então parou de reiniciá-la. A App continua rodando. A aba Logs mostra o motivo.",
+    "restoring": "O {brand} está colocando um backup de volta no lugar. A App fica fora do ar enquanto ele é gravado, e volta sozinha.",
     "unread": "O {brand} não conseguiu verificar esta App agora e continua tentando."
   },
   "open": "Abrir {name}",

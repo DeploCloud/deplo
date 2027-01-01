@@ -13,7 +13,7 @@
     "lead": "Füge den Umzugscode ein, den es anzeigt. Nichts wird verschoben, bis du startest.",
     "addressInfo": "Seine https-Adresse: Ein Umzug trägt jedes Secret, darum läuft er nie über unverschlüsseltes http.",
     "address": "Adresse des alten {brand}",
-    "codeInfo": "Im alten {brand}: Einstellungen, Migrationen, dann Dieses {brand} auf eine andere Maschine umziehen.",
+    "codeInfo": "Im alten {brand}: Einstellungen → Plattform → Migrationen, dann Zwischen {brand}, Dieses {brand} in ein anderes {brand}.",
     "code": "Umzugscode",
     "connect": "Verbinden"
   },

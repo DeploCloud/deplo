@@ -218,7 +218,7 @@ describe("database links", () => {
       .set({ environmentId: "environ_staging", status: "stopped" })
       .where(eq(databasesTable.id, "db_hub"));
     const hint =
-      "ia-hub is in Shop / Staging and prj_web is in Shop / Production. To reach it, ia-hub has to be in Shop / Production, the same environment as prj_web, or have public access on.";
+      "ia-hub is in Shop / Staging and prj_web is in Shop / Production. To reach it, ia-hub has to be in Shop / Production, the same environment as prj_web, or have public access turned on.";
     await asOwner(async () => {
       const options = await listDatabaseLinkOptionsForApp("prj_web");
       assert.equal(options.find((o) => o.id === "db_hub")?.hint, hint);

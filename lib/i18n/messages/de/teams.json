@@ -113,7 +113,7 @@
           "none": "Kein Limit",
           "singleApp": "Eine App",
           "managed": "Verwaltet",
-          "custom": "Eigene"
+          "custom": "Individuell"
         },
         "noLimit": "Mitglieder dürfen alles, was ihre Rolle erlaubt.",
         "pickerHint": "Hake an, was dieses Team nutzen darf. Eine Rolle kann mehr enthalten, hier wirkt das aber nicht.",

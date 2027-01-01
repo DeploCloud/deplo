@@ -16,7 +16,7 @@
   },
   "schedule": {
     "required": "Gib dem Cronjob einen Zeitplan",
-    "invalid": "\"{cron}\" ist kein gültiger Cron-Ausdruck. Verwende 5 Felder - Minute Stunde Tag Monat Wochentag - zum Beispiel \"{example}\" für täglich um 03:00 UTC.",
+    "invalid": "„{cron}“ ist kein gültiger Cron-Ausdruck. Verwende 5 Felder - Minute Stunde Tag Monat Wochentag - zum Beispiel „{example}“ für täglich um 03:00 UTC.",
     "never": "Dieser Zeitplan tritt nie ein - prüfe den Tag und den Monat"
   },
   "timezone": "„{timezone}“ ist keine Zeitzone. Wähle eine aus der Liste, etwa „Europe/Rome“.",
@@ -25,9 +25,9 @@
   "keepRuns": "Behalte zwischen {min} und {max} Läufe im Verlauf",
   "workdir": "Das Arbeitsverzeichnis muss ein absoluter Pfad sein",
   "runAs": "Der Benutzer muss ein Name oder eine UID sein, optional mit :Gruppe",
-  "timeout": "Halte den Timeout zwischen 1 Sekunde und 24 Stunden",
+  "timeout": "Das Timeout muss zwischen 1 Sekunde und 24 Stunden liegen",
   "attempts": "Erlaube zwischen 1 und {max} Versuche",
-  "overBudget": "{attempts} Versuche zu je {minutes} Minuten könnten {hours} Stunden laufen. Senke den Timeout oder die Wiederholungen, damit sie in 24 Stunden passen.",
+  "overBudget": "{attempts} Versuche zu je {minutes} Minuten könnten {hours} Stunden laufen. Senke das Timeout oder die Zahl der Versuche, damit es in 24 Stunden passt.",
   "env": {
     "tooMany": "Der Job darf höchstens {max} Variablen haben",
     "nameInvalid": "„{key}“ ist kein gültiger Variablenname - verwende Buchstaben, Ziffern und Unterstriche",

@@ -263,7 +263,7 @@ test("with the old Deplo gone, the move finishes without what never came across"
     () => asCopiedAdmin(() => finishMoveWithoutSource(id)),
     /already finished/,
   );
-  await assert.rejects(() => cancelMove(id), /can no longer be cancelled/);
+  await assert.rejects(() => cancelMove(id), /can no longer be canceled/);
 });
 
 test("a cut-off copy fails the copy step, changes nothing, and a retry copies again", async () => {

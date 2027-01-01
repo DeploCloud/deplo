@@ -40,13 +40,13 @@
   },
   "tunnel": {
     "servesPanel": "O painel é servido por um Cloudflare Tunnel. Altere ou desative em Avançado, Acesso ao painel.",
-    "servesHttps": "O Cloudflare serve o HTTPS do painel pelo túnel, então não há nada para mudar aqui.",
+    "servesHttps": "A Cloudflare serve o HTTPS do painel pelo túnel, então não há nada para mudar aqui.",
     "noProxy": "O {brand} não instalou o proxy neste servidor, então não consegue executar um túnel aqui.",
     "off": "O painel não é servido por um Cloudflare Tunnel",
-    "tokenRefused": "O Cloudflare recusou este token para o túnel do painel. Ele precisa de Cloudflare Tunnel: Edit na conta em que o túnel está.",
+    "tokenRefused": "A Cloudflare recusou este token para o túnel do painel. Ele precisa de Cloudflare Tunnel: Edit na conta em que o túnel está.",
     "noOtherAddress": "Primeiro dê ao painel outro endereço para onde ir",
     "sameAddress": "{hostname} só chega ao painel pelo túnel. Escolha outro endereço.",
-    "connectTimeout": "O túnel não se conectou ao Cloudflare em um minuto. Verifique se este servidor consegue acessar a internet"
+    "connectTimeout": "O túnel não se conectou à Cloudflare em um minuto. Verifique se este servidor consegue acessar a internet"
   },
   "autoUpdates": {
     "hour": "Escolha uma hora entre 00:00 e 23:00.",
@@ -66,7 +66,7 @@
     "hostMissing": "Adicione o endereço do servidor SMTP",
     "portInvalid": "A porta é um número de 1 a 65535",
     "keyMissing": "Adicione a chave de API do Resend",
-    "off": "O envio de e-mail está desligado. Escolha como {brand} envia e-mails em Configurações → Plataforma.",
+    "off": "O envio de e-mail está desligado. Escolha como o {brand} envia e-mails em Configurações → Plataforma.",
     "senderMissing": "Primeiro adicione o endereço do remetente na aba Marca",
     "noAddress": "Sua conta não tem um endereço de e-mail para receber o teste"
   },

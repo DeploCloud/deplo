@@ -56,7 +56,7 @@
       "overview": "Resumen de Projects, carpetas y Apps",
       "deployments": "Todos los deploys de todas las Apps",
       "logs": "Logs de ejecución y de build",
-      "storage": "Bases de datos, destinos de las copias y copias de seguridad",
+      "storage": "Bases de datos, destinos de copias y copias de seguridad",
       "variables": "Variables de entorno de las Apps, compartidas y globales",
       "templates": "Apps listas para hacer deploy en un clic",
       "activity": "Registro de auditoría de los eventos del equipo",
@@ -70,7 +70,7 @@
       "environment": "Variables de entorno",
       "console": "Consola",
       "appLogs": "Logs de ejecución y de build",
-      "liveUsage": "Uso de recursos en directo",
+      "liveUsage": "Uso de recursos en vivo",
       "backups": "Copias de seguridad y restauración",
       "whoChanged": "Quién cambió qué, y cuándo",
       "appSettings": "Configuración de la App",
@@ -80,7 +80,7 @@
       "previewSettings": "Vistas previas, y todo lo que les da forma",
       "volumes": "Volúmenes persistentes",
       "limits": "RAM, CPU y otros límites",
-      "basicAuth": "Autenticación básica HTTP",
+      "basicAuth": "HTTP Basic Auth",
       "appAdvanced": "Consola, cron jobs y zona de peligro",
       "toStorage": "Volver al almacenamiento",
       "dbOverview": "Resumen de la base de datos",
@@ -263,13 +263,13 @@
   },
   "migrationNotice": {
     "title": "Una migración todavía lo está trayendo",
-    "description": "No se puede cambiar nada aquí hasta que termine, en Configuración → Plataforma → Migraciones."
+    "description": "No se puede cambiar nada aquí hasta que termine la migración. Síguela en Configuración → Plataforma → Migraciones."
   },
   "migration": {
     "waiting": "Migración en espera",
     "step": "Migración {step}/{total}",
     "running": "Migración en curso",
-    "notPicked": "Ningún panel ha tomado todavía esta migración. Empieza sola en uno o dos minutos.",
+    "notPicked": "{brand} todavía no ha iniciado esta migración. Empieza sola en uno o dos minutos.",
     "copying": "Copiando datos: {step}",
     "importing": "Importando: {step}",
     "bringing": "{actor} está trayendo una plataforma a este equipo.",

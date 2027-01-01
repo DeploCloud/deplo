@@ -5,7 +5,7 @@
   "uploadRunning": "Ein Upload läuft bereits - warte, bis er fertig ist",
   "unsupportedArchive": "Archiv nicht unterstützt: verwende .tar.gz, .tgz, .tar oder .zip",
   "archiveTooLarge": "Archiv zu groß",
-  "uploadFailed": "Hochladen fehlgeschlagen",
+  "uploadFailed": "Upload fehlgeschlagen",
   "emptyArchive": "Leeres Archiv",
   "invalidBody": "Ungültiger Inhalt der Anfrage",
   "missingSession": "sessionId fehlt",

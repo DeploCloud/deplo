@@ -22,7 +22,7 @@
   "saveMetrics": {
     "label": "Metriken auf dem Server speichern",
     "options": "Monitoring-Optionen",
-    "hint": "Diagramme überstehen ein Neuladen. Wenn aus, beginnen sie jedes Mal leer.",
+    "hint": "Behält die Diagramme, wenn du die Seite neu lädst. Wenn ausgeschaltet, beginnen sie jedes Mal leer.",
     "requires": "Erfordert die Berechtigung {permission}"
   },
   "picker": {
@@ -113,7 +113,7 @@
     "help": {
       "offline": "Die Maschine ist aus oder hat die Internetverbindung verloren. Starte sie oder verbinde sie neu: Sie meldet sich von selbst wieder.",
       "disk": "Ein Admin öffnet den Server, wählt <strong>Festplatte</strong> und klickt auf <strong>Aufräumen</strong>. Noch voll? Entferne Daten, die du nicht mehr brauchst, oder vergrößere die Festplatte.",
-      "memory": "Öffne den Server und wähle <strong>Arbeitsspeicher</strong>, um die App zu finden. Gib ihr ein Speicherlimit, verschiebe sie auf einen anderen Server oder füge Speicher hinzu.",
+      "memory": "Öffne den Server und wähle <strong>Arbeitsspeicher</strong>, um die App zu finden. Gib ihr ein RAM-Limit, verschiebe sie auf einen anderen Server oder füge Arbeitsspeicher hinzu.",
       "cpu": "Ein Build lastet ihn eine Minute aus. Hält es an, öffne den Server und wähle <strong>CPU</strong>, um die App zu finden, und begrenze oder verschiebe sie dann."
     },
     "problems": {
@@ -133,7 +133,7 @@
   "page": {
     "title": "Monitoring",
     "description": "CPU, Arbeitsspeicher, Festplatte und Netzwerk in Echtzeit über alle deine Server.",
-    "outsideDescription": "Deine Rolle gilt nur für einen Teil dieses Teams. Die Hosts gehören dem ganzen Team."
+    "outsideDescription": "Deine Rolle gibt nur Zugriff auf einen Teil dieses Teams. Server gehören dem ganzen Team, daher siehst du sie hier nicht."
   },
   "dashboard": {
     "noServersTitle": "Noch keine Server",
@@ -184,7 +184,7 @@
   "console": {
     "distroless": "! Hier gibt es keine Shell. Befehle laufen als direkter exec: Das erste Wort ist das Binary, der Rest sind wörtliche Argumente - keine Pipes, Globs, Umleitungen oder Builtins.",
     "attach": {
-      "connecting": "verbinde",
+      "connecting": "verbindet",
       "live": "verbunden",
       "ended": "getrennt",
       "error": "Verbinden fehlgeschlagen"

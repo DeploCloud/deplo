@@ -11,11 +11,11 @@
   },
   "choose": {
     "title": "Welcome to {brand}.",
-    "lead": "What happens to what {panel} is running here?",
+    "lead": "What should happen to everything {panel} runs here?",
     "clean": "Start clean",
-    "cleanBlurb": "{panel} and everything on it is deleted for good.",
+    "cleanBlurb": "{panel} and every app on it are deleted for good.",
     "migrate": "Bring your data over",
-    "migrateBlurb": "Your apps and databases move over, then {panel} goes."
+    "migrateBlurb": "Your apps and databases move over, then {panel} is removed."
   },
   "sourceStep": {
     "title": "Move to {brand}",
@@ -66,7 +66,7 @@
       "urlLabel": "Panel address",
       "urlInfo": "The address you open Dokploy on. {brand} adds /api. Not the machine's address - the next step asks for that.",
       "tokenLabel": "API key",
-      "tokenInfo": "In Dokploy: Settings, Profile, API/CLI. A key is minted FOR one organization and reads only that one, so a second organization needs a second key - add one for each.",
+      "tokenInfo": "In Dokploy: Settings, Profile, API/CLI. Each key reads only the organization it was created for, so add one key for each organization.",
       "teamLabel": "organization",
       "scanIdle": "Check this Dokploy",
       "scanBusy": "Reading Dokploy"
@@ -90,7 +90,7 @@
       "urlLabel": "{brand} address",
       "urlInfo": "The address you open that {brand} on. Its data comes across through it, so nothing is installed over there.",
       "tokenLabel": "API token",
-      "tokenInfo": "In that {brand}: Settings, API tokens, limited to one team, with {permission}. One token reads one team, so add one for each.",
+      "tokenInfo": "In that {brand}: Settings → API tokens, limited to one team, with {permission}. One token reads one team, so add one for each.",
       "teamLabel": "team",
       "scanIdle": "Check this {brand}",
       "scanBusy": "Reading that {brand}"
@@ -138,22 +138,22 @@
     "uncovered": "Still on that panel: {teams}.",
     "bringOver": "Bring it over",
     "title": "Your projects are on {brand}",
-    "lead": "Nothing is deployed yet. Open an app, check it over, and press Deploy when you want the traffic.",
+    "lead": "Nothing is deployed yet. Open an app, check it, and press Deploy when you want it to go live here.",
     "failedTitle": "{count, plural, one {# thing did not come over} other {# things did not come over}}",
-    "failedLead": "The log says which, and why. Put that right and migrate again: what already arrived is kept.",
+    "failedLead": "The log says which, and why. Fix that and migrate again: what already arrived is kept.",
     "showLog": "Show log"
   },
   "removeSources": {
     "failed": "{count} could not be removed",
     "title": "Agent still installed",
     "untracked": "{brand} has stopped tracking these machines and can no longer remove their agents for you.",
-    "stuck": "{count, plural, one {{brand} tried three times to take its server agent off the machine it imported from, and could not.} other {{brand} tried three times to take its server agent off the machines it imported from, and could not.}}",
+    "stuck": "{count, plural, one {{brand} tried three times to remove its server agent from the machine it imported from, and could not.} other {{brand} tried three times to remove its server agent from the machines it imported from, and could not.}}",
     "remove": "Remove from {brand}",
     "confirmTitle": "{count, plural, one {Remove server?} other {Remove servers?}}",
     "confirmBody": "{brand} uninstalls itself from <strong>{names}</strong> and stops tracking {count, plural, one {that machine} other {those machines}}.",
     "consequence": "Data still there can no longer be copied, so finish importing first. Where a host cannot be reached, the command below is left for you.",
     "leftover": "No longer tracked. Its server agent is still on that machine.",
-    "command": "Run this on each of those hosts, as root, to take the server agent off."
+    "command": "Run this on each of those hosts, as root, to remove the server agent."
   },
   "log": {
     "outcome": "Outcome",
@@ -206,7 +206,7 @@
     "noPorts": "You can’t publish ports, so {count, plural, one {# database comes} other {# databases come}} over without public access.",
     "portsUnchecked": "{brand} can’t check ports on {servers}. Update the server agent there, or check them after the migration.",
     "noServerTitle": "No server to deploy to",
-    "noServerDescription": "Add a server under Settings, Servers before migrating.",
+    "noServerDescription": "Add a server in Settings → Servers before migrating.",
     "nothingTitle": "Nothing to bring over",
     "nothingDescription": "There are no projects on {panel}, or the token cannot see them.",
     "onPanel": "on {panel}",
@@ -227,7 +227,7 @@
     "settledTitle": "Every machine is connected",
     "title": "Run one line on each machine",
     "settledLead": "{brand} can read the disks it needs.",
-    "lead": "Sign in to each machine as root and paste its line. {brand} needs its server agent there to read your data, and takes it back off when the migration is done.",
+    "lead": "Sign in to each machine as root and paste its line. {brand} needs its server agent there to read your data, and removes it when the migration is done.",
     "addressHint": "The machine’s own IP address, not the panel’s.",
     "connected": "Connected",
     "changeAddress": "Change address",
@@ -240,13 +240,13 @@
     "checkAgain": "Check again",
     "agentUnreachable": "{brand} cannot reach the agent on this machine.",
     "askAdminAddress": "Ask an instance admin to change its address.",
-    "wrongMachine": "A machine that answers can still be the wrong one. Every volume of the services on it would arrive empty.",
+    "wrongMachine": "Check that this is the right machine. If it is the wrong one, the data arrives empty.",
     "adoptable": "{brand} already reaches this machine as {name}. Nothing to install.",
     "use": "Use {name}",
     "register": "Register",
     "askAdminAdd": "Ask an instance admin to add it.",
     "registerFailed": "{brand} could not register it.",
-    "reissueFailed": "{brand} could not mint a new install command.",
+    "reissueFailed": "{brand} could not create a new install command.",
     "cloudflareAddress": "This address is Cloudflare's, not the machine's.",
     "noAddress": "{brand} could not work out that machine's address.",
     "noAnswer": "The agent did not answer.",
@@ -288,7 +288,7 @@
   "connect": {
     "viewLogs": "View logs",
     "logTitle": "What each panel answered",
-    "logDescription": "{brand} asks both products in turn. Neither one recognised this address.",
+    "logDescription": "{brand} asks both products in turn. Neither one recognized this address.",
     "addThis": "Add this {unit, select, organization {organization} other {team}}",
     "continueWith": "{unit, select, organization {{count, plural, one {Continue with # organization} other {Continue with # organizations}}} other {{count, plural, one {Continue with # team} other {Continue with # teams}}}}",
     "lead": "Nothing is written on either side until you have seen what would come over.",
@@ -324,7 +324,7 @@
     "undoingTitle": "Undoing the migration",
     "runningTitle": "Migration in progress",
     "waitingTitle": "Waiting to start",
-    "undoingLead": "{brand} is removing everything this migration created and taking its server agent back off the machines it was reading. Nothing is left half moved.",
+    "undoingLead": "{brand} is removing everything this migration created, and its server agent from the machines it was reading. Nothing is left half moved.",
     "runningTakeoverLead": "{brand} is doing this on the server. Reload this page any time to come back to it.",
     "runningLead": "{brand} is doing this on the server. Close the page if you like - the chip in the header brings you back.",
     "waitingLead": "{brand} has not started this migration yet. It starts on its own within a minute or two. Stop it if you would rather start again.",
@@ -335,7 +335,7 @@
     "stop": "Stop",
     "stopTitle": "Stop the migration and undo it?",
     "stopConfirm": "Stop and undo",
-    "stopBody": "{brand} undoes this migration and takes its server agent back off the machines it was reading. <strong>There is no half-migrated state to keep.</strong>",
+    "stopBody": "{brand} undoes this migration and removes its server agent from the machines it was reading. <strong>There is no half-migrated state to keep.</strong>",
     "stopConsequence": "Every app, database and project it created here is removed with its data, and anything it stopped on {panel} is started again.",
     "showLog": "Show log",
     "runningFor": "Running for {time}",
@@ -362,13 +362,13 @@
     "nothingSelected": "Nothing is selected, so there is nothing to migrate.",
     "startFailed": "{brand} could not start the migration.",
     "teamFailed": "{brand} could not create the team.",
-    "stopped": "The migration was stopped. Its report is under History"
+    "stopped": "The migration was stopped. Its report is under Past migrations."
   },
   "wizard": {
     "startingTitle": "The migration is starting",
     "leaveTitle": "Leave the migration?",
-    "startingBody": "Nothing is written down until it has started. Leaving now can lose what you chose.",
-    "leaveBody": "{brand} takes its server agent back off the machines it installed one on if you do not come back within ten minutes.",
+    "startingBody": "Nothing is saved until it has started. If you leave now, you may lose what you chose.",
+    "leaveBody": "If you do not come back within ten minutes, {brand} removes its server agent from the machines it installed one on.",
     "leave": "Leave anyway",
     "stay": "Stay on this page"
   }

@@ -22,7 +22,7 @@
   "saveMetrics": {
     "label": "Save metrics on server",
     "options": "Monitoring options",
-    "hint": "Charts survive a reload. Off, they start empty every time.",
+    "hint": "Keeps the charts when you reload the page. When off, they start empty every time.",
     "requires": "Requires the {permission} permission"
   },
   "picker": {
@@ -93,8 +93,8 @@
   "fleet": {
     "server": "Server",
     "agentOutdated": "Agent outdated",
-    "dockerStatsTip": "This server samples through docker stats, which costs it more CPU. {brand}'s next update of it usually switches that back.",
-    "dockerStatsLabel": "Sampling through docker stats, the slower path",
+    "dockerStatsTip": "This server measures usage through docker stats, which takes more CPU. {brand}'s next update of the server usually fixes that.",
+    "dockerStatsLabel": "Measuring through docker stats, the slower way",
     "cpuTrend": "{name} CPU trend"
   },
   "container": {
@@ -114,7 +114,7 @@
       "offline": "The machine is off or lost its internet. Start or reconnect it: it comes back on its own.",
       "disk": "An admin opens the server, picks <strong>Disk</strong> and clicks <strong>Clean up</strong>. Still full? Remove data you no longer need, or grow the disk.",
       "memory": "Open the server and pick <strong>Memory</strong> to find the app. Give it a memory limit, move it to another server, or add memory.",
-      "cpu": "A build keeps it busy for a minute. If it lasts, open the server and pick <strong>CPU</strong> to find the app, then limit or move it."
+      "cpu": "A build can keep a server busy for a minute. If it lasts, open the server and pick <strong>CPU</strong> to find the app, then limit or move it."
     },
     "problems": {
       "offline": "{name} is offline",
@@ -133,13 +133,13 @@
   "page": {
     "title": "Monitoring",
     "description": "Real-time CPU, memory, disk and network across your servers.",
-    "outsideDescription": "Your role reaches part of this team. The hosts belong to the whole of it."
+    "outsideDescription": "Your role gives access to only part of this team. Servers are shared by the whole team, so you can't see them here."
   },
   "dashboard": {
     "noServersTitle": "No servers yet",
     "noServers": "Add a server to start seeing live CPU, memory, disk and network.",
     "noLiveTitle": "No live metrics",
-    "provisioning": "This server is still provisioning. Metrics appear once its server agent is online.",
+    "provisioning": "This server is still being set up. Metrics appear once its server agent is online.",
     "nothingYet": "Nothing has arrived from this server yet. Metrics appear as soon as it starts reporting.",
     "upDays": "{count, plural, one {Up for # day} other {Up for # days}}",
     "upHours": "{count, plural, one {Up for # hour} other {Up for # hours}}",
@@ -219,7 +219,7 @@
     "dateTitle": "Date: {summary}",
     "loadMore": "Load more",
     "summary": {
-      "empty": "Nothing happened in this window.",
+      "empty": "Nothing happened in this period.",
       "events": "Events",
       "people": "People",
       "showLess": "Show less",
@@ -229,7 +229,7 @@
     "description": "A log of everything happening across your workspace.",
     "noMatchTitle": "No matching activity",
     "noneTitle": "No activity yet",
-    "noMatch": "No one did any of that in this window. Widen the filters to see more.",
+    "noMatch": "Nothing like that happened in this period. Widen the filters to see more.",
     "none": "As you deploy apps, manage databases and invite members, everything will show up here.",
     "types": {
       "deployment": "Deployments",

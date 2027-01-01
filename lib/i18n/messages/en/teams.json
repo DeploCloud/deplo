@@ -75,7 +75,7 @@
       "closing": "Team closes on {date}",
       "cancelCloseTitle": "Keep {team}?",
       "cancelCloseDescription": "Nothing is deleted. The team stays suspended until you reactivate it.",
-      "closeCancelled": "Closure cancelled",
+      "closeCancelled": "Closure canceled",
       "apps": "Apps",
       "pendingStops": "Not stopped yet: {names}. {brand} keeps trying.",
       "appsDialog": {
@@ -103,7 +103,7 @@
         "closing": "App closes on {date}",
         "cancelCloseTitle": "Keep {app}?",
         "cancelCloseDescription": "Nothing is deleted. The App stays suspended until you reactivate it.",
-        "closeCancelled": "Closure cancelled"
+        "closeCancelled": "Closure canceled"
       },
       "ceiling": {
         "title": "Permissions for {team}",
@@ -171,7 +171,7 @@
         "close": "Close port 25",
         "opened": "The Apps of {team} can send mail on port 25.",
         "closed": "The Apps of {team} cannot send mail on port 25 anymore.",
-        "notApplied": "Not changed yet on {servers}: each one takes it when it next connects, or at the next deploy there."
+        "notApplied": "Not changed yet on {servers}: the change applies when each one connects again, or at the next deploy there."
       }
     }
   },

@@ -235,7 +235,7 @@ test("timeout x attempts is clamped to 24 hours", async () => {
           maxAttempts: 4,
         }),
       ),
-    /Lower the timeout or the retries/,
+    /Lower the timeout or the attempts/,
   );
   await asOwner(() =>
     crons.createCronJob("app", "prj_1", {
@@ -254,7 +254,7 @@ test("the clamp reads the STORED value when only one side is edited", async () =
   );
   await assert.rejects(
     () => asOwner(() => crons.updateCronJob(job.id, { maxAttempts: 3 })),
-    /Lower the timeout or the retries/,
+    /Lower the timeout or the attempts/,
   );
   await asOwner(() => crons.updateCronJob(job.id, { maxAttempts: 2 }));
 });
@@ -553,7 +553,7 @@ test("a schedule that never comes up is refused", async () => {
         schedule: "0 0 31 2 *",
       }),
     ),
-    /never comes up/,
+    /would never run/,
   );
   const job = await asOwner(() =>
     crons.createCronJob("app", "prj_1", {

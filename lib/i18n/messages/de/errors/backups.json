@@ -2,7 +2,7 @@
   "notFound": "Backup nicht gefunden",
   "runNotFound": "Backup-Lauf nicht gefunden",
   "nameRequired": "Der Name ist erforderlich",
-  "destinationRequired": "Wähle ein Ziel",
+  "destinationRequired": "Wähle ein Ziel aus",
   "databaseRequired": "Wähle eine Datenbank, die gesichert werden soll",
   "appRequired": "Wähle eine App, die gesichert werden soll",
   "stillRunning": "Dieses Backup läuft noch - warte, bis es fertig ist",
@@ -14,15 +14,15 @@
   "noServerReaches": "Kein Server dieser Instanz erreicht das Ziel, in dem dieses Backup liegt",
   "fileNotDeleted": "Die Backup-Datei konnte nicht gelöscht werden.",
   "artifactsNotDeleted": "{count, plural, one {# Backup-Datei konnte} other {# Backup-Dateien konnten}} nicht gelöscht werden.",
-  "targetNotDeleted": "Nicht jedes Backup konnte gelöscht werden (fehlgeschlagen bei {count, plural, one {# Ziel} other {# Zielen}}). {kind, select, app {Die App} other {Die Datenbank}} wurde nicht gelöscht - prüfe, ob das Ziel erreichbar ist, und versuch es erneut.",
+  "targetNotDeleted": "Nicht jedes Backup konnte gelöscht werden (fehlgeschlagen bei {count, plural, one {# Ziel} other {# Zielen}}). {kind, select, app {Die App} other {Die Datenbank}} wurde nicht gelöscht - prüfe, ob das Ziel erreichbar ist, und versuche es erneut.",
   "schedule": {
-    "invalid": "\"{cron}\" ist kein gültiger Cron-Ausdruck. Verwende 5 Felder - Minute Stunde Tag Monat Wochentag - zum Beispiel \"{example}\" für täglich um 03:00 UTC.",
-    "tooFrequent": "Ein Backup kann höchstens alle 15 Minuten laufen - wähle bestimmte Minuten, zum Beispiel \"0,30 * * * *\".",
-    "timezone": "\"{timezone}\" ist keine Zeitzone, die {brand} kennt"
+    "invalid": "„{cron}“ ist kein gültiger Cron-Ausdruck. Verwende 5 Felder - Minute Stunde Tag Monat Wochentag - zum Beispiel „{example}“ für täglich um 03:00 UTC.",
+    "tooFrequent": "Ein Backup kann höchstens alle 15 Minuten laufen - wähle bestimmte Minuten, zum Beispiel „0,30 * * * *“.",
+    "timezone": "„{timezone}“ ist keine Zeitzone, die {brand} kennt"
   },
   "restore": {
     "running": "Für {kind, select, app {diese App} other {diese Datenbank}} läuft bereits eine Wiederherstellung - warte, bis sie fertig ist",
-    "busy": "{kind, select, app {Diese App} other {Diese Datenbank}} ist mit einem Deployment, einem Umzug oder einer anderen Änderung beschäftigt - versuch es erneut, wenn das vorbei ist",
+    "busy": "{kind, select, app {Diese App} other {Diese Datenbank}} ist mit einem Deployment, einem Umzug oder einer anderen Änderung beschäftigt - versuche es erneut, wenn das vorbei ist",
     "neverDeployed": "Diese App wurde auf ihrem Server noch nie deployt, daher gibt es noch kein Ziel für die Wiederherstellung. Deploye sie einmal und stelle das Backup dann darüber wieder her."
   },
   "artifact": {
@@ -55,11 +55,11 @@
     "filesNotDeleted": "{count, plural, one {# Backup-Datei konnte} other {# Backup-Dateien konnten}} nicht gelöscht werden. Das Ziel wurde nicht entfernt.",
     "s3Args": {
       "tooMany": "Das sind {count} Flags - {max} ist das Maximum für ein Ziel.",
-      "tooLong": "Das Argument, das mit \"{start}\" beginnt, ist länger als {max} Zeichen.",
-      "notPlain": "\"{token}\" ist kein einfaches Flag. Schreib jedes einzeln als --flag=value, ohne Anführungszeichen und ohne Shell-Syntax.",
-      "noValue": "\"{token}\" braucht einen Wert, etwa {token}=true.",
-      "unknown": "{brand} kennt \"{name}\" nicht. Die Flags, die es anwendet, sind: {allowed}.",
-      "notBoolean": "\"{name}\" nimmt true oder false, nicht \"{value}\"."
+      "tooLong": "Das Argument, das mit „{start}“ beginnt, ist länger als {max} Zeichen.",
+      "notPlain": "„{token}“ ist kein einfaches Flag. Schreib jedes einzeln als --flag=value, ohne Anführungszeichen und ohne Shell-Syntax.",
+      "noValue": "„{token}“ braucht einen Wert, etwa {token}=true.",
+      "unknown": "{brand} kennt „{name}“ nicht. Die Flags, die es anwendet, sind: {allowed}.",
+      "notBoolean": "„{name}“ nimmt true oder false, nicht „{value}“."
     }
   }
 }

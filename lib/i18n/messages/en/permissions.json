@@ -1,7 +1,7 @@
 {
   "picker": {
     "title": "Permissions",
-    "hint": "Every action {brand} can gate, one permission each. Tick exactly what this role should be able to do - search by what you want it to reach.",
+    "hint": "Every action {brand} can restrict, one permission each. Tick exactly what this role should be able to do - search by what you want it to work with.",
     "granted": "{granted} of {total} granted",
     "clearAll": "Clear all",
     "search": "Search permissions",
@@ -10,7 +10,7 @@
     "selectAll": "Select all",
     "unselectAll": "Unselect all",
     "outOfReach": "Out of reach",
-    "instanceOnly": "Works in every team: an instance admin gives it person by person, under Settings > Users.",
+    "instanceOnly": "Works in every team: an instance admin gives it person by person, in Settings → Users.",
     "sensitive": "Sensitive permission",
     "sensitiveTip": "Sensitive: this one can destroy data or hand over access. Give it deliberately.",
     "alwaysGranted": "Always granted",
@@ -26,7 +26,7 @@
   "categories": {
     "apps": {
       "label": "Apps",
-      "description": "Creating, shipping and running the team's apps."
+      "description": "Creating, deploying and running the team's apps."
     },
     "app-config": {
       "label": "App configuration",
@@ -34,7 +34,7 @@
     },
     "organization": {
       "label": "Folders & projects",
-      "description": "How the overview is organised."
+      "description": "How the overview is organized."
     },
     "databases": {
       "label": "Databases",
@@ -50,7 +50,7 @@
     },
     "observability": {
       "label": "Logs & monitoring",
-      "description": "Seeing what the team's workloads are doing."
+      "description": "Seeing what the team's apps and databases are doing."
     },
     "team": {
       "label": "Team administration",
@@ -125,7 +125,7 @@
     },
     "manage_basic_auth": {
       "label": "Manage HTTP basic auth",
-      "description": "Put an app behind a username and password at the edge.",
+      "description": "Ask for a username and password before an app opens.",
       "keywords": "password protect access login gate"
     },
     "manage_env": {
@@ -160,12 +160,12 @@
     },
     "organize_projects": {
       "label": "Organize projects",
-      "description": "Rename projects and change their colour.",
+      "description": "Rename projects and change their color.",
       "keywords": "rename colour color"
     },
     "delete_projects": {
       "label": "Delete projects",
-      "description": "Remove a project and everything scoped to its environments.",
+      "description": "Remove a project with its environments and their shared variables.",
       "keywords": "remove destroy"
     },
     "manage_environments": {
@@ -175,7 +175,7 @@
     },
     "create_databases": {
       "label": "Create databases",
-      "description": "Provision a new managed database on one of the servers.",
+      "description": "Create a new managed database on one of the servers.",
       "keywords": "new postgres mysql redis mongo provision"
     },
     "configure_databases": {
@@ -205,7 +205,7 @@
     },
     "manage_backups": {
       "label": "Manage backups",
-      "description": "Create, edit, disable and run backup schedules on demand.",
+      "description": "Create, edit and disable backup schedules, and run a backup on demand.",
       "keywords": "schedule dump snapshot cron run"
     },
     "restore_backups": {
@@ -215,7 +215,7 @@
     },
     "delete_backups": {
       "label": "Delete backups",
-      "description": "Permanently delete a single backup, removing the file it was restored from.",
+      "description": "Permanently delete a single backup and its file, so it can't be restored anymore.",
       "keywords": "remove artifact purge prune erase restore point"
     },
     "manage_backup_destinations": {
@@ -230,7 +230,7 @@
     },
     "manage_git": {
       "label": "Manage Git connections",
-      "description": "Connect and disconnect the team's GitHub apps.",
+      "description": "Connect and disconnect the team's Git providers.",
       "keywords": "github repository connect oauth"
     },
     "manage_tokens": {

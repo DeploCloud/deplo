@@ -13,7 +13,7 @@
     "lead": "Paste the move code it shows. Nothing moves until you start.",
     "addressInfo": "Its https address: a move carries every secret, so it never runs over plain http.",
     "address": "Old {brand} address",
-    "codeInfo": "On the old {brand}: Settings, Migrations, then Move this {brand} to another machine.",
+    "codeInfo": "On the old {brand}: Settings → Platform → Migrations, then Between {brand}, This {brand} to another {brand}.",
     "code": "Move code",
     "connect": "Connect"
   },
@@ -33,8 +33,8 @@
     "cancelCopyConsequence": "The copy stops where it is and has to start over with a new code.",
     "cancelCode": "Cancel move code",
     "cancelCopy": "Cancel copy",
-    "codeCancelled": "Move code cancelled",
-    "copyCancelled": "Copy cancelled",
+    "codeCancelled": "Move code canceled",
+    "copyCancelled": "Copy canceled",
     "status": {
       "incoming": "Not while another {brand} is moving here.",
       "idle": "Create a move code, then paste it on the new {brand}.",
@@ -42,7 +42,7 @@
       "shownOnce": "Paste this code on the new {brand}. It is shown only once.",
       "waiting": "A move code is waiting for the new {brand}.",
       "bound": "Connected from <peer></peer>. Start the copy there.",
-      "copying": "Copying to <peer></peer>. Apps with data pause briefly while theirs is copied.",
+      "copying": "Copying to <peer></peer>. Apps that have data pause briefly while it is copied.",
       "done": "Copied to <peer></peer>.",
       "expiresIn": "Expires in {minutes} min.",
       "expired": "Expired."
@@ -85,12 +85,12 @@
       "deploying": "Moving {brand}",
       "failed": "The move stopped",
       "done": "Moved",
-      "cancelled": "Move cancelled"
+      "cancelled": "Move canceled"
     },
     "lead": {
       "done": "Everything from <peer></peer> runs here now. The old {brand} keeps running too, until you retire it.",
       "cancelled": "Nothing was moved from <peer></peer>, and it kept running.",
-      "failed": "From <peer></peer>. Nothing is lost: fix what it says, then try again.",
+      "failed": "From <peer></peer>. Nothing is lost: fix the problem it reports, then try again.",
       "connected": "From <peer></peer>. It has not started yet.",
       "deploying": "From <peer></peer>. Apps here may restart while their data copies.",
       "copying": "From <peer></peer>. You can close this page: the move keeps going."

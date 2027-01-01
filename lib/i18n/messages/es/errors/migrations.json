@@ -1,10 +1,10 @@
 {
   "notFound": "Migración no encontrada",
   "alreadyRunning": "{actor} ya tiene una migración en curso en este equipo. Espera a que termine, o detenla desde Configuración → Plataforma → Migraciones.",
-  "alreadyReverted": "Esta importación ya se deshizo.",
+  "alreadyReverted": "Esta migración ya se deshizo.",
   "privateAddress": "Solo un administrador de la instancia puede apuntar {brand} a una dirección privada",
   "apiKeyMissing": "Pega la clave de API del panel",
-  "runNotInTeam": "Esa ejecución de importación no pertenece a este equipo.",
+  "runNotInTeam": "Esa migración no pertenece a este equipo.",
   "projectGone": "Ese proyecto ya no está en la instancia de origen.",
   "serverNotInTeam": "Ese servidor no está disponible para este equipo.",
   "panelSilent": "{panel} no respondió por {service} esta vez. No se copió nada y aquí no cambió nada: vuelve a ejecutar la copia.",
@@ -17,7 +17,7 @@
     "liveCopyDeploOnly": "Una copia que mantiene el origen funcionando solo se ofrece al trasladarse desde otro {brand}.",
     "queuedNothingSelected": "Un equipo en cola no tiene nada seleccionado para migrar.",
     "cannotCreateProjects": "No puedes crear Projects en uno de los equipos elegidos.",
-    "queuedTeamName": "Un equipo en cola necesita un nombre con el que importarse."
+    "queuedTeamName": "Pon un nombre al equipo nuevo de una migración en cola."
   },
   "source": {
     "cannotMove": "No puedes mover una fuente de migración fuera de ese equipo.",
@@ -38,7 +38,7 @@
   "deplo": {
     "serviceGone": "Ese servicio ya no está en el {brand} desde el que te trasladas.",
     "cannotStop": "Este token no puede detener lo que movería (le falta {missing, select, apps {Iniciar y detener Apps} databases {Iniciar y detener bases de datos} other {Iniciar y detener Apps e Iniciar y detener bases de datos}}), y la copia detiene cada servicio antes de leer sus datos. {recipe}",
-    "tokenRecipe": "Crea uno en ese {brand} en Configuración, Tokens de API, limitado al equipo que trasladas, con Revelar valores secretos, Iniciar y detener Apps e Iniciar y detener bases de datos.",
+    "tokenRecipe": "Crea uno en ese {brand} en Configuración → Tokens de API, limitado al equipo que trasladas, con Revelar valores secretos, Iniciar y detener Apps e Iniciar y detener bases de datos.",
     "tokenRefused": "Ese {brand} rechazó el token. Puede haber caducado o haber sido revocado. {recipe}",
     "tokenRefusedSaid": "Ese {brand} rechazó el token ({said}). Puede haber caducado o haber sido revocado. {recipe}",
     "answered": "Ese {brand} respondió {status}",

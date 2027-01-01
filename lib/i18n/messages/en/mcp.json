@@ -75,7 +75,7 @@
   "discard": {
     "title": "Go back and delete this token?",
     "body": "The token is shown only once, so going back <strong>deletes it</strong>.",
-    "consequence": "An agent you already gave it to stops working. Create token makes a new one.",
+    "consequence": "An agent that already has it stops working. Create token makes a new one.",
     "confirm": "Delete and go back",
     "done": "Token deleted"
   },
@@ -125,11 +125,11 @@
     "permissionsTitle": "What {agent} may do",
     "permissionsTitleAny": "What this agent may do",
     "permissionsLead": "Start from a template, then tick exactly what it needs.",
-    "templateInfo": "A starting set you can then adjust. Custom appears once the ticks stop matching one.",
+    "templateInfo": "A starting set you can then adjust. Custom appears when your selection no longer matches a template.",
     "permissionsHint": "Tick exactly what this agent should be able to do. A secret can never be read over MCP, whatever is ticked here.",
     "accessTitle": "What {agent} can reach",
     "accessTitleAny": "What this agent can reach",
     "accessBody": "<strong>Nothing ticked means every team</strong> you can connect agents to. Tick one to limit it.",
-    "accessInfo": "Where this agent may work. Nothing ticked is every team you can connect agents to; a tick limits it to that."
+    "accessInfo": "Where this agent may work. Nothing ticked means every team you can connect agents to; ticking something limits it to that."
   }
 }

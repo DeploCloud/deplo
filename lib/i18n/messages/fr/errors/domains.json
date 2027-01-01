@@ -1,14 +1,14 @@
 {
   "nameInvalid": "Saisissez un nom de domaine valide",
   "alreadyAdded": "Domaine déjà ajouté",
-  "pathAlreadyAdded": "Domaine + chemin déjà ajoutés",
+  "pathAlreadyAdded": "Ce domaine est déjà ajouté avec ce chemin",
   "portRequired": "Le port de l'App est obligatoire",
   "dnsMisconfigured": "Le DNS de ce domaine est mal configuré - corrigez son DNS et vérifiez-le à nouveau avant d'en faire le domaine principal.",
-  "redirectsElsewhere": "{name} redirige vers {target}, il ne peut donc pas être l'hôte canonique - inversez plutôt la redirection depuis {target}.",
+  "redirectsElsewhere": "{name} redirige vers {target}, il ne peut donc pas être le domaine principal - modifiez plutôt la redirection sur {target}.",
   "route": {
-    "containerRequired": "Choisissez le service vers lequel ce domaine mène",
-    "containerUnsupported": "Choisir un service n'est possible que pour les stacks compose - une App à image unique en a exactement un, utilisez donc le champ Port de l'App.",
-    "containerMissing": "Aucun service nommé « {service} » dans le fichier compose",
+    "containerRequired": "Choisissez le service auquel mène ce domaine",
+    "containerUnsupported": "Choisir un service n'est possible que pour les stacks compose : une App à image unique en a exactement un, utilisez donc le champ Port de l'App.",
+    "containerMissing": "Aucun service nommé « {service} » dans le fichier compose",
     "middlewareInvalid": "Nom de middleware invalide : {name}",
     "originInvalid": "« {origin} » n'est pas une origine - écrivez-la sous la forme https://app.acme.com, sans chemin.",
     "originsTooMany": "Au maximum {max} origines autorisées par domaine."

@@ -11,7 +11,7 @@
     "linkTooLarge": "{file} es demasiado grande ({max} KiB como máximo).",
     "linkRedirects": "{file} tiene demasiadas redirecciones.",
     "linkMissing": "{host} no tiene ningún archivo en esta dirección.",
-    "linkNoServices": "Este archivo no es un archivo Compose: no tiene servicios.",
+    "linkNoServices": "Este archivo no es un archivo compose: no tiene servicios.",
     "linkBuilds": "El servicio \"{service}\" se compila desde el código fuente y necesita el repositorio. Haz deploy del repositorio desde Git."
   },
   "nameClash": {
@@ -29,7 +29,7 @@
   "panel": {
     "domainMissing": "Se necesita un dominio para publicar el panel de {brand}",
     "backupEmpty": "La dirección de respaldo del panel no puede estar vacía",
-    "invalidHostname": "\"{host}\" no es un nombre de host válido",
+    "invalidHostname": "\"{host}\" no es un hostname válido",
     "noTarget": "{brand} no sabe adónde debe dirigir el proxy para el panel en este servidor"
   },
   "proxy": {

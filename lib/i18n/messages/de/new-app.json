@@ -82,7 +82,7 @@
   },
   "details": {
     "deployFrom": "Aus {source} deployen",
-    "hostAccess": "Dieser Stack greift auf den Server selbst zu und braucht daher die Berechtigung für Host-Zugriff.",
+    "hostAccess": "Dieser Stack greift auf den Server selbst zu und braucht daher die Berechtigung „Serverordner einbinden“.",
     "templateIntro": "{brand} richtet sie auf deinem Server ein und gibt ihr eine Adresse.",
     "skeletonName": "App-Name",
     "skeletonDescription": "Was diese App tut und wofür man sie nutzt, in einer kurzen Zeile schlichten Textes.",
@@ -101,7 +101,7 @@
     "detectionPaused": "Die Erkennung läuft um {time} weiter, das GitHub-Limit ist aufgebraucht.",
     "buildCommand": "Build-Befehl",
     "buildCommandInfo": "Wird ausgeführt, um die App zu kompilieren. Leer lassen, dann ermittelt ihn der Builder.",
-    "startCommand": "Deploy-Befehl",
+    "startCommand": "Startbefehl",
     "startCommandInfo": "Wird ausgeführt, um deine App zu starten. Leer lassen, dann ermittelt ihn der Builder.",
     "detectedAtBuild": "Beim Build erkannt",
     "autoDeploy": "Automatische Deployments",
@@ -109,7 +109,7 @@
   },
   "advanced": {
     "deployTo": "Deployen auf",
-    "selectServer": "Server wählen",
+    "selectServer": "Server auswählen",
     "envNone": "Noch keine",
     "envCount": "{typed} eingegeben, {shared} geteilt",
     "editVariables": "Variablen bearbeiten",
@@ -155,7 +155,7 @@
   },
   "nameClash": {
     "title": "Namen bereits vergeben",
-    "description": "<strong>{owners}</strong> antwortet hier schon auf diese Namen, und ein Netzwerk kann nicht zweimal auf einen Namen antworten.",
+    "description": "<strong>{owners}</strong> nutzt diese Namen hier schon, und in einem Netzwerk kann jeder Name nur einmal vorkommen.",
     "becomes": "wird zu",
     "hint": "Alles im Stack, das einen umbenannten Dienst nutzte, folgt ihm. Lieber eigene Namen? Brich ab und bearbeite den Stack unter Erweitert.",
     "rename": "Umbenennen und deployen"
@@ -318,7 +318,7 @@
     "detected": "{count, plural, one {Neues Repository erkannt} other {Neue Repositorys erkannt}}",
     "hide": "{count, plural, one {Dieses Repository ausblenden} other {Diese Repositorys ausblenden}}",
     "stop": "Keine Repositorys mehr vorschlagen",
-    "stopped": "Vorschläge sind aus. Schalte sie unter Einstellungen, Git wieder ein.",
+    "stopped": "Vorschläge sind ausgeschaltet. Schalte sie unter Einstellungen → Git wieder ein.",
     "emptyTitle": "Keine neuen Repositorys",
     "emptyDescription": "Hier erscheinen Repositorys, die in der letzten Woche erstellt wurden.",
     "created": "Erstellt {time} · {branch}"
@@ -330,7 +330,7 @@
   },
   "upload": {
     "art": "Ein Archiv, das in eine offene Schale fällt",
-    "saved": "Archiv gespeichert - klicke auf Speichern und deployen, um es zu deployen",
+    "saved": "Archiv gespeichert - klicke auf „Deployen“, um es online zu stellen",
     "failed": "Upload fehlgeschlagen",
     "uploaded": "{size} · hochgeladen {time}",
     "ready": "{size} · bereit zum Deployen",

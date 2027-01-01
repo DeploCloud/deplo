@@ -26,7 +26,7 @@
     "credentials": "La dirección del panel no puede llevar un usuario ni una contraseña",
     "path": "La dirección del panel es un host, sin una ruta detrás",
     "ip": "La dirección del panel es un nombre de dominio, no una dirección IP. {brand} genera uno por ti si no tienes ninguno.",
-    "hostname": "\"{host}\" no es un nombre de host válido"
+    "hostname": "\"{host}\" no es un hostname válido"
   },
   "panel": {
     "notRouted": "Este panel no se sirve a través de un proxy que gestione {brand}. Dale primero una dirección con dominio, aquí arriba.",

@@ -71,7 +71,7 @@
       "console": "Konsole",
       "appLogs": "Laufzeit- & Build-Logs",
       "liveUsage": "Ressourcennutzung live",
-      "backups": "Backups & Wiederherstellung",
+      "backups": "Backups und Wiederherstellung",
       "whoChanged": "Wer was wann geändert hat",
       "appSettings": "App-Einstellungen",
       "toAppOverview": "Zurück zur App-Übersicht",
@@ -209,7 +209,7 @@
   "resize": "Breite der Seitenleiste ändern",
   "tips": {
     "twoFactor": {
-      "title": "Zwei-Faktor einschalten",
+      "title": "2FA aktivieren",
       "description": "Ein Code von deinem Handy zusätzlich zum Passwort, damit ein gestohlenes nicht reicht.",
       "cta": "Einrichten"
     },
@@ -263,15 +263,15 @@
   },
   "migrationNotice": {
     "title": "Wird noch von einer Migration übernommen",
-    "description": "Hier lässt sich nichts ändern, bis der Lauf fertig ist, unter Einstellungen → Plattform → Migrationen."
+    "description": "Hier lässt sich nichts ändern, bis die Migration fertig ist. Verfolge sie unter Einstellungen → Plattform → Migrationen."
   },
   "migration": {
     "waiting": "Migration wartet",
     "step": "Migration {step}/{total}",
     "running": "Migration läuft",
-    "notPicked": "Das Panel hat diese Migration noch nicht übernommen. Sie startet von selbst in ein bis zwei Minuten.",
+    "notPicked": "{brand} hat diese Migration noch nicht gestartet. Sie startet von selbst in ein bis zwei Minuten.",
     "copying": "Daten werden kopiert: {step}",
-    "importing": "Import: {step}",
+    "importing": "Import läuft: {step}",
     "bringing": "{actor} migriert eine Plattform in dieses Team.",
     "finished": "Migration abgeschlossen",
     "openReport": "{counts} Öffne den Bericht; beim Schließen verschwindet dieser Hinweis."

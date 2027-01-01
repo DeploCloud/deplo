@@ -5,7 +5,7 @@
   "uploadRunning": "Un téléversement est déjà en cours - attendez qu'il se termine",
   "unsupportedArchive": "Archive non prise en charge : utilisez .tar.gz, .tgz, .tar ou .zip",
   "archiveTooLarge": "Archive trop volumineuse",
-  "uploadFailed": "Échec du téléversement",
+  "uploadFailed": "Le téléversement a échoué",
   "emptyArchive": "Archive vide",
   "invalidBody": "Corps de la requête invalide",
   "missingSession": "sessionId manquant",

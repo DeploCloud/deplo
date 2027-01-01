@@ -3,7 +3,7 @@
   "optional": "(optional)",
   "page": {
     "metaTitle": "App domains",
-    "noGeneratedAddress": "No generated address here: {brand} doesn’t know this server’s address. An admin can set it in the server’s settings.",
+    "noGeneratedAddress": "No generated address here: {brand} doesn't know this server's address. An admin can set it in the server's settings.",
     "emptyTitle": "No domains",
     "emptyDescription": "Add a custom domain to this app."
   },
@@ -114,20 +114,20 @@
     "verified": "Domain verified - routing is live",
     "reapplied": "Routing re-applied - its DNS answers with your proxy",
     "verifyCloudflare": "Cloudflare is proxying this domain. Make sure its record points at this server.",
-    "verifyMisconfigured": "This domain’s DNS points at another address - see the hint on its row",
-    "verifyPending": "No DNS record found yet - it’s re-checked automatically",
+    "verifyMisconfigured": "This domain's DNS points at another address - see the hint on its row",
+    "verifyPending": "No DNS record found yet - it's re-checked automatically",
     "keepsAnswering": "It keeps answering meanwhile.",
     "whatToDo": "What to do",
     "stray": "Its <b>{type} record</b> points at <mono>{address}</mono>, not this server.",
     "strayPointAt": "Point it at",
     "strayRemove": "Remove it, or point it at this server.",
     "strayOrRemove": "or remove it.",
-    "notResolving": "This domain doesn’t resolve yet.",
-    "notPointing": "This domain’s DNS doesn’t point here.",
+    "notResolving": "This domain doesn't resolve yet.",
+    "notPointing": "This domain's DNS doesn't point here.",
     "addRecord": "Add an <b>{type} record</b> for <mono>{name}</mono> →",
     "andRecord": "and an <b>{type} record</b> →",
-    "theServer": "- the server this app runs on. It’s re-checked automatically.",
-    "pointA": "Point its <b>A record</b> (and AAAA for IPv6) at the server this app is deployed on. It’s re-checked automatically.",
+    "theServer": "- the server this app runs on. It's re-checked automatically.",
+    "pointA": "Point its <b>A record</b> (and AAAA for IPv6) at the server this app is deployed on. It's re-checked automatically.",
     "orBehindProxy": "Or turn on <b>Behind a proxy</b> if a CDN or another proxy answers for it.",
     "notSet": "Not set",
     "composeService": "Service “{service}” of this app",
@@ -136,7 +136,7 @@
     "verifyAria": "Verify {name}",
     "edit": "Edit",
     "remove": "Remove",
-    "makeCanonical": "Make this the canonical host",
+    "makeCanonical": "Make this the primary domain",
     "setPrimaryAria": "Set {name} as primary",
     "removeTip": "Remove this domain",
     "removeAria": "Remove {name}",
@@ -154,11 +154,11 @@
   "routing": {
     "noContainer": "This domain doesn't name a service, so nothing serves it. Edit the domain to pick one.",
     "reserved": "“{service}” is a name {brand}'s own network uses, so nothing serves this domain. Rename the service in the compose file, or point this domain at another one.",
-    "missing": "This app has no service “{service}” any more, so nothing serves this domain. Edit the domain to pick one."
+    "missing": "This app no longer has a service “{service}”, so nothing serves this domain. Edit the domain to pick one."
   },
   "badges": {
     "primary": "Primary",
-    "redirectTip": "Answers a permanent redirect (301) to {target}. Edit {target} to change or remove the pair.",
+    "redirectTip": "Answers a permanent redirect (301) to {target}. Edit {target} to change or remove the redirect.",
     "tunnelTip": "Cloudflare serves it, HTTPS included. To turn the tunnel off, remove the domain and add it again.",
     "serverCertificate": "Server certificate",
     "path": "path {path}",
@@ -166,13 +166,13 @@
   },
   "dnsCheck": {
     "verified": "{name} verified - routing is live",
-    "proxied": "{name} is proxied through Cloudflare - routed, but {brand} can’t confirm it reaches this app",
+    "proxied": "{name} is proxied through Cloudflare - routed, but {brand} can't confirm it reaches this app",
     "waiting": "Waiting for DNS",
     "waitingAuto": "Waiting for DNS - checked automatically",
     "pointHere": "Point it at this server.",
     "pointHereRecords": "Point it at this server: <records></records>.",
     "cachesForget": "Caches forget {name}'s old record",
-    "hitVerify": "Hit Verify once the record is in place.",
+    "hitVerify": "Once the record is in place, check the domain again.",
     "onItsOwn": "It starts routing on its own once the record is in place.",
     "automatic": "Checked automatically, at the domain's own name servers."
   },
@@ -181,14 +181,14 @@
   },
   "imported": {
     "title": "This app answers on a new address",
-    "body": "{count, plural, one {The address this app used before could not come across, so {brand} gave it one of its own with the same routes.} other {The addresses this app used before could not come across, so {brand} gave it ones of its own with the same routes.}}"
+    "body": "{count, plural, one {The address this app used before could not be moved here, so {brand} gave it a new one with the same routes.} other {The addresses this app used before could not be moved here, so {brand} gave it new ones with the same routes.}}"
   },
   "autoDns": {
     "manages": "{brand} manages the DNS record in <mono>{zone}</mono>.",
     "tunnel": "Use Cloudflare Tunnel",
     "tunnelInfo": "Cloudflare reaches this server over a connection it opens: no port to open, HTTPS included. The first one restarts the server's proxy briefly.",
     "proxy": "Proxy through Cloudflare",
-    "proxyInfo": "Visitors reach Cloudflare first, which hides this server's address. Off, the record points straight at the server."
+    "proxyInfo": "Visitors reach Cloudflare first, which hides this server's address. When it is off, the record points straight at the server."
   },
   "cloudflareNote": {
     "title": "Cloudflare detected",
@@ -222,7 +222,7 @@
     "noTeams": "You don't manage domains in any team.",
     "noMatch": "No team matches your search.",
     "shared": "Anyone in these teams can use it",
-    "sharedInfo": "Off, only you get automatic DNS. On, every member of these teams who can add domains does too, with your API token.",
+    "sharedInfo": "When it is off, only you get automatic DNS. When it is on, every member of these teams who can add domains does too, with your API token.",
     "noTeam": "No team",
     "anyone": "Anyone in these teams",
     "onlyYou": "Only you",
@@ -245,8 +245,8 @@
     "emptyTitle": "No certificates of your own",
     "emptyDescription": "Domains get a free certificate automatically. Add one only for a wildcard or a certificate you already have.",
     "deleteTitle": "Delete certificate?",
-    "deleteDescription": "{brand} takes the certificate for <strong>{subject}</strong> off every server.",
-    "deleteKeptOn": "It comes off {servers} too, where it was found: whatever it served there loses it.",
+    "deleteDescription": "{brand} removes the certificate for <strong>{subject}</strong> from every server.",
+    "deleteKeptOn": "It is removed from {servers} too, where it was found: anything that uses it there loses it.",
     "deleteGone": "Its private key is gone for good: to use it again, upload it again.",
     "delete": "Delete",
     "deleted": "Certificate deleted",
@@ -268,7 +268,7 @@
     "certificateInfo": "The full chain: your certificate first, then any intermediates. Usually the file named fullchain.pem.",
     "privateKey": "Private key",
     "privateKeyInfo": "The key this certificate was issued for, without a passphrase. It is stored encrypted and never shown again.",
-    "teamsInfo": "Which teams may use it. One that replaces a certificate keeps that one's teams unless you pick here.",
+    "teamsInfo": "Which teams may use it. If it replaces a certificate, it keeps that certificate's teams unless you pick others here.",
     "everyTeam": "Every team can use it",
     "added": "Certificate added - {brand} installs it where it is needed",
     "adding": "Adding",

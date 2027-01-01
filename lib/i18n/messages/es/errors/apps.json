@@ -21,7 +21,7 @@
   "server": {
     "notInTeam": "Ese servidor no está disponible para este equipo.",
     "noApps": "Ese servidor no ejecuta Apps.",
-    "noneAvailable": "No hay ningún servidor disponible - añade un servidor desde Configuración, Servidores y ejecuta primero su comando de instalación.",
+    "noneAvailable": "No hay ningún servidor disponible - añade un servidor desde Configuración → Servidores y ejecuta primero su comando de instalación.",
     "buildServerNotInTeam": "Ese servidor de build no está disponible para este equipo.",
     "backupsOnlyBuild": "Ese servidor solo guarda copias de seguridad - no puede compilar.",
     "migrationSource": "Ese servidor es un origen de migración - solo existe para importar desde otra plataforma.",
@@ -46,7 +46,7 @@
     "targetInvalid": "Ese no es un puerto válido dentro de la App: {port}",
     "duplicate": "Esta App publica {port} dos veces.",
     "tooMany": "Una App puede publicar como máximo {max} puertos.",
-    "composeOwns": "Un stack compose publica sus puertos en su propio archivo compose.",
+    "composeOwns": "Un stack de compose publica sus puertos en su propio archivo compose.",
     "taken": "El puerto {port} ya está publicado en este servidor. Elige otro.",
     "needsDedicatedIp": "Los puertos necesitan una dirección propia. Pide a tu proveedor una IP dedicada y luego esta App podrá publicarlos en ella."
   },
@@ -63,7 +63,7 @@
       "memoryReservationMb": "Reserva de memoria",
       "swapMb": "Límite de swap",
       "cpuMilli": "Límite de CPU",
-      "cpuShares": "Cuotas de CPU",
+      "cpuShares": "Peso de CPU",
       "pidsLimit": "Límite de procesos",
       "shmSizeMb": "Memoria compartida",
       "storageGb": "Cuota de disco",
@@ -73,7 +73,7 @@
     }
   },
   "source": {
-    "imageRef": "Introduce una referencia de imagen válida (por ejemplo nginx:1.27 o ghcr.io/org/app).",
+    "imageRef": "Escribe una referencia de imagen válida (por ejemplo nginx:1.27 o ghcr.io/org/app).",
     "repoMissing": "Elige el repositorio desde el que esta App hace deploy.",
     "composeMissing": "Pega el archivo compose que ejecuta esta App.",
     "rootOutsideRepo": "El directorio raíz debe ser una carpeta dentro del repositorio, sin \"..\".",
@@ -92,7 +92,7 @@
     "serviceMissing": "El servicio compose \"{service}\" no está en el archivo compose de esta App.",
     "deploNamespace": "El servicio `{service}` usa `{image}`, un nombre bajo `deplo/`, donde {brand} guarda las imágenes que compila para las Apps de este servidor. Usa una imagen de un registro, o deja que {brand} compile esta desde su código.",
     "deploVariable": "El servicio `{service}` toma el nombre de su imagen de una variable, así que {brand} no puede saber si es una de las imágenes que {brand} compila para las Apps (bajo `deplo/`). Escribe el nombre de la imagen completo; una variable en la etiqueta está bien.",
-    "externalMerge": "`{key}` combina la configuración de otro archivo, que {brand} no puede revisar antes del deploy - podría colar acceso al servidor o el nombre de host de otro equipo saltándose estas comprobaciones. Copia lo que necesites en este archivo compose.",
+    "externalMerge": "`{key}` combina la configuración de otro archivo, que {brand} no puede revisar antes del deploy - podría colar acceso al servidor o el hostname de otro equipo saltándose estas comprobaciones. Copia lo que necesites en este archivo compose.",
     "reservedName": "`{name}` es un nombre al que responde la propia infraestructura de {brand}, y el proxy lo busca dentro de tu red - dos servicios con el mismo nombre se reparten el tráfico. Cambia el nombre del servicio, o su `hostname:` si es eso lo que lo nombra.",
     "hostnameFromVariable": "`hostname` del servicio `{service}` viene de una variable, así que {brand} no puede saber a qué nombre responde en su red. Escribe el valor en el archivo compose.",
     "swappableEnvFile": "El servicio `{service}` lee su archivo de variables `{file}` desde `./{folder}`, donde el servicio `{writer}` puede escribir, así que un contenedor podría cambiar ese archivo por un enlace a un secreto del servidor. Monta esa carpeta en solo lectura (`:ro`) o deja el archivo de variables fuera de ella.",
@@ -101,7 +101,7 @@
     "portAddressFromVariable": "El servicio `{service}` toma la dirección de un puerto de una variable, así que {brand} no puede saber si es tuya. Escribe la dirección o quítala."
   },
   "composeArgs": {
-    "tooMany": "Son {count} argumentos - {max} es el máximo que admite un arranque.",
+    "tooMany": "Son {count} argumentos. Puedes añadir {max} como máximo.",
     "flagFirst": "Solo flags adicionales: \"{token}\" no es uno. {brand} ya escribe el comando de arranque, así que empieza con un flag como --pull.",
     "tooLong": "El argumento que empieza por \"{start}\" supera los {max} caracteres.",
     "notPlain": "\"{token}\" no es un flag o valor simple. Escribe cada uno por separado, sin comillas ni sintaxis de shell - el comando se ejecuta directamente, no en una shell.",
@@ -111,14 +111,14 @@
   "replicas": {
     "range": "Las réplicas deben ser un número entero de 1 a {max}",
     "keepsData": "Una App que guarda datos en su propio disco ejecuta una sola copia. Guarda los datos en una base de datos para ejecutar más.",
-    "composeOwns": "Un stack compose define las réplicas en su propio YAML",
+    "composeOwns": "Un stack de compose define las réplicas en su propio YAML",
     "stickyNeedsMore": "Mantener a cada visitante en la misma réplica necesita más de una réplica"
   },
   "healthCheck": {
-    "composeOwns": "El health check de un stack compose va en su propio archivo compose.",
-    "commandMissing": "Indica el comando que se ejecuta, o cambia la comprobación a HTTP.",
+    "composeOwns": "La comprobación de estado de un stack de compose va en su propio archivo compose.",
+    "commandMissing": "Indica el comando que hay que ejecutar, o cambia la comprobación a HTTP.",
     "pathRelative": "La ruta tiene que empezar con una barra.",
-    "timeoutTooLong": "El tiempo de espera tiene que ser menor que el intervalo, o una comprobación lenta nunca termina antes de que empiece la siguiente."
+    "timeoutTooLong": "El tiempo límite tiene que ser menor que el intervalo, o una comprobación lenta nunca termina antes de que empiece la siguiente."
   },
   "volumes": {
     "mountPathInvalid": "La ruta dentro de la App debe ser absoluta, sin espacios, \":\" ni \"$\": \"{path}\"",
@@ -148,8 +148,8 @@
     "notFound": "No encontrado",
     "undecryptable": "No se pudo descifrar la contraseña guardada de \"{username}\". Pon una contraseña nueva para esta credencial.",
     "usernameInvalid": "El nombre de usuario no puede contener espacios, ':' ni ','",
-    "userExists": "Ya existe un usuario con ese nombre",
-    "renderUndecryptable": "No se puede preparar la basic auth del usuario \"{username}\": no se pudo descifrar su contraseña guardada. Vuelve a poner las credenciales de basic auth de esta App."
+    "userExists": "Ya existe una credencial con ese nombre de usuario",
+    "renderUndecryptable": "No se puede preparar la basic auth de \"{username}\": no se pudo descifrar la contraseña guardada. Pon una contraseña nueva a esta credencial."
   },
   "traefikLabels": {
     "authorRevoked": "La cuenta que guardó estas etiquetas de Traefik ya no tiene permiso. Un usuario autorizado debe guardarlas de nuevo.",
@@ -171,7 +171,7 @@
     "notPublicRepo": "Este enlace no apunta a un repositorio público de GitHub o GitLab.",
     "destinationMissing": "Elige dónde crear el repositorio.",
     "repoName": {
-      "missing": "Introduce un nombre para el repositorio",
+      "missing": "Escribe un nombre para el repositorio",
       "characters": "Usa solo letras, dígitos, puntos, guiones y guiones bajos",
       "dotGit": "El nombre de un repositorio no puede terminar en .git"
     }
@@ -183,7 +183,7 @@
     "cancelFirst": "Esta App se está cerrando. Cancela el cierre antes de reactivarla."
   },
   "store": {
-    "catalogSilent": "La App Store no ha respondido. Inténtalo de nuevo en un momento.",
+    "catalogSilent": "La App Store no respondió. Inténtalo de nuevo en un momento.",
     "untrusted": "Esta versión de {app} no está firmada por la App Store, así que {brand} no la instala.",
     "releaseGone": "Esa versión de {app} no está en la App Store.",
     "managed": "{brand} mantiene esta App actualizada desde la App Store, así que su origen no se puede cambiar. Elige Personalizar en sus ajustes para cambiarla tú.",

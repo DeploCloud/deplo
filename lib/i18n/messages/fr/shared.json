@@ -41,12 +41,12 @@
   "dataCopy": {
     "titleMigration": "Les données de {name} n'ont pas suivi la migration",
     "titleMove": "Les données de {name} ne sont pas arrivées de son ancien serveur",
-    "bodyMove": "Son stockage est vide, elle reste donc arrêtée : refaites le deploy pour copier à nouveau les données, ou acceptez de démarrer sans elles.",
+    "bodyMove": "Son stockage est vide, elle reste donc arrêtée : relancez le deploy pour copier à nouveau les données, ou acceptez de démarrer sans elles.",
     "recopy": "Copier à nouveau les données",
     "app": {
       "body": "Son stockage est vide : le deploy attend que les données soient recopiées ou que vous acceptiez de démarrer sans elles.",
-      "anyway": "Faire le deploy quand même",
-      "confirmTitle": "Faire le deploy de {name} sans ses données ?",
+      "anyway": "Lancer le deploy quand même",
+      "confirmTitle": "Lancer le deploy de {name} sans ses données ?",
       "confirmBody": "<strong>{name}</strong> démarrera sur un stockage vide.",
       "consequence": "Tout ce qu'elle gardait dans ces volumes est perdu pour de bon.",
       "success": "Lancement du deploy de {name}"
@@ -94,7 +94,7 @@
   },
   "networkSweep": {
     "title": "{count, plural, one {# App ou base de données est encore sur l'ancien réseau partagé} other {# Apps et bases de données sont encore sur l'ancien réseau partagé}}",
-    "retrying": "Déplacement des stacks restants",
+    "retrying": "Déplacement des Apps et bases de données restantes",
     "body": "Rien n'est en panne : tout continue de tourner, et chacun se déplace à son prochain deploy. La page Activité indique lesquels et pourquoi."
   },
   "outsideAccess": {
@@ -119,7 +119,7 @@
     "hidden": "Valeur secrète, masquée",
     "reveal": "Afficher la valeur",
     "hide": "Masquer la valeur",
-    "clickToReveal": "Cliquez pour afficher"
+    "clickToReveal": "Cliquer pour afficher"
   },
   "saveBar": {
     "unsaved": "Non enregistré",
@@ -198,13 +198,13 @@
     "server": "Serveur",
     "move": "Déplacer",
     "title": "Déplacer {name} vers un autre serveur ?",
-    "redeployDescription": "Refait son deploy sur le serveur choisi et <strong>y copie ses données</strong>.",
+    "redeployDescription": "Relance son deploy sur le serveur choisi et <strong>y copie ses données</strong>.",
     "restartDescription": "Redémarre sur le serveur choisi et <strong>y copie ses données</strong>.",
     "consequence": "{name} est hors ligne pendant la copie. Si la copie échoue, {name} reste sur {server}.",
     "moveTo": "Déplacer vers",
     "pick": "Choisir un serveur",
-    "neighbours": "N'atteint plus {names} par nom : {count, plural, one {il reste} other {ils restent}} sur {server}.",
-    "usedBy": "{names} {count, plural, one {ne l''atteint} other {ne l''atteignent}} plus par nom : {count, plural, one {elle reste} other {elles restent}} sur {server}."
+    "neighbours": "Elle ne pourra plus joindre {names} par son nom : {count, plural, one {il reste} other {ils restent}} sur {server}.",
+    "usedBy": "{names} ne {count, plural, one {pourra} other {pourront}} plus la joindre par son nom : {count, plural, one {elle reste} other {elles restent}} sur {server}."
   },
   "serverRole": {
     "host": "Hôte {brand}",
@@ -219,7 +219,7 @@
   "welcome": {
     "takenOver": "{brand} a pris le relais sur cette machine. {name} n'est plus là.",
     "title": "Votre {brand} est prêt.",
-    "description": "Votre compte et votre équipe sont prêts. Faites le deploy de votre première App quand vous voulez.",
+    "description": "Votre compte et votre équipe sont prêts. Lancez le deploy de votre première App quand vous voulez.",
     "discord": "Rejoindre notre Discord",
     "discordHint": "Aide et nouveautés de la communauté.",
     "twoFactor": "Activer la 2FA",
@@ -240,7 +240,7 @@
     "starting": "Démarrage",
     "stopping": "Arrêt",
     "restoring": "Restauration",
-    "provisioning": "Préparation",
+    "provisioning": "En préparation",
     "pending": "En attente",
     "unverified": "Non vérifié",
     "blocked": "Approbation requise",
@@ -269,7 +269,7 @@
     "crashingCount": "Votre App plante sans cesse : elle démarre, s'arrête et redémarre. Elle a redémarré {count, plural, one {# fois} other {# fois}}. L'onglet Logs indique pourquoi.",
     "nothingRunning": "Le deploy de cette App est fait, mais rien ne tourne sur son serveur.",
     "notRunning": "Le deploy de cette App est fait, mais elle ne tourne pas sur son serveur. L'onglet Logs montre sa dernière sortie.",
-    "unhealthy": "Tout tourne, mais {names} échoue au contrôle d'état - démarré, mais hors service.",
+    "unhealthy": "Tout tourne, mais {names} échoue à son health check : démarré, mais hors service.",
     "aPartOfIt": "une partie de l'App",
     "restartsPaused": "{brand} a redémarré cette App plusieurs fois et elle ne répond toujours pas, il a donc cessé de la redémarrer. L'App tourne encore. L'onglet Logs indique pourquoi.",
     "restoring": "{brand} restaure une sauvegarde. L'App est arrêtée pendant l'écriture, et redémarre d'elle-même.",

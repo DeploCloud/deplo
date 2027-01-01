@@ -34,7 +34,7 @@
     "new": "Nouveau mot de passe",
     "confirm": "Confirmer le nouveau mot de passe",
     "confirmPlaceholder": "Saisissez-le à nouveau",
-    "change": "Modifier le mot de passe",
+    "change": "Changer le mot de passe",
     "hint": "Celui avec lequel vous vous connectez."
   },
   "twoFactor": {
@@ -85,7 +85,7 @@
         "blurb": "Affichés une fois et plus jamais - seulement remplacés. Chacun vous connecte une seule fois si vous perdez votre téléphone."
       }
     },
-    "enrolmentFailed": "L'activation a échoué",
+    "enrolmentFailed": "Échec de la configuration",
     "enabled": "L'authentification à deux facteurs est activée",
     "codesCopied": "Codes de récupération copiés",
     "fileTitle": "Codes de récupération {brand}",
@@ -155,13 +155,13 @@
     "noneSignedIn": "Aucun autre appareil n'était connecté",
     "signedOutOthers": "{count, plural, one {# autre appareil déconnecté} other {# autres appareils déconnectés}}",
     "others": "Autres appareils",
-    "othersInfo": "Chaque autre navigateur ou client ayant une session pour ce compte. Déconnectez-en un et sa requête suivante est refusée.",
+    "othersInfo": "Tous les autres navigateurs et applications connectés à ce compte. Si vous en déconnectez un, il devra se reconnecter.",
     "signOutOthers": "Se déconnecter partout ailleurs",
     "signOutOthersTitle": "Déconnecter tous les autres appareils",
     "signOutOthersBody": "{count, plural, one {Un autre appareil est connecté et devra} other {# autres appareils sont connectés et devront}} se reconnecter. <strong>Cet appareil reste connecté.</strong>",
     "signThemOut": "Les déconnecter",
     "emptyTitle": "Aucun autre appareil",
-    "emptyDescription": "C'est le seul à avoir une session pour votre compte.",
+    "emptyDescription": "Seul cet appareil est connecté à votre compte.",
     "device": "Appareil",
     "ip": "Adresse IP",
     "lastSeen": "Dernière activité",

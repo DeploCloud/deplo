@@ -1,11 +1,11 @@
 {
   "notSignedIn": "No has iniciado sesión",
   "notAuthenticated": "No autenticado",
-  "hexColorInvalid": "Introduce un color hexadecimal válido, p. ej. #3b82f6.",
+  "hexColorInvalid": "Escribe un color hexadecimal válido, p. ej. #3b82f6.",
   "buildMethodUnknown": "Método de build desconocido “{method}”. Usa auto, railpack, dockerfile o compose.",
   "domainNotFound": "Dominio no encontrado",
   "sharedVariableNotFound": "Variable compartida no encontrada",
-  "liveListTooLong": "Como máximo {max} elementos por lista en directo",
+  "liveListTooLong": "Como máximo {max} elementos por lista en vivo",
   "backupArtifactsNotDeleted": "No se pudieron eliminar todos los archivos de copia de seguridad (falló en {count, plural, one {# destino} other {# destinos}}) - comprueba que el destino es accesible y vuelve a intentarlo.",
   "routing": {
     "notApplied": "Guardado, pero no se pudo aplicar a la App en ejecución: {error}. Usa Recargar en la App para volver a intentarlo.",

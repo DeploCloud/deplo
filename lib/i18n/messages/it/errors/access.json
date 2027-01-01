@@ -5,10 +5,10 @@
   "instanceAdminOnly": "Solo un amministratore dell'istanza può farlo",
   "staffTwoFactor": "Attiva l'autenticazione a due fattori per gestire l'istanza",
   "partOfTeam": "Il tuo ruolo copre solo una parte di questo team, quindi non può accedere a: {what}.",
-  "configureTraefik": "Ti serve il permesso “Configurare Traefik”. Un amministratore dell'istanza può concederlo in Impostazioni > Utenti.",
+  "configureTraefik": "Ti serve il permesso “Configurare Traefik”. Un amministratore dell'istanza può concederlo in Impostazioni → Utenti.",
   "publishPorts": "Non hai il permesso di pubblicare porte",
   "hostFolders": {
-    "reach": "Non hai il permesso di far accedere un'App al server, e questa usa {reach}. Un amministratore lo attiva con “Collegare cartelle del server” in Impostazioni -> Utenti.",
+    "reach": "Non hai il permesso di far accedere un'App al server, e questa usa {reach}. Un amministratore lo attiva con “Collegare cartelle del server” in Impostazioni → Utenti.",
     "add": "Non hai il permesso di aggiungere un Bind (una cartella sul server)",
     "folder": "una cartella del server",
     "volume": "un volume non dichiarato",

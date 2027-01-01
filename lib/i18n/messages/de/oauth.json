@@ -23,10 +23,10 @@
     "reachDescription": "Ohne Häkchen gilt jedes Team, das du verbinden kannst, jetzt und später. Hake Teams, Projects, Ordner oder Apps an, um es einzugrenzen.",
     "scopeInfo": "In welchen Teams diese App arbeiten darf und wie viel von jedem. Ohne Häkchen ist es jedes Team, mit dem du Agenten verbinden kannst; ein Häkchen grenzt es darauf ein.",
     "doTitle": "Was {name} tun darf",
-    "doDescription": "Starte mit einer Vorlage und hake dann genau an, was sie braucht.",
+    "doDescription": "Beginne mit einer Vorlage und hake dann genau an, was die App braucht.",
     "template": "Vorlage",
-    "templateInfo": "Ein Startset, das du danach anpassen kannst. Benutzerdefiniert erscheint, sobald die Häkchen zu keiner Vorlage mehr passen.",
-    "custom": "Benutzerdefiniert",
+    "templateInfo": "Ein Startset, das du danach anpassen kannst. „Individuell“ erscheint, sobald deine Auswahl keiner Vorlage mehr entspricht.",
+    "custom": "Individuell",
     "permissionsHint": "Hake genau an, was diese App tun können soll. Ein Secret kann über MCP nie gelesen werden, egal was hier angehakt ist."
   },
   "refusal": {

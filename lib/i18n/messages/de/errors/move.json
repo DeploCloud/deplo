@@ -17,7 +17,7 @@
   "thisIsOlder": "Dieses {brand} ist älter als das alte ({version}): Aktualisiere dieses {brand} und verbinde dich dann erneut.",
   "profileDiffers": "Das alte {brand} hat ein anderes Profil als dieses: Ziehe nur zwischen zwei mit Standard oder zwei mit Hosting um.",
   "dedicatedIpsStay": "{count, plural, one {{teams} verliert die dedizierte IP} other {Diese Teams verlieren ihre dedizierten IPs: {teams}}}. Die neuen Maschinen haben die Adressen der alten nicht: Vergib nach dem Umzug die, die sie haben.",
-  "notAMoveCode": "Das ist kein Umzugscode: Erstelle einen auf dem alten {brand} unter Einstellungen, Migrationen, Dieses {brand} umziehen.",
+  "notAMoveCode": "Das ist kein Umzugscode: Erstelle einen auf dem alten {brand} unter Einstellungen → Plattform → Migrationen.",
   "noPanelAddress": "Dieses {brand} hat noch keine Adresse: Lege sie unter Einstellungen fest, damit das alte {brand} die Leute hierher schicken kann.",
   "notADeplo": "Diese Adresse hat geantwortet, aber nicht als {brand}.",
   "connectionLost": "Dieser Umzug hat die Verbindung zum alten {brand} verloren.",
@@ -37,12 +37,12 @@
   "finishedNoCancel": "Dieser Umzug ist abgeschlossen und kann nicht mehr abgebrochen werden.",
   "stillRunning": "Der Umzug läuft noch: Warte, bis er stoppt.",
   "finishOnlyAfterCopy": "Nur ein Umzug, der nach dem Kopieren gestoppt hat, kann ohne das alte {brand} abgeschlossen werden.",
-  "oldAnswersAgain": "Das alte {brand} antwortet wieder: Versuch es stattdessen erneut.",
+  "oldAnswersAgain": "Das alte {brand} antwortet wieder: Versuche es stattdessen erneut.",
   "changedMeanwhile": "Dieser Umzug hat sich inzwischen geändert: Lade die Seite neu.",
   "leaveOutOnlyDeploying": "Nur ein Umzug, der hier Apps deployt, kann eine davon auslassen.",
   "leaveOutOnlyFailed": "Nur eine App oder Datenbank, die fehlgeschlagen ist, kann ausgelassen werden.",
   "paused": {
-    "message": "{name} ist pausiert, während eine Kopie dieses {brand} seine Daten liest. Versuch es in ein paar Minuten erneut.",
+    "message": "{name} ist pausiert, während eine Kopie dieses {brand} seine Daten liest. Versuche es in ein paar Minuten erneut.",
     "thisApp": "Diese App",
     "thisDatabase": "Diese Datenbank"
   },

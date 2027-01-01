@@ -253,7 +253,7 @@ export function isHexColor(input: string): boolean {
 export function normalizeHexColor(input: string): string {
   const raw = input.trim().replace(/^#/, "").toLowerCase();
   if (!/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/.test(raw)) {
-    throw new Error("Enter a valid hex colour, e.g. #3b82f6.");
+    throw new Error("Enter a valid hex color, e.g. #3b82f6.");
   }
   const full =
     raw.length === 3

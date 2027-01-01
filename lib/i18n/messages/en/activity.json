@@ -442,9 +442,9 @@
     "accessRole": "Set @{username}'s access to the {role} role",
     "accessCustom": "Set @{username}'s access to their own set of permissions",
     "accessCustomBase": "Set @{username}'s access to their own set of permissions, with the {role} role as their base",
-    "accessNodes": "Set @{username}'s access to {count, plural, one {# node} other {# nodes}} of this team, with the {role} role as their base",
+    "accessNodes": "Set @{username}'s access to {count, plural, one {# part} other {# parts}} of this team, with the {role} role as their base",
     "accessAdded": "Added @{username}'s access to the {role} role",
-    "accessRemoved": "Removed @{username}'s access to no access",
+    "accessRemoved": "Removed @{username}'s access to this team",
     "foldersHanded": "{count, plural, one {# folder} other {# folders}} @{username} owned now belong to the team's primary owner",
     "foldersInherited": "{count, plural, one {# folder @{username} owned now belongs to the primary owner} other {# folders @{username} owned now belong to the primary owner}}",
     "accountDeleted": "Deleted the account @{username}",
@@ -485,9 +485,9 @@
     "repositoryCopied": "Copied {source} from {host} into {target}"
   },
   "migrations": {
-    "dataMoved": "Moved {count, plural, other {# data volume(s)}} from {panel} into {kind, select, database {{database}} other {{app}}}",
+    "dataMoved": "Moved {count, plural, one {# data volume} other {# data volumes}} from {panel} into {kind, select, database {{database}} other {{app}}}",
     "imported": "Imported {name} from {panel}",
-    "reverted": "Reverted a migration: removed {apps, plural, other {# app(s)}}, {databases, plural, other {# database(s)}} and {projects, plural, other {# project(s)}}",
+    "reverted": "Reverted a migration: removed {apps, plural, one {# app} other {# apps}}, {databases, plural, one {# database} other {# databases}} and {projects, plural, one {# project} other {# projects}}",
     "sourcesMoved": "Moved {count, plural, one {# migration source machine} other {# migration source machines}} to this team",
     "sourcesGiven": "Moved {count, plural, one {# migration source machine} other {# migration source machines}} to another team",
     "sourcesTaken": "Took over {count, plural, one {# migration source machine} other {# migration source machines}} from another team",

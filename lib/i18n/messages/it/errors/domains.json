@@ -1,10 +1,10 @@
 {
   "nameInvalid": "Inserisci un nome di dominio valido",
   "alreadyAdded": "Dominio già aggiunto",
-  "pathAlreadyAdded": "Dominio + percorso già aggiunti",
+  "pathAlreadyAdded": "Questo dominio è già stato aggiunto con quel percorso",
   "portRequired": "La porta dell'App è obbligatoria",
   "dnsMisconfigured": "Il DNS di questo dominio non è configurato bene - correggi il DNS e verificalo di nuovo prima di renderlo primario.",
-  "redirectsElsewhere": "{name} reindirizza a {target}, quindi non può essere l'host canonico - inverti invece il reindirizzamento da {target}.",
+  "redirectsElsewhere": "{name} reindirizza a {target}, quindi non può essere il dominio principale - cambia invece il reindirizzamento su {target}.",
   "route": {
     "containerRequired": "Scegli il servizio a cui punta questo dominio",
     "containerUnsupported": "Scegliere un servizio è possibile solo per gli stack compose - un'App a immagine singola ne ha esattamente uno, quindi usa il campo Porta dell'App.",

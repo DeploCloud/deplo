@@ -149,7 +149,7 @@ test("the results say what was searched, when, in which zone, and what the log c
   const html = page({});
   assert.match(html, /Results for 203\.0\.113\.7 · 25, from 12\/20\/2026/);
   assert.match(html, /Europe\/Rome \(GMT\+1\)/);
-  assert.match(html, /only when it opens/);
+  assert.match(html, /records a connection when it opens/);
   assert.match(page({}, "visits"), /does not say which of the server/);
 });
 
@@ -225,9 +225,9 @@ test("an owner that is not proven, or changed since, is never just named", () =>
     since: null,
   });
   assert.match(nobody, /Unknown team/);
-  assert.match(nobody, /The App was not recognised/);
+  assert.match(nobody, /The App was not recognized/);
   assert.doesNotMatch(nobody, /The log says so/);
   const lost = said({ name: null, appId: null });
-  assert.match(lost, /The App was not recognised/);
+  assert.match(lost, /The App was not recognized/);
   assert.match(lost, /web-1 · deplo-web_default/);
 });

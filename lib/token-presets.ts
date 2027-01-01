@@ -22,7 +22,7 @@ export const TOKEN_PRESETS: TokenPreset[] = [
     id: "ci",
     name: "Deploy hook & CI",
     description:
-      "Ships apps that are already set up. What a deploy hook or a CI job needs.",
+      "Deploys apps that are already set up. What a deploy hook or a CI job needs.",
     capabilities: ["view", "deploy_apps", "view_logs"],
   },
   {
@@ -43,7 +43,7 @@ export const TOKEN_PRESETS: TokenPreset[] = [
     id: "automation",
     name: "App automation",
     description:
-      "Creates apps, sets their variables and domains, and ships them. For scripts that stand an app up end to end.",
+      "Creates apps, sets their variables and domains, and deploys them. For scripts that set up an app from start to finish.",
     capabilities: [
       "view",
       "create_apps",
@@ -59,7 +59,7 @@ export const TOKEN_PRESETS: TokenPreset[] = [
     id: "agent",
     name: "Agent setup",
     description:
-      "What an agent needs to move your projects in: creates projects, apps and databases, uses your Git connections, and ships.",
+      "What an agent needs to move your projects in: creates projects, apps and databases, uses your Git connections, and deploys.",
     capabilities: [
       "view",
       "create_apps",

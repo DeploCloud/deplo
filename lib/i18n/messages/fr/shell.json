@@ -47,7 +47,7 @@
       "updates": "Mises à jour"
     },
     "tab": {
-      "overview": "Aperçu",
+      "overview": "Vue d'ensemble",
       "deployments": "Deploys",
       "storage": "Stockage",
       "more": "Plus"
@@ -59,7 +59,7 @@
       "storage": "Bases de données, sauvegardes et leurs destinations",
       "variables": "Variables d'environnement des Apps, partagées et globales",
       "templates": "Apps prêtes pour le deploy en un clic",
-      "activity": "Journal d'audit des événements de l'espace de travail",
+      "activity": "Journal d'activité de l'équipe",
       "monitoring": "Métriques des serveurs en temps réel",
       "toAllApps": "Revenir à toutes les Apps",
       "appOverview": "Vue d'ensemble de l'App",
@@ -107,7 +107,7 @@
       "users": "Administration des utilisateurs de l'instance",
       "instance": "Cette instance : son adresse, ses mises à jour, son image de marque et ses migrations",
       "extensionSettings": "Les extensions de cette instance et leurs paramètres",
-      "teams": "Toutes les équipes de cette instance : suspendez, fermez ou limitez-en une",
+      "teams": "Toutes les équipes de cette instance : suspendez, fermez ou limitez-en une",
       "teamResources": "Ce que votre équipe peut utiliser et ce qu'elle utilise",
       "networkLogs": "À qui est l'App qui s'est connectée ou a servi une visite, pour les signalements d'abus",
       "appUpdates": "Version et mises à jour automatiques"
@@ -118,7 +118,7 @@
       "system": "Système"
     },
     "disabled": {
-      "previewsNeedGithub": "Les aperçus des pull requests nécessitent une App dont le deploy vient de GitHub. Changez la source du deploy dans l'onglet des deploys."
+      "previewsNeedGithub": "Les aperçus de pull requests nécessitent une App dont le deploy vient de GitHub. Changez la source du deploy dans l'onglet des deploys."
     },
     "group": {
       "navigation": "Navigation",
@@ -191,7 +191,7 @@
     "forTeam": "Pour {team}",
     "installFirst": "Installez d'abord {brand} pour recevoir les alertes ici",
     "unsupported": "Ce navigateur ne peut pas afficher les alertes",
-    "askAdmin": "Demandez à un admin d'activer les alertes sur téléphone",
+    "askAdmin": "Demandez à un administrateur d'activer les alertes sur téléphone",
     "turnedOff": "Désactivées dans les paramètres des notifications",
     "notifications": "Notifications sur cet appareil",
     "iosDescription": "Il s'ouvre en plein écran, et <strong>les alertes peuvent arriver sur ce téléphone</strong>.",
@@ -263,13 +263,13 @@
   },
   "migrationNotice": {
     "title": "Encore en cours d'import par une migration",
-    "description": "Rien ici ne peut être modifié avant la fin de l'exécution, dans Paramètres → Plateforme → Migrations."
+    "description": "Rien ici ne peut être modifié avant la fin de la migration. Suivez-la dans Paramètres → Plateforme → Migrations."
   },
   "migration": {
     "waiting": "Migration en attente",
     "step": "Migration {step}/{total}",
     "running": "Migration en cours",
-    "notPicked": "Aucune instance n'a encore pris en charge cette migration. Elle démarre d'elle-même d'ici une ou deux minutes.",
+    "notPicked": "{brand} n'a pas encore lancé cette migration. Elle démarre d'elle-même d'ici une ou deux minutes.",
     "copying": "Copie des données : {step}",
     "importing": "Import : {step}",
     "bringing": "{actor} amène une plateforme dans cette équipe.",

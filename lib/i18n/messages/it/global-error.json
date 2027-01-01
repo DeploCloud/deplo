@@ -1,11 +1,11 @@
 {
   "updated": {
     "title": "{brand} è stato aggiornato",
-    "body": "Questa scheda usa ancora la versione precedente. Ricaricandola prendi quella nuova."
+    "body": "Questa scheda usa ancora la versione precedente. Ricaricala per passare a quella nuova."
   },
   "interrupted": {
     "title": "Connessione interrotta",
-    "body": "La pagina si è fermata a metà caricamento. Ricaricandola riparte."
+    "body": "Il caricamento della pagina si è interrotto a metà. Ricaricala per riprendere."
   },
   "failed": {
     "title": "Qualcosa è andato storto",

@@ -50,14 +50,14 @@
       "lockedDescription": "Du darfst die Logs dieser Datenbank nicht lesen. Bitte einen Team-Admin um die Berechtigung „{permission}“."
     },
     "cronJobs": {
-      "lockedTitle": "Du kannst hier keine Cronjobs verwalten",
-      "lockedDescription": "Ein Cronjob führt Befehle in der Datenbank aus, daher braucht er „{cron}“ und „{console}“. Frag einen Team-Admin."
+      "lockedTitle": "Du darfst hier keine Cronjobs verwalten",
+      "lockedDescription": "Ein Cronjob führt Befehle in der Datenbank aus, daher brauchst du die Berechtigungen „{cron}“ und „{console}“. Frag einen Team-Admin."
     },
     "advancedInfo": "Schalte erweiterte Funktionen ein, ersetze Image oder Befehl der Engine, baue die Datenbank neu auf oder lösche sie.",
     "consoleFeature": "Öffne ein Terminal in der Datenbank und führe <mono>psql</mono>, <mono>redis-cli</mono> oder einen anderen Client aus. Ohne SSH.",
-    "connectionInfo": "Öffentlicher Zugang und Passwortrotation.",
-    "resourcesInfo": "Begrenze RAM, CPU, Festplatte und Prozesse dieser Datenbank. Gilt ab dem nächsten Deployment.",
-    "mysqlMemory": "{engine} braucht meist mindestens <strong>512 MB</strong> Arbeitsspeicher - ein kleineres Limit kann InnoDB in eine Neustart-Schleife schicken."
+    "connectionInfo": "Öffentlicher Zugang und Passwort der Datenbank.",
+    "resourcesInfo": "Begrenze, wie viel RAM, CPU, Festplatte und Prozesse diese Datenbank nutzen darf. Gilt ab dem nächsten erneuten Deployment.",
+    "mysqlMemory": "{engine} braucht meist mindestens <strong>512 MB</strong> Arbeitsspeicher - bei einem kleineren Limit kann InnoDB in eine Neustartschleife geraten."
   },
   "create": {
     "button": "Neue Datenbank",
@@ -67,10 +67,10 @@
     "title": "Datenbank erstellen",
     "description": "Eine Datenbank, die {brand} für dich betreibt, auf deinem Server.",
     "selectServer": "Server auswählen",
-    "environmentInfo": "Apps erreichen diese Datenbank über ihren Namen nur aus demselben Environment und vom selben Server: Ein Netzwerk reicht nicht über Maschinen hinweg.",
+    "environmentInfo": "Apps erreichen diese Datenbank nur aus demselben Environment und vom selben Server über ihren Namen: Ein Netzwerk reicht nicht über eine Maschine hinaus.",
     "submit": "Datenbank erstellen",
     "creating": "{engine} wird erstellt",
-    "provisioning": "Datenbank {name} wird eingerichtet"
+    "provisioning": "Datenbank {name} wird erstellt"
   },
   "fields": {
     "name": "Name",
@@ -80,27 +80,27 @@
     "searchEngines": "Engines suchen",
     "noEngine": "Keine Engine gefunden",
     "version": "Version",
-    "versionInfo": "Jede veröffentlichte Version geht - Vorschläge laden beim Tippen. Wähle die Version, für die deine App gebaut ist.",
+    "versionInfo": "Jede veröffentlichte Version funktioniert - Vorschläge erscheinen beim Tippen. Wähle die Version, für die deine App gebaut ist.",
     "customCredentials": "Eigene Zugangsdaten",
     "generatedCredentials": "Generierte Zugangsdaten",
     "publicOnPort": "Öffentlich auf Port {port}",
     "public": "Öffentlich",
     "private": "Privat",
     "credentials": "Zugangsdaten",
-    "credentialsInfo": "Optional. Leer lassen für generierte Werte. Benutzername und Datenbankname werden einmal beim Erstellen festgelegt; das Passwort kann später rotiert werden.",
+    "credentialsInfo": "Optional. Leer lassen für generierte Werte. Benutzername und Datenbankname werden einmal beim Erstellen festgelegt; das Passwort kannst du später erneuern.",
     "username": "Benutzername",
     "databaseName": "Datenbankname",
     "passwordPlaceholder": "automatisch generiert",
     "server": "Server",
-    "hostPortInfo": "Der Server-Port, mit dem sich Clients verbinden. Nimm einen freien, nicht privilegierten Port (1024-65535) oder klicke auf Generieren."
+    "hostPortInfo": "Der Server-Port, mit dem sich Clients verbinden. Nimm einen freien, nicht privilegierten Port (1024-65535) oder klicke auf „Generieren“."
   },
   "exposure": {
-    "portProblem": "Wähle einen Port zwischen {min} und {max} oder klicke auf Generieren.",
+    "portProblem": "Wähle einen Port zwischen {min} und {max} oder klicke auf „Generieren“.",
     "noChangePermission": "Du darfst diese Datenbank nicht ändern",
-    "noPublishPermission": "Du darfst keine Ports veröffentlichen",
-    "needsDedicatedIp": "Eine öffentliche Datenbank braucht eine eigene Adresse, und deine Datenbanken nutzen die geteilte des Servers.",
+    "noPublishPermission": "Du hast keine Berechtigung, Ports zu veröffentlichen",
+    "needsDedicatedIp": "Eine öffentliche Datenbank braucht eine dedizierte IP. Deine Datenbanken nutzen die geteilte des Servers.",
     "hostPort": "Server-Port",
-    "hostPortInfo": "Port, mit dem sich Clients verbinden. Nimm einen freien, nicht privilegierten Port ({min}-{max}) oder klicke auf Generieren.",
+    "hostPortInfo": "Der Port, mit dem sich Clients verbinden. Nimm einen freien, nicht privilegierten Port ({min}-{max}) oder klicke auf „Generieren“.",
     "exposePublicly": "Öffentlich erreichbar machen",
     "exposeHint": "Veröffentlicht den Port im Internet. Lass es aus, wenn du es nicht brauchst."
   },
@@ -111,12 +111,12 @@
     "public": "Öffentlich",
     "publicPort": "Öffentlich · {port}",
     "menu": "Datenbank-Menü",
-    "movedToEnvironment": "In Environment verschoben",
-    "movedOutOfEnvironment": "Aus Environment verschoben",
-    "moveToEnvironment": "In Environment verschieben",
-    "moveToEnvironmentTip": "Apps erreichen eine Datenbank über ihren Namen nur aus demselben Environment, auf demselben Server",
+    "movedToEnvironment": "Ins Environment verschoben",
+    "movedOutOfEnvironment": "Aus dem Environment genommen",
+    "moveToEnvironment": "Ins Environment verschieben",
+    "moveToEnvironmentTip": "Apps erreichen eine Datenbank nur aus demselben Environment und auf demselben Server über ihren Namen",
     "moveTo": "Nach {name} verschieben",
-    "topLevelTip": "Auf die oberste Ebene des Teams verschieben, außerhalb jedes Environments"
+    "topLevelTip": "Aus jedem Environment heraus auf die oberste Ebene des Teams verschieben"
   },
   "menu": {
     "label": "Datenbank-Aktionen",
@@ -137,27 +137,27 @@
   },
   "redeploy": {
     "done": "Datenbank erneut deployt",
-    "tip": "Wendet die Einstellungen neu an, indem die Datenbank neu erstellt wird - kurze Ausfallzeit, das Daten-Volume bleibt",
+    "tip": "Erstellt die Datenbank neu, um die Einstellungen anzuwenden - kurze Ausfallzeit, das Daten-Volume bleibt erhalten",
     "redeploying": "Wird erneut deployt"
   },
   "status": {
-    "unreachable": "Der Server dieser Datenbank antwortet {brand} nicht, daher gilt die Datenbank als offline. Die Seite Server zeigt, warum.",
-    "crashing": "Deine Datenbank stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Der Tab Logs zeigt, warum.",
-    "crashingCount": "Deine Datenbank stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Sie wurde {count, plural, other {# Mal}} neu gestartet. Der Tab Logs zeigt, warum.",
+    "unreachable": "Der Server, auf dem diese Datenbank läuft, antwortet {brand} nicht, daher gilt sie als offline. Warum, steht auf der Seite „Server“.",
+    "crashing": "Deine Datenbank stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Warum, steht im Tab „Logs“.",
+    "crashingCount": "Deine Datenbank stürzt immer wieder ab: Sie startet, stoppt und startet erneut. Bisher wurde sie {count, plural, one {einmal} other {#-mal}} neu gestartet. Warum, steht im Tab „Logs“.",
     "missing": "Diese Datenbank sollte laufen, fehlt aber auf ihrem Server. Deploye sie erneut, um sie neu zu erstellen.",
-    "notRunning": "Diese Datenbank sollte laufen, tut es aber nicht. Der Tab Logs zeigt ihre letzte Ausgabe.",
-    "unhealthy": "Die Datenbank ist gestartet, besteht aber die Zustandsprüfung nicht - sie läuft, aber die Engine antwortet nicht.",
+    "notRunning": "Diese Datenbank sollte laufen, tut es aber nicht. Ihre letzte Ausgabe steht im Tab „Logs“.",
+    "unhealthy": "Die Datenbank läuft, besteht aber ihren Health-Check nicht - die Engine antwortet nicht.",
     "unread": "{brand} konnte diese Datenbank gerade nicht prüfen und versucht es weiter."
   },
   "health": {
-    "relabelTitle": "Erneut deployen, um Live-Werkzeuge zu aktivieren",
-    "relabelBody": "Diese Datenbank wurde erstellt, bevor es Live-Status, Logs und das Terminal gab. Klicke oben auf <strong>Erneut deployen</strong>, um sie zu aktivieren - das Daten-Volume bleibt erhalten.",
+    "relabelTitle": "Erneut deployen, um die Live-Funktionen einzuschalten",
+    "relabelBody": "Diese Datenbank wurde erstellt, bevor es Live-Status, Logs und das Terminal gab. Klicke oben auf <strong>Erneut deployen</strong>, um sie einzuschalten - das Daten-Volume bleibt erhalten.",
     "label": "Zustand",
     "healthy": "Fehlerfrei",
-    "noHealthcheck": "Keine Zustandsprüfung",
+    "noHealthcheck": "Kein Health-Check",
     "up": "Läuft seit {time}",
     "noRestarts": "Keine Neustarts",
-    "restarted": "{count, plural, other {# Mal neu gestartet}}",
+    "restarted": "{count, plural, one {Einmal neu gestartet} other {#-mal neu gestartet}}",
     "unread": "Gerade nicht prüfbar, neuer Versuch läuft"
   },
   "stats": {
@@ -170,9 +170,9 @@
   },
   "connection": {
     "settings": "Verbindungseinstellungen",
-    "internalIn": "Apps in {environment} auf {server} erreichen sie über ihren Namen. Ein Netzwerk lebt auf einer Maschine, ein anderer Server erreicht sie also nie.",
-    "internalOutside": "Apps außerhalb jedes Projects auf {server} erreichen sie über ihren Namen. Ein Netzwerk lebt auf einer Maschine, ein anderer Server erreicht sie also nie.",
-    "unencrypted": "Der Verkehr ist nicht verschlüsselt - nur das Engine-Passwort schützt ihn.",
+    "internalIn": "Apps in {environment} auf {server} erreichen sie über ihren Namen. Apps auf anderen Servern nicht: Ein Netzwerk bleibt auf einer Maschine.",
+    "internalOutside": "Apps außerhalb von Projects auf {server} erreichen sie über ihren Namen. Apps auf anderen Servern nicht: Ein Netzwerk bleibt auf einer Maschine.",
+    "unencrypted": "Der Datenverkehr ist nicht verschlüsselt - nur das Passwort der Engine schützt ihn.",
     "notPublished": "Nicht veröffentlicht",
     "database": "Datenbank",
     "environmentInfo": "Nur Apps hier, auf {server}, erreichen die interne Adresse.",
@@ -188,21 +188,21 @@
   },
   "connectionSettings": {
     "network": "Netzwerk",
-    "networkDescription": "Veröffentlicht die Datenbank auf einem Server-Port. Jedes Speichern wendet die aktuellen Einstellungen der Datenbank neu an.",
-    "rotated": "Passwort rotiert",
-    "rotate": "Passwort rotieren",
-    "rotateDescription": "Erzeuge ein neues Engine-Passwort (oder setze ein eigenes) und stelle den Verbindungs-String neu aus. Die Datenbank muss laufen.",
-    "newPasswordInfo": "Leer lassen, um ein starkes Passwort zu generieren. Keine Anführungszeichen, Leerzeichen oder URL-Zeichen.",
+    "networkDescription": "Veröffentlicht die Datenbank auf einem Server-Port. Jedes Speichern wendet auch ihre aktuellen Einstellungen neu an.",
+    "rotated": "Passwort erneuert",
+    "rotate": "Passwort erneuern",
+    "rotateDescription": "Generiere ein neues Passwort für die Engine (oder lege ein eigenes fest). Du bekommst einen neuen Verbindungs-String. Die Datenbank muss laufen.",
+    "newPasswordInfo": "Leer lassen, um ein starkes Passwort zu generieren. Keine Anführungszeichen, Leerzeichen oder URL-Sonderzeichen.",
     "newPassword": "Neues Passwort (optional)",
     "newPasswordPlaceholder": "Leer lassen zum automatischen Generieren",
     "newConnection": "Neuer Verbindungs-String",
-    "rotateConfirmTitle": "Passwort von {name} rotieren?",
-    "rotateConfirmBody": "Das alte Passwort funktioniert ab sofort nicht mehr. Verbundene Apps erhalten das neue, sobald du sie erneut deployst; alles andere, was es nutzt, braucht den neuen Verbindungs-String."
+    "rotateConfirmTitle": "Passwort von {name} erneuern?",
+    "rotateConfirmBody": "Das alte Passwort funktioniert ab sofort nicht mehr. Verbundene Apps erhalten das neue, sobald du sie erneut deployst; alles andere braucht den neuen Verbindungs-String."
   },
   "connectedApps": {
     "title": "Verbundene Apps",
     "connect": "App verbinden",
-    "none": "Noch keine App bekommt den Verbindungs-String dieser Datenbank von {brand}.",
+    "none": "Noch bekommt keine App den Verbindungs-String dieser Datenbank von {brand}.",
     "unreachable": "Nicht erreichbar",
     "unlink": "Trennen",
     "unlinkNamed": "{name} trennen",
@@ -210,7 +210,7 @@
     "unlinkedDescription": "Ihre Variablen behalten ihren aktuellen Wert.",
     "dialogDescription": "Die App bekommt den Verbindungs-String von <strong>{name}</strong> als Variable.",
     "noAppsTitle": "Keine Apps",
-    "noAppsDescription": "Du kannst die Variablen keiner App in diesem Team bearbeiten.",
+    "noAppsDescription": "Du darfst in diesem Team bei keiner App die Variablen bearbeiten.",
     "connected": "Mit {name} verbunden"
   },
   "linkForm": {
@@ -237,14 +237,14 @@
   "configFiles": {
     "problem": {
       "noName": "Gib der Datei einen Namen.",
-      "relative": "Der Dateiname ist relativ, zum Beispiel \"postgresql.conf\".",
-      "fileChars": "Ein Dateiname darf keine Leerzeichen, \":\" oder \"$\" enthalten.",
+      "relative": "Der Dateiname ist relativ, zum Beispiel „postgresql.conf“.",
+      "fileChars": "Ein Dateiname darf keine Leerzeichen und weder „:“ noch „$“ enthalten.",
       "absolute": "Der Pfad in der Datenbank muss absolut sein, etwa /etc/postgresql.conf.",
-      "pathChars": "Der Pfad in der Datenbank darf keine Leerzeichen, \":\" oder \"$\" enthalten.",
+      "pathChars": "Der Pfad in der Datenbank darf keine Leerzeichen und weder „:“ noch „$“ enthalten.",
       "dataDir": "{dir} enthält die Daten selbst. Eine Datei dort landet mit im Backup und kann den Start der Engine verhindern."
     },
     "title": "Konfigurationsdateien",
-    "description": "Dateien, die {brand} neben die Datenbank schreibt und in sie einbindet. Speichern wendet sie an: Die Datenbank wird <strong>neu erstellt</strong>.",
+    "description": "Dateien, die {brand} neben der Datenbank ablegt und in sie einbindet. Beim Speichern werden sie angewendet: Die Datenbank wird <strong>neu erstellt</strong>.",
     "empty": "Keine Konfigurationsdateien. Die Engine läuft mit ihren Standardwerten.",
     "fileName": "Dateiname",
     "fileNameInfo": "Der Name der Datei im Dateiordner dieser Datenbank auf dem Server.",
@@ -255,46 +255,46 @@
     "add": "Datei hinzufügen",
     "confirmTitle": "Konfigurationsdateien anwenden?",
     "confirmDescription": "{brand} schreibt die Dateien und erstellt die Datenbank neu.",
-    "confirmConsequence": "Die Datenbank startet neu, verbundene Apps verlieren also für ein paar Sekunden die Verbindung.",
+    "confirmConsequence": "Die Datenbank wird neu gestartet, verbundene Apps verlieren also für ein paar Sekunden die Verbindung.",
     "confirm": "Speichern und neu starten"
   },
   "image": {
     "title": "Image und Befehl",
-    "description": "Ersetze das Image der Engine oder ihren Startbefehl. Änderungen gelten mit dem nächsten <strong>Erneut deployen</strong>.",
-    "versionInfo": "Tags von Docker Hub laden beim Tippen. Ein Downgrade über Hauptversionen kann ein Volume hinterlassen, das die neue Engine nicht lesen kann.",
-    "versionIgnored": "Ein eigenes Image ist gesetzt, daher wird der Versions-Tag ignoriert.",
+    "description": "Ersetze das Image der Engine oder ihren Startbefehl. Änderungen gelten, sobald du <strong>Erneut deployen</strong> wählst.",
+    "versionInfo": "Tags von Docker Hub erscheinen beim Tippen. Nach einem Downgrade auf eine ältere Hauptversion kann die neue Engine das Daten-Volume eventuell nicht mehr lesen.",
+    "versionIgnored": "Ein eigenes Image ist gesetzt, daher wird das Versions-Tag ignoriert.",
     "customImage": "Eigenes Image",
     "customImageInfo": "Läuft statt des Standard-Images der Engine, z. B. timescale/timescaledb:2.15-pg16. Leer lassen für das Standard-Image.",
     "customImagePlaceholder": "Standard: {type} {version}",
     "customCommand": "Eigener Befehl",
-    "customCommandInfo": "Ersetzt den Startbefehl der Datenbank wortwörtlich. Leer lassen für den Standard des Images.",
+    "customCommandInfo": "Ersetzt den Startbefehl der Datenbank Wort für Wort. Leer lassen für den Standard des Images.",
     "customCommandPlaceholder": "Standard des Images",
-    "redisWarning": "Dieser Befehl ersetzt den Standard von Redis, der <code>--requirepass</code> setzt. Ohne ihn hat die Datenbank kein Passwort, und der gespeicherte Verbindungs-String und die Backups können sich nicht mehr anmelden. Füge <code>{flag}</code> hinzu, außer du richtest die Anmeldung anders ein."
+    "redisWarning": "Dieser Befehl ersetzt den Standard von Redis, der <code>--requirepass</code> setzt. Ohne das hat die Datenbank kein Passwort, und der gespeicherte Verbindungs-String und die Backups können sich nicht mehr anmelden. Füge <code>{flag}</code> hinzu, wenn du die Anmeldung nicht anders einrichtest."
   },
   "general": {
     "nameRequired": "Die Datenbank braucht einen Namen",
     "logoInfo": "Wird für diese Datenbank im Dashboard angezeigt. Standard ist das Logo von {engine} - lade ein Bild hoch, um ein eigenes zu nutzen",
     "formats": "PNG, JPEG, WebP, GIF, SVG oder ICO · bis {size}. Entferne es, um zum Logo von <engine></engine> zurückzukehren.",
     "name": "Datenbankname",
-    "nameHint": "Ein Name für das Dashboard. Der Verbindungs-String zeigt weiter auf <host></host> - Umbenennen startet die Datenbank nie neu und ändert nicht, wie Apps sie erreichen."
+    "nameHint": "Ein Name für das Dashboard. Der Verbindungs-String zeigt weiter auf <host></host> - beim Umbenennen startet die Datenbank nicht neu, und Apps erreichen sie wie zuvor."
   },
   "danger": {
-    "description": "Jede Aktion hier fragt zuerst nach dem Namen der Datenbank.",
-    "transferDescription": "Übergib diese Datenbank an ein anderes Team. Sie behält ihre Daten; dieses Team verliert den Zugriff.",
+    "description": "Bei jeder Aktion hier musst du zuerst den Namen der Datenbank eingeben.",
+    "transferDescription": "Übertrage diese Datenbank an ein anderes Team. Sie behält ihre Daten; dieses Team verliert den Zugriff.",
     "rebuildTitle": "Datenbank neu aufbauen",
-    "rebuildDescription": "Löscht das Daten-Volume und richtet eine frische, leere Datenbank ein. Engine, Version und Zugangsdaten bleiben, der Verbindungs-String funktioniert also weiter.",
+    "rebuildDescription": "Löscht das Daten-Volume und richtet eine neue, leere Datenbank ein. Engine, Version und Zugangsdaten bleiben, der Verbindungs-String funktioniert also weiter.",
     "rebuild": "Neu aufbauen",
     "rebuildConfirmTitle": "{name} neu aufbauen?",
-    "rebuildConfirmBody": "Die Datenbank und ihr Daten-Volume werden zerstört, dann wird eine <strong>frische, leere Datenbank</strong> mit denselben Einstellungen eingerichtet.",
+    "rebuildConfirmBody": "Die Datenbank und ihr Daten-Volume werden gelöscht, dann wird eine <strong>neue, leere Datenbank</strong> mit denselben Einstellungen eingerichtet.",
     "rebuildConsequence": "Alle Daten werden gelöscht. Stelle danach ein Backup wieder her, um sie zurückzuholen.",
     "rebuilt": "Datenbank von Grund auf neu aufgebaut",
-    "deleteDescription": "Zerstört diese Datenbank und alle ihre Daten endgültig, samt den zugehörigen Backup-Zeitplänen."
+    "deleteDescription": "Löscht diese Datenbank endgültig, samt allen Daten, Backup-Zeitplänen und gespeicherten Backups."
   },
   "delete": {
     "title": "Datenbank löschen?",
-    "description": "{name} wird gestoppt, und alle Daten sowie jedes gespeicherte Backup werden endgültig zerstört.",
+    "description": "{name} wird gestoppt, und alle Daten sowie jedes gespeicherte Backup werden endgültig gelöscht.",
     "consequence": "{apps} {count, plural, one {verliert} other {verlieren}} dabei auch die Verbindung zu ihr.",
-    "consequenceUnknown": "Es ließ sich nicht prüfen, welche Apps mit ihr verbunden sind. Jede verbundene App verliert dabei auch die Verbindung zu ihr.",
+    "consequenceUnknown": "Welche Apps mit ihr verbunden sind, ließ sich nicht prüfen. Jede verbundene App verliert dabei auch die Verbindung zu ihr.",
     "confirm": "Datenbank löschen",
     "deleted": "Datenbank gelöscht",
     "forceLabel": "Trotzdem aus {brand} löschen",
@@ -304,36 +304,36 @@
   },
   "disconnect": {
     "title": "Zuerst Apps trennen",
-    "description": "<strong>{name}</strong> ist mit {apps} verbunden. Ihr Environment kann sich ändern, sobald keine App mehr verbunden ist.",
+    "description": "<strong>{name}</strong> ist mit {apps} verbunden. Du kannst das Environment erst ändern, wenn keine App mehr verbunden ist.",
     "consequence": "{count, plural, one {Diese App folgt {name} nicht mehr. Ihre Variablen behalten den aktuellen Wert, der nach dem Umzug nicht mehr funktioniert.} other {Diese Apps folgen {name} nicht mehr. Ihre Variablen behalten den aktuellen Wert, der nach dem Umzug nicht mehr funktioniert.}}",
     "confirm": "Alle Apps trennen",
     "success": "Apps getrennt. Du kannst das Environment jetzt ändern."
   },
   "moveWithApp": {
     "title": "{app} auch verschieben?",
-    "description": "{app} nutzt <strong>{name}</strong>, deshalb ziehen beide zusammen um. Beide starten kurz neu.",
+    "description": "{app} nutzt <strong>{name}</strong>, deshalb ziehen beide zusammen um. Beide werden kurz neu gestartet.",
     "confirm": "Beide verschieben",
     "success": "{name} und {app} verschoben"
   },
   "transfer": {
     "title": "{name} an ein anderes Team übertragen?",
-    "description": "Ihre Daten und ihr Verbindungs-String gehen mit. <strong>Nur das neue Team kann sie zurückgeben.</strong>",
+    "description": "Ihre Daten und ihr Verbindungs-String werden mit übertragen. <strong>Nur das neue Team kann sie zurückgeben.</strong>",
     "stopsReaching": "{names} in diesem Team erreichen sie dann nicht mehr.",
     "confirm": "Datenbank übertragen",
     "success": "Datenbank übertragen",
-    "loadFailed": "Die Teams, die diese Datenbank übernehmen können, konnten nicht geladen werden. Schließe diesen Dialog und versuche es erneut.",
+    "loadFailed": "Die Teams, die diese Datenbank übernehmen können, ließen sich nicht laden. Schließe dieses Fenster und versuche es erneut.",
     "noTargets": "Du gehörst zu keinem anderen Team, das diese Datenbank übernehmen könnte. Dort brauchst du auch die Berechtigung, Datenbanken zu verschieben.",
     "destinationInfo": "Nur Teams, in denen du Mitglied bist und Datenbanken verschieben darfst, können eine übernehmen.",
     "blocked": "{team} darf den Server dieser Datenbank ({server}) nicht nutzen. Ein Instanz-Admin gibt einem Team Zugriff auf einen Server unter Einstellungen → Server.",
     "nameTaken": "{team} hat schon eine Datenbank namens {name}. Benenne zuerst eine davon um.",
-    "leaves": "Verlässt das Environment {environment} und landet auf der obersten Ebene von {team}.",
-    "restarts": "Sie startet kurz im Netzwerk von {team} neu; ihre Daten bleiben auf {server}.",
+    "leaves": "Verlässt das Environment {environment} und liegt danach auf der obersten Ebene von {team}.",
+    "restarts": "Sie wird kurz im Netzwerk von {team} neu gestartet; ihre Daten bleiben auf {server}.",
     "staysStopped": "Sie bleibt gestoppt, auf {server}, mit ihren Daten."
   },
   "environment": {
     "none": "Kein Environment",
     "search": "Environments suchen",
-    "noMatch": "Kein Environment passt dazu",
+    "noMatch": "Kein passendes Environment",
     "empty": "Noch keine Environments"
   },
   "grid": {
@@ -347,7 +347,7 @@
     "restarted": "{count, plural, one {# Datenbank neu gestartet} other {# Datenbanken neu gestartet}}",
     "deleted": "{count, plural, one {# Datenbank gelöscht} other {# Datenbanken gelöscht}}",
     "deleteTitle": "{count, plural, one {# Datenbank} other {# Datenbanken}} löschen?",
-    "deleteDescription": "{count, plural, one {Diese Datenbank wird gestoppt} other {Diese Datenbanken werden gestoppt}}, und alle Daten sowie jedes gespeicherte Backup werden endgültig zerstört.",
+    "deleteDescription": "{count, plural, one {Diese Datenbank wird gestoppt} other {Diese Datenbanken werden gestoppt}}, und alle Daten sowie jedes gespeicherte Backup werden endgültig gelöscht.",
     "deleteConfirm": "{count, plural, one {Datenbank löschen} other {Datenbanken löschen}}"
   },
   "console": {
@@ -355,6 +355,6 @@
     "notRunningDescription": "Starte die Datenbank und komm dann zurück, um eine Konsole darin zu öffnen."
   },
   "logs": {
-    "noContainer": "Auf dem Server gibt es nichts, aus dem Logs kommen könnten. Deploye die Datenbank erneut, um sie neu zu erstellen."
+    "noContainer": "Auf dem Server gibt es nichts, das Logs liefert. Deploye die Datenbank erneut, um sie neu zu erstellen."
   }
 }

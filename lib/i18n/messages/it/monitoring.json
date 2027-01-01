@@ -11,7 +11,7 @@
     "measuredNow": "Misurato proprio ora.",
     "measuredAgo": "Misurato {min} min fa.",
     "measuringAgain": "Nuova misurazione in corso.",
-    "ofTotal": "su {total}",
+    "ofTotal": "di {total}",
     "used": "usati"
   },
   "cleanup": {
@@ -22,7 +22,7 @@
   "saveMetrics": {
     "label": "Salva le metriche sul server",
     "options": "Opzioni di monitoraggio",
-    "hint": "I grafici sopravvivono a un ricaricamento. Se è spento, ripartono vuoti ogni volta.",
+    "hint": "Mantiene i grafici quando ricarichi la pagina. Se disattivato, ripartono vuoti ogni volta.",
     "requires": "Richiede il permesso {permission}"
   },
   "picker": {
@@ -100,7 +100,7 @@
   "container": {
     "liveUsage": "Uso in tempo reale",
     "unsupportedTitle": "In attesa di un aggiornamento del server",
-    "unsupported": "Il server di {kind, select, app {questa App} other {questo database}} usa una versione vecchia che non riporta l'uso. {brand} lo aggiorna da solo, e questa scheda si riempie appena fatto.",
+    "unsupported": "Il server di {kind, select, app {questa App} other {questo database}} usa una versione vecchia che non riporta l'uso. {brand} lo aggiorna automaticamente, e questa scheda si riempie appena fatto.",
     "noMetricsTitle": "Ancora nessuna metrica",
     "noMetrics": "Non è arrivato niente per {kind, select, app {questa App} other {questo database}}. Le metriche compaiono appena il suo server inizia a inviarle - se continua, controlla quel server nella pagina Server.",
     "collectingTitle": "Raccolta",
@@ -133,7 +133,7 @@
   "page": {
     "title": "Monitoraggio",
     "description": "CPU, memoria, disco e rete in tempo reale su tutti i tuoi server.",
-    "outsideDescription": "Il tuo ruolo arriva a una parte di questo team. Gli host appartengono a tutto il team."
+    "outsideDescription": "Il tuo ruolo dà accesso solo a una parte di questo team. I server sono di tutto il team, quindi qui non puoi vederli."
   },
   "dashboard": {
     "noServersTitle": "Ancora nessun server",
@@ -184,7 +184,7 @@
   "console": {
     "distroless": "! Nessuna shell qui. I comandi girano come exec diretto: la prima parola è il binario, il resto sono argomenti letterali - niente pipe, glob, redirect o builtin.",
     "attach": {
-      "connecting": "connessione",
+      "connecting": "connessione in corso",
       "live": "collegato",
       "ended": "scollegato",
       "error": "collegamento non riuscito"
@@ -193,7 +193,7 @@
     "stopped": "fermo",
     "instanceTip": "{name} · cartella di lavoro {workdir} · {image}",
     "appTag": "app",
-    "clear": "Pulisci",
+    "clear": "Svuota",
     "connected": "Collegato a {name} ({image})",
     "hint": "Scrivi un comando, o 'exit' per chiudere la sessione.",
     "shellTip": "Esegue ogni riga in una shell, così pipe, redirect e builtin funzionano. 'auto' la esegue diretta: la prima parola è il binario.",
@@ -301,7 +301,7 @@
         "app": "Stato dell'App cambiato",
         "team": "Stato del team cambiato"
       },
-      "failed": "Fallita",
+      "failed": "Non riuscita",
       "unchanged": "Non ha cambiato niente.",
       "moreChanges": "{count, plural, one {e un'altra modifica} other {e altre # modifiche}}"
     },

@@ -44,7 +44,7 @@
     },
     "storeUpdated": {
       "title": "{name} wurde auf {version} aktualisiert",
-      "body": "Vorher lief {previous}. Eine Kopie der Daten von davor bleibt 7 Tage: Zurückkehren in den Einstellungen spielt sie zurück."
+      "body": "Vorher lief {previous}. Eine Kopie der früheren Daten bleibt 7 Tage: Um dahin zurückzukehren, wähle Zurückkehren in den Einstellungen der App."
     },
     "storeUpdateFailed": {
       "title": "Das Update von {name} auf {version} ist fehlgeschlagen",
@@ -114,7 +114,7 @@
     },
     "done": {
       "title": "{label} gesichert",
-      "body": "{size} hochgeladen."
+      "body": "{size} gespeichert."
     },
     "interrupted": {
       "title": "{count, plural, one {# Backup wurde unterbrochen} other {# Backups wurden unterbrochen}}",
@@ -167,7 +167,7 @@
       "body": "Jetzt bei {value} %."
     },
     "cleanupFailed": "Aufräumen auf {name} fehlgeschlagen",
-    "leftovers": "Reste nach einem Löschen",
+    "leftovers": "Reste nach dem Löschen",
     "startGivenUp": {
       "title": "{name} wurde nicht wieder gestartet",
       "body": "{brand} hat nach dem Ende der Sperre 24 Stunden lang versucht, {name} von {team} auf {server} zu starten, und versucht es nicht mehr. Es bleibt aus, bis jemand es startet. Letzter Fehler: {reason}"

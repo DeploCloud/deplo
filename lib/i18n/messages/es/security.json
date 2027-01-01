@@ -76,7 +76,7 @@
       },
       "verify": {
         "label": "Verificar",
-        "title": "Introduce el código que muestra",
+        "title": "Escribe el código que muestra",
         "blurb": "Así compruebas que la app funciona antes de que algo dependa de ella."
       },
       "codes": {
@@ -155,13 +155,13 @@
     "noneSignedIn": "No había otros dispositivos con sesión iniciada",
     "signedOutOthers": "{count, plural, one {Se cerró la sesión en # dispositivo más} other {Se cerró la sesión en # dispositivos más}}",
     "others": "Otros dispositivos",
-    "othersInfo": "Cada navegador o cliente con una sesión de esta cuenta. Cierra la de uno y su siguiente solicitud se rechaza.",
+    "othersInfo": "Cada navegador o aplicación con la sesión iniciada en esta cuenta. Si cierras la sesión de uno, tendrá que iniciarla de nuevo.",
     "signOutOthers": "Cerrar sesión en todos los demás",
     "signOutOthersTitle": "Cerrar sesión en todos los demás dispositivos",
     "signOutOthersBody": "{count, plural, one {Otro dispositivo tiene la sesión iniciada y tendrá} other {# dispositivos más tienen la sesión iniciada y tendrán}} que volver a iniciarla. <strong>Este dispositivo sigue con la sesión iniciada.</strong>",
     "signThemOut": "Cerrar sus sesiones",
     "emptyTitle": "No hay otros dispositivos",
-    "emptyDescription": "Este es el único que tiene una sesión de tu cuenta.",
+    "emptyDescription": "Solo este dispositivo tiene la sesión iniciada en tu cuenta.",
     "device": "Dispositivo",
     "ip": "Dirección IP",
     "lastSeen": "Última actividad",

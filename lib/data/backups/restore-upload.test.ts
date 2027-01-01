@@ -139,7 +139,7 @@ test("a file that is not a backup artifact never reaches the agent", async () =>
           body: bodyOf(Buffer.from("PK a zip of holiday photos")),
         }),
       ),
-    /not a backup artifact/,
+    /not a backup file/,
   );
 });
 

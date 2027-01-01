@@ -44,7 +44,7 @@
     },
     "storeUpdated": {
       "title": "{name} è stata aggiornata a {version}",
-      "body": "Era alla {previous}. Una copia dei suoi dati di prima resta per 7 giorni: Torna indietro nelle sue impostazioni la rimette."
+      "body": "Era alla {previous}. Una copia dei dati di prima resta per 7 giorni: per tornarci, scegli Torna indietro nelle impostazioni dell'App."
     },
     "storeUpdateFailed": {
       "title": "L'aggiornamento di {name} a {version} non è riuscito",
@@ -77,7 +77,7 @@
   "crons": {
     "lost": {
       "title": "Cron job “{name}” perso: il suo server si è fermato",
-      "body": "{reason} Il comando potrebbe essere a metà. {brand} non lo riesegue da solo: usa Esegui ora se deve girare.",
+      "body": "{reason} Il comando potrebbe essere a metà. {brand} non lo riesegue automaticamente: usa Esegui ora se deve girare.",
       "reason": "Il suo server si è fermato mentre questa esecuzione era in corso."
     },
     "finished": {
@@ -114,7 +114,7 @@
     },
     "done": {
       "title": "Backup di {label} completato",
-      "body": "{size} caricati."
+      "body": "{size} salvati."
     },
     "interrupted": {
       "title": "{count, plural, one {# backup interrotto} other {# backup interrotti}}",

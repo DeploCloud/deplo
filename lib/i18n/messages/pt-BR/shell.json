@@ -118,7 +118,7 @@
       "system": "Sistema"
     },
     "disabled": {
-      "previewsNeedGithub": "As prévias de pull request precisam de uma App que faz deploy do GitHub. Mude a origem do deploy em Deploys."
+      "previewsNeedGithub": "As prévias de pull requests precisam de uma App que faz deploy do GitHub. Mude a origem do deploy em Deploys."
     },
     "group": {
       "navigation": "Navegação",
@@ -263,13 +263,13 @@
   },
   "migrationNotice": {
     "title": "Ainda sendo trazido por uma migração",
-    "description": "Nada aqui pode ser alterado até a execução terminar, em Configurações → Plataforma → Migrações."
+    "description": "Nada aqui pode ser alterado até a migração terminar. Acompanhe em Configurações → Plataforma → Migrações."
   },
   "migration": {
     "waiting": "Migração aguardando",
     "step": "Migração {step}/{total}",
     "running": "Migração em andamento",
-    "notPicked": "Nenhum painel assumiu esta migração ainda. Ela começa sozinha em um ou dois minutos.",
+    "notPicked": "O {brand} ainda não iniciou esta migração. Ela começa sozinha em um ou dois minutos.",
     "copying": "Copiando dados: {step}",
     "importing": "Importando: {step}",
     "bringing": "{actor} está trazendo uma plataforma para esta equipe.",

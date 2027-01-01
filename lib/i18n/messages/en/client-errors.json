@@ -14,7 +14,7 @@
   "requestFailed": "Request failed ({status})",
   "restoreDropped": "The connection dropped before the restore reported its result. Check the app's status before trying again.",
   "restoreFailed": "Restore failed",
-  "serverUnreachable": "Can’t reach the server - navigation and actions are paused until the connection is back.",
+  "serverUnreachable": "Can't reach the server - navigation and actions are paused until the connection is back.",
   "signedOut": "You are signed out. Sign in again.",
   "somethingWrong": "Something went wrong",
   "subscriptionFailed": "Subscription failed ({status})",

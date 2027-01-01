@@ -11,7 +11,7 @@
   "templateUnavailable": "Diese App oder Variante ist nicht im App Store.",
   "templateInputsMissing": "Diese App braucht vor dem ersten Deployment einen Wert für {names}.",
   "variableNameInvalid": "Ungültiger Variablenname: {key}",
-  "frameworkUnknown": "Unbekanntes Framework \"{value}\"",
+  "frameworkUnknown": "Unbekanntes Framework „{value}“",
   "configFile": {
     "pathMissing": "Gib jeder Konfigurationsdatei einen Pfad innerhalb der Dateien der App",
     "outsideFiles": "Der Pfad einer Konfigurationsdatei muss innerhalb der Dateien der App bleiben: {path}",
@@ -21,7 +21,7 @@
   "server": {
     "notInTeam": "Dieser Server steht diesem Team nicht zur Verfügung.",
     "noApps": "Auf diesem Server laufen keine Apps.",
-    "noneAvailable": "Kein Server verfügbar - füge unter Einstellungen, Server einen Server hinzu und führe zuerst seinen Installationsbefehl aus.",
+    "noneAvailable": "Kein Server verfügbar - füge unter Einstellungen → Server einen Server hinzu und führe zuerst seinen Installationsbefehl aus.",
     "buildServerNotInTeam": "Dieser Build-Server steht diesem Team nicht zur Verfügung.",
     "backupsOnlyBuild": "Dieser Server speichert nur Backups - er kann nichts bauen.",
     "migrationSource": "Dieser Server ist eine Migrationsquelle - er dient nur dem Import von einer anderen Plattform.",
@@ -54,13 +54,13 @@
     "wholeNumber": "„{label}“ muss eine ganze Zahl sein.",
     "atLeast": "„{label}“ muss mindestens {min} sein.",
     "atMost": "„{label}“ darf höchstens {max} sein.",
-    "cpuset": "Die CPU-Bindung muss eine Liste von Kernen wie \"0\", \"0,2\" oder \"0-3\" sein.",
-    "reservationOverLimit": "Die Speicherreservierung darf das Speicherlimit nicht überschreiten.",
-    "swapNeedsMemory": "Setze ein Speicherlimit vor einem Swap-Limit - der Swap-Wert ist die Summe aus Speicher + Swap.",
-    "swapBelowMemory": "Das Swap-Limit muss mindestens so hoch wie das Speicherlimit sein (es ist die Summe aus Speicher + Swap).",
+    "cpuset": "Die CPU-Bindung muss eine Liste von Kernen wie „0“, „0,2“ oder „0-3“ sein.",
+    "reservationOverLimit": "Die RAM-Reservierung darf das RAM-Limit nicht überschreiten.",
+    "swapNeedsMemory": "Setze ein RAM-Limit vor einem Swap-Limit - der Swap-Wert ist die Summe aus RAM + Swap.",
+    "swapBelowMemory": "Das Swap-Limit muss mindestens so hoch wie das RAM-Limit sein (es ist die Summe aus RAM + Swap).",
     "labels": {
-      "memoryMb": "Speicherlimit",
-      "memoryReservationMb": "Speicherreservierung",
+      "memoryMb": "RAM-Limit",
+      "memoryReservationMb": "RAM-Reservierung",
       "swapMb": "Swap-Limit",
       "cpuMilli": "CPU-Limit",
       "cpuShares": "CPU-Anteile",
@@ -76,7 +76,7 @@
     "imageRef": "Gib eine gültige Image-Referenz ein (z. B. nginx:1.27 oder ghcr.io/org/app).",
     "repoMissing": "Wähle das Repository, aus dem diese App deployt wird.",
     "composeMissing": "Füge die Compose-Datei ein, die diese App ausführt.",
-    "rootOutsideRepo": "Das Stammverzeichnis muss ein Ordner im Repository sein, ohne \"..\".",
+    "rootOutsideRepo": "Das Stammverzeichnis muss ein Ordner im Repository sein, ohne „..“.",
     "composeFilePath": "Die Compose-Datei muss ein Pfad innerhalb des Repositorys sein, etwa docker-compose.yml oder deploy/compose.yaml",
     "dataNotCopied": "Die Daten von {app} sind bei der Migration nicht angekommen - kopiere sie erneut oder wähle auf ihrer Seite „Trotzdem deployen“, bevor du sie verschiebst.",
     "moveWhileBusy": "{app} ist gerade mit einem Deployment, einer Datenkopie oder einer Wiederherstellung beschäftigt. Warte, bis das fertig ist, und verschiebe sie dann auf den anderen Server.",
@@ -89,7 +89,7 @@
     "deploVariable": "Diese App bezieht ihren Image-Namen aus einer Variable, daher kann {brand} nicht erkennen, ob es eines der Images ist, die {brand} für Apps baut (unter `deplo/`). Schreib den Image-Namen aus; eine Variable im Tag ist in Ordnung."
   },
   "compose": {
-    "serviceMissing": "Der Compose-Dienst \"{service}\" ist nicht in der Compose-Datei dieser App.",
+    "serviceMissing": "Der Compose-Dienst „{service}“ ist nicht in der Compose-Datei dieser App.",
     "deploNamespace": "Der Dienst `{service}` verwendet `{image}`, einen Namen unter `deplo/`, wo {brand} die Images ablegt, die es für Apps auf diesem Server baut. Verwende ein Image aus einer Registry oder lass {brand} dieses aus seinem Quellcode bauen.",
     "deploVariable": "Der Dienst `{service}` bezieht seinen Image-Namen aus einer Variable, daher kann {brand} nicht erkennen, ob es eines der Images ist, die {brand} für Apps baut (unter `deplo/`). Schreib den Image-Namen aus; eine Variable im Tag ist in Ordnung.",
     "externalMerge": "`{key}` übernimmt Konfiguration aus einer anderen Datei, die {brand} vor dem Deployment nicht prüfen kann - so könnten Serverzugriff oder der Hostname eines anderen Teams an den Prüfungen vorbeigelangen. Übernimm stattdessen, was du brauchst, direkt in diese Compose-Datei.",
@@ -101,40 +101,40 @@
     "portAddressFromVariable": "Der Dienst `{service}` nimmt die Adresse eines Ports aus einer Variable, also kann {brand} nicht prüfen, ob sie dir gehört. Schreib die Adresse aus oder lass sie weg."
   },
   "composeArgs": {
-    "tooMany": "Das sind {count} Argumente - {max} ist das Maximum für einen Start.",
-    "flagFirst": "Nur zusätzliche Flags: \"{token}\" ist keines. {brand} liefert den Startbefehl bereits, beginne also mit einem Flag wie --pull.",
-    "tooLong": "Das Argument, das mit \"{start}\" beginnt, ist länger als {max} Zeichen.",
-    "notPlain": "\"{token}\" ist kein einfaches Flag und kein einfacher Wert. Schreib jedes einzeln, ohne Anführungszeichen und ohne Shell-Syntax - der Befehl läuft direkt, nicht über eine Shell.",
-    "reserved": "\"{name}\" setzt {brand} selbst - es entscheidet, welcher Stack startet.",
-    "unknownFlag": "\"{name}\" ist kein Flag von compose up. Schreib jedes Flag vollständig aus, etwa --wait oder --timeout=60."
+    "tooMany": "Das sind {count} Argumente. Höchstens {max} sind möglich.",
+    "flagFirst": "Nur zusätzliche Flags: „{token}“ ist keines. {brand} liefert den Startbefehl bereits, beginne also mit einem Flag wie --pull.",
+    "tooLong": "Das Argument, das mit „{start}“ beginnt, ist länger als {max} Zeichen.",
+    "notPlain": "„{token}“ ist kein einfaches Flag und kein einfacher Wert. Schreib jedes einzeln, ohne Anführungszeichen und ohne Shell-Syntax - der Befehl läuft direkt, nicht über eine Shell.",
+    "reserved": "„{name}“ setzt {brand} selbst - es entscheidet, welcher Stack startet.",
+    "unknownFlag": "„{name}“ ist kein Flag von compose up. Schreib jedes Flag vollständig aus, etwa --wait oder --timeout=60."
   },
   "replicas": {
-    "range": "Repliken müssen eine ganze Zahl von 1 bis {max} sein",
+    "range": "Die Zahl der Replikate muss eine ganze Zahl von 1 bis {max} sein",
     "keepsData": "Eine App, die Daten auf ihrer eigenen Festplatte hält, läuft in einer Kopie. Halte die Daten in einer Datenbank, um mehr auszuführen.",
-    "composeOwns": "Ein Compose-Stack legt seine Repliken in seinem eigenen YAML fest",
-    "stickyNeedsMore": "Jeden Besucher auf derselben Replik zu halten braucht mehr als eine Replik"
+    "composeOwns": "Ein Compose-Stack legt seine Replikate im eigenen YAML fest",
+    "stickyNeedsMore": "Sticky Sessions brauchen mehr als ein Replikat"
   },
   "healthCheck": {
-    "composeOwns": "Der Health Check eines Compose-Stacks gehört in seine eigene Compose-Datei.",
+    "composeOwns": "Der Health-Check eines Compose-Stacks gehört in dessen eigene Compose-Datei.",
     "commandMissing": "Gib den auszuführenden Befehl an oder stelle die Prüfung auf HTTP um.",
     "pathRelative": "Der Pfad muss mit einem Schrägstrich beginnen.",
-    "timeoutTooLong": "Das Timeout muss kürzer als das Intervall sein, sonst wird eine langsame Prüfung nie fertig, bevor die nächste beginnt."
+    "timeoutTooLong": "Das Timeout muss kürzer als das Intervall sein, sonst beginnt die nächste Prüfung, bevor eine langsame fertig ist."
   },
   "volumes": {
-    "mountPathInvalid": "Der Pfad in der App muss absolut sein, ohne Leerzeichen, \":\" oder \"$\": \"{path}\"",
-    "mountPathDotDot": "Der Pfad in der App darf kein \"..\" enthalten: \"{path}\"",
-    "mountPathReserved": "Der Pfad in der App \"{path}\" ist vom System reserviert.",
-    "mountPathConfigFile": "Der Pfad in der App \"{path}\" kollidiert mit einer Konfigurationsdatei, die die App mitbringt.",
-    "mountPathDuplicate": "Doppelter Pfad in der App: \"{path}\"",
-    "filesPathRelative": "Der Pfad in den Dateien dieser App muss relativ sein, zum Beispiel \"config.toml\": \"{path}\"",
-    "filesPathChars": "Der Pfad in den Dateien dieser App darf keine Leerzeichen, \":\" oder \"$\" enthalten: \"{path}\"",
-    "filesPathDotDot": "Der Pfad in den Dateien dieser App darf kein \"..\" enthalten: \"{path}\"",
-    "hostPathInvalid": "Der Pfad auf dem Server muss absolut sein, ohne Leerzeichen, \":\" oder \"$\": \"{path}\"",
-    "hostPathDotDot": "Der Pfad auf dem Server darf kein \"..\" enthalten: \"{path}\"",
-    "propagationUnknown": "Unbekannte Propagation \"{value}\" - verwende {options}.",
-    "nameInvalid": "Der Volume-Name \"{name}\" darf nur Kleinbuchstaben, Ziffern, \"-\"/\"_\" enthalten (höchstens {max}).",
-    "nameDuplicate": "Doppelter Volume-Name: \"{name}\"",
-    "nameClash": "Der Volume-Name \"{name}\" kollidiert mit dem Speicher einer anderen App. Wähle einen anderen Namen."
+    "mountPathInvalid": "Der Pfad in der App muss absolut sein, ohne Leerzeichen, „:“ oder „$“: „{path}“",
+    "mountPathDotDot": "Der Pfad in der App darf kein „..“ enthalten: „{path}“",
+    "mountPathReserved": "Der Pfad in der App „{path}“ ist vom System reserviert.",
+    "mountPathConfigFile": "Der Pfad in der App „{path}“ kollidiert mit einer Konfigurationsdatei, die die App mitbringt.",
+    "mountPathDuplicate": "Doppelter Pfad in der App: „{path}“",
+    "filesPathRelative": "Der Pfad in den Dateien dieser App muss relativ sein, zum Beispiel „config.toml“: „{path}“",
+    "filesPathChars": "Der Pfad in den Dateien dieser App darf keine Leerzeichen, „:“ oder „$“ enthalten: „{path}“",
+    "filesPathDotDot": "Der Pfad in den Dateien dieser App darf kein „..“ enthalten: „{path}“",
+    "hostPathInvalid": "Der Pfad auf dem Server muss absolut sein, ohne Leerzeichen, „:“ oder „$“: „{path}“",
+    "hostPathDotDot": "Der Pfad auf dem Server darf kein „..“ enthalten: „{path}“",
+    "propagationUnknown": "Unbekannte Propagation „{value}“ - verwende {options}.",
+    "nameInvalid": "Der Volume-Name „{name}“ darf nur Kleinbuchstaben, Ziffern, „-“/„_“ enthalten (höchstens {max}).",
+    "nameDuplicate": "Doppelter Volume-Name: „{name}“",
+    "nameClash": "Der Volume-Name „{name}“ kollidiert mit dem Speicher einer anderen App. Wähle einen anderen Namen."
   },
   "files": {
     "envFile": "Die .env-Datei schreibt {brand} aus den Variablen der App - bearbeite diese unter Variablen.",
@@ -146,10 +146,10 @@
   },
   "basicAuth": {
     "notFound": "Nicht gefunden",
-    "undecryptable": "Das gespeicherte Passwort für \"{username}\" konnte nicht entschlüsselt werden. Setze ein neues Passwort für diese Zugangsdaten.",
+    "undecryptable": "Das gespeicherte Passwort für „{username}“ konnte nicht entschlüsselt werden. Setze ein neues Passwort für diese Zugangsdaten.",
     "usernameInvalid": "Der Benutzername darf keine Leerzeichen, ':' oder ',' enthalten",
-    "userExists": "Ein Benutzer mit diesem Namen existiert bereits",
-    "renderUndecryptable": "Basic Auth für den Benutzer \"{username}\" kann nicht vorbereitet werden: Sein gespeichertes Passwort konnte nicht entschlüsselt werden. Setze die Basic-Auth-Zugangsdaten dieser App neu."
+    "userExists": "Ein Zugang mit diesem Benutzernamen existiert bereits",
+    "renderUndecryptable": "Basic Auth für „{username}“ kann nicht vorbereitet werden: Das gespeicherte Passwort konnte nicht entschlüsselt werden. Setze ein neues Passwort für diesen Zugang."
   },
   "traefikLabels": {
     "authorRevoked": "Das Konto, das diese Traefik-Labels gespeichert hat, hat keine Berechtigung mehr. Eine berechtigte Person muss sie erneut speichern.",
@@ -183,7 +183,7 @@
     "cancelFirst": "Diese App wird geschlossen. Brich die Schließung ab, bevor du sie reaktivierst."
   },
   "store": {
-    "catalogSilent": "Der App Store hat nicht geantwortet. Versuch es gleich noch einmal.",
+    "catalogSilent": "Der App Store hat nicht geantwortet. Versuche es gleich noch einmal.",
     "untrusted": "Diese Version von {app} ist nicht vom App Store signiert, deshalb installiert {brand} sie nicht.",
     "releaseGone": "Diese Version von {app} gibt es im App Store nicht.",
     "managed": "{brand} hält diese App über den App Store aktuell, daher lässt sich ihre Quelle nicht ändern. Wähle in ihren Einstellungen Anpassen, um sie selbst zu ändern.",
@@ -199,7 +199,7 @@
     "goBackFirst": "Die Daten von vor dem letzten Update sind noch nicht zurück. Wähle zuerst Zurückkehren.",
     "variableUnknown": "Die neue Version braucht die Variable {name}, und {brand} kann ihren Wert nicht ermitteln. Füge {name} unter Variablen hinzu und versuche es dann erneut.",
     "copyFailed": "Die Kopie der Daten konnte nicht erstellt werden: {error}",
-    "deployFailed": "Der Deploy der Version {version} ist fehlgeschlagen. Das Protokoll nennt den Grund.",
+    "deployFailed": "Das Deployment der Version {version} ist fehlgeschlagen. Den Grund nennt das Log.",
     "stepFailed": "Ein Schritt des Updates ist in {part} fehlgeschlagen: {error}",
     "notUp": "{part} ist nicht richtig gestartet.",
     "noAnswer": "Die App hat vor dem Update geantwortet, die neue Version antwortet nicht.",

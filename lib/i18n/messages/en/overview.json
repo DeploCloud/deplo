@@ -63,14 +63,14 @@
     "moveToEnvironment": "Move to environment",
     "moveToEnvironmentTip": "Move this app to another environment of this project",
     "moveTo": "Move to {name}",
-    "outOfProject": "Out of project",
+    "outOfProject": "Move out of project",
     "outOfProjectTip": "Move back to the Overview top level, out of this project",
     "delete": "Delete",
     "deleteTip": "Permanently delete this app and its deployments",
     "menu": "App menu",
     "deleteTitle": "Delete app?",
     "deleteBody": "Deleting <strong>{name}</strong> removes it for good.",
-    "deleteConsequence": "Its data, every copy a server set aside of it, deployments, domains, variables and every backup it has stored go with it.",
+    "deleteConsequence": "Its data, deployments, domains, variables and backups are deleted too, with any copy of its data still on a server.",
     "deleteConfirm": "Delete app",
     "deleted": "App deleted",
     "nameLabel": "App name",
@@ -84,14 +84,14 @@
   },
   "folderCard": {
     "renamed": "Folder renamed",
-    "colourUpdated": "Folder colour updated",
+    "colourUpdated": "Folder color updated",
     "moved": "Folder moved",
     "movedToTop": "Moved to top level",
     "count": "{count, plural, one {# app} other {# apps}}",
     "countWithFolders": "{count, plural, one {# app} other {# apps}} · {folders, plural, one {# folder} other {# folders}}",
     "openTip": "Open this folder",
     "renameTip": "Rename this folder",
-    "colourTip": "Change this folder's colour",
+    "colourTip": "Change this folder's color",
     "moveToFolder": "Move to folder",
     "moveTip": "Nest this folder inside another folder, or move it back to the top level",
     "topLevel": "Top level",
@@ -103,7 +103,7 @@
     "menu": "Folder menu",
     "openNamed": "Open folder {name}",
     "nameLabel": "Folder name",
-    "colourTitle": "Folder colour",
+    "colourTitle": "Folder color",
     "deleteTitle": "Delete folder?",
     "deleteWithApps": "<strong>{name}</strong> and every app in it are deleted.",
     "deleteKeepApps": "<strong>{name}</strong> is removed, but its apps are kept - they move back to the top level.",
@@ -114,18 +114,18 @@
   "card": {
     "open": "Open",
     "rename": "Rename",
-    "changeColour": "Change colour",
+    "changeColour": "Change color",
     "delete": "Delete",
     "deleteConsequence": "Their data and volumes go with them. This cannot be undone."
   },
   "projectCard": {
     "renamed": "Project renamed",
-    "colourUpdated": "Project colour updated",
+    "colourUpdated": "Project color updated",
     "menu": "Project menu",
     "openNamed": "Open project {name}",
     "nameLabel": "Project name",
     "count": "{count, plural, one {# app} other {# apps}} · {environments, plural, one {# environment} other {# environments}}",
-    "colourTitle": "Project colour",
+    "colourTitle": "Project color",
     "deleteTitle": "Delete project?",
     "deleteWithApps": "<strong>{name}</strong> and every app in it are deleted.",
     "deleteKeepApps": "<strong>{name}</strong> is removed, but its apps are kept - they move back to the Overview top level.",
@@ -150,9 +150,9 @@
     "description": "Folders group apps on the Overview. Drag an app onto a folder, or use a card's menu, to move it in.",
     "name": "Folder name",
     "namePlaceholder": "Production, Clients, Internal",
-    "colour": "Colour",
+    "colour": "Color",
     "create": "Create folder",
-    "withSelection": "{count, plural, other {Create a folder and move the # selected app(s) into it.}}"
+    "withSelection": "{count, plural, one {Create a folder and move the selected app into it.} other {Create a folder and move the # selected apps into it.}}"
   },
   "environments": {
     "added": "Environment added",
@@ -172,16 +172,16 @@
     "add": "Add",
     "saving": "Saving",
     "deleteTitle": "Delete environment?",
-    "deleteBody": "Deleting {name} takes its variables and its isolated deploy target with it. This cannot be undone.",
+    "deleteBody": "Its variables are deleted with {name}, and its apps and databases move to the default environment. This cannot be undone.",
     "thisEnvironment": "this environment",
     "deleteConfirm": "Delete environment",
     "deleted": "Environment deleted"
   },
   "colourPicker": {
-    "default": "Default (no colour)",
-    "custom": "Custom colour",
-    "pick": "Pick a custom colour",
-    "invalid": "Enter a valid hex colour, e.g. #3b82f6.",
+    "default": "Default (no color)",
+    "custom": "Custom color",
+    "pick": "Pick a custom color",
+    "invalid": "Enter a valid hex color, e.g. #3b82f6.",
     "colours": {
       "slate": "Slate",
       "red": "Red",
@@ -202,8 +202,8 @@
   },
   "deleteApps": {
     "title": "Delete all apps",
-    "bodyAny": "Stops and permanently deletes every app inside, with their deployments, domains and env vars.",
-    "body": "{count, plural, one {Stops and permanently deletes the app inside, with their deployments, domains and env vars.} other {Stops and permanently deletes all # apps inside, with their deployments, domains and env vars.}}"
+    "bodyAny": "Stops and permanently deletes every app inside, with their deployments, domains and variables.",
+    "body": "{count, plural, one {Stops and permanently deletes the app inside, with its deployments, domains and variables.} other {Stops and permanently deletes all # apps inside, with their deployments, domains and variables.}}"
   },
   "share": {
     "loadFailed": "Failed to load access",
@@ -226,7 +226,7 @@
     "share": "Share"
   },
   "bulkDelete": {
-    "apps": "{count, plural, one {# app is} other {# apps are}} permanently deleted, including deployments, domains and env vars.",
+    "apps": "{count, plural, one {# app is} other {# apps are}} permanently deleted, including deployments, domains and variables.",
     "foldersWithApps": "{count, plural, one {# folder is} other {# folders are}} removed with every app inside.",
     "foldersKeepApps": "{count, plural, one {# folder is} other {# folders are}} removed - the apps inside move back to the top level.",
     "projectsWithApps": "{count, plural, one {# project is} other {# projects are}} removed with every app inside.",

@@ -1,12 +1,12 @@
 {
-  "nameInvalid": "Introduce un nombre de dominio válido",
+  "nameInvalid": "Escribe un nombre de dominio válido",
   "alreadyAdded": "Dominio ya añadido",
-  "pathAlreadyAdded": "Dominio + ruta ya añadidos",
+  "pathAlreadyAdded": "Este dominio ya está añadido con esa ruta",
   "portRequired": "El puerto de la App es obligatorio",
   "dnsMisconfigured": "El DNS de este dominio está mal configurado - corrige su DNS y vuelve a verificarlo antes de hacerlo principal.",
-  "redirectsElsewhere": "{name} redirige a {target}, así que no puede ser el host canónico - invierte la redirección desde {target}.",
+  "redirectsElsewhere": "{name} redirige a {target}, así que no puede ser el dominio principal - cambia la redirección en {target}.",
   "route": {
-    "containerRequired": "Elige el servicio al que apunta este dominio",
+    "containerRequired": "Selecciona el servicio al que lleva este dominio",
     "containerUnsupported": "Elegir un servicio solo es posible en stacks compose - una App de imagen única tiene exactamente uno, así que usa el campo Puerto de la App.",
     "containerMissing": "No hay ningún servicio llamado \"{service}\" en el archivo compose",
     "middlewareInvalid": "Nombre de middleware no válido: {name}",
@@ -35,7 +35,7 @@
     "proxyRefused": "El proxy de este servidor rechazó el cambio"
   },
   "provider": {
-    "zoneInvalid": "Introduce un dominio, como example.com",
+    "zoneInvalid": "Escribe un dominio, como example.com",
     "unknown": "Proveedor DNS desconocido",
     "tokenMissing": "Pega un token de API de Cloudflare",
     "subdomain": "{name} forma parte de {zone} en Cloudflare. Conecta {zone} en su lugar.",
@@ -77,7 +77,7 @@
     "invalidUrl": "{label} debe ser una URL válida",
     "scheme": "{label} debe ser una URL {scheme}",
     "internal": "{label} no debe apuntar a una dirección privada o interna",
-    "invalidHost": "{label} debe ser un nombre de host válido",
+    "invalidHost": "{label} debe ser un hostname válido",
     "unresolved": "No se pudo encontrar {label}. Revisa el nombre o inténtalo de nuevo en un momento"
   },
   "letsencryptLimit": "Este equipo alcanzó su límite de {max} dominios de Let's Encrypt. Quita un dominio con certificado, o añade el dominio sin certificado, antes de añadir otro."

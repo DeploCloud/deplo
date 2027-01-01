@@ -6,7 +6,7 @@
     "open": "Open in {brand}",
     "test": {
       "title": "{brand} test alert",
-      "body": "This channel is wired up correctly."
+      "body": "This channel is set up correctly."
     }
   },
   "activity": {
@@ -24,7 +24,7 @@
     },
     "outOfMemory": {
       "title": "{name} ran out of memory",
-      "body": "It used all the memory it may use and was killed. Give it more under Resources, or look for a leak in the logs."
+      "body": "It used all the memory it is allowed and was stopped. Give it more under Resources, or look for a leak in the logs."
     },
     "unresponsive": {
       "title": "{name} stopped answering",
@@ -44,7 +44,7 @@
     },
     "storeUpdated": {
       "title": "{name} was updated to {version}",
-      "body": "It was on {previous}. A copy of its data from before is kept for 7 days: Go back in its settings puts it back."
+      "body": "It was on {previous}. A copy of its earlier data is kept for 7 days: to return to it, choose Go back in the app's settings."
     },
     "storeUpdateFailed": {
       "title": "The update of {name} to {version} failed",
@@ -78,7 +78,7 @@
     "lost": {
       "title": "Cron job \"{name}\" was lost: its server stopped",
       "body": "{reason} The command may be half done. {brand} does not run it again on its own: use Run now if it should run.",
-      "reason": "Its server stopped while this run was in flight."
+      "reason": "Its server stopped while the command was running."
     },
     "finished": {
       "title": "Cron job \"{name}\" finished",
@@ -114,7 +114,7 @@
     },
     "done": {
       "title": "Backed up {label}",
-      "body": "{size} uploaded."
+      "body": "{size} saved."
     },
     "interrupted": {
       "title": "{count, plural, one {# backup run was interrupted} other {# backup runs were interrupted}}",
@@ -192,16 +192,16 @@
   },
   "git": {
     "failing": {
-      "title": "The {label} git connection stopped working",
+      "title": "The {label} Git connection stopped working",
       "body": "{reason} Deploys from it will fail until the token is replaced.",
       "reason": "The provider rejected the stored token."
     },
     "expiring": {
-      "title": "The {label} git connection expires soon",
+      "title": "The {label} Git connection expires soon",
       "body": "Its token expires on {date}. Replace it in Settings → Git."
     },
     "missing": {
-      "connection": "The {label} git connection is missing access",
+      "connection": "The {label} Git connection is missing access",
       "githubApp": "The {name} GitHub App is missing access",
       "body": "{brand} cannot {unlocks}. Allow {permissions} and it will work again."
     }
@@ -234,7 +234,7 @@
       "body": "Open the Updates tab to install it."
     },
     "didNotTake": {
-      "title": "The automatic update to {version} did not take",
+      "title": "The automatic update to {version} did not work",
       "body": "{reason} {product} tries again the next night.",
       "reason": "The new version did not start."
     }

@@ -70,8 +70,8 @@
     "menu": "Menu dell'App",
     "deleteTitle": "Eliminare l'App?",
     "deleteBody": "Eliminare <strong>{name}</strong> la rimuove per sempre.",
-    "deleteConsequence": "Se ne vanno con lei i suoi dati, ogni copia che un server ne ha messo da parte, i deploy, i domini, le variabili e ogni backup salvato.",
-    "deleteConfirm": "Elimina l'App",
+    "deleteConsequence": "Vengono eliminati anche i suoi dati, deploy, domini, variabili e backup, con ogni copia dei dati rimasta su un server.",
+    "deleteConfirm": "Elimina App",
     "deleted": "App eliminata",
     "nameLabel": "Nome dell'App",
     "composeApp": "App Compose",
@@ -107,7 +107,7 @@
     "deleteTitle": "Eliminare la cartella?",
     "deleteWithApps": "<strong>{name}</strong> e tutte le App al suo interno vengono eliminate.",
     "deleteKeepApps": "<strong>{name}</strong> viene rimossa, ma le sue App restano - tornano al livello principale.",
-    "deleteConfirm": "Elimina la cartella",
+    "deleteConfirm": "Elimina cartella",
     "deleted": "Cartella eliminata",
     "failing": "{count, plural, one {# in errore} other {# in errore}}"
   },
@@ -129,7 +129,7 @@
     "deleteTitle": "Eliminare il Project?",
     "deleteWithApps": "<strong>{name}</strong> e tutte le App al suo interno vengono eliminati.",
     "deleteKeepApps": "<strong>{name}</strong> viene rimosso, ma le sue App restano - tornano al livello principale della panoramica.",
-    "deleteConfirm": "Elimina il Project",
+    "deleteConfirm": "Elimina Project",
     "deleted": "Project eliminato",
     "migrating": "È ancora in trasferimento con una migrazione",
     "skeletonName": "Nome del Project"
@@ -141,7 +141,7 @@
     "name": "Nome del Project",
     "namePlaceholder": "es. Acme Platform",
     "creating": "Creazione",
-    "create": "Crea il Project",
+    "create": "Crea Project",
     "withSelection": "{count, plural, one {Crea un Project e spostaci l'App selezionata.} other {Crea un Project e spostaci le # App selezionate.}}"
   },
   "createFolder": {
@@ -151,7 +151,7 @@
     "name": "Nome della cartella",
     "namePlaceholder": "Produzione, Clienti, Interni",
     "colour": "Colore",
-    "create": "Crea la cartella",
+    "create": "Crea cartella",
     "withSelection": "{count, plural, one {Crea una cartella e spostaci l'App selezionata.} other {Crea una cartella e spostaci le # App selezionate.}}"
   },
   "environments": {
@@ -172,9 +172,9 @@
     "add": "Aggiungi",
     "saving": "Salvataggio",
     "deleteTitle": "Eliminare l'Environment?",
-    "deleteBody": "Eliminando {name} se ne vanno anche le sue variabili e la sua destinazione di deploy isolata. Non si può annullare.",
+    "deleteBody": "Con {name} vengono eliminate le sue variabili, e le sue App e i suoi database passano all'Environment predefinito. Non si può annullare.",
     "thisEnvironment": "questo Environment",
-    "deleteConfirm": "Elimina l'Environment",
+    "deleteConfirm": "Elimina Environment",
     "deleted": "Environment eliminato"
   },
   "colourPicker": {
@@ -233,7 +233,7 @@
     "projectsKeepApps": "{count, plural, one {# Project viene rimosso - le App al suo interno tornano al livello principale.} other {# Project vengono rimossi - le App al loro interno tornano al livello principale.}}",
     "final": "Non si può annullare.",
     "title": "{count, plural, one {Eliminare # elemento?} other {Eliminare # elementi?}}",
-    "confirm": "Elimina la selezione",
+    "confirm": "Elimina selezione",
     "deleted": "Selezione eliminata"
   },
   "trail": {

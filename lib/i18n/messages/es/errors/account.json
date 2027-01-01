@@ -1,6 +1,6 @@
 {
   "nameRequired": "El nombre es obligatorio",
-  "emailInvalid": "Introduce una dirección de correo válida",
+  "emailInvalid": "Escribe una dirección de correo válida",
   "emailTaken": "Ya existe una cuenta con este correo",
   "usernameTaken": "Ese nombre de usuario ya está en uso",
   "handleTaken": "Ese nombre de usuario ya está en uso",

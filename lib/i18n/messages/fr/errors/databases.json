@@ -4,22 +4,22 @@
   "createdNotConnected": "{db} a été créée, mais n'a pas pu être connectée à {app} : {why}",
   "environmentConnected": "{db} est connectée à {apps}. Déconnectez chaque App avant de changer son Environment.",
   "otherApps": "{count, plural, one {# autre App} other {# autres Apps}}",
-  "agentTooOld": "L'agent de ce serveur est trop ancien pour mettre à jour l'image d'une base de données. {brand} le met à jour tout seul ; réessayez dans quelques minutes.",
+  "agentTooOld": "L'agent de ce serveur est trop ancien pour mettre à jour l'image d'une base de données. {brand} le met à jour automatiquement ; réessayez dans quelques minutes.",
   "agentError": "erreur de l'agent",
-  "provisioning": "La base de données est encore en cours de création - attendez qu'elle soit prête avant de {action, select, start {la démarrer ou l'arrêter} restart {la redémarrer} redeploy {refaire son deploy} rebuild {la reconstruire} other {la modifier}}.",
+  "provisioning": "La base de données est encore en cours de création - attendez qu'elle soit prête avant de {action, select, start {la démarrer ou l'arrêter} restart {la redémarrer} redeploy {relancer son deploy} rebuild {la reconstruire} other {la modifier}}.",
   "clickhouseTemplate": "Les nouvelles bases de données ClickHouse se créent depuis l'App ClickHouse de l'App Store.",
   "versionInvalid": "La version doit être un tag d'image valide.",
   "version": {
     "unreadable": "Les données de cette base viennent de la version {from}, et la version {to} ne peut pas les ouvrir. Créez une nouvelle base de données en version {to}, puis chargez-y une sauvegarde de celle-ci avec Restaurer depuis un fichier, dans son onglet Sauvegardes.",
-    "step": "Les données de cette base viennent de la version {from}, et la version {to} ne peut pas les mettre à niveau en une seule étape. Passez d'abord à la version {via} et refaites le deploy."
+    "step": "Les données de cette base viennent de la version {from}, et la version {to} ne peut pas les mettre à niveau en une seule étape. Passez d'abord à la version {via} et relancez le deploy."
   },
   "customCommandMultiline": "La commande personnalisée doit tenir sur une seule ligne.",
   "customImageInvalid": "L'image personnalisée doit être une simple référence d'image (repo[:tag] ou repo@digest), sans espaces ni guillemets.",
   "nameTaken": "Une base de données nommée « {name} » existe déjà dans cette équipe.",
   "nameClash": "{clash}. Choisissez un autre nom.",
   "hostClash": {
-    "stackExists": "un stack de base de données nommé « {host} » existe déjà sur {server}",
-    "stackRemoving": "un stack de base de données nommé « {host} » est encore en cours de suppression sur {server}",
+    "stackExists": "une stack de base de données nommée « {host} » existe déjà sur {server}",
+    "stackRemoving": "une stack de base de données nommée « {host} » est encore en cours de suppression sur {server}",
     "appUses": "une App utilise déjà le nom « {host} »"
   },
   "name": {
@@ -59,7 +59,7 @@
     "tooLarge": "{path} est trop volumineux pour être enregistré (1 Mio maximum).",
     "duplicateName": "Nom de fichier en double : « {path} »",
     "duplicateMount": "Chemin en double dans la base de données : « {path} »",
-    "notApplied": "Les fichiers ont été enregistrés mais la base de données n'a pas pu être mise à jour : {error}. Cliquez sur Refaire le deploy pour réessayer.",
+    "notApplied": "Les fichiers ont été enregistrés mais la base de données n'a pas pu être mise à jour : {error}. Cliquez sur Relancer le deploy pour réessayer.",
     "agentRefused": "l'agent a refusé la modification"
   },
   "password": {
@@ -69,7 +69,7 @@
     "runFailed": "Impossible de changer le mot de passe dans la base de données : {error}",
     "rejected": "Le moteur a refusé le changement de mot de passe : {error}",
     "rejectedExit": "Le moteur a refusé le changement de mot de passe (code de sortie {code})",
-    "notSynced": "Le mot de passe a été changé mais la configuration de la base de données n'a pas pu être mise à jour ({error}). Refaites le deploy pour la synchroniser."
+    "notSynced": "Le mot de passe a été changé mais la configuration de la base de données n'a pas pu être mise à jour ({error}). Relancez le deploy pour la synchroniser."
   },
   "move": {
     "clash": "{db} ne peut pas être déplacée vers {server} : {clash}.",

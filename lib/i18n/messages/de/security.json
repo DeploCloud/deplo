@@ -52,7 +52,7 @@
     "newCodes": "Neue Wiederherstellungscodes",
     "newCodesTitle": "Neue Wiederherstellungscodes erzeugen",
     "newCodesBody": "Deine bisherigen Wiederherstellungscodes funktionieren sofort nicht mehr. Die neuen werden einmal angezeigt.",
-    "generate": "Erzeugen",
+    "generate": "Generieren",
     "turnOff": "Deaktivieren",
     "turnOffTitle": "Zwei-Faktor-Authentifizierung deaktivieren",
     "requiredBy": "{team} verlangt Zwei-Faktor-Authentifizierung, daher kannst du sie nicht deaktivieren, solange du Mitglied bist.",
@@ -137,14 +137,14 @@
     "registered": "{count, plural, one {# registriert} other {# registriert}}"
   },
   "passkeyError": {
-    "wrongPlaceUrl": "Passkeys funktionieren nur unter {url}. Öffne das Panel dort und versuch es noch einmal.",
+    "wrongPlaceUrl": "Passkeys funktionieren nur unter {url}. Öffne das Panel dort und versuche es noch einmal.",
     "wrongPlace": "Passkeys funktionieren nur unter der eigenen Adresse des Panels, über https.",
-    "cancelled": "Abgebrochen oder abgelaufen. Versuch es noch einmal.",
+    "cancelled": "Abgebrochen oder abgelaufen. Versuche es noch einmal.",
     "alreadyRegistered": "Dieses Gerät hat schon einen Passkey für dieses Konto.",
     "unusableDevice": "Dieses Gerät kann keinen Passkey speichern, den {brand} nutzen kann. Probier dein Handy oder einen Sicherheitsschlüssel mit PIN.",
     "refused": "Dein Gerät hat das Erstellen des Passkeys abgelehnt. Probier ein anderes.",
     "unsupported": "Dieser Browser oder dieses Gerät kann keinen Passkey erstellen.",
-    "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+    "failed": "Das hat nicht geklappt. Versuche es noch einmal."
   },
   "art": {
     "steps": "Passwort, Handy und Passkey vor einem Schild, {count} von drei eingerichtet",
@@ -155,13 +155,13 @@
     "noneSignedIn": "Es waren keine anderen Geräte angemeldet",
     "signedOutOthers": "{count, plural, one {# anderes Gerät abgemeldet} other {# andere Geräte abgemeldet}}",
     "others": "Andere Geräte",
-    "othersInfo": "Jeder andere Browser oder Client mit einer Sitzung für dieses Konto. Meldest du einen ab, wird seine nächste Anfrage abgelehnt.",
+    "othersInfo": "Jeder andere Browser und jede andere App, die bei diesem Konto angemeldet ist. Meldest du etwas davon ab, ist eine neue Anmeldung nötig.",
     "signOutOthers": "Überall sonst abmelden",
     "signOutOthersTitle": "Alle anderen Geräte abmelden",
     "signOutOthersBody": "{count, plural, one {Ein anderes Gerät ist angemeldet und muss} other {# andere Geräte sind angemeldet und müssen}} sich neu anmelden. <strong>Dieses Gerät bleibt angemeldet.</strong>",
     "signThemOut": "Abmelden",
     "emptyTitle": "Keine anderen Geräte",
-    "emptyDescription": "Nur dieses hier hat eine Sitzung für dein Konto.",
+    "emptyDescription": "Nur dieses Gerät ist bei deinem Konto angemeldet.",
     "device": "Gerät",
     "ip": "IP-Adresse",
     "lastSeen": "Zuletzt gesehen",

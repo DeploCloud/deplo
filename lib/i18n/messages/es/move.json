@@ -13,7 +13,7 @@
     "lead": "Pega el código de traslado que muestra. Nada se mueve hasta que empieces.",
     "addressInfo": "Su dirección https: un traslado lleva todos los secretos, así que nunca va por http sin cifrar.",
     "address": "Dirección del {brand} anterior",
-    "codeInfo": "En el {brand} anterior: Configuración, Migraciones y luego Trasladar este {brand} a otra máquina.",
+    "codeInfo": "En el {brand} anterior: Configuración → Plataforma → Migraciones y luego Entre {brand}, Este {brand} a otro {brand}.",
     "code": "Código de traslado",
     "connect": "Conectar"
   },
@@ -66,7 +66,7 @@
       "noApps": "Sin Apps",
       "nothing": "Nada que copiar"
     },
-    "checkAgain": "Comprobar de nuevo",
+    "checkAgain": "Volver a comprobar",
     "start": "Iniciar traslado",
     "startTitle": "¿Iniciar el traslado?",
     "startBody": "Este {brand} copia todo del anterior y luego <strong>hace deploy de cada App aquí</strong>.",

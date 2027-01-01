@@ -22,7 +22,7 @@
   "saveMetrics": {
     "label": "Enregistrer les métriques sur le serveur",
     "options": "Options de supervision",
-    "hint": "Les graphiques survivent à un rechargement. Désactivé, ils repartent vides à chaque fois.",
+    "hint": "Conserve les graphiques quand vous rechargez la page. Sinon, ils repartent à vide à chaque fois.",
     "requires": "Nécessite l'autorisation {permission}"
   },
   "picker": {
@@ -100,19 +100,19 @@
   "container": {
     "liveUsage": "Utilisation en direct",
     "unsupportedTitle": "En attente d'une mise à jour du serveur",
-    "unsupported": "Le serveur de {kind, select, app {cette App} other {cette base de données}} utilise une ancienne version qui ne remonte pas l'utilisation. {brand} le met à jour tout seul, et cet onglet se remplit ensuite.",
+    "unsupported": "Le serveur de {kind, select, app {cette App} other {cette base de données}} utilise une ancienne version qui ne remonte pas l'utilisation. {brand} le met à jour automatiquement, et cet onglet se remplit ensuite.",
     "noMetricsTitle": "Pas encore de métriques",
     "noMetrics": "Rien n'est arrivé pour {kind, select, app {cette App} other {cette base de données}}. Les métriques apparaissent dès que son serveur les envoie - si ça dure, vérifiez ce serveur sur la page Serveurs.",
     "collectingTitle": "Collecte",
     "collecting": "En attente de la première mesure de ce serveur.",
-    "notRunningTitle": "Arrêtée",
+    "notRunningTitle": "À l'arrêt",
     "notRunning": "{kind, select, app {Cette App ne tourne pas} other {Cette base de données ne tourne pas}}, il n'y a donc rien à mesurer. Démarrez-la pour voir ici l'utilisation des ressources en direct.",
     "unavailable": "Aucune mesure de {names} pour l'instant, donc les totaux {count, plural, one {l'excluent} other {les excluent}}."
   },
   "status": {
     "help": {
-      "offline": "La machine est éteinte ou a perdu internet. Démarrez-la ou reconnectez-la : elle revient toute seule.",
-      "disk": "Un admin ouvre le serveur, choisit <strong>Disque</strong> et clique sur <strong>Nettoyer</strong>. Toujours plein ? Supprimez les données inutiles, ou agrandissez le disque.",
+      "offline": "La machine est éteinte ou a perdu internet. Démarrez-la ou reconnectez-la : elle revient automatiquement.",
+      "disk": "Un administrateur ouvre le serveur, choisit <strong>Disque</strong> et clique sur <strong>Nettoyer</strong>. Toujours plein ? Supprimez les données inutiles, ou agrandissez le disque.",
       "memory": "Ouvrez le serveur et choisissez <strong>Mémoire</strong> pour trouver l'App. Donnez-lui une limite de mémoire, déplacez-la sur un autre serveur ou ajoutez de la mémoire.",
       "cpu": "Un build l'occupe une minute. Si ça dure, ouvrez le serveur et choisissez <strong>CPU</strong> pour trouver l'App, puis limitez-la ou déplacez-la."
     },
@@ -133,13 +133,13 @@
   "page": {
     "title": "Supervision",
     "description": "CPU, mémoire, disque et réseau en temps réel sur tous vos serveurs.",
-    "outsideDescription": "Votre rôle couvre une partie de cette équipe. Les hôtes appartiennent à toute l'équipe."
+    "outsideDescription": "Votre rôle ne donne accès qu'à une partie de cette équipe. Les serveurs sont communs à toute l'équipe, vous ne pouvez donc pas les voir ici."
   },
   "dashboard": {
     "noServersTitle": "Pas encore de serveur",
     "noServers": "Ajoutez un serveur pour voir CPU, mémoire, disque et réseau en direct.",
     "noLiveTitle": "Pas de métriques en direct",
-    "provisioning": "Ce serveur est encore en préparation. Les métriques apparaissent quand son agent du serveur est en ligne.",
+    "provisioning": "Ce serveur est encore en préparation. Les métriques apparaissent quand son agent est en ligne.",
     "nothingYet": "Rien n'est encore arrivé de ce serveur. Les métriques apparaissent dès qu'il commence à les envoyer.",
     "upDays": "{count, plural, one {En marche depuis # jour} other {En marche depuis # jours}}",
     "upHours": "{count, plural, one {En marche depuis # heure} other {En marche depuis # heures}}",
@@ -164,7 +164,7 @@
       "lastDay": "Dernier jour",
       "lastDays": "{count, plural, one {Dernier jour} other {# derniers jours}}",
       "range": "Plage de temps",
-      "needsUpdate": "Le filtre des logs par plage de temps arrive avec la prochaine mise à jour de ce serveur, que {brand} installe tout seul",
+      "needsUpdate": "Le filtre des logs par plage de temps arrive avec la prochaine mise à jour de ce serveur, que {brand} installe automatiquement",
       "showTimestamps": "Afficher l'horodatage",
       "format": "Format",
       "formatLabel": "Format de l'horodatage",
@@ -179,7 +179,7 @@
     "chooserTitle": "Quels logs voulez-vous voir ?",
     "chooserDescription": "Choisissez une App ou une base de données pour suivre sa sortie en direct.",
     "emptyTitle": "Pas encore de logs à lire",
-    "emptyDescription": "Faites un deploy d'une App ou créez une base de données, et ses logs apparaissent ici."
+    "emptyDescription": "Lancez un deploy d'une App ou créez une base de données, et ses logs apparaissent ici."
   },
   "console": {
     "distroless": "! Pas de shell ici. Les commandes tournent en exec direct : le premier mot est le binaire, le reste des arguments littéraux - pas de pipes, globs, redirections ni builtins.",
@@ -199,7 +199,7 @@
     "shellTip": "Exécute chaque ligne dans un shell pour que pipes, redirections et builtins fonctionnent. 'auto' l'exécute en direct : le premier mot est le binaire.",
     "shell": "Shell",
     "attachMode": "Attach",
-    "attachTip": "Suivez le processus principal (PID 1) en direct et tapez dans son stdin. Ctrl-C atteint le processus ; se détacher ne l'arrête jamais.",
+    "attachTip": "Suivez le processus principal (PID 1) en direct et écrivez dans son stdin. Ctrl-C est transmis au processus ; se détacher ne l'arrête jamais.",
     "attachDisabled": "Rien ne tourne, il n'y a donc aucun processus auquel se rattacher.",
     "gate": {
       "title": "Ouvrir la console ?",
@@ -226,7 +226,7 @@
       "showMore": "Afficher {count} de plus"
     },
     "title": "Activité",
-    "description": "Un journal de tout ce qui se passe dans votre espace de travail.",
+    "description": "Un journal de tout ce qui se passe dans votre équipe.",
     "noMatchTitle": "Aucune activité correspondante",
     "noneTitle": "Pas encore d'activité",
     "noMatch": "Personne n'a fait cela sur cette période. Élargissez les filtres pour en voir plus.",
@@ -266,7 +266,7 @@
     },
     "facets": {
       "user": "Utilisateur",
-      "anyone": "N'importe qui",
+      "anyone": "Tout le monde",
       "event": "Événement",
       "anyEvent": "Tout événement",
       "resource": "Ressource",
@@ -292,16 +292,16 @@
         "exception": "L'exécution s'est arrêtée sur une erreur."
       },
       "trigger": {
-        "ui": "{person} a utilisé « {action} ».",
-        "cron": "Lancée toute seule, à l'heure prévue.",
-        "event": "Lancée après « {action} ».",
-        "webhook": "Appelée de l'extérieur, via « {action} »."
+        "ui": "{person} a utilisé « {action} ».",
+        "cron": "Lancée automatiquement, à l'heure prévue.",
+        "event": "Lancée après « {action} ».",
+        "webhook": "Appelée de l'extérieur, via « {action} »."
       },
       "stateChanged": {
         "app": "État de l'App modifié",
         "team": "État de l'équipe modifié"
       },
-      "failed": "Échouée",
+      "failed": "Échec",
       "unchanged": "Elle n'a rien changé.",
       "moreChanges": "{count, plural, one {et # autre modification} other {et # autres modifications}}"
     },

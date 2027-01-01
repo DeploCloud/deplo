@@ -24,7 +24,7 @@
   },
   "shortcuts": {
     "changeHere": "Cambiala qui",
-    "twoFactor": "Due fattori",
+    "twoFactor": "2FA",
     "sessions": "Sessioni",
     "noPasskeys": "Ancora nessuna",
     "passkeys": "{count, plural, one {# registrata} other {# registrate}}",
@@ -32,7 +32,7 @@
   },
   "preferences": {
     "title": "Preferenze",
-    "description": "Come {brand} appare e si comporta per te.",
+    "description": "L'aspetto e il comportamento di {brand} per il tuo account.",
     "loading": "Caricamento delle preferenze",
     "appearance": "Aspetto",
     "theme": {
@@ -43,7 +43,7 @@
   },
   "art": {
     "badge": "Un badge di riconoscimento chiuso da un lucchetto",
-    "twoFactor": "Una password e un codice dal telefono che insieme fanno uno scudo"
+    "twoFactor": "Una password e un codice dal telefono che insieme formano uno scudo"
   },
   "userEditor": {
     "description": "Account e permessi a livello di istanza.",
@@ -71,44 +71,44 @@
       "ownerAlwaysAdmin": "Il proprietario dell'istanza è sempre amministratore: prima trasferisci la proprietà.",
       "notYourOwn": "Non puoi cambiare il tuo stato di amministratore: deve farlo un altro amministratore dell'istanza.",
       "servers": "Accesso ai server",
-      "adminIncludes": "Un instance admin ha già tutto quello che c'è qui sotto.",
+      "adminIncludes": "Un amministratore dell'istanza ha già tutto ciò che segue.",
       "ports": "Pubblicare porte",
-      "portsInfo": "Permette a uno stack compose di aprire una porta sul server stesso, con ports: di un servizio. Domini pubblici e route non ne hanno bisogno.",
+      "portsInfo": "Permette a uno stack compose di aprire una porta sul server stesso, con la chiave ports: di un servizio. Domini pubblici e route non ne hanno bisogno.",
       "foldersInfo": "Permette a questo account di collegare un'App a una cartella che esiste già sul server (il tipo Bind nelle impostazioni Archiviazione dell'App).",
       "traefik": "Configurare Traefik",
       "traefikInfo": "Consente etichette personalizzate per il proxy, comprese route che possono toccare altri team sullo stesso server.",
       "extension": "Estensione {name}",
       "extensionInfo": "Permette a questa persona di usarla in ogni team di cui fa parte. Viene dall'estensione {name} e sparisce se la si disinstalla.",
       "extensionSettings": "Modificare le impostazioni",
-      "extensionSettingsInfo": "Permette a questa persona di modificare le impostazioni di {name}, un valore per tutta l'istanza, indirizzi che chiama compresi. Webhook, aggiornamenti e disinstallazione restano agli amministratori dell'istanza."
+      "extensionSettingsInfo": "Permette a questa persona di modificare le impostazioni di {name}, valide per tutta l'istanza, compresi gli indirizzi che chiama. Webhook, aggiornamenti e disinstallazione restano agli amministratori dell'istanza."
     },
     "secondFactors": {
       "title": "Secondi fattori",
       "removePasskeys": "Rimuovi passkey",
-      "removePasskeysInfo": "Per chi non ha più il dispositivo. Finché non viene rimossa, una passkey persa soddisfa ancora la regola a due fattori del suo team."
+      "removePasskeysInfo": "Per chi non ha più il dispositivo. Finché non viene rimossa, una passkey persa soddisfa ancora l'obbligo di 2FA del suo team."
     },
     "danger": {
       "title": "Zona pericolosa",
-      "info": "A differenza di tutto il resto, queste azioni valgono appena le confermi: non aspettano Salva modifiche.",
-      "resetTwoFactor": "Reimposta due fattori",
+      "info": "A differenza di tutto il resto, queste azioni valgono appena le confermi, senza aspettare Salva modifiche.",
+      "resetTwoFactor": "Reimposta 2FA",
       "resetTwoFactorInfo": "Per chi ha perso il telefono e i codici di recupero. Il suo account torna alla sola password.",
       "reactivateInfo": "Permette a questa persona di accedere di nuovo. Tutto ciò che aveva è ancora lì.",
       "reactivate": "Riattiva",
       "suspendInfo": "La disconnette e blocca l'accesso. Team, App e dati restano tutti, e puoi annullare da qui in qualsiasi momento.",
       "suspend": "Sospendi",
       "delete": "Elimina account",
-      "deleteInfo": "Rimuove per sempre questa persona e, se lo scegli, ciò che possiede. Non si annulla; la sospensione è la scelta reversibile.",
+      "deleteInfo": "Rimuove per sempre questa persona e, se lo scegli, ciò che possiede. Non si può annullare: se l'account potrebbe servirti ancora, sospendilo.",
       "deleteButton": "Elimina"
     },
     "confirm": {
       "suspendDescription": "Viene disconnessa subito e non può accedere di nuovo finché non la riattivi.",
       "suspendConsequence": "I suoi team, le sue App e tutto ciò che possiede restano: non si elimina nulla.",
-      "resetTitle": "Reimpostare i due fattori di @{username}?",
+      "resetTitle": "Reimpostare la 2FA di @{username}?",
       "resetDescription": "L'app di autenticazione e i codici di recupero smettono di funzionare, e il prossimo accesso chiede solo la password.",
       "resetConsequence": "Verifica che sia davvero l'utente a chiederlo.",
-      "resetDone": "Due fattori reimpostati",
+      "resetDone": "2FA reimpostata",
       "passkeysTitle": "{count, plural, one {Rimuovere la passkey di @{username}?} other {Rimuovere le # passkey di @{username}?}}",
-      "passkeysDescription": "Non può più accedere con i dispositivi che ha registrato, e il suo account torna alla sola password.",
+      "passkeysDescription": "Non può più accedere con i dispositivi che ha registrato. Se non ha un'app di autenticazione, accede con la sola password.",
       "passkeysConsequence": "Fallo quando il dispositivo non c'è più: verifica che sia davvero l'utente a chiederlo.",
       "passkeysDone": "Passkey rimosse"
     }

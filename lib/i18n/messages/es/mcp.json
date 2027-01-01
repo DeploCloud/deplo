@@ -124,8 +124,8 @@
   "dialogs": {
     "permissionsTitle": "Qué puede hacer {agent}",
     "permissionsTitleAny": "Qué puede hacer este agente",
-    "permissionsLead": "Empieza desde una plantilla y marca exactamente lo que necesita.",
-    "templateInfo": "Un conjunto de partida que luego puedes ajustar. Personalizado aparece cuando las marcas dejan de coincidir con alguno.",
+    "permissionsLead": "Parte de una plantilla y luego marca exactamente lo que necesita.",
+    "templateInfo": "Un conjunto inicial que luego puedes ajustar. Personalizado aparece cuando lo que marcas deja de coincidir con una plantilla.",
     "permissionsHint": "Marca exactamente lo que este agente debe poder hacer. Un secreto nunca se puede leer por MCP, marques lo que marques aquí.",
     "accessTitle": "A qué puede acceder {agent}",
     "accessTitleAny": "A qué puede acceder este agente",

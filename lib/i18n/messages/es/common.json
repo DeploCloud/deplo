@@ -56,11 +56,11 @@
   },
   "pageError": {
     "title": "Algo salió mal",
-    "body": "Se produjo un error inesperado al mostrar esta página.",
+    "body": "Se produjo un error inesperado al cargar esta página.",
     "staleTitle": "{brand} se actualizó",
-    "staleBody": "Esta pestaña sigue en la versión anterior. Al recargar se carga la nueva.",
+    "staleBody": "Esta pestaña sigue usando la versión anterior. Recárgala para usar la nueva.",
     "interruptedTitle": "Conexión interrumpida",
-    "interruptedBody": "La página dejó de cargarse a medias. Al recargar se vuelve a cargar."
+    "interruptedBody": "La página se quedó a medio cargar. Recárgala para volver a cargarla."
   },
   "copy": "Copiar",
   "copied": "Copiado",

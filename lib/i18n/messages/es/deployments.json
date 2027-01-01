@@ -18,7 +18,7 @@
     },
     "off": {
       "title": "Las vistas previas de pull requests están desactivadas para esta App",
-      "description": "Actívalas y cada pull request abierta tendrá su propio deploy con su propia URL.",
+      "description": "Actívalas y cada pull request abierta recibirá su propio deploy con su propia URL.",
       "action": "Configuración de deploys"
     },
     "newPreview": "Nueva vista previa",
@@ -37,7 +37,7 @@
     },
     "redeploy": "Volver a hacer deploy de la vista previa",
     "needsApproval": "Requiere aprobación",
-    "evicted": "Con el límite de {max} vistas previas, esta era la menos usada últimamente. Un nuevo deploy la recupera en la misma dirección.",
+    "evicted": "Se detuvo al llegar al límite de {max} vistas previas, por ser la que llevaba más tiempo sin actividad. Volver a hacer deploy recupera su dirección.",
     "offline": "Sin conexión: su servidor se detuvo",
     "review": "Revisar y hacer deploy",
     "open": "Abrir vista previa",
@@ -48,7 +48,7 @@
     "notDeployed": "Sin deploy",
     "approve": {
       "title": "¿Hacer deploy del código de este fork?",
-      "description": "La pull request #{number} viene de <strong>{repo}</strong>, un repositorio que no controlas. Estás aprobando el commit <code>{sha}</code>.",
+      "description": "La pull request #{number} viene de <strong>{repo}</strong>, un repositorio que no controlas. Vas a aprobar el commit <code>{sha}</code>.",
       "aFork": "un fork",
       "consequence": "Al aprobar, ese código se ejecuta en tu servidor. Un commit nuevo vuelve a esperar tu aprobación. La vista previa de un fork no recibe las variables de la App, solo sus sustituciones de vista previa no secretas.",
       "confirm": "Aprobar y hacer deploy"
@@ -57,9 +57,9 @@
     "logsTip": "Abre los logs del build de esta vista previa",
     "redeployStarted": "Nuevo deploy iniciado",
     "openPullRequest": "Abrir pull request",
-    "destroyed": "Vista previa destruida",
-    "destroy": "Destruir vista previa",
-    "atLimit": "En el límite de {max} vistas previas activas. La próxima pull request también tendrá una: se detiene la vista previa menos usada últimamente para hacer sitio.",
+    "destroyed": "Vista previa eliminada",
+    "destroy": "Eliminar vista previa",
+    "atLimit": "En el límite de {max} vistas previas activas. La próxima pull request también tendrá una: se detiene la vista previa que lleva más tiempo sin actividad.",
     "columns": {
       "pr": "Pull request",
       "status": "Estado",
@@ -70,7 +70,7 @@
     "skeletonTitle": "#12 Título de la pull request",
     "intro": {
       "title": "Vistas previas de pull requests",
-      "description": "Cada pull request abierta contra <branch></branch> tiene su propio deploy y su propia URL."
+      "description": "Cada pull request abierta contra <branch></branch> recibe su propio deploy y su propia URL."
     }
   },
   "commit": {
@@ -86,7 +86,7 @@
   "cover": {
     "retaken": "Captura rehecha",
     "alt": "Captura de {site}",
-    "retake": "Rehacer la captura"
+    "retake": "Rehacer captura"
   },
   "phases": {
     "label": "Fases del build",
@@ -105,12 +105,12 @@
     "lines": "{count, plural, one {# línea} other {# líneas}}",
     "hiddenLines": "{count, plural, one {# línea anterior no se muestra} other {# líneas anteriores no se muestran}} aquí. Descarga el log para leerlo completo.",
     "live": "En vivo",
-    "stop": "Detener el build",
+    "stop": "Detener build",
     "copy": "Copiar logs",
     "queue": {
       "title": "Este deploy está en cola",
-      "noPosition": "Esperando un hueco libre para el build en su servidor.",
-      "next": "Es el siguiente. El build empieza en cuanto se libere un hueco.",
+      "noPosition": "Esperando turno para el build en su servidor.",
+      "next": "Es el siguiente. El build empieza en cuanto haya sitio.",
       "ahead": "{count, plural, one {Empieza cuando termine el build que tiene delante.} other {Empieza cuando terminen los # builds que tiene delante.}}",
       "position": "#{position} en la cola"
     },
@@ -142,7 +142,7 @@
     "domainCount": "{count, plural, one {# dominio} other {# dominios}}",
     "needAttention": "{count, plural, one {# requiere atención} other {# requieren atención}}",
     "manage": "Gestionar",
-    "skeletonCreated": "Alguien hace 2 d",
+    "skeletonCreated": "Alguien, hace 2 d",
     "skeletonCommit": "a1b2c3d Mensaje del commit del build",
     "domainHint": {
       "pending": "Este dominio todavía no resuelve.",
@@ -161,7 +161,7 @@
     },
     "console": {
       "title": "Consola",
-      "line": "Ejecuta un comando dentro de la App en vivo"
+      "line": "Ejecuta un comando dentro de la App en ejecución"
     },
     "environment": {
       "title": "Variables de entorno",
@@ -190,19 +190,19 @@
     "buildStopped": "Build detenido",
     "canceled": "Deploy cancelado",
     "alreadyFinished": "Este deploy ya terminó",
-    "openTip": "Abre este deploy - logs del build y detalles",
+    "openTip": "Abre este deploy: logs del build y detalles",
     "open": "Abrir deploy",
-    "visitTip": "Abre la App en vivo en una pestaña nueva",
-    "visit": "Visitar la App en vivo",
+    "visitTip": "Abre la App en una pestaña nueva",
+    "visit": "Visitar la App",
     "menu": "Acciones del deploy",
     "redeploy": "Volver a hacer deploy",
     "rollback": "Rollback",
     "openPullRequest": "Abrir pull request",
-    "stopBuild": "Detener el build",
-    "cancel": "Cancelar el deploy",
+    "stopBuild": "Detener build",
+    "cancel": "Cancelar deploy",
     "delete": "Eliminar",
     "deleteTitle": "¿Eliminar este deploy?",
-    "deleteDescription": "Esto quita el deploy y sus logs del build. La App en ejecución no cambia, pero no se puede deshacer.",
+    "deleteDescription": "Se eliminan el deploy y sus logs del build. La App en ejecución no cambia, pero no se puede deshacer.",
     "deleteConfirm": "Eliminar deploy",
     "deleted": "Deploy eliminado"
   },
@@ -259,21 +259,21 @@
     "deleteSelected": "{count, plural, one {Eliminar # deploy} other {Eliminar # deploys}}",
     "clear": "Limpiar",
     "deleteSelectedTitle": "{count, plural, one {¿Eliminar # deploy?} other {¿Eliminar # deploys?}}",
-    "deleteSelectedDescription": "Se quitan los deploys seleccionados y sus logs del build.",
+    "deleteSelectedDescription": "Se eliminan los deploys seleccionados y sus logs del build.",
     "consequence": "Las Apps en ejecución no cambian, pero no se puede deshacer.",
     "delete": "Eliminar",
     "deleteAllTitle": "{count, plural, one {¿Eliminar # deploy terminado?} other {¿Eliminar # deploys terminados?}}",
     "deleteAllAtLeast": "{count, plural, one {¿Eliminar al menos # deploy terminado?} other {¿Eliminar al menos # deploys terminados?}}",
-    "deleteAllDescription": "Se quita cada deploy terminado de <strong>{scope}</strong>, con sus logs del build. Los builds en curso se quedan.",
+    "deleteAllDescription": "Se elimina cada deploy terminado de <strong>{scope}</strong>, con sus logs del build. Los builds en curso se conservan.",
     "deleteAll": "Eliminar todos",
     "stopAllTitle": "{count, plural, one {¿Detener # build en curso?} other {¿Detener # builds en curso?}}",
-    "stopAllDescription": "Se cancela cada deploy en cola o compilando de <strong>{scope}</strong>.",
-    "stopAllConsequence": "Un build que ya está en ejecución en su servidor puede terminar en segundo plano, pero su resultado no llegará a producción."
+    "stopAllDescription": "Se cancela cada deploy de <strong>{scope}</strong> que esté en cola o compilando.",
+    "stopAllConsequence": "Un build que ya está en curso en su servidor puede terminar en segundo plano, pero su resultado no se publicará."
   },
   "row": {
-    "migrating": "Esta App todavía se está migrando",
+    "migrating": "Una migración todavía está trayendo esta App",
     "suspended": "Esta App está suspendida",
-    "cancelFirst": "Cancela este build antes de poder eliminarlo",
+    "cancelFirst": "Cancela este build para poder eliminarlo",
     "running": "La App ejecuta esta versión, así que no se puede eliminar",
     "select": "Seleccionar para eliminar",
     "selectLabel": "Seleccionar el deploy {sha}",

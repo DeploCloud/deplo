@@ -27,7 +27,7 @@
     "info": "Comandos de instalação, deploy hooks e links de convite usam este endereço. Aponte o DNS dele para este servidor primeiro.",
     "required": "Informe o endereço em que o {brand} responde",
     "tunnelNote": "O Cloudflare Tunnel abaixo serve o painel, então o endereço é alterado lá.",
-    "addServerHint": "Adicione este servidor em Configurações, Servidores e o {brand} dirá para qual endereço apontá-lo.",
+    "addServerHint": "Adicione este servidor em Configurações → Servidores e o {brand} dirá para qual endereço apontá-lo.",
     "checking": "Verificando para onde este endereço aponta",
     "pointsHere": "aponta para este servidor",
     "resolvesElsewhere": "Ele resolve para outro lugar",
@@ -43,7 +43,7 @@
   },
   "backupAddress": {
     "info": "O endereço gerado que responde quando o seu domínio não responde. Sem ele, recuperar um painel com o domínio quebrado exige um comando no servidor, via SSH.",
-    "noServer": "Adicione este servidor em Configurações, Servidores e o {brand} gera um.",
+    "noServer": "Adicione este servidor em Configurações → Servidores e o {brand} gera um.",
     "ownAddress": "Este é o próprio endereço do painel agora. Dê um domínio a ele primeiro.",
     "confirmTitle": "Desativar o endereço reserva?",
     "confirmBody": "O painel responde em <strong>{host} e em nenhum outro lugar</strong>.",
@@ -52,7 +52,7 @@
   },
   "https": {
     "unencrypted": "Quem entrar envia a senha sem criptografia.",
-    "untrusted": "O navegador não reconhece o certificado. Com um endereço seu, você terá um reconhecido."
+    "untrusted": "O navegador não reconhece o certificado. Com um domínio seu, ele reconhece."
   },
   "tunnel": {
     "info": "A Cloudflare leva o tráfego do painel por uma conexão que este servidor abre, então o painel funciona atrás de um roteador de casa ou do escritório.",
@@ -218,7 +218,7 @@
       "updated": "Atualizado para {version}",
       "rolledBack": "Rollback de {version}",
       "failed": "{version} não foi instalada",
-      "skipped": "Aguardou {version}",
+      "skipped": "Esperou para instalar a {version}",
       "postponed": "{version} adiada",
       "held": "{version} precisa de você"
     },
@@ -244,9 +244,9 @@
     "canaryConfirm": "Ativar as versões canary",
     "branch": {
       "title": "Branch",
-      "required": "Informe uma branch.",
+      "required": "Informe um branch.",
       "info": "Este servidor compila cada commit sozinho, com até 5 GB de memória.",
-      "description": "A branch do repositório do {product} de onde vêm os commits."
+      "description": "O branch do repositório do {product} de onde vêm os commits."
     }
   },
   "autoUpdate": {
@@ -313,7 +313,7 @@
     "failedBody": "O {product} não conseguiu lê-la agora."
   },
   "licenses": {
-    "search": "Buscar pacotes",
+    "search": "Pesquisar pacotes",
     "license": "Licença",
     "package": "Pacote",
     "version": "Versão",
@@ -321,7 +321,7 @@
     "empty": "Nenhum pacote listado",
     "emptyBody": "Este build do {product} não traz uma lista de licenças.",
     "noMatch": "Nenhum pacote correspondente",
-    "noMatchBody": "Nenhum pacote corresponde à busca e ao filtro atuais.",
+    "noMatchBody": "Nenhum pacote corresponde à pesquisa e ao filtro atuais.",
     "noFile": "Nenhum arquivo de licença acompanha este pacote; a fonte dele traz a licença."
   },
   "facts": {
@@ -342,12 +342,12 @@
     "transfer": "Transferir",
     "confirmTitle": "Passar esta instância para outro admin?",
     "confirmBody": "Essa pessoa passa a ser a única que pode editar a própria conta ou transferir a propriedade.",
-    "consequence": "Você continua admin da instância, mas essa pessoa pode rebaixar você, e só ela pode devolver a coroa.",
+    "consequence": "Você continua admin da instância, mas essa pessoa pode rebaixar você, e só ela pode devolver a propriedade.",
     "confirm": "Transferir propriedade",
     "transferred": "Propriedade da instância transferida",
     "successor": "Passar para",
     "pick": "Escolha um admin da instância",
-    "search": "Buscar admins",
+    "search": "Pesquisar admins",
     "noMatch": "Nenhum admin corresponde",
     "noAdmin": "Nenhum outro admin da instância",
     "password": "Sua senha",
@@ -509,7 +509,7 @@
   },
   "email": {
     "title": "Envio de e-mail",
-    "description": "Como {brand} envia os próprios e-mails. O remetente, a assinatura e o logo ficam na aba Marca.",
+    "description": "Como o {brand} envia os próprios e-mails. O remetente, a assinatura e o logo ficam na aba Marca.",
     "info": "As equipes mantêm os próprios alertas por e-mail. Este é o endereço de onde a própria plataforma escreve.",
     "off": "Desligado",
     "test": "Enviar um e-mail de teste",
@@ -756,7 +756,7 @@
       "server_line": "Uma linha no cartão de cada servidor",
       "overview_add": "Entradas no menu Adicionar da visão geral",
       "notifications_add": "Um canal nas notificações",
-      "search": "Entradas na busca"
+      "search": "Entradas na pesquisa"
     }
   },
   "v1News": {
@@ -765,7 +765,7 @@
     "seeNew": "Ver as novidades",
     "apps": {
       "title": "Apps sempre atualizadas",
-      "body": "As Apps da App Store são gerenciadas por padrão. {brand} instala as atualizações à noite."
+      "body": "As Apps da App Store são gerenciadas por padrão. O {brand} instala as atualizações à noite."
     },
     "store": {
       "title": "Uma App Store toda nova",

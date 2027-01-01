@@ -79,7 +79,7 @@ test("a flag that would repoint the command never reaches the column", async () 
   await assert.rejects(
     () =>
       asUser1(() => setAppComposeUpArgs("prj_1", "--force-recreate -p other")),
-    /Deplo's to set/,
+    /Deplo sets/,
   );
   await assert.rejects(
     () => asUser1(() => setAppComposeUpArgs("prj_1", "compose up -d")),
@@ -111,7 +111,7 @@ test("--scale above one is refused on a service that keeps data, with the replic
   });
   await assert.rejects(
     asUser1(() => setAppComposeUpArgs("prj_1", "--scale web=3")),
-    /An App that keeps data on its own disk runs one copy/,
+    /An app that keeps data on its own disk runs one copy/,
   );
   await asUser1(() => setAppComposeUpArgs("prj_1", "--scale worker=3"));
   assert.equal(

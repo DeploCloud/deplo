@@ -47,7 +47,7 @@
   },
   "userEditor": {
     "description": "Instance-wide account and permissions.",
-    "headerFallback": "Instance-wide account & permissions.",
+    "headerFallback": "Instance-wide account and permissions.",
     "about": "About {title}",
     "reactivated": "Account reactivated",
     "ownerLocked": "This account owns the instance. Only its owner can change it - no other admin can demote, suspend, reset or delete them. Ownership moves only when the owner transfers it.",
@@ -67,7 +67,7 @@
     "permissions": {
       "title": "Permissions",
       "info": "Instance-wide: they apply in every team and on every server. What this person may do inside a single team is a separate thing, set on that team's Members page.",
-      "adminInfo": "Manage every user, mint registration links, and administer every team and server. Instance admins also hold all advanced grants implicitly.",
+      "adminInfo": "Manage every user, create registration links, and administer every team and server. Instance admins also hold all advanced grants implicitly.",
       "ownerAlwaysAdmin": "The instance owner is always an instance admin - transfer ownership first.",
       "notYourOwn": "You can't change your own admin status - another instance admin has to.",
       "servers": "Server access",
@@ -85,7 +85,7 @@
     "secondFactors": {
       "title": "Second factors",
       "removePasskeys": "Remove passkeys",
-      "removePasskeysInfo": "For someone whose device is gone. Until it is removed, a dead passkey still satisfies their team's two-factor policy."
+      "removePasskeysInfo": "For someone whose device is gone. Until you remove it, the lost passkey still satisfies their team's two-factor policy."
     },
     "danger": {
       "title": "Danger zone",
@@ -97,7 +97,7 @@
       "suspendInfo": "Signs them out and blocks sign-in. Teams, apps and data are all kept, and you can undo it here at any time.",
       "suspend": "Suspend",
       "delete": "Delete account",
-      "deleteInfo": "Permanently removes this person and, if you say so, what they own. There is no undo; suspending is the reversible answer.",
+      "deleteInfo": "Permanently removes this person and, if you say so, what they own. This can't be undone: if you may need the account again, suspend it instead.",
       "deleteButton": "Delete"
     },
     "confirm": {
@@ -105,11 +105,11 @@
       "suspendConsequence": "Their teams, apps and everything they own are kept - nothing is deleted.",
       "resetTitle": "Reset two-factor for @{username}?",
       "resetDescription": "Their authenticator and recovery codes stop working, and the next sign-in is password only.",
-      "resetConsequence": "Check it is really them asking.",
+      "resetConsequence": "Check that it is really them asking.",
       "resetDone": "Two-factor reset",
       "passkeysTitle": "{count, plural, one {Remove @{username}'s passkey?} other {Remove @{username}'s # passkeys?}}",
-      "passkeysDescription": "They stop signing in with any device they registered, and their account goes back to password only.",
-      "passkeysConsequence": "Do this when the device is gone - check it is really them asking.",
+      "passkeysDescription": "They can no longer sign in with a registered device. Without an authenticator app, the password alone is enough.",
+      "passkeysConsequence": "Do this when the device is gone, and check that it is really them asking.",
       "passkeysDone": "Passkeys removed"
     }
   }

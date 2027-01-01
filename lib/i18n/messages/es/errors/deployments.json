@@ -33,12 +33,12 @@
     "closed": "Esta pull request está cerrada, así que su vista previa no se vuelve a compilar",
     "approveFork": "Aprueba esta pull request de un fork antes de compilarla",
     "moved": "Han llegado commits nuevos a esta pull request desde que la abriste. Míralos y vuelve a aprobarla.",
-    "baseDomainInvalid": "\"{domain}\" no es un nombre de host. Usa algo como preview.example.com, y apunta un registro DNS comodín a este servidor.",
+    "baseDomainInvalid": "\"{domain}\" no es un hostname. Usa algo como preview.example.com, y apunta un registro DNS comodín a este servidor.",
     "limitRange": "Mantén el límite de vistas previas entre 1 y 50",
     "idleRange": "Mantén el límite de inactividad entre 1 y 365 días",
     "serverNotInTeam": "Ese servidor no está disponible para este equipo",
     "serverNoApps": "En ese servidor no se hace deploy de nada - elige uno que ejecute Apps",
-    "portRange": "Introduce un puerto entre 1 y 65535",
+    "portRange": "Escribe un puerto entre 1 y 65535",
     "labelsTooMany": "Mantén el filtro de etiquetas en 20 etiquetas o menos",
     "variableNameInvalid": "\"{key}\" no es un nombre de variable válido - usa letras, números y guiones bajos, empezando por una letra o un guion bajo",
     "refusal": {
@@ -53,5 +53,5 @@
     "needsDomain": "{brand} no conoce la dirección de {server}, así que sus vistas previas necesitan un dominio de vistas previas. Pon uno en los ajustes de vistas previas de la App.",
     "thisServer": "este servidor"
   },
-  "hostReachRevoked": "El compose de {app} accede al servidor, y quien lo guardó ya no tiene permiso para dejar que una App acceda al servidor. Un administrador lo restablece con “Vincular carpetas del servidor” en Configuración -> Usuarios, o alguien que tenga ese permiso guarda el compose de nuevo."
+  "hostReachRevoked": "El compose de {app} accede al servidor, y quien lo guardó ya no tiene permiso para dejar que una App acceda al servidor. Un administrador lo restablece con “Vincular carpetas del servidor” en Configuración → Usuarios, o alguien que tenga ese permiso guarda el compose de nuevo."
 }

@@ -142,7 +142,7 @@ test("a refused network_mode reads in the panel's language and keeps English as 
         assert.ok(e instanceof UserError);
         assert.equal(
           e.message,
-          "`network_mode: deplo-victim_default` on service `s` names a network Deplo manages. Join your own Environment's network instead - remove `network_mode` and the service is on it already.",
+          "`network_mode: deplo-victim_default` on service `s` names a network Deplo manages. Join your own environment's network instead - remove `network_mode` and the service is on it already.",
         );
         assert.equal(
           e.localized,

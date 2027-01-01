@@ -1,23 +1,23 @@
 {
   "notFound": "Migration not found",
   "alreadyRunning": "{actor} already has a migration running in this team. Wait for it to finish, or stop it from Settings → Platform → Migrations.",
-  "alreadyReverted": "This import was already taken back out.",
+  "alreadyReverted": "This migration was already undone.",
   "privateAddress": "Only an instance admin can point {brand} at a private address",
   "apiKeyMissing": "Paste the panel's API key",
-  "runNotInTeam": "That import run does not belong to this team.",
+  "runNotInTeam": "That migration does not belong to this team.",
   "projectGone": "That project is no longer on the source instance.",
   "serverNotInTeam": "That server is not available to this team.",
   "panelSilent": "{panel} did not answer for {service} this time. Nothing was copied and nothing here was changed - run the copy again.",
   "serviceGone": "That service is no longer on the {panel} instance.",
   "nothingLanded": "This import did not create anything for {service}, so there is nothing here to copy its data into. Import its configuration first.",
-  "stillMigrating": "{name} is still being brought over by a migration. Wait for it to finish, or stop it from Settings → Platform → Migrations - until then this {what, select, app {app} database {database} project {project} environment {environment} other {{what}}} is the migration's to write.",
+  "stillMigrating": "{name} is still being brought over by a migration. Wait for it to finish, or stop it from Settings → Platform → Migrations - until then only the migration can change this {what, select, app {app} database {database} project {project} environment {environment} other {{what}}}.",
   "dataNotCopied": "{name}'s data did not come across: {error}. Starting it now would run it on empty storage. Bring the data over yourself, or choose \"Deploy anyway\" on its page to accept starting without it.",
   "start": {
     "nothingSelected": "Nothing is selected, so there is nothing to migrate.",
     "liveCopyDeploOnly": "A copy that keeps the source running is offered only when moving from another {brand}.",
     "queuedNothingSelected": "A queued team has nothing selected to migrate.",
     "cannotCreateProjects": "You cannot create projects in one of the teams chosen.",
-    "queuedTeamName": "A queued team needs a name to land under."
+    "queuedTeamName": "Give the new team of a queued migration a name."
   },
   "source": {
     "cannotMove": "You cannot move a migration source out of that team.",
@@ -38,7 +38,7 @@
   "deplo": {
     "serviceGone": "That service is no longer on the {brand} you are moving from.",
     "cannotStop": "This token cannot stop what it would move (it lacks {missing, select, apps {Start & stop apps} databases {Start & stop databases} other {Start & stop apps and Start & stop databases}}), and the copy stops each service before it reads its data. {recipe}",
-    "tokenRecipe": "Mint one in that {brand} under Settings, API tokens, limited to the team you are moving, with Reveal secret values, Start & stop apps and Start & stop databases.",
+    "tokenRecipe": "Create one in that {brand} under Settings → API tokens, limited to the team you are moving, with Reveal secret values, Start & stop apps and Start & stop databases.",
     "tokenRefused": "That {brand} refused the token. It may have expired or been revoked. {recipe}",
     "tokenRefusedSaid": "That {brand} refused the token ({said}). It may have expired or been revoked. {recipe}",
     "answered": "That {brand} answered {status}",
@@ -53,7 +53,7 @@
     "keyReadOnly": "This API key can only read, so every variable and every database password would arrive hidden, and nothing could be stopped before its data is copied. Make one with full access in Dokploy, under Settings, Profile, API/CLI, and connect again."
   },
   "coolify": {
-    "tokenRecipe": "Mint a new token with root ticked, from an admin or owner, and connect again.",
+    "tokenRecipe": "Create a new token with root ticked, as an admin or owner, and connect again.",
     "cannotReadValues": "This token cannot read values, so every variable and every database password would arrive empty. {recipe}",
     "cannotStop": "This token cannot stop a service, and the data step stops each one before it copies its data. {recipe}",
     "cannotReadCompose": "This token cannot read compose files, so every one-click service would arrive with nothing to deploy. {recipe}"

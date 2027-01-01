@@ -12,7 +12,7 @@
     "linkRedirects": "{file} leitet zu oft weiter.",
     "linkMissing": "{host} hat unter dieser Adresse keine Datei.",
     "linkNoServices": "Das ist keine Compose-Datei: Sie enthält keine Dienste.",
-    "linkBuilds": "Der Dienst \"{service}\" wird aus dem Quellcode gebaut und braucht das Repository. Deploye stattdessen das Repository aus Git."
+    "linkBuilds": "Der Dienst „{service}“ wird aus dem Quellcode gebaut und braucht das Repository. Deploye stattdessen das Repository aus Git."
   },
   "nameClash": {
     "message": "Auf `{claim}` antwortet in diesem Netzwerk schon {owner}, und die Verbindungen würden zwischen beiden aufgeteilt. Benenne es in {subject} um (den Dienst oder seinen `hostname:`) - `{free}` ist frei - oder wähle ein anderes Environment.",
@@ -28,8 +28,8 @@
   },
   "panel": {
     "domainMissing": "Zum Veröffentlichen des {brand}-Panels ist eine Domain nötig",
-    "backupEmpty": "Die Ausweichadresse des Panels darf nicht leer sein",
-    "invalidHostname": "\"{host}\" ist kein gültiger Hostname",
+    "backupEmpty": "Die Ersatzadresse des Panels darf nicht leer sein",
+    "invalidHostname": "„{host}“ ist kein gültiger Hostname",
     "noTarget": "{brand} weiß nicht, wohin sein Proxy das Panel auf diesem Server schicken soll"
   },
   "proxy": {
@@ -53,6 +53,6 @@
     "anotherApps": "Der Traefik-Name `{name}` gehört einer anderen App oder einer Domain, die diese nicht mehr hat. Nimm einen Namen, der nicht mit `deplo-` beginnt."
   },
   "volumes": {
-    "serviceMissing": "Das Volume \"{volume}\" soll in den Compose-Dienst \"{service}\" eingebunden werden, den diese Compose-Datei nicht definiert. Wähle unter Einstellungen → Speicher einen vorhandenen Dienst."
+    "serviceMissing": "Das Volume „{volume}“ soll in den Compose-Dienst „{service}“ eingebunden werden, den diese Compose-Datei nicht definiert. Wähle unter Einstellungen → Speicher einen vorhandenen Dienst."
   }
 }

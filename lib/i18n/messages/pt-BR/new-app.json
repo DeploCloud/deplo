@@ -13,33 +13,33 @@
     "cantCreateTitle": "Você não pode criar Apps",
     "cantCreateDescription": "Peça a um admin da equipe permissão para criar Apps, ou escolha na visão geral uma App que você já tem.",
     "detectedTitle": "Importar um repositório novo",
-    "detectedDescription": "Escolha um para configurar. {brand} faz o build e coloca no ar.",
+    "detectedDescription": "Escolha um para configurar. O {brand} faz o build e coloca no ar.",
     "templateGoneTitle": "Essa App não está disponível",
-    "templateGoneDescription": "{brand} não conseguiu carregar essa App da App Store. Escolha outra, ou faça deploy a partir do Git ou de uma imagem Docker.",
+    "templateGoneDescription": "O {brand} não conseguiu carregar essa App da App Store. Escolha outra, ou faça deploy a partir do Git ou de uma imagem Docker.",
     "repoGoneTitle": "Esse repositório não está disponível",
     "repoGoneDescription": "Este botão Deploy precisa apontar para um repositório público do GitHub ou do GitLab.",
-    "composeGoneTitle": "Esse arquivo compose não está disponível",
+    "composeGoneTitle": "Esse arquivo Compose não está disponível",
     "createFromScratch": "Criar do zero",
     "importedFrom": "De {origin}",
     "importedWarning": "Não vem da App Store. Revise antes de fazer deploy."
   },
   "wizard": {
-    "sourceDescription": "Onde está o seu código? {brand} cuida do resto e coloca no ar.",
-    "cloneDescription": "{brand} copia este projeto para a sua conta Git e depois coloca no ar.",
+    "sourceDescription": "Onde está o seu código? O {brand} cuida do resto e coloca no ar.",
+    "cloneDescription": "O {brand} copia este projeto para a sua conta Git e depois coloca no ar.",
     "creatingIn": "Criando em <place></place>",
     "folderSkeleton": "Nome da pasta",
     "chooseGitAccount": "Escolha uma conta Git para o repositório novo",
     "noServerTitle": "Nenhum servidor conectado",
-    "noServerAdmin": "{brand} executa suas Apps em um servidor, e nenhum está conectado ainda.",
-    "noServerMember": "{brand} executa suas Apps em um servidor, e esta equipe ainda não tem nenhum. Um administrador da instância adiciona um.",
-    "noServerMemberNamed": "{brand} executa suas Apps em um servidor, e esta equipe ainda não tem nenhum. Um administrador da instância adiciona um: {names}.",
+    "noServerAdmin": "O {brand} executa suas Apps em um servidor, e nenhum está conectado ainda.",
+    "noServerMember": "O {brand} executa suas Apps em um servidor, e esta equipe ainda não tem nenhum. Um administrador da instância adiciona um.",
+    "noServerMemberNamed": "O {brand} executa suas Apps em um servidor, e esta equipe ainda não tem nenhum. Um administrador da instância adiciona um: {names}.",
     "addServer": "Adicionar um servidor"
   },
   "create": {
     "enterName": "Digite um nome para a App",
     "selectServer": "Escolha um servidor para o deploy",
     "fixCompose": "Corrija os erros do compose antes do deploy",
-    "writeCompose": "Escreva um stack docker-compose para fazer deploy",
+    "writeCompose": "Escreva uma stack docker-compose para fazer deploy",
     "selectRepo": "Escolha um repositório para fazer deploy",
     "enterRepoUrl": "Digite uma URL válida de repositório Git",
     "enterImage": "Digite a referência de uma imagem Docker",
@@ -65,7 +65,7 @@
     },
     "compose": {
       "label": "Compose",
-      "blurb": "Suba um stack docker-compose como está."
+      "blurb": "Suba uma stack docker-compose como está."
     },
     "upload": {
       "label": "Enviar arquivo",
@@ -82,8 +82,8 @@
   },
   "details": {
     "deployFrom": "Deploy a partir de {source}",
-    "hostAccess": "Este stack acessa o próprio servidor, então precisa da permissão de acesso ao host.",
-    "templateIntro": "{brand} configura no seu servidor e dá um endereço a ele.",
+    "hostAccess": "Esta stack acessa o próprio servidor, então precisa da permissão “Vincular pastas do servidor”.",
+    "templateIntro": "O {brand} configura no seu servidor e dá um endereço a ele.",
     "skeletonName": "Nome da App",
     "skeletonDescription": "O que esta App faz e para que as pessoas a usam, em uma linha curta de texto simples.",
     "skeletonServer": "main-server",
@@ -96,7 +96,7 @@
   },
   "configure": {
     "title": "Configure a App",
-    "description": "{brand} leu o seu repositório. Mude o que parecer errado.",
+    "description": "O {brand} leu o seu repositório. Mude o que parecer errado.",
     "detectedCaption": "Detectado no seu repositório",
     "detectionPaused": "A detecção volta às {time}; o limite do GitHub acabou.",
     "buildCommand": "Comando de build",
@@ -133,7 +133,7 @@
     "edit": "Editar compose"
   },
   "composeDialog": {
-    "description": "{brand} acrescenta roteamento, variáveis e volumes, e depois sobe tudo do jeito que está escrito."
+    "description": "O {brand} acrescenta roteamento, variáveis e volumes, e depois sobe tudo do jeito que está escrito."
   },
   "domains": {
     "title": "Domínios",
@@ -155,9 +155,9 @@
   },
   "nameClash": {
     "title": "Nomes já em uso",
-    "description": "<strong>{owners}</strong> já responde a esses nomes aqui, e uma rede não pode responder duas vezes ao mesmo nome.",
+    "description": "<strong>{owners}</strong> já usa esses nomes aqui, e em uma rede cada nome só pode ser usado uma vez.",
     "becomes": "vira",
-    "hint": "Tudo no stack que usava um serviço renomeado acompanha a mudança. Prefere seus próprios nomes? Cancele e edite o stack em Avançado.",
+    "hint": "Tudo na stack que usava um serviço renomeado acompanha a mudança. Prefere seus próprios nomes? Cancele e edite a stack em Avançado.",
     "rename": "Renomear e fazer deploy"
   },
   "card": {
@@ -173,9 +173,9 @@
     "cloningFrom": "Copiando de {host}",
     "defaultBranch": "branch padrão",
     "signInCancelled": "O login no GitHub foi cancelado",
-    "signInFailed": "O login no GitHub não funcionou. Tente novamente.",
+    "signInFailed": "O login no GitHub não funcionou. Tente de novo.",
     "noDestinations": "Conecte GitHub, GitLab, Bitbucket ou Gitea para que o {brand} possa criar o repositório. <link>Conectar uma conta Git</link>",
-    "intro": "{brand} cria um repositório para você, e cada push nele faz deploy de novo.",
+    "intro": "O {brand} cria um repositório para você, e cada push nele faz deploy de novo.",
     "account": "Conta Git",
     "accountInfo": "A conta ou o grupo ao qual o repositório novo pertence.",
     "chooseAccount": "Escolha uma conta",
@@ -237,8 +237,8 @@
   },
   "gitOptions": {
     "trigger": "Gatilho do deploy",
-    "triggerInfo": "Com os deploys automáticos ativos, faz deploy a cada push na branch, ou a cada tag nova.",
-    "onPush": "No push para a branch",
+    "triggerInfo": "Com os deploys automáticos ativos, faz deploy a cada push no branch, ou a cada tag nova.",
+    "onPush": "No push para o branch",
     "onTag": "Em tag nova",
     "submodules": "Incluir submódulos",
     "submodulesInfo": "Também clona os submódulos aninhados (<code>git clone --recurse-submodules</code>) do mesmo servidor git, para o código deles estar lá no build. Deixe desligado se não tiver.",
@@ -260,7 +260,7 @@
   },
   "githubPicker": {
     "connectTitle": "Conecte o GitHub para escolher um repo",
-    "connectBody": "{brand} cria uma GitHub App só com as permissões que ela precisa, e depois você escolhe quais repositórios ela pode acessar.",
+    "connectBody": "O {brand} cria uma GitHub App só com as permissões que ela precisa, e depois você escolhe quais repositórios ela pode acessar.",
     "useUrl": "Usar a URL de um repositório",
     "appLabel": "GitHub App",
     "appInfo": "A GitHub App conectada de cujos repositórios você faz deploy. Duas Apps na mesma conta podem alcançar repositórios diferentes.",
@@ -278,21 +278,21 @@
     "provider": "Provedor",
     "providerInfo": "Com quais credenciais o {brand} clona. Um provedor conectado também dá deploy automático no push; URL do repositório clona um repo público.",
     "connectedProviders": "Provedores conectados",
-    "connectProvider": "Conectar um provedor git",
-    "manageProviders": "Gerenciar provedores git",
+    "connectProvider": "Conectar um provedor Git",
+    "manageProviders": "Gerenciar provedores Git",
     "failing": "Esta conexão parou de funcionar. Substitua o token dela em Configurações → Git.",
     "openRepo": "Abrir o repositório no {provider}",
     "noRepos": "Nenhum repositório que este token do {provider} alcance.",
     "urlInfo": "A URL HTTPS de clone do repositório.",
     "urlPlaceholder": "https://git.example.com/acme/site.git",
     "branch": "Branch de produção",
-    "branchInfo": "A branch que o {brand} clona e da qual faz deploy.",
+    "branchInfo": "O branch que o {brand} clona e da qual faz deploy.",
     "branchPlaceholder": "main",
     "clonedWith": "Clonado com as credenciais do {provider}."
   },
   "repos": {
     "label": "Repositório",
-    "info": "Pesquise os repositórios que esta credencial alcança. Não vê algum? Dê acesso a ele no seu provedor git.",
+    "info": "Pesquise os repositórios que esta credencial alcança. Não vê algum? Dê acesso a ele no seu provedor Git.",
     "private": "Privado",
     "public": "Público",
     "all": "Todos",
@@ -312,13 +312,13 @@
     "noMatchFilters": "Nenhum repositório corresponde aos seus filtros.",
     "change": "Trocar",
     "branch": "Branch",
-    "branchInfo": "A branch que o {brand} clona e da qual faz deploy. Novos pushes nela podem disparar um novo deploy."
+    "branchInfo": "O branch que o {brand} clona e da qual faz deploy. Novos pushes nela podem disparar um novo deploy."
   },
   "newRepos": {
     "detected": "{count, plural, one {Repositório novo detectado} other {Repositórios novos detectados}}",
     "hide": "{count, plural, one {Ocultar este repositório} other {Ocultar estes repositórios}}",
     "stop": "Parar de sugerir repositórios",
-    "stopped": "Sugestões desativadas. Ative de novo em Configurações, Git.",
+    "stopped": "Sugestões desativadas. Ative de novo em Configurações → Git.",
     "emptyTitle": "Nenhum repositório novo",
     "emptyDescription": "Os repositórios criados na última semana aparecem aqui.",
     "created": "Criado {time} · {branch}"
@@ -330,7 +330,7 @@
   },
   "upload": {
     "art": "Um arquivo compactado caindo em uma bandeja aberta",
-    "saved": "Arquivo salvo - clique em Salvar e fazer deploy para fazer o deploy",
+    "saved": "Arquivo salvo - clique em Deploy para colocá-lo no ar",
     "failed": "O envio falhou",
     "uploaded": "{size} · enviado {time}",
     "ready": "{size} · pronto para deploy",
@@ -338,7 +338,7 @@
     "replace": "Substituir por um arquivo novo",
     "drop": "Solte um arquivo ou clique para procurar",
     "formats": ".tar.gz, .tgz, .tar ou .zip · até {size}",
-    "hint": "{brand} faz o build dele do mesmo jeito que de um repositório."
+    "hint": "O {brand} faz o build dele do mesmo jeito que de um repositório."
   },
   "appSource": {
     "compose": "Compose",

@@ -55,7 +55,7 @@
     "filesNotDeleted": "Non è stato possibile eliminare {count, plural, one {# file di backup} other {# file di backup}}. La destinazione non è stata rimossa.",
     "s3Args": {
       "tooMany": "Sono {count} flag - {max} è il massimo per una destinazione.",
-      "tooLong": "L'argomento che inizia con “{start}” supera {max} caratteri.",
+      "tooLong": "L'argomento che inizia con \"{start}\" supera i {max} caratteri.",
       "notPlain": "“{token}” non è un semplice flag. Scrivili uno per uno come --flag=value, senza virgolette né sintassi della shell.",
       "noValue": "“{token}” ha bisogno di un valore, come {token}=true.",
       "unknown": "{brand} non conosce “{name}”. I flag che applica sono: {allowed}.",

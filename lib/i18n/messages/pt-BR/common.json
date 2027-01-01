@@ -9,7 +9,7 @@
   "advanced": "Avançado",
   "close": "Fechar",
   "reload": "Recarregar",
-  "tryAgain": "Tentar novamente",
+  "tryAgain": "Tentar de novo",
   "signOut": "Sair",
   "learnMore": "Saiba mais",
   "moreInformation": "Mais informações",
@@ -28,7 +28,7 @@
       "almost": "Quase lá",
       "strong": "Senha forte"
     },
-    "met": "{score}/{total} atendidos",
+    "met": "{score} de {total} atendidos",
     "requirements": "Requisitos da senha",
     "rules": {
       "length": "Pelo menos {min} caracteres",
@@ -56,7 +56,7 @@
   },
   "pageError": {
     "title": "Algo deu errado",
-    "body": "Ocorreu um erro inesperado ao exibir esta página.",
+    "body": "Ocorreu um erro inesperado ao carregar esta página.",
     "staleTitle": "O {brand} foi atualizado",
     "staleBody": "Esta aba ainda está na versão anterior. Recarregue para usar a nova.",
     "interruptedTitle": "Conexão interrompida",

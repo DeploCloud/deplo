@@ -49,7 +49,7 @@
     "ownerIsAdmin": "Der Inhaber der Instanz ist immer Instanz-Admin. Übertrage zuerst die Inhaberschaft.",
     "suspendSelf": "Du kannst dein eigenes Konto nicht sperren",
     "lastAdmin": "Die Instanz muss mindestens einen aktiven Admin behalten",
-    "ownTwoFactor": "Du kannst deine eigene Zwei-Faktor-Authentifizierung hier nicht zurücksetzen. Schalte sie unter Einstellungen → Sicherheit aus, wo nach einem Code gefragt wird.",
+    "ownTwoFactor": "Du kannst deine eigene Zwei-Faktor-Authentifizierung hier nicht zurücksetzen. Deaktiviere sie unter Einstellungen → Sicherheit, wo nach einem Code gefragt wird.",
     "noTwoFactor": "Für dieses Konto ist die Zwei-Faktor-Authentifizierung nicht aktiv",
     "ownPasskeys": "Du kannst deine eigenen Passkeys hier nicht entfernen. Mach das unter Einstellungen → Sicherheit, wo nach deinem Passwort gefragt wird.",
     "noPasskeys": "Dieses Konto hat keine Passkeys",

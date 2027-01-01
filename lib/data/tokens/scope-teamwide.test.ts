@@ -128,7 +128,7 @@ test("a scoped token can't mint itself an unscoped successor", async () => {
   await scoped(async () => {
     await assert.rejects(
       () => createToken({ name: "Escape", capabilities: ["view"] }),
-      /can't mint an unscoped token/i,
+      /can't create an unscoped token/i,
     );
   });
 });

@@ -62,8 +62,8 @@
     "failed": "Could not render the compose stack",
     "open": "View full compose",
     "title": "Full compose",
-    "description": "Your compose with routing, network and mount paths folded in. <strong>Read-only</strong>, regenerated on every deploy.",
-    "rendering": "Rendering…",
+    "description": "Your compose file with routing, network and mount paths added. <strong>Read-only</strong>, regenerated on every deploy.",
+    "rendering": "Rendering",
     "empty": "Nothing to show yet - deploy this app once to generate its stack."
   },
   "rollback": {
@@ -91,10 +91,10 @@
   },
   "console": {
     "sessionClosed": "Session closed.",
-    "execClosed": "The exec session was closed.",
+    "execClosed": "The console session was closed.",
     "newSession": "New session",
     "attach": {
-      "noStdin": "The main process was started without stdin open, so it won't read input: attach is streaming its live output only. Use the shell to run commands.",
+      "noStdin": "The main process doesn't read input, so you only see its live output. Use the shell to run commands.",
       "failed": "Couldn't attach to the main process.",
       "detached": "Detached from the main process.",
       "reattach": "Reattach"
@@ -109,7 +109,7 @@
     "searchingTags": "Searching tags",
     "searchingRegistry": "Searching registry",
     "noTags": "No matching tags found.",
-    "noMatches": "No matches on Docker Hub. For other registries, type the full image (e.g. ghcr.io/owner/app) then add a “:” for tags.",
+    "noMatches": "No matches on Docker Hub. For other registries, type the full image name (e.g. ghcr.io/owner/app), then add a “:” to see its tags.",
     "official": "official"
   },
   "containers": {
@@ -189,9 +189,9 @@
     "missingShort": "Missing",
     "missingTitle": "{names} is missing from the server",
     "missingBody": "The rest of the app is up, but this service was never created (or was removed), so it has no logs of its own. Redeploy the app to bring it back.",
-    "restartsShort": "{count, plural, other {# restarts}}",
+    "restartsShort": "{count, plural, one {# restart} other {# restarts}}",
     "restartLoopShort": "Restart loop",
-    "crashingTitleCount": "This app keeps crashing ({count, plural, other {# restarts}})",
+    "crashingTitleCount": "This app keeps crashing ({count, plural, one {# restart} other {# restarts}})",
     "crashingTitle": "This app keeps crashing",
     "crashingBody": "It starts, stops, and starts again. The output below is its live log across those restarts: the error that stops it is in there.",
     "unhealthyShort": "Unhealthy",
@@ -240,12 +240,12 @@
       "label": "What if something is mounted inside this folder?",
       "rprivate": "Only what is already there (rprivate)",
       "rslave": "Keep up with the server (rslave)",
-      "rshared": "Keep up, and let the server see this app's own (rshared)"
+      "rshared": "Keep up with the server, and show it what this app mounts (rshared)"
     },
     "readOnlyInfo": "The app can read this data but never write to it. Handy for a config file you want to stay exactly as you wrote it.",
     "readOnlyLabel": "Let the app read but not change it (ro)",
     "nameFromPath": "(name taken from the path)",
-    "nameInfo": "The name {brand} gives this storage on the server. It belongs to this app alone, and rides its backups.",
+    "nameInfo": "The name {brand} gives this storage on the server. It belongs to this app alone, and its backups include it.",
     "mostApps": "Most apps",
     "empty": {
       "title": "No storage yet",
@@ -277,7 +277,7 @@
         "examples": "Good for uploads, a database's files, or a cache.",
         "tooltip": "Disk space {brand} creates and looks after. Your app writes into it and it is still there after every deploy. Best for uploads, database files or a cache.",
         "sourceLabel": "Name",
-        "sourceTooltip": "A short name for this disk, so you can recognise it later. {brand} derives one from the path if you leave it empty.",
+        "sourceTooltip": "A short name for this disk, so you can recognize it later. {brand} derives one from the path if you leave it empty.",
         "targetLabel": "Stored on the server as"
       },
       "app": {
@@ -320,7 +320,7 @@
       "hostEmpty": "Shares a folder that already exists on the server.",
       "follows": "Anything mounted inside it later shows up too.",
       "followsBoth": "Anything mounted inside it later shows up on both sides.",
-      "stillWritable": "What arrives that way stays writable.",
+      "stillWritable": "Anything mounted that way stays writable.",
       "host": "Shares the server's {from} at {at} inside the app.",
       "fileEmpty": "Keeps a file you write here in this app's Files.",
       "file": "Keeps {from} in this app's Files and puts it at {at} inside the app.",
@@ -343,11 +343,11 @@
       "description": "No credential matches the current search and filters."
     },
     "delete": {
-      "title": "Delete login?",
+      "title": "Delete credential?",
       "last": "<strong>{name}</strong> is the last credential.",
       "description": "<strong>{name}</strong> stops working within seconds. The app's other credentials keep working.",
-      "thisLogin": "This login",
-      "lastConsequence": "The login prompt goes entirely, and every domain of this app becomes reachable by anyone within seconds.",
+      "thisLogin": "This credential",
+      "lastConsequence": "The login prompt disappears, and anyone can reach every domain of this app within seconds.",
       "confirm": "Delete",
       "done": "Credential deleted - that login no longer works"
     },
@@ -368,7 +368,7 @@
     "lastChange": "Last change",
     "dialog": {
       "updated": "Password updated - live on every domain",
-      "adding": "Adding credential…",
+      "adding": "Adding credential",
       "added": "Credential added - every domain now asks for this login",
       "changeTitle": "Change password - {username}",
       "addTitle": "Add basic-auth credential",
@@ -376,7 +376,7 @@
       "addDescription": "This login will be required on every domain of the app, within seconds of saving.",
       "newPassword": "Enter a new password",
       "generate": "Generate a strong password",
-      "saving": "Saving…"
+      "saving": "Saving"
     }
   },
   "controls": {

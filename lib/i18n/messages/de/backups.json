@@ -6,10 +6,10 @@
   },
   "panel": {
     "title": "Backups",
-    "description": "Geplante Backups {kind, select, app {dieser App} other {dieser Datenbank}} auf ein Backup-Ziel, und Wiederherstellung.",
+    "description": "Sichere {kind, select, app {diese App} other {diese Datenbank}} nach Zeitplan und stelle sie aus einem Backup wieder her.",
     "schedules": "Zeitpläne",
     "noSchedulesTitle": "Noch keine Zeitpläne",
-    "noSchedulesDescription": "{brand} kann {kind, select, app {diese App} other {diese Datenbank}} selbstständig sichern, nach einem Zeitplan deiner Wahl.",
+    "noSchedulesDescription": "{brand} kann {kind, select, app {diese App} other {diese Datenbank}} automatisch sichern, nach einem Zeitplan deiner Wahl.",
     "restorePoints": "Wiederherstellungspunkte",
     "noBackupsTitle": "Noch keine Backups",
     "noBackupsDescription": "Starte ein Backup oder lege einen Zeitplan an - fertige Läufe und ihre Wiederherstellungspunkte erscheinen hier.",
@@ -62,14 +62,14 @@
     "restoreFromFile": "Aus Datei wiederherstellen"
   },
   "now": {
-    "appDescription": "Sichert Volumes, Dateien und den compose/env-Snapshot dieser App jetzt auf ein Ziel - ohne Zeitplan.",
-    "databaseDescription": "Sichert diese Datenbank jetzt als Dump auf ein Ziel - ohne Zeitplan.",
+    "appDescription": "Sichert Volumes, Dateien, Compose-Datei und Variablen dieser App jetzt auf ein Ziel - ohne Zeitplan.",
+    "databaseDescription": "Sichert diese Datenbank jetzt auf ein Ziel - ohne Zeitplan.",
     "start": "Backup starten",
     "finished": "Backup abgeschlossen"
   },
   "fields": {
     "name": "Name",
-    "nameInfo": "So heißt dieser Zeitplan in der Liste. Folgt der Häufigkeit, bis du ihn änderst.",
+    "nameInfo": "So heißt dieser Zeitplan in der Liste. Der Name richtet sich nach der Häufigkeit, bis du ihn änderst.",
     "destination": "Ziel",
     "destinationInfo": {
       "now": "Wohin dieses Backup geschrieben wird. Jedes Ziel zeigt, ob {brand} es erreichen konnte.",
@@ -77,11 +77,11 @@
       "kept": "Wo die Backups aufbewahrt werden. Jedes Ziel zeigt, ob {brand} es erreichen konnte.",
       "archives": "Wohin Backup-Archive geschrieben und wo sie aufbewahrt werden. Jedes Ziel zeigt, ob {brand} es erreichen konnte."
     },
-    "scheduleInfo": "Wie oft dieses Backup läuft. Wähle eine Häufigkeit - die nötigen Details erscheinen daneben. Ein Cron-Ausdruck von Hand ist die letzte Option der Liste.",
+    "scheduleInfo": "Wie oft dieses Backup läuft. Wähle eine Häufigkeit - die nötigen Details erscheinen daneben. Die letzte Option der Liste ist ein eigener Cron-Ausdruck.",
     "timezone": "Zeitzone",
-    "timezoneInfo": "Die Uhr, nach der dieser Zeitplan gelesen wird. Standardmäßig deine, also heißt 03:00 auch 03:00 bei dir.",
-    "keep": "Behalten",
-    "keepInfo": "Wie viele Backups hier bleiben. Nach jedem erfolgreichen Lauf werden die älteren entfernt, das neueste nie.",
+    "timezoneInfo": "Die Zeitzone, nach der sich dieser Zeitplan richtet. Standardmäßig deine, also heißt 03:00 auch 03:00 bei dir.",
+    "keep": "Aufbewahren",
+    "keepInfo": "Wie viele Backups hier aufbewahrt werden. Nach jedem erfolgreichen Lauf werden die älteren entfernt, das neueste nie.",
     "keepUnit": "{count, plural, one {Backup} other {Backups}}",
     "suggestedName": "Backup {frequency}",
     "fallbackName": "Geplantes Backup"
@@ -94,15 +94,15 @@
     },
     "target": {
       "title": "Was möchtest du sichern?",
-      "blurb": "Ein App-Backup erfasst ihre Volumes, Dateien und Einstellungen. Ein Datenbank-Backup ist ein Dump nur dieser Datenbank."
+      "blurb": "Ein App-Backup enthält die Volumes, Dateien und Einstellungen der App. Ein Datenbank-Backup ist ein Dump nur dieser einen Datenbank."
     },
     "destination": {
-      "title": "Wohin soll es gehen?",
+      "title": "Wohin soll das Backup?",
       "blurb": "Ein Ordner auf einem deiner Server oder ein beliebiger S3-Bucket. Jedes Ziel zeigt, ob {brand} es erreichen konnte."
     },
     "schedule": {
-      "title": "Wann soll es laufen?",
-      "blurb": "Wähle, wie oft und wie viele Backups bleiben. Ältere werden nach jedem erfolgreichen Lauf entfernt."
+      "title": "Wann soll das Backup laufen?",
+      "blurb": "Wähle, wie oft es läuft und wie viele Backups aufbewahrt werden. Ältere werden nach jedem erfolgreichen Lauf entfernt."
     },
     "title": "Backup planen",
     "targetDescription": "{kind, select, app {Diese App} other {Diese Datenbank}} regelmäßig auf ein Backup-Ziel sichern, in zwei Schritten.",
@@ -125,14 +125,14 @@
     "deleteTip": "Diesen Zeitplan löschen",
     "editBackupTip": "Diesen Backup-Zeitplan bearbeiten",
     "deleteBackupTip": "Diesen Backup-Zeitplan löschen",
-    "restoreTip": "Aus einem aktuellen Backup wiederherstellen",
+    "restoreTip": "Aus einem der letzten Backups wiederherstellen",
     "deleteTitle": "Backup-Zeitplan löschen?",
     "deleteKept": "{name} läuft nicht mehr. Bereits erstellte Backups bleiben erhalten.",
     "deleteNotDeleted": "{name} läuft nicht mehr. Bereits erstellte Backups werden nicht gelöscht.",
     "deleteConfirm": "Zeitplan löschen",
     "deleted": "Backup-Zeitplan gelöscht",
     "editTitle": "Zeitplan bearbeiten",
-    "editDescription": "Ändere Name, Ziel, Häufigkeit und Aufbewahrung. {kind, select, app {Die gesicherte App} other {Die gesicherte Datenbank}} lässt sich nicht ändern.",
+    "editDescription": "Ändere Name, Ziel, Häufigkeit und Aufbewahrung. {kind, select, app {Welche App} other {Welche Datenbank}} gesichert wird, lässt sich nicht ändern.",
     "updated": "Backup-Zeitplan aktualisiert",
     "saveChanges": "Änderungen speichern"
   },
@@ -150,14 +150,14 @@
     "disable": "Deaktivieren",
     "onlySuccessDownload": "Nur ein erfolgreiches Backup lässt sich herunterladen",
     "onlySuccessRestore": "Nur ein erfolgreiches Backup lässt sich wiederherstellen",
-    "restoreTip": "Dieses Backup an Ort und Stelle wiederherstellen",
+    "restoreTip": "Die aktuellen Daten durch dieses Backup ersetzen",
     "downloadTip": "Diese Backup-Datei herunterladen",
     "deleteTip": "Dieses Backup endgültig löschen",
     "stopTip": "Dieses Backup stoppen und verwerfen, was es geschrieben hat"
   },
   "run": {
     "justNow": "gerade eben · {destination}",
-    "whatToDo": "Was tun",
+    "whatToDo": "Was du tun kannst",
     "notChecksummedTip": "Erstellt, bevor {brand} Prüfsummen erfasst hat, daher lässt sich nicht belegen, dass die Datei unverändert ist",
     "notChecksummed": "ohne Prüfsumme",
     "notChecksummedShort": "Ohne Prüfsumme",
@@ -165,10 +165,10 @@
     "cancelTitle": "Dieses Backup stoppen?",
     "cancelConfirm": "Backup stoppen",
     "canceled": "Backup gestoppt",
-    "cancelDescription": "Der Dump stoppt auf dem Server und nichts bleibt: Die halb geschriebene Datei wird entfernt, es bleibt also kein Backup zurück.",
+    "cancelDescription": "Das Backup wird auf dem Server gestoppt und die halb geschriebene Datei entfernt. Es bleibt nichts zurück.",
     "restoreTitle": "Dieses Backup wiederherstellen?",
     "restoreDone": "Wiederherstellung abgeschlossen",
-    "restoreDescription": "Überschreibt <strong>{name}</strong> an Ort und Stelle mit dem Backup von {when}.",
+    "restoreDescription": "<strong>{name}</strong> wird mit dem Backup von {when} überschrieben.",
     "restoreConsequence": "{kind, select, app {Die App wird gestoppt} other {Die Datenbank wird gestoppt}} und ihre aktuellen Daten werden gelöscht. Der aktuelle Stand lässt sich nicht zurückholen.",
     "offlineConsequence": "{kind, select, app {Die App ist offline} other {Die Datenbank ist offline}}, solange sie wiederhergestellt wird, und ihr aktueller Stand lässt sich nicht zurückholen.",
     "deleteTitle": "Dieses Backup löschen?",
@@ -176,7 +176,7 @@
     "deleted": "Backup gelöscht",
     "deleteDescription": "Die {size} große Datei von {when} wird aus <strong>{destination}</strong> gelöscht.",
     "deleteFailedDescription": "Dieser Lauf ist fehlgeschlagen und hat keine Datei hinterlassen, daher wird nur sein Eintrag entfernt.",
-    "deleteConsequence": "Du kannst {name} danach nicht mehr daraus wiederherstellen."
+    "deleteConsequence": "Du kannst {name} danach nicht mehr aus diesem Backup wiederherstellen."
   },
   "skeleton": {
     "ago": "vor 1 Tag",
@@ -192,7 +192,7 @@
     "enabled": "Aktiv",
     "disabled": "Deaktiviert",
     "runningNow": "Läuft gerade",
-    "keeps": "behält {count, plural, one {# Backup} other {# Backups}}",
+    "keeps": "bewahrt {count, plural, one {# Backup} other {# Backups}} auf",
     "deletedTarget": "gelöscht"
   },
   "view": {
@@ -201,7 +201,7 @@
     "databases": "Datenbanken",
     "tableView": "Tabellenansicht",
     "noMatchTitle": "Keine passenden Backups",
-    "noMatchDescription": "Kein Backup-Zeitplan passt zur aktuellen Suche und den Filtern.",
+    "noMatchDescription": "Kein Backup-Zeitplan passt zur aktuellen Suche und zu den Filtern.",
     "enabled": "{count, plural, one {# Zeitplan aktiviert} other {# Zeitpläne aktiviert}}",
     "disabled": "{count, plural, one {# Zeitplan deaktiviert} other {# Zeitpläne deaktiviert}}",
     "deleted": "{count, plural, one {# Zeitplan gelöscht} other {# Zeitpläne gelöscht}}",
@@ -212,17 +212,17 @@
   "targetPicker": {
     "placeholder": "{kind, select, app {App auswählen} other {Datenbank auswählen}}",
     "search": "{kind, select, app {Apps suchen} other {Datenbanken suchen}}",
-    "noMatch": "{kind, select, app {Keine App passt} other {Keine Datenbank passt}}",
+    "noMatch": "{kind, select, app {Keine passende App} other {Keine passende Datenbank}}",
     "empty": "{kind, select, app {Noch keine Apps in diesem Team} other {Noch keine Datenbanken in diesem Team}}"
   },
   "destinationPicker": {
     "placeholder": "Ziel auswählen",
     "search": "Ziele suchen",
-    "noMatch": "Kein Ziel passt",
+    "noMatch": "Kein passendes Ziel",
     "empty": "Noch keine Backup-Ziele",
     "notTested": "Nicht getestet",
     "sameDiskTitle": "{kind, select, app {Dieselbe Festplatte wie diese App} other {Dieselbe Festplatte wie diese Datenbank}}",
-    "sameDiskBody": "{kind, select, app {{name} liegt auf dem Server, auf dem diese App läuft.} other {{name} liegt auf dem Server, auf dem diese Datenbank läuft.}} Das schützt vor einem Fehler, nicht vor einem Festplattenausfall."
+    "sameDiskBody": "{kind, select, app {{name} liegt auf dem Server, auf dem diese App läuft.} other {{name} liegt auf dem Server, auf dem diese Datenbank läuft.}} Ein Backup dort schützt vor einem Versehen, nicht vor einem Festplattenausfall."
   },
   "create": {
     "add": "Ziel hinzufügen",
@@ -237,7 +237,7 @@
     "namePlaceholderServer": "Nächtliche Backups",
     "namePlaceholderS3": "Backup-Bucket",
     "provider": "Anbieter",
-    "providerInfo": "Wählt den S3-kompatiblen Dienst. Die Auswahl füllt das passende Endpoint-Format unten vor.",
+    "providerInfo": "Der S3-kompatible Dienst. Die Auswahl füllt unten das passende Endpoint-Format aus.",
     "providers": {
       "minio": "MinIO (selbst gehostet)",
       "other": "Anderer S3-kompatibler Dienst"
@@ -250,12 +250,12 @@
     "accessKey": "Access Key ID",
     "secretKey": "Secret Access Key",
     "folder": "Ordner",
-    "folderInfo": "Ein absoluter Pfad, der auf diesem Server schon existiert und beim ersten Mal leer ist. Leer lassen, dann verwaltet {brand} ihn.",
+    "folderInfo": "Ein absoluter Pfad, der auf diesem Server schon existiert und beim ersten Mal leer ist. Lass das Feld leer, wenn {brand} den Ordner verwalten soll.",
     "ownNetwork": "Dieser Bucket liegt in meinem eigenen Netzwerk",
-    "ownNetworkHint": "Erlaubt eine private Adresse wie 10.0.0.5 oder einen Hostnamen, der auf eine zeigt. Standardmäßig aus, damit ein vertippter Endpoint nicht in dein Netzwerk gelangt.",
+    "ownNetworkHint": "Erlaubt eine private Adresse wie 10.0.0.5 oder einen Hostnamen, der auf eine zeigt. Standardmäßig aus, damit ein Tippfehler im Endpoint nicht in dein Netzwerk führt.",
     "flags": "Zusätzliche Flags",
-    "flagsInfo": "Workarounds für einen Speicher, der sie braucht. {brand} wendet die Flags an, die es kennt, und lehnt den Rest ab, damit hier nichts angenommen und still ignoriert wird.",
-    "flagsHint": "{count, plural, one {# Flag wird verstanden, und ein Server wendet es an} other {# Flags werden verstanden, und ein Server wendet sie an}}, sobald sein Agent neu genug ist. Beispiel: <code>--s3-force-path-style=true</code>",
+    "flagsInfo": "Workarounds, die manche Speicherdienste brauchen. {brand} lehnt Flags ab, die es nicht kennt, damit keins stillschweigend ignoriert wird.",
+    "flagsHint": "{count, plural, one {# Flag wird unterstützt, und ein Server wendet es an} other {# Flags werden unterstützt, und ein Server wendet sie an}}, sobald sein Agent neu genug ist. Beispiel: <code>--s3-force-path-style=true</code>",
     "summary": {
       "managedFolder": "Verwalteter Ordner",
       "ownNetwork": "Eigenes Netzwerk",
@@ -265,7 +265,7 @@
     "checking": "Ziel wird geprüft",
     "added": "Backup-Ziel hinzugefügt",
     "noServer": "Noch ist kein Server verbunden. Verbinde zuerst einen oder nutze einen S3-Bucket.",
-    "serverInfo": "Der Server, dessen Festplatte die Backup-Dateien hält. Backups von Apps auf anderen Servern werden hierher kopiert.",
+    "serverInfo": "Der Server, auf dessen Festplatte die Backup-Dateien liegen. Backups von Apps auf anderen Servern werden hierher kopiert.",
     "selectServer": "Server auswählen",
     "storageOnly": "Nur Speicher"
   },
@@ -276,10 +276,10 @@
     "unreachable": "Das Ziel war nicht erreichbar",
     "openLogHint": "Öffne das Verbindungsprotokoll für die vollständige Ausgabe",
     "openLog": "Protokoll öffnen",
-    "testFailed": "Der Test konnte nicht laufen",
+    "testFailed": "Der Test konnte nicht ausgeführt werden",
     "testTip": "Prüfen, ob dieses Ziel erreichbar und beschreibbar ist",
     "test": "Verbindung testen",
-    "logTip": "Die vollständige Ausgabe des letzten Verbindungstests lesen, und die Befehle, die ihn nachstellen",
+    "logTip": "Die vollständige Ausgabe des letzten Verbindungstests lesen, samt den Befehlen, mit denen du ihn nachstellen kannst",
     "log": "Verbindungsprotokoll",
     "keyTip": "Der Schlüssel, der diese Backups entschlüsselt. Bewahre ihn außerhalb von {brand} auf.",
     "downloadKey": "Wiederherstellungsschlüssel herunterladen",
@@ -290,16 +290,16 @@
     "updatedUnreachable": "Ziel aktualisiert, aber nicht erreichbar",
     "removeTip": "Dieses Ziel entfernen - die Backup-Dateien selbst werden nicht gelöscht",
     "removeTitle": "Ziel entfernen?",
-    "removeCounted": "Das Entfernen von <strong>{name}</strong> löscht {schedules, plural, one {# Backup-Zeitplan} other {# Backup-Zeitpläne}} und {runs, plural, one {# Wiederherstellungspunkt} other {# Wiederherstellungspunkte}}.",
-    "removeAll": "Das Entfernen von <strong>{name}</strong> löscht die Backup-Zeitpläne und Wiederherstellungspunkte, die es nutzen.",
+    "removeCounted": "Mit <strong>{name}</strong> werden {schedules, plural, one {# Backup-Zeitplan} other {# Backup-Zeitpläne}} und {runs, plural, one {# Wiederherstellungspunkt} other {# Wiederherstellungspunkte}} gelöscht.",
+    "removeAll": "Mit <strong>{name}</strong> werden alle Backup-Zeitpläne und Wiederherstellungspunkte gelöscht, die dieses Ziel nutzen.",
     "filesStayServer": "Die Backup-Dateien bleiben auf dem Server.",
     "filesStayBucket": "Der Inhalt deines Buckets bleibt unberührt.",
-    "filesDeleted": "Die Backup-Dateien werden ebenfalls gelöscht, und danach lässt sich nichts mehr aus ihnen wiederherstellen.",
-    "keyFirstTitle": "Sichere zuerst den Wiederherstellungsschlüssel",
-    "keyFirstDescription": "{count, plural, one {Die Backup-Datei, die du behältst, ist verschlüsselt} other {Die # Backup-Dateien, die du behältst, sind verschlüsselt}}, und das Entfernen dieses Ziels löscht den einzigen Schlüssel dafür.",
+    "filesDeleted": "Die Backup-Dateien werden ebenfalls gelöscht, und danach lässt sich nichts mehr daraus wiederherstellen.",
+    "keyFirstTitle": "Lade zuerst den Wiederherstellungsschlüssel herunter",
+    "keyFirstDescription": "{count, plural, one {Die Backup-Datei, die du behältst, ist verschlüsselt} other {Die # Backup-Dateien, die du behältst, sind verschlüsselt}}. Entfernst du dieses Ziel, wird der einzige Schlüssel dafür gelöscht.",
     "alsoDelete": "Auch {count, plural, one {die Backup-Datei} other {die # Backup-Dateien}} löschen",
-    "alsoDeleteServer": "Gibt den Platz auf dem Server frei. Ohne das bleiben sie auf der Festplatte und {brand} kommt nicht mehr an sie heran.",
-    "alsoDeleteBucket": "Entfernt die Objekte aus deinem Bucket. Ohne das bleiben sie dort, und du verwaltest sie selbst.",
+    "alsoDeleteServer": "Gibt den Speicherplatz auf dem Server frei. Sonst bleiben sie auf der Festplatte, und {brand} hat keinen Zugriff mehr darauf.",
+    "alsoDeleteBucket": "Entfernt die Objekte aus deinem Bucket. Sonst bleiben sie dort, und du verwaltest sie selbst.",
     "removeConfirm": "Ziel entfernen",
     "removed": "Ziel entfernt",
     "removedServer": "Ein entfernter Server",
@@ -307,7 +307,7 @@
     "encryptedTip": "Backups hier werden verschlüsselt, bevor sie den Server verlassen. Nur der Wiederherstellungsschlüssel dieses Ziels kann sie öffnen.",
     "encrypted": "Verschlüsselt",
     "folder": "Ordner",
-    "space": "Platz",
+    "space": "Speicherplatz",
     "bucket": "Bucket",
     "endpoint": "Endpoint",
     "backups": "Backups",
@@ -318,7 +318,7 @@
     "never": "Nie",
     "measureTip": "Dieses Ziel testen und neu messen",
     "notEncryptedTitle": "Backups hier sind nicht verschlüsselt",
-    "notEncryptedBody": "Dieses Ziel wurde vor der Verschlüsselung hinzugefügt, wer den Bucket lesen kann, kann also diese Backups lesen. Füge es neu hinzu, um ein verschlüsseltes zu bekommen, und richte deine Zeitpläne darauf aus.",
+    "notEncryptedBody": "Dieses Ziel stammt aus der Zeit vor der Verschlüsselung. Wer den Bucket lesen kann, kann also auch diese Backups lesen. Füge es neu hinzu, um ein verschlüsseltes zu bekommen, und stelle deine Zeitpläne darauf um.",
     "lastTested": "Zuletzt getestet {when} - Verbindungsprotokoll öffnen",
     "openConnectionLog": "Verbindungsprotokoll öffnen",
     "notEncryptedTip": "Backups hier sind nicht verschlüsselt. Füge dieses Ziel neu hinzu, um ein verschlüsseltes zu bekommen.",
@@ -337,12 +337,12 @@
   },
   "destinations": {
     "noMatchTitle": "Keine passenden Ziele",
-    "noMatchDescription": "Kein Ziel passt zur aktuellen Suche und den Filtern.",
+    "noMatchDescription": "Kein Ziel passt zur aktuellen Suche und zu den Filtern.",
     "tested": "{count, plural, one {# Ziel getestet} other {# Ziele getestet}}",
     "removed": "{count, plural, one {# Ziel entfernt} other {# Ziele entfernt}}",
     "removeTitle": "{count, plural, one {# Ziel} other {# Ziele}} entfernen?",
     "removeDescription": "Jeder Backup-Zeitplan und Wiederherstellungspunkt, {count, plural, one {der es nutzt} other {der sie nutzt}}, wird gelöscht.",
-    "removeConsequence": "Die Backup-Dateien selbst bleiben erhalten, und danach kann sie nur ein Wiederherstellungsschlüssel lesen.",
+    "removeConsequence": "Die Backup-Dateien selbst bleiben erhalten, lassen sich danach aber nur noch mit einem Wiederherstellungsschlüssel lesen.",
     "removeConfirm": "{count, plural, one {Ziel entfernen} other {Ziele entfernen}}"
   },
   "testLog": {
@@ -351,9 +351,9 @@
     "loading": "Letzter Test wird geladen",
     "fullOutput": "Vollständige Ausgabe",
     "reproduce": "Diese Prüfung nachstellen",
-    "reproduceHint": "{brand} führt sie im Agent des Servers aus - das sind dieselben Aufrufe für eine Shell",
+    "reproduceHint": "{brand} führt sie im Server-Agent aus - hier sind dieselben Aufrufe für deine Shell",
     "testAgain": "Erneut testen",
-    "ranOn": "Lief auf",
+    "ranOn": "Ausgeführt auf",
     "noServer": "kein Server hat geantwortet",
     "when": "Wann",
     "never": "nie",
@@ -379,18 +379,18 @@
     "failed": "Wiederherstellung fehlgeschlagen",
     "fileTitle": "Aus einer Datei wiederherstellen",
     "finished": "Wiederherstellung abgeschlossen",
-    "fileDescription": "Überschreibt <strong>{name}</strong> an Ort und Stelle mit der Datei, die du hochlädst.",
-    "appKeepsSettings": "Volumes und Dateien werden aus dem Backup übernommen. Die App behält ihre aktuellen Einstellungen.",
+    "fileDescription": "<strong>{name}</strong> wird mit der Datei überschrieben, die du hochlädst.",
+    "appKeepsSettings": "Volumes und Dateien werden aus der Datei übernommen. Die App behält ihre aktuellen Einstellungen.",
     "backupFile": "Backup-Datei",
-    "backupFileInfo": "Die Datei, die ein Backup erzeugt hat: die, die {brand} herunterlädt, oder das .age-Artefakt am Ziel.",
+    "backupFileInfo": "Die Datei eines Backups: entweder die, die {brand} herunterlädt, oder die .age-Datei am Ziel.",
     "encrypted": "verschlüsselt",
     "recoveryKey": "Wiederherstellungsschlüssel",
-    "recoveryKeyInfo": "Der Wiederherstellungsschlüssel des Ziels, aus dem diese Datei stammt. Du findest ihn unter Speicher → Ziele oder in der gesicherten Schlüsseldatei.",
-    "uploading": "Hochladen {percent}%",
+    "recoveryKeyInfo": "Der Wiederherstellungsschlüssel des Ziels, aus dem diese Datei stammt. Du findest ihn unter Speicher → Ziele oder in der Schlüsseldatei, die du gespeichert hast.",
+    "uploading": "{percent}% hochgeladen",
     "restoring": "{kind, select, app {Die App wird auf ihrem Server wiederhergestellt} other {Die Datenbank wird auf ihrem Server wiederhergestellt}}",
     "loadFailed": "Die Läufe konnten nicht geladen werden",
     "title": "{name} wiederherstellen",
-    "pickDescription": "Wähle ein Backup zum Wiederherstellen an Ort und Stelle. Es <strong>überschreibt die laufende {kind, select, app {App} other {Datenbank}}</strong>.",
+    "pickDescription": "Wähle ein Backup zum Wiederherstellen. Es <strong>überschreibt die laufende {kind, select, app {App} other {Datenbank}}</strong>.",
     "loading": "Backups werden geladen",
     "none": "Noch keine abgeschlossenen Backups zum Wiederherstellen."
   }

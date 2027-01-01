@@ -1,15 +1,15 @@
 {
   "notFound": "Deploy introuvable",
   "previewRebuild": "Un deploy d'aperçu se refait depuis son aperçu",
-  "runsNow": "C'est la version que l'App exécute, elle reste donc dans l'historique. Faites un autre deploy pour la supprimer.",
+  "runsNow": "C'est la version que l'App exécute, elle reste donc dans l'historique. Lancez un autre deploy pour la supprimer.",
   "rollback": {
-    "noImage": "Cette App ne compile pas d'image que {brand} peut relancer, elle n'a donc rien vers quoi revenir. Seule une App déployée depuis un dépôt ou une archive envoyée le peut.",
+    "noImage": "Cette App ne compile pas d'image que {brand} peut relancer : aucune version à laquelle revenir. Il faut une App dont le deploy part d'un dépôt ou d'une archive téléversée.",
     "productionOnly": "On ne peut revenir qu'à un deploy de production - l'aperçu d'une pull request disparaît avec sa pull request.",
     "notReady": "On ne peut revenir qu'à un deploy terminé avec succès (celui-ci est {status, select, queued {en file d'attente} building {en cours de build} error {en échec} canceled {annulé} other {{status}}}).",
     "isRollback": "Ce deploy est lui-même un rollback. Revenez plutôt au deploy qui a compilé l'image.",
     "alreadyRunning": "L'App exécute déjà ce deploy.",
     "sameCommit": "L'App exécute déjà ce commit.",
-    "noImageLeft": "Ce deploy n'a laissé aucune image vers laquelle revenir. Seule une App que {brand} compile - depuis un dépôt ou une archive envoyée - peut faire un rollback.",
+    "noImageLeft": "Ce deploy n'a laissé aucune image à laquelle revenir. Seule une App que {brand} compile, depuis un dépôt ou une archive téléversée, permet un rollback.",
     "otherServer": "Ce deploy a tourné sur un autre serveur, et son image y est restée. On ne peut revenir qu'aux builds du serveur actuel de cette App.",
     "imageGone": "L'image de ce deploy n'est plus conservée sur le serveur. {app} conserve {count, plural, one {# rollback} other {# rollbacks}} - augmentez cette valeur dans Paramètres → Deploys pour en garder davantage."
   },
@@ -37,21 +37,21 @@
     "limitRange": "Gardez la limite d'aperçus entre 1 et 50",
     "idleRange": "Gardez la limite d'inactivité entre 1 et 365 jours",
     "serverNotInTeam": "Ce serveur n'est pas disponible pour cette équipe",
-    "serverNoApps": "Rien n'est déployé sur ce serveur - choisissez-en un qui exécute des Apps",
+    "serverNoApps": "Aucun deploy n'est possible sur ce serveur : choisissez-en un qui exécute des Apps",
     "portRange": "Saisissez un port entre 1 et 65535",
     "labelsTooMany": "Limitez le filtre à 20 labels ou moins",
     "variableNameInvalid": "« {key} » n'est pas un nom de variable valide - utilisez des lettres, des chiffres et des tirets bas, en commençant par une lettre ou un tiret bas",
     "refusal": {
       "previewsOff": "Les aperçus de pull requests sont désactivés pour cette App.",
-      "notGithub": "Les aperçus de pull requests nécessitent une App déployée depuis un dépôt GitHub.",
+      "notGithub": "Les aperçus de pull requests nécessitent une App dont le deploy part d'un dépôt GitHub.",
       "forkInlineEnv": "Un fork ne peut pas avoir d'aperçu tant que le fichier compose de cette App contient des valeurs d'environnement écrites en dur. Déplacez-les dans les variables de l'App.",
-      "forkHostReach": "Un fork ne peut pas avoir d'aperçu tant que cette App accède au serveur (un Bind d'un dossier du serveur, ou un réglage compose privilégié).",
+      "forkHostReach": "Un fork ne peut pas avoir d'aperçu tant que cette App accède au serveur (un Bind d'un dossier du serveur, ou un paramètre compose privilégié).",
       "forkDenied": "Cette pull request vient d'un fork, et cette App ne compile pas les pull requests venant de forks.",
       "awaitingApproval": "Cette pull request vient d'un fork et doit être approuvée par un responsable avant d'être compilée.",
-      "evicted": "Cet aperçu a été arrêté pour rester dans la limite de {max} de l'App. Refaites son deploy pour le rétablir."
+      "evicted": "Cet aperçu a été arrêté pour rester dans la limite de {max} de l'App. Relancez son deploy pour le rétablir."
     },
-    "needsDomain": "{brand} ne connaît pas l'adresse de {server}, ses aperçus ont donc besoin d'un domaine des aperçus. Définissez-en un dans les réglages des aperçus de l'App.",
+    "needsDomain": "{brand} ne connaît pas l'adresse de {server}, ses aperçus ont donc besoin d'un domaine des aperçus. Définissez-en un dans les paramètres des aperçus de l'App.",
     "thisServer": "ce serveur"
   },
-  "hostReachRevoked": "Le compose de {app} accède au serveur, et la personne qui l'a enregistré n'a plus l'autorisation de laisser une App accéder au serveur. Un administrateur la rétablit avec « Lier des dossiers du serveur » dans Paramètres -> Utilisateurs, ou une personne disposant de cette autorisation enregistre à nouveau le compose."
+  "hostReachRevoked": "Le compose de {app} accède au serveur, et la personne qui l'a enregistré n'a plus l'autorisation de laisser une App accéder au serveur. Un administrateur la rétablit avec « Lier des dossiers du serveur » dans Paramètres → Utilisateurs, ou une personne disposant de cette autorisation enregistre à nouveau le compose."
 }

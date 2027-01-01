@@ -272,12 +272,12 @@ test("a label naming another App's router is refused at save with the hosting pr
   await asUser(async () => {
     await assert.rejects(
       setAppTraefikLabels("app1", [rule("deplo-victim__1")]),
-      /belongs to another App/,
+      /belongs to another app/,
     );
     await setAppTraefikLabels("app1", [rule(`deplo-${slug}`)]);
     await assert.rejects(
       authorizeComposeTraefik(compose("deplo-victim")),
-      /belongs to another App/,
+      /belongs to another app/,
     );
     await assert.rejects(
       updateAppSource("app1", {
@@ -286,7 +286,7 @@ test("a label naming another App's router is refused at save with the hosting pr
         dockerImage: null,
         compose: compose("deplo-victim"),
       }),
-      /belongs to another App/,
+      /belongs to another app/,
     );
     await authorizeComposeTraefik(compose(`deplo-${slug}-web-x`), slug);
   });

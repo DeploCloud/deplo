@@ -8,7 +8,7 @@ export const REPLICAS_CAPABILITY = "deploy.replicas";
 export const MAX_REPLICAS = 10;
 
 export const REPLICAS_DATA_MESSAGE =
-  "An App that keeps data on its own disk runs one copy. Keep the data in a database to run more.";
+  "An app that keeps data on its own disk runs one copy. Keep the data in a database to run more.";
 
 export const REPLICAS_AGENT_MESSAGE =
   "The server agent on this server is too old to run more than one replica of an App. Deplo updates it on its own.";

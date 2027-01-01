@@ -44,7 +44,7 @@
     "startHelp": "Overrides the command that starts your app.",
     "outputDirectory": "Output directory",
     "outputHelp": "Serves this folder as a static site. Leave it empty for an app that runs its own server.",
-    "nodeInfo": "Pins the Node.js major. Empty reads it from your project.",
+    "nodeInfo": "The Node.js major version to use. Leave it empty to read it from your project.",
     "nodePlaceholder": "read from your project"
   },
   "rootDirectory": {
@@ -55,12 +55,12 @@
   "source": {
     "title": "Source",
     "info": "Where {brand} gets the code or the image this app runs.",
-    "willNotClone": "This repository will not clone",
+    "willNotClone": "This repository can't be cloned",
     "webhookFailed": "{brand} could not add the push webhook",
     "webhookHint": "Add it in your repository's webhook settings so a push deploys.",
     "copyWebhook": "Copy webhook URL",
     "imageInfo": "Start typing to search registries; add <code>:</code> to pick a tag. A green check confirms the image exists.",
-    "composeInfo": "The Compose file defining this stack's services. {brand} builds or pulls each service's image and deploys them together.",
+    "composeInfo": "The compose file that defines this stack's services. {brand} builds or pulls each service's image and deploys them together.",
     "uploadFirst": "Upload an archive above before saving",
     "enterRepoUrl": "Enter a repository URL",
     "composeEmpty": "Compose file cannot be empty",
@@ -101,7 +101,7 @@
     "title": "Restart when it stops answering",
     "info": "Turn it off for an app that is meant to be slow to answer. Applies from the next deploy.",
     "needsAgent": "Automatic restart needs a newer server agent. {brand} updates it on its own.",
-    "paused": "Not answering · restarts paused. It resumes after your next deploy, a manual restart, or 30 quiet minutes.",
+    "paused": "Not answering · restarts paused. They resume after your next deploy, a manual restart, or 30 quiet minutes.",
     "ownCheck": "Restarts the app when it keeps failing its own health check.",
     "default": "Restarts the app after 3 failed checks in a row. With no health check of its own, any answer on / counts."
   },
@@ -126,18 +126,18 @@
   },
   "buildCache": {
     "title": "Build cache",
-    "info": "Reuses what the last build produced, so a deploy that changes nothing takes seconds. Off, every deploy pulls fresh dependencies and is slower.",
+    "info": "Reuses what the last build produced, so a deploy that changes nothing takes seconds. When it is off, every deploy pulls fresh dependencies and is slower.",
     "clearedToast": "Build cache cleared",
     "pendingDescription": "Cleared - the next deployment builds from scratch, then caches again.",
-    "description": "Reuse the layers from this app's last build. Off rebuilds everything, on every deploy.",
+    "description": "Reuse the layers from this app's last build. When it is off, every deploy rebuilds everything.",
     "offTip": "Not needed while the build cache is off - every build already starts from scratch.",
-    "armedTip": "Already armed. The next deployment builds from scratch.",
+    "armedTip": "Already cleared. The next deployment builds from scratch.",
     "clearTip": "The next deployment builds from scratch, then caches again. Only this app is affected - the server's cache is shared, so nothing is deleted from it.",
     "cleared": "Cleared",
     "clear": "Clear cache"
   },
   "composeFlags": {
-    "info": "Added to the end of the command {brand} runs. The project and its files stay {brand}'s, so a flag can never point it at another app.",
+    "info": "Added to the end of the command {brand} runs. {brand} always sets the project and its files itself, so a flag can never point it at another app.",
     "description": "Add flags to the command that brings this app up, like <code>--wait</code>. Leave empty for the default."
   },
   "danger": {
@@ -173,8 +173,8 @@
     "archMismatch": "{arch}, not {serverArch}",
     "fallback": "Build somewhere else if that server is down",
     "fallbackInfo": "Servers are marked as a build fallback in Settings → Servers. The {brand} host is one until you say otherwise.",
-    "fallbackOn": "A deploy still ships, building on {server} instead.",
-    "fallbackOff": "The deploy fails instead. Nothing else is asked to build.",
+    "fallbackOn": "A deploy still goes through, building on {server} instead.",
+    "fallbackOff": "The deploy fails instead. No other server builds it.",
     "fallbackLabel": "Build somewhere else if the build server is down",
     "itsOwnServer": "its own server"
   },
@@ -218,7 +218,7 @@
     "info": "A server port bound straight to the app: no certificate, no proxy. Use a domain for HTTP. On an IPv6 address the app must listen on IPv6 too.",
     "description": "Reach this app on a port of the server, for anything that is not a website.",
     "noPermission": "You don't have permission to publish ports",
-    "needsDedicatedIp": "Ports need an address of your own, and your Apps use the server's shared one.",
+    "needsDedicatedIp": "Publishing ports needs a dedicated IP, and your apps use the server's shared one.",
     "hostPort": "Host port",
     "protocol": "Protocol"
   },
@@ -233,19 +233,19 @@
     "intro": "Every pull request opened against <branch></branch> gets its own deploy and its own URL. Still new - expect the odd rough edge, and tell us about it.",
     "howBuilt": "How previews are built",
     "domain": "Preview domain",
-    "domainInfo": "Empty gives every preview a working generated address, no DNS needed. Set your own domain and point a wildcard record at this server.",
+    "domainInfo": "Leave it empty and every preview gets a working generated address, no DNS needed. Or set your own domain and point a wildcard record at this server.",
     "httpsInfo": "Give every preview its own certificate. Needs a preview domain - a generated address can never hold one.",
     "domainFirst": "Set a preview domain first",
     "rebuild": "Rebuild on every commit",
-    "rebuildInfo": "Off, a preview is built once and only Redeploy refreshes it - what a heavy image or a metered builder wants.",
+    "rebuildInfo": "When it is off, a preview is built once and only Redeploy refreshes it. Useful when builds are heavy or billed by usage.",
     "live": "Live previews",
-    "liveInfo": "How many previews run at once. At the limit, a new pull request replaces the one nobody has touched in the longest, and Redeploy brings it back.",
-    "portInfo": "The port a preview answers on. Empty means the app's own ({port}), which keeps a preview faithful to production.",
+    "liveInfo": "How many previews run at once. At the limit, a new pull request replaces the least recently touched one, and Redeploy brings it back.",
+    "portInfo": "The port a preview answers on. Leave it empty to use the app's own ({port}), which keeps a preview faithful to production.",
     "portPlaceholder": "Same as the app ({port})",
     "labels": "Only pull requests labelled",
-    "labelsInfo": "One label per line. With any label here, only pull requests carrying one get a preview. Empty means every pull request qualifies.",
+    "labelsInfo": "One label per line. With any label here, only pull requests carrying one get a preview. Leave it empty and every pull request qualifies.",
     "drafts": "Build drafts",
-    "draftsInfo": "Off, a draft pull request waits until it is marked ready for review. Deploy a pull request by hand covers the exception.",
+    "draftsInfo": "When it is off, a draft pull request waits until it is marked ready for review. You can still deploy one by hand.",
     "comment": "Comment on the pull request",
     "commentInfo": "Posts the preview URL as one comment, kept up to date. Needs the Pull requests: write permission on your GitHub App.",
     "ttl": "Destroy after",
@@ -257,7 +257,7 @@
       "deny": "Ignore them",
       "allow": "Build them automatically"
     },
-    "serverInfo": "Which server runs the previews. The app's own is the honest default; a spare machine keeps pull request builds off the box serving your users.",
+    "serverInfo": "Which server runs the previews. The app's own is the safe default; a spare one keeps pull request builds off the machine that serves your users.",
     "sameAsApp": "Same as the app",
     "sameAsAppNamed": "Same as the app ({server})",
     "offTitle": "Turn off pull request previews?",
@@ -330,8 +330,8 @@
       "diskInfo": "Caps the writable layer, not Volume storage. Needs host support (XFS + pquota or devicemapper) or the deploy is rejected.",
       "oom": "OOM priority",
       "oomInfoProtect": "Range -1000 to 1000. If the host runs out of memory, higher scores are killed first - negative protects this app.",
-      "oomInfo": "Range -1000 to 1000. Higher scores are killed first when the host runs out of memory. Negative needs the host-volumes grant.",
-      "oomNegative": "Negative values need the host-volumes grant."
+      "oomInfo": "Range -1000 to 1000. Higher scores are killed first when the host runs out of memory. Negative needs the \"Bind server folders\" permission.",
+      "oomNegative": "Negative values need the \"Bind server folders\" permission."
     }
   },
   "transfer": {
@@ -356,7 +356,7 @@
     "tokens": "{count, plural, one {# API token} other {# API tokens}}",
     "losingAccess": "{who} with access to just this app lose it.",
     "repositoryLost": "Auto-deploy stops: reconnect the repository from {team}.",
-    "dedicatedIpFreed": "{count, plural, one {Its dedicated IP {ips} is} other {Its dedicated IPs {ips} are}} freed: the App does not take {count, plural, one {it} other {them}} along.",
+    "dedicatedIpFreed": "{count, plural, one {Its dedicated IP {ips} is} other {Its dedicated IPs {ips} are}} freed: the app does not take {count, plural, one {it} other {them}} along.",
     "portsClose": "Its open ports close until {team} has a dedicated IP on this server.",
     "restarts": "It restarts briefly.",
     "losesAccessTo": "This team loses access to {names}.",
@@ -463,7 +463,7 @@
       },
       "needs_newer_deplo": {
         "title": "The next version needs a newer {brand}",
-        "body": "It is on offer here once {brand} itself is updated."
+        "body": "You can install it here once {brand} itself is updated."
       },
       "missing": {
         "title": "The next version isn't there yet",

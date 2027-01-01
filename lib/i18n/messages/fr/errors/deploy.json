@@ -3,7 +3,7 @@
     "tooLarge": "Le fichier compose est trop volumineux (256 Kio maximum).",
     "tooManyEntries": "Le fichier compose se développe en trop d'entrées - écrivez ses ancres YAML en entier.",
     "invalid": "Fichier docker-compose invalide : {error}",
-    "noServices": "Le fichier compose ne contient aucun service pour lequel faire un deploy",
+    "noServices": "Le fichier compose ne contient aucun service à lancer",
     "cannotJoinProxy": "Le service {service} ne peut pas rejoindre le réseau du proxy",
     "linkTimeout": "{host} a mis trop de temps à répondre.",
     "linkUnreachable": "{brand} n'a pas pu joindre {host}.",
@@ -11,8 +11,8 @@
     "linkTooLarge": "{file} est trop volumineux ({max} Kio maximum).",
     "linkRedirects": "{file} redirige trop de fois.",
     "linkMissing": "{host} n'a aucun fichier à cette adresse.",
-    "linkNoServices": "Ce fichier n'est pas un fichier Compose : il ne contient aucun service.",
-    "linkBuilds": "Le service \"{service}\" est compilé depuis les sources et a besoin du dépôt. Faites plutôt le deploy du dépôt depuis Git."
+    "linkNoServices": "Ce fichier n'est pas un fichier compose : il ne contient aucun service.",
+    "linkBuilds": "Le service « {service} » est compilé depuis les sources et a besoin du dépôt. Lancez plutôt le deploy du dépôt depuis Git."
   },
   "nameClash": {
     "message": "{owner} répond déjà à `{claim}` sur ce réseau, et les connexions seraient partagées entre les deux. Renommez-le dans {subject} (le service, ou son `hostname:`) - `{free}` est libre - ou choisissez un autre Environment.",
@@ -20,10 +20,10 @@
     "theDatabase": "la base de données"
   },
   "network": {
-    "containerMode": "`network_mode: {value}` sur le service `{service}` partage le réseau d'un autre service, et atteint ainsi tous les réseaux où se trouve ce service. Utilisez plutôt le réseau de votre propre Environment.",
+    "containerMode": "`network_mode: {value}` sur le service `{service}` partage le réseau d'un autre service, et donne ainsi accès à tous les réseaux où se trouve ce service. Utilisez plutôt le réseau de votre propre Environment.",
     "modeFromVariable": "`network_mode` sur le service `{service}` vient d'une variable. {brand} ne peut pas savoir quel réseau cela désigne, il est donc refusé - écrivez la valeur dans le fichier compose.",
     "deploManaged": "`network_mode: {value}` sur le service `{service}` désigne un réseau que {brand} gère. Rejoignez plutôt le réseau de votre propre Environment - retirez `network_mode` et le service y est déjà.",
-    "nameFromVariable": "Le réseau `{key}` tire son nom d'une variable, donc {brand} ne peut pas savoir de quel réseau il s'agit avant qu'il démarre. Écrivez le nom dans le fichier compose, ou retirez `name:` et laissez {brand} placer le stack.",
+    "nameFromVariable": "Le réseau `{key}` tire son nom d'une variable, donc {brand} ne peut pas savoir de quel réseau il s'agit avant qu'il démarre. Écrivez le nom dans le fichier compose, ou retirez `name:` et laissez {brand} placer la stack.",
     "tenantName": "Le réseau `{key}` prendrait un nom qui appartient à une autre équipe ou à une autre App. Renommez-le dans le fichier compose."
   },
   "panel": {

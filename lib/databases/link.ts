@@ -86,7 +86,7 @@ export function reachHint(app: Side, db: Side & Exposure): string | null {
     ? `in ${app.place}, the same environment as ${app.name}`
     : `outside any environment, like ${app.name}`;
   const apart = app.serverId !== db.serverId;
-  return `${db.name} is ${at(db.place)} and ${app.name} is ${at(app.place)}. To reach it, ${db.name} has to be ${target}${apart ? ", on the same server" : ""}, or have public access on.`;
+  return `${db.name} is ${at(db.place)} and ${app.name} is ${at(app.place)}. To reach it, ${db.name} has to be ${target}${apart ? ", on the same server" : ""}, or have public access turned on.`;
 }
 
 export function unreachableMessage(

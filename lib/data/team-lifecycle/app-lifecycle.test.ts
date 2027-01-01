@@ -60,7 +60,7 @@ import {
 appLifecycleFixture();
 
 const APP_SUSPENDED =
-  "This App is suspended, so it can't be changed. Its backups can still be downloaded.";
+  "This app is suspended, so it can't be changed. Its backups can still be downloaded.";
 const remembered = async () =>
   (
     await db

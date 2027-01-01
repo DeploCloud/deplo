@@ -77,9 +77,9 @@
     "days": "{count, plural, one {# día} other {# días}}"
   },
   "fix": {
-    "codeUpdateParent": "Actualiza {parent}: la corrección de {pkg} es una nueva versión mayor, que un override podría romper",
+    "codeUpdateParent": "Actualiza {parent}: la corrección de {pkg} es una nueva versión principal, que un override podría romper",
     "codeOverrideVia": "Lo incluye {via}: añade un override para {pkg} {version}",
-    "codeIndirectBreaking": "Lo incluye otro paquete: la corrección de {pkg} es una nueva versión mayor, así que actualiza el paquete que lo incluye",
+    "codeIndirectBreaking": "Lo incluye otro paquete: la corrección de {pkg} es una nueva versión principal, así que actualiza el paquete que lo incluye",
     "codeIndirect": "Lo incluye otro paquete: añade un override para {pkg} {version}",
     "codeMaybeIndirect": "Actualiza {pkg} a {version}, o añade un override si lo incluye otro paquete",
     "code": "Actualiza {pkg} a {version} en tu código",

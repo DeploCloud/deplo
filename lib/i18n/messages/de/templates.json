@@ -32,7 +32,7 @@
     "back": "Zurück zum App Store"
   },
   "search": {
-    "label": "Apps durchsuchen",
+    "label": "Apps suchen",
     "seeAll": "Alle {count, number} Ergebnisse anzeigen",
     "clear": "Suche löschen",
     "popular": "Beliebte Suchen"

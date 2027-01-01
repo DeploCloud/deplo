@@ -5,10 +5,10 @@
   "instanceAdminOnly": "Only an instance admin can do that",
   "staffTwoFactor": "Turn on two-factor authentication to manage this instance",
   "partOfTeam": "Your role only reaches part of this team, so it can't access {what}.",
-  "configureTraefik": "You need \"Configure Traefik\" permission. An instance admin can grant it in Settings > Users.",
+  "configureTraefik": "You need the \"Configure Traefik\" permission. An instance admin can grant it in Settings → Users.",
   "publishPorts": "You don't have permission to publish ports",
   "hostFolders": {
-    "reach": "You don't have permission to let an app reach the server, and this one uses {reach}. An admin turns it on with \"Bind server folders\" in Settings -> Users.",
+    "reach": "You don't have permission to let an app reach the server, and this one uses {reach}. An admin turns it on with \"Bind server folders\" in Settings → Users.",
     "add": "You don't have permission to add a Bind (a folder on the server)",
     "folder": "a folder on the server",
     "volume": "a volume it did not declare",

@@ -290,7 +290,7 @@ test("a Volume or a Bind attached in Settings to a service with replicas is refu
   const scaled =
     "services:\n  web:\n    image: nginx\n    deploy:\n      replicas: 3\n";
   const refused =
-    /An App that keeps data on its own disk runs one copy\. Keep the data in a database to run more\./;
+    /An app that keeps data on its own disk runs one copy\. Keep the data in a database to run more\./;
   assert.throws(
     () =>
       buildDoc(scaled, {

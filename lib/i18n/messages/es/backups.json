@@ -6,13 +6,13 @@
   },
   "panel": {
     "title": "Copias de seguridad",
-    "description": "Copias programadas {kind, select, app {de esta App} other {de esta base de datos}} a un destino de copias, y restauración.",
+    "description": "Haz copias de seguridad {kind, select, app {de esta App} other {de esta base de datos}} de forma programada, y restaura desde una copia.",
     "schedules": "Programaciones",
-    "noSchedulesTitle": "Aún no hay programaciones",
+    "noSchedulesTitle": "Todavía no hay programaciones",
     "noSchedulesDescription": "{brand} puede hacer copias {kind, select, app {de esta App} other {de esta base de datos}} por su cuenta, con la frecuencia que elijas.",
     "restorePoints": "Puntos de restauración",
-    "noBackupsTitle": "Aún no hay copias",
-    "noBackupsDescription": "Haz una copia o crea una programación - las ejecuciones completadas y sus puntos de restauración aparecen aquí.",
+    "noBackupsTitle": "Todavía no hay copias",
+    "noBackupsDescription": "Haz una copia o crea una programación: las copias completadas y sus puntos de restauración aparecen aquí.",
     "unknownDestination": "Destino desconocido"
   },
   "columns": {
@@ -34,7 +34,7 @@
     "lastTest": "Última prueba"
   },
   "denied": {
-    "run": "No tienes permiso para ejecutar copias de seguridad",
+    "run": "No tienes permiso para hacer copias de seguridad",
     "schedule": "No tienes permiso para programar copias de seguridad",
     "restore": "No tienes permiso para restaurar copias de seguridad",
     "download": "No tienes permiso para descargar copias de seguridad",
@@ -45,9 +45,9 @@
     "addDestination": "No tienes permiso para añadir destinos de copias"
   },
   "lastStatus": {
-    "success": "Correcto",
-    "failed": "Fallido",
-    "canceled": "Cancelado",
+    "success": "Completada",
+    "failed": "Fallida",
+    "canceled": "Cancelada",
     "running": "En ejecución",
     "never": "Nunca ejecutada"
   },
@@ -62,26 +62,26 @@
     "restoreFromFile": "Restaurar desde archivo"
   },
   "now": {
-    "appDescription": "Vuelca ahora los volúmenes, archivos y la instantánea compose/env de esta App a un destino - sin programación.",
-    "databaseDescription": "Vuelca ahora esta base de datos a un destino - sin programación.",
+    "appDescription": "Guarda ahora en un destino los volúmenes, los archivos, el archivo compose y las variables de esta App, sin programación.",
+    "databaseDescription": "Guarda ahora una copia de esta base de datos en un destino, sin programación.",
     "start": "Iniciar copia",
     "finished": "Copia terminada"
   },
   "fields": {
     "name": "Nombre",
-    "nameInfo": "Cómo se llama esta programación en la lista. Sigue a la frecuencia hasta que lo cambies.",
+    "nameInfo": "Cómo se llama esta programación en la lista. Se ajusta a la frecuencia mientras no lo cambies.",
     "destination": "Destino",
     "destinationInfo": {
-      "now": "Dónde se escribe esta copia. Cada uno muestra si {brand} pudo alcanzarlo.",
-      "scheduled": "Dónde se escriben las copias programadas. Cada uno muestra si {brand} pudo alcanzarlo.",
-      "kept": "Dónde se guardan las copias. Cada uno muestra si {brand} pudo alcanzarlo.",
-      "archives": "Dónde se escriben y guardan los archivos de copia. Cada uno muestra si {brand} pudo alcanzarlo."
+      "now": "Dónde se guarda esta copia. Cada uno muestra si {brand} pudo conectarse.",
+      "scheduled": "Dónde se guardan las copias programadas. Cada uno muestra si {brand} pudo conectarse.",
+      "kept": "Dónde se guardan las copias. Cada uno muestra si {brand} pudo conectarse.",
+      "archives": "Dónde se escriben y guardan los archivos de copia. Cada uno muestra si {brand} pudo conectarse."
     },
-    "scheduleInfo": "Cada cuánto se ejecuta esta copia. Elige una frecuencia - los detalles que necesita aparecen al lado. Escribir una expresión cron a mano es la última opción de la lista.",
+    "scheduleInfo": "Cada cuánto se hace esta copia. Elige una frecuencia: los detalles que necesita aparecen al lado. Escribir una expresión cron a mano es la última opción de la lista.",
     "timezone": "Zona horaria",
-    "timezoneInfo": "El reloj con el que se lee esta programación. Por defecto es el tuyo, así que 03:00 significa las 03:00 donde estás.",
+    "timezoneInfo": "La zona horaria que sigue esta programación. Por defecto es la tuya, así que 03:00 significa las 03:00 donde estás.",
     "keep": "Conservar",
-    "keepInfo": "Cuántas copias guardar aquí. Tras cada ejecución correcta se eliminan las más antiguas, y la más reciente nunca se elimina.",
+    "keepInfo": "Cuántas copias guardar aquí. Tras cada copia correcta se eliminan las más antiguas, y la más reciente nunca se elimina.",
     "keepUnit": "{count, plural, one {copia} other {copias}}",
     "suggestedName": "Copia {frequency}",
     "fallbackName": "Copia programada"
@@ -97,12 +97,12 @@
       "blurb": "La copia de una App incluye sus volúmenes, archivos y ajustes. La copia de una base de datos es un volcado solo de esa base de datos."
     },
     "destination": {
-      "title": "¿Dónde debe ir?",
-      "blurb": "Una carpeta en uno de tus servidores, o cualquier bucket S3. Cada uno muestra si {brand} pudo alcanzarlo."
+      "title": "¿Dónde quieres guardarla?",
+      "blurb": "Una carpeta en uno de tus servidores, o cualquier bucket S3. Cada uno muestra si {brand} pudo conectarse."
     },
     "schedule": {
-      "title": "¿Cuándo debe ejecutarse?",
-      "blurb": "Elige cada cuánto y cuántas copias guardar. Las más antiguas se eliminan tras cada ejecución correcta."
+      "title": "¿Cuándo quieres hacerla?",
+      "blurb": "Elige cada cuánto y cuántas copias guardar. Las más antiguas se eliminan tras cada copia correcta."
     },
     "title": "Programar una copia",
     "targetDescription": "Haz copias periódicas {kind, select, app {de esta App} other {de esta base de datos}} a un destino de copias, en dos pasos.",
@@ -110,13 +110,13 @@
     "create": "Crear programación",
     "created": "Programación de copias creada",
     "newBackup": "Nueva copia",
-    "whatToBackUp": "De qué hacer copia",
+    "whatToBackUp": "Qué copiar",
     "app": "App",
     "appCaption": "Volúmenes, archivos y ajustes",
-    "noApps": "Aún no hay Apps en este equipo",
+    "noApps": "Todavía no hay Apps en este equipo",
     "database": "Base de datos",
     "databaseCaption": "Un volcado de una base de datos",
-    "noDatabases": "Aún no hay bases de datos en este equipo"
+    "noDatabases": "Todavía no hay bases de datos en este equipo"
   },
   "schedule": {
     "menu": "Menú de la programación",
@@ -150,7 +150,7 @@
     "disable": "Desactivar",
     "onlySuccessDownload": "Solo se puede descargar una copia correcta",
     "onlySuccessRestore": "Solo se puede restaurar una copia correcta",
-    "restoreTip": "Restaura esta copia directamente sobre la actual",
+    "restoreTip": "Restaura esta copia sobre los datos actuales",
     "downloadTip": "Descarga el archivo de esta copia",
     "deleteTip": "Elimina esta copia para siempre",
     "stopTip": "Detén esta copia y descarta lo que haya escrito"
@@ -158,16 +158,16 @@
   "run": {
     "justNow": "justo ahora · {destination}",
     "whatToDo": "Qué hacer",
-    "notChecksummedTip": "Hecha antes de que {brand} registrara checksums, así que no puede probar que el archivo esté intacto",
+    "notChecksummedTip": "Hecha antes de que {brand} registrara checksums, así que no puede confirmar que el archivo esté intacto",
     "notChecksummed": "sin checksum",
     "notChecksummedShort": "Sin checksum",
     "held": "{unit, select, under {App en pausa menos de 1 s} seconds {App en pausa {s} s} other {App en pausa {min} min {s} s}}",
     "cancelTitle": "¿Detener esta copia?",
     "cancelConfirm": "Detener copia",
     "canceled": "Copia detenida",
-    "cancelDescription": "El volcado se detiene en el servidor y no se guarda nada: el archivo a medio escribir se elimina, así que no queda ninguna copia.",
+    "cancelDescription": "La copia se detiene en el servidor y el archivo a medio escribir se elimina, así que no se guarda nada.",
     "restoreTitle": "¿Restaurar esta copia?",
-    "restoreDone": "Restauración completada",
+    "restoreDone": "Restauración terminada",
     "restoreDescription": "Sobrescribe <strong>{name}</strong> directamente con la copia de {when}.",
     "restoreConsequence": "{kind, select, app {La App se detiene} other {La base de datos se detiene}} y sus datos actuales se borran. El estado actual no se puede recuperar.",
     "offlineConsequence": "{kind, select, app {La App queda sin conexión} other {La base de datos queda sin conexión}} mientras se restaura, y su estado actual no se puede recuperar.",
@@ -191,7 +191,7 @@
     "targetKind": "{kind, select, app {App} other {base de datos}}",
     "enabled": "Activa",
     "disabled": "Desactivada",
-    "runningNow": "Ejecutándose ahora",
+    "runningNow": "En ejecución ahora",
     "keeps": "guarda {count, plural, one {# copia} other {# copias}}",
     "deletedTarget": "eliminada"
   },
@@ -213,16 +213,16 @@
     "placeholder": "{kind, select, app {Selecciona una App} other {Selecciona una base de datos}}",
     "search": "{kind, select, app {Buscar Apps} other {Buscar bases de datos}}",
     "noMatch": "{kind, select, app {Ninguna App coincide} other {Ninguna base de datos coincide}}",
-    "empty": "{kind, select, app {Aún no hay Apps en este equipo} other {Aún no hay bases de datos en este equipo}}"
+    "empty": "{kind, select, app {Todavía no hay Apps en este equipo} other {Todavía no hay bases de datos en este equipo}}"
   },
   "destinationPicker": {
     "placeholder": "Selecciona un destino",
     "search": "Buscar destinos",
     "noMatch": "Ningún destino coincide",
-    "empty": "Aún no hay destinos de copias",
+    "empty": "Todavía no hay destinos de copias",
     "notTested": "Sin probar",
     "sameDiskTitle": "{kind, select, app {Mismo disco que esta App} other {Mismo disco que esta base de datos}}",
-    "sameDiskBody": "{kind, select, app {{name} está en el servidor donde se ejecuta esta App.} other {{name} está en el servidor donde se ejecuta esta base de datos.}} Protege frente a un error, no frente a un fallo del disco."
+    "sameDiskBody": "{kind, select, app {{name} está en el servidor donde se ejecuta esta App.} other {{name} está en el servidor donde se ejecuta esta base de datos.}} Una copia ahí protege frente a un error, no frente a un fallo del disco."
   },
   "create": {
     "add": "Añadir destino",
@@ -237,7 +237,7 @@
     "namePlaceholderServer": "Copias nocturnas",
     "namePlaceholderS3": "Bucket de copias",
     "provider": "Proveedor",
-    "providerInfo": "Elige el servicio compatible con S3. Al elegir uno se rellena el formato del endpoint de abajo.",
+    "providerInfo": "Elige el servicio compatible con S3. Al elegir uno se rellena abajo el formato de su endpoint.",
     "providers": {
       "minio": "MinIO (autoalojado)",
       "other": "Otro compatible con S3"
@@ -252,10 +252,10 @@
     "folder": "Carpeta",
     "folderInfo": "Una ruta absoluta que ya existe en ese servidor y está vacía la primera vez. Déjala vacía para que la gestione {brand}.",
     "ownNetwork": "Este bucket está en mi propia red",
-    "ownNetworkHint": "Permite una dirección privada como 10.0.0.5 o un hostname que apunte a una. Desactivado por defecto para que un endpoint mal escrito no pueda entrar en tu red.",
+    "ownNetworkHint": "Permite una dirección privada como 10.0.0.5 o un hostname que resuelva a una. Desactivado por defecto para que un endpoint mal escrito no pueda entrar en tu red.",
     "flags": "Flags adicionales",
-    "flagsInfo": "Ajustes para un almacenamiento que los necesite. {brand} aplica los flags que conoce y rechaza el resto, así nada de aquí se acepta para luego ignorarse.",
-    "flagsHint": "Se {count, plural, one {entiende # flag, y un servidor lo aplica} other {entienden # flags, y un servidor los aplica}} cuando su agente es lo bastante reciente. Ejemplo: <code>--s3-force-path-style=true</code>",
+    "flagsInfo": "Ajustes que necesitan algunos servicios de almacenamiento. {brand} rechaza los flags que no conoce, así ninguno se ignora sin avisar.",
+    "flagsHint": "{count, plural, one {Se admite # flag, y un servidor lo aplica} other {Se admiten # flags, y un servidor los aplica}} cuando su agente es lo bastante reciente. Ejemplo: <code>--s3-force-path-style=true</code>",
     "summary": {
       "managedFolder": "Carpeta gestionada",
       "ownNetwork": "Red propia",
@@ -264,47 +264,47 @@
     },
     "checking": "Comprobando el destino",
     "added": "Destino de copias añadido",
-    "noServer": "Aún no hay ningún servidor conectado. Conecta uno primero, o usa un bucket S3.",
+    "noServer": "Todavía no hay ningún servidor conectado. Conecta uno primero, o usa un bucket S3.",
     "serverInfo": "El servidor cuyo disco guarda los archivos de copia. Las copias de Apps en otros servidores se copian aquí.",
     "selectServer": "Selecciona un servidor",
     "storageOnly": "Solo almacenamiento"
   },
   "destination": {
     "menu": "Menú del destino",
-    "reachable": "{name} es accesible y se puede escribir",
-    "reachableFrom": "{name} es accesible y se puede escribir desde {server}",
-    "unreachable": "No se pudo alcanzar el destino",
+    "reachable": "Se puede conectar con {name} y escribir en él",
+    "reachableFrom": "{server} puede conectarse a {name} y escribir en él",
+    "unreachable": "No se pudo conectar con el destino",
     "openLogHint": "Abre el registro de conexión para ver la salida completa",
     "openLog": "Abrir registro",
     "testFailed": "No se pudo ejecutar la prueba",
-    "testTip": "Comprueba que este destino es accesible y se puede escribir",
+    "testTip": "Comprueba que se puede conectar con este destino y escribir en él",
     "test": "Probar conexión",
     "logTip": "Lee la salida completa de la última prueba de conexión, y los comandos que la reproducen",
     "log": "Registro de conexión",
     "keyTip": "La clave que descifra estas copias. Guárdala fuera de {brand}.",
     "downloadKey": "Descargar clave de recuperación",
     "editTitle": "Editar destino",
-    "editDescription": "Las copias ya guardadas aquí no cambian.",
+    "editDescription": "Las copias que ya están guardadas aquí no cambian.",
     "keepKey": "Déjalo vacío para conservar la actual",
     "updated": "Destino actualizado",
-    "updatedUnreachable": "Destino actualizado, pero no se pudo alcanzar",
-    "removeTip": "Quitar este destino - los archivos de copia no se eliminan",
+    "updatedUnreachable": "Destino actualizado, pero no se pudo conectar con él",
+    "removeTip": "Quitar este destino: los archivos de copia no se eliminan",
     "removeTitle": "¿Quitar el destino?",
-    "removeCounted": "Quitar <strong>{name}</strong> elimina {schedules, plural, one {# programación de copias} other {# programaciones de copias}} y {runs, plural, one {# punto de restauración} other {# puntos de restauración}}.",
-    "removeAll": "Quitar <strong>{name}</strong> elimina las programaciones de copias y los puntos de restauración que lo usan.",
+    "removeCounted": "Al quitar <strong>{name}</strong> se eliminan {schedules, plural, one {# programación de copias} other {# programaciones de copias}} y {runs, plural, one {# punto de restauración} other {# puntos de restauración}}.",
+    "removeAll": "Al quitar <strong>{name}</strong> se eliminan las programaciones de copias y los puntos de restauración que lo usan.",
     "filesStayServer": "Los archivos de copia se quedan en el servidor.",
     "filesStayBucket": "El contenido de tu bucket no se toca.",
     "filesDeleted": "Los archivos de copia también se eliminan, y después no se podrá restaurar nada desde ellos.",
-    "keyFirstTitle": "Primero guarda la clave de recuperación",
+    "keyFirstTitle": "Primero descarga la clave de recuperación",
     "keyFirstDescription": "{count, plural, one {El archivo de copia que guardas está cifrado} other {Los # archivos de copia que guardas están cifrados}}, y quitar este destino elimina la única clave que los abre.",
     "alsoDelete": "Eliminar también {count, plural, one {el archivo de copia} other {los # archivos de copia}}",
-    "alsoDeleteServer": "Libera el espacio en el servidor. Sin esto se quedan en el disco y {brand} ya no puede alcanzarlos.",
-    "alsoDeleteBucket": "Elimina los objetos de tu bucket. Sin esto se quedan ahí para que los gestiones tú.",
+    "alsoDeleteServer": "Libera el espacio en el servidor. Si no, se quedan en el disco y {brand} ya no puede acceder a ellos.",
+    "alsoDeleteBucket": "Elimina los objetos de tu bucket. Si no, se quedan ahí para que los gestiones tú.",
     "removeConfirm": "Quitar destino",
     "removed": "Destino quitado",
-    "removedServer": "Un servidor eliminado",
+    "removedServer": "Un servidor que ya no está",
     "s3Compatible": "Compatible con S3",
-    "encryptedTip": "Las copias aquí se cifran antes de salir del servidor. Solo la clave de recuperación de este destino puede abrirlas.",
+    "encryptedTip": "Las copias de este destino se cifran antes de salir del servidor. Solo su clave de recuperación puede abrirlas.",
     "encrypted": "Cifrado",
     "folder": "Carpeta",
     "space": "Espacio",
@@ -317,20 +317,20 @@
     "notSetUp": "Aún sin configurar",
     "never": "Nunca",
     "measureTip": "Prueba este destino y vuelve a medirlo",
-    "notEncryptedTitle": "Las copias aquí no están cifradas",
-    "notEncryptedBody": "Este destino se añadió antes del cifrado, así que quien pueda leer el bucket puede leer estas copias. Añádelo de nuevo para tener uno cifrado y luego apunta tus programaciones a él.",
-    "lastTested": "Última prueba {when} - abre el registro de conexión",
+    "notEncryptedTitle": "Las copias de este destino no están cifradas",
+    "notEncryptedBody": "Este destino se añadió antes de que existiera el cifrado, así que quien pueda leer el bucket puede leer estas copias. Añádelo de nuevo para tener uno cifrado y luego elígelo en tus programaciones.",
+    "lastTested": "Última prueba {when}: abre el registro de conexión",
     "openConnectionLog": "Abre el registro de conexión",
-    "notEncryptedTip": "Las copias aquí no están cifradas. Añade este destino de nuevo para tener uno cifrado.",
+    "notEncryptedTip": "Las copias de este destino no están cifradas. Añádelo de nuevo para tener uno cifrado.",
     "keyNotSavedTip": "La clave de recuperación nunca se ha descargado. Haz clic para guardarla fuera de {brand}.",
     "openLogLabel": "Abrir registro de conexión",
-    "keySavedTip": "Las copias aquí están cifradas, y la clave de recuperación está guardada."
+    "keySavedTip": "Las copias de este destino están cifradas, y la clave de recuperación está guardada."
   },
   "space": {
     "barTip": "{backups} de copias · {other} usado por otras cosas · {free} libres",
     "notMeasured": "Se mide al probarlo",
     "label": "{free} libres de {total} · {pct}% usado",
-    "none": "Ninguna aún",
+    "none": "Ninguna todavía",
     "stored": "{size} en {count, plural, one {# copia} other {# copias}}",
     "notMeasuredCell": "Sin medir",
     "cellTip": "{backups} de copias · {free} libres de {total}"
@@ -351,7 +351,7 @@
     "loading": "Cargando la última prueba",
     "fullOutput": "Salida completa",
     "reproduce": "Reproducir esta comprobación",
-    "reproduceHint": "{brand} la ejecuta en el agente del servidor - estas son las mismas llamadas para una shell",
+    "reproduceHint": "{brand} la ejecuta dentro del agente del servidor. Estas son las mismas llamadas, para ejecutarlas en una shell",
     "testAgain": "Volver a probar",
     "ranOn": "Se ejecutó en",
     "noServer": "ningún servidor respondió",
@@ -361,7 +361,7 @@
     "result": "Resultado",
     "notTested": "Aún sin probar",
     "reachable": "Accesible",
-    "failed": "Fallido",
+    "failed": "Fallida",
     "checked": "Qué comprobó {brand}"
   },
   "recoveryKey": {
@@ -371,7 +371,7 @@
     "nudgeTitle": "Guarda tu clave de recuperación",
     "nudgeDescription": "Estas copias están cifradas. Sin esta clave no se pueden leer si pierdes esta instancia.",
     "saveFor": "Guarda la clave de recuperación de {name}",
-    "offerDescription": "Las copias aquí están cifradas. Esta clave es la única forma de leerlas si pierdes esta instancia.",
+    "offerDescription": "Las copias de este destino están cifradas. Esta clave es la única forma de leerlas si pierdes esta instancia.",
     "download": "Descargar"
   },
   "restore": {
@@ -380,18 +380,18 @@
     "fileTitle": "Restaurar desde un archivo",
     "finished": "Restauración terminada",
     "fileDescription": "Sobrescribe <strong>{name}</strong> directamente con el archivo que subas.",
-    "appKeepsSettings": "Los volúmenes y archivos se toman de la copia. La App conserva sus ajustes actuales.",
+    "appKeepsSettings": "Los volúmenes y los archivos salen de la copia. La App conserva su configuración actual.",
     "backupFile": "Archivo de copia",
-    "backupFileInfo": "El archivo que produjo una copia: el que descarga {brand}, o el artefacto .age guardado en el destino.",
+    "backupFileInfo": "El archivo que produjo una copia: el que descarga {brand}, o el archivo .age guardado en el destino.",
     "encrypted": "cifrado",
     "recoveryKey": "Clave de recuperación",
-    "recoveryKeyInfo": "La clave de recuperación del destino de donde viene este archivo. Tómala de Almacenamiento → Destinos, o del archivo de clave que guardaste.",
+    "recoveryKeyInfo": "La clave de recuperación del destino de donde viene este archivo. Está en Almacenamiento → Destinos, o en el archivo de clave que guardaste.",
     "uploading": "Subiendo {percent}%",
     "restoring": "{kind, select, app {Restaurando la App en su servidor} other {Restaurando la base de datos en su servidor}}",
-    "loadFailed": "No se pudieron cargar las ejecuciones",
+    "loadFailed": "No se pudieron cargar las copias",
     "title": "Restaurar {name}",
-    "pickDescription": "Elige una copia para restaurar directamente. <strong>Sobrescribe {kind, select, app {la App en uso} other {la base de datos en uso}}</strong>.",
+    "pickDescription": "Elige la copia que quieres restaurar. <strong>Sobrescribe {kind, select, app {la App en uso} other {la base de datos en uso}}</strong>.",
     "loading": "Cargando copias",
-    "none": "Aún no hay copias completadas para restaurar."
+    "none": "Todavía no hay copias completadas para restaurar."
   }
 }

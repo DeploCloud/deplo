@@ -311,7 +311,7 @@ test("a label never names another App's router or service", () => {
     router("deplo-web", "tcp.routers"),
     router("deplo-web", "http.services", "loadbalancer.server.port"),
   ]) {
-    assert.throws(() => render([other]), /belongs to another App/, other.key);
+    assert.throws(() => render([other]), /belongs to another app/, other.key);
     assert.doesNotThrow(() => render([other], false), other.key);
   }
   for (const own of [
@@ -336,7 +336,7 @@ test("a stack's label names only a router Deplo wrote for that stack", () => {
   for (const name of ["deplo-demo-shop", "deplo-web"]) {
     assert.throws(
       () => buildDoc(compose(name), hosting),
-      /belongs to another App/,
+      /belongs to another app/,
       name,
     );
     assert.doesNotThrow(

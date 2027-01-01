@@ -40,7 +40,7 @@
     "usedBy": "Este enlace ya lo usó @{username} - los enlaces de registro funcionan una sola vez. Crea uno nuevo.",
     "revoked": "Este enlace fue revocado. Crea uno nuevo.",
     "expired": "Este enlace ha caducado. Crea uno nuevo.",
-    "tooOld": "Este enlace se creó antes de que los enlaces pudieran volver a mostrarse. Revócalo y crea uno nuevo.",
+    "tooOld": "Este enlace se creó antes de que los enlaces se pudieran volver a mostrar. Revócalo y crea uno nuevo.",
     "undecryptable": "No se pudo descifrar este enlace. Revócalo y crea uno nuevo."
   },
   "users": {

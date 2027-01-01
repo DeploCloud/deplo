@@ -13,7 +13,7 @@
     "title": "Te damos la bienvenida a {brand}.",
     "lead": "¿Qué pasa con lo que {panel} ejecuta aquí?",
     "clean": "Empezar de cero",
-    "cleanBlurb": "{panel} y todo lo que contiene se eliminan para siempre.",
+    "cleanBlurb": "{panel} y todas sus apps se eliminan para siempre.",
     "migrate": "Trae tus datos",
     "migrateBlurb": "Tus apps y bases de datos se mudan aquí, y luego {panel} se va."
   },
@@ -90,7 +90,7 @@
       "urlLabel": "Dirección de {brand}",
       "urlInfo": "La dirección en la que abres ese {brand}. Sus datos llegan a través de ella, así que allí no se instala nada.",
       "tokenLabel": "Token de API",
-      "tokenInfo": "En ese {brand}: Configuración, Tokens de API, limitado a un equipo, con {permission}. Un token lee un solo equipo, así que añade uno por cada uno.",
+      "tokenInfo": "En ese {brand}: Configuración → Tokens de API, limitado a un equipo, con {permission}. Un token lee un solo equipo, así que añade uno por cada uno.",
       "teamLabel": "equipo",
       "scanIdle": "Comprobar este {brand}",
       "scanBusy": "Leyendo ese {brand}"
@@ -138,7 +138,7 @@
     "uncovered": "Todavía en ese panel: {teams}.",
     "bringOver": "Traerlo",
     "title": "Tus Projects están en {brand}",
-    "lead": "Todavía no hay ningún deploy. Abre una App, revísala y pulsa Deploy cuando quieras el tráfico.",
+    "lead": "Todavía no hay ningún deploy. Abre una App, revísala y pulsa Hacer deploy cuando quieras ponerla en línea aquí.",
     "failedTitle": "{count, plural, one {# cosa no ha llegado} other {# cosas no han llegado}}",
     "failedLead": "El log dice cuáles y por qué. Corrígelo y migra de nuevo: lo que ya ha llegado se conserva.",
     "showLog": "Ver el log"
@@ -206,7 +206,7 @@
     "noPorts": "No puedes publicar puertos, así que {count, plural, one {# base de datos llega} other {# bases de datos llegan}} sin acceso público.",
     "portsUnchecked": "{brand} no puede comprobar los puertos en {servers}. Actualiza allí el agente del servidor, o compruébalos después de la migración.",
     "noServerTitle": "No hay servidor para hacer deploy",
-    "noServerDescription": "Añade un servidor en Configuración, Servidores antes de migrar.",
+    "noServerDescription": "Añade un servidor en Configuración → Servidores antes de migrar.",
     "nothingTitle": "Nada que traer",
     "nothingDescription": "No hay proyectos en {panel}, o el token no puede verlos.",
     "onPanel": "en {panel}",
@@ -240,7 +240,7 @@
     "checkAgain": "Volver a comprobar",
     "agentUnreachable": "{brand} no puede conectarse con el agente de esta máquina.",
     "askAdminAddress": "Pide a un administrador de la instancia que cambie su dirección.",
-    "wrongMachine": "Una máquina que responde puede seguir siendo la equivocada. Cada volumen de sus servicios llegaría vacío.",
+    "wrongMachine": "Comprueba que sea la máquina correcta. Si es la equivocada, los datos llegan vacíos.",
     "adoptable": "{brand} ya se conecta a esta máquina como {name}. Nada que instalar.",
     "use": "Usar {name}",
     "register": "Registrar",
@@ -255,7 +255,7 @@
   "tree": {
     "nothingToImport": "Nada que importar",
     "selected": "{on} de {total} seleccionados",
-    "search": "Buscar apps y bases de datos",
+    "search": "Buscar Apps y bases de datos",
     "searchLabel": "Buscar en lo que se va a traer",
     "clearSearch": "Borrar la búsqueda",
     "buildAllHint": "Compilar todas las apps en este servidor",
@@ -283,10 +283,10 @@
     "portTaken": "El puerto {port} está ocupado en {server}.",
     "expose": "Exponer públicamente",
     "hostPortInfo": "El puerto del servidor al que se conectan los clientes. Usa un puerto libre no privilegiado (1024-65535).",
-    "hostPort": "Puerto del host"
+    "hostPort": "Puerto del servidor"
   },
   "connect": {
-    "viewLogs": "Ver los logs",
+    "viewLogs": "Ver logs",
     "logTitle": "Qué respondió cada panel",
     "logDescription": "{brand} pregunta a los dos productos por turnos. Ninguno reconoció esta dirección.",
     "addThis": "Añadir {unit, select, organization {esta organización} other {este equipo}}",
@@ -345,7 +345,7 @@
     "takenOverTitle": "Esta máquina es de {brand}",
     "title": "Ya estás en {brand}",
     "opening": "Abriendo {url}",
-    "lead": "Todavía no hay ningún deploy. Abre una App, revísala y pulsa Deploy cuando quieras el tráfico.",
+    "lead": "Todavía no hay ningún deploy. Abre una App, revísala y pulsa Hacer deploy cuando quieras recibir el tráfico.",
     "showLog": "Ver el log",
     "again": "Migrar otro",
     "open": "Abrir {brand}",

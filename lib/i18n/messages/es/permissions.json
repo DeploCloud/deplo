@@ -10,7 +10,7 @@
     "selectAll": "Seleccionar todo",
     "unselectAll": "Deseleccionar todo",
     "outOfReach": "Fuera de alcance",
-    "instanceOnly": "Vale en todos los equipos: la da un administrador de la instancia, persona por persona, en Configuración > Usuarios.",
+    "instanceOnly": "Vale en todos los equipos: lo da un administrador de la instancia, persona por persona, en Configuración → Usuarios.",
     "sensitive": "Permiso sensible",
     "sensitiveTip": "Sensible: puede destruir datos o ceder el acceso. Concédelo a conciencia.",
     "alwaysGranted": "Siempre concedido",
@@ -125,7 +125,7 @@
     },
     "manage_basic_auth": {
       "label": "Gestionar la autenticación HTTP básica",
-      "description": "Poner una App detrás de un usuario y una contraseña, antes de que la petición llegue a ella.",
+      "description": "Poner una App detrás de un usuario y una contraseña, antes de que la solicitud llegue a ella.",
       "keywords": "contraseña proteger acceso login bloqueo"
     },
     "manage_env": {
@@ -165,7 +165,7 @@
     },
     "delete_projects": {
       "label": "Eliminar Projects",
-      "description": "Quitar un Project y todo lo que pertenece a sus Environments.",
+      "description": "Quitar un Project con sus Environments y sus variables compartidas.",
       "keywords": "quitar destruir borrar"
     },
     "manage_environments": {
@@ -205,7 +205,7 @@
     },
     "manage_backups": {
       "label": "Gestionar copias de seguridad",
-      "description": "Crear, editar, desactivar y ejecutar a demanda las programaciones de copias.",
+      "description": "Crear, editar y desactivar las programaciones de copias, y hacer una copia en cualquier momento.",
       "keywords": "programar dump snapshot cron ejecutar backup"
     },
     "restore_backups": {
@@ -215,11 +215,11 @@
     },
     "delete_backups": {
       "label": "Eliminar copias de seguridad",
-      "description": "Eliminar para siempre una copia concreta, quitando el archivo desde el que se restauraba.",
+      "description": "Eliminar para siempre una copia concreta y su archivo, que ya no se podrá restaurar.",
       "keywords": "quitar archivo purgar borrar punto de restauración"
     },
     "manage_backup_destinations": {
-      "label": "Gestionar destinos de las copias",
+      "label": "Gestionar destinos de copias",
       "description": "Conectar, probar y quitar los lugares donde se guardan las copias y, con Revelar valores secretos, descargar la clave que las descifra.",
       "keywords": "bucket s3 servidor disco almacenamiento remoto credenciales minio garage ruta clave de recuperación"
     },
@@ -230,7 +230,7 @@
     },
     "manage_git": {
       "label": "Gestionar conexiones de Git",
-      "description": "Conectar y desconectar las GitHub Apps del equipo.",
+      "description": "Conectar y desconectar los proveedores Git del equipo.",
       "keywords": "github repositorio conectar oauth"
     },
     "manage_tokens": {
