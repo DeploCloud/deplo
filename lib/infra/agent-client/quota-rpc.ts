@@ -6,7 +6,10 @@ import { unary, type AgentChannel } from "./mtls-channel";
 
 export function quotaRpc(
   channel: AgentChannel,
-): Pick<AgentConnection, "teamUsage" | "applyTeamBandwidth"> {
+): Pick<
+  AgentConnection,
+  "teamUsage" | "applyTeamBandwidth" | "removeTeamBandwidth"
+> {
   const { client } = channel;
   return {
     async teamUsage(teamIds) {
@@ -21,6 +24,13 @@ export function quotaRpc(
       return unary(
         client.applyTeamBandwidth.bind(client),
         req,
+        STACK_DEADLINE_MS,
+      );
+    },
+    async removeTeamBandwidth(teamId) {
+      await unary(
+        client.removeTeamBandwidth.bind(client),
+        { teamId },
         STACK_DEADLINE_MS,
       );
     },

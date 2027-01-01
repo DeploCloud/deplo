@@ -75,6 +75,8 @@ type Counter = { bytesIn: number; bytesOut: number; counterId: string };
 /** What each server's agent has counted, by App or database. */
 let perApp: Record<string, Record<string, Counter>> = {};
 let offline: string[] = [];
+/** Deleted teams the agent still counts. */
+let gone: string[] = [];
 /** Runs while the server is being measured. */
 let meanwhile: () => Promise<unknown> = async () => {};
 
@@ -91,8 +93,12 @@ before(async () => {
         asked.set((req as unknown as { teamId: string }).teamId, req.workloads);
         return { missingNetworks: [] };
       },
-      teamUsage: async (teamIds: string[]) =>
-        teamIds.map((teamId) => ({
+      removeTeamBandwidth: async (teamId: string) => {
+        gone = gone.filter((id) => id !== teamId);
+        asked.delete(teamId);
+      },
+      teamUsage: async () =>
+        [...asked.keys(), ...gone].map((teamId) => ({
           teamId,
           traffic: teamId === TEAM_B ? trafficB : traffic,
           workloadTraffic: (asked.get(teamId) ?? []).flatMap((id) => {
@@ -626,6 +632,16 @@ test("a team deleted while it is measured leaves no row and no error", async () 
   );
   for (const table of [teamServerUsage, workloadTraffic, workloadServerUsage])
     assert.equal(await db.$count(table), 0);
+});
+
+test("the agent forgets the teams Deplo deleted, and only those", async () => {
+  await quota({ diskGb: 100 });
+  traffic = at(0, 0);
+  await sampleTeamUsage(T0);
+  gone = ["team_gone", TEAM_B];
+  await sampleTeamUsage(T0);
+  assert.deepEqual(gone, [TEAM_B]);
+  gone = [];
 });
 
 test("an App nothing measured says null, never 0", async () => {

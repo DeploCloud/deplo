@@ -222,10 +222,12 @@ export interface AgentConnection extends NetworkRpc {
   }): Promise<{ ok: boolean; error: string }>;
   exportVolume(volumeName: string): AsyncGenerator<Buffer, void, unknown>;
   volumeUsage(volumeNames: string[]): Promise<Map<string, number>>;
+  /** No ids: every team this server counts. */
   teamUsage(teamIds: string[]): Promise<TeamUsage[]>;
   applyTeamBandwidth(
     req: ApplyTeamBandwidthRequest,
   ): Promise<ApplyTeamBandwidthResponse>;
+  removeTeamBandwidth(teamId: string): Promise<void>;
   /** What the volumes hold together, and their biggest file: a copy rebuilding it holds it twice meanwhile. */
   volumeSizes(
     volumeNames: string[],

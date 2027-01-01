@@ -138,7 +138,25 @@ async function trafficByTeam(
       .catch((e) =>
         console.warn(`[deplo] traffic of ${teamId} on ${serverId}:`, e),
       );
-  return new Map((await conn.teamUsage(teamIds)).map((u) => [u.teamId, u]));
+  // With no ids the agent names every team it still counts.
+  const usage = await conn.teamUsage([]);
+  await forgetDeletedTeams(conn, usage).catch((e) =>
+    console.warn(`[deplo] deleted teams on ${serverId}:`, e),
+  );
+  return new Map(usage.map((u) => [u.teamId, u]));
+}
+
+async function forgetDeletedTeams(
+  conn: AgentConnection,
+  usage: TeamUsage[],
+): Promise<void> {
+  const ids = usage.map((u) => u.teamId);
+  const alive = await getDb()
+    .select({ id: teamsTable.id })
+    .from(teamsTable)
+    .where(inArray(teamsTable.id, ids));
+  for (const id of ids)
+    if (!alive.some((t) => t.id === id)) await conn.removeTeamBandwidth(id);
 }
 
 /** What a counter added since its last reading. One that changed id, or went back, was reset: all it holds is new. */
