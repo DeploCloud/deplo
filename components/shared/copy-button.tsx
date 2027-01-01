@@ -29,6 +29,10 @@ export function CopyButton({
     setTimeout(() => setCopied(false), 1500);
   }
 
+  const done = (
+    <Check className="text-[var(--success)] transition-[scale,opacity] duration-150 starting:scale-50 starting:opacity-0" />
+  );
+
   if (label) {
     return (
       <Button
@@ -38,8 +42,12 @@ export function CopyButton({
         onClick={copy}
         className={className}
       >
-        {copied ? <Check className="text-[var(--success)]" /> : <Copy />}
-        {copied ? tc("copied") : label}
+        {copied ? done : <Copy />}
+        {/* Both words hold the width, so the button never resizes under the pointer. */}
+        <span className="grid *:col-start-1 *:row-start-1">
+          <span className={cn(copied && "invisible")}>{label}</span>
+          <span className={cn(!copied && "invisible")}>{tc("copied")}</span>
+        </span>
       </Button>
     );
   }
@@ -51,9 +59,9 @@ export function CopyButton({
       size={size}
       onClick={copy}
       className={cn("text-muted-foreground hover:text-foreground", className)}
-      aria-label={t("copyToClipboard")}
+      aria-label={copied ? tc("copied") : t("copyToClipboard")}
     >
-      {copied ? <Check className="text-[var(--success)]" /> : <Copy />}
+      {copied ? done : <Copy />}
     </Button>
   );
 }

@@ -205,7 +205,7 @@ const DropdownMenuItem = React.forwardRef<
     ref={ref}
     className={cn(
       MENU_ITEM,
-      "transition-colors max-md:min-h-12 max-md:gap-3 max-md:rounded-lg max-md:text-[15px] [&_svg]:size-4 [&_svg]:shrink-0 max-md:[&_svg]:size-5",
+      "max-md:min-h-12 max-md:gap-3 max-md:rounded-lg max-md:text-[15px] [&_svg]:size-4 [&_svg]:shrink-0 max-md:[&_svg]:size-5",
       inset && "pl-8",
       variant === "destructive" &&
         "text-destructive focus:bg-destructive-wash-strong focus:text-destructive",

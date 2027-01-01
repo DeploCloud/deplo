@@ -137,7 +137,7 @@ export function StatusDot({
       )}
       <span
         className={cn(
-          "relative inline-flex size-2.5 rounded-full",
+          "relative inline-flex size-2.5 rounded-full transition-colors duration-300",
           COLORS[status] ?? "bg-muted-foreground",
         )}
       />
