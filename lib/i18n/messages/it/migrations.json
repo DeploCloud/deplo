@@ -19,7 +19,7 @@
   },
   "sourceStep": {
     "title": "Move to {brand}",
-    "lead": "Cosa stai migrando? Copia tra istanze di {brand}, o porta qui le App da un altro pannello.",
+    "lead": "Copia tra istanze di {brand}, o porta le App da un altro pannello.",
     "incoming": "È in corso un trasferimento verso questo {brand}.",
     "showProgress": "Mostra avanzamento",
     "between": "Tra {brand}",

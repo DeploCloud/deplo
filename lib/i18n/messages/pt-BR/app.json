@@ -373,8 +373,8 @@
   "basicAuth": {
     "add": "Adicionar credencial",
     "title": "HTTP Basic Auth",
-    "titleTip": "Um login do navegador na frente de todos os domínios deste App. As mudanças valem em segundos, sem novo deploy.",
-    "description": "Quem acessa este App precisa entrar primeiro com uma destas credenciais. As senhas ficam criptografadas e são mostradas uma de cada vez.",
+    "titleTip": "Um login do navegador na frente de todos os domínios deste App. As senhas ficam criptografadas e as mudanças valem em segundos.",
+    "description": "Quem abre este App precisa entrar primeiro com uma destas credenciais.",
     "sortByUsername": "Nome de usuário (A-Z)",
     "empty": {
       "title": "Nenhum login exigido",

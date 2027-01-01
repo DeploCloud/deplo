@@ -30,7 +30,6 @@ import {
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { LivePulse } from "@/components/layout/team-pulse";
 import { EmptyState } from "@/components/shared/empty-state";
-import { DocsLink } from "@/components/ui/docs-link";
 import { ScheduleLabel } from "@/components/shared/schedule-picker";
 import { SettingsShortcut } from "@/components/shared/settings-shortcut";
 import { useNow } from "@/components/shared/live-state";
@@ -48,6 +47,7 @@ import { CronsOffArt, NoCronJobsArt } from "@/components/art/data";
 import { useFormats } from "@/lib/i18n/format";
 import { Spinner } from "@/components/ui/spinner";
 import { ExpandChevron } from "@/components/motion/expand-chevron";
+import { PageHeader } from "@/components/shared/page-header";
 
 const RUN_NOW = /* GraphQL */ `
   mutation ($id: ID!) {
@@ -428,15 +428,13 @@ export function CronJobsList({
 function ListHeader({ children }: { children: React.ReactNode }) {
   const t = useTranslations("crons");
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div>
-        <h3 className="text-sm font-medium">{t("title")}</h3>
-        <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
-          {t("list.description")} <DocsLink topic="cron.overview" />
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-2">{children}</div>
-    </div>
+    <PageHeader
+      level="section"
+      title={t("title")}
+      description={t("list.description")}
+      docs="cron.overview"
+      actions={children}
+    />
   );
 }
 

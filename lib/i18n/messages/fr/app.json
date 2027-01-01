@@ -373,8 +373,8 @@
   "basicAuth": {
     "add": "Ajouter un identifiant",
     "title": "HTTP Basic Auth",
-    "titleTip": "Une demande de connexion du navigateur devant chaque domaine de cette App. Les changements s'appliquent en quelques secondes, sans nouveau deploy.",
-    "description": "Toute personne qui accède à cette App doit d'abord se connecter avec l'un de ces identifiants. Les mots de passe sont stockés chiffrés et s'affichent un par un.",
+    "titleTip": "Une demande de connexion du navigateur devant chaque domaine de cette App. Les mots de passe sont stockés chiffrés et les changements s'appliquent en quelques secondes.",
+    "description": "Toute personne qui ouvre cette App doit d'abord se connecter avec l'un de ces identifiants.",
     "sortByUsername": "Nom d'utilisateur (A-Z)",
     "empty": {
       "title": "Aucune connexion requise",

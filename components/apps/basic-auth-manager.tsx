@@ -30,6 +30,7 @@ import {
 } from "@/components/art/apps";
 import { CredentialCard } from "./basic-auth-card";
 import { BasicAuthDialog } from "./basic-auth-dialog";
+import { PageHeader } from "@/components/shared/page-header";
 
 type CredentialRow = BasicAuthUserDTO & { key: string };
 
@@ -93,22 +94,24 @@ export function BasicAuthManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="flex w-fit items-center gap-2 text-sm font-medium">
+      <PageHeader
+        level="group"
+        title={
+          <span className="flex w-fit items-center gap-2">
             {t("title")}
             <InfoTip content={t("titleTip")} />
-          </h3>
-          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
-            {t("description")}
-          </p>
-        </div>
-        {!hasUsers && pending.length === 0 && (
-          <Bone box loading={loading}>
-            {addButton("sm")}
-          </Bone>
-        )}
-      </div>
+          </span>
+        }
+        description={t("description")}
+        actions={
+          !hasUsers &&
+          pending.length === 0 && (
+            <Bone box loading={loading}>
+              {addButton("sm")}
+            </Bone>
+          )
+        }
+      />
 
       {hasUsers && (
         <EnvFilters

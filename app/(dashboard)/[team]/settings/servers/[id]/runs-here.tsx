@@ -52,7 +52,7 @@ export function RunsHere({
       <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 pb-3">
         <div className="min-w-0">
           <CardTitle className="text-base">{t("runsHere")}</CardTitle>
-          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
+          <p className="mt-1 text-sm text-balance text-muted-foreground">
             <Bone loading={loading}>
               {workloads.length === 0
                 ? t("nothingYet")

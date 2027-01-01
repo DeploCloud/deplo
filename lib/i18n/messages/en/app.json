@@ -373,8 +373,8 @@
   "basicAuth": {
     "add": "Add credential",
     "title": "HTTP Basic Auth",
-    "titleTip": "A browser login in front of every domain of this app. Changes take effect within seconds, with no redeploy.",
-    "description": "Anyone who reaches this app has to sign in with one of these credentials first. Passwords are encrypted at rest and revealed one at a time.",
+    "titleTip": "A browser login in front of every domain of this app. Passwords are stored encrypted, and changes take effect within seconds.",
+    "description": "Anyone who opens this app has to sign in with one of these credentials first.",
     "sortByUsername": "Username (A-Z)",
     "empty": {
       "title": "No login required",

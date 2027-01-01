@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Collega i tuoi agenti AI a {brand}, con una connessione che controlli solo tu. Vale per ogni team che lo consente."
+    "description": "Collega i tuoi agenti AI a {brand}. L'accesso lo controlli solo tu, nei team che lo consentono."
   },
   "agents": {
     "claude-web": {

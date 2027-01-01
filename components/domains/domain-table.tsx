@@ -15,6 +15,7 @@ import {
   type SortState,
 } from "@/components/ui/table-sort";
 import { DOMAIN_SORT, DomainRows } from "./domain-row";
+import { PageHeader } from "@/components/shared/page-header";
 
 type DomainColumn = keyof typeof DOMAIN_SORT;
 
@@ -91,15 +92,16 @@ export function DomainsIntro({
 }) {
   const t = useTranslations("domains.table");
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0 flex-1 basis-40">
-        <h3 className="text-sm font-medium">{t("title")}</h3>
-        <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
+    <PageHeader
+      level="section"
+      title={t("title")}
+      description={
+        <>
           {t("description")}
-        </p>
-        {note}
-      </div>
-      {action}
-    </div>
+          {note && <span className="mt-1 block">{note}</span>}
+        </>
+      }
+      actions={action}
+    />
   );
 }

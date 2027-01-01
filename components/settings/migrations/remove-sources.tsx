@@ -139,7 +139,7 @@ export function RemoveMigrationSources({ teamId }: { teamId?: string }) {
             <DownloadCloud className="size-4 text-muted-foreground" />
             {t("title")}
           </CardTitle>
-          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
+          <p className="mt-1 text-sm text-balance text-muted-foreground">
             {done ? t("untracked") : t("stuck", { count: sources.length })}
           </p>
         </div>

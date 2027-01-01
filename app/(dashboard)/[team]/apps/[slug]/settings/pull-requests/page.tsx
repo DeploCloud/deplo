@@ -50,7 +50,7 @@ export default async function AppPullRequestsSettingsPage(
             <p className="text-sm font-medium">
               {t("pullRequests.needsGithub")}
             </p>
-            <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
+            <p className="mt-1 text-sm text-balance text-muted-foreground">
               {project.storeManaged
                 ? t("pullRequests.fromStore")
                 : t("pullRequests.deploysFrom", {

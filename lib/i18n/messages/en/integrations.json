@@ -101,7 +101,7 @@
   },
   "notifications": {
     "title": "Notifications",
-    "description": "Pick a channel, then pick what it should tell you about.",
+    "description": "Where alerts go, and which ones.",
     "addChannel": "Add channel",
     "saved": "Channel saved",
     "added": "Channel added",

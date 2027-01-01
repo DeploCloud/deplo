@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Verbinde deine KI-Agenten mit {brand}, über eine Verbindung, die nur du kontrollierst. Sie erreicht jedes Team, das es erlaubt."
+    "description": "Verbinde deine KI-Agenten mit {brand}. Den Zugriff steuerst nur du, in Teams, die ihn erlauben."
   },
   "agents": {
     "claude-web": {

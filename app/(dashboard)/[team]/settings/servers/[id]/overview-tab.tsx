@@ -54,7 +54,7 @@ function WaitingForAgent({ server }: { server: ServerSummary }) {
       <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h2 className="text-sm font-medium">{t("overview.waitingTitle")}</h2>
-          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
+          <p className="mt-1 text-sm text-balance text-muted-foreground">
             {t("overview.waitingDescription")}
           </p>
         </div>

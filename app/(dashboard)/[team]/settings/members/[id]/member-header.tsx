@@ -65,7 +65,7 @@ export function MemberHeader({
               </Badge>
             )}
           </div>
-          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
+          <p className="mt-1 text-sm text-balance text-muted-foreground">
             <Bone loading={loading}>
               {member.name && member.name !== member.username
                 ? `${member.name} · `

@@ -1,6 +1,6 @@
 {
   "page": {
-    "description": "Conecta tus agentes de IA a {brand} con una conexión que solo controlas tú. Da acceso a todos los equipos que lo permiten."
+    "description": "Conecta tus agentes de IA a {brand}. Solo tú controlas el acceso, en los equipos que lo permiten."
   },
   "agents": {
     "claude-web": {

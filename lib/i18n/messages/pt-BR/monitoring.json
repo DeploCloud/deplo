@@ -177,7 +177,7 @@
     "noTarget": "Nenhum App ou banco de dados tem esse nome",
     "openInTab": "Abrir {name} em uma nova aba",
     "chooserTitle": "Quais logs você quer ver?",
-    "chooserDescription": "Escolha um App ou um banco de dados para acompanhar a saída ao vivo.",
+    "chooserDescription": "Escolha um App ou banco de dados para acompanhar ao vivo.",
     "emptyTitle": "Nenhum log para ler ainda",
     "emptyDescription": "Faça deploy de um App ou crie um banco de dados, e os logs aparecem aqui."
   },

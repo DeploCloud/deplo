@@ -373,8 +373,8 @@
   "basicAuth": {
     "add": "Zugang hinzufügen",
     "title": "HTTP Basic Auth",
-    "titleTip": "Ein Browser-Login vor jeder Domain dieser App. Änderungen gelten innerhalb von Sekunden, ohne erneutes Deployment.",
-    "description": "Wer diese App erreicht, muss sich zuerst mit einem dieser Zugänge anmelden. Passwörter sind verschlüsselt gespeichert und werden einzeln angezeigt.",
+    "titleTip": "Ein Browser-Login vor jeder Domain dieser App. Passwörter sind verschlüsselt gespeichert, Änderungen gelten innerhalb von Sekunden.",
+    "description": "Wer diese App öffnet, muss sich zuerst mit einem dieser Zugänge anmelden.",
     "sortByUsername": "Benutzername (A-Z)",
     "empty": {
       "title": "Kein Login nötig",

@@ -62,6 +62,7 @@ import type {
   ProjectRef,
 } from "@/components/env/shared-var-wizard/types";
 import { NoEnvVarsArt, NoMatchingEnvVarsArt } from "@/components/art/data";
+import { PageHeader } from "@/components/shared/page-header";
 
 const EnvVarDialog = onDemand(() =>
   import("@/components/env/env-var-dialog").then((m) => m.EnvVarDialog),
@@ -296,15 +297,12 @@ export function EnvManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-medium">{t("page.title")}</h3>
-          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
-            {t("manager.description")}
-          </p>
-        </div>
-        {!hasVars && addButton("sm")}
-      </div>
+      <PageHeader
+        level="section"
+        title={t("page.title")}
+        description={t("manager.description")}
+        actions={!hasVars && addButton("sm")}
+      />
 
       {hasVars && (
         <EnvFilters

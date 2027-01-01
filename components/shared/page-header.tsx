@@ -19,9 +19,9 @@ export function PageHeader({
   description?: React.ReactNode;
   docs?: DocsTopic;
   actions?: React.ReactNode;
-  level?: "page" | "section";
+  level?: keyof typeof titleClass;
 }) {
-  const Heading = level === "page" ? "h1" : "h2";
+  const Heading = ({ page: "h1", section: "h2", group: "h3" } as const)[level];
   return (
     // On a phone the action sits beside the title and the description runs full width below.
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-3">
@@ -35,7 +35,7 @@ export function PageHeader({
           {title}
         </Heading>
         {(description || docs) && (
-          <p className="max-w-md text-sm text-balance text-muted-foreground max-sm:col-span-2 max-sm:row-start-2">
+          <p className="text-sm text-balance text-muted-foreground max-sm:col-span-2 max-sm:row-start-2">
             {description}
             {docs && (
               <DocsLink

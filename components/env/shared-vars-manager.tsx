@@ -66,6 +66,7 @@ import {
   NoMatchingSharedVarsArt,
   NoSharedVarsArt,
 } from "@/components/art/data";
+import { PageHeader } from "@/components/shared/page-header";
 
 function matchSharing(v: SharedVarDTO, value: string): boolean {
   if (value === "team") return v.teamWide;
@@ -215,18 +216,17 @@ export function SharedVarsManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-medium">{t("sharedManager.title")}</h3>
-          <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
-            {t("sharedManager.description")}
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setWizard({ editing: null })}>
-          <Plus className="size-4" />
-          {t("fields.newShared")}
-        </Button>
-      </div>
+      <PageHeader
+        level="section"
+        title={t("sharedManager.title")}
+        description={t("sharedManager.description")}
+        actions={
+          <Button size="sm" onClick={() => setWizard({ editing: null })}>
+            <Plus className="size-4" />
+            {t("fields.newShared")}
+          </Button>
+        }
+      />
 
       {rows.length > 0 && (
         <EnvFilters

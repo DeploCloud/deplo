@@ -36,7 +36,7 @@ export function StepShell({
           <p
             className={cn(
               "mt-1 leading-loose text-balance text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground",
-              hero ? "mx-auto mt-2 max-w-md" : "max-w-prose",
+              hero ? "mt-2" : "max-w-prose",
             )}
           >
             {lead}

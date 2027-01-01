@@ -101,7 +101,7 @@
   },
   "notifications": {
     "title": "Notificações",
-    "description": "Escolha um canal e depois sobre o que ele deve avisar você.",
+    "description": "Para onde vão os alertas, e quais.",
     "addChannel": "Adicionar canal",
     "saved": "Canal salvo",
     "added": "Canal adicionado",

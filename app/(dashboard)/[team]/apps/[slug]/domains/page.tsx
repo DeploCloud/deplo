@@ -64,13 +64,7 @@ export default async function AppDomainsPage(
       <PendingCreateProvider count={domains.length}>
         <div className="space-y-4">
           <DomainsIntro
-            note={
-              !serverIp && (
-                <p className="mt-1 max-w-md text-sm text-balance text-muted-foreground">
-                  {t("noGeneratedAddress")}
-                </p>
-              )
-            }
+            note={!serverIp && t("noGeneratedAddress")}
             action={
               <div className="flex shrink-0 items-center gap-2">
                 <SlotButtons
