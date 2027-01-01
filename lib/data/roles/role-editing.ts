@@ -11,7 +11,7 @@ import {
 import { newId, nowIso } from "../../ids";
 import { recordActivity } from "../activity";
 import { requirePersonCapability } from "../../membership";
-import { type Capability } from "../../types/identity";
+import { type Capability, type Role } from "../../types/identity";
 import {
   actorName,
   assertActorCanMandateTwoFactor,
@@ -43,6 +43,7 @@ import {
 } from "./scope";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
+import { storedRoleText } from "../../i18n/role-text";
 
 export async function createRole(input: {
   name: string;
@@ -121,12 +122,18 @@ export async function updateRole(input: {
 }): Promise<void> {
   const { teamId, userId, membership } =
     await requirePersonCapability("manage_roles");
-  const name = cleanRoleName(input.name);
   const current = await roleInTeam(getDb(), teamId, input.id);
-  const description =
+  const key = current.builtinKey as Role | null;
+  const sentName = cleanRoleName(input.name);
+  const name = key ? storedRoleText(key, "name", sentName) : sentName;
+  const sentDescription =
     input.description === undefined
       ? current.description
       : cleanDescription(input.description);
+  const description =
+    key && sentDescription
+      ? storedRoleText(key, "description", sentDescription)
+      : sentDescription;
   const capabilities =
     input.capabilities === undefined
       ? undefined

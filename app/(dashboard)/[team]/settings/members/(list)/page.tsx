@@ -6,6 +6,7 @@ import {
   reachesWholeTeam,
 } from "@/lib/membership";
 import { listMembers } from "@/lib/data/members/roster";
+import { withRequestLocale } from "@/lib/i18n/request";
 import { instanceAdminNames } from "@/lib/data/members/instance-admins";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { MembersManager } from "@/components/members/members-manager";
@@ -32,7 +33,7 @@ export default async function MembersPage() {
 
   const [user, members, canManage, isAdmin] = await Promise.all([
     getCurrentUser(),
-    listMembers(),
+    withRequestLocale(listMembers)(),
     hasCapability("manage_members"),
     isInstanceAdmin(),
   ]);

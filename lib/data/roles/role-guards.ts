@@ -9,6 +9,8 @@ import {
 } from "../../db/schema/control-plane/access-control";
 import { getCurrentUser } from "../../auth/current-user";
 import { userError } from "../../i18n/user-error";
+import { currentLocale } from "../../i18n/request-locale";
+import { roleText } from "../../i18n/role-text";
 import { meetsTwoFactorMandate } from "../../passkey-policy";
 
 export type Db = ReturnType<typeof getDb> | DbTx;
@@ -77,8 +79,13 @@ export async function assertNameFree(
     .select({ id: teamRolesTable.id, name: teamRolesTable.name })
     .from(teamRolesTable)
     .where(eq(teamRolesTable.teamId, teamId));
+  const locale = currentLocale();
   const clash = rows.find(
-    (r) => r.id !== exceptRoleId && r.name.toLowerCase() === name.toLowerCase(),
+    (r) =>
+      r.id !== exceptRoleId &&
+      [r.name, roleText(locale, "name", r.name)].some(
+        (taken) => taken.toLowerCase() === name.toLowerCase(),
+      ),
   );
   if (clash) throw userError("members.roles.nameTaken", { name });
 }

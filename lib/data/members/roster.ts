@@ -35,6 +35,8 @@ import {
 import { loadRoleScopes } from "../roles/scope";
 import type { Capability, Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
+import { currentLocale } from "../../i18n/request-locale";
+import { roleText } from "../../i18n/role-text";
 
 export interface MemberDTO {
   userId: string;
@@ -105,6 +107,7 @@ async function membersOf(teamId: string): Promise<MemberDTO[]> {
   );
   const deltas = await memberDeltas(db, teamId, rows, caps);
   const tokens = await tokenCountsByUser(teamId);
+  const locale = currentLocale();
   return rows.map((r) => ({
     userId: r.userId,
     membershipId: r.membershipId,
@@ -112,7 +115,7 @@ async function membersOf(teamId: string): Promise<MemberDTO[]> {
     name: r.name,
     role: r.role as Role,
     roleId: r.roleId ?? null,
-    roleName: r.roleName ?? null,
+    roleName: r.roleName && roleText(locale, "name", r.roleName),
     roleScoped: r.roleScoped ?? false,
     capabilities: caps.get(r.membershipId) ?? [],
     accessDelta: deltas.get(r.membershipId) ?? null,

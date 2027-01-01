@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { hasCapability } from "@/lib/membership";
 import { getRole } from "@/lib/data/roles/role-list";
+import { withRequestLocale } from "@/lib/i18n/request";
 import { extensionPermissionGroups } from "@/lib/data/roles/extension-grants";
 import { listTeamScopeTree } from "@/lib/data/tokens/scope-tree";
 import { RoleEditor } from "@/components/settings/roles/role-editor";
@@ -23,7 +24,7 @@ export default async function NewRolePage(
   const canManage = await hasCapability("manage_roles");
   if (!canManage) redirect(`/${team}/settings/roles`);
   const [basedOn, tree, extensions] = await Promise.all([
-    from ? getRole(from) : null,
+    from ? withRequestLocale(getRole)(from) : null,
     listTeamScopeTree(),
     getLocale().then(extensionPermissionGroups),
   ]);

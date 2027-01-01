@@ -77,7 +77,7 @@
       "pickRole": "Para guardar, elige un rol.",
       "tickPlace": "Marca al menos un elemento en Acceso.",
       "wholeTeamOnly": "Sus permisos solo se aplican a todo el equipo. Usa Seleccionar todo en Acceso, o marca uno que se aplique a una sola App, como {permission}.",
-      "pickPermission": "Elige al menos un permiso, o dale el rol Viewer."
+      "pickPermission": "Elige al menos un permiso, o dale el rol Lector."
     },
     "reachInfo": "Está marcado todo lo que permite su rol. Desmarca lo que esta persona no debería tocar. Cada marca incluye todo lo que hay dentro.",
     "reachFixed": "Lo define su rol: {role} está limitado a Environments concretos, y eso solo se cambia en el rol.",
@@ -85,7 +85,7 @@
     "pickerHint": "Viene marcado según su rol. Desmarca para quitarle algo solo a esta persona, marca para darle algo más: el rol y los demás que lo tienen no cambian.",
     "mutedReason": "Solo tiene acceso a una parte del equipo, así que este permiso no se aplica a nada.",
     "transferTitle": "Transferir la propiedad del equipo",
-    "transferDescription": "@{username} recibe el rol Owner y pasa a ser el propietario principal del equipo. Sigues siendo propietario, pero solo esa persona puede devolverte el equipo.",
+    "transferDescription": "@{username} recibe el rol Propietario y pasa a ser el propietario principal del equipo. Sigues siendo propietario, pero solo esa persona puede devolverte el equipo.",
     "transfer": "Transferir",
     "transferConfirmTitle": "¿Hacer a @{username} propietario principal?",
     "removeTitle": "Quitar del equipo",
@@ -101,7 +101,7 @@
     "activityEmpty": "@{username} no ha hecho en este equipo nada que se registre."
   },
   "transfer": {
-    "description": "<strong>@{username}</strong> recibe el rol Owner y acceso completo a este equipo.",
+    "description": "<strong>@{username}</strong> recibe el rol Propietario y acceso completo a este equipo.",
     "consequence": "Nadie aquí podrá quitar, bajar de rol ni editar a esta persona. Sigues siendo propietario, pero solo ella puede devolverte el equipo.",
     "confirm": "Transferir propiedad",
     "success": "Propiedad del equipo transferida"
@@ -125,7 +125,7 @@
     "twoFactorRequired": "2FA obligatoria",
     "editor": {
       "copyName": "Copia de {name}",
-      "ownerLocked": "El rol Owner siempre tiene todos los permisos y no se puede editar. Si no, un equipo podría quedarse sin acceso para siempre.",
+      "ownerLocked": "El rol Propietario siempre tiene todos los permisos y no se puede editar. Si no, un equipo podría quedarse sin acceso para siempre.",
       "details": "Detalles",
       "name": "Nombre",
       "nameInfo": "Aparece donde se asigna el rol: en la página Miembros y en el diálogo para añadir miembros.",
@@ -324,7 +324,7 @@
     "alone": "No hay más miembros en este equipo. Invita primero a alguien.",
     "transferHint": "Otro miembro pasa a ser el propietario principal. Sigues siendo propietario, y solo esa persona puede devolverte el equipo.",
     "transferConfirmTitle": "¿Transferir la propiedad?",
-    "transferPick": "El miembro que elijas recibe el rol Owner y acceso completo a este equipo.",
+    "transferPick": "El miembro que elijas recibe el rol Propietario y acceso completo a este equipo.",
     "newOwner": "Nuevo propietario principal",
     "pickMember": "Elige un miembro",
     "candidate": "{name} (@{username})"

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { hasCapability, reachesWholeTeam } from "@/lib/membership";
 import { listRoles } from "@/lib/data/roles/role-list";
+import { withRequestLocale } from "@/lib/i18n/request";
 import { RolesHeader } from "@/components/settings/roles/roles-frame";
 import { OutsideYourAccess } from "@/components/shared/outside-your-access";
 import { RolesRail } from "@/components/settings/roles/roles-rail";
@@ -21,7 +22,7 @@ export default async function RolesLayout({
   }
 
   const [roles, canManage] = await Promise.all([
-    listRoles(),
+    withRequestLocale(listRoles)(),
     hasCapability("manage_roles"),
   ]);
 

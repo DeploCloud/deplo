@@ -13,6 +13,7 @@ import {
 import { listMembers } from "@/lib/data/members/roster";
 import { getMemberAccess } from "@/lib/data/users/access-read";
 import { listRoles } from "@/lib/data/roles/role-list";
+import { withRequestLocale } from "@/lib/i18n/request";
 import { extensionPermissionGroups } from "@/lib/data/roles/extension-grants";
 import { listTeamScopeTree } from "@/lib/data/tokens/scope-tree";
 import { listApps } from "@/lib/data/apps/listing";
@@ -51,9 +52,9 @@ export default async function MemberPage(
   const [viewer, members, access, roles, tree, isAdmin, extensions] =
     await Promise.all([
       getCurrentUser(),
-      listMembers(),
+      withRequestLocale(listMembers)(),
       getMemberAccess(id),
-      listRoles(),
+      withRequestLocale(listRoles)(),
       listTeamScopeTree(),
       isInstanceAdmin(),
       getLocale().then(extensionPermissionGroups),

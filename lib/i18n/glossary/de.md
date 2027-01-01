@@ -172,7 +172,7 @@ the source; a key exists in every language or falls back to English.
 | given to                              | Vergeben an                                                           |
 | connection string                     | Verbindungs-String                                                    |
 | {brand} host                          | {brand}-Server; in a sentence "der Server von {brand}"                |
-| Owner, Member, Viewer (default roles) | Owner, Member, Viewer, as the role is named                           |
+| Owner, Member, Viewer (default roles) | Inhaber, Mitglied, Betrachter; a role a team renamed stays as written |
 
 ## Actions
 

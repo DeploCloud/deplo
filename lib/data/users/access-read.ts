@@ -15,6 +15,8 @@ import {
 import { withView } from "../node-access/resolve";
 import type { Capability } from "../../types/identity";
 import { type AccessNodeGrant, nodeGrantsFor } from "./node-grants";
+import { currentLocale } from "../../i18n/request-locale";
+import { roleText } from "../../i18n/role-text";
 
 export interface UserTeamAccessDTO {
   teamId: string;
@@ -98,12 +100,13 @@ export async function loadUserAccess(
   }
 
   const nodes = await nodeGrantsFor(userId);
+  const locale = currentLocale();
 
   return rows.map((r) => ({
     teamId: r.teamId,
     teamName: r.teamName,
     roleId: r.roleId ?? null,
-    roleName: r.roleName ?? null,
+    roleName: r.roleName && roleText(locale, "name", r.roleName),
     rank: r.rank,
     granular: r.granular,
     customCapabilities: r.customCapabilities,

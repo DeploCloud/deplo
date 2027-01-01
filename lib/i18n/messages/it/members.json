@@ -77,7 +77,7 @@
       "pickRole": "Scegli un ruolo per salvare.",
       "tickPlace": "Spunta almeno un elemento sotto Accesso.",
       "wholeTeamOnly": "I suoi permessi valgono solo su un team intero. Usa Seleziona tutto sotto Accesso, o selezionane uno che vale su una singola App, come {permission}.",
-      "pickPermission": "Scegli almeno un permesso, o dagli il ruolo Viewer."
+      "pickPermission": "Scegli almeno un permesso, o dagli il ruolo Lettore."
     },
     "reachInfo": "È selezionato tutto ciò a cui il suo ruolo dà accesso. Deseleziona ciò che questa persona non deve toccare: vale anche per tutto ciò che contiene.",
     "reachFixed": "Deciso dal suo ruolo: {role} è limitato ad alcuni Environment, che si possono cambiare solo nel ruolo.",
@@ -85,7 +85,7 @@
     "pickerHint": "I permessi vengono dal suo ruolo. Deselezionane uno per negarlo a questa persona, selezionane un altro per darglielo in più - il ruolo, e chiunque altro lo abbia, non cambia.",
     "mutedReason": "Ha accesso solo a una parte del team, quindi questo permesso non ha niente a cui applicarsi.",
     "transferTitle": "Trasferisci la proprietà del team",
-    "transferDescription": "@{username} riceve il ruolo Owner e diventa il proprietario principale del team. Tu resti proprietario, ma solo lui può restituirtelo.",
+    "transferDescription": "@{username} riceve il ruolo Proprietario e diventa il proprietario principale del team. Tu resti proprietario, ma solo lui può restituirtelo.",
     "transfer": "Trasferisci",
     "transferConfirmTitle": "Rendere @{username} il proprietario principale?",
     "removeTitle": "Rimuovi dal team",
@@ -101,7 +101,7 @@
     "activityEmpty": "@{username} non ha fatto niente in questo team che venga registrato."
   },
   "transfer": {
-    "description": "<strong>@{username}</strong> riceve il ruolo Owner e l'accesso completo a questo team.",
+    "description": "<strong>@{username}</strong> riceve il ruolo Proprietario e l'accesso completo a questo team.",
     "consequence": "Nessuno qui potrà rimuoverlo, retrocederlo o modificarlo. Tu resti proprietario, ma solo lui potrà restituirti il team.",
     "confirm": "Trasferisci proprietà",
     "success": "Proprietà del team trasferita"
@@ -125,7 +125,7 @@
     "twoFactorRequired": "2FA obbligatoria",
     "editor": {
       "copyName": "Copia di {name}",
-      "ownerLocked": "Il ruolo Owner ha sempre tutti i permessi e non si può modificare. Altrimenti un team potrebbe restare chiuso fuori per sempre.",
+      "ownerLocked": "Il ruolo Proprietario ha sempre tutti i permessi e non si può modificare. Altrimenti un team potrebbe restare chiuso fuori per sempre.",
       "details": "Dettagli",
       "name": "Nome",
       "nameInfo": "Appare ovunque il ruolo viene assegnato: nella pagina Membri e nella finestra per aggiungere un membro.",
@@ -324,7 +324,7 @@
     "alone": "Sei l'unico membro di questo team: invita prima qualcuno.",
     "transferHint": "Un altro membro diventa il proprietario principale. Tu resti proprietario, e solo lui può restituirti il team.",
     "transferConfirmTitle": "Trasferire la proprietà?",
-    "transferPick": "Il membro che scegli riceve il ruolo Owner e l'accesso completo a questo team.",
+    "transferPick": "Il membro che scegli riceve il ruolo Proprietario e l'accesso completo a questo team.",
     "newOwner": "Nuovo proprietario principale",
     "pickMember": "Scegli un membro",
     "candidate": "{name} (@{username})"

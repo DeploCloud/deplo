@@ -21,13 +21,27 @@
     "nameTaken": "Este equipo ya tiene un rol llamado “{name}”",
     "twoFactorSelfFirst": "Tienes este rol, así que activa primero la verificación en dos pasos en tu propia cuenta.",
     "beyondYours": "Solo puedes dar a {subject, select, token {un token} other {un rol}} los permisos que tengas tú también: {permissions}",
-    "ownerLocked": "El rol Owner siempre tiene acceso completo y no se puede editar.",
+    "ownerLocked": "El rol Propietario siempre tiene acceso completo y no se puede editar.",
     "builtinDelete": "Los roles predeterminados no se pueden eliminar, pero sí restablecer.",
     "stillHeld": "{count, plural, one {# miembro todavía tiene} other {# miembros todavía tienen}} el rol {role}. Pásalos primero a otro rol.",
     "scopeWhole": "Tu propio rol solo abarca una parte de este equipo, así que no puedes dar a un rol acceso a todo el equipo.",
     "scopeReset": "Tu propio rol solo abarca una parte de este equipo, así que no puedes restablecer un rol al acceso completo.",
     "customReset": "Solo se pueden restablecer los roles predeterminados: uno personalizado no tiene valores a los que volver.",
-    "extensionGone": "Estos permisos pertenecen a una extensión que ya no está instalada: {permissions}. Recarga la página y vuelve a intentarlo."
+    "extensionGone": "Estos permisos pertenecen a una extensión que ya no está instalada: {permissions}. Recarga la página y vuelve a intentarlo.",
+    "defaults": {
+      "owner": {
+        "name": "Propietario",
+        "description": "Control total del equipo y de todo lo que contiene."
+      },
+      "member": {
+        "name": "Miembro",
+        "description": "Hacer deploy y gestionar Apps, dominios, variables y archivos."
+      },
+      "viewer": {
+        "name": "Lector",
+        "description": "Acceso de solo lectura a todo el equipo."
+      }
+    }
   },
   "registration": {
     "notFound": "Enlace no encontrado",

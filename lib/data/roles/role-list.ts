@@ -23,6 +23,8 @@ import {
 import { ensureTeamRoles } from "./builtin-roles";
 import { EMPTY_SCOPE, loadRoleScopes, type ResolvedScope } from "./scope";
 import { roleExtensionPermissions } from "./extension-grants";
+import { currentLocale } from "../../i18n/request-locale";
+import { roleText } from "../../i18n/role-text";
 
 export interface TeamRoleDTO {
   id: string;
@@ -97,6 +99,7 @@ export async function listRoles(): Promise<TeamRoleDTO[]> {
       .map((c) => [c.roleId as string, Number(c.n)]),
   );
 
+  const locale = currentLocale();
   const dtos = rows.map((r) => {
     const builtinKey = (r.builtinKey ?? null) as Role | null;
     const capabilities = ALL_CAPABILITIES.filter((c) =>
@@ -104,8 +107,9 @@ export async function listRoles(): Promise<TeamRoleDTO[]> {
     );
     return {
       id: r.id,
-      name: r.name,
-      description: r.description,
+      name: roleText(locale, "name", r.name),
+      description:
+        r.description && roleText(locale, "description", r.description),
       builtinKey,
       capabilities,
       extensionPermissions: extByRole.get(r.id) ?? [],

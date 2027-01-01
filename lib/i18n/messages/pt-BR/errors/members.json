@@ -21,13 +21,27 @@
     "nameTaken": "Esta equipe já tem uma função chamada “{name}”",
     "twoFactorSelfFirst": "Você tem esta função, então ative primeiro a autenticação de dois fatores na sua própria conta.",
     "beyondYours": "Você só pode dar a {subject, select, token {um token} other {uma função}} permissões que você também tenha: {permissions}",
-    "ownerLocked": "A função Owner sempre tem acesso total e não pode ser editada.",
+    "ownerLocked": "A função Proprietário sempre tem acesso total e não pode ser editada.",
     "builtinDelete": "Uma função padrão não pode ser excluída. Redefina-a para o padrão.",
     "stillHeld": "{count, plural, one {# membro ainda tem} other {# membros ainda têm}} a função {role}. Mova-os primeiro para outra função.",
     "scopeWhole": "Sua própria função só tem acesso a parte desta equipe, então você não pode dar a uma função acesso à equipe inteira.",
     "scopeReset": "Sua própria função só tem acesso a parte desta equipe, então você não pode redefinir uma função para acesso total.",
     "customReset": "Só uma função padrão pode ser redefinida - uma função personalizada não tem um padrão ao qual voltar.",
-    "extensionGone": "Essas permissões pertencem a uma extensão que não está mais instalada: {permissions}. Recarregue a página e tente de novo."
+    "extensionGone": "Essas permissões pertencem a uma extensão que não está mais instalada: {permissions}. Recarregue a página e tente de novo.",
+    "defaults": {
+      "owner": {
+        "name": "Proprietário",
+        "description": "Controle total da equipe e de tudo o que há nela."
+      },
+      "member": {
+        "name": "Membro",
+        "description": "Fazer deploy e gerenciar Apps, domínios, variáveis e arquivos."
+      },
+      "viewer": {
+        "name": "Leitor",
+        "description": "Acesso somente leitura a toda a equipe."
+      }
+    }
   },
   "registration": {
     "notFound": "Link não encontrado",

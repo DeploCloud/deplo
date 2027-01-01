@@ -77,7 +77,7 @@
       "pickRole": "Escolha uma função para salvar.",
       "tickPlace": "Marque pelo menos um lugar em Acesso.",
       "wholeTeamOnly": "As permissões dessa pessoa só funcionam na equipe inteira. Use Selecionar tudo em Acesso, ou marque uma que funcione em um único App, como {permission}.",
-      "pickPermission": "Escolha pelo menos uma permissão, ou dê a função Viewer."
+      "pickPermission": "Escolha pelo menos uma permissão, ou dê a função Leitor."
     },
     "reachInfo": "Está marcado tudo a que a função dá acesso. Desmarque o que esta pessoa não deveria tocar. Marcar ou desmarcar um item vale para tudo o que há dentro dele.",
     "reachFixed": "Definido pela função: {role} é limitada a Environments específicos, e isso só muda na própria função.",
@@ -85,7 +85,7 @@
     "pickerHint": "Preenchido a partir da função. Desmarque para tirar algo só desta pessoa, marque para dar algo a mais - a função, e todos que a têm, continuam iguais.",
     "mutedReason": "Essa pessoa só tem acesso a parte da equipe, então esta permissão não se aplica a nada.",
     "transferTitle": "Transferir a propriedade da equipe",
-    "transferDescription": "@{username} recebe a função Owner e vira o proprietário principal da equipe. Você continua proprietário, mas só essa pessoa pode devolvê-la.",
+    "transferDescription": "@{username} recebe a função Proprietário e vira o proprietário principal da equipe. Você continua proprietário, mas só essa pessoa pode devolvê-la.",
     "transfer": "Transferir",
     "transferConfirmTitle": "Tornar @{username} o proprietário principal?",
     "removeTitle": "Remover da equipe",
@@ -101,7 +101,7 @@
     "activityEmpty": "@{username} ainda não fez nada nesta equipe que fique registrado."
   },
   "transfer": {
-    "description": "<strong>@{username}</strong> recebe a função Owner e acesso total a esta equipe.",
+    "description": "<strong>@{username}</strong> recebe a função Proprietário e acesso total a esta equipe.",
     "consequence": "Ninguém aqui poderá remover, rebaixar ou editar essa pessoa. Você continua proprietário, mas só ela pode devolver a equipe.",
     "confirm": "Transferir a propriedade",
     "success": "Propriedade da equipe transferida"
@@ -125,7 +125,7 @@
     "twoFactorRequired": "Dois fatores obrigatórios",
     "editor": {
       "copyName": "Cópia de {name}",
-      "ownerLocked": "A função Owner sempre tem todas as permissões e não pode ser editada. Senão, uma equipe poderia ficar sem acesso para sempre.",
+      "ownerLocked": "A função Proprietário sempre tem todas as permissões e não pode ser editada. Senão, uma equipe poderia ficar sem acesso para sempre.",
       "details": "Detalhes",
       "name": "Nome",
       "nameInfo": "Aparece onde a função é atribuída - na página Membros e na janela de adicionar membro.",
@@ -324,7 +324,7 @@
     "alone": "Você é o único membro desta equipe - convide alguém antes.",
     "transferHint": "Outro membro passa a ser o proprietário principal. Você continua proprietário, e só essa pessoa pode devolver a equipe.",
     "transferConfirmTitle": "Transferir a propriedade?",
-    "transferPick": "O membro escolhido recebe a função Owner e acesso total a esta equipe.",
+    "transferPick": "O membro escolhido recebe a função Proprietário e acesso total a esta equipe.",
     "newOwner": "Novo proprietário principal",
     "pickMember": "Escolha um membro",
     "candidate": "{name} (@{username})"

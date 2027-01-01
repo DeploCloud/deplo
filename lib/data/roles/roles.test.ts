@@ -20,6 +20,8 @@ import {
   TEAM_B,
   USER_1,
 } from "../identity-test-helpers";
+import { activityText, translateActivity } from "../../i18n/activity-text";
+import { runWithLocale } from "../../i18n/request-locale";
 import { CAPABILITY_PRESETS } from "../../membership-shared";
 import { ALL_CAPABILITIES } from "../../types/identity";
 import { updateMember } from "../members/assignment";
@@ -675,4 +677,62 @@ test("un-scoping a role is bounded to what the actor holds", async () => {
     updateRole({ id: role.id, name: "Ops team", scope: null }),
   );
   assert.ok((await capsOf("x")).includes("manage_members"));
+});
+
+test("a default role reads in the reader's language and stays English in the database", async () => {
+  await seedIdentity(db);
+  const inItalian = <T>(fn: () => Promise<T>) =>
+    runWithLocale("it", () => asOwner(fn));
+  const roles = await inItalian(() => listRoles());
+  assert.deepEqual(
+    roles.map((r) => r.name),
+    ["Proprietario", "Membro", "Lettore"],
+  );
+  assert.equal(
+    (await inItalian(() => listMembers()))[0].roleName,
+    "Proprietario",
+  );
+
+  // The form sends back what it showed: saving it must not rename the role.
+  const member = byName(roles, "Membro");
+  await inItalian(() =>
+    updateRole({
+      id: member.id,
+      name: member.name,
+      description: member.description,
+    }),
+  );
+  const [stored] = await db
+    .select()
+    .from(teamRolesTable)
+    .where(eq(teamRolesTable.id, member.id));
+  assert.equal(stored.name, "Member");
+  assert.equal(
+    byName(await asOwner(() => listRoles()), "Member").modified,
+    false,
+  );
+
+  await assert.rejects(
+    inItalian(() => createRole({ name: "membro", capabilities: [] })),
+    /already has a role called/,
+  );
+
+  await asOwner(() => updateRole({ id: member.id, name: "Crew" }));
+  assert.ok(byName(await inItalian(() => listRoles()), "Crew").modified);
+});
+
+test("a saved activity names the default role in the reader's language", () => {
+  const entry = activityText("members.accessRole", {
+    username: "ada",
+    role: "Viewer",
+  });
+  assert.match(entry.english, /the Viewer role/);
+  assert.match(
+    translateActivity("it", "members.accessRole", entry.params),
+    /Lettore/,
+  );
+  assert.match(
+    translateActivity("de", "roles.updated", { name: "Crew" }),
+    /Crew/,
+  );
 });

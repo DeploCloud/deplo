@@ -77,7 +77,7 @@
       "pickRole": "Wähle eine Rolle zum Speichern.",
       "tickPlace": "Hake unter „Zugriff“ mindestens einen Ort an.",
       "wholeTeamOnly": "Die Berechtigungen gelten nur für ein ganzes Team. Nutze „Alle auswählen“ unter „Zugriff“ oder hake eine an, die für eine einzelne App gilt, etwa „{permission}“.",
-      "pickPermission": "Wähle mindestens eine Berechtigung oder gib der Person die Rolle Viewer."
+      "pickPermission": "Wähle mindestens eine Berechtigung oder gib der Person die Rolle Betrachter."
     },
     "reachInfo": "Alles, worauf die Rolle Zugriff gibt, ist angehakt. Entferne den Haken bei allem, was nur für diese Person tabu sein soll. Ein Haken gilt für alles, was darin liegt.",
     "reachFixed": "Durch die Rolle festgelegt: {role} ist auf bestimmte Environments beschränkt. Das lässt sich nur in der Rolle ändern.",
@@ -85,7 +85,7 @@
     "pickerHint": "Aus der Rolle übernommen. Entferne Haken, um nur dieser Person etwas zu entziehen, oder setze welche, um ihr mehr zu geben - für die Rolle und alle anderen mit dieser Rolle ändert sich nichts.",
     "mutedReason": "Diese Person hat nur Zugriff auf einen Teil des Teams, daher hat diese Berechtigung hier keine Wirkung.",
     "transferTitle": "Team-Inhaberschaft übertragen",
-    "transferDescription": "@{username} bekommt die Rolle Owner und wird Hauptinhaber des Teams. Du bleibst Inhaber, aber nur diese Person kann dir das Team zurückgeben.",
+    "transferDescription": "@{username} bekommt die Rolle Inhaber und wird Hauptinhaber des Teams. Du bleibst Inhaber, aber nur diese Person kann dir das Team zurückgeben.",
     "transfer": "Übertragen",
     "transferConfirmTitle": "@{username} zum Hauptinhaber machen?",
     "removeTitle": "Aus dem Team entfernen",
@@ -101,7 +101,7 @@
     "activityEmpty": "@{username} hat in diesem Team noch nichts getan, was in der Aktivität erscheint."
   },
   "transfer": {
-    "description": "<strong>@{username}</strong> bekommt die Rolle Owner und vollen Zugriff auf dieses Team.",
+    "description": "<strong>@{username}</strong> bekommt die Rolle Inhaber und vollen Zugriff auf dieses Team.",
     "consequence": "Niemand hier kann diese Person entfernen, herabstufen oder bearbeiten. Du bleibst Inhaber, aber nur sie kann dir das Team zurückgeben.",
     "confirm": "Inhaberschaft übertragen",
     "success": "Team-Inhaberschaft übertragen"
@@ -125,7 +125,7 @@
     "twoFactorRequired": "2FA erforderlich",
     "editor": {
       "copyName": "{name} (Kopie)",
-      "ownerLocked": "Die Rolle Owner hat immer alle Berechtigungen und lässt sich nicht bearbeiten. Sonst könnte sich ein Team dauerhaft aussperren.",
+      "ownerLocked": "Die Rolle Inhaber hat immer alle Berechtigungen und lässt sich nicht bearbeiten. Sonst könnte sich ein Team dauerhaft aussperren.",
       "details": "Details",
       "name": "Name",
       "nameInfo": "Erscheint überall, wo die Rolle zugewiesen wird - auf der Seite „Mitglieder“ und im Dialog „Mitglied hinzufügen“.",
@@ -324,7 +324,7 @@
     "alone": "Du bist das einzige Mitglied dieses Teams - lade zuerst jemanden ein.",
     "transferHint": "Ein anderes Mitglied wird Hauptinhaber. Du bleibst Inhaber, und nur diese Person kann dir das Team zurückgeben.",
     "transferConfirmTitle": "Inhaberschaft übertragen?",
-    "transferPick": "Das gewählte Mitglied bekommt die Rolle Owner und vollen Zugriff auf dieses Team.",
+    "transferPick": "Das gewählte Mitglied bekommt die Rolle Inhaber und vollen Zugriff auf dieses Team.",
     "newOwner": "Neuer Hauptinhaber",
     "pickMember": "Mitglied auswählen",
     "candidate": "{name} (@{username})"

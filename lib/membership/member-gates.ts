@@ -13,6 +13,7 @@ import {
   users as usersTable,
 } from "../db/schema/control-plane/identity";
 import { DEFAULT_LOCALE, type Locale } from "../i18n/locales";
+import { roleText } from "../i18n/role-text";
 import { translateError, UserError } from "../i18n/user-error";
 import { holdsAPasskey, passkeyCountsForThisRequest } from "../passkey-policy";
 
@@ -34,7 +35,7 @@ function mandateName(m: TwoFactorMandate, inTeam = false) {
           inTeam
             ? "auth.twoFactor.mandate.roleInTeam"
             : "auth.twoFactor.mandate.role",
-          { role: m.role, team: m.team },
+          { role: roleText(locale, "name", m.role), team: m.team },
         )
       : m.team;
 }

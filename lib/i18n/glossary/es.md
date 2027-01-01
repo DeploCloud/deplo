@@ -53,122 +53,122 @@ the source; a key exists in every language or falls back to English.
 
 ## Terms
 
-| English                               | Español                                                    |
-| ------------------------------------- | ---------------------------------------------------------- |
-| App                                   | App                                                        |
-| Environment                           | Environment                                                |
-| Project                               | Project                                                    |
-| deploy (verb)                         | hacer deploy                                               |
-| deploy, deployment (noun)             | deploy (m.), deploys                                       |
-| redeploy                              | volver a hacer deploy                                      |
-| Team                                  | equipo                                                     |
-| active team                           | equipo activo                                              |
-| member                                | miembro                                                    |
-| role                                  | rol                                                        |
-| permission (Capability in code)       | permiso                                                    |
-| owner                                 | propietario                                                |
-| instance                              | instancia                                                  |
-| instance admin                        | administrador de la instancia                              |
-| server                                | servidor                                                   |
-| server agent                          | agente del servidor                                        |
-| folder                                | carpeta                                                    |
-| domain                                | dominio                                                    |
-| certificate                           | certificado                                                |
-| database                              | base de datos                                              |
-| backup (noun)                         | copia de seguridad, then copia                             |
-| back up (verb)                        | hacer una copia de seguridad                               |
-| restore                               | restaurar                                                  |
-| backup destination                    | destino de copias                                          |
-| backup schedule                       | programación de copias                                     |
-| target (of a backup)                  | origen                                                     |
-| rollback / roll back                  | rollback / volver a esta versión                           |
-| build (noun, verb)                    | build (m.), compilar                                       |
-| logs                                  | logs                                                       |
-| variable                              | variable                                                   |
-| shared variable                       | variable compartida                                        |
-| environment variable (generic)        | variable de entorno                                        |
-| secret (a secret value)               | secreto                                                    |
-| API token                             | token de API                                               |
-| deploy hook                           | deploy hook                                                |
-| webhook                               | webhook                                                    |
-| pull request preview                  | vista previa de la pull request                            |
-| preview                               | vista previa                                               |
-| App Store (the section)               | App Store (f., la App Store)                               |
-| an entry in the App Store             | App                                                        |
-| template (token preset)               | plantilla                                                  |
-| one-click App                         | App en un clic                                             |
-| Git connection                        | conexión de Git                                            |
-| repository                            | repositorio                                                |
-| branch                                | rama                                                       |
-| commit                                | commit                                                     |
-| volume                                | volumen                                                    |
-| storage                               | almacenamiento                                             |
-| disk                                  | disco                                                      |
-| memory (RAM)                          | memoria                                                    |
-| CPU                                   | CPU (f.)                                                   |
-| monitoring                            | monitoreo                                                  |
-| activity                              | actividad                                                  |
-| overview                              | resumen                                                    |
-| settings                              | configuración                                              |
-| preferences                           | preferencias                                               |
-| account                               | cuenta                                                     |
-| notification                          | notificación                                               |
-| alert                                 | alerta                                                     |
-| update (Deplo)                        | actualización                                              |
-| canary release                        | versión canary                                             |
-| developer mode                        | modo desarrollador                                         |
-| security update                       | actualización de seguridad                                 |
-| usage report                          | informe de uso                                             |
-| passkey                               | llave de acceso                                            |
-| two-factor authentication             | verificación en dos pasos                                  |
-| password                              | contraseña                                                 |
-| sign in / sign out                    | Iniciar sesión / Cerrar sesión                             |
-| invite                                | invitación, invitar                                        |
-| MCP server                            | servidor MCP                                               |
-| connected client (MCP)                | cliente conectado                                          |
-| cron job                              | cron job                                                   |
-| console                               | consola                                                    |
-| health / healthy                      | estado / en buen estado                                    |
-| health check                          | comprobación de estado                                     |
-| timeout                               | tiempo límite                                              |
-| port                                  | puerto                                                     |
-| host port                             | puerto del servidor                                        |
-| hostname                              | hostname                                                   |
-| request (HTTP, API)                   | solicitud                                                  |
-| email                                 | correo electrónico (label), correo (in a sentence)         |
-| username                              | nombre de usuario                                          |
-| registry                              | registro (de imágenes)                                     |
-| tag (git or image)                    | tag                                                        |
-| label (Traefik, pull request)         | etiqueta                                                   |
-| compose file                          | archivo compose                                            |
-| compose stack                         | stack de compose                                           |
-| archive (upload)                      | archivo comprimido                                         |
-| build cache                           | caché del build                                            |
-| build fallback                        | respaldo de build                                          |
-| major version                         | versión principal                                          |
-| preview override                      | sustitución de vista previa                                |
-| warning                               | advertencia (counted), aviso                               |
-| live (data)                           | en vivo                                                    |
-| connection string                     | cadena de conexión                                         |
-| "Bind server folders"                 | “Vincular carpetas del servidor”                           |
-| address (URL, IP)                     | dirección                                                  |
-| Learn more                            | Más información                                            |
-| Git host, Git provider                | servicio de Git (a place), proveedor de Git (in a setting) |
-| move (this {brand}), move code        | traslado, código de traslado                               |
-| takeover, take over                   | tomar el control; the ports: tomar los puertos             |
-| average                               | promedio                                                   |
-| date and time                         | fecha y hora                                               |
-| dedicated / shared IP                 | IP dedicada / compartida                                   |
-| top level                             | nivel superior                                             |
-| source / destination (of a move)      | origen / destino                                           |
-| layout                                | disposición                                                |
-| basic auth                            | autenticación HTTP básica                                  |
-| builds for other servers              | compila para otros servidores                              |
-| needs attention                       | requiere atención                                          |
-| to resolve (a list)                   | Por resolver                                               |
-| flaw used in attacks                  | fallo ya usado en ataques                                  |
-| app (OAuth, authenticator)            | app, lower case: it is not an App                          |
-| Owner, Member, Viewer (default roles) | Owner, Member, Viewer, as the role is named                |
+| English                               | Español                                                              |
+| ------------------------------------- | -------------------------------------------------------------------- |
+| App                                   | App                                                                  |
+| Environment                           | Environment                                                          |
+| Project                               | Project                                                              |
+| deploy (verb)                         | hacer deploy                                                         |
+| deploy, deployment (noun)             | deploy (m.), deploys                                                 |
+| redeploy                              | volver a hacer deploy                                                |
+| Team                                  | equipo                                                               |
+| active team                           | equipo activo                                                        |
+| member                                | miembro                                                              |
+| role                                  | rol                                                                  |
+| permission (Capability in code)       | permiso                                                              |
+| owner                                 | propietario                                                          |
+| instance                              | instancia                                                            |
+| instance admin                        | administrador de la instancia                                        |
+| server                                | servidor                                                             |
+| server agent                          | agente del servidor                                                  |
+| folder                                | carpeta                                                              |
+| domain                                | dominio                                                              |
+| certificate                           | certificado                                                          |
+| database                              | base de datos                                                        |
+| backup (noun)                         | copia de seguridad, then copia                                       |
+| back up (verb)                        | hacer una copia de seguridad                                         |
+| restore                               | restaurar                                                            |
+| backup destination                    | destino de copias                                                    |
+| backup schedule                       | programación de copias                                               |
+| target (of a backup)                  | origen                                                               |
+| rollback / roll back                  | rollback / volver a esta versión                                     |
+| build (noun, verb)                    | build (m.), compilar                                                 |
+| logs                                  | logs                                                                 |
+| variable                              | variable                                                             |
+| shared variable                       | variable compartida                                                  |
+| environment variable (generic)        | variable de entorno                                                  |
+| secret (a secret value)               | secreto                                                              |
+| API token                             | token de API                                                         |
+| deploy hook                           | deploy hook                                                          |
+| webhook                               | webhook                                                              |
+| pull request preview                  | vista previa de la pull request                                      |
+| preview                               | vista previa                                                         |
+| App Store (the section)               | App Store (f., la App Store)                                         |
+| an entry in the App Store             | App                                                                  |
+| template (token preset)               | plantilla                                                            |
+| one-click App                         | App en un clic                                                       |
+| Git connection                        | conexión de Git                                                      |
+| repository                            | repositorio                                                          |
+| branch                                | rama                                                                 |
+| commit                                | commit                                                               |
+| volume                                | volumen                                                              |
+| storage                               | almacenamiento                                                       |
+| disk                                  | disco                                                                |
+| memory (RAM)                          | memoria                                                              |
+| CPU                                   | CPU (f.)                                                             |
+| monitoring                            | monitoreo                                                            |
+| activity                              | actividad                                                            |
+| overview                              | resumen                                                              |
+| settings                              | configuración                                                        |
+| preferences                           | preferencias                                                         |
+| account                               | cuenta                                                               |
+| notification                          | notificación                                                         |
+| alert                                 | alerta                                                               |
+| update (Deplo)                        | actualización                                                        |
+| canary release                        | versión canary                                                       |
+| developer mode                        | modo desarrollador                                                   |
+| security update                       | actualización de seguridad                                           |
+| usage report                          | informe de uso                                                       |
+| passkey                               | llave de acceso                                                      |
+| two-factor authentication             | verificación en dos pasos                                            |
+| password                              | contraseña                                                           |
+| sign in / sign out                    | Iniciar sesión / Cerrar sesión                                       |
+| invite                                | invitación, invitar                                                  |
+| MCP server                            | servidor MCP                                                         |
+| connected client (MCP)                | cliente conectado                                                    |
+| cron job                              | cron job                                                             |
+| console                               | consola                                                              |
+| health / healthy                      | estado / en buen estado                                              |
+| health check                          | comprobación de estado                                               |
+| timeout                               | tiempo límite                                                        |
+| port                                  | puerto                                                               |
+| host port                             | puerto del servidor                                                  |
+| hostname                              | hostname                                                             |
+| request (HTTP, API)                   | solicitud                                                            |
+| email                                 | correo electrónico (label), correo (in a sentence)                   |
+| username                              | nombre de usuario                                                    |
+| registry                              | registro (de imágenes)                                               |
+| tag (git or image)                    | tag                                                                  |
+| label (Traefik, pull request)         | etiqueta                                                             |
+| compose file                          | archivo compose                                                      |
+| compose stack                         | stack de compose                                                     |
+| archive (upload)                      | archivo comprimido                                                   |
+| build cache                           | caché del build                                                      |
+| build fallback                        | respaldo de build                                                    |
+| major version                         | versión principal                                                    |
+| preview override                      | sustitución de vista previa                                          |
+| warning                               | advertencia (counted), aviso                                         |
+| live (data)                           | en vivo                                                              |
+| connection string                     | cadena de conexión                                                   |
+| "Bind server folders"                 | “Vincular carpetas del servidor”                                     |
+| address (URL, IP)                     | dirección                                                            |
+| Learn more                            | Más información                                                      |
+| Git host, Git provider                | servicio de Git (a place), proveedor de Git (in a setting)           |
+| move (this {brand}), move code        | traslado, código de traslado                                         |
+| takeover, take over                   | tomar el control; the ports: tomar los puertos                       |
+| average                               | promedio                                                             |
+| date and time                         | fecha y hora                                                         |
+| dedicated / shared IP                 | IP dedicada / compartida                                             |
+| top level                             | nivel superior                                                       |
+| source / destination (of a move)      | origen / destino                                                     |
+| layout                                | disposición                                                          |
+| basic auth                            | autenticación HTTP básica                                            |
+| builds for other servers              | compila para otros servidores                                        |
+| needs attention                       | requiere atención                                                    |
+| to resolve (a list)                   | Por resolver                                                         |
+| flaw used in attacks                  | fallo ya usado en ataques                                            |
+| app (OAuth, authenticator)            | app, lower case: it is not an App                                    |
+| Owner, Member, Viewer (default roles) | Propietario, Miembro, Lector; a role a team renamed stays as written |
 
 ## Actions
 

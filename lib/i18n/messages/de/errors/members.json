@@ -9,7 +9,7 @@
   "changeYourself": "Du kannst deine eigene Rolle und deine Berechtigungen nicht ändern",
   "primaryOwner": "Rolle und Berechtigungen des Hauptinhabers des Teams können nicht geändert werden.",
   "ownerChangesOwner": "Nur ein Inhaber kann die Berechtigungen eines anderen Inhabers ändern.",
-  "ownerGrantsOwner": "Nur ein Inhaber kann die Rolle Owner vergeben.",
+  "ownerGrantsOwner": "Nur ein Inhaber kann die Rolle Inhaber vergeben.",
   "removeYourself": "Du kannst dich nicht selbst aus dem Team entfernen",
   "primaryOwnerRemoved": "Der Hauptinhaber des Teams kann nicht entfernt werden.",
   "ownerRemovesOwner": "Nur ein Inhaber kann einen anderen Inhaber entfernen.",
@@ -21,13 +21,27 @@
     "nameTaken": "Dieses Team hat bereits eine Rolle namens „{name}“",
     "twoFactorSelfFirst": "Du hast selbst diese Rolle. Aktiviere zuerst die Zwei-Faktor-Authentifizierung für dein eigenes Konto.",
     "beyondYours": "Du kannst {subject, select, token {einem Token} other {einer Rolle}} nur Berechtigungen geben, die du selbst hast: {permissions}",
-    "ownerLocked": "Die Rolle Owner hat immer vollen Zugriff und kann nicht bearbeitet werden.",
+    "ownerLocked": "Die Rolle Inhaber hat immer vollen Zugriff und kann nicht bearbeitet werden.",
     "builtinDelete": "Standardrollen können nicht gelöscht werden. Setze sie stattdessen auf den Standard zurück.",
     "stillHeld": "{count, plural, one {# Mitglied hat noch die Rolle {role}. Gib ihm zuerst eine andere Rolle.} other {# Mitglieder haben noch die Rolle {role}. Gib ihnen zuerst eine andere Rolle.}}",
     "scopeWhole": "Deine eigene Rolle gilt nur für einen Teil dieses Teams, daher kannst du keiner Rolle Zugriff auf das ganze Team geben.",
     "scopeReset": "Deine eigene Rolle gilt nur für einen Teil dieses Teams, daher kannst du keine Rolle auf vollen Zugriff zurücksetzen.",
     "customReset": "Nur eine Standardrolle lässt sich zurücksetzen - für eine eigene Rolle gibt es keinen Standard.",
-    "extensionGone": "Diese Berechtigungen gehören zu einer Erweiterung, die nicht mehr installiert ist: {permissions}. Lade die Seite neu und versuche es noch einmal."
+    "extensionGone": "Diese Berechtigungen gehören zu einer Erweiterung, die nicht mehr installiert ist: {permissions}. Lade die Seite neu und versuche es noch einmal.",
+    "defaults": {
+      "owner": {
+        "name": "Inhaber",
+        "description": "Volle Kontrolle über das Team und alles darin."
+      },
+      "member": {
+        "name": "Mitglied",
+        "description": "Apps, Domains, Variablen und Dateien deployen und verwalten."
+      },
+      "viewer": {
+        "name": "Betrachter",
+        "description": "Nur-Lese-Zugriff auf das ganze Team."
+      }
+    }
   },
   "registration": {
     "notFound": "Link nicht gefunden",

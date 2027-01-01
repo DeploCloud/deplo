@@ -3,6 +3,7 @@ import "server-only";
 import { activityVariants, keyActivity } from "./activity-match";
 import { messagesFor, type Messages } from "./catalog";
 import { DEFAULT_LOCALE, type Locale } from "./locales";
+import { roleText } from "./role-text";
 import { translateError, UserError, type ErrorKey } from "./user-error";
 
 type Variants = ReturnType<typeof activityVariants>;
@@ -34,9 +35,15 @@ export function keyErrorText(text: string): UserError | null {
     translateError(DEFAULT_LOCALE, key as ErrorKey, params as never),
   );
   if (!m) return null;
-  const { error, ...params } = m.params as Record<string, string | number>;
+  const { error, role, ...params } = m.params as Record<
+    string,
+    string | number
+  >;
   return new UserError(m.key as ErrorKey, {
     ...params,
+    ...(role !== undefined && {
+      role: (locale: Locale) => roleText(locale, "name", String(role)),
+    }),
     ...(error !== undefined && {
       error: (locale: Locale) => localizeReason(locale, String(error)),
     }),

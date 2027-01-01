@@ -8,6 +8,7 @@ import type {
 } from "../types/activity";
 import { messagesFor, type Messages } from "./catalog";
 import { DEFAULT_LOCALE, type Locale } from "./locales";
+import { roleText } from "./role-text";
 import {
   UserError,
   translateError,
@@ -99,7 +100,10 @@ export function translateActivity(
       k,
       typeof v === "object" && !(v instanceof Date)
         ? translateError(locale, v.error as ErrorKey, v.params)
-        : v,
+        : typeof v === "string" &&
+            (k === "role" || (k === "name" && key.startsWith("roles.")))
+          ? roleText(locale, "name", v)
+          : v,
     ]),
   );
   return translator(locale)(key, values as never);

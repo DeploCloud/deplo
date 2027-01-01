@@ -27,7 +27,21 @@
     "scopeWhole": "Your own role reaches part of this team, so you can't give a role access to all of it.",
     "scopeReset": "Your own role reaches part of this team, so you can't reset a role to full access.",
     "customReset": "Only a default role can be reset - a custom role has no default to go back to.",
-    "extensionGone": "These permissions belong to an extension that is no longer installed: {permissions}. Reload the page and try again."
+    "extensionGone": "These permissions belong to an extension that is no longer installed: {permissions}. Reload the page and try again.",
+    "defaults": {
+      "owner": {
+        "name": "Owner",
+        "description": "Full control of the team and everything in it."
+      },
+      "member": {
+        "name": "Member",
+        "description": "Deploy and manage apps, domains, variables and files."
+      },
+      "viewer": {
+        "name": "Viewer",
+        "description": "Read-only access across the whole team."
+      }
+    }
   },
   "registration": {
     "notFound": "Link not found",

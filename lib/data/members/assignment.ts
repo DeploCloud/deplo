@@ -35,6 +35,8 @@ import { assertNotInstanceOwnerOf } from "../instance-owner";
 import type { Capability, Membership, Role } from "../../types/identity";
 import { userError } from "../../i18n/user-error";
 import { activityText } from "../../i18n/activity-text";
+import { currentLocale } from "../../i18n/request-locale";
+import { roleText } from "../../i18n/role-text";
 
 interface ResolvedAssignment {
   rank: Role;
@@ -59,7 +61,9 @@ async function resolveAssignment(
       beyond.length > 0 ||
       (await roleExtensionBeyond(db, a, actor)).length > 0
     )
-      throw userError("members.roleBeyondYours", { role: a.name });
+      throw userError("members.roleBeyondYours", {
+        role: (locale) => roleText(locale, "name", a.name),
+      });
     return {
       rank: a.rank,
       roleId: a.roleId,
@@ -84,7 +88,9 @@ async function resolveAssignment(
       )
     ).length > 0
   )
-    throw userError("members.roleBeyondYours", { role: matched.name });
+    throw userError("members.roleBeyondYours", {
+      role: (locale) => roleText(locale, "name", matched.name),
+    });
   return {
     rank,
     roleId: matched?.id ?? null,
@@ -167,7 +173,9 @@ export async function addExistingMember(input: {
     avatarUrl: avatarUrlFor(target),
     role: assignment.rank,
     roleId: assignment.roleId,
-    roleName: assignment.roleName,
+    roleName:
+      assignment.roleName &&
+      roleText(currentLocale(), "name", assignment.roleName),
     roleScoped: false,
     capabilities: caps,
     accessDelta: null,
