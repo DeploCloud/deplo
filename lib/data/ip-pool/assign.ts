@@ -12,6 +12,7 @@ import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
 import { followServerRecords } from "../dns-providers/follow";
+import { assertHostingProfile } from "../hosting/profile";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
 import { heldOn, poolLock } from "./binding";
@@ -34,6 +35,7 @@ export async function assignAddress(
   input: AssignAddressInput,
 ): Promise<string> {
   await requireInstanceAdmin();
+  await assertHostingProfile();
   return assignAddressAs(input, { actor: await actorName() });
 }
 

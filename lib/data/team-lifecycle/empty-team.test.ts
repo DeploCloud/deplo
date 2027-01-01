@@ -31,7 +31,11 @@ import {
   runDueAppClosures,
 } from "./app-suspension";
 import { appTransferInfo, transferAppToTeam } from "../apps/team-transfer";
-import { deleteTeamIfEmpty, setTeamDeleteWhenEmpty } from "./empty-team";
+import {
+  deleteTeamIfEmpty,
+  markTeamDeleteWhenEmpty,
+  setTeamDeleteWhenEmpty,
+} from "./empty-team";
 import { deletingEmptiesTeam } from "../apps/bulk";
 import { createFolder, deleteFolder } from "../folders";
 import { createProject, deleteProject } from "../projects/lifecycle";
@@ -88,7 +92,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   };
 
   const closeBoth = async () => {
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await markTeamDeleteWhenEmpty(TEAM_A, true);
     await staff(() => closeApp("prj_web"));
     await staff(() => closeApp("prj_other"));
   };
@@ -97,6 +101,15 @@ describe("a team made for its Apps alone (DEP-279)", () => {
     await assert.rejects(
       as(USER_1, () => setTeamDeleteWhenEmpty(TEAM_A, true)),
     );
+    await assert.rejects(
+      staff(() => setTeamDeleteWhenEmpty(TEAM_A, true)),
+      refusal("teams.hostingOnly"),
+    );
+    await db
+      .update(usersTable)
+      .set({ twoFactorEnabled: true })
+      .where(eq(usersTable.id, STAFF));
+    asHosting();
     await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
     const team = (await staff(() => listInstanceTeams())).find(
       (t) => t.id === TEAM_A,
@@ -156,7 +169,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   });
 
   test("closes with its last App, so its people see nothing; keeping the App keeps it, suspended", async () => {
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await markTeamDeleteWhenEmpty(TEAM_A, true);
     const visible = async () =>
       (await teamsForUser(USER_1)).map((t) => t.id).includes(TEAM_A);
     await staff(() => closeApp("prj_web"));
@@ -176,7 +189,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   test("keeping the last App leaves a team suspended by hand as it was (operator, 2026-12-25)", async () => {
     await sellsPlans();
     await db.delete(appsTable).where(eq(appsTable.id, "prj_other"));
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await markTeamDeleteWhenEmpty(TEAM_A, true);
     await staff(() =>
       suspendTeam(TEAM_A, "unpaid", "https://pay.example.com/a"),
     );
@@ -206,7 +219,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   });
 
   test("an App created while the empty team goes keeps the team, caught by the row lock", async () => {
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await markTeamDeleteWhenEmpty(TEAM_A, true);
     await db.delete(appsTable).where(eq(appsTable.teamId, TEAM_A));
     const { result, raced } = await racing(
       (target) => seedApp(target, { id: "prj_new", slug: "new" }),
@@ -221,7 +234,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
 
   test("goes when its last App is transferred out, like a delete", async () => {
     await alsoBOwnsA();
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await markTeamDeleteWhenEmpty(TEAM_A, true);
     asHosting();
     const move = (id: string) =>
       as(ALSO_B, () => transferAppToTeam(id, TEAM_B));
@@ -253,7 +266,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
 
   test("two people taking the last two Apps out at once: the second is told, and the team stays", async () => {
     await alsoBOwnsA();
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await markTeamDeleteWhenEmpty(TEAM_A, true);
     const outcomes = await Promise.allSettled([
       as(ALSO_B, () => transferAppToTeam("prj_other", TEAM_B)),
       as(USER_1, () => deleteApp("prj_web")),
@@ -265,7 +278,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   });
 
   test("goes with its last App however it is deleted, once the person said so", async () => {
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await markTeamDeleteWhenEmpty(TEAM_A, true);
     asHosting();
     await as(USER_1, () => deleteApp("prj_other", asked));
     assert.equal((await db.select().from(teamsTable)).length, 2);
@@ -280,7 +293,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   });
 
   test("a bulk, folder or project delete of every App asks the same", async () => {
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+    await markTeamDeleteWhenEmpty(TEAM_A, true);
     const both = ["prj_web", "prj_other"];
     const goes = (scope: Parameters<typeof deletingEmptiesTeam>[0]) =>
       as(USER_1, () => deletingEmptiesTeam(scope));
@@ -334,7 +347,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   });
 
   test("closing the last two Apps at once still keeps staff a team", async () => {
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_B, true));
+    await markTeamDeleteWhenEmpty(TEAM_B, true);
     await seedApp(db, { id: "prj_b", slug: "b", teamId: TEAM_B });
     await seedApp(db, { id: "prj_b2", slug: "b2", teamId: TEAM_B });
     const outcomes = await Promise.allSettled([

@@ -32,6 +32,7 @@ import {
   NETWORK_EGRESS_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
 import { recordActivity } from "../activity";
+import { assertHostingProfile } from "../hosting/profile";
 import { teamSmtpOpen } from "../hosting/smtp";
 import { getServerById } from "../servers/roster";
 import { serverAddresses, usualAddresses } from "../servers/addresses";
@@ -171,6 +172,8 @@ export async function setPoolAddress(
   kind: PoolKind | null,
 ): Promise<void> {
   await requireInstanceAdmin();
+  // Taking one out stays open: a standard Deplo could put them in until 1.0.1.
+  if (kind) await assertHostingProfile();
   await storePoolAddress(serverId, rawAddress, kind);
 }
 

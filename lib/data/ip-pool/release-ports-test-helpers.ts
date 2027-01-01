@@ -49,6 +49,7 @@ import {
 import { __resetCooldowns } from "../../notify/cooldown";
 import { insertDomain } from "../app-graph-load";
 import { uniqueAutoDomainName } from "../domains/hostname-claim";
+import { onHosting } from "../../test/on-hosting";
 import { fakeAddressBook } from "./address-book-test-helpers";
 import { setPoolAddress } from "./pool";
 import { assignAddress } from "./assign";
@@ -315,10 +316,12 @@ export const asOwner = <T>(fn: () => Promise<T>) =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
 
 export async function give(address: string): Promise<string> {
-  await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
-  return staff(() =>
-    assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A }),
-  );
+  return onHosting(async () => {
+    await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
+    return staff(() =>
+      assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A }),
+    );
+  });
 }
 
 export async function release(id: string): Promise<void> {
@@ -343,8 +346,10 @@ export async function failedRelease(...slugs: string[]): Promise<string> {
 }
 
 export const giveToB = () =>
-  staff(() =>
-    assignAddress({ serverId: SERVER_1, address: GONE, teamId: TEAM_B }),
+  onHosting(() =>
+    staff(() =>
+      assignAddress({ serverId: SERVER_1, address: GONE, teamId: TEAM_B }),
+    ),
   );
 export const blockedBy = (name: RegExp) => (e: unknown) =>
   (e as { key?: string }).key === "servers.ipPool.portsLeftOn" &&

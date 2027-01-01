@@ -12,6 +12,7 @@ import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
 } from "../servers/addresses";
+import { onHosting } from "../../test/on-hosting";
 import { assignAddressAs } from "./assign";
 import { releaseAddressAs } from "./release";
 import { portBindingFor } from "./binding";
@@ -49,7 +50,7 @@ function onServer(
   return async () => {
     __setAgentAddressesForTest(async () => addresses, outgoing);
     try {
-      await run();
+      await onHosting(run);
     } finally {
       __resetAgentAddressesForTest();
     }

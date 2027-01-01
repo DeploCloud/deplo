@@ -545,9 +545,14 @@ test("network logs are kept a whole number of days, at least one", async () => {
   assert.equal(connects, 0);
 });
 
-test("standard profile: the log days reach no server", async () => {
+test("standard profile: the log days and the host check are refused, and reach no server", async () => {
   setProfile("standard");
-  await staff(() => setNetworkLogDays({ connections: 5, access: 5 }));
+  for (const run of [
+    () => setNetworkLogDays({ connections: 5, access: 5 }),
+    () => auditServerHostReach(SERVER_1),
+  ])
+    await assert.rejects(staff<unknown>(run), refusal("teams.hostingOnly"));
+  assert.deepEqual(await networkLogDays(), { connections: 30, access: 90 });
   assert.equal(connects, 0);
 });
 

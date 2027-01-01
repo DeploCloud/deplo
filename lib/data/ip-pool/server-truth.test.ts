@@ -19,6 +19,7 @@ import { rerouteDatabase } from "../databases/stack";
 import { transferDatabaseToTeam } from "../databases/team-transfer";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { holdKeyedLock } from "../keyed-mutex";
+import { onHosting } from "../../test/on-hosting";
 import { assignAddress } from "./assign";
 import {
   addressBook,
@@ -153,8 +154,10 @@ test("a database in error handed to another team holds the address for everyone 
   await asOwner(() => transferDatabaseToTeam("db_main", TEAM_B));
   await release(gone);
   await assert.rejects(
-    staff(() =>
-      assignAddress({ serverId: SERVER_1, address: GONE, teamId: TEAM_A }),
+    onHosting(() =>
+      staff(() =>
+        assignAddress({ serverId: SERVER_1, address: GONE, teamId: TEAM_A }),
+      ),
     ),
     blockedBy(/^main$/),
   );

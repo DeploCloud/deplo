@@ -30,6 +30,7 @@ import {
   requireCapability,
 } from "../../membership";
 import { recordActivity } from "../activity";
+import { assertHostingProfile } from "../hosting/profile";
 import { withKeyedLock } from "../keyed-mutex";
 import { requireAppCapability } from "../node-access";
 import { serverAddresses } from "../servers/addresses";
@@ -403,6 +404,7 @@ export async function takeAddress(input: {
   address: string;
   appId: string | null;
 }): Promise<string> {
+  await assertHostingProfile();
   const teamId = await requireAddressWriter(input.appId);
   const address = cleanPoolAddress(input.address);
   const { serverId } = input;

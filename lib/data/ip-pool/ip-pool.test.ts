@@ -53,8 +53,10 @@ import {
   teamNetwork,
   writePoolAddress,
 } from "./pool";
+import { onHosting } from "../../test/on-hosting";
 import { assignAddress } from "./assign";
 import { releaseAddress } from "./release";
+import { takeAddress } from "./subnets";
 import { fakeAddressBook } from "./address-book-test-helpers";
 import { prepareDeployNetwork } from "./egress";
 import { portBindingFor, teamNetworksOn } from "./binding";
@@ -142,7 +144,7 @@ beforeEach(async () => {
     ADDRESS_USERS_CAPABILITY,
   ];
   failing = null;
-  delete (globalThis as Record<symbol, unknown>)[PROFILE];
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
   __setDnsResolve4ForTest(async () => []);
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
     truncate table server_ip_addresses, ip_assignments, activities, instance_settings restart identity cascade;
@@ -153,6 +155,9 @@ beforeEach(async () => {
       { id: STAFF, teamId: TEAM_B, role: "member", isInstanceAdmin: true },
     ],
   });
+  await pg.exec(
+    `update users set two_factor_enabled = true where id = '${STAFF}'`,
+  );
   await seedServer(db, SERVER_1, { provisioned: true });
   await seedApp(db, { id: "prj_web", slug: "web", status: "active" });
 });
@@ -163,11 +168,13 @@ const staff = <T>(fn: () => Promise<T>) => as(STAFF, fn, TEAM_B);
 const refusal = (key: string) => (e: unknown) =>
   (e as { key?: string }).key === key;
 
-async function giveTeamA(address = DEDICATED): Promise<string> {
-  await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
-  return staff(() =>
-    assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A }),
-  );
+async function giveTeamA(address = DEDICATED, appId?: string): Promise<string> {
+  return onHosting(async () => {
+    await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
+    return staff(() =>
+      assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A, appId }),
+    );
+  });
 }
 
 describe("the IP pool (DEP-282)", () => {
@@ -206,6 +213,25 @@ describe("the IP pool (DEP-282)", () => {
       "everybody on a shared address goes out from it",
     );
     await staff(() => setPoolAddress(SERVER_1, "203.0.113.10", "shared"));
+  });
+
+  test("a standard Deplo gives no address, and takes back the ones it gave", async () => {
+    const id = await giveTeamA();
+    await staff(() => setPoolAddress(SERVER_1, SECOND, "shared"));
+    (globalThis as Record<symbol, unknown>)[PROFILE] = "standard";
+    const own = { serverId: SERVER_1, address: SECOND };
+    for (const run of [
+      () => staff(() => setPoolAddress(SERVER_1, SECOND, "dedicated")),
+      () => staff(() => assignAddress({ ...own, teamId: TEAM_A })),
+      () => as(USER_1, () => takeAddress({ ...own, appId: null })),
+    ])
+      await assert.rejects(run, refusal("teams.hostingOnly"));
+    await staff(() => releaseAddress(id));
+    for (const address of [DEDICATED, SECOND])
+      await staff(() => setPoolAddress(SERVER_1, address, null));
+    assert.ok(
+      (await staff(() => serverAddressPool(SERVER_1))).every((a) => !a.kind),
+    );
   });
 
   test("a private address somebody has is not called missing, a public one is", async () => {
@@ -544,6 +570,7 @@ describe("the IP pool (DEP-282)", () => {
   });
 
   test("ports follow the team's address, and an App's own address wins", async () => {
+    (globalThis as Record<symbol, unknown>)[PROFILE] = "standard";
     const web = { id: "prj_web", teamId: TEAM_A, serverId: SERVER_1 };
     assert.equal(await portBindingFor(web), undefined, "no address, no change");
     await giveTeamA(V6);
@@ -555,15 +582,7 @@ describe("the IP pool (DEP-282)", () => {
       drop: true,
       released: [],
     });
-    await staff(() => setPoolAddress(SERVER_1, DEDICATED, "dedicated"));
-    await staff(() =>
-      assignAddress({
-        serverId: SERVER_1,
-        address: DEDICATED,
-        teamId: TEAM_A,
-        appId: "prj_web",
-      }),
-    );
+    await giveTeamA(DEDICATED, "prj_web");
     assert.equal((await portBindingFor(web))?.address, DEDICATED);
   });
 
@@ -582,6 +601,7 @@ describe("the IP pool (DEP-282)", () => {
         address,
         protocol,
       });
+    (globalThis as Record<symbol, unknown>)[PROFILE] = "standard";
     assert.equal(await claimed(DEDICATED, "tcp"), true);
     assert.equal(
       await claimed(DEDICATED, "udp"),

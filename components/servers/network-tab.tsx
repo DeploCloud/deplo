@@ -161,7 +161,7 @@ export function NetworkTab({
                 <Select
                   value={a.kind ?? NONE}
                   onValueChange={(v) => void setKind(a.address, v)}
-                  disabled={busy || Boolean(a.holder)}
+                  disabled={busy || Boolean(a.holder) || (!hosting && !a.kind)}
                 >
                   <SelectTrigger
                     className="min-w-0 flex-1 sm:w-40 sm:flex-none"
@@ -174,7 +174,10 @@ export function NetworkTab({
                       <SelectItem
                         key={k}
                         value={k}
-                        disabled={k === "dedicated" && a.usual}
+                        disabled={
+                          k !== NONE &&
+                          (!hosting || (k === "dedicated" && a.usual))
+                        }
                       >
                         {t(`kind.${k}`)}
                       </SelectItem>
@@ -210,6 +213,7 @@ export function NetworkTab({
                       }}
                     />
                   ) : (
+                    hosting &&
                     a.kind === "dedicated" && (
                       <Button
                         variant="outline"
@@ -225,29 +229,31 @@ export function NetworkTab({
             </div>
           ))
         )}
-        <form
-          className="flex flex-wrap gap-2 p-4 sm:px-5"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (await setKind(adding.trim(), "dedicated")) setAdding("");
-          }}
-        >
-          <Input
-            value={adding}
-            onChange={(e) => setAdding(e.target.value)}
-            placeholder="203.0.113.10"
-            aria-label={t("addLabel")}
-            className="min-w-0 flex-1 font-mono"
-          />
-          <Button
-            type="submit"
-            variant="outline"
-            className="sm:w-44"
-            disabled={busy || !adding.trim()}
+        {hosting && (
+          <form
+            className="flex flex-wrap gap-2 p-4 sm:px-5"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (await setKind(adding.trim(), "dedicated")) setAdding("");
+            }}
           >
-            {t("add")}
-          </Button>
-        </form>
+            <Input
+              value={adding}
+              onChange={(e) => setAdding(e.target.value)}
+              placeholder="203.0.113.10"
+              aria-label={t("addLabel")}
+              className="min-w-0 flex-1 font-mono"
+            />
+            <Button
+              type="submit"
+              variant="outline"
+              className="sm:w-44"
+              disabled={busy || !adding.trim()}
+            >
+              {t("add")}
+            </Button>
+          </form>
+        )}
       </SettingCard>
 
       <SettingCard title={t("historyTitle")}>

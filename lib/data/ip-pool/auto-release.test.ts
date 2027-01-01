@@ -27,6 +27,7 @@ import { drainTeardowns } from "../teardown-queue";
 import { purgeTeam } from "../teams/delete";
 import { wildcardEmbeddedIp } from "../../deploy/domains";
 import { rerouteApp } from "../../deploy/build/reroute";
+import { onHosting } from "../../test/on-hosting";
 import { assignAddress } from "./assign";
 import { setPoolAddress } from "./pool";
 import {
@@ -69,14 +70,20 @@ const hosting = () => {
 };
 
 async function giveApp(appId: string, address = GONE): Promise<string> {
-  await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
-  return staff(() =>
-    assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A, appId }),
+  await onHosting(() =>
+    staff(() => setPoolAddress(SERVER_1, address, "dedicated")),
+  );
+  return onHosting(() =>
+    staff(() =>
+      assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A, appId }),
+    ),
   );
 }
 
 const giveTo = (teamId: string, address = GONE) =>
-  staff(() => assignAddress({ serverId: SERVER_1, address, teamId }));
+  onHosting(() =>
+    staff(() => assignAddress({ serverId: SERVER_1, address, teamId })),
+  );
 
 /** The owner of team A joins team B, so it can hand things over. */
 async function joinB(): Promise<void> {
@@ -183,9 +190,13 @@ test("the address of a deleted App waits while its container is still up", async
 
 test("a server that goes takes its assignments with it", async () => {
   await seedServer(db, SERVER_2, { provisioned: true });
-  await staff(() => setPoolAddress(SERVER_2, LEFT, "dedicated"));
-  const there = await staff(() =>
-    assignAddress({ serverId: SERVER_2, address: LEFT, teamId: TEAM_A }),
+  await onHosting(() =>
+    staff(() => setPoolAddress(SERVER_2, LEFT, "dedicated")),
+  );
+  const there = await onHosting(() =>
+    staff(() =>
+      assignAddress({ serverId: SERVER_2, address: LEFT, teamId: TEAM_A }),
+    ),
   );
   const here = await give(GONE);
   await staff(() => removeServer(SERVER_2));
@@ -221,7 +232,9 @@ test("the generated name of a transferred App leaves the old team's address", as
     return wildcardEmbeddedIp(d!.name);
   };
   assert.equal(await address(), GONE);
-  await staff(() => setPoolAddress(SERVER_1, LEFT, "dedicated"));
+  await onHosting(() =>
+    staff(() => setPoolAddress(SERVER_1, LEFT, "dedicated")),
+  );
   await giveTo(TEAM_B, LEFT);
   await asOwner(() => transferAppToTeam("prj_web", TEAM_B));
   assert.equal(await address(), LEFT);
@@ -315,7 +328,9 @@ test("a public database handed to another team stops naming the old team's addre
   hosting();
   await joinB();
   await give(GONE);
-  await staff(() => setPoolAddress(SERVER_1, LEFT, "dedicated"));
+  await onHosting(() =>
+    staff(() => setPoolAddress(SERVER_1, LEFT, "dedicated")),
+  );
   await giveTo(TEAM_B, LEFT);
   await asOwner(() => transferDatabaseToTeam("db_main", TEAM_B));
   assert.deepEqual(await connection(), [LEFT, "25432"]);

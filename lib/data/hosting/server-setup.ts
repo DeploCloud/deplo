@@ -27,7 +27,7 @@ import { serverTeamIds } from "../ip-pool/binding";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById, listAllServers } from "../servers/roster";
-import { isHostingProfile } from "./profile";
+import { assertHostingProfile, isHostingProfile } from "./profile";
 import { sendTeamSmtp } from "./smtp";
 import { serversRefusedForSharedUserIds } from "./userns";
 
@@ -136,6 +136,7 @@ export async function setNetworkLogDays(
   input: Partial<NetworkLogDays>,
 ): Promise<NetworkLogDaysChange> {
   await requireInstanceAdmin();
+  await assertHostingProfile();
   const teamId = await requireActiveTeamId();
   return writeNetworkLogDays(input, { actor: await actorName(), teamId });
 }
@@ -277,6 +278,7 @@ export async function auditServerHostReach(
   serverId: string,
 ): Promise<HostAuditDTO> {
   await requireInstanceAdmin();
+  await assertHostingProfile();
   if (!(await getServerById(serverId))) throw userError("apps.server.notFound");
   const conn = await connectAgent(serverId);
   try {

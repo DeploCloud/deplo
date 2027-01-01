@@ -4928,12 +4928,12 @@ type Mutation {
   ): AppPreview
 
   """
-  Beta: give a dedicated address to a team, or to one of its Apps. Its Apps leave from it at once and publish ports on it at their next deploy.
+  Beta: give a dedicated address to a team, or to one of its Apps. Its Apps leave from it at once and publish ports on it at their next deploy. Refused on a standard Deplo.
   """
   assignAddress(address: String!, appId: ID, serverId: ID!, teamId: ID!): ID
 
   """
-  Beta: check now what a customer's container on this server can reach of the server itself.
+  Beta: check now what a customer's container on this server can reach of the server itself. Refused on a standard Deplo.
   """
   auditServerHostReach(serverId: ID!): HostAudit
 
@@ -6112,7 +6112,7 @@ type Mutation {
   setMyLocale(locale: Locale): Boolean
 
   """
-  Beta: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity.
+  Beta: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity. Refused on a standard Deplo.
   """
   setNetworkLogDays(access: Int, connections: Int): NetworkLogDaysChange
 
@@ -6132,7 +6132,7 @@ type Mutation {
   setPanelUrl(url: String): InstanceSettings
 
   """
-  Beta: put a server's address in the pool as a kind, or take it out (kind null).
+  Beta: put a server's address in the pool as a kind, or take it out (kind null). A standard Deplo only takes out.
   """
   setPoolAddress(address: String!, kind: IpPoolKind, serverId: ID!): Boolean
 
@@ -6216,7 +6216,7 @@ type Mutation {
   setTeamClosureGraceDays(days: Int!): Int
 
   """
-  Beta: delete the team with its last App, as for a team made for its Apps alone.
+  Beta: delete the team with its last App, as for a team made for its Apps alone. A standard Deplo only turns it off.
   """
   setTeamDeleteWhenEmpty(on: Boolean!, teamId: ID!): Boolean
 
@@ -6348,7 +6348,7 @@ type Mutation {
   switchTeam(teamId: ID!): Boolean
 
   """
-  Beta: use an address of a subnet that is the active team's own, for one App or for the whole team (no appId).
+  Beta: use an address of a subnet that is the active team's own, for one App or for the whole team (no appId). Refused on a standard Deplo.
   """
   takeAddress(address: String!, appId: ID, serverId: ID!): ID
 

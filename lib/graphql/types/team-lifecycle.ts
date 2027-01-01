@@ -287,7 +287,7 @@ builder.mutationFields((t) => ({
   setTeamDeleteWhenEmpty: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: delete the team with its last App, as for a team made for its Apps alone.",
+      "Beta: delete the team with its last App, as for a team made for its Apps alone. A standard Deplo only turns it off.",
     args: {
       teamId: t.arg.id({ required: true }),
       on: t.arg.boolean({ required: true }),

@@ -489,7 +489,7 @@ builder.mutationFields((t) => ({
     type: HostAuditRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: check now what a customer's container on this server can reach of the server itself.",
+      "Beta: check now what a customer's container on this server can reach of the server itself. Refused on a standard Deplo.",
     args: { serverId: t.arg.id({ required: true }) },
     resolve: (_r, { serverId }) => auditServerHostReach(String(serverId)),
   }),
@@ -497,7 +497,7 @@ builder.mutationFields((t) => ({
     type: NetworkLogDaysRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity.",
+      "Beta: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity. Refused on a standard Deplo.",
     args: { connections: t.arg.int(), access: t.arg.int() },
     resolve: (_r, { connections, access }) =>
       setNetworkLogDays({
@@ -508,7 +508,7 @@ builder.mutationFields((t) => ({
   setPoolAddress: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: put a server's address in the pool as a kind, or take it out (kind null).",
+      "Beta: put a server's address in the pool as a kind, or take it out (kind null). A standard Deplo only takes out.",
     args: {
       serverId: t.arg.id({ required: true }),
       address: t.arg.string({ required: true }),
@@ -526,7 +526,7 @@ builder.mutationFields((t) => ({
   assignAddress: t.id({
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: give a dedicated address to a team, or to one of its Apps. Its Apps leave from it at once and publish ports on it at their next deploy.",
+      "Beta: give a dedicated address to a team, or to one of its Apps. Its Apps leave from it at once and publish ports on it at their next deploy. Refused on a standard Deplo.",
     args: {
       serverId: t.arg.id({ required: true }),
       address: t.arg.string({ required: true }),
@@ -544,7 +544,7 @@ builder.mutationFields((t) => ({
   takeAddress: t.id({
     authScopes: { loggedIn: true },
     description:
-      "Beta: use an address of a subnet that is the active team's own, for one App or for the whole team (no appId).",
+      "Beta: use an address of a subnet that is the active team's own, for one App or for the whole team (no appId). Refused on a standard Deplo.",
     args: {
       serverId: t.arg.id({ required: true }),
       address: t.arg.string({ required: true }),

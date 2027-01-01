@@ -23,7 +23,7 @@ import {
   runDueAppClosures,
   scheduleAppClosure,
 } from "./app-suspension";
-import { setTeamDeleteWhenEmpty } from "./empty-team";
+import { markTeamDeleteWhenEmpty } from "./empty-team";
 import { listInstanceTeamApps } from "./list";
 import { runLifecycleSweep } from "./sweep";
 import {
@@ -245,7 +245,7 @@ describe("closing one App (DEP-279)", () => {
   });
 
   test("staff cannot close the last App of the only team they are in", async () => {
-    await staff(() => setTeamDeleteWhenEmpty(TEAM_B, true));
+    await markTeamDeleteWhenEmpty(TEAM_B, true);
     await seedApp(db, { id: "prj_b", slug: "b", teamId: TEAM_B });
     await assert.rejects(
       staff(() => closeApp("prj_b")),
@@ -263,7 +263,7 @@ describe("closing one App (DEP-279)", () => {
 });
 
 test("an App born while its team was about to close keeps the team", async () => {
-  await staff(() => setTeamDeleteWhenEmpty(TEAM_B, true));
+  await markTeamDeleteWhenEmpty(TEAM_B, true);
   await seedApp(db, { id: "prj_b", slug: "b", teamId: TEAM_B });
   let born: Promise<void> | undefined;
   await scheduleAppClosure("prj_b", {
@@ -286,7 +286,7 @@ test("an App born while its team was about to close keeps the team", async () =>
 });
 
 test("the last live App closed at once leaves the closing ones their days", async () => {
-  await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
+  await markTeamDeleteWhenEmpty(TEAM_A, true);
   const kept = await scheduleAppClosure("prj_web", { actor: "x" });
   await scheduleAppClosure("prj_other", { actor: "x", graceDays: 0 });
   await runLifecycleSweep(later(1));

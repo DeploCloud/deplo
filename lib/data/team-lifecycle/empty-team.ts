@@ -27,7 +27,7 @@ import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { instanceOwnerUserId } from "../instance-owner";
 import { purgeTeam } from "../teams/delete";
-import { isHostingProfile } from "../hosting/profile";
+import { assertHostingProfile, isHostingProfile } from "../hosting/profile";
 import { lifecycleLock } from "./suspension";
 
 /** Staff: whether a team goes with its last App. Never the team's own setting. */
@@ -36,6 +36,7 @@ export async function setTeamDeleteWhenEmpty(
   on: boolean,
 ): Promise<boolean> {
   await requireInstanceAdmin();
+  if (on) await assertHostingProfile();
   await markTeamDeleteWhenEmpty(teamId, on);
   await recordActivity(
     "instance",
