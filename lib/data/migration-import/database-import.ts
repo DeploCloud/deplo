@@ -375,12 +375,10 @@ export async function importDatabaseService(
       }),
     );
 
-  notes.push(
-    reportText("database.emptyUntilCopy", {
-      host: created.host,
-      oldHost: row.appName ?? svc.id,
-    }),
-  );
+  const oldHost = row.appName ?? svc.id;
+  if (oldHost !== created.host)
+    notes.push(reportText("database.renamed", { host: created.host, oldHost }));
+  notes.push(reportText("database.emptyUntilCopy"));
   await report.notes(
     svc.kind,
     name,

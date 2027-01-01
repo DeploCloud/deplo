@@ -278,7 +278,8 @@
       "commandRefused": "Its start command did not come across: {error}. Set it under Settings, Advanced.",
       "filesRefused": "The database's config files did not come across: {error}. Add them under Settings, Advanced.",
       "portMoved": "Published on port {port} instead of {oldPort}. Update the connection strings that use the old port.",
-      "emptyUntilCopy": "It is empty until its data is copied, a moment from now in this same import. It answers as \"{host}\" and not \"{oldHost}\", so update the connection strings."
+      "renamed": "It answers as \"{host}\" and not \"{oldHost}\", so update the connection strings.",
+      "emptyUntilCopy": "It is empty until its data is copied, a moment from now in this same import."
     },
     "domain": {
       "noScheme": "{panel} saved {host} without http:// or https://, so it stays on plain http, as it answered there. Add a certificate under Domains to serve it over https.",

@@ -278,7 +278,8 @@
       "commandRefused": "O comando de início não foi trazido: {error}. Defina-o em Configurações, Avançado.",
       "filesRefused": "Os arquivos de configuração do banco de dados não foram trazidos: {error}. Adicione-os em Configurações, Avançado.",
       "portMoved": "Publicado na porta {port} em vez da {oldPort}. Atualize as strings de conexão que usam a porta antiga.",
-      "emptyUntilCopy": "Ele fica vazio até os dados serem copiados, daqui a pouco nesta mesma importação. Ele responde como “{host}” e não “{oldHost}”, então atualize as strings de conexão."
+      "renamed": "Ele responde como “{host}” e não “{oldHost}”, então atualize as strings de conexão.",
+      "emptyUntilCopy": "Ele fica vazio até os dados serem copiados, daqui a pouco nesta mesma importação."
     },
     "domain": {
       "noScheme": "{panel} guardava {host} sem http:// nem https://, então ele continua em HTTP sem criptografia, como respondia lá. Adicione um certificado em Domínios para servi-lo em HTTPS.",

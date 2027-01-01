@@ -278,7 +278,8 @@
       "commandRefused": "Der Startbefehl wurde nicht übernommen: {error}. Lege ihn unter Einstellungen, Erweitert fest.",
       "filesRefused": "Die Konfigurationsdateien der Datenbank wurden nicht übernommen: {error}. Füge sie unter Einstellungen, Erweitert hinzu.",
       "portMoved": "Auf Port {port} statt {oldPort} veröffentlicht. Aktualisiere die Verbindungsstrings, die den alten Port nutzen.",
-      "emptyUntilCopy": "Sie ist leer, bis ihre Daten kopiert sind, gleich in diesem Import. Sie antwortet als „{host}“ und nicht als „{oldHost}“, aktualisiere also die Verbindungsstrings."
+      "renamed": "Sie antwortet als „{host}“ und nicht als „{oldHost}“, aktualisiere also die Verbindungsstrings.",
+      "emptyUntilCopy": "Sie ist leer, bis ihre Daten kopiert sind, gleich in diesem Import."
     },
     "domain": {
       "noScheme": "{panel} hat {host} ohne http:// oder https:// gespeichert, deshalb bleibt es wie dort bei unverschlüsseltem HTTP. Füge unter Domains ein Zertifikat hinzu, um es über HTTPS auszuliefern.",

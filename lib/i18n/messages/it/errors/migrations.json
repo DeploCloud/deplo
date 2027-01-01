@@ -278,7 +278,8 @@
       "commandRefused": "Il comando di avvio non è stato portato qui: {error}. Impostalo in Impostazioni, Avanzate.",
       "filesRefused": "I file di configurazione del database non sono stati portati qui: {error}. Aggiungili in Impostazioni, Avanzate.",
       "portMoved": "Pubblicato sulla porta {port} invece che sulla {oldPort}. Aggiorna le stringhe di connessione che usano la vecchia porta.",
-      "emptyUntilCopy": "È vuoto finché i suoi dati non vengono copiati, tra poco in questa stessa importazione. Risponde come “{host}” e non “{oldHost}”, quindi aggiorna le stringhe di connessione."
+      "renamed": "Risponde come “{host}” e non “{oldHost}”, quindi aggiorna le stringhe di connessione.",
+      "emptyUntilCopy": "È vuoto finché i suoi dati non vengono copiati, tra poco in questa stessa importazione."
     },
     "domain": {
       "noScheme": "{panel} salvava {host} senza http:// o https://, quindi resta su HTTP non cifrato, come rispondeva lì. Aggiungi un certificato in Domini per servirlo in HTTPS.",

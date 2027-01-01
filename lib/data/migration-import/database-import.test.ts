@@ -59,6 +59,29 @@ test("a database keeps the host port it published on Dokploy", async () => {
   assert.ok(row!.connectionStringEnc.length > 0);
 });
 
+test("the report tells to update the connection strings only when the host name changed", async () => {
+  await provisionServer1(db);
+  let runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await importProject(runId, "dok-prj-blink");
+  await settleProvisioning(db);
+  assert.match(
+    await notesOf(runId),
+    /answers as "db-blink-db" and not "blink-db-abc"/,
+  );
+
+  await resetMigrationHarness(db);
+  await provisionServer1(db);
+  Object.assign(source.fixtures["postgres.one"] as object, {
+    appName: "db-blink-db",
+  });
+  runId = await asOwner(() => beginMigration({ url: URL_BASE }));
+  await importProject(runId, "dok-prj-blink");
+  await settleProvisioning(db);
+  const notes = await notesOf(runId);
+  assert.match(notes, /It is empty until its data is copied/);
+  assert.doesNotMatch(notes, /answers as/);
+});
+
 test("a database is renamed whether the app named it by host or by id", async () => {
   await provisionServer1(db);
   const runId = await asOwner(() => beginMigration({ url: URL_BASE }));

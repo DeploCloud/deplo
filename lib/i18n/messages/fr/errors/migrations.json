@@ -278,7 +278,8 @@
       "commandRefused": "Sa commande de démarrage n'a pas été transférée : {error}. Définissez-la sous Paramètres, Avancé.",
       "filesRefused": "Les fichiers de configuration de la base de données n'ont pas été transférés : {error}. Ajoutez-les sous Paramètres, Avancé.",
       "portMoved": "Publiée sur le port {port} au lieu du {oldPort}. Mettez à jour les chaînes de connexion qui utilisent l'ancien port.",
-      "emptyUntilCopy": "Elle est vide jusqu'à la copie de ses données, dans un instant pendant cette même importation. Elle répond sous le nom « {host} » et non « {oldHost} » : mettez à jour les chaînes de connexion."
+      "renamed": "Elle répond sous le nom « {host} » et non « {oldHost} » : mettez à jour les chaînes de connexion.",
+      "emptyUntilCopy": "Elle est vide jusqu'à la copie de ses données, dans un instant pendant cette même importation."
     },
     "domain": {
       "noScheme": "{panel} enregistrait {host} sans http:// ni https://, il reste donc en HTTP non chiffré, comme là-bas. Ajoutez un certificat sous Domaines pour le servir en HTTPS.",
