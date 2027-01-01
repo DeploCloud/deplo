@@ -5,7 +5,7 @@ import { hostname } from "node:os";
 
 import { and, eq, inArray, ne, notExists, or, sql } from "drizzle-orm";
 
-import { getDb } from "../../db/client";
+import { getDb, type DbTx } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import { backupRuns as backupRunsTable } from "../../db/schema/control-plane/backups";
 import { databases as databasesTable } from "../../db/schema/control-plane/databases";
@@ -156,6 +156,16 @@ function added(
   };
 }
 
+/** False for a team deleted while it was measured: its rows would hang on nothing. Held until the transaction ends. */
+async function keepTeam(tx: DbTx, teamId: string): Promise<boolean> {
+  const [team] = await tx
+    .select({ id: teamsTable.id })
+    .from(teamsTable)
+    .where(eq(teamsTable.id, teamId))
+    .for("key share");
+  return !!team;
+}
+
 async function recordServerUsage(
   teamId: string,
   serverId: string,
@@ -165,6 +175,7 @@ async function recordServerUsage(
 ): Promise<void> {
   if (diskBytes === undefined && !t) return;
   await getDb().transaction(async (tx) => {
+    if (!(await keepTeam(tx, teamId))) return;
     const [prev] = await tx
       .select()
       .from(teamServerUsage)
@@ -270,6 +281,7 @@ async function recordWorkloadUsage(
   }
   if (!rows.length) return;
   await getDb().transaction(async (tx) => {
+    if (!(await keepTeam(tx, teamId))) return;
     if (months.length)
       await tx
         .insert(workloadTraffic)
@@ -414,13 +426,8 @@ async function recordWorkloads(
           inArray(teamWorkloadUsage.workloadId, ids),
         ),
       );
-    // Deleted while this was measured: its row would hang on nothing.
-    const [team] = await tx
-      .select({ id: teamsTable.id })
-      .from(teamsTable)
-      .where(eq(teamsTable.id, teamId))
-      .for("key share");
-    if (team && rows.length) await tx.insert(teamWorkloadUsage).values(rows);
+    if (rows.length && (await keepTeam(tx, teamId)))
+      await tx.insert(teamWorkloadUsage).values(rows);
   });
 }
 

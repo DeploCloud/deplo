@@ -1,4 +1,4 @@
-import { test, before, after, beforeEach, afterEach } from "node:test";
+import { test, before, after, beforeEach, afterEach, mock } from "node:test";
 import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
@@ -15,6 +15,7 @@ import {
   workloadTraffic,
 } from "../../db/schema/control-plane/quotas";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
+import { teams as teamsTable } from "../../db/schema/control-plane/identity";
 import { __setAgentConnectorForTest } from "../../infra/agent-client/connect";
 import type { AgentConnection } from "../../infra/agent-client/connection";
 import { VOLUME_USAGE_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
@@ -74,6 +75,8 @@ type Counter = { bytesIn: number; bytesOut: number; counterId: string };
 /** What each server's agent has counted, by App or database. */
 let perApp: Record<string, Record<string, Counter>> = {};
 let offline: string[] = [];
+/** Runs while the server is being measured. */
+let meanwhile: () => Promise<unknown> = async () => {};
 
 before(async () => {
   ({ db, pg } = await makeTestDb());
@@ -99,6 +102,7 @@ before(async () => {
         })),
       volumeUsage: async (names: string[]) => {
         if (diskFails) throw new Error("disk");
+        await meanwhile();
         return new Map(names.map((n) => [n, sizes[n] ?? 0]));
       },
       close() {},
@@ -131,6 +135,7 @@ beforeEach(async () => {
   perApp = {};
   offline = [];
   diskFails = false;
+  meanwhile = async () => {};
   clearContainerHistory();
   await pg.exec(`${TRUNCATE_BACKUPS}
     ${TRUNCATE_PROJECT_GRAPH}
@@ -604,6 +609,23 @@ test("a deleted App is no longer asked for, and one that changes team starts fro
   );
   await assert.rejects(usageOf("prj_web", later(3)), { key: "apps.notFound" });
   await assert.rejects(usageOf("prj_b", later(3)), { key: "apps.notFound" });
+});
+
+test("a team deleted while it is measured leaves no row and no error", async () => {
+  capabilities = PER_APP;
+  await quota({ diskGb: 100 });
+  perApp = { srv_1: { prj_web: at(0, 0), db_pg: at(0, 0, "d1") } };
+  sizes = { [APP_VOLUME]: GIB };
+  const warn = mock.method(console, "warn", () => {});
+  meanwhile = () => db.delete(teamsTable).where(eq(teamsTable.id, TEAM_A));
+  await sampleTeamUsage(T0);
+  warn.mock.restore();
+  assert.deepEqual(
+    warn.mock.calls.map((c) => String(c.arguments[1])),
+    [],
+  );
+  for (const table of [teamServerUsage, workloadTraffic, workloadServerUsage])
+    assert.equal(await db.$count(table), 0);
 });
 
 test("an App nothing measured says null, never 0", async () => {
