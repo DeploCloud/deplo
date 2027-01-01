@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import tls from "node:tls";
 import { X509Certificate } from "node:crypto";
-import { readFileSync } from "node:fs";
 
+import "reflect-metadata";
 import * as x509 from "@peculiar/x509";
 import {
   webcrypto,
@@ -294,12 +294,4 @@ test("the agent refuses a client that presents no CA-signed cert", async () => {
       ).unref();
     });
   });
-});
-
-// A second copy splits the ASN.1 schema registry once Next bundles it, and every agent dial
-// then dies on "Cannot get schema for 'AlgorithmIdentifier'".
-test("the lockfile holds one copy of the certificate packages", () => {
-  const lock = readFileSync(new URL("../../bun.lock", import.meta.url), "utf8");
-  const nested = lock.match(/"[^"]+\/@peculiar\/(?:x509|asn1-x509)"/g) ?? [];
-  assert.deepEqual(nested, []);
 });

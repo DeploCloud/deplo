@@ -21,8 +21,8 @@ test("the lockfile holds one copy of sharp and source-map-js", () => {
   assert.deepEqual(nested, []);
 });
 
-// Passkeys still pull @peculiar/x509 1.x. A second major shares its tsyringe container and
-// agent certificates stop issuing once both are loaded, which an isolated test never sees.
+// Passkeys still ask for @peculiar/x509 1.x, so an override holds them on ours. A second major
+// shares its tsyringe container, and agent certificates stop issuing once both are loaded.
 test("the lockfile holds one copy of @peculiar/x509", () => {
   const nested = lockfile().match(/"[^"]+\/@peculiar\/x509"/g) ?? [];
   assert.deepEqual(nested, []);

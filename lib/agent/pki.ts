@@ -1,5 +1,7 @@
 import "server-only";
 
+// @peculiar/x509 3 no longer loads it, and throws at import without it.
+import "reflect-metadata";
 import * as x509 from "@peculiar/x509";
 import {
   webcrypto,

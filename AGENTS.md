@@ -227,7 +227,7 @@ file**; widening an allowlist there is a decision to state in the commit, never 
   `typegen` emits them without a build and needs no environment. Run it before `tsc` in a clean
   tree too.
   `docker-image.yml` is separate and still fires only on a `v*` tag.
-- **`overrides` in `package.json` are pins with a reason, never preferences.** Two (the file
+- **`overrides` in `package.json` are pins with a reason, never preferences.** Three (the file
   is the list; this is why each one is there):
   - **Security**: `esbuild` - a transitive that still pulls an older, flagged copy into the tree
     when the entry goes (`drizzle-kit` and `tsx` both do). The three `@graphql-tools/*` pins went
@@ -237,6 +237,9 @@ file**; widening an allowlist there is a decision to state in the commit, never 
   - **Functional**: `graphql` (`^17.0.2`). The `@escape.tech/graphql-armor-*` packages still
     nest a 16 when it goes. Two copies of `graphql` and Pothos and yoga stop recognising each
     other's types.
+  - **Functional**: `@peculiar/x509` (`^3.1.1`). `@simplewebauthn/server` 13 (passkeys) asks for
+    1.x, and two majors share one `tsyringe` container: agent certificates stop issuing. It goes
+    when the passkey plugin moves to the major `lib/agent/pki.ts` uses.
   - **Dedupe is now a TEST, not a pin.** The three `@codemirror/*` overrides went in September
     2026 once the tree deduped on its own, and `sharp` + `source-map-js` followed on 8 Oct 2026
     with the bump to `next@16.3.8`; `tests/lockfile-single-copy.test.ts` fails if a second copy comes
