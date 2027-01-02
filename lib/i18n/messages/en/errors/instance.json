@@ -112,7 +112,7 @@
     "busy": "The extension has too much to do right now. Try again in a moment.",
     "off": "The extension is turned off or no longer installed.",
     "betaInUse": "Uninstall every extension first: they need this on.",
-    "betaProfile": "The hosting extension is part of this instance and needs this on."
+    "betaProfile": "The Origin extension is part of this instance and needs this on."
   },
   "betaOff": "{label} is a beta feature, and it is off. An instance admin turns it on in Settings → Platform.",
   "networkLogDays": "Keep network logs for a whole number of days, at least 1.",

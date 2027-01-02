@@ -18,7 +18,7 @@
     "extensionUpdatedAdding": "Estensione {name} aggiornata dalla {from} alla {version}. Ora può usare anche: {permissions}",
     "extensionUploadReplaced": "Estensione caricata {old} {from} sostituita con {name} {version}, firmata da DeploCloud. Impostazioni e permessi ripartono da zero.",
     "extensionSignerReplaced": "Estensione {name} {from} sostituita con la {version}: {brand} non accetta la firma della {from}.",
-    "extensionNotSetUp": "Impossibile configurare l'estensione Hosting: {error}",
+    "extensionNotSetUp": "Impossibile configurare l'estensione Origin: {error}",
     "extensionSettingsChanged": "Impostazioni dell'estensione {name} modificate",
     "extensionDestinationApproved": "L'estensione {name} ora può inviare richieste a {origin}",
     "extensionDestinationApprovedPrivate": "L'estensione {name} ora può inviare richieste a {origin}, indirizzi privati compresi",

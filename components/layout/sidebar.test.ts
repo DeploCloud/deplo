@@ -17,7 +17,7 @@ import { SidebarProvider } from "./sidebar-state";
 
 const HOSTING = "/extensions/hosting";
 const pages = [{ path: "/", title: "Overview", href: HOSTING, iconUrl: null }];
-const hosting = { installationId: "inst_1", slug: "hosting", name: "Hosting" };
+const hosting = { installationId: "inst_1", slug: "hosting", name: "Origin" };
 
 const settingsLinks = (pathname: string, teamHref: string) => {
   const area = {
@@ -45,7 +45,7 @@ const settingsLinks = (pathname: string, teamHref: string) => {
   return html.match(/href="[^"]*\/settings"/g)?.length ?? 0;
 };
 
-test("Hosting's own menu leads to Settings, so the footer does not repeat it", () => {
+test("Origin's own menu leads to Settings, so the footer does not repeat it", () => {
   assert.equal(settingsLinks("/acme", ""), 1);
   assert.equal(settingsLinks(HOSTING, "/acme"), 1);
 });

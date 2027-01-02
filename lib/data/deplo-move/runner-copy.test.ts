@@ -535,7 +535,7 @@ test("files an earlier move left of another version are copied again", async () 
   );
 });
 
-const HOSTING = { slug: "hosting", name: "Hosting", profile: "hosting" };
+const HOSTING = { slug: "hosting", name: "Origin", profile: "hosting" };
 const hostingFiles = () =>
   join(process.env.DEPLO_DATA_DIR!, "extensions", "ext_host");
 
@@ -576,7 +576,7 @@ async function hostingMove<T>(
   }
 }
 
-test("a Deplo that started paused sets up its hosting extension once the copy lands", async () => {
+test("a Deplo that started paused sets up its Origin extension once the copy lands", async () => {
   const github = fakeReleases();
   try {
     await hostingMove(async (key) => {

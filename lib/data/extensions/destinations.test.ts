@@ -378,7 +378,7 @@ test("every door asks for the extension's own badge", async () => {
 test("the approved addresses go with the extension's data", async () => {
   await approve(BILLING);
   assert.ok((await keptData()).has(SLUG));
-  await deleteKeptData(SLUG, "Hosting");
+  await deleteKeptData(SLUG, "Origin");
   assert.deepEqual(await db.select().from(extensionDestinations), []);
   assert.ok(!(await keptData()).has(SLUG));
 });

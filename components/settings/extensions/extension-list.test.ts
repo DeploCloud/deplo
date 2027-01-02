@@ -110,7 +110,7 @@ test("a row says what it is, who made it and how it is doing, and leads to its p
       {
         ...uptime,
         id: "ext_3",
-        name: "Hosting",
+        name: "Origin",
         verified: true,
         origin: "profile",
         signedBy: "development",
@@ -536,13 +536,13 @@ test("an extension that contacts approved addresses lists them, and says where t
         createElement(
           TooltipProvider,
           null,
-          createElement(ApprovedAddresses, { name: "Hosting", addresses }),
+          createElement(ApprovedAddresses, { name: "Origin", addresses }),
         ),
       ),
     );
   const none = show([]);
-  assert.match(none, /Addresses Hosting can contact/);
-  assert.match(none, /None yet\. You add them on the pages of Hosting\./);
+  assert.match(none, /Addresses Origin can contact/);
+  assert.match(none, /None yet\. You add them on the pages of Origin\./);
   const some = show([{ origin: "https://billing.example.com", private: true }]);
   assert.match(some, /https:\/\/billing\.example\.com/);
   assert.match(some, /Private address/);

@@ -295,7 +295,7 @@ export async function register(): Promise<void> {
       // Not awaited: it may have to be downloaded.
       void reconcileProfileExtension();
     } catch (e) {
-      console.error("[deplo] the hosting extension could not be set up:", e);
+      console.error("[deplo] the Origin extension could not be set up:", e);
     }
   try {
     const { startExtensionScheduler } =

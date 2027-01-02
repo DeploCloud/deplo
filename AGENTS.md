@@ -170,7 +170,8 @@ file**; widening an allowlist there is a decision to state in the commit, never 
     `lib/agent/*`: mTLS PKI + generated ts-proto stubs.
   - `lib/db/*`: Drizzle client + `schema/` (`control-plane`, `auth`, `scheduler`, `columns`).
   - `lib/templates/*`: the template catalog client · `lib/instrumentation/` - what boot runs.
-- **The Hosting extension has its own repo**, [`DeploCloud/extension-hosting`](https://github.com/DeploCloud/extension-hosting).
+- **Origin, the extension of a hosting Deplo, has its own repo**, [`DeploCloud/extension-origin`](https://github.com/DeploCloud/extension-origin).
+  Its slug, permissions and API address stay `hosting`: installed panels and billing systems rely on them.
   Nothing of it is in Deplo or its image: a hosting Deplo downloads its signed releases and updates to them
   by itself (`lib/extensions/preinstall.ts`), with no release of Deplo. Everything it shows or sells
   stays out of a standard Deplo: gate it on `isHostingProfile()` (`useHosting()` in the UI).

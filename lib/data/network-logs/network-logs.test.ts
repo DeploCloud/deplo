@@ -304,11 +304,11 @@ test("the hosting engine searches with nobody on the request, and it is recorded
   bench.connections = () => ({ rows: [conn()] });
   const res = await runNetworkLogSearch(
     { ip: IP, at: AT, windowMinutes: 15 },
-    { actor: "Hosting", teamId: TEAM_A },
+    { actor: "Origin", teamId: TEAM_A },
   );
   assert.equal(res.matches[0]!.appId, "prj_web");
   const [entry] = await bench.db.select().from(activities);
-  assert.equal(entry!.actor, "Hosting");
+  assert.equal(entry!.actor, "Origin");
   assert.equal(entry!.teamId, null);
 });
 
@@ -499,7 +499,7 @@ test(
       let res: NetworkLogResult | null = null;
       const running = runNetworkLogSearch(
         { ip: IP, at: AT, windowMinutes: 1 },
-        { actor: "Hosting", ms: 7000 },
+        { actor: "Origin", ms: 7000 },
       ).then((r) => (res = r));
       await asked;
       mock.timers.tick(6999);

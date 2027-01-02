@@ -18,7 +18,7 @@
     "extensionUpdatedAdding": "Extensão {name} atualizada da {from} para a {version}. Agora ela também pode usar: {permissions}",
     "extensionUploadReplaced": "Extensão enviada {old} {from} substituída por {name} {version}, assinada pela DeploCloud. As configurações e as permissões dela voltam ao início.",
     "extensionSignerReplaced": "Extensão {name} {from} substituída pela {version}: o {brand} não aceita a assinatura da {from}.",
-    "extensionNotSetUp": "Não foi possível configurar a extensão de hospedagem: {error}",
+    "extensionNotSetUp": "Não foi possível configurar a extensão Origin: {error}",
     "extensionSettingsChanged": "Configurações da extensão {name} alteradas",
     "extensionDestinationApproved": "Extensão {name} autorizada a enviar requisições a {origin}",
     "extensionDestinationApprovedPrivate": "Extensão {name} autorizada a enviar requisições a {origin}, inclusive a endereços privados",

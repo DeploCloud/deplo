@@ -6,8 +6,8 @@ import { LIMITS } from "@deplocloud/sdk/package";
 import { readDeploGithub, type DeploRead } from "../data/updates/deplo-github";
 import { RAW, githubRequest } from "../github/limit";
 
-const REPO = "DeploCloud/extension-hosting";
-const PACKAGE = "hosting.depx";
+const REPO = "DeploCloud/extension-origin";
+const PACKAGE = "origin.depx";
 const TAG = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 const DOWNLOAD_MS = 60_000;
 
@@ -38,7 +38,7 @@ function asVersions(json: unknown): PublishedVersion[] {
   });
 }
 
-/** The versions of the hosting extension that come with a package, newest first. */
+/** The versions of the Origin extension that come with a package, newest first. */
 export async function publishedVersions(
   read: DeploRead,
   prereleases: boolean,

@@ -57,7 +57,7 @@ export const grantInstance = (
 ) =>
   db.insert(extensionUserGrants).values({ userId, permission, grantedAt: T0 });
 
-/** Runs `fn` as the Executor runs `action`: the hosting extension alone, on that action's badge. */
+/** Runs `fn` as the Executor runs `action`: the Origin extension alone, on that action's badge. */
 export function withInstanceBadge<T>(
   action: InstanceAction,
   fn: () => T,

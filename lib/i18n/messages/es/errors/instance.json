@@ -112,7 +112,7 @@
     "busy": "La extensión está ocupada. Vuelve a intentarlo en un momento.",
     "off": "La extensión está desactivada o ya no está instalada.",
     "betaInUse": "Primero desinstala todas las extensiones: necesitan esta opción activada.",
-    "betaProfile": "La extensión de hosting forma parte de esta instancia y necesita esta opción activada."
+    "betaProfile": "La extensión Origin forma parte de esta instancia y necesita esta opción activada."
   },
   "betaOff": "{label} es una función beta y está desactivada. Un administrador de la instancia la activa en Configuración → Plataforma.",
   "networkLogDays": "Conserva los logs de red un número entero de días, como mínimo 1.",

@@ -322,7 +322,7 @@ test("a restore and a database being moved or changed count as work in progress"
   }
 });
 
-test("the hosting extension looks for a newer version once per slot of the night, unless updates are off or put off", async () => {
+test("the Origin extension looks for a newer version once per slot of the night, unless updates are off or put off", async () => {
   const dir = installationDir("ext_host");
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "manifest.json"), '{"version":"1.0.0"}');
@@ -349,7 +349,7 @@ test("the hosting extension looks for a newer version once per slot of the night
     });
     capture.calls.length = 0;
     await onHosting(() => runAutoUpdateTick(new Date(at)));
-    return capture.calls.some((c) => c.url.includes("/extension-hosting/"));
+    return capture.calls.some((c) => c.url.includes("/extension-origin/"));
   };
   try {
     assert.equal(await looked("2026-11-06T12:00:00Z"), false, "by day");

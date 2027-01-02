@@ -18,7 +18,7 @@
     "extensionUpdatedAdding": "Erweiterung {name} von {from} auf {version} aktualisiert. Sie darf jetzt zusätzlich: {permissions}",
     "extensionUploadReplaced": "Hochgeladene Erweiterung {old} {from} durch {name} {version} ersetzt, signiert von DeploCloud. Einstellungen und Berechtigungen beginnen von vorn.",
     "extensionSignerReplaced": "Erweiterung {name} {from} durch {version} ersetzt: {brand} akzeptiert die Signatur von {from} nicht.",
-    "extensionNotSetUp": "Hosting-Erweiterung konnte nicht eingerichtet werden: {error}",
+    "extensionNotSetUp": "Die Erweiterung Origin konnte nicht eingerichtet werden: {error}",
     "extensionSettingsChanged": "Einstellungen der Erweiterung {name} geändert",
     "extensionDestinationApproved": "Anfragen der Erweiterung {name} an {origin} erlaubt",
     "extensionDestinationApprovedPrivate": "Anfragen der Erweiterung {name} an {origin} erlaubt, private Adressen eingeschlossen",

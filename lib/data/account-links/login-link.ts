@@ -48,7 +48,7 @@ export async function issueLoginLink(
   return makeLoginLink(userId, target);
 }
 
-/** Ungated, for the Hosting extension too: the caller holds its own gate. Staff are still refused here. */
+/** Ungated, for Origin too: the caller holds its own gate. Staff are still refused here. */
 export async function makeLoginLink(
   userId: string,
   target: LoginLinkTarget,

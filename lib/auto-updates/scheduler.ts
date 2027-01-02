@@ -56,7 +56,7 @@ interface SchedulerState {
   started: boolean;
   owner: string;
   ticking: boolean;
-  /** The slot of the night the hosting extension was last looked for a newer version in. */
+  /** The slot of the night the Origin extension was last looked for a newer version in. */
   extensionSlot: number;
 }
 

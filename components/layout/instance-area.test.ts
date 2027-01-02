@@ -9,7 +9,7 @@ import { ExtensionPagesProvider, useInstanceArea } from "./extension-pages";
 const hosting: ExtensionPages = {
   installationId: "inst_1",
   slug: "hosting",
-  name: "Hosting",
+  name: "Origin",
   iconUrl: null,
   profile: true,
   pages: [
@@ -52,7 +52,7 @@ function read(
   };
 }
 
-test("Hosting is a home beside the team, not a page of Settings, and holds the Teams page", () => {
+test("Origin is a home beside the team, not a page of Settings, and holds the Teams page", () => {
   const at = read("/settings", { instancePages: [hosting] });
   assert.equal(at.open, false);
   assert.deepEqual(at.entries, ["/extensions/hosting"]);

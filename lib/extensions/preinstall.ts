@@ -57,7 +57,7 @@ async function newestFitting(versions: string[]) {
     const read = checkProfilePackage(zip);
     if ("error" in read) {
       if (!read.newer) throw new Error(`${version}: ${read.error}`);
-      console.warn(`[deplo] hosting extension ${version}: ${read.error}`);
+      console.warn(`[deplo] Origin extension ${version}: ${read.error}`);
       unfit.add(version);
       continue;
     }
@@ -111,7 +111,7 @@ export async function bringProfileExtension({
     } catch (e) {
       if (!works || read.priority === "person") throw e;
       if (!(e instanceof ReleasesUnreachable)) throw e;
-      console.warn("[deplo] the hosting extension was not checked:", e.message);
+      console.warn("[deplo] the Origin extension was not checked:", e.message);
       return "current";
     }
     if (!found) {
@@ -161,7 +161,7 @@ export async function reconcileProfileExtension(
     const why = e instanceof Error ? e.message : String(e);
     if (why === said) return "failed";
     said = why;
-    console.error("[deplo] the hosting extension could not be set up:", e);
+    console.error("[deplo] the Origin extension could not be set up:", e);
     await recordActivity(
       "instance",
       activityText("instance.extensionNotSetUp", {

@@ -18,7 +18,7 @@
     "extensionUpdatedAdding": "Updated the {name} extension from {from} to {version}. It can now also use: {permissions}",
     "extensionUploadReplaced": "Replaced the uploaded {old} extension {from} with {name} {version}, signed by DeploCloud. Its settings and permissions start over.",
     "extensionSignerReplaced": "Replaced the {name} extension {from} with {version}: {brand} does not accept the signature of {from}.",
-    "extensionNotSetUp": "The hosting extension could not be set up: {error}",
+    "extensionNotSetUp": "The Origin extension could not be set up: {error}",
     "extensionSettingsChanged": "Changed the settings of the {name} extension",
     "extensionDestinationApproved": "Let the {name} extension send requests to {origin}",
     "extensionDestinationApprovedPrivate": "Let the {name} extension send requests to {origin}, private addresses included",

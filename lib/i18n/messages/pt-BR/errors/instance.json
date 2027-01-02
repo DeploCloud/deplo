@@ -112,7 +112,7 @@
     "busy": "A extensão tem trabalho demais agora. Tente de novo em instantes.",
     "off": "A extensão está desativada ou não está mais instalada.",
     "betaInUse": "Primeiro desinstale todas as extensões: elas precisam deste recurso ativado.",
-    "betaProfile": "A extensão de hospedagem faz parte desta instância e precisa deste recurso ativado."
+    "betaProfile": "A extensão Origin faz parte desta instância e precisa deste recurso ativado."
   },
   "betaOff": "{label} é um recurso beta e está desativado. Um administrador da instância o ativa em Configurações → Plataforma.",
   "networkLogDays": "Guarde os logs de rede por um número inteiro de dias, no mínimo 1.",

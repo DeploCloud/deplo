@@ -87,7 +87,7 @@ const pkg = (
   packDepx(
     {
       slug: "hosting",
-      name: "Hosting",
+      name: "Origin",
       version,
       profile: "hosting",
       permissions: ["storage.read", "storage.write"],
@@ -256,7 +256,7 @@ test("a higher version updates, keeps storage and settings, and says what it add
   assert.equal((await db.select().from(extensionSettings)).length, 1);
   assert.deepEqual((await said()).at(-1), [
     "instance.extensionUpdatedAdding",
-    "Updated the Hosting extension from 1.0.0 to 1.1.0. It can now also use: teams.suspend",
+    "Updated the Origin extension from 1.0.0 to 1.1.0. It can now also use: teams.suspend",
   ]);
 });
 
@@ -778,7 +778,7 @@ for (const version of ["1.0.0", "99.0.0"])
     assert.match(worker(row.id), /1\.0\.0/);
     assert.deepEqual((await said()).at(-1), [
       "instance.extensionUploadReplaced",
-      `Replaced the uploaded Copy extension ${version} with Hosting 1.0.0, signed by DeploCloud. Its settings and permissions start over.`,
+      `Replaced the uploaded Copy extension ${version} with Origin 1.0.0, signed by DeploCloud. Its settings and permissions start over.`,
     ]);
     assert.equal(await boot(), "current");
   });
@@ -803,7 +803,7 @@ test("a higher version signed with a key no longer valid gives way to the releas
   assert.equal((await db.select().from(extensionSettings)).length, 1);
   assert.deepEqual((await said()).at(-1), [
     "instance.extensionSignerReplaced",
-    "Replaced the Hosting extension 1.1.0 with 1.0.0: Deplo does not accept the signature of 1.1.0.",
+    "Replaced the Origin extension 1.1.0 with 1.0.0: Deplo does not accept the signature of 1.1.0.",
   ]);
 });
 

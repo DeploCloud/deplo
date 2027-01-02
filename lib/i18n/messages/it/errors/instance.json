@@ -112,7 +112,7 @@
     "busy": "L'estensione ha troppo da fare in questo momento. Riprova tra poco.",
     "off": "L'estensione è disattivata o non è più installata.",
     "betaInUse": "Prima disinstalla tutte le estensioni: hanno bisogno di questa funzione.",
-    "betaProfile": "L'estensione per hosting fa parte di questa istanza e ha bisogno di questa funzione."
+    "betaProfile": "L'estensione Origin fa parte di questa istanza e ha bisogno di questa funzione."
   },
   "betaOff": "{label} è una funzione beta, ed è disattivata. Un amministratore dell'istanza può attivarla in Impostazioni → Piattaforma.",
   "networkLogDays": "Conserva i log di rete per un numero intero di giorni, almeno 1.",

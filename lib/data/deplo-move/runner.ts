@@ -572,7 +572,7 @@ async function runSkippedBootJobs(): Promise<void> {
       async () =>
         (await import("../../auth/oauth-resources")).reconcileOAuthResources(),
     ],
-    ["hosting extension", () => reconcileProfileExtension()],
+    ["Origin extension", () => reconcileProfileExtension()],
   ];
   for (const [name, job] of jobs)
     await job().catch((e) =>

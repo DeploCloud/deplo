@@ -112,7 +112,7 @@
     "busy": "L'extension est trop sollicitée en ce moment. Réessayez dans un instant.",
     "off": "L'extension est désactivée ou n'est plus installée.",
     "betaInUse": "Désinstallez d'abord toutes les extensions : elles ont besoin de cette option.",
-    "betaProfile": "L'extension d'hébergement fait partie de cette instance et a besoin de cette option."
+    "betaProfile": "L'extension Origin fait partie de cette instance et a besoin de cette option."
   },
   "betaOff": "« {label} » est une fonctionnalité bêta désactivée. Un administrateur de l'instance l'active dans Paramètres → Plateforme.",
   "networkLogDays": "Indiquez un nombre entier de jours de conservation des logs réseau, au moins 1.",

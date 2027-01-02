@@ -387,13 +387,13 @@ test("a staged id that is not one Deplo wrote is refused", async () => {
 
 test("an upload with a profile is refused, signed or not", async () => {
   const { privateKey } = generateKeyPairSync("ed25519");
-  const profile = { slug: "hosting", name: "Hosting", profile: "hosting" };
+  const profile = { slug: "hosting", name: "Origin", profile: "hosting" };
   for (const zip of [packDepx(profile), signedDepx(privateKey, profile)]) {
     const res = await upload(zip);
     assert.equal(res.status, 422);
     const { check, message } = await res.json();
     assert.equal(check, "manifest");
-    assert.match(message, /^Hosting is made for hosting providers/);
+    assert.match(message, /^Origin is made for hosting providers/);
   }
   assert.deepEqual(stagedDirs(), []);
   // Nor from a file put in the staged folder by hand: the install checks again.
@@ -426,7 +426,7 @@ test("an upload cannot install over the profile's extension", async () => {
     id: "ext_profile",
     slug: "uptime",
     version: "0.1.0",
-    manifest: { ...UPTIME, name: "Hosting" },
+    manifest: { ...UPTIME, name: "Origin" },
     origin: "profile",
     signedBy: "production",
     installedAt: nowIso(),

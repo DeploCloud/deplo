@@ -105,7 +105,7 @@ export async function createPendingUser(
   return insertPendingUser(input);
 }
 
-/** Ungated, for the Hosting extension too: the caller holds its own gate. */
+/** Ungated, for Origin too: the caller holds its own gate. */
 export async function insertPendingUser(
   input: PendingUserInput,
 ): Promise<{ userId: string }> {
@@ -164,7 +164,7 @@ export async function issueActivationLink(userId: string): Promise<IssuedLink> {
   return makeActivationLink(userId);
 }
 
-/** Ungated, for the Hosting extension too: the caller holds its own gate. */
+/** Ungated, for Origin too: the caller holds its own gate. */
 export async function makeActivationLink(userId: string): Promise<IssuedLink> {
   const actor = await actorName();
   const { name, link } = await newActivationLink(userId);
@@ -190,7 +190,7 @@ export async function sendActivationEmail(
   await mailActivationLink(userId, custom);
 }
 
-/** Ungated, for the Hosting extension too: the caller holds its own gate. */
+/** Ungated, for Origin too: the caller holds its own gate. */
 export async function mailActivationLink(
   userId: string,
   custom: ActivationWording = {},
@@ -228,7 +228,7 @@ export async function changePendingEmail(
   await writePendingEmail(userId, email);
 }
 
-/** Ungated, for the Hosting extension too: the caller holds its own gate. */
+/** Ungated, for Origin too: the caller holds its own gate. */
 export async function writePendingEmail(
   userId: string,
   rawEmail: string,
