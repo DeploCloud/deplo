@@ -38,7 +38,7 @@ function Fact({
   return (
     <div className="flex items-baseline justify-between gap-4 py-2.5">
       <dt className="shrink-0 text-sm text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 truncate text-right text-sm">{children}</dd>
+      <dd className="min-w-0 text-right text-sm break-words">{children}</dd>
     </div>
   );
 }

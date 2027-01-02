@@ -136,14 +136,14 @@ export function EmptyPicker({
       <button
         type="button"
         onClick={() => onAdd("host")}
-        className="mt-2 flex w-full items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2 text-left transition-colors hover:bg-surface"
+        className="mt-2 flex w-full flex-wrap items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2 text-left transition-colors hover:bg-surface"
       >
         <FolderSymlink className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="text-xs font-medium">{t("kinds.host.label")}</span>
-        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+        <span className="order-last basis-full text-xs text-muted-foreground sm:order-none sm:min-w-0 sm:flex-1">
           {t("kinds.host.summary")}
         </span>
-        <Badge variant="muted" className="shrink-0">
+        <Badge variant="muted" className="ms-auto shrink-0">
           {canMountHostVolumes ? tc("advanced") : t("needsPermission")}
         </Badge>
       </button>

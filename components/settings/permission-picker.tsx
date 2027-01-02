@@ -80,7 +80,9 @@ function Group({
         />
       )}
       {icon}
-      <span className="min-w-0 truncate text-sm font-medium">{label}</span>
+      <span className="min-w-0 text-sm leading-tight font-medium break-words">
+        {label}
+      </span>
       <Bone box loading={loading}>
         <Badge
           variant={granted === 0 ? "muted" : "secondary"}
@@ -90,7 +92,7 @@ function Group({
         </Badge>
       </Bone>
       {description && (
-        <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground sm:block">
+        <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground @lg:block">
           {description}
         </span>
       )}
@@ -98,7 +100,7 @@ function Group({
   );
   const row = "flex min-w-0 flex-1 items-center gap-2 py-2 ps-3 text-start";
   return (
-    <section className="overflow-hidden rounded-lg border border-border">
+    <section className="@container overflow-hidden rounded-lg border border-border">
       <div className="flex items-center gap-2 bg-surface pe-3">
         <h4 className="flex min-w-0 flex-1">
           {onToggle ? (
@@ -138,7 +140,7 @@ function SelectAll({ on, onClick }: { on: boolean; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 rounded text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      className="max-w-20 shrink-0 rounded text-end text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none @lg:max-w-none"
     >
       {on ? t("unselectAll") : t("selectAll")}
     </button>

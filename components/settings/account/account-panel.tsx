@@ -98,14 +98,14 @@ export function SecurityShortcuts({
             <Link
               key={s.label}
               href="/settings/security"
-              className="group flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:border-foreground/20 hover:bg-accent"
+              className="group flex items-center gap-2.5 rounded-xl border border-border p-3 transition-colors hover:border-foreground/20 hover:bg-accent"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-secondary">
                 <s.icon className="size-4 text-muted-foreground" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{s.label}</p>
-                <p className="mt-1 truncate text-xs text-muted-foreground">
+                <p className="text-sm leading-tight font-medium">{s.label}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
                   {s.status ?? <Bone>{tc("loading")}</Bone>}
                 </p>
               </div>
