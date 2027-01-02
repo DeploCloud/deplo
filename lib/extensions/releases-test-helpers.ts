@@ -3,9 +3,9 @@ import type { KeyObject } from "node:crypto";
 
 import { captureFetch } from "../notify/fetch-capture-test-helpers";
 
-const LIST = "https://api.github.com/repos/DeploCloud/extension-origin/";
+const LIST = "https://api.github.com/repos/DeploCloud/origin/";
 const FILE =
-  /^https:\/\/github\.com\/DeploCloud\/extension-origin\/releases\/download\/v(.+)\/origin\.depx$/;
+  /^https:\/\/github\.com\/DeploCloud\/origin\/releases\/download\/v(.+)\/origin\.depx$/;
 
 /** The Origin extension's releases as GitHub answers them; anything else asked is a 500. */
 export function fakeReleases() {

@@ -6,7 +6,7 @@ import { LIMITS } from "@deplocloud/sdk/package";
 import { readDeploGithub, type DeploRead } from "../data/updates/deplo-github";
 import { RAW, githubRequest } from "../github/limit";
 
-const REPO = "DeploCloud/extension-origin";
+const REPO = "DeploCloud/origin";
 const PACKAGE = "origin.depx";
 const TAG = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 const DOWNLOAD_MS = 60_000;

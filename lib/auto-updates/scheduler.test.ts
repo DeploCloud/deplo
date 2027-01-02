@@ -349,7 +349,7 @@ test("the Origin extension looks for a newer version once per slot of the night,
     });
     capture.calls.length = 0;
     await onHosting(() => runAutoUpdateTick(new Date(at)));
-    return capture.calls.some((c) => c.url.includes("/extension-origin/"));
+    return capture.calls.some((c) => c.url.includes("/DeploCloud/origin/"));
   };
   try {
     assert.equal(await looked("2026-11-06T12:00:00Z"), false, "by day");
