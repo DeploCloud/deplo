@@ -46,7 +46,7 @@ export async function setTeamClosureGraceDays(days: number): Promise<number> {
   return writeTeamClosureGraceDays(days, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function writeTeamClosureGraceDays(
   days: number,
   opts: { actor: string },
@@ -119,7 +119,7 @@ export async function keepingAdminsATeam<T>(
   )();
 }
 
-/** Ungated, for the hosting engine too. Returns when the team is deleted; a second call keeps that date. */
+/** Ungated, for Origin's engine too. Returns when the team is deleted; a second call keeps that date. */
 export async function scheduleTeamClosure(
   teamId: string,
   opts: ClosureOptions,
@@ -247,7 +247,7 @@ export async function cancelTeamClosure(teamId: string): Promise<void> {
   await cancelScheduledClosure(teamId, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too. */
+/** Ungated, for Origin's engine too. */
 export async function cancelScheduledClosure(
   teamId: string,
   opts: { actor: string },

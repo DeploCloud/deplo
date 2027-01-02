@@ -27,7 +27,7 @@ import { drainTeardowns } from "../teardown-queue";
 import { purgeTeam } from "../teams/delete";
 import { wildcardEmbeddedIp } from "../../deploy/domains";
 import { rerouteApp } from "../../deploy/build/reroute";
-import { onHosting } from "../../test/on-hosting";
+import { onOrigin } from "../../test/on-origin";
 import { assignAddress } from "./assign";
 import { setPoolAddress } from "./pool";
 import {
@@ -65,15 +65,15 @@ releaseFixture();
 const T0 = "2026-12-25T00:00:00.000Z";
 const TEAM_C = "team_c";
 
-const hosting = () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+const withOrigin = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
 };
 
 async function giveApp(appId: string, address = GONE): Promise<string> {
-  await onHosting(() =>
+  await onOrigin(() =>
     staff(() => setPoolAddress(SERVER_1, address, "dedicated")),
   );
-  return onHosting(() =>
+  return onOrigin(() =>
     staff(() =>
       assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A, appId }),
     ),
@@ -81,7 +81,7 @@ async function giveApp(appId: string, address = GONE): Promise<string> {
 }
 
 const giveTo = (teamId: string, address = GONE) =>
-  onHosting(() =>
+  onOrigin(() =>
     staff(() => assignAddress({ serverId: SERVER_1, address, teamId })),
   );
 
@@ -190,10 +190,10 @@ test("the address of a deleted App waits while its container is still up", async
 
 test("a server that goes takes its assignments with it", async () => {
   await seedServer(db, SERVER_2, { provisioned: true });
-  await onHosting(() =>
+  await onOrigin(() =>
     staff(() => setPoolAddress(SERVER_2, LEFT, "dedicated")),
   );
-  const there = await onHosting(() =>
+  const there = await onOrigin(() =>
     staff(() =>
       assignAddress({ serverId: SERVER_2, address: LEFT, teamId: TEAM_A }),
     ),
@@ -206,7 +206,7 @@ test("a server that goes takes its assignments with it", async () => {
 });
 
 test("an App handed to another team leaves its address behind, and the dialog says so", async () => {
-  hosting();
+  withOrigin();
   await joinB();
   const own = await giveApp("prj_web");
   const info = await asOwner(() => appTransferInfo("prj_web"));
@@ -232,7 +232,7 @@ test("the generated name of a transferred App leaves the old team's address", as
     return wildcardEmbeddedIp(d!.name);
   };
   assert.equal(await address(), GONE);
-  await onHosting(() =>
+  await onOrigin(() =>
     staff(() => setPoolAddress(SERVER_1, LEFT, "dedicated")),
   );
   await giveTo(TEAM_B, LEFT);
@@ -253,7 +253,7 @@ test("standard profile: the dialog says the address goes and the ports close", a
 });
 
 test("a compose file naming the old team's address moves off it at the transfer", async () => {
-  hosting();
+  withOrigin();
   await joinB();
   await seedApp(db, {
     id: "prj_byhand",
@@ -325,10 +325,10 @@ const connection = async () => {
 };
 
 test("a public database handed to another team stops naming the old team's address", async () => {
-  hosting();
+  withOrigin();
   await joinB();
   await give(GONE);
-  await onHosting(() =>
+  await onOrigin(() =>
     staff(() => setPoolAddress(SERVER_1, LEFT, "dedicated")),
   );
   await giveTo(TEAM_B, LEFT);
@@ -374,8 +374,8 @@ test("a password rotated while a database is rendered again is never written bac
   assert.equal(main!.conn, rotated);
 });
 
-test("hosting: a closed port is never shown on the server's address", async () => {
-  hosting();
+test("Origin: a closed port is never shown on the server's address", async () => {
+  withOrigin();
   const shown = async () => {
     const [row] = await db
       .select()
@@ -395,7 +395,7 @@ test("hosting: a closed port is never shown on the server's address", async () =
 });
 
 test("a restore that brings an App up on another client's address moves it off", async () => {
-  hosting();
+  withOrigin();
   const old = await give(GONE);
   await release(old);
   await rerouteApp("prj_web");

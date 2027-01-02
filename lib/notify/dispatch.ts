@@ -214,7 +214,7 @@ export function dispatchStaffAlert(alert: Omit<Alert, "teamId">): void {
   );
 }
 
-/** An alert about the instance itself: every team's channels decide, only the staff's in hosting. */
+/** An alert about the instance itself: every team's channels decide, only the staff's with Origin. */
 export function dispatchInstanceAlert(alert: InstanceAlert): void {
   track(
     teamsForInstanceAlerts()

@@ -29,9 +29,9 @@
     "notActive": "Das Team, das du löschen willst, ist nicht mehr das aktive Team - lade die Seite neu und versuche es erneut",
     "forbidden": "Du darfst dieses Team nicht löschen - das können nur sein Hauptinhaber, wenn er Teams löschen darf, oder ein Instanz-Admin",
     "onlyTeam": "Du kannst dein einziges Team nicht löschen - erstelle zuerst ein weiteres Team",
-    "onlyTeamHosting": "Du kannst dein einziges Team nicht löschen. Bitte deinen Anbieter, es zu schließen.",
+    "onlyTeamOrigin": "Du kannst dein einziges Team nicht löschen. Bitte deinen Anbieter, es zu schließen.",
     "lastApp": "In diesem Team wäre keine App mehr, daher würde das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups. Behalte eine App im Team oder bestätige, dass das Team gelöscht werden kann.",
-    "lastAppHosting": "In diesem Team wäre keine App mehr, daher würde das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups, und Mitglieder ohne anderes Team würden ihr Konto verlieren. Behalte eine App im Team oder bestätige, dass das Team gelöscht werden kann."
+    "lastAppOrigin": "In diesem Team wäre keine App mehr, daher würde das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups, und Mitglieder ohne anderes Team würden ihr Konto verlieren. Behalte eine App im Team oder bestätige, dass das Team gelöscht werden kann."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Diese App ist bereits in diesem Team} other {Diese Datenbank ist bereits in diesem Team}}",
@@ -42,7 +42,7 @@
   "scopedToken": "Dieses API-Token ist eingeschränkt und kann daher kein Team erstellen.",
   "fromProvider": "Teams legt hier dein Anbieter an. Frag ihn, wenn du ein weiteres brauchst.",
   "smtpNotBlocked": "Dieses {brand} blockiert Port 25 nicht, es gibt also nichts zu öffnen oder zu schließen.",
-  "hostingOnly": "Nur ein {brand} für Hosting kann das festlegen.",
+  "originOnly": "Nur ein {brand} mit Origin kann das festlegen.",
   "notSuspended": "Dieses Team ist nicht gesperrt.",
   "suspended": {
     "readOnly": "Dieses Team ist gesperrt, daher lässt sich darin nichts ändern. Seine Backups kannst du weiterhin herunterladen.",

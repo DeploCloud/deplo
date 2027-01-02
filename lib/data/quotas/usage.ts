@@ -41,7 +41,7 @@ import {
   TEAM_USAGE_LEASE,
 } from "../../scheduler/lease";
 import { instanceFrozen } from "../deplo-move/freeze";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { bytesByWorkload, volumeNamesFor } from "../servers/disk-usage";
 import { teamNetworksOn } from "../ip-pool/binding";
 
@@ -480,7 +480,7 @@ async function warnAt80(
   measure: "disk" | "backup",
   used: number,
   limitGb: number | null,
-  hosting: boolean,
+  hasOrigin: boolean,
 ): Promise<void> {
   const high = !!limitGb && used >= WARN_AT * limitGb * GIB;
   const column = measure === "disk" ? "diskWarned" : "backupWarned";
@@ -495,7 +495,7 @@ async function warnAt80(
     key: "team_usage_high",
     ...localized((t) => ({
       title: t(`teamUsage.${measure}.title`),
-      body: t(`teamUsage.${hosting ? measure : "limit"}.body`),
+      body: t(`teamUsage.${hasOrigin ? measure : "limit"}.body`),
     })),
     path: "/settings/resources",
   });
@@ -532,18 +532,20 @@ export async function sampleTeamUsage(now = new Date()): Promise<void> {
       console.warn(`[deplo] team usage on ${serverId}:`, e),
     );
   }
-  const hosting = await isHostingProfile();
+  const hasOrigin = await isOriginProfile();
   for (const q of quotas) {
     // One team's failure, one deleted mid-run included, costs the others nothing.
     const warn = (what: string) => (e: unknown) =>
       console.warn(`[deplo] team ${what} of ${q.teamId}:`, e);
     await recordWorkloads(q.teamId, workloads, now).catch(warn("workloads"));
     await diskUsed(q.teamId)
-      .then((used) => warnAt80(q.teamId, "disk", used, q.diskGb, hosting))
+      .then((used) => warnAt80(q.teamId, "disk", used, q.diskGb, hasOrigin))
       .catch(warn("disk alert"));
-    if (hosting)
+    if (hasOrigin)
       await backupUsed(q.teamId)
-        .then((used) => warnAt80(q.teamId, "backup", used, q.backupGb, hosting))
+        .then((used) =>
+          warnAt80(q.teamId, "backup", used, q.backupGb, hasOrigin),
+        )
         .catch(warn("backup alert"));
   }
 }

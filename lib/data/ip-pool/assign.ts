@@ -12,7 +12,7 @@ import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
 import { followServerRecords } from "../dns-providers/follow";
-import { assertHostingProfile } from "../hosting/profile";
+import { assertOriginProfile } from "../origin/profile";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
 import { heldOn, poolLock } from "./binding";
@@ -35,11 +35,11 @@ export async function assignAddress(
   input: AssignAddressInput,
 ): Promise<string> {
   await requireInstanceAdmin();
-  await assertHostingProfile();
+  await assertOriginProfile();
   return assignAddressAs(input, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function assignAddressAs(
   input: AssignAddressInput,
   opts: {

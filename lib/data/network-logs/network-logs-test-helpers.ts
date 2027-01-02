@@ -76,7 +76,7 @@ export const bench = {} as {
   access: Read<AccessRow>;
 };
 
-export const setProfile = (profile: "standard" | "hosting") => {
+export const setProfile = (profile: "standard" | "origin") => {
   (globalThis as Record<symbol, unknown>)[PROFILE] = profile;
 };
 
@@ -128,7 +128,7 @@ export function setUpBench(): void {
         environments, projects, instance_settings, activities
         restart identity cascade;
       ${TRUNCATE_IDENTITY}`);
-    setProfile("hosting");
+    setProfile("origin");
     await seedIdentity(bench.db, {
       users: [
         { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },

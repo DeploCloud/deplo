@@ -15,7 +15,7 @@
   "isThisDeplo": "Esa es la dirección de este {brand}: escribe la del {brand} desde el que te trasladas.",
   "oldIsOlder": "El {brand} anterior usa una versión más antigua ({version}): actualízalo y vuelve a conectar.",
   "thisIsOlder": "Este {brand} es más antiguo que el anterior ({version}): actualiza este {brand} y vuelve a conectar.",
-  "profileDiffers": "El {brand} anterior tiene un perfil distinto al de este: el traslado solo es posible entre dos Estándar o dos Hosting.",
+  "profileDiffers": "El {brand} anterior tiene un perfil distinto al de este: el traslado solo es posible entre dos Estándar o dos Origin.",
   "dedicatedIpsStay": "{count, plural, one {{teams} pierde su IP dedicada} other {Estos equipos pierden sus IP dedicadas: {teams}}}. Las máquinas nuevas no tienen las direcciones de las antiguas: después del traslado, asigna las que tienen.",
   "notAMoveCode": "Eso no es un código de traslado: crea uno en el {brand} anterior en Configuración → Plataforma → Migraciones.",
   "noPanelAddress": "Este {brand} aún no tiene dirección: ponle una en Configuración → Plataforma para que el {brand} anterior pueda enviar aquí a la gente.",

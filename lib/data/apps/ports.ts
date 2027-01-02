@@ -84,7 +84,7 @@ export async function setAppPorts(
         serverId: app.serverId,
       })
     )[0] ?? null;
-  // A published port is reachable past the proxy, so it takes its own grant; in hosting, an address of the team's.
+  // A published port is reachable past the proxy, so it takes its own grant; with Origin, an address of the team's.
   if (ports.length > 0)
     await requireExposePorts({ serverId: app.serverId, id });
 

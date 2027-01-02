@@ -12,8 +12,8 @@ import {
 } from "../data/identity-test-helpers";
 import {
   grantInstance,
-  HOSTING_EXT,
-  seedHostingExtension,
+  ORIGIN_EXT,
+  seedOriginExtension,
   seedProfile,
 } from "../data/instance-actions/instance-test-helpers";
 import { __resetTestDb, __setTestDb } from "../db/client";
@@ -49,8 +49,8 @@ export let pg: PGlite;
 
 // STAFF works for the provider and sits in a team of their own: never in a customer's.
 export async function seed(
-  profile: "standard" | "hosting" = "hosting",
-  over: Parameters<typeof seedHostingExtension>[2] = {},
+  profile: "standard" | "origin" = "origin",
+  over: Parameters<typeof seedOriginExtension>[2] = {},
 ): Promise<void> {
   await truncateAll(pg);
   await seedProfile(profile);
@@ -69,14 +69,14 @@ export async function seed(
   await db.update(users).set({ name: "Anna" }).where(eq(users.id, STAFF));
   await twoFactor(STAFF, true);
   await grantInstance(db, STAFF);
-  await seedHostingExtension(db, PERMISSIONS, over);
+  await seedOriginExtension(db, PERMISSIONS, over);
 }
 
 export const twoFactor = (id: string, on: boolean) =>
   db.update(users).set({ twoFactorEnabled: on }).where(eq(users.id, id));
 export const click = (
   userId = STAFF,
-  { fn = "staff", teamId = TEAM_A, installationId = HOSTING_EXT } = {},
+  { fn = "staff", teamId = TEAM_A, installationId = ORIGIN_EXT } = {},
 ) => openRun({ installationId, trigger: "ui", teamId, mainAction: fn, userId });
 export const suspend = {
   action: "teams.suspend",

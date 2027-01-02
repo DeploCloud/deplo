@@ -1,7 +1,7 @@
 import "server-only";
 
-import { acceptSharedUserIds } from "../hosting/server-setup";
-import { serverSharesUserIds } from "../hosting/userns";
+import { acceptSharedUserIds } from "../origin/server-setup";
+import { serverSharesUserIds } from "../origin/userns";
 import { serverRooms } from "../quotas/placement";
 import { canHostWorkloads, listAllServers } from "../servers/roster";
 import { requireInstanceBadge } from "./gate";

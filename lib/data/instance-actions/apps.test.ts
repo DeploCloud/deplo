@@ -83,9 +83,9 @@ const run = <A extends keyof typeof appActions>(
     action,
     () =>
       appActions[action](instanceInputs[action].parse(input) as never, {
-        actor: "Anna via hosting",
+        actor: "Anna via origin",
         userId: STAFF,
-        slug: "hosting",
+        slug: "origin",
       }),
     { teamId: TEAM_A, clicker: ANNA },
   );
@@ -119,9 +119,9 @@ after(async () => {
   __resetTestDb();
   await pg.close();
 });
-beforeEach(() => seed("hosting"));
+beforeEach(() => seed("origin"));
 
-async function seed(profile: "standard" | "hosting") {
+async function seed(profile: "standard" | "origin") {
   calls = [];
   held = null;
   await truncateAll(pg);
@@ -184,7 +184,7 @@ test("apps.provision_template creates an idle App on the chosen server", async (
   assert.equal(await db.$count(deployments), 0, "nothing is deployed");
   assert.deepEqual(
     [saved.createdByUserId, saved.createdByExtension],
-    [null, "hosting"],
+    [null, "origin"],
   );
 });
 
@@ -199,7 +199,7 @@ test("apps.provision_template works when the instance has its own domain zone", 
   assert.equal(app.url, null, "until its first deploy");
 });
 
-test("hosting: a template that publishes a port needs the team's address first, then passes", async () => {
+test("Origin: a template that publishes a port needs the team's address first, then passes", async () => {
   await assert.rejects(
     provision("ports"),
     refusal("apps.ports.needsDedicatedIp"),
@@ -253,7 +253,7 @@ test("apps.move_server moves the App of a ceilinged team", async () => {
   assert.equal(queued?.appId, "prj_web", "the move is that deploy");
 });
 
-test("hosting: a server with no room for the team's plan takes no moved App, and nothing has changed", async () => {
+test("Origin: a server with no room for the team's plan takes no moved App, and nothing has changed", async () => {
   await live();
   await seedApp(db, {
     id: "prj_other",
@@ -305,8 +305,8 @@ test("suspend and reactivate answer before the server has done anything", async 
   assert.deepEqual(
     said.map((a) => [a.messageKey, a.actor, a.actorExtension]),
     [
-      ["apps.suspended", "Anna", "hosting"],
-      ["apps.reactivated", "Anna", "hosting"],
+      ["apps.suspended", "Anna", "origin"],
+      ["apps.reactivated", "Anna", "origin"],
     ],
   );
 });

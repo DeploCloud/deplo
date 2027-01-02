@@ -40,7 +40,7 @@ import { __resetHostTimezoneForTest } from "../data/updates/auto";
 import { holdKeyedLock } from "../data/keyed-mutex";
 import { SETTINGS_ID } from "../data/instance-settings/settings-store";
 import { installationDir } from "../extensions/files";
-import { onHosting } from "../test/on-hosting";
+import { onOrigin } from "../test/on-origin";
 import { runAutoUpdateTick, tickDue, workInProgress } from "./scheduler";
 
 let db: TestDb;
@@ -328,7 +328,7 @@ test("the Origin extension looks for a newer version once per slot of the night,
   writeFileSync(join(dir, "manifest.json"), '{"version":"1.0.0"}');
   await db.insert(extensionInstallations).values({
     id: "ext_host",
-    slug: "hosting",
+    slug: "origin",
     version: "1.0.0",
     manifest: {},
     origin: "profile",
@@ -348,7 +348,7 @@ test("the Origin extension looks for a newer version once per slot of the night,
       ...patch,
     });
     capture.calls.length = 0;
-    await onHosting(() => runAutoUpdateTick(new Date(at)));
+    await onOrigin(() => runAutoUpdateTick(new Date(at)));
     return capture.calls.some((c) => c.url.includes("/DeploCloud/origin/"));
   };
   try {

@@ -40,7 +40,7 @@ import {
 } from "../../membership";
 import { cache } from "../../request-cache";
 import { betaFeatureOn } from "../beta-features/settings";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { ensureTeamRoles } from "../roles/builtin-roles";
 
 type Row = typeof extensionInstallations.$inferSelect;
@@ -222,14 +222,14 @@ export async function listInstancePages(
   return Promise.all(
     (await instanceInstallations()).map(async (row) => ({
       ...pagesOf(row, await extensionMessages(row.id, lang), "instance"),
-      profile: (await isHostingProfile()) && !!(await profileInstallation(row)),
+      profile: (await isOriginProfile()) && !!(await profileInstallation(row)),
     })),
   );
 }
 
-/** Where a hosting Deplo's staff land: the first instance page of the profile's extension, or null for everyone else. */
+/** Where the staff of a Deplo with Origin land: the first instance page of the profile's extension, or null for everyone else. */
 export async function instanceHome(): Promise<string | null> {
-  if (!(await isHostingProfile())) return null;
+  if (!(await isOriginProfile())) return null;
   for (const row of await instanceInstallations())
     if (await profileInstallation(row))
       return pageHref(row.slug, pagesIn(row, "instance")[0].path);

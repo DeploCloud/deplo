@@ -59,7 +59,7 @@ after(async () => {
 beforeEach(async () => {
   mails = [];
   await truncateAll(pg);
-  await seedProfile("hosting");
+  await seedProfile("origin");
   await seedIdentity(db, {
     users: [
       { id: STAFF, teamId: TEAM_B, role: "owner", isInstanceAdmin: true },
@@ -69,7 +69,7 @@ beforeEach(async () => {
   });
   await db.insert(extensionUserGrants).values({
     userId: HELPDESK,
-    permission: "ext.hosting.support",
+    permission: "ext.origin.support",
     grantedAt: nowIso(),
   });
 });
@@ -100,7 +100,7 @@ test("users.provision makes a person with no password, and says who did it", asy
       entry!.actorUserId,
       entry!.actorExtension,
     ],
-    ["instance.userCreated", "Anna", STAFF, "hosting"],
+    ["instance.userCreated", "Anna", STAFF, "origin"],
   );
 });
 

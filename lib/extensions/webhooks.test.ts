@@ -75,7 +75,7 @@ const depx = packDepx(
   };`,
 );
 
-const setProfile = (p?: "standard" | "hosting") => {
+const setProfile = (p?: "standard" | "origin") => {
   (globalThis as Record<symbol, unknown>)[
     Symbol.for("deplo.instance-profile")
   ] = p;
@@ -159,7 +159,7 @@ async function finished(action = "incoming") {
 
 // The installation as the image's own: its public webhook is `ask`, at an address with no secret.
 async function asProfile(origin: "profile" | "upload" = "profile") {
-  setProfile("hosting");
+  setProfile("origin");
   const [row] = await db.select().from(extensionInstallations);
   const m = row.manifest as Manifest;
   await db.update(extensionInstallations).set({
@@ -167,7 +167,7 @@ async function asProfile(origin: "profile" | "upload" = "profile") {
     signedBy: "production",
     manifest: {
       ...m,
-      profile: "hosting",
+      profile: "origin",
       webhooks: m.webhooks!.map((w) =>
         w.id === "ask" ? { ...w, public: true } : w,
       ),
@@ -647,7 +647,7 @@ test("a frozen Deplo answers no webhook, a paused extension says when to retry",
 
 test("an instance admin reads which address is public and which one answers", async () => {
   await asProfile();
-  // A hosting Deplo asks its admin for a second factor first.
+  // A Deplo with Origin asks its admin for a second factor first.
   setProfile("standard");
   const [e] = await asAdmin(() => listExtensions());
   assert.deepEqual(

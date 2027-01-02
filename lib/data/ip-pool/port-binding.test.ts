@@ -60,7 +60,7 @@ describe("ports on a dedicated address (DEP-282)", () => {
     );
   });
 
-  test("hosting refuses a port without an address of the team's; elsewhere nothing changes", () => {
+  test("Origin refuses a port without an address of the team's; elsewhere nothing changes", () => {
     const none: PortBinding = { address: null, owned: [], required: true };
     assert.throws(
       () => bindServicePorts("web", ["8080:80"], none),
@@ -122,7 +122,7 @@ describe("ports at a render after an address goes back (decision 2026-12-25)", (
     ]);
   });
 
-  test("hosting with no address left: nothing is published, nothing is refused", () => {
+  test("Origin with no address left: nothing is published, nothing is refused", () => {
     const none = render({ address: null, owned: [], required: true });
     assert.deepEqual(bindServicePorts("web", [...written, 7000], none), []);
   });

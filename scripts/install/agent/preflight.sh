@@ -58,10 +58,10 @@ foreign_agent_panel() {
   [ "$had" = "$mine" ] || printf '%s' "$had"
 }
 
-# Hosting only (DEP-287): the hosting settings give Docker a fresh store, so a new server starts without
+# Origin only (DEP-287): its settings give Docker a fresh store, so a new server starts without
 # containers. A reinstall, and a re-run for the same Deplo, keep what they have; --force does not skip this.
 refuse_used_docker() {
-  { [ "$HOSTING" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; } || return 0
+  { [ "$ORIGIN" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; } || return 0
   [ "${DEPLO_REINSTALL:-}" != 1 ] || return 0
   command -v docker >/dev/null 2>&1 || return 0
   if grep -q '^DEPLO_BOOTSTRAP_URL=' "$AGENT_DATA/bootstrap.env" 2>/dev/null && [ -z "$(foreign_agent_panel)" ]; then
@@ -78,7 +78,7 @@ refuse_used_docker() {
   # What an interrupted first run left: Deplo's own proxy, and the DNS cache older installs had.
   found="$(printf '%s\n' "$all" | awk -v a="$AGENT_DATA/traefik" -v b="$AGENT_DATA/dns-cache" 'NF && $2 != a && $2 != b { n++ } END { print n + 0 }')"
   [ "$found" != 0 ] || return 0
-  said="Docker on this server already has $found container(s): a hosting Deplo needs a clean server."
+  said="Docker on this server already has $found container(s): a Deplo with Origin needs a clean server."
   if [ "$CHECK_ONLY" = true ]; then
     pf_fail "$said" "Add a server without containers."
     return 0

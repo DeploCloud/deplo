@@ -27,7 +27,7 @@ import { recordActivity } from "../activity";
 import { withKeyedLock } from "../keyed-mutex";
 import { instanceOwnerUserId } from "../instance-owner";
 import { purgeTeam } from "../teams/delete";
-import { assertHostingProfile, isHostingProfile } from "../hosting/profile";
+import { assertOriginProfile, isOriginProfile } from "../origin/profile";
 import { lifecycleLock } from "./suspension";
 
 /** Staff: whether a team goes with its last App. Never the team's own setting. */
@@ -36,7 +36,7 @@ export async function setTeamDeleteWhenEmpty(
   on: boolean,
 ): Promise<boolean> {
   await requireInstanceAdmin();
-  if (on) await assertHostingProfile();
+  if (on) await assertOriginProfile();
   await markTeamDeleteWhenEmpty(teamId, on);
   await recordActivity(
     "instance",
@@ -50,7 +50,7 @@ export async function setTeamDeleteWhenEmpty(
   return on;
 }
 
-/** Ungated, for whoever provisions a team for its Apps alone (the hosting "app" team). */
+/** Ungated, for whoever provisions a team for its Apps alone (the "app" team of Origin). */
 export async function markTeamDeleteWhenEmpty(
   teamId: string,
   on: boolean,
@@ -105,8 +105,8 @@ export async function assertTeamStays(
 ): Promise<void> {
   if (!(await teamGoesWithout(teamId, appIds))) return;
   throw userError(
-    (await isHostingProfile())
-      ? "teams.delete.lastAppHosting"
+    (await isOriginProfile())
+      ? "teams.delete.lastAppOrigin"
       : "teams.delete.lastApp",
   );
 }
@@ -154,11 +154,11 @@ export async function deleteTeamIfEmpty(teamId: string): Promise<boolean> {
   return purged;
 }
 
-// Only a hosting Deplo's accounts exist for their team; a standard Deplo keeps its people (decision 2026-12-25).
+// Only the accounts of a Deplo with Origin exist for their team; a standard Deplo keeps its people (decision 2026-12-25).
 export async function deleteUsersLeftWithoutTeam(
   userIds: string[],
 ): Promise<void> {
-  if (!userIds.length || !(await isHostingProfile())) return;
+  if (!userIds.length || !(await isOriginProfile())) return;
   const db = getDb();
   const owner = await instanceOwnerUserId();
   const inNoTeam = notExists(

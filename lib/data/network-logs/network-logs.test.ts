@@ -299,7 +299,7 @@ test("no team reads in its Activity that a search was made", async () => {
   assert.equal(about(await read(STAFF, TEAM_B)), 1);
 });
 
-test("the hosting engine searches with nobody on the request, and it is recorded", async () => {
+test("Origin's engine searches with nobody on the request, and it is recorded", async () => {
   await pooled();
   bench.connections = () => ({ rows: [conn()] });
   const res = await runNetworkLogSearch(
@@ -678,11 +678,11 @@ test("connections get match_ip, access logs get match_host", async () => {
   );
 });
 
-test("only an instance admin of a hosting Deplo searches", async () => {
+test("only an instance admin of a Deplo with Origin searches", async () => {
   await pooled();
   await assert.rejects(search({}, USER_1), refusal("access.instanceAdminOnly"));
   setProfile("standard");
-  await assert.rejects(search(), refusal("servers.networkLogs.hostingOnly"));
+  await assert.rejects(search(), refusal("servers.networkLogs.originOnly"));
   assert.deepEqual(bench.connected, []);
   assert.deepEqual(await bench.db.select().from(activities), []);
 });

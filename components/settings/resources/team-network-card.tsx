@@ -17,7 +17,7 @@ import {
 } from "@/components/settings/deplo-settings-panel/setting-item";
 
 export type TeamNetworkView = TeamNetworkDTO & {
-  hosting: boolean;
+  hasOrigin: boolean;
   subnets: TeamSubnetDTO[];
 };
 
@@ -113,7 +113,7 @@ export function TeamNetworkCard({
           </ul>
         </SettingItem>
       )}
-      {network.hosting && (
+      {network.hasOrigin && (
         <SettingItem
           icon={Mail}
           title={t("smtp")}

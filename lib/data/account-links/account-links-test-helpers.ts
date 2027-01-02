@@ -96,7 +96,7 @@ export const mutate = (
 export const grant = (userId: string) =>
   db.insert(extensionUserGrants).values({
     userId,
-    permission: "ext.hosting.support",
+    permission: "ext.origin.support",
     grantedAt: nowIso(),
   });
 

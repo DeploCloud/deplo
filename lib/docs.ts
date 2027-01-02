@@ -230,8 +230,8 @@ export const DOCS = {
   "mcp.connect": "guides/integrations/mcp-server#connect-an-agent",
 
   "extensions.overview": "guides/integrations/extensions",
-  "hosting.serverSecurity":
-    "hosting-providers/server-security#accept-a-server-that-is-refused",
+  "origin.serverSecurity":
+    "origin/server-security#accept-a-server-that-is-refused",
 
   "instance.admin": "operations/instance-administration",
   "instance.users": "operations/instance-administration#add-a-user",

@@ -131,7 +131,7 @@ export const useExtensionPages = () => React.useContext(Pages);
 const TEAMS = "/settings/teams";
 
 /**
- * The instance area: its menu, and what leads to it. It opens from Settings; on a hosting Deplo it is its
+ * The instance area: its menu, and what leads to it. It opens from Settings; on a Deplo with Origin it is its
  * staff's home, beside the team's menu, and holds the Teams page: that is the same work.
  */
 export function useInstanceArea(pathname: string): {

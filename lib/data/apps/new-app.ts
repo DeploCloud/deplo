@@ -132,7 +132,7 @@ export function newAppBuild(
 export async function claimsAHostname(
   input: Pick<CreateAppInput, "autoDomain" | "extraDomains">,
 ): Promise<boolean> {
-  // What the hosting engine creates is named in the provider's own zone: generated, so nobody's claim.
+  // What Origin's engine creates is named in the provider's own zone: generated, so nobody's claim.
   const zone = extensionAlone()?.badge.instancePermission
     ? await generatedDomainZone()
     : null;

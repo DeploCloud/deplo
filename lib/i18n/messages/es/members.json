@@ -314,7 +314,7 @@
     "dangerInfo": "Transfiere este equipo a otro miembro, o elimínalo para siempre con sus Apps, bases de datos y miembros.",
     "deleteTitle": "Eliminar equipo",
     "onlyTeam": "No puedes eliminar tu único equipo. Crea otro primero.",
-    "onlyTeamHosting": "No puedes eliminar tu único equipo. Pide a tu proveedor que lo cierre.",
+    "onlyTeamOrigin": "No puedes eliminar tu único equipo. Pide a tu proveedor que lo cierre.",
     "deleteHint": "Se eliminan todas las Apps y bases de datos, con sus datos. No se puede deshacer.",
     "deleteConfirmTitle": "¿Eliminar el equipo?",
     "deleteConfirmDescription": "Se elimina todo lo que hay en <strong>{name}</strong>. La limpieza continúa en segundo plano.",

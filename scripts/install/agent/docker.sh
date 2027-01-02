@@ -59,8 +59,8 @@ else
   ensure_clat
 fi
 
-# @include scripts/install/shared/hosting.sh
+# @include scripts/install/shared/origin.sh
 
-if [ "${HOSTING:-0}" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; then
-  apply_hosting_docker warn
+if [ "${ORIGIN:-0}" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; then
+  apply_origin_docker warn
 fi

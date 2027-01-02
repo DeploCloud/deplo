@@ -8,7 +8,7 @@ import { renameHostTokens } from "../../migration/map/env";
 import { renameClashingServices } from "../../migration/map/compose-rename";
 import { composeNamesOnNetwork } from "../../deploy/compose-stack/compose-read";
 import { resolvePlacement } from "./placement";
-import { withoutRefused } from "../hosting/userns";
+import { withoutRefused } from "../origin/userns";
 import { placeQuotaWorkload } from "../quotas/placement";
 import { type CreateAppInput } from "./new-app";
 

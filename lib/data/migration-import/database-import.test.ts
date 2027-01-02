@@ -169,7 +169,7 @@ test("the source holding the port is not a reason to drop it - it is stopped", a
   assert.equal(row?.exposedPort, 5432);
 });
 
-test("hosting: a team with a ceiling imports its Apps and databases, on the servers Deplo picks", async () => {
+test("Origin: a team with a ceiling imports its Apps and databases, on the servers Deplo picks", async () => {
   const profile = Symbol.for("deplo.instance-profile");
   const g = globalThis as Record<symbol, unknown>;
   await provisionServer1(db);
@@ -179,7 +179,7 @@ test("hosting: a team with a ceiling imports its Apps and databases, on the serv
     .where(eq(usersTable.id, USER_1));
   await writeTeamCeiling(TEAM_A, ALL_CAPABILITIES, { actor: "test" });
   const runId = await asOwner(() => beginMigration({ url: URL_BASE }));
-  g[profile] = "hosting";
+  g[profile] = "origin";
   try {
     await asOwner(() =>
       importMigrationProject({

@@ -416,7 +416,7 @@ test("a link-up reads a server that serves a suspended domain or owes a change",
   assert.equal(page("srv_1"), undefined);
 });
 
-for (const profile of ["standard", "hosting"])
+for (const profile of ["standard", "origin"])
   test(`${profile}: a page left from before a restart goes at the server's first link-up, even if the proxy drops the call`, async () => {
     await staff(() => suspendTeam(TEAM_A));
     await syncSuspendedPagesSoon();

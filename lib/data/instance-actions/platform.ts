@@ -3,7 +3,7 @@ import "server-only";
 import type {
   AbuseMatch,
   AbuseRow,
-  HostingSettings,
+  OriginSettings,
 } from "@deplocloud/sdk/manifest";
 
 import { PRODUCT } from "../../branding/current";
@@ -19,7 +19,7 @@ import {
 import type { ApiTemplate } from "../../templates/types";
 import { mapLimit } from "../../utils";
 import { brandForEmail } from "../branding/store";
-import { networkLogDays, writeNetworkLogDays } from "../hosting/server-setup";
+import { networkLogDays, writeNetworkLogDays } from "../origin/server-setup";
 import { generatedDomainZone } from "../instance-settings/generated-zone";
 import {
   instanceEmailReady,
@@ -47,7 +47,7 @@ const clip = (s: string | undefined, max: number) =>
 const EMAIL_OFF = ["instance.email.off", "instance.email.senderMissing"];
 
 export const platformActions: InstanceRunners<
-  "templates.read" | "abuse.search" | "email.send" | "hosting.settings.write"
+  "templates.read" | "abuse.search" | "email.send" | "origin.settings.write"
 > = {
   "templates.read": async ({ templateSlug }) => {
     requireInstanceBadge("view_servers");
@@ -86,7 +86,7 @@ export const platformActions: InstanceRunners<
     }
     return null;
   },
-  "hosting.settings.write": async (input, { actor }) => {
+  "origin.settings.write": async (input, { actor }) => {
     requireInstanceBadge("manage_instance_settings");
     let notApplied: string[] = [];
     if (input.op === "write") {
@@ -102,11 +102,11 @@ export const platformActions: InstanceRunners<
           { actor },
         ));
     }
-    return { ...(await hostingSettings()), notApplied };
+    return { ...(await originSettings()), notApplied };
   },
 };
 
-async function hostingSettings(): Promise<HostingSettings> {
+async function originSettings(): Promise<OriginSettings> {
   const [graceDays, logs, cpuOvercommit, brand, zone, emailSet] =
     await Promise.all([
       teamClosureGraceDays(),

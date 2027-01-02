@@ -23,7 +23,7 @@ export type Probe = {
   expected: boolean;
 };
 
-/** Hosting only: what a customer's container on this server reaches of the server itself. */
+/** Origin only: what a customer's container on this server reaches of the server itself. */
 export function HostCheck({ serverId }: { serverId: string }) {
   const t = useTranslations("servers.network");
   const f = useFormats();

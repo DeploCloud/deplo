@@ -1,4 +1,4 @@
-import { instanceProfile } from "@/lib/data/hosting/profile";
+import { instanceProfile } from "@/lib/data/origin/profile";
 import { builder } from "../builder";
 import { LocaleEnum } from "./enums";
 import {
@@ -52,8 +52,8 @@ const PanelUrlSourceEnum = builder.enumType("PanelUrlSource", {
 
 const InstanceProfileEnum = builder.enumType("InstanceProfile", {
   description:
-    "standard: a team's own Deplo. hosting: a provider's, hosting its customers. Chosen at install, never changed.",
-  values: ["standard", "hosting"] as const,
+    "standard: a team's own Deplo. origin: a hosting provider's, with Origin, for its customers. Chosen at install, never changed.",
+  values: ["standard", "origin"] as const,
 });
 
 export const InstanceSettingsRef = builder

@@ -74,8 +74,8 @@ env_put() {
 env_put DEPLO_DOMAIN "${DEPLO_DOMAIN:-}"
 env_put ACME_EMAIL "${ACME_EMAIL:-}"
 env_put DEPLO_IP_FAMILY "$IP_FAMILY"
-if [ "${DEPLO_HOSTING:-0}" = 1 ]; then
-  env_put DEPLO_PROFILE hosting
+if [ "${DEPLO_ORIGIN:-0}" = 1 ]; then
+  env_put DEPLO_PROFILE origin
   [ "${NO_USERNS_REMAP:-0}" != 1 ] || env_put DEPLO_NO_USERNS_REMAP 1
 fi
 

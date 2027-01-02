@@ -8,14 +8,14 @@ import { bash, shellFn } from "./install-script-test-helpers";
 
 const STUBS = `ok(){ :; }; warn(){ :; }; note(){ :; }; err(){ echo "ERR $*" >&2; }; exec 9>/dev/null;`;
 
-test("a hosting proxy logs requests without query strings or headers", async () => {
-  const dir = await mkdtemp(join(tmpdir(), "deplo-hosting-"));
+test("a proxy with Origin logs requests without query strings or headers", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "deplo-origin-"));
   try {
     const out = await bash(
       `${STUBS}
-       ${await shellFn("install-agent.sh", "hosting_traefik_blocks")}
+       ${await shellFn("install-agent.sh", "origin_traefik_blocks")}
        ${await shellFn("install-agent.sh", "traefik_compose")}
-       hosting_traefik_blocks ${dir}
+       origin_traefik_blocks ${dir}
        traefik_compose /acme | sed '/^$/d'`,
     );
     assert.match(
@@ -51,18 +51,18 @@ test("the user id check refuses an unprivileged LXC container's 65536 ids", asyn
   assert.equal((await check("4294967295")).trim(), "enough");
 });
 
-test("hosting merges daemon.json and keeps what the operator set", async () => {
+test("Origin merges daemon.json and keeps what the operator set", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-daemon-"));
   try {
     const cfg = join(dir, "daemon.json");
     await writeFile(cfg, JSON.stringify({ "log-driver": "local" }));
-    const fn = (await shellFn("install.sh", "configure_docker_hosting"))
+    const fn = (await shellFn("install.sh", "configure_docker_origin"))
       .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
       .replaceAll("mkdir -p /etc/docker", ":");
     await bash(
       `${STUBS} docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
        ${fn}
-       configure_docker_hosting yes`,
+       configure_docker_origin yes`,
     );
     assert.deepEqual(JSON.parse(await readFile(cfg, "utf8")), {
       "log-driver": "local",
@@ -73,7 +73,7 @@ test("hosting merges daemon.json and keeps what the operator set", async () => {
     await bash(
       `${STUBS} docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
        ${fn}
-       configure_docker_hosting no`,
+       configure_docker_origin no`,
     );
     assert.deepEqual(JSON.parse(await readFile(cfg, "utf8")), {
       "no-new-privileges": true,
@@ -83,7 +83,7 @@ test("hosting merges daemon.json and keeps what the operator set", async () => {
   }
 });
 
-test("hosting gives containers other resolvers when the host is its own", async () => {
+test("Origin gives containers other resolvers when the host is its own", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-daemon-"));
   try {
     const cfg = join(dir, "daemon.json");
@@ -91,7 +91,7 @@ test("hosting gives containers other resolvers when the host is its own", async 
     const fns = (
       (await shellFn("install.sh", "resolvers_only_on_host")) +
       "\n" +
-      (await shellFn("install.sh", "configure_docker_hosting"))
+      (await shellFn("install.sh", "configure_docker_origin"))
     )
       .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
       .replaceAll("/etc/resolv.conf", conf)
@@ -104,7 +104,7 @@ test("hosting gives containers other resolvers when the host is its own", async 
          ${STUBS} docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
          ip(){ printf '%s\\n' '1: lo    inet 127.0.0.1/8 scope host lo' '1: lo    inet 10.255.255.254/32 brd 10.255.255.254 scope global lo' '2: eth0    inet6 2a01:4f8::1/64 scope global'; }
          ${fns}
-         configure_docker_hosting yes`,
+         configure_docker_origin yes`,
       );
       return JSON.parse(await readFile(cfg, "utf8")).dns;
     };
@@ -130,14 +130,14 @@ test("without a remap the installer claims only what it set", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-daemon-"));
   try {
     const cfg = join(dir, "daemon.json");
-    const fn = (await shellFn("install.sh", "configure_docker_hosting"))
+    const fn = (await shellFn("install.sh", "configure_docker_origin"))
       .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
       .replaceAll("mkdir -p /etc/docker", ":");
     const run = (remap: string) =>
       bash(
         `${STUBS} ok(){ echo "OK $*"; }; docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
          ${fn}
-         configure_docker_hosting ${remap}`,
+         configure_docker_origin ${remap}`,
       );
     await writeFile(cfg, "{}");
     assert.equal(
@@ -169,11 +169,11 @@ test("a remap Docker already runs is kept, whatever the user id count", async ()
        userns_ids_available(){ echo 65536; }
        ${await shellFn("install.sh", "userns_range_too_small")}
        ${await shellFn("install.sh", "userns_remap_active")}
-       ${(await shellFn("install.sh", "configure_docker_hosting"))
+       ${(await shellFn("install.sh", "configure_docker_origin"))
          .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
          .replaceAll("mkdir -p /etc/docker", ":")}
-       ${await shellFn("install.sh", "apply_hosting_docker")}
-       apply_hosting_docker stop; echo applied`,
+       ${await shellFn("install.sh", "apply_origin_docker")}
+       apply_origin_docker stop; echo applied`,
     );
     assert.equal(out.trim(), "applied");
     assert.deepEqual(JSON.parse(await readFile(cfg, "utf8")), {
@@ -185,34 +185,34 @@ test("a remap Docker already runs is kept, whatever the user id count", async ()
   }
 });
 
-test("install.sh --hosting writes DEPLO_PROFILE and userns-remap", async () => {
+test("install.sh --origin writes DEPLO_PROFILE and userns-remap", async () => {
   const script = await readFile("install.sh", "utf8");
-  assert.match(script, /--hosting\)\s+DEPLO_HOSTING=1/);
-  assert.match(script, /env_put DEPLO_PROFILE hosting/);
+  assert.match(script, /--origin\)\s+DEPLO_ORIGIN=1/);
+  assert.match(script, /env_put DEPLO_PROFILE origin/);
   assert.match(script, /- DEPLO_PROFILE=\\\$\{DEPLO_PROFILE:-\}/);
-  assert.match(script, /apply_hosting_docker stop\n/);
+  assert.match(script, /apply_origin_docker stop\n/);
   assert.match(script, /d\["userns-remap"\] = /);
 });
 
-test("install.sh --hosting stops on a host with Deplo", async () => {
+test("install.sh --origin stops on a host with Deplo", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-env-"));
   try {
     const env = join(dir, ".env");
-    const fn = await shellFn("install.sh", "resolve_hosting");
+    const fn = await shellFn("install.sh", "resolve_origin");
     const run = (flag: number) =>
       bash(
-        `set -u; ${STUBS} note(){ echo "$*" >&2; }; ENV_FILE=${env} DEPLO_HOSTING=${flag}
+        `set -u; ${STUBS} note(){ echo "$*" >&2; }; ENV_FILE=${env} DEPLO_ORIGIN=${flag}
          ${fn}
-         resolve_hosting; echo "hosting=$DEPLO_HOSTING"`,
+         resolve_origin; echo "origin=$DEPLO_ORIGIN"`,
       );
-    assert.equal((await run(1)).trim(), "hosting=1");
+    assert.equal((await run(1)).trim(), "origin=1");
     await writeFile(env, "DEPLO_VERSION=1\n");
     await assert.rejects(run(1), /already runs Deplo/);
-    assert.equal((await run(0)).trim(), "hosting=0");
-    // A re-run of a hosting install is its update: it stays one, with or without the flag.
-    await writeFile(env, "DEPLO_PROFILE=hosting\n");
-    assert.equal((await run(0)).trim(), "hosting=1");
-    assert.equal((await run(1)).trim(), "hosting=1");
+    assert.equal((await run(0)).trim(), "origin=0");
+    // A re-run of an install with Origin is its update: it stays one, with or without the flag.
+    await writeFile(env, "DEPLO_PROFILE=origin\n");
+    assert.equal((await run(0)).trim(), "origin=1");
+    assert.equal((await run(1)).trim(), "origin=1");
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -223,20 +223,20 @@ test("a re-run without the flag keeps the recorded --no-userns-remap", async () 
   try {
     const env = join(dir, ".env");
     const cfg = join(dir, "daemon.json");
-    await writeFile(env, "DEPLO_PROFILE=hosting\nDEPLO_NO_USERNS_REMAP=1\n");
+    await writeFile(env, "DEPLO_PROFILE=origin\nDEPLO_NO_USERNS_REMAP=1\n");
     await writeFile(cfg, "{}");
     await bash(
       `set -u; ${STUBS} docker(){ return 0; }; systemctl(){ :; }; dockerd(){ return 0; }
-       ENV_FILE=${env} DEPLO_HOSTING=0 NO_USERNS_REMAP=0
+       ENV_FILE=${env} DEPLO_ORIGIN=0 NO_USERNS_REMAP=0
        userns_ids_available(){ echo 65536; }
-       ${await shellFn("install.sh", "resolve_hosting")}
+       ${await shellFn("install.sh", "resolve_origin")}
        ${await shellFn("install.sh", "userns_range_too_small")}
        ${await shellFn("install.sh", "userns_remap_active")}
-       ${(await shellFn("install.sh", "configure_docker_hosting"))
+       ${(await shellFn("install.sh", "configure_docker_origin"))
          .replace("CFG=/etc/docker/daemon.json", `CFG=${cfg}`)
          .replaceAll("mkdir -p /etc/docker", ":")}
-       ${await shellFn("install.sh", "apply_hosting_docker")}
-       resolve_hosting; apply_hosting_docker stop`,
+       ${await shellFn("install.sh", "apply_origin_docker")}
+       resolve_origin; apply_origin_docker stop`,
     );
     assert.deepEqual(JSON.parse(await readFile(cfg, "utf8")), {
       "no-new-privileges": true,
@@ -250,14 +250,14 @@ test("a re-run without the flag keeps the recorded --no-userns-remap", async () 
   }
 });
 
-test("a fresh --hosting install stops on a Docker with containers", async () => {
+test("a fresh --origin install stops on a Docker with containers", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-env-"));
   try {
     const env = join(dir, ".env");
     const fn = await shellFn("install.sh", "refuse_used_docker");
-    const run = (containers: string, hosting = 1) =>
+    const run = (containers: string, origin = 1) =>
       bash(
-        `set -Eeuo pipefail; ${STUBS} note(){ echo "$*" >&2; }; ENV_FILE=${env} DEPLO_HOSTING=${hosting}
+        `set -Eeuo pipefail; ${STUBS} note(){ echo "$*" >&2; }; ENV_FILE=${env} DEPLO_ORIGIN=${origin}
          docker(){ printf '%s' '${containers}'; }
          ${fn}
          refuse_used_docker; echo went-on`,
@@ -265,8 +265,8 @@ test("a fresh --hosting install stops on a Docker with containers", async () => 
     await assert.rejects(run("abc123\n"), /needs a clean server/);
     assert.equal((await run("")).trim(), "went-on");
     assert.equal((await run("abc123\n", 0)).trim(), "went-on");
-    // An update of a hosting install: the containers are Deplo's own.
-    await writeFile(env, "DEPLO_PROFILE=hosting\n");
+    // An update of an install with Origin: the containers are Deplo's own.
+    await writeFile(env, "DEPLO_PROFILE=origin\n");
     assert.equal((await run("abc123\n")).trim(), "went-on");
     const script = await readFile("install.sh", "utf8");
     const at = (line: string) => script.indexOf(`\n${line}\n`);
@@ -283,14 +283,14 @@ test("a fresh --hosting install stops on a Docker with containers", async () => 
 test("the panel host's agent installer is told about --no-userns-remap", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-agent-zero-"));
   try {
-    const say = 'echo "$DEPLO_HOSTING $DEPLO_NO_USERNS_REMAP"\n';
+    const say = 'echo "$DEPLO_ORIGIN $DEPLO_NO_USERNS_REMAP"\n';
     const current = join(dir, "current.sh");
     const older = join(dir, "older.sh");
     // It reads the token as the real script does: exiting first is a SIGPIPE for printf.
     await writeFile(current, `# token-stdin\ncat > /dev/null\n${say}`);
     await writeFile(older, say);
     const out = await bash(
-      `set -euo pipefail; export DEPLO_HOSTING=1; NO_USERNS_REMAP=1
+      `set -euo pipefail; export DEPLO_ORIGIN=1; NO_USERNS_REMAP=1
        HOST_TOKEN=t AGENT_BOOTSTRAP_URL=http://127.0.0.1:3000
        ${await shellFn("install.sh", "run_agent_installer")}
        run_agent_installer ${current}
@@ -302,7 +302,7 @@ test("the panel host's agent installer is told about --no-userns-remap", async (
   }
 });
 
-test("a hosting server's agent stops on a Docker with containers", async () => {
+test("the agent of a server with Origin stops on a Docker with containers", async () => {
   const dir = await mkdtemp(join(tmpdir(), "deplo-agent-data-"));
   try {
     const fns = [
@@ -312,7 +312,7 @@ test("a hosting server's agent stops on a Docker with containers", async () => {
     const run = (containers: string[], env = "", docker = "") =>
       bash(
         `set -Eeuo pipefail; ${STUBS} note(){ echo "$*" >&2; }; pf_fail(){ echo "PF_FAIL $*"; }
-         AGENT_DATA=${dir} URL=https://deplo.acme.com HOSTING=1 STORAGE_ONLY=0 IMPORT_ONLY=0 CHECK_ONLY=false FORCE=false; ${env}
+         AGENT_DATA=${dir} URL=https://deplo.acme.com ORIGIN=1 STORAGE_ONLY=0 IMPORT_ONLY=0 CHECK_ONLY=false FORCE=false; ${env}
          docker(){ ${docker || `printf '%s' '${containers.map((c) => `${c}\n`).join("")}'`}; }
          ${fns}
          refuse_used_docker; echo went-on`,
@@ -326,7 +326,7 @@ test("a hosting server's agent stops on a Docker with containers", async () => {
     );
     assert.equal(await run([]), "went-on\n");
     for (const other of [
-      "HOSTING=0",
+      "ORIGIN=0",
       "STORAGE_ONLY=1",
       "IMPORT_ONLY=1",
       "DEPLO_REINSTALL=1",
@@ -363,7 +363,7 @@ test("the agent's container check comes before anything changes the server", asy
   for (const change of [
     "\n  ensure_nat64 ||",
     "\n  ensure_docker\n",
-    "\n  apply_hosting_docker warn\n",
+    "\n  apply_origin_docker warn\n",
   ])
     assert.ok(script.indexOf(change) > at, change);
 });
@@ -379,9 +379,9 @@ test("an agent never gives Docker new user ids under containers already there", 
       `set -Eeuo pipefail; ${STUBS} warn(){ echo "WARN $*"; }; note(){ echo "NOTE $*"; }
        docker(){ [ "$1" = ps ] && printf '%s' '${containers}'; return ${answers}; }
        userns_remap_active(){ ${active}; }; userns_range_too_small(){ false; }
-       configure_docker_hosting(){ echo "remap=$1"; }
-       ${await shellFn("install-agent.sh", "apply_hosting_docker")}
-       apply_hosting_docker ${mode}`,
+       configure_docker_origin(){ echo "remap=$1"; }
+       ${await shellFn("install-agent.sh", "apply_origin_docker")}
+       apply_origin_docker ${mode}`,
     );
   assert.match(await apply("warn", "abc\n"), /^WARN [^\n]+\nremap=no\n$/);
   assert.equal(await apply("warn", "abc\n", true), "remap=keep\n");

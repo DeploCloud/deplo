@@ -22,7 +22,7 @@ export interface ComposeDomainRoute {
 export interface ComposeStackInput {
   allowTraefikLabels?: boolean;
   traefikLabels?: TraefikLabel[];
-  /** Hosting: a name that belongs to another App or team stops the render. */
+  /** Origin: a name that belongs to another App or team stops the render. */
   ownNamesOnly?: boolean;
   compose: string;
   name: string;

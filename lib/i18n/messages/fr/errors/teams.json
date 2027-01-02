@@ -29,9 +29,9 @@
     "notActive": "L'équipe à supprimer n'est plus l'équipe active. Rechargez la page et réessayez.",
     "forbidden": "Vous n'avez pas l'autorisation de supprimer cette équipe. Seuls son propriétaire principal, s'il a l'autorisation de la supprimer, et un administrateur de l'instance le peuvent.",
     "onlyTeam": "Vous ne pouvez pas supprimer votre seule équipe. Créez d'abord une autre équipe.",
-    "onlyTeamHosting": "Vous ne pouvez pas supprimer votre seule équipe. Demandez à votre fournisseur de la fermer.",
+    "onlyTeamOrigin": "Vous ne pouvez pas supprimer votre seule équipe. Demandez à votre fournisseur de la fermer.",
     "lastApp": "Il ne resterait aucune App dans cette équipe : elle serait supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises. Gardez une App dans l'équipe ou confirmez que l'équipe peut être supprimée.",
-    "lastAppHosting": "Il ne resterait aucune App dans cette équipe : elle serait supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdraient leur compte. Gardez une App dans l'équipe ou confirmez que l'équipe peut être supprimée."
+    "lastAppOrigin": "Il ne resterait aucune App dans cette équipe : elle serait supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdraient leur compte. Gardez une App dans l'équipe ou confirmez que l'équipe peut être supprimée."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Cette App est déjà dans cette équipe} other {Cette base de données est déjà dans cette équipe}}",
@@ -42,7 +42,7 @@
   "scopedToken": "Ce jeton d'API a une portée limitée : il ne peut pas créer d'équipe.",
   "fromProvider": "Ici, les équipes sont créées par votre fournisseur. Demandez-lui si vous en voulez une autre.",
   "smtpNotBlocked": "Ce {brand} ne bloque pas le port 25 : il n'y a rien à ouvrir ni à fermer.",
-  "hostingOnly": "Cette option n'existe que sur un {brand} d'hébergement.",
+  "originOnly": "Cette option n'existe que sur un {brand} avec Origin.",
   "notSuspended": "Cette équipe n'est pas suspendue.",
   "suspended": {
     "readOnly": "Cette équipe est suspendue : rien ne peut y être modifié. Ses sauvegardes restent téléchargeables.",

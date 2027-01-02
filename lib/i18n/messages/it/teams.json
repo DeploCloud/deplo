@@ -99,7 +99,7 @@
         "closeDescription": "Si ferma subito e viene eliminata con dati e backup il {date}. Puoi annullare fino ad allora.",
         "closeNowDescription": "Si ferma subito e viene eliminata per sempre con dati e backup. Non puoi annullare.",
         "closesTeam": "È l'ultima App di {team}, quindi anche il team si chiude.",
-        "closesTeamHosting": "È l'ultima App di {team}, quindi anche il team si chiude e i membri senza altri team perdono l'account.",
+        "closesTeamOrigin": "È l'ultima App di {team}, quindi anche il team si chiude e i membri senza altri team perdono l'account.",
         "closing": "L'App verrà chiusa il {date}",
         "cancelCloseTitle": "Annullare la chiusura di {app}?",
         "cancelCloseDescription": "Non viene eliminato nulla. L'App resta sospesa finché non la riattivi.",
@@ -236,8 +236,8 @@
   },
   "lastApp": {
     "one": "Questa è l'ultima App di questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup.",
-    "oneHosting": "Questa è l'ultima App di questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup, e i membri senza altri team perdono l'account.",
+    "oneOrigin": "Questa è l'ultima App di questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup, e i membri senza altri team perdono l'account.",
     "many": "Dopo questa operazione non resta nessuna App in questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup.",
-    "manyHosting": "Dopo questa operazione non resta nessuna App in questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup, e i membri senza altri team perdono l'account."
+    "manyOrigin": "Dopo questa operazione non resta nessuna App in questo team, quindi il team viene eliminato con tutto ciò che resta, compresi database e backup, e i membri senza altri team perdono l'account."
   }
 }

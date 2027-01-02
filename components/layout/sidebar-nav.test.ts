@@ -13,7 +13,7 @@ test("a sub-menu slides in from the right and going back from the left, in a new
   assert.equal(slideInto("extension"), 0);
   assert.equal(slideInto("main"), -20);
   assert.equal(slideInto("settings"), 20);
-  // Hosting is a home of its own: its Settings are a step in, and back is a step out.
+  // Origin is a home of its own: its Settings are a step in, and back is a step out.
   assert.equal(slideInto("home"), -20);
   assert.equal(slideInto("settings"), 20);
 });

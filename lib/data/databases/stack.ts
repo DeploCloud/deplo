@@ -39,7 +39,7 @@ import {
 } from "../ip-pool/binding";
 import { hasPendingLock, withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { isSuspended } from "../team-lifecycle/bounds";
 
 export function dbVolumeHostName(slug: string): string {
@@ -107,7 +107,7 @@ export async function databasePublicHost(
 async function saveEndpoint(cur: Database): Promise<void> {
   if (!cur.exposedPublicly || cur.exposedPort == null) return;
   if (
-    !(await isHostingProfile()) &&
+    !(await isOriginProfile()) &&
     (await everGivenOn(cur.serverId)).length === 0
   )
     return;

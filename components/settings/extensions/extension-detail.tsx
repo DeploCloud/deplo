@@ -77,7 +77,7 @@ export function ExtensionHeader({
   );
 }
 
-/** The hosting Deplo's own extension updates at night; this asks for it now. */
+/** Origin updates at night; this asks for it now. */
 function CheckForUpdates({ extension: e }: { extension: InstalledExtension }) {
   const t = useTranslations("platform.extensions.update");
   const router = useRouter();
@@ -85,15 +85,13 @@ function CheckForUpdates({ extension: e }: { extension: InstalledExtension }) {
   const check = () =>
     startChecking(async () => {
       const res = await gqlAction<{
-        updateHostingExtension: { version: string };
-      }>(
-        `mutation UpdateHostingExtension { updateHostingExtension { version } }`,
-      );
+        updateOrigin: { version: string };
+      }>(`mutation UpdateOrigin { updateOrigin { version } }`);
       if (!res.ok || !res.data) {
         if (!res.ok) toast.error(res.error);
         return;
       }
-      const { version } = res.data.updateHostingExtension;
+      const { version } = res.data.updateOrigin;
       toast.success(
         t(version === e.version ? "none" : "done", { name: e.name, version }),
       );

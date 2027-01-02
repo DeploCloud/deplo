@@ -18,7 +18,7 @@ let pg: PGlite;
 before(async () => {
   ({ db, pg } = await makeTestDb());
   __setTestDb(db);
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
 });
 after(async () => {
   delete (globalThis as Record<symbol, unknown>)[PROFILE];

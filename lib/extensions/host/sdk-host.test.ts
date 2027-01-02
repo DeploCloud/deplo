@@ -12,8 +12,8 @@ import {
 } from "../../data/identity-test-helpers";
 import {
   grantInstance,
-  HOSTING_EXT,
-  seedHostingExtension,
+  ORIGIN_EXT,
+  seedOriginExtension,
   seedProfile,
 } from "../../data/instance-actions/instance-test-helpers";
 import { __setTestDb, __resetTestDb } from "../../db/client";
@@ -45,7 +45,7 @@ after(async () => {
 
 beforeEach(async () => {
   await truncateAll(pg);
-  await seedProfile("hosting");
+  await seedProfile("origin");
   await seedIdentity(db, {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner" },
@@ -56,12 +56,12 @@ beforeEach(async () => {
   await grantInstance(db, STAFF);
   await seedServer(db);
   await seedApp(db, { id: APP, teamId: TEAM_A });
-  await seedHostingExtension(db, ["ui.slot: app.sidebar", "apps.list"]);
+  await seedOriginExtension(db, ["ui.slot: app.sidebar", "apps.list"]);
 });
 
 const click = async (fn: "staff" | "member"): Promise<CallContext> => ({
   run: await openRun({
-    installationId: HOSTING_EXT,
+    installationId: ORIGIN_EXT,
     trigger: "ui",
     teamId: TEAM_B,
     mainAction: fn,
@@ -142,7 +142,7 @@ test("with no team, a click lists the person's own teams; staff on the profile's
   });
   await grantInstance(db, STAFF, "ext.uptime.staff");
   assert.deepEqual(await list("ext_uptime"), ["prj_own"]);
-  assert.deepEqual(await list(HOSTING_EXT), [APP, "prj_own"].sort());
+  assert.deepEqual(await list(ORIGIN_EXT), [APP, "prj_own"].sort());
 
   // A team that asks a second factor of its members is not one they can act in yet.
   await db.update(teams).set({ requireTwoFactor: true });

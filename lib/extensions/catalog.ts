@@ -101,7 +101,7 @@ export type InstancePermission =
 const instance = (permission: InstancePermission, capability?: Capability) =>
   capability ? { permission, capability } : { permission };
 
-/** The actions of the hosting profile's extension; `capability` rides along in the target team only (ADR-0053). */
+/** The actions of the Origin profile's extension; `capability` rides along in the target team only (ADR-0053). */
 export const INSTANCE_ACTIONS: Record<
   InstanceAction,
   { permission: InstancePermission; capability?: Capability }
@@ -142,7 +142,7 @@ export const INSTANCE_ACTIONS: Record<
   "abuse.search": instance("view_abuse_logs"),
   "email.send": instance("send_email"),
   "destinations.approve": instance("manage_integrations"),
-  "hosting.settings.write": instance("manage_instance_settings"),
+  "origin.settings.write": instance("manage_instance_settings"),
   "servers.accept": instance("manage_servers"),
 };
 

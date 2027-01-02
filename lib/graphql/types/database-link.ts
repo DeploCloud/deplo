@@ -123,7 +123,7 @@ const DedicatedIpHintRef = builder
   .objectRef<{ upgradeUrl: string | null }>("DedicatedIpHint")
   .implement({
     description:
-      "Hosting: publishing needs an address of the team's own on that server, and it holds none there.",
+      "Origin: publishing needs an address of the team's own on that server, and it holds none there.",
     fields: (t) => ({
       upgradeUrl: t.exposeString("upgradeUrl", {
         nullable: true,

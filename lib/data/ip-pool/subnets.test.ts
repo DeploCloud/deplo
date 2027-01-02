@@ -12,7 +12,7 @@ import {
   __resetAgentAddressesForTest,
   __setAgentAddressesForTest,
 } from "../servers/addresses";
-import { onHosting } from "../../test/on-hosting";
+import { onOrigin } from "../../test/on-origin";
 import { assignAddressAs } from "./assign";
 import { releaseAddressAs } from "./release";
 import { portBindingFor } from "./binding";
@@ -29,7 +29,7 @@ import {
 
 releaseFixture();
 
-const BY = { actor: "hosting" };
+const BY = { actor: "origin" };
 const CIDR = "198.51.100.0/29";
 const at = (n: number) => `198.51.100.${n}`;
 const set = (use: "shared" | "dedicated" | "team", teamId?: string) =>
@@ -50,7 +50,7 @@ function onServer(
   return async () => {
     __setAgentAddressesForTest(async () => addresses, outgoing);
     try {
-      await onHosting(run);
+      await onOrigin(run);
     } finally {
       __resetAgentAddressesForTest();
     }

@@ -43,7 +43,7 @@ import {
   ONLY_HERE,
   STAFF,
   as,
-  asHosting,
+  asOrigin,
   db,
   instanceActivity,
   refusal,
@@ -63,7 +63,7 @@ const waitForTeardowns = async () => {
 };
 
 describe("closure (DEP-279)", () => {
-  test("suspends now, and in a hosting Deplo deletes after the grace period with whoever is left with no team", async () => {
+  test("suspends now, and on a Deplo with Origin deletes after the grace period with whoever is left with no team", async () => {
     await staff(() => setTeamClosureGraceDays(3));
     const at = await staff(() => closeTeam(TEAM_A));
     const days = (Date.parse(at) - Date.now()) / DAY;
@@ -79,7 +79,7 @@ describe("closure (DEP-279)", () => {
     );
 
     assert.equal(await runDueTeamClosures(new Date()), 0, "not due yet");
-    asHosting();
+    asOrigin();
     assert.equal(await runDueTeamClosures(new Date(Date.now() + 4 * DAY)), 1);
     await waitForTeardowns();
     const left = await db.select({ id: teamsTable.id }).from(teamsTable);

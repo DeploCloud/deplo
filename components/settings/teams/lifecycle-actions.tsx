@@ -18,7 +18,7 @@ import { PAY_URL_MAX } from "@/lib/types/team";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import { Badge } from "@/components/ui/badge";
-import { useHosting } from "@/components/teams/team-plan";
+import { useHasOrigin } from "@/components/teams/team-plan";
 import { SuspendedBadge } from "@/components/teams/suspended-badge";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -71,7 +71,7 @@ export function useLifecycleActions(
       : "teams.lifecycle.admin.app",
   );
   const f = useFormats();
-  const hosting = useHosting();
+  const hasOrigin = useHasOrigin();
   const [dialog, setDialog] = React.useState<
     "suspend" | "reactivate" | "close" | "keep" | "payUrl" | null
   >(null);
@@ -171,7 +171,7 @@ export function useLifecycleActions(
           {ta("reactivate")}
         </DropdownMenuItem>
       )}
-      {hosting && target.suspendedAt && (
+      {hasOrigin && target.suspendedAt && (
         <DropdownMenuItem
           onSelect={() => {
             setPayUrl(target.suspendedPayUrl ?? "");
@@ -215,7 +215,7 @@ export function useLifecycleActions(
         extra={
           <div className="space-y-4">
             {reasonField}
-            {hosting && payUrlField(tk("payUrlHint"))}
+            {hasOrigin && payUrlField(tk("payUrlHint"))}
           </div>
         }
         onConfirm={() =>

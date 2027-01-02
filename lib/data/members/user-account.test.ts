@@ -25,7 +25,7 @@ const CUSTOMER = "user_customer";
 const COLLEAGUE = "user_colleague";
 const ADMIN = "user_admin";
 const HELPDESK = "user_helpdesk";
-const ACTOR = { actor: "Anna via hosting" };
+const ACTOR = { actor: "Anna via origin" };
 
 let db: TestDb;
 let pg: PGlite;
@@ -63,7 +63,7 @@ beforeEach(async () => {
   });
   await db.insert(extensionUserGrants).values({
     userId: HELPDESK,
-    permission: "ext.hosting.support",
+    permission: "ext.origin.support",
     grantedAt: nowIso(),
   });
 });

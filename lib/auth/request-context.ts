@@ -33,7 +33,7 @@ export interface Clicker {
   name: string;
 }
 
-/** Who a badge says acted: "Anna via hosting" on a staff click, else the extension's slug. */
+/** Who a badge says acted: "Anna via origin" on a staff click, else the extension's slug. */
 export const instanceActor = ({
   slug,
   clicker,

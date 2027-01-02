@@ -28,7 +28,7 @@ import {
   scheduleAppClosure,
 } from "./app-suspension";
 
-const HOSTING = { actor: "hosting" };
+const ORIGIN = { actor: "origin" };
 let db: TestDb;
 let pg: PGlite;
 let calls: string[] = [];
@@ -93,12 +93,12 @@ async function whileHeld(
 
 test("a suspension and its lift are saved before the server is asked", async () => {
   const off = await whileHeld((onSaved) =>
-    applyAppSuspension("prj_web", { ...HOSTING, onSaved }),
+    applyAppSuspension("prj_web", { ...ORIGIN, onSaved }),
   );
   assert.ok(off.suspendedAt);
   assert.deepEqual(calls, ["stop web"]);
   const on = await whileHeld((onSaved) =>
-    releaseAppSuspension("prj_web", { ...HOSTING, onSaved }),
+    releaseAppSuspension("prj_web", { ...ORIGIN, onSaved }),
   );
   assert.equal(on.suspendedAt, null);
   assert.deepEqual(calls, ["start web"]);
@@ -108,7 +108,7 @@ test("a closure is saved with its date, whatever stops Deplo while the App stops
   let date = "";
   const saved = await whileHeld((onSaved) =>
     scheduleAppClosure("prj_web", {
-      ...HOSTING,
+      ...ORIGIN,
       graceDays: 3,
       onSaved: (at) => {
         date = at;
@@ -123,7 +123,7 @@ test("a closure is saved with its date, whatever stops Deplo while the App stops
 test("a second suspension keeps, replaces or removes the pay link and restarts nothing", async () => {
   const link = async () => (await row()).suspendedPayUrl;
   const again = (payUrl?: string | null) =>
-    applyAppSuspension("prj_web", { ...HOSTING, payUrl });
+    applyAppSuspension("prj_web", { ...ORIGIN, payUrl });
   await again("https://pay.example/one");
   calls = [];
   await again();
@@ -150,11 +150,11 @@ test("an App kept while its emptied team was closing keeps the team", async () =
     .where(eq(teamsTable.id, TEAM_A));
   let free = () => {};
   const closing = scheduleAppClosure("prj_web", {
-    ...HOSTING,
+    ...ORIGIN,
     onSaved: () => (hold = new Promise((r) => (free = r))),
   });
   await new Promise((r) => setTimeout(r, 50));
-  const keeping = cancelScheduledAppClosure("prj_web", HOSTING);
+  const keeping = cancelScheduledAppClosure("prj_web", ORIGIN);
   free();
   await Promise.all([closing, keeping]);
   const [team] = await db

@@ -22,9 +22,9 @@ export async function register(): Promise<void> {
   } catch (e) {
     console.error("[deplo] could not read the instance's brand:", e);
   }
-  // Before any link: a hosting server is set up as its first link comes in.
+  // Before any link: a server with Origin is set up as its first link comes in.
   try {
-    const { writeProfileAtBoot } = await import("@/lib/data/hosting/profile");
+    const { writeProfileAtBoot } = await import("@/lib/data/origin/profile");
     await writeProfileAtBoot();
   } catch (e) {
     console.error("[deplo] could not write the instance profile:", e);

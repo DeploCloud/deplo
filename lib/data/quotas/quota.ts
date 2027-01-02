@@ -14,7 +14,7 @@ import { actorName } from "../../auth/current-user";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { checkedPayUrl, teamState } from "../team-lifecycle/suspension";
 import { assertQuotaFits } from "./placement";
-import { assertHostingProfile, isHostingProfile } from "../hosting/profile";
+import { assertOriginProfile, isOriginProfile } from "../origin/profile";
 import { portsNeedAddress } from "../ip-pool/binding";
 import { saveInstanceSettings } from "../instance-settings/save";
 
@@ -38,8 +38,8 @@ export type TeamQuota = Record<QuotaField, number | null> & {
 
 export type QuotaInput = Partial<TeamQuota>;
 
-// Parts of a plan: only a hosting Deplo has plans.
-const HOSTING_FIELDS = [
+// Parts of a plan: only a Deplo with Origin has plans.
+const ORIGIN_FIELDS = [
   "pids",
   "bandwidthMbit",
   "backupGb",
@@ -93,11 +93,11 @@ export function cleanTeamQuota(input: QuotaInput): TeamQuota {
 /** What a standard Deplo may still store of a plan is not shown there. */
 export function quotaOfRow(
   row: typeof teamQuotas.$inferSelect,
-  hosting: boolean,
+  hasOrigin: boolean,
 ): TeamQuota | null {
   const out = { upgradeUrl: row.upgradeUrl } as TeamQuota;
   for (const field of QUOTA_FIELDS) out[field] = row[field];
-  if (!hosting) for (const field of HOSTING_FIELDS) out[field] = null;
+  if (!hasOrigin) for (const field of ORIGIN_FIELDS) out[field] = null;
   return orNone(out);
 }
 
@@ -107,7 +107,7 @@ export async function readTeamQuota(teamId: string): Promise<TeamQuota | null> {
     .from(teamQuotas)
     .where(eq(teamQuotas.teamId, teamId))
     .limit(1);
-  return row ? quotaOfRow(row, await isHostingProfile()) : null;
+  return row ? quotaOfRow(row, await isOriginProfile()) : null;
 }
 
 /** The team may not publish there without an address of its own: the panel says why and links to the bigger plan. */
@@ -119,23 +119,23 @@ export async function dedicatedIpHint(
   if (mayPublish) return null;
   const needs = on
     ? await portsNeedAddress({ ...on, teamId })
-    : await isHostingProfile();
+    : await isOriginProfile();
   if (!needs) return null;
   return { upgradeUrl: (await readTeamQuota(teamId))?.upgradeUrl ?? null };
 }
 
-/** Staff: set a team's limits, or on a hosting Deplo its plan; null removes them. */
+/** Staff: set a team's limits, or on a Deplo with Origin its plan; null removes them. */
 export async function setTeamQuota(
   teamId: string,
   input: QuotaInput | null,
 ): Promise<TeamQuota | null> {
   await requireInstanceAdmin();
-  if (HOSTING_FIELDS.some((f) => input?.[f] != null))
-    await assertHostingProfile();
+  if (ORIGIN_FIELDS.some((f) => input?.[f] != null))
+    await assertOriginProfile();
   return writeTeamQuota(teamId, input, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function writeTeamQuota(
   teamId: string,
   input: QuotaInput | null,
@@ -177,11 +177,11 @@ export async function quotaCpuOvercommit(): Promise<number> {
 /** Staff: how many times its cores a server may hand out as team CPU. */
 export async function setQuotaCpuOvercommit(ratio: number): Promise<number> {
   await requireInstanceAdmin();
-  await assertHostingProfile();
+  await assertOriginProfile();
   return writeQuotaCpuOvercommit(ratio, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function writeQuotaCpuOvercommit(
   ratio: number,
   opts: { actor: string },

@@ -6,9 +6,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ExtensionPages } from "@/lib/data/extensions/pages";
 import { ExtensionPagesProvider, useInstanceArea } from "./extension-pages";
 
-const hosting: ExtensionPages = {
+const originPages: ExtensionPages = {
   installationId: "inst_1",
-  slug: "hosting",
+  slug: "origin",
   name: "Origin",
   iconUrl: null,
   profile: true,
@@ -16,7 +16,7 @@ const hosting: ExtensionPages = {
     {
       path: "/",
       title: "Overview",
-      href: "/extensions/hosting",
+      href: "/extensions/origin",
       iconUrl: null,
     },
   ],
@@ -53,35 +53,35 @@ function read(
 }
 
 test("Origin is a home beside the team, not a page of Settings, and holds the Teams page", () => {
-  const at = read("/settings", { instancePages: [hosting] });
+  const at = read("/settings", { instancePages: [originPages] });
   assert.equal(at.open, false);
-  assert.deepEqual(at.entries, ["/extensions/hosting"]);
-  assert.ok(!at.settings.includes("/extensions/hosting"));
+  assert.deepEqual(at.entries, ["/extensions/origin"]);
+  assert.ok(!at.settings.includes("/extensions/origin"));
   assert.ok(!at.settings.includes("/settings/teams"));
   assert.deepEqual(at.menu, [
-    "/extensions/hosting",
+    "/extensions/origin",
     "/settings/teams",
     "/",
     "/settings",
   ]);
-  assert.ok(read("/settings/teams", { instancePages: [hosting] }).open);
+  assert.ok(read("/settings/teams", { instancePages: [originPages] }).open);
 });
 
 test("outside every team the menu names the team, and nobody without one is sent there", () => {
   const at = (teamHref: string | null) =>
-    read("/extensions/hosting", { instancePages: [hosting], teamHref });
+    read("/extensions/origin", { instancePages: [originPages], teamHref });
   assert.ok(at(null).open);
   assert.deepEqual(at("/acme").menu, [
-    "/extensions/hosting",
+    "/extensions/origin",
     "/acme/settings/teams",
     "/acme",
     "/acme/settings",
   ]);
-  assert.deepEqual(at(null).menu, ["/extensions/hosting"]);
+  assert.deepEqual(at(null).menu, ["/extensions/origin"]);
 });
 
 test("without the profile's extension Teams stays in Settings, and the area opens from there", () => {
-  const other = { ...hosting, profile: false };
+  const other = { ...originPages, profile: false };
   for (const instancePages of [[], [other]]) {
     const at = read("/settings/teams", { instancePages });
     assert.equal(at.open, false);
@@ -89,7 +89,7 @@ test("without the profile's extension Teams stays in Settings, and the area open
     assert.ok(!at.menu.includes("/settings/teams"));
     assert.deepEqual(at.entries, []);
     assert.equal(
-      at.settings.includes("/extensions/hosting"),
+      at.settings.includes("/extensions/origin"),
       instancePages.length > 0,
     );
     assert.equal(at.menu[0], "/settings");

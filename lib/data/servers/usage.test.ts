@@ -106,7 +106,7 @@ test("a reading older than the history window is not shown as current", async ()
   assert.equal(got.size, 0);
 });
 
-test("on a hosting Deplo a customer reads no server's load", async () => {
+test("on a Deplo with Origin a customer reads no server's load", async () => {
   recordMetricsSample(sample(SERVER_1, Date.now()));
   const seen = (userId: string) =>
     as(userId, async () => [
@@ -117,7 +117,7 @@ test("on a hosting Deplo a customer reads no server's load", async () => {
 
   (globalThis as Record<symbol, unknown>)[
     Symbol.for("deplo.instance-profile")
-  ] = "hosting";
+  ] = "origin";
   assert.deepEqual(await seen(MEMBER), [0, 0]);
   await assert.rejects(
     as(MEMBER, () => getServerMetrics(SERVER_1)),

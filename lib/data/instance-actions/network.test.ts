@@ -85,7 +85,7 @@ test("ip.assign answers once the next deploy uses the address, before the Apps m
   const [kept] = await db.select().from(ipAssignments);
   assert.deepEqual(
     [kept!.id, kept!.billingClientRef, kept!.assignedBy],
-    [assignmentId, "client-42", "hosting"],
+    [assignmentId, "client-42", "origin"],
   );
 });
 
@@ -176,7 +176,7 @@ test("the pool reads for the extension as in Settings, and ip.pool.set is on rec
   const [entry] = await db.select().from(activities);
   assert.deepEqual(
     [entry!.messageKey, entry!.actor],
-    ["instance.ipPoolSet", "hosting"],
+    ["instance.ipPoolSet", "origin"],
   );
 });
 

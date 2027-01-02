@@ -16,8 +16,8 @@ import { TEAM_A, TEAM_B, USER_1 } from "../data/identity-test-helpers";
 import { requireInstanceBadge } from "../data/instance-actions/gate";
 import {
   grantInstance,
-  HOSTING_EXT,
-  HOSTING_STAFF,
+  ORIGIN_EXT,
+  ORIGIN_STAFF,
   withInstanceBadge,
 } from "../data/instance-actions/instance-test-helpers";
 import { requireAppCapability } from "../data/node-access";
@@ -82,7 +82,7 @@ setUpInstanceExtension();
 
 const APP_B = "prj_beta";
 const NOT_PROFILE = "the extension is not for this Deplo's profile";
-const alone = (installationId = HOSTING_EXT) =>
+const alone = (installationId = ORIGIN_EXT) =>
   openRun({
     installationId,
     trigger: "webhook",
@@ -91,29 +91,29 @@ const alone = (installationId = HOSTING_EXT) =>
   });
 const withKey = (key: string) => (e: unknown) =>
   e instanceof UserError && e.key === key;
-const hosting = async () => {
+const withOrigin = async () => {
   const [row] = await db
     .select()
     .from(extensionInstallations)
-    .where(eq(extensionInstallations.id, HOSTING_EXT));
+    .where(eq(extensionInstallations.id, ORIGIN_EXT));
   return row;
 };
 const remanifest = async (over: Record<string, unknown>) => {
-  const { manifest } = await hosting();
+  const { manifest } = await withOrigin();
   await db
     .update(extensionInstallations)
     .set({ manifest: { ...(manifest as object), ...over } })
-    .where(eq(extensionInstallations.id, HOSTING_EXT));
+    .where(eq(extensionInstallations.id, ORIGIN_EXT));
 };
 
 test("every lock open, an instance action runs with nobody on the request", async () => {
-  assert.equal(await profileInstallation(await hosting()), true);
+  assert.equal(await profileInstallation(await withOrigin()), true);
   const d = await judge(await alone(), suspend);
   const id = execute(d, () => currentIdentity());
   assert.equal(id?.userId, undefined);
   assert.equal(id?.extension?.capability, null);
   assert.equal(id?.extension?.instancePermission, "manage_services");
-  assert.equal(instanceActor(d), "hosting");
+  assert.equal(instanceActor(d), "origin");
   const none = await judge(await alone(), {
     action: "teams.provision",
     teamId: null,
@@ -124,23 +124,23 @@ test("every lock open, an instance action runs with nobody on the request", asyn
 
 test("the install's lock alone refuses: an upload, signed or not", async () => {
   for (const signedBy of ["production", null]) {
-    await seed("hosting", { origin: "upload", signedBy });
-    assert.equal(await profileInstallation(await hosting()), false);
+    await seed("origin", { origin: "upload", signedBy });
+    assert.equal(await profileInstallation(await withOrigin()), false);
     await assert.rejects(judge(await alone(), suspend), forbidden);
     assert.equal(await lastReason(), NOT_SIGNED);
   }
 });
 
 test("the signature's lock alone refuses: a signer this build does not trust", async () => {
-  await seed("hosting", { signedBy: "development" });
-  assert.equal(await profileInstallation(await hosting()), false);
+  await seed("origin", { signedBy: "development" });
+  assert.equal(await profileInstallation(await withOrigin()), false);
   await assert.rejects(judge(await alone(), suspend), forbidden);
   assert.equal(await lastReason(), NOT_SIGNED);
 });
 
 test("the profile's lock alone refuses: a standard Deplo, a manifest with no profile or another", async () => {
   await seed("standard");
-  assert.equal(await profileInstallation(await hosting()), false);
+  assert.equal(await profileInstallation(await withOrigin()), false);
   await assert.rejects(judge(await alone(), suspend), forbidden);
   assert.equal(await lastReason(), NOT_PROFILE);
   // A row changed by hand to name what a standard Deplo is.
@@ -161,7 +161,7 @@ test("the locks are read again on every call of a run", async () => {
   await db
     .update(extensionInstallations)
     .set({ origin: "upload" })
-    .where(eq(extensionInstallations.id, HOSTING_EXT));
+    .where(eq(extensionInstallations.id, ORIGIN_EXT));
   await assert.rejects(judge(run, suspend), forbidden);
 });
 
@@ -182,7 +182,7 @@ test("a click runs for a grant holder who is in no team of the customer's, and o
   ] as const) {
     const d = await judge(run, request);
     assert.equal(d.userId, STAFF);
-    assert.equal(instanceActor(d), "Anna via hosting");
+    assert.equal(instanceActor(d), "Anna via origin");
     const id = execute(d, () => currentIdentity());
     assert.equal(id?.userId, undefined, "the extension acts alone");
     assert.equal(id?.extension?.instancePermission, permission);
@@ -244,7 +244,7 @@ const signedIn = <T>(method: "passkey" | "password", fn: () => T) =>
     fn,
   );
 
-test("hosting: a grant holder without 2FA is refused, a verified passkey passes", async () => {
+test("Origin: a grant holder without 2FA is refused, a verified passkey passes", async () => {
   await twoFactor(STAFF, false);
   await assert.rejects(judgeClick(await click()), forbidden);
   assert.equal(await lastReason(), NO_2FA);
@@ -259,8 +259,8 @@ test("hosting: a grant holder without 2FA is refused, a verified passkey passes"
 
 test("pages and slots hide what a click without a second factor would refuse", async () => {
   const manifest = {
-    ...((await hosting()).manifest as Manifest),
-    actions: { staff: HOSTING_STAFF },
+    ...((await withOrigin()).manifest as Manifest),
+    actions: { staff: ORIGIN_STAFF },
   };
   for (const on of [true, false]) {
     await twoFactor(STAFF, on);
@@ -357,7 +357,7 @@ test("an instance badge passes only its own gate", async () => {
       "teams.suspend",
       async () => {
         assert.deepEqual(requireInstanceBadge("manage_services"), {
-          slug: "hosting",
+          slug: "origin",
         });
         for (const { permission } of Object.values(INSTANCE_ACTIONS))
           if (permission !== "manage_services")
@@ -379,8 +379,8 @@ test("nobody but an extension alone passes an instance gate", async () => {
   const refused = withKey("access.instanceAdminOnly");
   const gate = () => requireInstanceBadge("manage_services");
   const extension = {
-    slug: "hosting",
-    installationId: HOSTING_EXT,
+    slug: "origin",
+    installationId: ORIGIN_EXT,
     capability: null,
     scope: null,
   };
@@ -449,31 +449,24 @@ test("the log keeps action, permission, person and target", async () => {
   const { extension_decisions: d, extension_runs: r } = row;
   assert.deepEqual(
     [d.action, d.capability, d.userPermission, d.target, d.teamId, d.decision],
-    [
-      "teams.suspend",
-      "manage_services",
-      HOSTING_STAFF,
-      TEAM_B,
-      TEAM_B,
-      "allow",
-    ],
+    ["teams.suspend", "manage_services", ORIGIN_STAFF, TEAM_B, TEAM_B, "allow"],
   );
   assert.equal(d.superficial, false);
   assert.equal(r.triggeredByUser, STAFF);
 });
 
 test("reading the settings is superficial in the log, writing them is not", async () => {
-  await remanifest({ permissions: [...PERMISSIONS, "hosting.settings.write"] });
+  await remanifest({ permissions: [...PERMISSIONS, "origin.settings.write"] });
   const ctx: CallContext = {
     run: await alone(),
-    manifest: (await hosting()).manifest as Manifest,
+    manifest: (await withOrigin()).manifest as Manifest,
     calls: 0,
     toasts: [],
   };
   for (const input of [{ op: "read" }, { op: "write", graceDays: 14 }]) {
     const r = await hostCall(
       ctx,
-      "hosting.settings.write",
+      "origin.settings.write",
       JSON.stringify(input),
     );
     assert.ok(r.ok, JSON.stringify(r));
@@ -510,10 +503,10 @@ test("a staff click's Activity names the person and the extension, an extension 
   assert.deepEqual(
     rows.map((r) => [r.actor, r.actorUserId, r.actorExtension]),
     [
-      ["Anna", STAFF, "hosting"],
-      ["Anna", STAFF, "hosting"],
-      ["hosting", null, "hosting"],
-      ["hosting", null, "hosting"],
+      ["Anna", STAFF, "origin"],
+      ["Anna", STAFF, "origin"],
+      ["origin", null, "origin"],
+      ["origin", null, "origin"],
     ],
   );
 });
@@ -531,7 +524,7 @@ test("a call lands where its input says, whatever team the click came from", asy
   await seedApp(db, { id: APP_B, teamId: TEAM_B });
   const ctx: CallContext = {
     run: await click(),
-    manifest: (await hosting()).manifest as Manifest,
+    manifest: (await withOrigin()).manifest as Manifest,
     calls: 0,
     toasts: [],
   };
@@ -575,7 +568,7 @@ test("a server that is off is tried again later, and what is gone is not found",
   });
   const ctx: CallContext = {
     run: await alone(),
-    manifest: (await hosting()).manifest as Manifest,
+    manifest: (await withOrigin()).manifest as Manifest,
     calls: 0,
     toasts: [],
   };
@@ -601,12 +594,12 @@ test("the profile's extension has 6000 calls a minute, any other 600 whatever it
     await pg.query(
       `insert into rate_limits ("key", "count", "reset_at") values ($1, $2, now() + interval '1 minute')
        on conflict ("key") do update set "count" = excluded."count"`,
-      [`extension:${HOSTING_EXT}`, made],
+      [`extension:${ORIGIN_EXT}`, made],
     );
     const r = await hostCall(
       {
         run: await alone(),
-        manifest: (await hosting()).manifest as Manifest,
+        manifest: (await withOrigin()).manifest as Manifest,
         calls: 0,
         toasts: [],
       },
@@ -619,7 +612,7 @@ test("the profile's extension has 6000 calls a minute, any other 600 whatever it
     db
       .update(extensionInstallations)
       .set(over)
-      .where(eq(extensionInstallations.id, HOSTING_EXT));
+      .where(eq(extensionInstallations.id, ORIGIN_EXT));
 
   assert.equal(await refusedAfter(5999), false);
   assert.equal(await refusedAfter(6000), true);

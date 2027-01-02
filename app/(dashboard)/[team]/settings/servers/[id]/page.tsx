@@ -31,9 +31,9 @@ import { leftByAnotherDeplo } from "@/lib/data/servers/panel-claim";
 import { diskWarnings } from "@/lib/data/servers/disk-full";
 import { serverWildcardIp } from "@/lib/data/servers/addresses";
 import { installTravelsUnencrypted } from "@/lib/data/servers/enrollment";
-import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { isOriginProfile } from "@/lib/data/origin/profile";
 import { hasOwnAddresses } from "@/lib/data/ip-pool/held";
-import { serversRefusedForSharedUserIds } from "@/lib/data/hosting/userns";
+import { serversRefusedForSharedUserIds } from "@/lib/data/origin/userns";
 import { localizeErrorText } from "@/lib/i18n/error-match";
 
 export async function generateMetadata(
@@ -76,7 +76,7 @@ export default async function ServerDetailPage(
     advice,
     generatedAddress,
     usages,
-    hosting,
+    hasOrigin,
     refusals,
     ownAddresses,
   ] = await Promise.all([
@@ -89,7 +89,7 @@ export default async function ServerDetailPage(
     offlineAdviceIn(ts, server),
     serverWildcardIp(server).catch(() => null),
     serverUsages([id]),
-    isHostingProfile(),
+    isOriginProfile(),
     serversRefusedForSharedUserIds([server]),
     hasOwnAddresses(id),
   ]);
@@ -146,7 +146,7 @@ export default async function ServerDetailPage(
       : "usable",
     agentUpdate,
     installUnencrypted: await installTravelsUnencrypted(hydrated),
-    hosting,
+    hasOrigin,
     ownAddresses,
   };
 

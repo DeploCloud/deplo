@@ -17,7 +17,7 @@ import { useFormats } from "@/lib/i18n/format";
 import { ALL_CAPABILITIES } from "@/lib/types/identity";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import { PageHeader } from "@/components/shared/page-header";
-import { useHosting } from "@/components/teams/team-plan";
+import { useHasOrigin } from "@/components/teams/team-plan";
 import { TeamAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Bone, Skeleton } from "@/components/ui/skeleton";
@@ -46,11 +46,11 @@ import { TeamAppsDialog } from "./team-apps-dialog";
 export function TeamsPanel({
   teams,
   graceDays,
-  hosting,
+  hasOrigin,
 }: {
   teams: InstanceTeamDTO[];
   graceDays: number;
-  hosting: boolean;
+  hasOrigin: boolean;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
   return (
@@ -66,7 +66,7 @@ export function TeamsPanel({
               <TableHead>{t("columns.status")}</TableHead>
               <TableHead>{t("columns.permissions")}</TableHead>
               <TableHead>
-                {t(hosting ? "columns.resources" : "columns.limits")}
+                {t(hasOrigin ? "columns.resources" : "columns.limits")}
               </TableHead>
               <TableHead className="text-end">{t("columns.actions")}</TableHead>
             </TableRow>
@@ -77,14 +77,14 @@ export function TeamsPanel({
                 key={team.id}
                 team={team}
                 graceDays={graceDays}
-                hosting={hosting}
+                hasOrigin={hasOrigin}
               />
             ))}
           </TableBody>
         </Table>
       </div>
-      {/* On a hosting Deplo these days are in its extension's settings. */}
-      {!hosting && <GraceDaysCard days={graceDays} />}
+      {/* On a Deplo with Origin these days are in its extension's settings. */}
+      {!hasOrigin && <GraceDaysCard days={graceDays} />}
     </div>
   );
 }
@@ -111,11 +111,11 @@ function TeamsHeader({ count }: { count: number | null }) {
 function TeamRow({
   team,
   graceDays,
-  hosting,
+  hasOrigin,
 }: {
   team: InstanceTeamDTO;
   graceDays: number;
-  hosting: boolean;
+  hasOrigin: boolean;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
   const f = useFormats();
@@ -196,9 +196,9 @@ function TeamRow({
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => setDialog("quota")}>
               <Gauge className="size-4" />
-              {t(hosting ? "editQuota" : "editLimits")}
+              {t(hasOrigin ? "editQuota" : "editLimits")}
             </DropdownMenuItem>
-            {hosting && (
+            {hasOrigin && (
               <DropdownMenuItem onSelect={() => void toggleSmtp()}>
                 <Mail className="size-4" />
                 {team.smtpOpen ? t("smtp.close") : t("smtp.open")}
@@ -219,7 +219,7 @@ function TeamRow({
           <TeamAppsDialog
             team={team}
             graceDays={graceDays}
-            hosting={hosting}
+            hasOrigin={hasOrigin}
             onClose={() => setDialog(null)}
           />
         )}
@@ -247,7 +247,7 @@ const SKELETON_TEAMS = ["Acme", "Acme Labs", "Acme Studio"];
 export function TeamsPanelSkeleton() {
   const t = useTranslations("teams.lifecycle.admin");
   const words = useQuotaWords();
-  const hosting = useHosting();
+  const hasOrigin = useHasOrigin();
   return (
     <div className="space-y-6" aria-busy>
       <TeamsHeader count={null} />
@@ -261,7 +261,7 @@ export function TeamsPanelSkeleton() {
               <TableHead>{t("columns.status")}</TableHead>
               <TableHead>{t("columns.permissions")}</TableHead>
               <TableHead>
-                {t(hosting ? "columns.resources" : "columns.limits")}
+                {t(hasOrigin ? "columns.resources" : "columns.limits")}
               </TableHead>
               <TableHead className="text-end">{t("columns.actions")}</TableHead>
             </TableRow>

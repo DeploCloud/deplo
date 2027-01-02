@@ -176,7 +176,7 @@ Register a remote server. Provisioned by a call-home bootstrap (no SSH-in): you 
 """
 input AddServerInput {
   """
-  Beta: on a hosting Deplo, staff accept a server that cannot keep its containers' users apart. Refused otherwise.
+  Beta: on a Deplo with Origin, staff accept a server that cannot keep its containers' users apart. Refused otherwise.
   """
   acceptSharedUserIds: Boolean
 
@@ -2332,7 +2332,7 @@ enum DatabaseType {
 }
 
 """
-Hosting: publishing needs an address of the team's own on that server, and it holds none there.
+Origin: publishing needs an address of the team's own on that server, and it holds none there.
 """
 type DedicatedIpHint {
   """The team's bigger plan, when its provider set one."""
@@ -3337,7 +3337,7 @@ type Extension {
   settings: [ExtensionSetting!]
 
   """
-  The key that signed the extension of a hosting instance. Null for an upload.
+  The key that signed Origin, on an instance that has it. Null for an upload.
   """
   signedBy: ExtensionSigner
   slug: String
@@ -3375,7 +3375,7 @@ enum ExtensionNeeds {
 }
 
 """
-`profile`: a hosting instance's own extension, which it downloads and updates, and never uninstalls.
+`profile`: Origin, which its instance downloads and updates, and never uninstalls.
 """
 enum ExtensionOrigin {
   profile
@@ -4019,10 +4019,10 @@ enum InstanceEmailProvider {
 }
 
 """
-standard: a team's own Deplo. hosting: a provider's, hosting its customers. Chosen at install, never changed.
+standard: a team's own Deplo. origin: a hosting provider's, with Origin, for its customers. Chosen at install, never changed.
 """
 enum InstanceProfile {
-  hosting
+  origin
   standard
 }
 
@@ -4149,7 +4149,9 @@ type InstanceTeam {
   """
   pendingStops: [String!]
 
-  """The team's limits, on a hosting Deplo its plan; null when it has none."""
+  """
+  The team's limits, on a Deplo with Origin its plan; null when it has none.
+  """
   quota: TeamQuota
   slug: String
 
@@ -5961,7 +5963,7 @@ type Mutation {
   setAppPriority(id: ID!, priority: ResourcePriority!): Boolean
 
   """
-  Beta: change or remove the payment link of a suspended App. Hosting Deplo only.
+  Beta: change or remove the payment link of a suspended App. Only on a Deplo with Origin.
   """
   setAppSuspensionPayUrl(appId: ID!, url: String): Boolean
   setAppTraefikLabels(id: ID!, labels: [TraefikLabelInput!]!): App
@@ -6112,7 +6114,7 @@ type Mutation {
   setMyLocale(locale: Locale): Boolean
 
   """
-  Beta: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity. Refused on a standard Deplo.
+  Beta: how many whole days, at least 1, each server of a Deplo with Origin keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity. Refused on a standard Deplo.
   """
   setNetworkLogDays(access: Int, connections: Int): NetworkLogDaysChange
 
@@ -6150,7 +6152,7 @@ type Mutation {
   setProjectColor(color: String, id: ID!): Boolean
 
   """
-  Beta: how many times its cores a server may hand out as team CPU. Hosting Deplo only.
+  Beta: how many times its cores a server may hand out as team CPU. Only on a Deplo with Origin.
   """
   setQuotaCpuOvercommit(ratio: Float!): Float
 
@@ -6221,7 +6223,7 @@ type Mutation {
   setTeamDeleteWhenEmpty(on: Boolean!, teamId: ID!): Boolean
 
   """
-  Beta: set a team's limits, on a hosting Deplo its plan. Null removes them. Values only: nothing is stopped by them.
+  Beta: set a team's limits, on a Deplo with Origin its plan. Null removes them. Values only: nothing is stopped by them.
   """
   setTeamQuota(quota: TeamQuotaInput, teamId: ID!): TeamQuota
 
@@ -6231,7 +6233,7 @@ type Mutation {
   setTeamSmtp(open: Boolean!, teamId: ID!): TeamSmtpChange
 
   """
-  Beta: change or remove the payment link of a suspended team. Hosting Deplo only.
+  Beta: change or remove the payment link of a suspended team. Only on a Deplo with Origin.
   """
   setTeamSuspensionPayUrl(teamId: ID!, url: String): Boolean
 
@@ -6326,7 +6328,7 @@ type Mutation {
     appId: ID!
 
     """
-    Where the team goes to pay, shown on the App's notice: an absolute https URL. Hosting Deplo only.
+    Where the team goes to pay, shown on the App's notice: an absolute https URL. Only on a Deplo with Origin.
     """
     payUrl: String
     reason: String
@@ -6337,7 +6339,7 @@ type Mutation {
   """
   suspendTeam(
     """
-    Where members go to pay, shown on their banner: an absolute https URL. Hosting Deplo only.
+    Where members go to pay, shown on their banner: an absolute https URL. Only on a Deplo with Origin.
     """
     payUrl: String
     reason: String
@@ -6531,11 +6533,6 @@ type Mutation {
   updateGitConnection(id: ID!, input: UpdateGitConnectionInput!): GitConnection
 
   """
-  Beta: On a hosting Deplo, look for a newer version of its own extension now and install it. Returns the extension as it is after: the same version when there was none.
-  """
-  updateHostingExtension: Extension
-
-  """
   Change the instance's brand. Takes effect at once for every page, email and message, and is recorded in Activity.
   """
   updateInstanceBranding(input: InstanceBrandingInput!): InstanceBranding
@@ -6554,6 +6551,11 @@ type Mutation {
   Set the current user's picture SOURCE: a base64 image data-URI (png/jpeg/webp, downscaled to 256x256 by the browser as a convenience - the size and grammar are enforced here), `<style>:<preset>:<seed>` for a generated picture (`pixelbot` faces, `initials` monograms), or `initials` for the monogram. Null or empty clears the choice, which falls back to the monogram. Returns true.
   """
   updateMyAvatar(image: String): Boolean
+
+  """
+  Beta: On a Deplo with Origin, look for a newer version of Origin now and install it. Returns the extension as it is after: the same version when there was none.
+  """
+  updateOrigin: Extension
 
   """
   Update the current user's display name, and their handle when one is given. The handle is the instance-wide public username: lowercase letters, numbers, - and _, 3-32 characters, unique. Returns true.
@@ -7739,7 +7741,7 @@ type Query {
   ): SearchResults
 
   """
-  Beta: on a hosting Deplo, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port or a destination, the outgoing connections. Recorded in Activity.
+  Beta: on a Deplo with Origin, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port or a destination, the outgoing connections. Recorded in Activity.
   """
   searchNetworkLogs(
     """ISO 8601."""
@@ -8721,7 +8723,7 @@ type Server {
   role: ServerRole
 
   """
-  Beta: on a hosting Deplo, true when this server's containers cannot keep their users apart (its server agent reports no separate user ids). Null when not hosting or not linked yet. Requires instanceAdmin.
+  Beta: on a Deplo with Origin, true when this server's containers cannot keep their users apart (its server agent reports no separate user ids). Null without Origin, or until the server links. Requires instanceAdmin.
   """
   sharesUserIds: Boolean
   status: ServerStatus
@@ -9494,13 +9496,13 @@ enum TeamPushChannel {
 }
 
 """
-Beta: the most a team may use, on a hosting Deplo its plan. A null field is no limit. Values only: nothing is stopped by them.
+Beta: the most a team may use, on a Deplo with Origin its plan. A null field is no limit. Values only: nothing is stopped by them.
 """
 type TeamQuota {
-  """Backup space, in GiB. Hosting Deplo only."""
+  """Backup space, in GiB. Only on a Deplo with Origin."""
   backupGb: Int
 
-  """Bandwidth each way, in Mbit/s. Hosting Deplo only."""
+  """Bandwidth each way, in Mbit/s. Only on a Deplo with Origin."""
   bandwidthMbit: Int
 
   """CPU, in thousandths of a core."""
@@ -9518,23 +9520,23 @@ type TeamQuota {
   """Memory, in MiB."""
   memoryMb: Int
 
-  """Processes running at once. Hosting Deplo only."""
+  """Processes running at once. Only on a Deplo with Origin."""
   pids: Int
 
   """
-  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters. Hosting Deplo only.
+  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters. Only on a Deplo with Origin.
   """
   upgradeUrl: String
 }
 
 """
-The most a team may use, on a hosting Deplo its plan. A field left out or null is no limit.
+The most a team may use, on a Deplo with Origin its plan. A field left out or null is no limit.
 """
 input TeamQuotaInput {
-  """Backup space, in GiB. Hosting Deplo only."""
+  """Backup space, in GiB. Only on a Deplo with Origin."""
   backupGb: Int
 
-  """Bandwidth each way, in Mbit/s. Hosting Deplo only."""
+  """Bandwidth each way, in Mbit/s. Only on a Deplo with Origin."""
   bandwidthMbit: Int
 
   """CPU, in thousandths of a core."""
@@ -9552,11 +9554,11 @@ input TeamQuotaInput {
   """Memory, in MiB."""
   memoryMb: Int
 
-  """Processes running at once. Hosting Deplo only."""
+  """Processes running at once. Only on a Deplo with Origin."""
   pids: Int
 
   """
-  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters. Hosting Deplo only.
+  Where the team goes for a bigger plan: an absolute https URL of at most 2048 characters. Only on a Deplo with Origin.
   """
   upgradeUrl: String
 }

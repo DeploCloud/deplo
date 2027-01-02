@@ -32,8 +32,8 @@ import {
   NETWORK_EGRESS_CAPABILITY,
 } from "../../infra/agent-client/hello-capabilities";
 import { recordActivity } from "../activity";
-import { assertHostingProfile } from "../hosting/profile";
-import { teamSmtpOpen } from "../hosting/smtp";
+import { assertOriginProfile } from "../origin/profile";
+import { teamSmtpOpen } from "../origin/smtp";
 import { getServerById } from "../servers/roster";
 import { serverAddresses, usualAddresses } from "../servers/addresses";
 import { freeIn, isInside } from "../../infra/ip-subnet";
@@ -71,7 +71,7 @@ export async function serverAddressPool(
   return readAddressPool(serverId);
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function readAddressPool(
   serverId: string,
 ): Promise<PoolAddressDTO[]> {
@@ -173,11 +173,11 @@ export async function setPoolAddress(
 ): Promise<void> {
   await requireInstanceAdmin();
   // Taking one out stays open: a standard Deplo could put them in until 1.0.1.
-  if (kind) await assertHostingProfile();
+  if (kind) await assertOriginProfile();
   await storePoolAddress(serverId, rawAddress, kind);
 }
 
-/** Ungated, for the hosting engine: the caller holds its own gate. One Activity per change. */
+/** Ungated, for Origin's engine: the caller holds its own gate. One Activity per change. */
 export async function writePoolAddress(
   serverId: string,
   rawAddress: string,
@@ -307,7 +307,7 @@ export async function ipAssignmentHistory(filter: {
   return readIpHistory(filter);
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function readIpHistory(filter: {
   serverId?: string | null;
   address?: string | null;

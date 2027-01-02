@@ -248,7 +248,7 @@ test("a call to a server whose agent links in rides the link", async () => {
   assert.equal(agent.connections().opened, 0, "nothing dialed the agent");
 });
 
-test("a link sets the server up in a hosting Deplo, and only there", async (t) => {
+test("a link sets the server up on a Deplo with Origin, and only there", async (t) => {
   const profile = Symbol.for("deplo.instance-profile");
   const slot = globalThis as unknown as Record<symbol, unknown>;
   const firewalls: unknown[] = [];
@@ -292,7 +292,7 @@ test("a link sets the server up in a hosting Deplo, and only there", async (t) =
   await down;
   assert.equal(reached, 0);
 
-  slot[profile] = "hosting";
+  slot[profile] = "origin";
   up = linkUp("srv_guarded");
   await guarded.link(door);
   await up;

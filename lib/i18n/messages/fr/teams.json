@@ -99,7 +99,7 @@
         "closeDescription": "Elle s'arrête maintenant et sera supprimée avec ses données et sauvegardes le {date}. Vous pouvez annuler d'ici là.",
         "closeNowDescription": "Elle s'arrête maintenant et est supprimée définitivement avec ses données et sauvegardes. Cette action est irréversible.",
         "closesTeam": "C'est la dernière App de {team} : l'équipe ferme donc avec elle.",
-        "closesTeamHosting": "C'est la dernière App de {team} : l'équipe ferme donc avec elle, et les membres sans autre équipe perdent leur compte.",
+        "closesTeamOrigin": "C'est la dernière App de {team} : l'équipe ferme donc avec elle, et les membres sans autre équipe perdent leur compte.",
         "closing": "L'App ferme le {date}",
         "cancelCloseTitle": "Garder {app} ?",
         "cancelCloseDescription": "Rien n'est supprimé. L'App reste suspendue jusqu'à ce que vous la réactiviez.",
@@ -236,8 +236,8 @@
   },
   "lastApp": {
     "one": "C'est la dernière App de cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises.",
-    "oneHosting": "C'est la dernière App de cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdent leur compte.",
+    "oneOrigin": "C'est la dernière App de cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdent leur compte.",
     "many": "Il ne reste ensuite aucune App dans cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises.",
-    "manyHosting": "Il ne reste ensuite aucune App dans cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdent leur compte."
+    "manyOrigin": "Il ne reste ensuite aucune App dans cette équipe : l'équipe est donc supprimée avec tout ce qu'elle contient encore, bases de données et sauvegardes comprises, et les membres sans autre équipe perdent leur compte."
   }
 }

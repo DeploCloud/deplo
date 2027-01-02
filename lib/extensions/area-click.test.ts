@@ -124,7 +124,7 @@ test("in a standard Deplo that click needs no second factor", async () => {
   assert.equal(await lastReason(), null);
 });
 
-test("a click with no team opens no team, no hosting action and no function of the team", async () => {
+test("a click with no team opens no team, no Origin action and no function of the team", async () => {
   await seedUptime(["apps.deploy", "teams.suspend"]);
   const run = await areaClick();
   await judgeClick(run);

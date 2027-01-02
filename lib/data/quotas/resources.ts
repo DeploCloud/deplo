@@ -89,7 +89,7 @@ interface TeamUsageReading {
   databaseCount: number;
 }
 
-/** Ungated, for the hosting engine: the caller holds its own gate. The counts are always today's. */
+/** Ungated, for Origin's engine: the caller holds its own gate. The counts are always today's. */
 export async function readTeamUsage(
   teamId: string,
   month: "current" | "previous",

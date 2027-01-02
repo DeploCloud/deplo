@@ -314,7 +314,7 @@
     "dangerInfo": "Übertrage dieses Team an ein anderes Mitglied oder lösche es endgültig samt Apps, Datenbanken und Mitgliedern.",
     "deleteTitle": "Team löschen",
     "onlyTeam": "Du kannst dein einziges Team nicht löschen - erstelle zuerst ein weiteres Team.",
-    "onlyTeamHosting": "Du kannst dein einziges Team nicht löschen. Bitte deinen Anbieter, es zu schließen.",
+    "onlyTeamOrigin": "Du kannst dein einziges Team nicht löschen. Bitte deinen Anbieter, es zu schließen.",
     "deleteHint": "Alle Apps und Datenbanken werden gelöscht, auch ihre Daten. Das lässt sich nicht rückgängig machen.",
     "deleteConfirmTitle": "Team löschen?",
     "deleteConfirmDescription": "Alles in <strong>{name}</strong> wird gelöscht. Das Aufräumen läuft im Hintergrund weiter.",

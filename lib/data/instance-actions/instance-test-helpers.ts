@@ -7,15 +7,15 @@ import {
   extensionUserGrants,
 } from "../../db/schema/control-plane/extensions";
 import { INSTANCE_ACTIONS } from "../../extensions/catalog";
-import { writeProfileAtBoot } from "../hosting/profile";
+import { writeProfileAtBoot } from "../origin/profile";
 
-export const HOSTING_EXT = "ext_hosting";
-export const HOSTING_STAFF = "ext.hosting.staff";
+export const ORIGIN_EXT = "ext_origin";
+export const ORIGIN_STAFF = "ext.origin.staff";
 const T0 = "2026-01-01T00:00:00.000Z";
 
 /** Writes the instance's profile as a first boot does: call it before anyone is seeded. */
 export async function seedProfile(
-  profile: "standard" | "hosting",
+  profile: "standard" | "origin",
 ): Promise<void> {
   delete (globalThis as Record<symbol, unknown>)[
     Symbol.for("deplo.instance-profile")
@@ -24,24 +24,24 @@ export async function seedProfile(
 }
 
 /** The profile's extension, signed: `staff` is a function of reach `instance`, `member` one any member may click. */
-export async function seedHostingExtension(
+export async function seedOriginExtension(
   db: TestDb,
   permissions: string[],
   over: Partial<typeof extensionInstallations.$inferInsert> = {},
 ): Promise<void> {
   await db.insert(extensionInstallations).values({
-    id: HOSTING_EXT,
-    slug: "hosting",
+    id: ORIGIN_EXT,
+    slug: "origin",
     version: "1.0.0",
     manifest: {
-      slug: "hosting",
+      slug: "origin",
       version: "1.0.0",
-      profile: "hosting",
+      profile: "origin",
       permissions,
       user_permissions: [
-        { name: HOSTING_STAFF, label: "Staff", reach: "instance" },
+        { name: ORIGIN_STAFF, label: "Staff", reach: "instance" },
       ],
-      actions: { staff: HOSTING_STAFF, member: "view" },
+      actions: { staff: ORIGIN_STAFF, member: "view" },
     },
     origin: "profile",
     signedBy: "production",
@@ -53,7 +53,7 @@ export async function seedHostingExtension(
 export const grantInstance = (
   db: TestDb,
   userId: string,
-  permission = HOSTING_STAFF,
+  permission = ORIGIN_STAFF,
 ) =>
   db.insert(extensionUserGrants).values({ userId, permission, grantedAt: T0 });
 
@@ -68,8 +68,8 @@ export function withInstanceBadge<T>(
     {
       teamId: on.teamId ?? "",
       extension: {
-        slug: "hosting",
-        installationId: HOSTING_EXT,
+        slug: "origin",
+        installationId: ORIGIN_EXT,
         capability: capability ?? null,
         instancePermission: permission,
         clicker: on.clicker,

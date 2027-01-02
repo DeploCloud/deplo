@@ -295,7 +295,7 @@ test("reconcile is idempotent - a second run finds nothing", async () => {
   assert.equal(await reconcileInFlightDeployments(), 0);
 });
 
-test("what a restart interrupted is stopped on the servers that still run it, on a hosting Deplo alone", async () => {
+test("what a restart interrupted is stopped on the servers that still run it, on a Deplo with Origin alone", async () => {
   await seedServer(db, "srv_build", { provisioned: true });
   await seedApp(db, { id: "prj_1", status: "building" });
   await seedDeployment(db, {
@@ -308,7 +308,7 @@ test("what a restart interrupted is stopped on the servers that still run it, on
     .update(deploymentsTable)
     .set({ buildServerId: "srv_build" })
     .where(eq(deploymentsTable.id, "dpl_a"));
-  const interrupted = async (profile: "standard" | "hosting") => {
+  const interrupted = async (profile: "standard" | "origin") => {
     slot[PROFILE] = profile;
     await db.update(deploymentsTable).set({ status: "building" });
     await reconcileInFlightDeployments();
@@ -316,7 +316,7 @@ test("what a restart interrupted is stopped on the servers that still run it, on
   };
   await interrupted("standard");
   assert.deepEqual(canceled, []);
-  await interrupted("hosting");
+  await interrupted("origin");
   delete slot[PROFILE];
   for (let i = 0; i < 50 && canceled.length < 8; i++)
     await new Promise((r) => setTimeout(r, 10));

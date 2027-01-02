@@ -37,7 +37,7 @@ import { serverAnswers } from "../../infra/agent-link/registry";
 import { requireInstanceAdmin } from "../../membership";
 import type { Server } from "../../types/server";
 import { recordActivity } from "../activity";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { cleanPoolAddress } from "../ip-pool/pool";
 import { subnetsOn } from "../ip-pool/subnet-rules";
 import { withKeyedLock } from "../keyed-mutex";
@@ -147,15 +147,15 @@ export async function searchNetworkLogs(
 }
 
 /**
- * Ungated, for the hosting engine too: the caller holds its own gate. `teamId` is not recorded: its members would read it.
+ * Ungated, for Origin's engine too: the caller holds its own gate. `teamId` is not recorded: its members would read it.
  * `ms` is for a caller with less time than SEARCH_MS: it gets what was read by then.
  */
 export async function runNetworkLogSearch(
   input: NetworkLogSearch,
   opts: { actor: string; teamId?: string; ms?: number },
 ): Promise<NetworkLogResult> {
-  if (!(await isHostingProfile()))
-    throw userError("servers.networkLogs.hostingOnly");
+  if (!(await isOriginProfile()))
+    throw userError("servers.networkLogs.originOnly");
   const q = clean(input);
   await recordActivity(
     "instance",

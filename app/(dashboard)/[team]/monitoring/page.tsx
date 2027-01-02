@@ -7,7 +7,7 @@ import {
   getFleetMetrics,
   getServerMetricsHistory,
 } from "@/lib/data/monitoring";
-import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { isOriginProfile } from "@/lib/data/origin/profile";
 import { isInstanceAdmin, reachesWholeTeam } from "@/lib/membership";
 import { EmptyState } from "@/components/shared/empty-state";
 import { agentReach } from "@/lib/version";
@@ -20,7 +20,7 @@ export async function generateMetadata() {
 }
 
 export default async function MonitoringPage() {
-  if ((await isHostingProfile()) && !(await isInstanceAdmin())) notFound();
+  if ((await isOriginProfile()) && !(await isInstanceAdmin())) notFound();
   if (!(await reachesWholeTeam())) {
     const t = await getTranslations("monitoring.page");
     const ts = await getTranslations("shared.outsideAccess");

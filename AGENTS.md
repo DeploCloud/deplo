@@ -170,11 +170,10 @@ file**; widening an allowlist there is a decision to state in the commit, never 
     `lib/agent/*`: mTLS PKI + generated ts-proto stubs.
   - `lib/db/*`: Drizzle client + `schema/` (`control-plane`, `auth`, `scheduler`, `columns`).
   - `lib/templates/*`: the template catalog client · `lib/instrumentation/` - what boot runs.
-- **Origin, the extension of a hosting Deplo, has its own repo**, [`DeploCloud/origin`](https://github.com/DeploCloud/origin).
-  Its slug, permissions and API address stay `hosting`: installed panels and billing systems rely on them.
-  Nothing of it is in Deplo or its image: a hosting Deplo downloads its signed releases and updates to them
+- **Origin, the extension for hosting providers, has its own repo**, [`DeploCloud/origin`](https://github.com/DeploCloud/origin).
+  Nothing of it is in Deplo or its image: a Deplo with Origin downloads its signed releases and updates to them
   by itself (`lib/extensions/preinstall.ts`), with no release of Deplo. Everything it shows or sells
-  stays out of a standard Deplo: gate it on `isHostingProfile()` (`useHosting()` in the UI).
+  stays out of a standard Deplo: gate it on `isOriginProfile()` (`useHasOrigin()` in the UI).
 - `components/`: UI: `ui/` (shadcn primitives), `layout/`, feature folders.
 - **Tests sit beside the module they test** (`foo.ts` + `foo.test.ts`). `tests/` is only for a
   guard that reads the whole tree (copy caps, font weight, the lockfile, this layout).

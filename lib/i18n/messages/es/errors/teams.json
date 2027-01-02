@@ -29,9 +29,9 @@
     "notActive": "El equipo que quieres eliminar ya no es el activo. Recarga la página y vuelve a intentarlo.",
     "forbidden": "No tienes permiso para eliminar este equipo: solo pueden hacerlo su propietario principal, si tiene permiso para eliminar el equipo, o un administrador de la instancia",
     "onlyTeam": "No puedes eliminar tu único equipo. Crea otro primero.",
-    "onlyTeamHosting": "No puedes eliminar tu único equipo. Pide a tu proveedor que lo cierre.",
+    "onlyTeamOrigin": "No puedes eliminar tu único equipo. Pide a tu proveedor que lo cierre.",
     "lastApp": "No quedaría ninguna App en este equipo, así que el equipo se eliminaría con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad. Deja una App en el equipo o confirma que el equipo se puede eliminar.",
-    "lastAppHosting": "No quedaría ninguna App en este equipo, así que el equipo se eliminaría con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo perderían su cuenta. Deja una App en el equipo o confirma que el equipo se puede eliminar."
+    "lastAppOrigin": "No quedaría ninguna App en este equipo, así que el equipo se eliminaría con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo perderían su cuenta. Deja una App en el equipo o confirma que el equipo se puede eliminar."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {Esa App ya está en este equipo} other {Esa base de datos ya está en este equipo}}",
@@ -42,7 +42,7 @@
   "scopedToken": "Este token de API tiene un alcance limitado, así que no puede crear un equipo.",
   "fromProvider": "Aquí los equipos los crea tu proveedor. Pídeselo si necesitas otro.",
   "smtpNotBlocked": "Este {brand} no bloquea el puerto 25, así que no hay nada que abrir o cerrar.",
-  "hostingOnly": "Solo un {brand} de hosting puede definirlo.",
+  "originOnly": "Solo un {brand} con Origin puede definirlo.",
   "notSuspended": "Este equipo no está suspendido.",
   "suspended": {
     "readOnly": "Este equipo está suspendido, así que no se puede cambiar nada en él. Sus copias de seguridad sí se pueden descargar.",

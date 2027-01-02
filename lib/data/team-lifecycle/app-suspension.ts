@@ -27,7 +27,7 @@ import { userError } from "../../i18n/user-error";
 import { hasStack } from "../../deploy/preview-lifecycle/slots";
 import { tellStateChanged } from "../../notify/dispatch";
 import { recordActivity } from "../activity";
-import { assertHostingProfile } from "../hosting/profile";
+import { assertOriginProfile } from "../origin/profile";
 import { withKeyedLock } from "../keyed-mutex";
 import { beginAppPurge, destroyApp } from "../apps/delete";
 import { teamBounds } from "./bounds";
@@ -115,7 +115,7 @@ export async function suspendApp(
   payUrl?: string | null,
 ): Promise<TeamSwitchResult> {
   await requireInstanceAdmin();
-  if (payUrl) await assertHostingProfile();
+  if (payUrl) await assertOriginProfile();
   return applyAppSuspension(appId, {
     reason,
     // Blank in the dialog is no answer: staff take the link away with setAppSuspensionPayUrl.
@@ -124,7 +124,7 @@ export async function suspendApp(
   });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. A second call stops nothing, and a `payUrl` given with it replaces the link. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. A second call stops nothing, and a `payUrl` given with it replaces the link. */
 export async function applyAppSuspension(
   appId: string,
   opts: SuspensionOptions,
@@ -239,7 +239,7 @@ export async function setAppSuspensionPayUrl(
 ): Promise<void> {
   await requireInstanceAdmin();
   const payUrl = checkedPayUrl(url);
-  if (payUrl) await assertHostingProfile();
+  if (payUrl) await assertOriginProfile();
   const actor = await actorName();
   await underAppLock(appId, async () => {
     const app = await appState(appId);
@@ -302,7 +302,7 @@ async function stoppedWithItsApps(appId: string): Promise<string | null> {
   return live ? null : teamId;
 }
 
-/** Ungated, for the hosting engine too. A closing App needs its closure cancelled first. */
+/** Ungated, for Origin's engine too. A closing App needs its closure cancelled first. */
 export async function releaseAppSuspension(
   appId: string,
   opts: Pick<SuspensionOptions, "actor" | "onSaved">,
@@ -379,7 +379,7 @@ export async function closingApp<T>(
   });
 }
 
-/** Ungated, for the hosting engine too. Returns when the App is deleted; a second call keeps that date. */
+/** Ungated, for Origin's engine too. Returns when the App is deleted; a second call keeps that date. */
 export async function scheduleAppClosure(
   appId: string,
   opts: {
@@ -474,7 +474,7 @@ export async function cancelAppClosure(appId: string): Promise<void> {
   await cancelScheduledAppClosure(appId, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too. */
+/** Ungated, for Origin's engine too. */
 export async function cancelScheduledAppClosure(
   appId: string,
   opts: { actor: string },

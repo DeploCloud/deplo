@@ -182,7 +182,7 @@ test("a Deplo with a second account cannot receive a move, but servers of its ow
 });
 
 test("a move between two profiles is refused", async () => {
-  old.hello.profile = "hosting";
+  old.hello.profile = "origin";
   await assert.rejects(
     () => connect(),
     /has a different profile from this one/,

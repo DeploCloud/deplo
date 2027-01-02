@@ -17,14 +17,14 @@ import {
   type TeamSubnetDTO,
 } from "@/lib/data/ip-pool/subnets";
 import type { PoolKind } from "@/lib/data/ip-pool/binding";
-import { setTeamSmtp, type TeamSmtpChange } from "@/lib/data/hosting/smtp";
+import { setTeamSmtp, type TeamSmtpChange } from "@/lib/data/origin/smtp";
 import {
   auditServerHostReach,
   serverHostAudit,
   setNetworkLogDays,
   type HostAuditDTO,
   type NetworkLogDaysChange,
-} from "@/lib/data/hosting/server-setup";
+} from "@/lib/data/origin/server-setup";
 import {
   searchNetworkLogs,
   type NetworkLogMatch,
@@ -409,7 +409,7 @@ builder.queryFields((t) => ({
     type: NetworkLogResultRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: on a hosting Deplo, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port or a destination, the outgoing connections. Recorded in Activity.",
+      "Beta: on a Deplo with Origin, which team and App used an address of its servers around a time, asked to the servers now. A host or a visitor reads the visits; without them, or with a port or a destination, the outgoing connections. Recorded in Activity.",
     args: {
       ip: t.arg.string({
         required: true,
@@ -497,7 +497,7 @@ builder.mutationFields((t) => ({
     type: NetworkLogDaysRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: how many whole days, at least 1, each server of a hosting Deplo keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity. Refused on a standard Deplo.",
+      "Beta: how many whole days, at least 1, each server of a Deplo with Origin keeps its connections log and its visits log. An omitted argument keeps its value. Recorded in Activity. Refused on a standard Deplo.",
     args: { connections: t.arg.int(), access: t.arg.int() },
     resolve: (_r, { connections, access }) =>
       setNetworkLogDays({

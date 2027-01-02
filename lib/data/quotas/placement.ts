@@ -11,13 +11,13 @@ import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { translateError, userError } from "../../i18n/user-error";
 import { isInstanceAdmin } from "../../membership";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import {
   assertNotRefused,
   refusalError,
   refusedServerIds,
   type ServerRefusal,
-} from "../hosting/userns";
+} from "../origin/userns";
 import { quotaCpuOvercommit, readTeamQuota, type TeamQuota } from "./quota";
 
 interface Room {
@@ -204,7 +204,7 @@ export async function assertQuotaFits(
   teamId: string,
   quota: TeamQuota,
 ): Promise<void> {
-  if (!(await isHostingProfile())) return;
+  if (!(await isOriginProfile())) return;
   const old = await readTeamQuota(teamId);
   const grows = (["cpuMillis", "memoryMb", "diskGb"] as const).some(
     (f) => (quota[f] ?? 0) > (old?.[f] ?? 0),
@@ -225,11 +225,11 @@ export async function assertQuotaFits(
 
 // shortcut: nothing locks the room between this read and the insert, so two creations at the same
 // instant can both take the last of it; lock per server if that is ever seen.
-/** Hosting's pick: the team's own server, or the one of its dedicated IP, else the one planned for it, else by quota the roomiest; null leaves the caller's, among those not refused. */
+/** Origin's pick: the team's own server, or the one of its dedicated IP, else the one planned for it, else by quota the roomiest; null leaves the caller's, among those not refused. */
 export async function placeQuotaWorkload<
   S extends { id: string; name: string },
 >(teamId: string, candidates: S[]): Promise<S | null> {
-  if (!candidates.length || !(await isHostingProfile())) return null;
+  if (!candidates.length || !(await isOriginProfile())) return null;
   const quota = await readTeamQuota(teamId);
   const mine = await serversOfTeam(teamId);
   const refused = await refusedServerIds(candidates.map((s) => s.id));
@@ -274,7 +274,7 @@ export async function assertQuotaServer(
   teamId: string,
   server: { id: string; name: string },
 ): Promise<void> {
-  if (!(await isHostingProfile())) return;
+  if (!(await isOriginProfile())) return;
   await assertNotRefused(server);
   const quota = await readTeamQuota(teamId);
   if (!quota || (await serversOfTeam(teamId)).all.includes(server.id)) return;

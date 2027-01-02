@@ -4,7 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 
 import { getDb } from "../db/client";
 import { deployments as deploymentsTable } from "../db/schema/control-plane/deployments";
-import { withoutRefused } from "../data/hosting/userns";
+import { withoutRefused } from "../data/origin/userns";
 import { listServersForTeam } from "../data/servers/roster";
 import { isBuildFallbackServer, isDeploHostServer } from "./domains";
 import type { App } from "../types/app";

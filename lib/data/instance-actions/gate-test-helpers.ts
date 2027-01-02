@@ -13,7 +13,7 @@ import {
   type RequestIdentity,
 } from "../../auth/request-context";
 import { INSTANCE_ACTIONS } from "../../extensions/catalog";
-import { HOSTING_EXT, withInstanceBadge } from "./instance-test-helpers";
+import { ORIGIN_EXT, withInstanceBadge } from "./instance-test-helpers";
 import type { InstanceRunners } from "./runners";
 
 /** Runs an action as the Executor does: on the parsed input, under its own badge. */
@@ -28,9 +28,9 @@ export const runner =
       action,
       () =>
         actions[action](instanceInputs[action].parse(input) as never, {
-          actor: clicker ? `${clicker.name} via hosting` : "hosting",
+          actor: clicker ? `${clicker.name} via origin` : "origin",
           userId: clicker?.id ?? null,
-          slug: "hosting",
+          slug: "origin",
         }),
       { clicker },
     );
@@ -41,8 +41,8 @@ export async function assertOnlyItsBadge<M extends InstanceAction>(
   on: { admin: string; teamId: string },
 ): Promise<void> {
   const extension = {
-    slug: "hosting",
-    installationId: HOSTING_EXT,
+    slug: "origin",
+    installationId: ORIGIN_EXT,
     scope: null,
   };
   for (const action of Object.keys(actions) as M[]) {
@@ -75,7 +75,7 @@ export async function assertOnlyItsBadge<M extends InstanceAction>(
           actions[action]({} as never, {
             actor: "x",
             userId: null,
-            slug: "hosting",
+            slug: "origin",
           }),
         ),
         (e: { key?: string }) => e.key === "access.instanceAdminOnly",

@@ -87,11 +87,11 @@ test("a white-labelled instance keeps quiet", async () => {
   assert.equal(await announcesV1("1.0.0"), false);
 });
 
-test("a hosting instance keeps quiet", async () => {
+test("an instance with Origin keeps quiet", async () => {
   await update();
   await db.insert(instanceSettings).values({
     id: "default",
-    profile: "hosting",
+    profile: "origin",
     updatedAt: new Date().toISOString(),
   });
   assert.equal(await shows(USER_1), false);

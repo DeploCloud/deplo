@@ -29,7 +29,7 @@ export interface UserRecord {
   staff: boolean;
 }
 
-/** Ungated, for the hosting engine: the caller holds its own gate. */
+/** Ungated, for Origin's engine: the caller holds its own gate. */
 export async function readUser(
   by: { userId: string } | { email: string },
 ): Promise<UserRecord | null> {
@@ -65,7 +65,7 @@ export async function readUser(
   };
 }
 
-/** Ungated, for the hosting engine: the caller holds its own gate. Never a staff account. */
+/** Ungated, for Origin's engine: the caller holds its own gate. Never a staff account. */
 export async function setUserIdentity(
   userId: string,
   input: { name?: string; locale?: Locale | null },
@@ -132,7 +132,7 @@ interface UserExport {
   cursor: string | null;
 }
 
-/** Ungated, for the hosting engine: the caller holds its own gate. Columns are named one by one, so no secret joins them. */
+/** Ungated, for Origin's engine: the caller holds its own gate. Columns are named one by one, so no secret joins them. */
 export async function exportUser(
   userId: string,
   cursor?: string | null,

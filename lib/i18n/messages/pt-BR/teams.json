@@ -99,7 +99,7 @@
         "closeDescription": "Ele para agora e é excluído com dados e backups em {date}. Você pode cancelar até lá.",
         "closeNowDescription": "Ele para agora e é excluído para sempre com dados e backups. Você não pode cancelar.",
         "closesTeam": "Este é o último App de {team}, então a equipe é encerrada junto.",
-        "closesTeamHosting": "Este é o último App de {team}, então a equipe é encerrada junto e os membros sem outra equipe perdem a conta.",
+        "closesTeamOrigin": "Este é o último App de {team}, então a equipe é encerrada junto e os membros sem outra equipe perdem a conta.",
         "closing": "O App será encerrado em {date}",
         "cancelCloseTitle": "Manter {app}?",
         "cancelCloseDescription": "Nada é excluído. O App continua suspenso até você reativá-lo.",
@@ -236,8 +236,8 @@
   },
   "lastApp": {
     "one": "Este é o último App desta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups.",
-    "oneHosting": "Este é o último App desta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta.",
+    "oneOrigin": "Este é o último App desta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta.",
     "many": "Depois disso não resta nenhum App nesta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups.",
-    "manyHosting": "Depois disso não resta nenhum App nesta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta."
+    "manyOrigin": "Depois disso não resta nenhum App nesta equipe, então a equipe é excluída com tudo o que restar nela, incluindo bancos de dados e backups, e os membros sem outra equipe perdem a conta."
   }
 }

@@ -9,7 +9,7 @@ import { serverAgentUpdate } from "@/lib/data/servers/agent-maintenance";
 import type { AgentUpdateDTO } from "@/lib/data/servers/agent-update-state";
 import { AGENT_VERSION, agentReach, reportedAgentVersion } from "@/lib/version";
 import type { Server } from "@/lib/types/server";
-import { serverSharesUserIds } from "@/lib/data/hosting/userns";
+import { serverSharesUserIds } from "@/lib/data/origin/userns";
 import { localizeErrorText } from "@/lib/i18n/error-match";
 import { currentLocale } from "@/lib/i18n/request-locale";
 
@@ -178,7 +178,7 @@ export const ServerRef = builder.objectRef<Server>("Server").implement({
       nullable: true,
       authScopes: { instanceAdmin: true },
       description:
-        "Beta: on a hosting Deplo, true when this server's containers cannot keep their users apart (its server agent reports no separate user ids). Null when not hosting or not linked yet. Requires instanceAdmin.",
+        "Beta: on a Deplo with Origin, true when this server's containers cannot keep their users apart (its server agent reports no separate user ids). Null without Origin, or until the server links. Requires instanceAdmin.",
       resolve: (s) => serverSharesUserIds(s.id),
     }),
     acceptSharedUserIds: t.boolean({

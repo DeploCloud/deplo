@@ -115,7 +115,7 @@ test("before the first sample the plan shows with no data yet and no usage bar",
 
 test("a team with addresses and no limit sees its addresses alone", () => {
   const out = html(r({ quota: null }), "en", {
-    hosting: true,
+    hasOrigin: true,
     subnets: [],
     smtpOpen: false,
     addresses: [],
@@ -154,7 +154,7 @@ test("every language renders the page", () => {
 
 test("the team sees its own addresses, or why its Apps share the server's", () => {
   const held = html(r(), "en", {
-    hosting: true,
+    hasOrigin: true,
     subnets: [],
     smtpOpen: true,
     addresses: [
@@ -177,11 +177,11 @@ test("the team sees its own addresses, or why its Apps share the server's", () =
   assert.match(held, /2001:db8::20[\s\S]*on eu-1, for shop/);
   assert.match(held, /port 25\)[\s\S]*>Open</);
   const none = { addresses: [], subnets: [], smtpOpen: false };
-  const shared = html(r(), "en", { ...none, hosting: true });
+  const shared = html(r(), "en", { ...none, hasOrigin: true });
   assert.match(shared, /shared address/);
   assert.match(shared, /port 25\)[\s\S]*>Closed</);
   assert.doesNotMatch(
-    html(r(), "en", { ...none, hosting: false }),
+    html(r(), "en", { ...none, hasOrigin: false }),
     /port 25/,
     "a standard Deplo keeps its card as it was",
   );

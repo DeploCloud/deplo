@@ -143,8 +143,8 @@ test("standard profile: with no address the connection string keeps the server's
   assert.match(await connectionString(), new RegExp(`@${server!.host}:25432/`));
 });
 
-test("hosting: a database left public after its address went is still torn down", async () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+test("Origin: a database left public after its address went is still torn down", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   destroyFails = true;
   const [row] = await db
     .select()
@@ -156,8 +156,8 @@ test("hosting: a database left public after its address went is still torn down"
   assert.ok(!rerouted[0]!.yaml.includes("25432"), "the heal publishes nothing");
 });
 
-test("hosting: making a database public needs the team's address on its server", async () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+test("Origin: making a database public needs the team's address on its server", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   await pg.exec(
     `update databases set exposed_publicly = false, exposed_port = null`,
   );

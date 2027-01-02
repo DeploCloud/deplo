@@ -106,7 +106,7 @@
     "dockerDown": "O agente está ativo, mas o Docker está inacessível: os deploys neste servidor vão falhar."
   },
   "readinessMigrationSource": "{server} é uma origem de migração - nenhum deploy é feito nele, então não há prontidão para verificar.",
-  "hosting": {
+  "origin": {
     "sharedUserIds": "{server} não consegue manter separados os usuários dos contêineres dos clientes, então o {brand} não o usa. Adicione-o de novo aceitando isso em Avançado, ou instale-o em uma máquina virtual.",
     "agentTooOld": "O agente do servidor {server} é antigo demais para dizer se mantém separados os usuários dos contêineres dos clientes, então o {brand} não usa esse servidor. O {brand} o atualiza sozinho.",
     "unavailable": "{server} não pode ser usado agora. Escolha outro servidor ou pergunte ao seu provedor.",
@@ -133,7 +133,7 @@
     "wholeTeamOnly": "Só quem tem acesso à equipe inteira pode dar um endereço a ela. Escolha um único App."
   },
   "networkLogs": {
-    "hostingOnly": "Só um {brand} de hospedagem guarda logs de rede.",
+    "originOnly": "Só um {brand} com Origin guarda logs de rede.",
     "host": "{host} não é um domínio. Informe-o sem https:// nem caminho.",
     "time": "Informe uma data e hora válidas.",
     "window": "Pesquise de 1 minuto a 24 horas antes e depois.",

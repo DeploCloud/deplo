@@ -25,7 +25,7 @@ import { PRERELEASE_READ } from "../data/updates/deplo-github";
 import { developerMode } from "../data/developer-mode/settings";
 import { instanceFrozen } from "../data/deplo-move/freeze";
 import { schedulesPaused } from "../data/deplo-move/schedules";
-import { isHostingProfile } from "../data/hosting/profile";
+import { isOriginProfile } from "../data/origin/profile";
 import { hasPendingLockLike } from "../data/keyed-mutex";
 import {
   logUpdateEvent,
@@ -209,8 +209,8 @@ async function announceAutomaticUpdates(): Promise<void> {
 }
 
 // Its releases are its own: one that is missing is fetched at every tick, a newer one in the night Deplo updates in.
-async function tendHostingExtension(now: Date): Promise<void> {
-  if (!(await isHostingProfile())) return;
+async function tendOriginExtension(now: Date): Promise<void> {
+  if (!(await isOriginProfile())) return;
   const s = await readAutoUpdateSettings();
   const postponed =
     s.postponedUntil !== null && Date.parse(s.postponedUntil) > now.getTime();
@@ -237,7 +237,7 @@ export async function runAutoUpdateTick(
     if (!(await acquireLease(AUTO_UPDATE_LEASE, state.owner, now))) return null;
     await settleUnfinishedUpdates(now.getTime());
     await announceAutomaticUpdates();
-    await tendHostingExtension(now);
+    await tendOriginExtension(now);
 
     const { prerelease } = await readAutoUpdateSettings();
     const plan = await autoUpdatePlan(

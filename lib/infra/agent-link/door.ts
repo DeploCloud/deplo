@@ -222,7 +222,7 @@ async function holdLink(
     );
     if (!verified) return;
     void rotateIfDue(serverId);
-    void setUpHosting(serverId, hello.capabilities ?? []);
+    void setUpOrigin(serverId, hello.capabilities ?? []);
   } catch (e) {
     if (ws.readyState !== ws.OPEN) return;
     const why = messageOf(e);
@@ -255,17 +255,16 @@ async function answers(open: AgentLink): Promise<boolean> {
   }
 }
 
-async function setUpHosting(
+async function setUpOrigin(
   serverId: string,
   capabilities: string[],
 ): Promise<void> {
   try {
-    const { hostingLinkSetup } =
-      await import("../../data/hosting/server-setup");
-    await hostingLinkSetup(serverId, { capabilities });
+    const { originLinkSetup } = await import("../../data/origin/server-setup");
+    await originLinkSetup(serverId, { capabilities });
   } catch (e) {
     const why = messageOf(e);
-    console.warn(`[deplo] hosting setup of ${serverId} on its link: ${why}`);
+    console.warn(`[deplo] Origin setup of ${serverId} on its link: ${why}`);
   }
 }
 

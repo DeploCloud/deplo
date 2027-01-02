@@ -326,16 +326,16 @@ test("a label never names another App's router or service", () => {
 test("a stack's label names only a router Deplo wrote for that stack", () => {
   const compose = (name: string) =>
     `services:\n  web:\n    image: n\n    labels:\n      - "traefik.http.routers.${name}.priority=5"\n`;
-  const hosting = { allowTraefikLabels: true, ownNamesOnly: true };
-  const own = labelsOf(buildDoc(compose("by-hand"), hosting).services.web!)
+  const withOrigin = { allowTraefikLabels: true, ownNamesOnly: true };
+  const own = labelsOf(buildDoc(compose("by-hand"), withOrigin).services.web!)
     .map(
       (l) => /^traefik\.http\.routers\.(deplo-demo-[^.]+)\.rule=/.exec(l)?.[1],
     )
     .find(Boolean)!;
-  assert.doesNotThrow(() => buildDoc(compose(own), hosting));
+  assert.doesNotThrow(() => buildDoc(compose(own), withOrigin));
   for (const name of ["deplo-demo-shop", "deplo-web"]) {
     assert.throws(
-      () => buildDoc(compose(name), hosting),
+      () => buildDoc(compose(name), withOrigin),
       /belongs to another app/,
       name,
     );

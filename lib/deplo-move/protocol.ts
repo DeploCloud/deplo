@@ -1,6 +1,6 @@
 // The wire between two Deplos during a Deplo move (ADR-0035). Both sides run this file; a change bumps MOVE_PROTOCOL.
 import type { DbSchema } from "@deplocloud/sdk/manifest";
-import type { InstanceProfile } from "../data/hosting/profile";
+import type { InstanceProfile } from "../data/origin/profile";
 
 export const MOVE_PROTOCOL = 6;
 

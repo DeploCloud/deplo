@@ -99,7 +99,7 @@
         "closeDescription": "Sie stoppt sofort und wird am {date} mit Daten und Backups gelöscht. Bis dahin kannst du abbrechen.",
         "closeNowDescription": "Sie stoppt sofort und wird mit Daten und Backups endgültig gelöscht. Du kannst das nicht abbrechen.",
         "closesTeam": "Das ist die letzte App von {team}, daher wird das Team mit ihr geschlossen.",
-        "closesTeamHosting": "Das ist die letzte App von {team}, daher wird das Team mit ihr geschlossen, und Mitglieder ohne anderes Team verlieren ihr Konto.",
+        "closesTeamOrigin": "Das ist die letzte App von {team}, daher wird das Team mit ihr geschlossen, und Mitglieder ohne anderes Team verlieren ihr Konto.",
         "closing": "Die App schließt am {date}",
         "cancelCloseTitle": "{app} behalten?",
         "cancelCloseDescription": "Nichts wird gelöscht. Die App bleibt gesperrt, bis du sie reaktivierst.",
@@ -236,8 +236,8 @@
   },
   "lastApp": {
     "one": "Das ist die letzte App dieses Teams, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups.",
-    "oneHosting": "Das ist die letzte App dieses Teams, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups, und Mitglieder ohne anderes Team verlieren ihr Konto.",
+    "oneOrigin": "Das ist die letzte App dieses Teams, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups, und Mitglieder ohne anderes Team verlieren ihr Konto.",
     "many": "Danach ist keine App mehr in diesem Team, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups.",
-    "manyHosting": "Danach ist keine App mehr in diesem Team, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups, und Mitglieder ohne anderes Team verlieren ihr Konto."
+    "manyOrigin": "Danach ist keine App mehr in diesem Team, daher wird das Team mit allem gelöscht, was noch darin ist, auch Datenbanken und Backups, und Mitglieder ohne anderes Team verlieren ihr Konto."
   }
 }

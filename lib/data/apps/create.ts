@@ -62,7 +62,7 @@ import { buildToRow, methodSettingsToRow } from "../app-graph-rows/build";
 import { hasAppCapability } from "../node-access";
 import { summarizeOne, type AppSummary } from "./summary";
 import { resolveNewAppPlacement } from "./placement";
-import { assertNotRefused, withoutRefused } from "../hosting/userns";
+import { assertNotRefused, withoutRefused } from "../origin/userns";
 import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 import {

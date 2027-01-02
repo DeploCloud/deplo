@@ -17,7 +17,7 @@ import { UsageReportCard } from "@/components/settings/usage-report-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { BetaFeature } from "@/lib/data/beta-features/settings";
 import type { DeveloperMode } from "@/lib/data/developer-mode/settings";
-import type { NetworkLogDays } from "@/lib/data/hosting/server-setup";
+import type { NetworkLogDays } from "@/lib/data/origin/server-setup";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
 import { PanelAccessCard } from "./panel-access-card";
 

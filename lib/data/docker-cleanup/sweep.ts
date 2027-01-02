@@ -6,7 +6,7 @@ import { getDb } from "../../db/client";
 import { dockerCleanupRuns } from "../../db/schema/control-plane/docker-cleanup";
 import { servers as serversTable } from "../../db/schema/control-plane/servers";
 import { newId, nowIso } from "../../ids";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { recordActivity } from "../activity";
 import { dispatchAlert, dispatchServerAlert } from "../../notify/dispatch";
 import { localized } from "../../notify/text";
@@ -229,8 +229,8 @@ async function settleCleanupRun(args: FinishArgs): Promise<CleanupRunDTO> {
       path: "/settings/servers",
       dedupe: { id: `cleanup:${serverId}`, state: "failed" },
     };
-    // In a hosting Deplo the team the admin ran it from may be a customer's.
-    if (teamId && !(await isHostingProfile()))
+    // On a Deplo with Origin the team the admin ran it from may be a customer's.
+    if (teamId && !(await isOriginProfile()))
       dispatchAlert({ ...alert, teamId });
     else dispatchServerAlert(serverId, alert);
   }

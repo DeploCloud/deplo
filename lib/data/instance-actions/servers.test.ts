@@ -13,7 +13,7 @@ import {
 } from "../../db/schema/control-plane/servers";
 import { USERNS_REMAP_CAPABILITY } from "../../infra/agent-client/hello-capabilities";
 import { seedServer } from "../app-graph-test-helpers";
-import { assertUsersApart } from "../hosting/userns";
+import { assertUsersApart } from "../origin/userns";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
 import { assertOnlyItsBadge, runner } from "./gate-test-helpers";
 import { seedProfile } from "./instance-test-helpers";
@@ -33,7 +33,7 @@ after(async () => {
 });
 beforeEach(async () => {
   await truncateAll(pg);
-  await seedProfile("hosting");
+  await seedProfile("origin");
   await seedIdentity(db);
   for (const id of ["srv_apart", "srv_shared", "srv_new", "srv_backups"])
     await seedServer(db, id, { provisioned: true });
@@ -84,7 +84,7 @@ test("servers.capacity says room, separate user ids and who is online, only wher
 
 test("servers.accept lets the refused server take a deploy, and says who did", async () => {
   const deploy = () => assertUsersApart("srv_shared", ["backup"]);
-  await assert.rejects(deploy(), { key: "servers.hosting.unavailable" });
+  await assert.rejects(deploy(), { key: "servers.origin.unavailable" });
   assert.equal(
     await run(
       "servers.accept",

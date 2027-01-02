@@ -53,7 +53,7 @@ import {
   teamNetwork,
   writePoolAddress,
 } from "./pool";
-import { onHosting } from "../../test/on-hosting";
+import { onOrigin } from "../../test/on-origin";
 import { assignAddress } from "./assign";
 import { releaseAddress } from "./release";
 import { takeAddress } from "./subnets";
@@ -144,7 +144,7 @@ beforeEach(async () => {
     ADDRESS_USERS_CAPABILITY,
   ];
   failing = null;
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   __setDnsResolve4ForTest(async () => []);
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
     truncate table server_ip_addresses, ip_assignments, activities, instance_settings restart identity cascade;
@@ -169,7 +169,7 @@ const refusal = (key: string) => (e: unknown) =>
   (e as { key?: string }).key === key;
 
 async function giveTeamA(address = DEDICATED, appId?: string): Promise<string> {
-  return onHosting(async () => {
+  return onOrigin(async () => {
     await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
     return staff(() =>
       assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A, appId }),
@@ -225,7 +225,7 @@ describe("the IP pool (DEP-282)", () => {
       () => staff(() => assignAddress({ ...own, teamId: TEAM_A })),
       () => as(USER_1, () => takeAddress({ ...own, appId: null })),
     ])
-      await assert.rejects(run, refusal("teams.hostingOnly"));
+      await assert.rejects(run, refusal("teams.originOnly"));
     await staff(() => releaseAddress(id));
     for (const address of [DEDICATED, SECOND])
       await staff(() => setPoolAddress(SERVER_1, address, null));
@@ -508,7 +508,7 @@ describe("the IP pool (DEP-282)", () => {
   });
 
   test("the ungated twins read and write the pool with nobody signed in", async () => {
-    const by = { actor: "Anna via hosting" };
+    const by = { actor: "Anna via origin" };
     await writePoolAddress(SERVER_1, DEDICATED, "dedicated", by);
     await writePoolAddress(SERVER_1, DEDICATED, "dedicated", by);
     assert.deepEqual(
@@ -586,7 +586,7 @@ describe("the IP pool (DEP-282)", () => {
     assert.equal((await portBindingFor(web))?.address, DEDICATED);
   });
 
-  test("a port is claimed per address, and per protocol only in hosting", async () => {
+  test("a port is claimed per address, and per protocol only with Origin", async () => {
     await giveTeamA();
     await db.insert(appPorts).values({
       appId: "prj_web",
@@ -610,7 +610,7 @@ describe("the IP pool (DEP-282)", () => {
     );
     assert.equal(await claimed("203.0.113.99", "tcp"), false);
     assert.equal(await hostPortClaimed(SERVER_1, 5432), true);
-    (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+    (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
     assert.equal(await claimed(DEDICATED, "udp"), false);
     assert.equal(await claimed(DEDICATED, "tcp"), true);
   });

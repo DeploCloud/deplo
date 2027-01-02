@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { NetworkLogsPanel } from "@/components/settings/network-logs/network-logs-panel";
-import { isHostingProfile } from "@/lib/data/hosting/profile";
-import { networkLogDays } from "@/lib/data/hosting/server-setup";
+import { isOriginProfile } from "@/lib/data/origin/profile";
+import { networkLogDays } from "@/lib/data/origin/server-setup";
 import { isInstanceAdmin } from "@/lib/membership";
 
 export async function generateMetadata() {
@@ -14,6 +14,6 @@ export async function generateMetadata() {
 }
 
 export default async function SettingsNetworkLogsPage() {
-  if (!(await isInstanceAdmin()) || !(await isHostingProfile())) notFound();
+  if (!(await isInstanceAdmin()) || !(await isOriginProfile())) notFound();
   return <NetworkLogsPanel days={await networkLogDays()} />;
 }

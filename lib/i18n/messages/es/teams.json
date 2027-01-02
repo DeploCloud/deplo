@@ -99,7 +99,7 @@
         "closeDescription": "Se detiene ahora y se elimina con sus datos y copias de seguridad el {date}. Puedes cancelarlo hasta entonces.",
         "closeNowDescription": "Se detiene ahora y se elimina para siempre con sus datos y copias de seguridad. No puedes cancelarlo.",
         "closesTeam": "Es la última App de {team}, así que el equipo se cierra con ella.",
-        "closesTeamHosting": "Es la última App de {team}, así que el equipo se cierra con ella y los miembros sin otro equipo pierden su cuenta.",
+        "closesTeamOrigin": "Es la última App de {team}, así que el equipo se cierra con ella y los miembros sin otro equipo pierden su cuenta.",
         "closing": "La App cierra el {date}",
         "cancelCloseTitle": "¿Conservar {app}?",
         "cancelCloseDescription": "No se elimina nada. La App sigue suspendida hasta que la reactives.",
@@ -236,8 +236,8 @@
   },
   "lastApp": {
     "one": "Esta es la última App de este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad.",
-    "oneHosting": "Esta es la última App de este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo pierden su cuenta.",
+    "oneOrigin": "Esta es la última App de este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo pierden su cuenta.",
     "many": "Después de esto no queda ninguna App en este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad.",
-    "manyHosting": "Después de esto no queda ninguna App en este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo pierden su cuenta."
+    "manyOrigin": "Después de esto no queda ninguna App en este equipo, así que el equipo se elimina con todo lo que queda en él, incluidas las bases de datos y las copias de seguridad, y los miembros sin otro equipo pierden su cuenta."
   }
 }

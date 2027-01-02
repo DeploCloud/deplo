@@ -35,7 +35,7 @@ import { recordActivity } from "../activity";
 import { holdsAPasskey, meetsTwoFactorMandate } from "../../passkey-policy";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { teamAvatarUrl } from "../../avatar";
 import { isValidTeamAvatarValue } from "../../apps/avatar-shared";
 import type { Team } from "../../types/team";
@@ -274,7 +274,7 @@ export async function updateTeam(input: {
   return updated.team;
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function renameTeam(
   teamId: string,
   rawName: string,
@@ -387,9 +387,9 @@ export async function membersWithoutTwoFactor(): Promise<{
   };
 }
 
-/** EXT-4: in hosting a team is the billing's or staff's to create, never a customer's. */
+/** EXT-4: with Origin a team is the billing's or staff's to create, never a customer's. */
 export async function mayCreateTeams(): Promise<boolean> {
-  return !(await isHostingProfile()) || isInstanceAdmin();
+  return !(await isOriginProfile()) || isInstanceAdmin();
 }
 
 export async function createTeam(input: {
@@ -420,7 +420,7 @@ export async function createTeam(input: {
   return team;
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate, and writes the Activity. */
+/** Ungated, for Origin's engine too: the caller holds its own gate, and writes the Activity. */
 export async function insertTeam(
   tx: DbTx,
   input: { name: string; image?: string | null; ownerUserId: string },

@@ -148,8 +148,8 @@ test("a page opens only a page of the panel", () => {
     asOpen({ type: "open", path }, "https://deplo.test");
   assert.equal(open("/settings"), "/settings");
   assert.equal(
-    open("/extensions/hosting/customers?id=c_1#top"),
-    "/extensions/hosting/customers?id=c_1#top",
+    open("/extensions/origin/customers?id=c_1#top"),
+    "/extensions/origin/customers?id=c_1#top",
   );
   assert.equal(open("/apps/../settings"), "/settings");
   for (const bad of [

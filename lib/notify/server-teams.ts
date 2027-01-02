@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 
 import { getDb } from "../db/client";
-import { isHostingProfile } from "../data/hosting/profile";
+import { isOriginProfile } from "../data/origin/profile";
 import { memberships } from "../db/schema/control-plane/access-control";
 import { apps as appsTable } from "../db/schema/control-plane/apps";
 import { databases as databasesTable } from "../db/schema/control-plane/databases";
@@ -40,8 +40,8 @@ async function teamsWithWorkloads(serverId: string): Promise<string[]> {
 export async function teamsForServerAlerts(
   serverId: string,
 ): Promise<string[]> {
-  // A hosting Deplo's servers are the provider's business, never a customer's.
-  if (await isHostingProfile()) return instanceAdminTeamIds();
+  // The servers of a Deplo with Origin are the provider's business, never a customer's.
+  if (await isOriginProfile()) return instanceAdminTeamIds();
 
   const withWork = await teamsWithWorkloads(serverId);
   if (withWork.length > 0) return withWork;
@@ -56,7 +56,7 @@ export async function teamsForServerAlerts(
 }
 
 export async function teamsForInstanceAlerts(): Promise<string[]> {
-  if (await isHostingProfile()) return instanceAdminTeamIds();
+  if (await isOriginProfile()) return instanceAdminTeamIds();
   const rows = await getDb().select({ id: teamsTable.id }).from(teamsTable);
   return rows.map((r) => r.id);
 }

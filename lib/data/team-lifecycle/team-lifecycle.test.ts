@@ -45,7 +45,7 @@ import {
   PROFILE,
   STAFF,
   as,
-  asHosting,
+  asOrigin,
   db,
   fake,
   instanceActivity,
@@ -57,9 +57,9 @@ import {
 
 teamLifecycleFixture();
 
-// Payment links belong to a hosting Deplo, which asks its staff for a second factor.
+// Payment links belong to a Deplo with Origin, which asks its staff for a second factor.
 const sellsPlans = async () => {
-  asHosting();
+  asOrigin();
   await pg.exec(
     `update users set two_factor_enabled = true where id = '${STAFF}'`,
   );
@@ -393,12 +393,12 @@ describe("the link to pay (decision 2026-12-25)", () => {
     const url = "https://pay.example.com/a";
     await assert.rejects(
       staff(() => suspendTeam(TEAM_A, null, url)),
-      refusal("teams.hostingOnly"),
+      refusal("teams.originOnly"),
     );
     await staff(() => suspendTeam(TEAM_A, "late", ""));
     await assert.rejects(
       staff(() => setTeamSuspensionPayUrl(TEAM_A, url)),
-      refusal("teams.hostingOnly"),
+      refusal("teams.originOnly"),
     );
     await staff(() => setTeamSuspensionPayUrl(TEAM_A, null));
     assert.equal(await link(), null);
@@ -435,7 +435,7 @@ describe("the link to pay (decision 2026-12-25)", () => {
     await staff(() => suspendTeam(TEAM_A, null, "https://pay.example.com/a"));
     fake.calls = [];
     const again = (payUrl?: string | null) =>
-      applyTeamSuspension(TEAM_A, { payUrl, actor: "hosting" });
+      applyTeamSuspension(TEAM_A, { payUrl, actor: "origin" });
     await again("https://pay.example.com/b");
     assert.equal(await link(), "https://pay.example.com/b");
     await again();
@@ -495,8 +495,8 @@ test("the ungated twins read teams and Apps, and write the grace period, with no
   await assert.rejects(as(USER_1, () => listInstanceTeamApps(TEAM_A)));
 
   await db.delete(activities);
-  assert.equal(await writeTeamClosureGraceDays(3, { actor: "hosting" }), 3);
+  assert.equal(await writeTeamClosureGraceDays(3, { actor: "origin" }), 3);
   assert.equal(await teamClosureGraceDays(), 3);
   const [row] = await db.select().from(activities);
-  assert.deepEqual([row!.teamId, row!.actor], [null, "hosting"]);
+  assert.deepEqual([row!.teamId, row!.actor], [null, "origin"]);
 });

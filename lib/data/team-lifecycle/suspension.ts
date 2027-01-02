@@ -19,7 +19,7 @@ import { PAY_URL_MAX } from "../../types/team";
 import { hasStack } from "../../deploy/preview-lifecycle/slots";
 import { tellStateChanged } from "../../notify/dispatch";
 import { recordActivity } from "../activity";
-import { assertHostingProfile } from "../hosting/profile";
+import { assertOriginProfile } from "../origin/profile";
 import { setAppStatus } from "../apps/lifecycle";
 import { withKeyedLock } from "../keyed-mutex";
 import { isSuspended } from "./bounds";
@@ -63,7 +63,7 @@ export async function suspendTeam(
   payUrl?: string | null,
 ): Promise<TeamSwitchResult> {
   await requireInstanceAdmin();
-  if (payUrl) await assertHostingProfile();
+  if (payUrl) await assertOriginProfile();
   return applyTeamSuspension(teamId, {
     reason,
     // Blank in the dialog is no answer: staff take the link away with setTeamSuspensionPayUrl.
@@ -81,7 +81,7 @@ export interface SuspensionOptions {
   onSaved?: () => void;
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. A second call changes only the link, when it brings one. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. A second call changes only the link, when it brings one. */
 export async function applyTeamSuspension(
   teamId: string,
   opts: SuspensionOptions,
@@ -235,7 +235,7 @@ export async function setTeamSuspensionPayUrl(
 ): Promise<void> {
   await requireInstanceAdmin();
   const payUrl = checkedPayUrl(url);
-  if (payUrl) await assertHostingProfile();
+  if (payUrl) await assertOriginProfile();
   const actor = await actorName();
   await withKeyedLock(lifecycleLock(teamId), async () => {
     if (!(await teamState(teamId)).suspendedAt)
@@ -252,7 +252,7 @@ export async function reactivateTeam(
   return releaseTeamSuspension(teamId, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too. A closing team needs its closure cancelled first. */
+/** Ungated, for Origin's engine too. A closing team needs its closure cancelled first. */
 export async function releaseTeamSuspension(
   teamId: string,
   opts: Pick<SuspensionOptions, "actor" | "onSaved">,

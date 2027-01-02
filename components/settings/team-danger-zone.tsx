@@ -68,7 +68,7 @@ export function TeamDangerZone({
                 ? t("deleteHint")
                 : canCreateTeam
                   ? t("onlyTeam")
-                  : t("onlyTeamHosting")}
+                  : t("onlyTeamOrigin")}
             </p>
           </div>
           <ConfirmAction

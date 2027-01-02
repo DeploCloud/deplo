@@ -8,13 +8,13 @@ import { whiteLabeled } from "../../branding/current";
 import { getDb } from "../../db/client";
 import { users } from "../../db/schema/control-plane/identity";
 import { DEPLO_VERSION } from "../../version";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 
 /** Whether this instance says that 1.0 is out: only on 1.0.0 itself, never where Deplo is not named. */
 export async function announcesV1(
   version: string = DEPLO_VERSION,
 ): Promise<boolean> {
-  return version === "1.0.0" && !whiteLabeled() && !(await isHostingProfile());
+  return version === "1.0.0" && !whiteLabeled() && !(await isOriginProfile());
 }
 
 /** Whether this person still has to see the 1.0 modal. */

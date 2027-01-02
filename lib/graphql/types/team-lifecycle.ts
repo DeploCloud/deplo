@@ -69,7 +69,7 @@ const InstanceTeamRef = builder
         type: TeamQuotaRef,
         nullable: true,
         description:
-          "The team's limits, on a hosting Deplo its plan; null when it has none.",
+          "The team's limits, on a Deplo with Origin its plan; null when it has none.",
         resolve: (x) => x.quota,
       }),
       deleteWhenEmpty: t.exposeBoolean("deleteWhenEmpty", {
@@ -171,7 +171,7 @@ builder.mutationFields((t) => ({
       payUrl: t.arg.string({
         required: false,
         description:
-          "Where members go to pay, shown on their banner: an absolute https URL. Hosting Deplo only.",
+          "Where members go to pay, shown on their banner: an absolute https URL. Only on a Deplo with Origin.",
       }),
     },
     resolve: (_r, { teamId, reason, payUrl }) =>
@@ -187,7 +187,7 @@ builder.mutationFields((t) => ({
   setTeamSuspensionPayUrl: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: change or remove the payment link of a suspended team. Hosting Deplo only.",
+      "Beta: change or remove the payment link of a suspended team. Only on a Deplo with Origin.",
     args: {
       teamId: t.arg.id({ required: true }),
       url: t.arg.string({ required: false }),
@@ -241,7 +241,7 @@ builder.mutationFields((t) => ({
       payUrl: t.arg.string({
         required: false,
         description:
-          "Where the team goes to pay, shown on the App's notice: an absolute https URL. Hosting Deplo only.",
+          "Where the team goes to pay, shown on the App's notice: an absolute https URL. Only on a Deplo with Origin.",
       }),
     },
     resolve: (_r, { appId, reason, payUrl }) =>
@@ -258,7 +258,7 @@ builder.mutationFields((t) => ({
   setAppSuspensionPayUrl: t.boolean({
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: change or remove the payment link of a suspended App. Hosting Deplo only.",
+      "Beta: change or remove the payment link of a suspended App. Only on a Deplo with Origin.",
     args: {
       appId: t.arg.id({ required: true }),
       url: t.arg.string({ required: false }),

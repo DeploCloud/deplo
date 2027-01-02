@@ -13,7 +13,7 @@ import {
 } from "../../db/schema/control-plane/identity";
 import { teamQuotas } from "../../db/schema/control-plane/quotas";
 import { requireInstanceAdmin } from "../../membership";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { heldByCopy } from "./closure";
 import { stillSuspended } from "./running";
 import { quotaOfRow, type TeamQuota } from "../quotas/quota";
@@ -122,7 +122,7 @@ export async function listInstanceTeams(): Promise<InstanceTeamDTO[]> {
   return readInstanceTeams();
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function readInstanceTeams(
   only: { teamId?: string; limit?: number; offset?: number } = {},
 ): Promise<InstanceTeamDTO[]> {
@@ -164,11 +164,11 @@ export async function readInstanceTeams(
   for (const c of caps)
     byTeam.set(c.teamId, (byTeam.get(c.teamId) ?? new Set()).add(c.capability));
   const pending = await pendingStops(only.teamId);
-  const hosting = await isHostingProfile();
+  const hasOrigin = await isOriginProfile();
   const quotas = new Map(
     (
       await db.select().from(teamQuotas).where(inArray(teamQuotas.teamId, ids))
-    ).map((q) => [q.teamId, quotaOfRow(q, hosting)]),
+    ).map((q) => [q.teamId, quotaOfRow(q, hasOrigin)]),
   );
   const held = await heldByCopy();
   return rows.map(({ image, limited, closingSince, ...r }) => ({
@@ -191,7 +191,7 @@ export async function listInstanceTeamApps(
   return readInstanceTeamApps(teamId);
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function readInstanceTeamApps(
   teamId: string,
 ): Promise<InstanceAppDTO[]> {

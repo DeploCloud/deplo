@@ -23,7 +23,7 @@ export default async function WelcomePage() {
   // Before mayCreateTeams: an admin without 2FA counts as none, and needs the way to turn it on.
   const staffLock = await staffLockScreen(user.id);
   if (staffLock) return staffLock;
-  // A hosting customer gets teams from the provider, so there is nothing to create here.
+  // With Origin a customer gets teams from the provider, so there is nothing to create here.
   const closing = await myClosingTeams();
   const admin = await isInstanceAdmin();
   if ((closing.length > 0 && !admin) || !(await mayCreateTeams()))

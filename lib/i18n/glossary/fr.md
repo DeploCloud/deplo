@@ -142,7 +142,7 @@ the source; a key exists in every language or falls back to English.
 | Git host, Git provider                | fournisseur Git                                                       |
 | host                                  | hôte only for a registry or SMTP; the machine is the serveur          |
 | staff account                         | compte d'administration                                               |
-| plan (hosting)                        | offre                                                                 |
+| plan (Origin)                         | offre                                                                 |
 | fleet                                 | flotte                                                                |
 | takeover, take over                   | prise de contrôle, prendre le contrôle                                |
 | move (this {brand})                   | transfert; an App moved to another server: déplacement                |

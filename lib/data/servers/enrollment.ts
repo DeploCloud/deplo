@@ -27,7 +27,7 @@ import { markDeploHost } from "./agent-identity";
 import { canonicalHost, parseHostAddress } from "../../host-address";
 import type { Server } from "../../types/server";
 import { userError } from "../../i18n/user-error";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { activityText } from "../../i18n/activity-text";
 
 interface AddServerInput {
@@ -41,7 +41,7 @@ interface AddServerInput {
   teamIds?: string[];
   /** The admin read that, on an http Deplo, the install travels unencrypted. */
   acceptUnencrypted?: boolean;
-  /** DEP-287: on a hosting Deplo, staff accept a server that cannot keep container users apart. */
+  /** DEP-287: on a Deplo with Origin, staff accept a server that cannot keep container users apart. */
   acceptSharedUserIds?: boolean;
 }
 
@@ -147,7 +147,7 @@ export async function addServer(
       storageOnly: server.storageOnly,
       buildOnly: server.buildOnly,
       importOnly: server.importOnly,
-      hosting: await isHostingProfile(),
+      hasOrigin: await isOriginProfile(),
     }),
   };
 }
@@ -319,7 +319,7 @@ export async function reissueBootstrap(
     })
     .where(eq(serversTable.id, id));
   const fresh = (await getServerById(id))!;
-  const hosting = await isHostingProfile();
+  const hasOrigin = await isOriginProfile();
   await recordActivity(
     "server",
     activityText("servers.installReissued", { server: server.name }),
@@ -335,13 +335,13 @@ export async function reissueBootstrap(
       fingerprint,
       insecure,
       pin,
-      // The same server again: the installer replaces its agent rather than stopping at it. In hosting
+      // The same server again: the installer replaces its agent rather than stopping at it. With Origin
       // one never linked is still new: its machine must have no containers.
-      reinstall: !hosting || !!server.agent || isDeploHostServer(server),
+      reinstall: !hasOrigin || !!server.agent || isDeploHostServer(server),
       storageOnly: fresh.storageOnly,
       buildOnly: fresh.buildOnly,
       importOnly: fresh.importOnly,
-      hosting,
+      hasOrigin,
     }),
   };
 }

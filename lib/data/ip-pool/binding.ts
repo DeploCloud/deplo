@@ -27,7 +27,7 @@ import { appNetwork, previewNetwork } from "../../deploy/network";
 import type { PortBinding } from "../../deploy/compose-stack/port-binding";
 import { parseHostAddress } from "../../host-address";
 import { isLoopbackIp, isWildcardIp } from "../../deploy/domains";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { serverWildcardIp, type AddressedServer } from "../servers/addresses";
 
 export type PoolKind = "shared" | "dedicated";
@@ -140,9 +140,9 @@ export function portHost(address: string): string {
   return familyOf(address) === "ipv6" ? `[${address}]` : address;
 }
 
-/** The one rule for a port with no address to go on: closed in hosting, and elsewhere once its address was taken back, while the server still has dedicated ones. */
+/** The one rule for a port with no address to go on: closed with Origin, and elsewhere once its address was taken back, while the server still has dedicated ones. */
 export async function portsNeedAddress(on: BindingApp): Promise<boolean> {
-  if (await isHostingProfile()) return true;
+  if (await isOriginProfile()) return true;
   const [takenBack] = await getDb()
     .select({ id: ipAssignments.id })
     .from(ipAssignments)
@@ -168,7 +168,7 @@ export async function portsNeedAddress(on: BindingApp): Promise<boolean> {
   return Boolean(takenBack) && (await appAddresses(on)).length === 0;
 }
 
-/** What a compose stack's ports bind to at a render; undefined outside hosting on a server that never gave an address out. */
+/** What a compose stack's ports bind to at a render; undefined without Origin on a server that never gave an address out. */
 export async function portBindingFor(
   app: BindingApp,
 ): Promise<PortBinding | undefined> {
@@ -184,7 +184,7 @@ export async function portBindingFor(
     address: addressesOfApp(held, app)[0] ?? null,
     owned,
     required,
-    keepLoopback: !(await isHostingProfile()),
+    keepLoopback: !(await isOriginProfile()),
     drop: true,
     released,
   };

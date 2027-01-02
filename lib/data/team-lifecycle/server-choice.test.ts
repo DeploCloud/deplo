@@ -33,7 +33,7 @@ import { setAppPreviewSettings } from "../previews";
 import type { ExtensionBadge } from "../../auth/request-context";
 import { capsServerChoice, writeTeamCeiling } from "./ceiling";
 
-// Design §6.2, decision 2026-12-25: in a hosting Deplo, Deplo picks where a capped team runs.
+// Design §6.2, decision 2026-12-25: on a Deplo with Origin, Deplo picks where a capped team runs.
 const PROFILE = Symbol.for("deplo.instance-profile");
 const OURS = ["teams.ceiling.serverChoice", "teams.ceiling.serverDestination"];
 
@@ -110,16 +110,16 @@ const choices: [string, () => Promise<unknown>, string][] = [
 ];
 const keyOf = (e: unknown) => (e as { key?: string }).key;
 
-test("hosting: a member of a team with a ceiling picks no server", async () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+test("Origin: a member of a team with a ceiling picks no server", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   await writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "test" });
   for (const [name, fn, key] of choices)
     await assert.rejects(asOwner(fn), (e) => keyOf(e) === key, name);
 });
 
 // Every door above asks this one gate, so its answer is theirs.
-test("hosting: a team with no ceiling still picks its servers", async () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+test("Origin: a team with no ceiling still picks its servers", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   assert.equal(await asOwner(() => capsServerChoice(TEAM_A)), false);
 });
 
@@ -129,7 +129,7 @@ test("standard: a ceiling leaves the server choice alone", async () => {
 });
 
 test("an unchanged server is not a choice", async () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   await writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "test" });
   await asOwner(() => setAppBuildServer("prj_web", { buildFallback: true }));
   await asOwner(() => setAppPreviewSettings("prj_web", { serverId: "srv_1" }));
@@ -138,8 +138,8 @@ test("an unchanged server is not a choice", async () => {
   ).catch((e) => assert.ok(!OURS.includes(keyOf(e)!), keyOf(e)));
 });
 
-test("hosting: a capped team cannot undo the build server staff picked", async () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+test("Origin: a capped team cannot undo the build server staff picked", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   const builder = async () =>
     (
       (
@@ -169,8 +169,8 @@ test("hosting: a capped team cannot undo the build server staff picked", async (
   assert.equal(await builder(), "srv_2");
 });
 
-test("hosting: saving an automatic build server unchanged is not a choice", async () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+test("Origin: saving an automatic build server unchanged is not a choice", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   await writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "test" });
   await asOwner(() =>
     setAppBuildServer("prj_web", { buildServerId: null, buildFallback: true }),
@@ -178,8 +178,8 @@ test("hosting: saving an automatic build server unchanged is not a choice", asyn
 });
 
 // Decision 2: the ceiling never bounds an extension acting alone, so its own badge and the suspension decide.
-test("hosting: an extension alone still moves a capped team's preview server", async () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+test("Origin: an extension alone still moves a capped team's preview server", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   await writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "test" });
   const badge: ExtensionBadge = {
     slug: "ops",

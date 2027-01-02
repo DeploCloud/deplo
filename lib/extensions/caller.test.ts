@@ -41,7 +41,7 @@ export const schedules = { tick: all };
 export const events = { "deployment.succeeded": all };
 export const webhooks = { incoming: all };
 `;
-const setProfile = (profile: "standard" | "hosting") => {
+const setProfile = (profile: "standard" | "origin") => {
   (globalThis as Record<symbol, unknown>)[
     Symbol.for("deplo.instance-profile")
   ] = profile;
@@ -178,13 +178,13 @@ test("a role on part of the team holds only what covers the resource clicked", a
 });
 
 test("staff of the profile's extension are named without a membership", async () => {
-  setProfile("hosting");
+  setProfile("origin");
   await db.update(users).set({ twoFactorEnabled: true });
   const [row] = await db.select().from(extensionInstallations);
   await db.update(extensionInstallations).set({
     origin: "profile",
     signedBy: "production",
-    manifest: { ...(row.manifest as object), profile: "hosting" },
+    manifest: { ...(row.manifest as object), profile: "origin" },
   });
   assert.equal(await click(STAFF, "ops"), "FORBIDDEN");
   await grantInstance(db, STAFF, OPS);

@@ -54,7 +54,7 @@ export type ServerCardData = ServerFilterFields & {
   apps: number;
   /** Its disk is past 90% used: how full, and what takes it; empty otherwise. */
   diskWarning?: string;
-  /** Hosting: Deplo refuses it, since it cannot keep customers' container users apart. */
+  /** Origin: Deplo refuses it, since it cannot keep customers' container users apart. */
   usersWarning?: string;
 };
 

@@ -9,7 +9,7 @@ export interface PortBinding {
   owned: readonly string[];
   /** A port needs an address of the team's (`portsNeedAddress`). */
   required: boolean;
-  /** Outside hosting: a port written on the server itself stays, whatever address the team holds or gave back. */
+  /** Without Origin: a port written on the server itself stays, whatever address the team holds or gave back. */
   keepLoopback?: boolean;
   /** A render, not a save: a port with no address of the team's to go on is left out. */
   drop?: boolean;
@@ -37,7 +37,7 @@ function checkOwned(service: string, ip: string, b: PortBinding): void {
     });
 }
 
-// Null leaves the entry as written: outside hosting, an App without an address of its own publishes as before.
+// Null leaves the entry as written: without Origin, an App without an address of its own publishes as before.
 function addressFor(
   service: string,
   b: PortBinding,

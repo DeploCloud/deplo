@@ -36,8 +36,8 @@ import { appCounts } from "@/lib/data/servers/workloads";
 import { displayPositions } from "@/lib/data/servers/display-order";
 import { inDisplayOrder } from "@/components/servers/display-order";
 import { NoServersArt } from "@/components/art/team";
-import { isHostingProfile } from "@/lib/data/hosting/profile";
-import { serversRefusedForSharedUserIds } from "@/lib/data/hosting/userns";
+import { isOriginProfile } from "@/lib/data/origin/profile";
+import { serversRefusedForSharedUserIds } from "@/lib/data/origin/userns";
 import { localizeErrorText } from "@/lib/i18n/error-match";
 import type { Locale } from "@/lib/i18n/locales";
 
@@ -79,7 +79,7 @@ export default async function ServersPage(
     avatarUrl: t.avatarUrl,
   }));
 
-  const [usages, counts, positions, fullDisks, refusals, hosting] =
+  const [usages, counts, positions, fullDisks, refusals, hasOrigin] =
     await Promise.all([
       serverUsages(serversRaw.map((s) => s.id)),
       appCounts(),
@@ -89,7 +89,7 @@ export default async function ServersPage(
         locale,
       ),
       serversRefusedForSharedUserIds(serversRaw),
-      isHostingProfile(),
+      isOriginProfile(),
     ]);
   const servers = inDisplayOrder(serversRaw, positions.servers, (s) =>
     isDeploHostServer(s),
@@ -168,7 +168,7 @@ export default async function ServersPage(
                 autoOpen={autoOpenServer}
                 teams={teams}
                 unencrypted={unencrypted}
-                hosting={hosting}
+                hasOrigin={hasOrigin}
               />
             </>
           }

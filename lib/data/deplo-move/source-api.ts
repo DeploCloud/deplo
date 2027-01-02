@@ -1,6 +1,6 @@
 import "server-only";
 
-import { instanceProfile } from "../hosting/profile";
+import { instanceProfile } from "../origin/profile";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import { getDb } from "../../db/client";

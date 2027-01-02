@@ -314,7 +314,7 @@
     "dangerInfo": "Cédez cette équipe à un autre membre, ou supprimez-la définitivement avec ses Apps, bases de données et membres.",
     "deleteTitle": "Supprimer l'équipe",
     "onlyTeam": "Vous ne pouvez pas supprimer votre seule équipe. Créez d'abord une autre équipe.",
-    "onlyTeamHosting": "Vous ne pouvez pas supprimer votre seule équipe. Demandez à votre fournisseur de la fermer.",
+    "onlyTeamOrigin": "Vous ne pouvez pas supprimer votre seule équipe. Demandez à votre fournisseur de la fermer.",
     "deleteHint": "Chaque App et chaque base de données est supprimée, données comprises. C'est irréversible.",
     "deleteConfirmTitle": "Supprimer l'équipe ?",
     "deleteConfirmDescription": "Tout ce qui est dans <strong>{name}</strong> est supprimé. Le nettoyage continue en arrière-plan.",

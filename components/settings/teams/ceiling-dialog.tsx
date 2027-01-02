@@ -10,7 +10,7 @@ import { MANAGED_CEILING, SINGLE_APP_CEILING } from "@/lib/capabilities";
 import { ALL_CAPABILITIES, type Capability } from "@/lib/types/identity";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import { PermissionPicker } from "@/components/settings/permission-picker";
-import { useHosting } from "@/components/teams/team-plan";
+import { useHasOrigin } from "@/components/teams/team-plan";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -44,10 +44,10 @@ export function CeilingDialog({
   const router = useRouter();
   const [pending, start] = useAction();
   const [caps, setCaps] = React.useState<Capability[] | null>(team.ceiling);
-  const hosting = useHosting();
+  const hasOrigin = useHasOrigin();
   // The other presets are shapes of a plan; without them "Custom" is what opens the list.
   const presets = (Object.keys(PRESETS) as (keyof typeof PRESETS)[]).filter(
-    (k) => hosting || k === "none",
+    (k) => hasOrigin || k === "none",
   );
   const preset =
     caps === null
@@ -93,7 +93,7 @@ export function CeilingDialog({
               {t(`preset.${k}`)}
             </Button>
           ))}
-          {(!hosting || (caps !== null && !preset)) && (
+          {(!hasOrigin || (caps !== null && !preset)) && (
             <Button
               type="button"
               size="sm"

@@ -112,7 +112,7 @@ ${PANEL_USERNS:-}
       - DEPLO_ACME_EMAIL=\${ACME_EMAIL}
       # off: whoever runs this install manages Deplo's updates, so the panel never installs one itself.
       - DEPLO_AUTO_UPDATE=\${DEPLO_AUTO_UPDATE:-}
-      # hosting: read once, at the first boot (EXT-4).
+      # origin: read once, at the first boot (EXT-4).
       - DEPLO_PROFILE=\${DEPLO_PROFILE:-}
     # NO docker.sock. The panel is the one container on this host reachable from
     # the internet, and a socket mount is root on the box for whoever reaches it -

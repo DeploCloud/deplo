@@ -81,7 +81,7 @@ function overlapHealthCheck(
 
 export function renderCompose(opts: {
   traefikLabels?: TraefikLabel[];
-  /** Hosting: a name that belongs to another App or team stops the render. */
+  /** Origin: a name that belongs to another App or team stops the render. */
   ownNamesOnly?: boolean;
   // The compose service and container, when it is not `name` (the stand-in of an overlap deploy).
   serviceName?: string;

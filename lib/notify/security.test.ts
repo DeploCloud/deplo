@@ -116,7 +116,7 @@ test("the burst reaches the account's own team, not the oldest one", async () =>
   assert.deepEqual(capture!.calls, []);
 });
 
-test("hosting: a staff account's failed logins never reach a customer team", async () => {
+test("Origin: a staff account's failed logins never reach a customer team", async () => {
   await runWithIdentity({ userId: USER_2, teamId: TEAM_B }, () =>
     saveNotificationChannel(null, {
       kind: "discord",
@@ -147,7 +147,7 @@ test("hosting: a staff account's failed logins never reach a customer team", asy
     role: "member",
     createdAt: nowIso(),
   });
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   const reached = () =>
     capture!.calls.map((c) => new URL(c.url).hostname).sort();
 

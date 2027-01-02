@@ -9,7 +9,7 @@ import { nowIso } from "../../ids";
 import { userError } from "../../i18n/user-error";
 
 // EXT-4: the instance's profile, chosen by the installer and never changed afterwards.
-export type InstanceProfile = "standard" | "hosting";
+export type InstanceProfile = "standard" | "origin";
 
 // A scalar global: the test runner puts it back after each file, and a written profile never changes.
 const KEY = Symbol.for("deplo.instance-profile");
@@ -24,20 +24,20 @@ export async function instanceProfile(
     .select({ profile: instanceSettings.profile })
     .from(instanceSettings)
     .limit(1);
-  if (row?.profile !== "hosting" && row?.profile !== "standard")
+  if (row?.profile !== "origin" && row?.profile !== "standard")
     return "standard";
   return (slot[KEY] = row.profile);
 }
 
-export async function isHostingProfile(
+export async function isOriginProfile(
   db?: DbTx | ReturnType<typeof getDb>,
 ): Promise<boolean> {
-  return (await instanceProfile(db)) === "hosting";
+  return (await instanceProfile(db)) === "origin";
 }
 
 /** For what only a hosting provider sells: plans, payment links, vCPUs per core. */
-export async function assertHostingProfile(): Promise<void> {
-  if (!(await isHostingProfile())) throw userError("teams.hostingOnly");
+export async function assertOriginProfile(): Promise<void> {
+  if (!(await isOriginProfile())) throw userError("teams.originOnly");
 }
 
 /** At boot: writes the profile once, from DEPLO_PROFILE, and only on an instance nobody uses yet. */
@@ -49,16 +49,16 @@ export async function writeProfileAtBoot(
     .select({ profile: instanceSettings.profile })
     .from(instanceSettings)
     .limit(1);
-  if (row?.profile === "hosting" || row?.profile === "standard")
+  if (row?.profile === "origin" || row?.profile === "standard")
     return row.profile;
-  // An existing Deplo never becomes a hosting one: its teams and servers were not built for it.
+  // An existing Deplo never gets Origin: its teams and servers were not built for it.
   const [anyone] = await db.select({ id: users.id }).from(users).limit(1);
   const profile: InstanceProfile =
-    env?.trim() === "hosting" && !anyone ? "hosting" : "standard";
+    env?.trim() === "origin" && !anyone ? "origin" : "standard";
   const set = {
     profile,
     // No admin exists yet to turn it on through the settings.
-    ...(profile === "hosting" ? { extensionsEnabled: true } : {}),
+    ...(profile === "origin" ? { extensionsEnabled: true } : {}),
     updatedAt: nowIso(),
   };
   await db

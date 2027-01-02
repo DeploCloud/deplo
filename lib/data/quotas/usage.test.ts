@@ -127,8 +127,8 @@ const quota = (values: { diskGb?: number; backupGb?: number }) =>
     .values({ teamId: TEAM_A, updatedAt: T0.toISOString(), ...values });
 
 const PROFILE = Symbol.for("deplo.instance-profile");
-const hosting = () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+const withOrigin = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
 };
 
 beforeEach(async () => {
@@ -260,7 +260,7 @@ test("the workloads' CPU and memory are the last container reading", async () =>
   assert.deepEqual(await db.select().from(teamWorkloadUsage), []);
 });
 
-test("the alert says limit, and plan on a hosting Deplo", async () => {
+test("the alert says limit, and plan on a Deplo with Origin", async () => {
   await quota({ diskGb: 100 });
   sizes = { [APP_VOLUME]: 90 * GIB };
   const [body] = await alertsAfter(T0);
@@ -268,7 +268,7 @@ test("the alert says limit, and plan on a hosting Deplo", async () => {
   assert.doesNotMatch(body, /plan/i);
   sizes = {};
   await alertsAfter(later(5));
-  hosting();
+  withOrigin();
   sizes = { [APP_VOLUME]: 90 * GIB };
   assert.match((await alertsAfter(later(10)))[0], /disk space in its plan/);
 });
@@ -286,8 +286,8 @@ test("80% of diskGb raises team_usage_high once", async () => {
   assert.equal(await at(81, 20), 1);
 });
 
-test("80% of backupGb raises it too, from the backups that are stored, on a hosting Deplo", async () => {
-  hosting();
+test("80% of backupGb raises it too, from the backups that are stored, on a Deplo with Origin", async () => {
+  withOrigin();
   await quota({ backupGb: 10 });
   await seedDestination(db, { id: "dst_1" });
   const run = (id: string, gib: number, status: "success" | "failed") =>

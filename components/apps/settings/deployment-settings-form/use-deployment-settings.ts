@@ -68,7 +68,7 @@ export type DeploymentSettingsProps = {
   canManageGit: boolean;
   // Builds kept for an instant rollback; null when the app builds no image of its own.
   rollbackKeep: number | null;
-  // Hosting: the stack's ports are saved but not published, for want of an address.
+  // Origin: the stack's ports are saved but not published, for want of an address.
   needsDedicatedIp?: NeedsDedicatedIp;
 };
 

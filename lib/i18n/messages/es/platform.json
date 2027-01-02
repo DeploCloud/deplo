@@ -331,7 +331,7 @@
     "profile": "Perfil",
     "profiles": {
       "standard": "Estándar",
-      "hosting": "Hosting"
+      "origin": "Origin"
     }
   },
   "owner": {
@@ -523,7 +523,7 @@
     "loadFailed": "No se pudieron cargar las extensiones",
     "unverified": "Sin verificar",
     "unverifiedHint": "El marketplace no la firmó: se subió a mano.",
-    "profile": "Parte de este {brand} de hosting",
+    "profile": "Parte de este {brand}",
     "developmentKey": "Clave de desarrollo",
     "developmentKeyHint": "Firmada con la clave de un build de prueba, no de una versión publicada.",
     "incompatible": "Incompatible",

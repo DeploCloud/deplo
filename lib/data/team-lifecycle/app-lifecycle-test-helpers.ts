@@ -41,8 +41,8 @@ export const ALSO_B = "user_also_b";
 export const DAY = 86_400_000;
 export const later = (days: number) => new Date(Date.now() + days * DAY);
 export const PROFILE = Symbol.for("deplo.instance-profile");
-export const asHosting = () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+export const asOrigin = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
 };
 
 export let db: TestDb;
@@ -52,9 +52,9 @@ export let deleted: string[] = [];
 export const as = <T>(userId: string, fn: () => Promise<T>, teamId = TEAM_A) =>
   runWithIdentity({ userId, teamId }, fn);
 export const staff = <T>(fn: () => Promise<T>) => as(STAFF, fn, TEAM_B);
-// Payment links belong to a hosting Deplo, which asks its staff for a second factor.
+// Payment links belong to a Deplo with Origin, which asks its staff for a second factor.
 export const sellsPlans = async () => {
-  asHosting();
+  asOrigin();
   await pg.exec(
     `update users set two_factor_enabled = true where id = '${STAFF}'`,
   );

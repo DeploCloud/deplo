@@ -29,9 +29,9 @@
     "notActive": "The team to delete is no longer the active team - reload and try again",
     "forbidden": "You don't have permission to delete this team - only its primary owner, with permission to delete the team, or an instance admin can",
     "onlyTeam": "You can't delete your only team - create another team first",
-    "onlyTeamHosting": "You can't delete your only team. Ask your provider to close it.",
+    "onlyTeamOrigin": "You can't delete your only team. Ask your provider to close it.",
     "lastApp": "No App would be left in this team, so the team would be deleted with everything left in it, databases and backups included. Keep an App in the team, or confirm that the team can go.",
-    "lastAppHosting": "No App would be left in this team, so the team would be deleted with everything left in it, databases and backups included, and members with no other team would lose their account. Keep an App in the team, or confirm that the team can go."
+    "lastAppOrigin": "No App would be left in this team, so the team would be deleted with everything left in it, databases and backups included, and members with no other team would lose their account. Keep an App in the team, or confirm that the team can go."
   },
   "transfer": {
     "sameTeam": "{noun, select, app {That app is already in this team} other {That database is already in this team}}",
@@ -42,7 +42,7 @@
   "scopedToken": "This API token is scoped, so it can't create a team.",
   "fromProvider": "Your provider creates the teams here. Ask them if you need another one.",
   "smtpNotBlocked": "This {brand} does not block port 25, so there is nothing to open or close.",
-  "hostingOnly": "Only a hosting {brand} can set this.",
+  "originOnly": "Only a {brand} with Origin can set this.",
   "notSuspended": "This team is not suspended.",
   "suspended": {
     "readOnly": "This team is suspended, so nothing in it can be changed. Its backups can still be downloaded.",

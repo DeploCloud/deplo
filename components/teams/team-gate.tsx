@@ -22,7 +22,7 @@ export function wrongTeamScreen(teams: MyTeam[], addressed: string, rest = "") {
   return <NoTeamAccessScreen teams={teams} />;
 }
 
-/** A hosting instance admin without two-factor gets only the screen that turns it on. */
+/** An admin of an instance with Origin without two-factor gets only the screen that turns it on. */
 export async function staffLockScreen(userId: string) {
   if (!(await adminAwaitingTwoFactor(userId))) return null;
   return (

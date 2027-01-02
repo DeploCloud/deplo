@@ -31,7 +31,7 @@ const ExtensionNeedsEnum = builder.enumType("ExtensionNeeds", {
 
 const ExtensionOriginEnum = builder.enumType("ExtensionOrigin", {
   description:
-    "`profile`: a hosting instance's own extension, which it downloads and updates, and never uninstalls.",
+    "`profile`: Origin, which its instance downloads and updates, and never uninstalls.",
   values: ["upload", "profile"] as const,
 });
 
@@ -201,7 +201,7 @@ const ExtensionRef = builder
         type: ExtensionSignerEnum,
         nullable: true,
         description:
-          "The key that signed the extension of a hosting instance. Null for an upload.",
+          "The key that signed Origin, on an instance that has it. Null for an upload.",
         resolve: (e) => e.signedBy,
       }),
       worker: t.field({
@@ -314,11 +314,11 @@ builder.mutationFields((t) => ({
     resolve: (_r, { stagedId, fromVersion }) =>
       updateExtension(stagedId, fromVersion),
   }),
-  updateHostingExtension: t.field({
+  updateOrigin: t.field({
     type: ExtensionRef,
     authScopes: { instanceAdmin: true },
     description:
-      "Beta: On a hosting Deplo, look for a newer version of its own extension now and install it. Returns the extension as it is after: the same version when there was none.",
+      "Beta: On a Deplo with Origin, look for a newer version of Origin now and install it. Returns the extension as it is after: the same version when there was none.",
     resolve: () => updateProfileExtension(),
   }),
   resumeExtension: t.field({

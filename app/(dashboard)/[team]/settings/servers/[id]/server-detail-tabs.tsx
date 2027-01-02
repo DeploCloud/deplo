@@ -49,7 +49,7 @@ export type ServerSummary = {
   /** A new install command travels over plain http, so the admin accepts that first. */
   installUnencrypted?: boolean;
   /** This Deplo hosts customers: the Network tab shows the host check. */
-  hosting?: boolean;
+  hasOrigin?: boolean;
   /** It has addresses set apart or given to a team. */
   ownAddresses?: boolean;
 };
@@ -82,7 +82,7 @@ export function ServerDetailTabs({
   const network =
     !server.provisioning &&
     server.role !== "storage" &&
-    Boolean(server.hosting || server.ownAddresses);
+    Boolean(server.hasOrigin || server.ownAddresses);
   const requested = tabOf(params.get("tab"));
   const active = requested === "network" && !network ? "overview" : requested;
   const [host, setReading] = useHostInfo(server.id);
@@ -123,7 +123,7 @@ export function ServerDetailTabs({
           <NetworkTab
             serverId={server.id}
             teams={teams}
-            hosting={server.hosting}
+            hasOrigin={server.hasOrigin}
           />
         </TabsContent>
       )}

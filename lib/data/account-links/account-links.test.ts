@@ -276,7 +276,7 @@ test("someone promoted while their login link was opening gets no session", asyn
     create function promote() returns trigger language plpgsql as $$
     begin
       insert into extension_user_grants (user_id, permission, granted_at)
-      values (new.user_id, 'ext.hosting.support', now());
+      values (new.user_id, 'ext.origin.support', now());
       return new;
     end $$;
     create trigger promote after insert on session for each row execute function promote();

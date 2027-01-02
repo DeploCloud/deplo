@@ -15,9 +15,9 @@ import { recordActivity } from "../activity";
 import { teamNetworksOn, teamServerIds } from "../ip-pool/binding";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById } from "../servers/roster";
-import { isHostingProfile } from "./profile";
+import { isOriginProfile } from "./profile";
 
-// DEP-284: port 25 out of a hosting server is closed until staff open it for one team.
+// DEP-284: port 25 out of a server with Origin is closed until staff open it for one team.
 export async function teamSmtpOpen(teamId: string): Promise<boolean> {
   const [row] = await getDb()
     .select({ open: teamsTable.smtpOpen })
@@ -40,14 +40,14 @@ export async function setTeamSmtp(
   return applyTeamSmtp(teamId, open, { actor: await actorName() });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function applyTeamSmtp(
   teamId: string,
   open: boolean,
   opts: { actor: string },
 ): Promise<TeamSmtpChange> {
-  // Only a hosting Deplo blocks port 25: elsewhere this would say it did something.
-  if (!(await isHostingProfile())) throw userError("teams.smtpNotBlocked");
+  // Only a Deplo with Origin blocks port 25: elsewhere this would say it did something.
+  if (!(await isOriginProfile())) throw userError("teams.smtpNotBlocked");
   const updated = await getDb()
     .update(teamsTable)
     .set({ smtpOpen: open })

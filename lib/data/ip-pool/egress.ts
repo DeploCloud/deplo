@@ -17,8 +17,8 @@ import {
 import { appNetwork } from "../../deploy/network";
 import { userError } from "../../i18n/user-error";
 import { connectAgent } from "../../infra/agent-client/connect";
-import { isHostingProfile } from "../hosting/profile";
-import { sendTeamSmtp } from "../hosting/smtp";
+import { isOriginProfile } from "../origin/profile";
+import { sendTeamSmtp } from "../origin/smtp";
 import {
   heldOn,
   pickEgress,
@@ -145,7 +145,7 @@ export async function prepareDeployNetwork(
     throw userError("servers.ipPool.dockerTooOld");
   // Closed is sent too: a server that missed the closing takes it here.
   const smtp =
-    capabilities.includes(SMTP_BLOCK_CAPABILITY) && (await isHostingProfile());
+    capabilities.includes(SMTP_BLOCK_CAPABILITY) && (await isOriginProfile());
   if (!egress && !smtp) return;
   const conn = await connectAgent(opts.serverId);
   try {

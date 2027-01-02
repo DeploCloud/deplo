@@ -10,7 +10,7 @@ import { canSee } from "@/components/layout/nav-config/nav-item";
 import { SETTINGS_NAV } from "@/components/layout/nav-config/settings-nav";
 import { messagesFor } from "@/lib/i18n/catalog";
 import {
-  HOSTING_NAV,
+  ORIGIN_NAV,
   RESOURCES_NAV,
 } from "@/components/layout/nav-config/settings-nav";
 import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
@@ -439,7 +439,7 @@ test("every gate names a capability that exists", () => {
   const known = new Set<string>([
     ...ALL_CAPABILITIES,
     EXTENSION_SETTINGS_NAV,
-    HOSTING_NAV,
+    ORIGIN_NAV,
     RESOURCES_NAV,
     SERVER_LOAD_NAV,
   ]);

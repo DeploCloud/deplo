@@ -49,7 +49,7 @@ import {
 import { __resetCooldowns } from "../../notify/cooldown";
 import { insertDomain } from "../app-graph-load";
 import { uniqueAutoDomainName } from "../domains/hostname-claim";
-import { onHosting } from "../../test/on-hosting";
+import { onOrigin } from "../../test/on-origin";
 import { fakeAddressBook } from "./address-book-test-helpers";
 import { setPoolAddress } from "./pool";
 import { assignAddress } from "./assign";
@@ -316,7 +316,7 @@ export const asOwner = <T>(fn: () => Promise<T>) =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
 
 export async function give(address: string): Promise<string> {
-  return onHosting(async () => {
+  return onOrigin(async () => {
     await staff(() => setPoolAddress(SERVER_1, address, "dedicated"));
     return staff(() =>
       assignAddress({ serverId: SERVER_1, address, teamId: TEAM_A }),
@@ -346,7 +346,7 @@ export async function failedRelease(...slugs: string[]): Promise<string> {
 }
 
 export const giveToB = () =>
-  onHosting(() =>
+  onOrigin(() =>
     staff(() =>
       assignAddress({ serverId: SERVER_1, address: GONE, teamId: TEAM_B }),
     ),

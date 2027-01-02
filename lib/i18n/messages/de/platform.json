@@ -331,7 +331,7 @@
     "profile": "Profil",
     "profiles": {
       "standard": "Standard",
-      "hosting": "Hosting"
+      "origin": "Origin"
     }
   },
   "owner": {
@@ -523,7 +523,7 @@
     "loadFailed": "Erweiterungen konnten nicht geladen werden",
     "unverified": "Nicht verifiziert",
     "unverifiedHint": "Nicht vom Marketplace signiert: Sie wurde von Hand hochgeladen.",
-    "profile": "Teil dieses Hosting-{brand}",
+    "profile": "Teil dieses {brand}",
     "developmentKey": "Entwicklungsschlüssel",
     "developmentKeyHint": "Mit dem Schlüssel eines Test-Builds signiert, nicht mit dem eines Releases.",
     "incompatible": "Inkompatibel",

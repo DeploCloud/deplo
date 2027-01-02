@@ -27,7 +27,7 @@ import {
   isThisMachineAddress,
 } from "../../deploy/domains";
 import { canonicalHost } from "../../host-address";
-import { instanceProfile } from "../hosting/profile";
+import { instanceProfile } from "../origin/profile";
 import { nowIso } from "../../ids";
 import { requireInstanceAdmin } from "../../membership";
 import { instanceFingerprint } from "../../migration/deplo/instance";

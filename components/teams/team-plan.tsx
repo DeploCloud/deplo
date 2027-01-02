@@ -5,20 +5,20 @@ import * as React from "react";
 const OutsidePlanContext = React.createContext<readonly string[]>([]);
 const CanCreateTeamContext = React.createContext(true);
 const ServerChoiceContext = React.createContext(true);
-const HostingContext = React.createContext(false);
+const OriginContext = React.createContext(false);
 
 /** DEP-278: the permissions the active team's ceiling leaves out, for every picker to show as unavailable. */
 export function TeamPlanProvider({
   outsidePlan,
   canCreateTeam,
   serverChoice,
-  hosting = false,
+  hasOrigin = false,
   children,
 }: {
   outsidePlan: string[];
   canCreateTeam: boolean;
   serverChoice: boolean;
-  hosting?: boolean;
+  hasOrigin?: boolean;
   children: React.ReactNode;
 }) {
   const key = outsidePlan.join(",");
@@ -27,9 +27,9 @@ export function TeamPlanProvider({
     <OutsidePlanContext.Provider value={value}>
       <CanCreateTeamContext.Provider value={canCreateTeam}>
         <ServerChoiceContext.Provider value={serverChoice}>
-          <HostingContext.Provider value={hosting}>
+          <OriginContext.Provider value={hasOrigin}>
             {children}
-          </HostingContext.Provider>
+          </OriginContext.Provider>
         </ServerChoiceContext.Provider>
       </CanCreateTeamContext.Provider>
     </OutsidePlanContext.Provider>
@@ -40,7 +40,7 @@ export function useOutsidePlan(): readonly string[] {
   return React.useContext(OutsidePlanContext);
 }
 
-/** On a hosting Deplo a customer's teams come from the provider, so no menu offers a new one. */
+/** On a Deplo with Origin a customer's teams come from the provider, so no menu offers a new one. */
 export function useCanCreateTeam(): boolean {
   return React.useContext(CanCreateTeamContext);
 }
@@ -50,7 +50,7 @@ export function useServerChoice(): boolean {
   return React.useContext(ServerChoiceContext);
 }
 
-/** A hosting Deplo, where an account goes with its last team. */
-export function useHosting(): boolean {
-  return React.useContext(HostingContext);
+/** A Deplo with Origin, where an account goes with its last team. */
+export function useHasOrigin(): boolean {
+  return React.useContext(OriginContext);
 }

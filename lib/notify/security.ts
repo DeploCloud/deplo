@@ -3,7 +3,7 @@ import "server-only";
 import { eq, sql } from "drizzle-orm";
 
 import { isStaffUser } from "../auth/staff-two-factor";
-import { isHostingProfile } from "../data/hosting/profile";
+import { isOriginProfile } from "../data/origin/profile";
 import { getDb } from "../db/client";
 import { memberships as membershipsTable } from "../db/schema/control-plane/access-control";
 import { users as usersTable } from "../db/schema/control-plane/identity";
@@ -25,9 +25,9 @@ export async function noteFailedLogin(subject: string): Promise<void> {
   try {
     const account = await membershipsOf(subject);
     if (account.length === 0) return;
-    // In a hosting Deplo a staff account's sign-ins are the provider's business, whatever team it joined.
+    // On a Deplo with Origin a staff account's sign-ins are the provider's business, whatever team it joined.
     const teams =
-      (await isHostingProfile()) && (await isStaffUser(account[0].userId))
+      (await isOriginProfile()) && (await isStaffUser(account[0].userId))
         ? await instanceAdminTeamIds()
         : [...new Set(account.map((m) => m.teamId))];
     await dispatchToTeams(teams, {

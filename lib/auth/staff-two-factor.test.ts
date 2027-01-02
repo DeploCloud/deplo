@@ -8,7 +8,7 @@ import { __setTestDb, __resetTestDb } from "../db/client";
 import { passkey, session } from "../db/schema/auth";
 import { extensionUserGrants } from "../db/schema/control-plane/extensions";
 import { seedIdentity, TEAM_A, USER_1 } from "../data/identity-test-helpers";
-import { instanceProfile, writeProfileAtBoot } from "../data/hosting/profile";
+import { instanceProfile, writeProfileAtBoot } from "../data/origin/profile";
 import {
   canConfigureTraefik,
   canExposePorts,
@@ -52,7 +52,7 @@ beforeEach(async () => {
 });
 
 // The profile is written before anyone exists, as at a first boot.
-async function seed(profile: "standard" | "hosting") {
+async function seed(profile: "standard" | "origin") {
   await writeProfileAtBoot(profile);
   await seedIdentity(db, {
     users: [
@@ -63,7 +63,7 @@ async function seed(profile: "standard" | "hosting") {
   });
   await db.insert(extensionUserGrants).values({
     userId: GRANTED,
-    permission: "ext.hosting.support",
+    permission: "ext.origin.support",
     grantedAt: "2026-01-01T00:00:00.000Z",
   });
 }
@@ -154,19 +154,19 @@ test("standard profile: an admin without 2FA passes", async () => {
   assert.deepEqual(await asAdmin(), { userId: USER_1 });
 });
 
-test("hosting: an admin without 2FA is refused with access.staffTwoFactor", async () => {
-  await seed("hosting");
+test("Origin: an admin without 2FA is refused with access.staffTwoFactor", async () => {
+  await seed("origin");
   await assert.rejects(asAdmin(), refusedFor2fa);
 });
 
-test("hosting: an admin with 2FA passes", async () => {
-  await seed("hosting");
+test("Origin: an admin with 2FA passes", async () => {
+  await seed("origin");
   await enrol(USER_1);
   assert.deepEqual(await asAdmin(), { userId: USER_1 });
 });
 
-test("hosting: a grant holder without 2FA needs it; a plain customer does not", async () => {
-  await seed("hosting");
+test("Origin: a grant holder without 2FA needs it; a plain customer does not", async () => {
+  await seed("origin");
   assert.equal(await staffNeedsTwoFactor(GRANTED), true);
   assert.equal(await staffNeedsTwoFactor(CUSTOMER), false);
   await enrol(GRANTED);
@@ -179,28 +179,28 @@ test("standard profile: an admin without 2FA keeps every power", async () => {
   await withAdminToken(requireInstanceAdmin);
 });
 
-test("hosting: an admin without 2FA counts as no admin anywhere", async () => {
-  await seed("hosting");
+test("Origin: an admin without 2FA counts as no admin anywhere", async () => {
+  await seed("origin");
   assert.deepEqual(await powers(), all(false));
   await assert.rejects(
     as(() => setBetaFeature("extensions", false)),
     refusedFor2fa,
   );
   await enrol(USER_1);
-  // In hosting a port follows the team's address, not the person: this team has none.
+  // With Origin a port follows the team's address, not the person: this team has none.
   assert.deepEqual(await powers(), { ...all(true), ports: false });
 });
 
-test("hosting: an instance-admin token follows its owner's second factor", async () => {
-  await seed("hosting");
+test("Origin: an instance-admin token follows its owner's second factor", async () => {
+  await seed("origin");
   await assert.rejects(withAdminToken(requireInstanceAdmin), refusedFor2fa);
   assert.equal(await withAdminToken(isInstanceAdmin), false);
   await enrol(USER_1);
   assert.equal(await withAdminToken(isInstanceAdmin), true);
 });
 
-test("hosting: a passkey counts as it does for a team's mandate", async () => {
-  await seed("hosting");
+test("Origin: a passkey counts as it does for a team's mandate", async () => {
+  await seed("origin");
   await seedPasskey();
   await seedSession("s_passkey", "passkey");
   await seedSession("s_password", "password");

@@ -23,7 +23,7 @@ import {
   UnderlineTabsList,
   UnderlineTabsTrigger,
 } from "@/components/ui/tabs";
-import type { NetworkLogDays } from "@/lib/data/hosting/server-setup";
+import type { NetworkLogDays } from "@/lib/data/origin/server-setup";
 import type { NetworkLogResult } from "@/lib/data/network-logs/search";
 import { gqlAction } from "@/lib/graphql-client";
 import { networkLogsCsv, type LogField } from "./csv";

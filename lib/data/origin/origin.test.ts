@@ -50,7 +50,7 @@ import { setTeamSmtp } from "./smtp";
 import {
   acceptSharedUserIds,
   auditServerHostReach,
-  hostingLinkSetup,
+  originLinkSetup,
   networkLogDays,
   serverHostAudit,
   setNetworkLogDays,
@@ -132,7 +132,7 @@ after(async () => {
   await pg.close();
 });
 
-const setProfile = (profile: "standard" | "hosting") => {
+const setProfile = (profile: "standard" | "origin") => {
   (globalThis as Record<symbol, unknown>)[PROFILE] = profile;
 };
 
@@ -140,14 +140,14 @@ beforeEach(async () => {
   await pg.exec(`${TRUNCATE_PROJECT_GRAPH}
     truncate table team_quotas, server_reach_probes, server_agent_capabilities, instance_settings, activities restart identity cascade;
     ${TRUNCATE_IDENTITY}`);
-  setProfile("hosting");
+  setProfile("origin");
   await seedIdentity(db, {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
       { id: STAFF, teamId: TEAM_B, role: "owner", isInstanceAdmin: true },
     ],
   });
-  // A hosting Deplo asks its staff for a second factor.
+  // A Deplo with Origin asks its staff for a second factor.
   await pg.exec(
     `update users set two_factor_enabled = true where id = '${STAFF}'`,
   );
@@ -166,7 +166,7 @@ const staff = <T>(fn: () => Promise<T>) => as(STAFF, fn, TEAM_B);
 const refusal = (key: string) => (e: unknown) =>
   (e as { key?: string }).key === key;
 const link = (capabilities = ALL) =>
-  hostingLinkSetup(SERVER_1, { capabilities });
+  originLinkSetup(SERVER_1, { capabilities });
 const sent = (): Call[] => calls;
 const rpcs = () => calls.map((c) => c.rpc);
 const nameOf = async (id: string) => (await getServerById(id))!.name;
@@ -186,7 +186,7 @@ test("standard profile: link sends no host-guard rpc", async () => {
   assert.equal(connects, 0);
 });
 
-test("hostingLinkSetup with an empty capability list sends nothing", async () => {
+test("originLinkSetup with an empty capability list sends nothing", async () => {
   await link([]);
   assert.equal(connects, 0);
 });
@@ -197,7 +197,7 @@ test("a storage server is left alone at its link", async () => {
   assert.equal(connects, 0);
 });
 
-test("hosting: link applies firewall and server logs with 30 and 90 days", async () => {
+test("Origin: link applies firewall and server logs with 30 and 90 days", async () => {
   await link();
   assert.deepEqual(rpcs(), [
     "applyHostFirewall",
@@ -235,7 +235,7 @@ test("a port 25 closed while the server was off closes at its next link", async 
 
   // Nothing of theirs runs there.
   calls = [];
-  await hostingLinkSetup("srv_far", { capabilities: ALL });
+  await originLinkSetup("srv_far", { capabilities: ALL });
   assert.deepEqual(smtp(), []);
 
   // One team that fails holds back neither the others nor the logs.
@@ -270,7 +270,7 @@ test("the host check runs once by itself, then only when staff ask", async () =>
   caps[SERVER_1] = [];
   await assert.rejects(
     staff(() => auditServerHostReach(SERVER_1)),
-    refusal("servers.hosting.auditTooOld"),
+    refusal("servers.origin.auditTooOld"),
   );
 });
 
@@ -284,7 +284,7 @@ test("each link call follows its own capability", async () => {
   });
 });
 
-test("hosting: a server without userns-remap is refused unless accepted", async () => {
+test("Origin: a server without userns-remap is refused unless accepted", async () => {
   const plain = {
     storageOnly: false,
     importOnly: false,
@@ -312,19 +312,19 @@ test("hosting: a server without userns-remap is refused unless accepted", async 
   const apart = [HOST_AUDIT_CAPABILITY];
   await assert.rejects(
     staff(() => reach(apart)),
-    refusal("servers.hosting.sharedUserIds"),
+    refusal("servers.origin.sharedUserIds"),
   );
   assert.equal(closed, 1);
   // Every agent since the audit reports it: without it the agent is only old.
   await assert.rejects(
     staff(() => reach([])),
-    refusal("servers.hosting.agentTooOld"),
+    refusal("servers.origin.agentTooOld"),
   );
   await assert.rejects(
     as(USER_1, () => reach(apart)),
-    refusal("servers.hosting.unavailable"),
+    refusal("servers.origin.unavailable"),
   );
-  await assert.rejects(reach(apart), refusal("servers.hosting.unavailable"));
+  await assert.rejects(reach(apart), refusal("servers.origin.unavailable"));
   await reach([USERNS_REMAP_CAPABILITY]);
   await db.update(serversTable).set({ acceptSharedUserIds: true });
   await reach([]);
@@ -349,8 +349,8 @@ test("placement names a refused server's own reason, and never picks it", async 
   await reports(SERVER_1, HOST_AUDIT_CAPABILITY);
   const first = (await getServerById(SERVER_1))!;
   for (const [who, why] of [
-    [STAFF, "servers.hosting.sharedUserIds"],
-    [USER_1, "servers.hosting.unavailable"],
+    [STAFF, "servers.origin.sharedUserIds"],
+    [USER_1, "servers.origin.unavailable"],
   ] as const) {
     await assert.rejects(
       as(who, () => assertQuotaServer(TEAM_A, first)),
@@ -426,14 +426,14 @@ test("a new App without a plan lands on the first server not refused", async () 
     );
   await assert.rejects(
     make(SERVER_1),
-    refusal("servers.hosting.unavailable"),
+    refusal("servers.origin.unavailable"),
     "nor may a member pick it to build",
   );
   const made = await make();
   assert.equal(made.serverId, "srv_2");
   await assert.rejects(
     as(USER_1, () => setAppBuildServer(made.id, { buildServerId: SERVER_1 })),
-    refusal("servers.hosting.unavailable"),
+    refusal("servers.origin.unavailable"),
   );
 });
 
@@ -551,12 +551,12 @@ test("standard profile: the log days and the host check are refused, and reach n
     () => setNetworkLogDays({ connections: 5, access: 5 }),
     () => auditServerHostReach(SERVER_1),
   ])
-    await assert.rejects(staff<unknown>(run), refusal("teams.hostingOnly"));
+    await assert.rejects(staff<unknown>(run), refusal("teams.originOnly"));
   assert.deepEqual(await networkLogDays(), { connections: 30, access: 90 });
   assert.equal(connects, 0);
 });
 
-test("enrollment command carries DEPLO_HOSTING=1 in hosting only", async () => {
+test("enrollment command carries DEPLO_ORIGIN=1 with Origin only", async () => {
   const add = (acceptSharedUserIds?: boolean) =>
     staff(() =>
       addServer({ name: "eu-1", acceptUnencrypted: true, acceptSharedUserIds }),
@@ -565,16 +565,16 @@ test("enrollment command carries DEPLO_HOSTING=1 in hosting only", async () => {
     staff(() => reissueBootstrap(id, { acceptUnencrypted: true }));
 
   const { server, installCommand } = await add(true);
-  assert.match(installCommand, / env DEPLO_HOSTING=1 bash /);
+  assert.match(installCommand, / env DEPLO_ORIGIN=1 bash /);
   assert.equal((await getServerById(server.id))!.acceptSharedUserIds, true);
   // Never linked: still a new server, so its installer still wants a clean machine.
   assert.match(
     (await again(server.id)).installCommand,
-    / env DEPLO_HOSTING=1 bash /,
+    / env DEPLO_ORIGIN=1 bash /,
   );
   assert.match(
     (await again(SERVER_1)).installCommand,
-    / env DEPLO_HOSTING=1 DEPLO_REINSTALL=1 bash /,
+    / env DEPLO_ORIGIN=1 DEPLO_REINSTALL=1 bash /,
   );
   await db
     .update(serversTable)
@@ -582,12 +582,12 @@ test("enrollment command carries DEPLO_HOSTING=1 in hosting only", async () => {
     .where(eq(serversTable.id, server.id));
   assert.match(
     (await again(server.id)).installCommand,
-    / env DEPLO_HOSTING=1 DEPLO_REINSTALL=1 bash /,
+    / env DEPLO_ORIGIN=1 DEPLO_REINSTALL=1 bash /,
   );
 
   setProfile("standard");
   const plain = await add();
-  assert.doesNotMatch(plain.installCommand, /DEPLO_HOSTING/);
+  assert.doesNotMatch(plain.installCommand, /DEPLO_ORIGIN/);
   assert.equal(
     (await getServerById(plain.server.id))!.acceptSharedUserIds,
     undefined,
@@ -599,7 +599,7 @@ test("enrollment command carries DEPLO_HOSTING=1 in hosting only", async () => {
 });
 
 test("writeNetworkLogDays changes only the days given, as an instance event", async () => {
-  const by = { actor: "Anna via hosting" };
+  const by = { actor: "Anna via origin" };
   assert.deepEqual(await writeNetworkLogDays({ access: 7 }, by), {
     connections: 30,
     access: 7,
@@ -623,7 +623,7 @@ test("writeNetworkLogDays changes only the days given, as an instance event", as
 });
 
 test("acceptSharedUserIds lets a refused server in, guarded at once", async () => {
-  const by = { actor: "Anna via hosting" };
+  const by = { actor: "Anna via origin" };
   await reports(SERVER_1, "ip.bind");
   const refused = async () =>
     (await serversRefusedForSharedUserIds([(await getServerById(SERVER_1))!]))
@@ -662,7 +662,7 @@ test("acceptSharedUserIds lets a refused server in, guarded at once", async () =
 
 test("acceptSharedUserIds holds for a server that is offline: its next link sets it up", async () => {
   down.add(SERVER_1);
-  await acceptSharedUserIds(SERVER_1, true, { actor: "hosting" });
+  await acceptSharedUserIds(SERVER_1, true, { actor: "origin" });
   assert.equal((await getServerById(SERVER_1))!.acceptSharedUserIds, true);
   assert.deepEqual(rpcs(), []);
 });

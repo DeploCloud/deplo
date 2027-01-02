@@ -93,7 +93,7 @@ beforeEach(async () => {
       { id: STAFF, teamId: TEAM_B, role: "member", isInstanceAdmin: true },
     ],
   });
-  // A hosting Deplo asks its staff for a second factor.
+  // A Deplo with Origin asks its staff for a second factor.
   await pg.exec(
     `update users set two_factor_enabled = true where id = '${STAFF}'`,
   );
@@ -101,8 +101,8 @@ beforeEach(async () => {
   await seedApp(db, { id: "prj_web", slug: "web", status: "active" });
 });
 
-const hosting = () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+const withOrigin = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
 };
 const publish = () =>
   runWithIdentity({ userId: USER_1, teamId: TEAM_A }, () =>
@@ -121,8 +121,8 @@ test("standard profile: a published port needs no address", async () => {
   assert.deepEqual(await published(), [PORT.published]);
 });
 
-test("hosting: a published port on a shared IP is refused with the upgrade reason", async () => {
-  hosting();
+test("Origin: a published port on a shared IP is refused with the upgrade reason", async () => {
+  withOrigin();
   await assert.rejects(
     publish(),
     (e: unknown) =>
@@ -142,8 +142,8 @@ test("hosting: a published port on a shared IP is refused with the upgrade reaso
   assert.deepEqual(await published(), [PORT.published]);
 });
 
-test("hosting: an address on another server does not open the ports form", async () => {
-  hosting();
+test("Origin: an address on another server does not open the ports form", async () => {
+  withOrigin();
   await seedServer(db, "srv_2", { provisioned: true });
   await db.insert(ipAssignments).values({
     id: "ipa_other",
@@ -195,8 +195,8 @@ const saveCompose = (compose: string) =>
     }),
   );
 
-test("hosting: a compose file's ports need an address on the App's own server", async () => {
-  hosting();
+test("Origin: a compose file's ports need an address on the App's own server", async () => {
+  withOrigin();
   await seedServer(db, "srv_2", { provisioned: true });
   await hold("srv_2", DEDICATED);
   await assert.rejects(saveCompose(COMPOSE()), needsAddress);
@@ -214,7 +214,7 @@ test("hosting: a compose file's ports need an address on the App's own server", 
   );
 });
 
-test("a port written on 127.0.0.1 stays for a team with an address, but not in hosting", async () => {
+test("a port written on 127.0.0.1 stays for a team with an address, but not with Origin", async () => {
   await hold(SERVER_1, DEDICATED);
   const local = COMPOSE("127.0.0.1");
   await saveCompose(local);
@@ -235,7 +235,7 @@ test("a port written on 127.0.0.1 stays for a team with an address, but not in h
   const refused = (e: unknown) =>
     (e as { key?: string }).key === "apps.compose.portAddressNotYours";
   await assert.rejects(saveCompose(COMPOSE("0.0.0.0")), refused);
-  hosting();
+  withOrigin();
   await assert.rejects(saveCompose(local), refused);
   await assert.rejects(ports(), refused);
 });
@@ -251,8 +251,8 @@ test("a compose file never names the address of another App of the team", async 
   );
 });
 
-test("hosting: a new App's compose ports are read on the server it is born on", async () => {
-  hosting();
+test("Origin: a new App's compose ports are read on the server it is born on", async () => {
+  withOrigin();
   await seedServer(db, "srv_2", { provisioned: true });
   await hold("srv_2", DEDICATED);
   const create = (serverId?: string) =>

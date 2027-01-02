@@ -194,7 +194,7 @@ test("an App that already has such a slug cannot save a network named like anoth
   );
 });
 
-test("an App that already has such a network still moves on a standard Deplo, not with the hosting profile", async () => {
+test("an App that already has such a network still moves on a standard Deplo, not with the Origin profile", async () => {
   const slot = globalThis as Record<symbol, unknown>;
   const PROFILE = Symbol.for("deplo.instance-profile");
   const compose = `${COMPOSE}    networks: [0a1b2c3d4e5f6071]\nnetworks:\n  0a1b2c3d4e5f6071: {}\n`;
@@ -215,7 +215,7 @@ test("an App that already has such a network still moves on a standard Deplo, no
       }),
     );
   try {
-    slot[PROFILE] = "hosting";
+    slot[PROFILE] = "origin";
     await assert.rejects(save(), /belongs to another team or app/);
     slot[PROFILE] = "standard";
     await save();

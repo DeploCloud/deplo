@@ -44,10 +44,10 @@ export function AddServer({
   autoOpen = false,
   teams = [],
   unencrypted = false,
-  hosting = false,
+  hasOrigin = false,
 }: {
-  /** Hosting profile: staff may accept a server that cannot keep container users apart. */
-  hosting?: boolean;
+  /** Origin profile: staff may accept a server that cannot keep container users apart. */
+  hasOrigin?: boolean;
   /** This Deplo is on an http address, so the install travels in clear. */
   unencrypted?: boolean;
   autoOpen?: boolean;
@@ -109,7 +109,7 @@ export function AddServer({
             storageOnly: role === "storage",
             buildOnly: role === "build",
             ...(unencrypted ? { acceptUnencrypted: accepted } : {}),
-            ...(hosting && sharedIds ? { acceptSharedUserIds: true } : {}),
+            ...(hasOrigin && sharedIds ? { acceptSharedUserIds: true } : {}),
           },
         },
       );
@@ -189,7 +189,7 @@ export function AddServer({
                     disabled={() => pending}
                   />
                 </div>
-                {hosting && (
+                {hasOrigin && (
                   <Accordion type="single" collapsible>
                     <AccordionItem value="advanced" className="border-none">
                       <AccordionTrigger className="py-2 text-sm">
@@ -209,7 +209,7 @@ export function AddServer({
                             </span>
                             <span className="mt-1 block text-xs text-balance text-muted-foreground">
                               {t("sharedUserIdsHint")}{" "}
-                              <DocsLink topic="hosting.serverSecurity" />
+                              <DocsLink topic="origin.serverSecurity" />
                             </span>
                           </span>
                         </label>

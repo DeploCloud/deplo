@@ -75,7 +75,7 @@ async function onlyTeamRefusal() {
   return userError(
     (await mayCreateTeams())
       ? "teams.delete.onlyTeam"
-      : "teams.delete.onlyTeamHosting",
+      : "teams.delete.onlyTeamOrigin",
   );
 }
 

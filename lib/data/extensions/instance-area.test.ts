@@ -25,7 +25,7 @@ import { packDepx } from "../../extensions/depx-test-helpers";
 import { install, probeWorker } from "../../extensions/host/host-test-helpers";
 import { stopHost } from "../../extensions/host/process";
 import { nowIso } from "../../ids";
-import { writeProfileAtBoot } from "../hosting/profile";
+import { writeProfileAtBoot } from "../origin/profile";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import {
   getExtensionPage,
@@ -104,7 +104,7 @@ after(async () => {
   await pg.close();
 });
 
-async function seed(profile: "standard" | "hosting") {
+async function seed(profile: "standard" | "origin") {
   await writeProfileAtBoot(profile);
   await seedIdentity(db, {
     users: [
@@ -298,22 +298,22 @@ async function fromProfile() {
     .set({
       origin: "profile",
       signedBy: "production",
-      manifest: { ...(row.manifest as object), profile: "hosting" },
+      manifest: { ...(row.manifest as object), profile: "origin" },
     })
     .where(eq(extensionInstallations.id, desk));
 }
 
-async function hosting() {
+async function withOrigin() {
   delete (globalThis as Record<symbol, unknown>)[
     Symbol.for("deplo.instance-profile")
   ];
   await truncateAll(pg);
-  await seed("hosting");
+  await seed("origin");
   await grant("ext.desk.look");
 }
 
-test("hosting: a grant holder lands on the area, a customer on their team", async () => {
-  await hosting();
+test("Origin: a grant holder lands on the area, a customer on their team", async () => {
+  await withOrigin();
   await twoFactor(STAFF);
   // Only the profile's own extension takes the landing.
   assert.equal(await as(STAFF, instanceHome), null);
@@ -339,8 +339,8 @@ test("hosting: a grant holder lands on the area, a customer on their team", asyn
   );
 });
 
-test("hosting: a grant holder without 2FA gets the lock, not the page", async () => {
-  await hosting();
+test("Origin: a grant holder without 2FA gets the lock, not the page", async () => {
+  await withOrigin();
   assert.equal(await instanceAreaLock(STAFF), "twoFactor");
   assert.equal(await page(STAFF), undefined);
   assert.equal(await tokenOf(STAFF), 403);
@@ -352,8 +352,8 @@ test("hosting: a grant holder without 2FA gets the lock, not the page", async ()
   assert.equal(await instanceAreaLock(CUSTOMER), null);
 });
 
-test("hosting: a click stops as soon as the second factor goes", async () => {
-  await hosting();
+test("Origin: a click stops as soon as the second factor goes", async () => {
+  await withOrigin();
   await fromProfile();
   await twoFactor(STAFF);
   const token = await tokenOf(STAFF);

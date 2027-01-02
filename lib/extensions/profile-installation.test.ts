@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import type { PGlite } from "@electric-sql/pglite";
 
-import { writeProfileAtBoot } from "../data/hosting/profile";
+import { writeProfileAtBoot } from "../data/origin/profile";
 import { __setTestDb, __resetTestDb } from "../db/client";
 import { makeTestDb, truncateAll } from "../db/test-harness";
 import { profileInstallation } from "./judge/installation";
@@ -31,11 +31,11 @@ beforeEach(async () => {
 const row = {
   origin: "profile",
   signedBy: "production" as string | null,
-  manifest: { profile: "hosting" } as { profile?: string },
+  manifest: { profile: "origin" } as { profile?: string },
 };
 
-test("hosting: only the profile's extension, signed by a trusted key, passes", async () => {
-  await writeProfileAtBoot("hosting");
+test("Origin: only the profile's extension, signed by a trusted key, passes", async () => {
+  await writeProfileAtBoot("origin");
   assert.equal(await profileInstallation(row), true);
   for (const over of [
     { origin: "upload" },
@@ -54,7 +54,7 @@ test("hosting: only the profile's extension, signed by a trusted key, passes", a
 
 test("standard: no installation passes, whatever its manifest names", async () => {
   await writeProfileAtBoot("standard");
-  for (const profile of ["hosting", "standard", undefined])
+  for (const profile of ["origin", "standard", undefined])
     assert.equal(
       await profileInstallation({ ...row, manifest: { profile } }),
       false,

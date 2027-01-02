@@ -14,7 +14,7 @@ import {
   clearDeploymentLogs,
   finalizeDeploymentLogs,
 } from "../../data/deployments/logs";
-import { isHostingProfile } from "../../data/hosting/profile";
+import { isOriginProfile } from "../../data/origin/profile";
 import { getDb } from "../../db/client";
 import { apps as appsTable } from "../../db/schema/control-plane/apps";
 import {
@@ -260,7 +260,7 @@ async function failOrphaned(orphaned: OrphanedDeploy[]): Promise<void> {
         console.warn(`[deplo] ${d.appId}, after a build cut short:`, e),
       );
   // A server agent goes on alone, and would publish on an address another customer may have by now.
-  if (await isHostingProfile()) {
+  if (await isOriginProfile()) {
     const { cancelInterruptedDeploy } = await import("../agent-deploy-cancel");
     for (const d of orphaned) void cancelInterruptedDeploy(d.id, serversOf(d));
   }

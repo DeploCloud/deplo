@@ -6,7 +6,7 @@ import {
   DeploSettingsPanel,
 } from "@/components/settings/deplo-settings-panel/settings-tabs";
 import { getInstanceSettings } from "@/lib/data/instance-settings/settings-store";
-import { instanceProfile } from "@/lib/data/hosting/profile";
+import { instanceProfile } from "@/lib/data/origin/profile";
 import { getInstanceEmail } from "@/lib/data/instance-settings/instance-email";
 import { viewerIsInstanceOwner } from "@/lib/data/instance-owner";
 import { listAllUsers } from "@/lib/data/members/instance-users";
@@ -40,7 +40,7 @@ import {
   currentTargetMove,
   moveStatus,
 } from "@/lib/data/deplo-move/target-status";
-import { networkLogDays } from "@/lib/data/hosting/server-setup";
+import { networkLogDays } from "@/lib/data/origin/server-setup";
 import type { MigrationsTabData } from "@/components/settings/migrations/migrations-tab";
 import {
   getInstanceBranding,
@@ -159,7 +159,7 @@ export default async function DeploSettingsPage(
         migrations={migrations}
         branding={branding}
         email={email}
-        networkLogDays={profile === "hosting" ? await networkLogDays() : null}
+        networkLogDays={profile === "origin" ? await networkLogDays() : null}
       />
     </div>
   );

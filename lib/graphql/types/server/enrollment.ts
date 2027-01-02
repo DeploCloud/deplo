@@ -101,7 +101,7 @@ const AddServerInputType = builder.inputType("AddServerInput", {
     acceptSharedUserIds: t.boolean({
       required: false,
       description:
-        "Beta: on a hosting Deplo, staff accept a server that cannot keep its containers' users apart. Refused otherwise.",
+        "Beta: on a Deplo with Origin, staff accept a server that cannot keep its containers' users apart. Refused otherwise.",
     }),
   }),
 });

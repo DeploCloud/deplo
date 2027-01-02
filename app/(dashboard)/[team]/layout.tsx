@@ -17,7 +17,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { LoginLinkToast } from "@/components/shared/login-link-toast";
 import { SERVER_LOAD_NAV } from "@/components/layout/nav-config/main-nav";
 import {
-  HOSTING_NAV,
+  ORIGIN_NAV,
   RESOURCES_NAV,
 } from "@/components/layout/nav-config/settings-nav";
 import {
@@ -28,7 +28,7 @@ import {
 import { UnusableAgentsBanner } from "@/components/servers/unusable-agents-banner";
 import { MoveBanner } from "@/components/deplo-move/frozen-banner";
 import { activeTeamLifecycle } from "@/lib/data/team-lifecycle/ceiling";
-import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { isOriginProfile } from "@/lib/data/origin/profile";
 import { announcesV1, showV1News } from "@/lib/data/updates/v1-news";
 import { hasTeamResources } from "@/lib/data/quotas/resources";
 import { V1News } from "@/components/updates/v1-news";
@@ -61,7 +61,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
     configures,
     life,
     canCreateTeam,
-    hosting,
+    hasOrigin,
     resources,
     v1News,
     announceV1;
@@ -78,7 +78,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       configures,
       life,
       canCreateTeam,
-      hosting,
+      hasOrigin,
       resources,
       v1News,
       announceV1,
@@ -94,7 +94,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       configuresExtensions(),
       activeTeamLifecycle(),
       mayCreateTeams(),
-      isHostingProfile(),
+      isOriginProfile(),
       hasTeamResources(),
       showV1News(),
       announcesV1(),
@@ -113,7 +113,7 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
       outsidePlan={life.outsidePlan}
       canCreateTeam={canCreateTeam}
       serverChoice={life.serverChoice}
-      hosting={hosting}
+      hasOrigin={hasOrigin}
     >
       <AppShell
         user={user}
@@ -123,11 +123,11 @@ export default async function DashboardLayout(props: LayoutProps<"/[team]">) {
         capabilities={[
           ...capabilities,
           ...(configures ? [EXTENSION_SETTINGS_NAV] : []),
-          ...(!hosting || isAdmin ? [SERVER_LOAD_NAV] : []),
+          ...(!hasOrigin || isAdmin ? [SERVER_LOAD_NAV] : []),
           ...(resources ? [RESOURCES_NAV] : []),
           // The profile's extension has a log search of its own.
-          ...(hosting && !instancePages.some((e) => e.profile)
-            ? [HOSTING_NAV]
+          ...(hasOrigin && !instancePages.some((e) => e.profile)
+            ? [ORIGIN_NAV]
             : []),
         ]}
         isAdmin={isAdmin}

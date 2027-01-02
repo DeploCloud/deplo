@@ -314,7 +314,7 @@
     "dangerInfo": "Passe esta equipe para outro membro, ou exclua-a para sempre com os Apps, os bancos de dados e os membros dela.",
     "deleteTitle": "Excluir a equipe",
     "onlyTeam": "Você não pode excluir a sua única equipe - crie outra equipe antes.",
-    "onlyTeamHosting": "Você não pode excluir sua única equipe. Peça ao seu provedor para encerrá-la.",
+    "onlyTeamOrigin": "Você não pode excluir sua única equipe. Peça ao seu provedor para encerrá-la.",
     "deleteHint": "Todos os Apps e bancos de dados são excluídos, dados incluídos. Não dá para desfazer.",
     "deleteConfirmTitle": "Excluir a equipe?",
     "deleteConfirmDescription": "Tudo em <strong>{name}</strong> é excluído. A limpeza continua em segundo plano.",

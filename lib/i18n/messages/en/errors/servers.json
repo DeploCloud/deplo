@@ -106,7 +106,7 @@
     "dockerDown": "The agent is up but Docker is unreachable - deploys to this server will fail."
   },
   "readinessMigrationSource": "{server} is a migration source - nothing is deployed there, so there is no readiness to check.",
-  "hosting": {
+  "origin": {
     "sharedUserIds": "{server} cannot keep customers' container users apart, so {brand} does not use it. Add it again and accept that under Advanced, or install it on a virtual machine.",
     "agentTooOld": "The server agent on {server} is too old to say whether it keeps customers' container users apart, so {brand} does not use it. {brand} updates it on its own.",
     "unavailable": "{server} cannot be used right now. Pick another server, or ask your provider.",
@@ -133,7 +133,7 @@
     "wholeTeamOnly": "Only someone with access to the whole team can give it an address. Choose a single App instead."
   },
   "networkLogs": {
-    "hostingOnly": "Only a hosting {brand} keeps network logs.",
+    "originOnly": "Only a {brand} with Origin keeps network logs.",
     "host": "{host} is not a domain. Enter it without https:// or a path.",
     "time": "Enter a valid date and time.",
     "window": "Search from 1 minute to 24 hours before and after.",

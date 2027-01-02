@@ -24,7 +24,7 @@ import { updateUserAdmin } from "../members/instance-users";
 
 let db: TestDb;
 let pg: PGlite;
-const setProfile = (profile: "hosting" | "standard" | undefined) => {
+const setProfile = (profile: "origin" | "standard" | undefined) => {
   (globalThis as Record<symbol, unknown>)[
     Symbol.for("deplo.instance-profile")
   ] = profile;
@@ -253,8 +253,8 @@ test("clearing an unused Compose field preserves editor authorization", async ()
   });
 });
 
-test("a label naming another App's router is refused at save with the hosting profile", async () => {
-  setProfile("hosting");
+test("a label naming another App's router is refused at save with the Origin profile", async () => {
+  setProfile("origin");
   await db
     .update(users)
     .set({ canConfigureTraefik: true })
@@ -305,7 +305,7 @@ test("a standard Deplo keeps saving and rendering a label on another App's route
     assert.equal(await authorizeComposeTraefik(compose, "shop"), USER_1);
   });
   assert.equal((await appTraefikOverrides("app1")).ownNamesOnly, false);
-  setProfile("hosting");
+  setProfile("origin");
   assert.equal((await appTraefikOverrides("app1")).ownNamesOnly, true);
   assert.equal((await appTraefikOverrides("app1", true)).ownNamesOnly, true);
   assert.equal((await appTraefikOverrides("app2")).ownNamesOnly, true);

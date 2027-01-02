@@ -14,7 +14,7 @@ import {
   requireActiveTeamId,
   requireInstanceAdmin,
 } from "../../membership";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { nowIso } from "../../ids";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
@@ -70,11 +70,11 @@ export async function activeTeamLifecycle(): Promise<TeamLifecycle> {
   };
 }
 
-/** Hosting: Deplo, not a member, picks where a capped team runs (design §6.2, decision 2026-12-25). An extension alone is no member, and no ceiling bounds it. */
+/** Origin: Deplo, not a member, picks where a capped team runs (design §6.2, decision 2026-12-25). An extension alone is no member, and no ceiling bounds it. */
 export async function capsServerChoice(teamId: string): Promise<boolean> {
   return (
     extensionAlone() === null &&
-    (await isHostingProfile()) &&
+    (await isOriginProfile()) &&
     !(await isInstanceAdmin()) &&
     (await readTeamCeiling(teamId)) !== null
   );
@@ -110,7 +110,7 @@ export async function insertCeiling(
   return caps;
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. */
 export async function writeTeamCeiling(
   teamId: string,
   capabilities: readonly string[] | null,

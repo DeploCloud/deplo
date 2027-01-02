@@ -26,7 +26,7 @@ import {
   MEMBER,
   ONLY_HERE,
   as,
-  asHosting,
+  asOrigin,
   db,
   instanceActivity,
   refusal,
@@ -37,14 +37,14 @@ import {
 teamLifecycleFixture();
 
 describe("the ceiling (DEP-278)", () => {
-  test("binds the owner too, and says why: an admin, or the plan on a hosting Deplo", async () => {
+  test("binds the owner too, and says why: an admin, or the plan on a Deplo with Origin", async () => {
     await writeTeamCeiling(TEAM_A, SINGLE_APP_CEILING, { actor: "test" });
     await as(USER_1, async () => {
       await assert.rejects(
         requireCapability("create_apps"),
         refusal("access.notAllowed"),
       );
-      asHosting();
+      asOrigin();
       await assert.rejects(
         requireCapability("create_apps"),
         refusal("access.notInPlan"),

@@ -191,7 +191,7 @@ test("safeNext: sign-in returns to any page of the panel, and nowhere else", () 
     "/acme/apps/web/logs?tab=build&q=a%26b#line-3",
     "/acme/settings/members/usr_1",
     "/apps/web",
-    "/extensions/hosting/customers",
+    "/extensions/origin/customers",
     "/acme/apps/web?link=switched",
     "/?link=expired",
   ])

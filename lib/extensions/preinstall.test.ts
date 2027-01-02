@@ -55,7 +55,7 @@ import { fakeReleases } from "./releases-test-helpers";
 import { __setSigningForTest } from "./signing-keys";
 
 const PROFILE = Symbol.for("deplo.instance-profile");
-const profileIs = (p: "hosting" | "standard") => {
+const profileIs = (p: "origin" | "standard") => {
   (globalThis as Record<symbol, unknown>)[PROFILE] = p;
 };
 
@@ -86,10 +86,10 @@ const pkg = (
 ) =>
   packDepx(
     {
-      slug: "hosting",
+      slug: "origin",
       name: "Origin",
       version,
-      profile: "hosting",
+      profile: "origin",
       permissions: ["storage.read", "storage.write"],
       settings: { note: { type: "string", label: "Note" } },
       ...over,
@@ -117,7 +117,7 @@ after(async () => {
 
 beforeEach(async () => {
   await truncateAll(pg);
-  await db.execute(sql`drop schema if exists ext_hosting cascade`);
+  await db.execute(sql`drop schema if exists ext_origin cascade`);
   github = fakeReleases();
   __resetProfileExtensionForTest();
   dataDir = mkdtempSync(join(tmpdir(), "deplo-ext-"));
@@ -129,7 +129,7 @@ beforeEach(async () => {
     devMode: true,
     updatedAt: nowIso(),
   });
-  profileIs("hosting");
+  profileIs("origin");
   __setSigningForTest({ productionKey: production.pem, devBuild: false });
   logged = [];
   console.error = console.warn = (...a: unknown[]) =>
@@ -175,7 +175,7 @@ const asAdmin = async <T>(fn: () => Promise<T>) => {
   await seedIdentity(db, {
     users: [{ id: USER_1, teamId: TEAM_A, role: "owner" }],
   });
-  // A hosting Deplo's staff need a second factor.
+  // The staff of a Deplo with Origin need a second factor.
   await db.update(users).set({ twoFactorEnabled: true });
   return runWithIdentity({ userId: USER_1, teamId: TEAM_A }, fn);
 };
@@ -198,7 +198,7 @@ test("with beta features off nothing is installed", async () => {
   assert.deepEqual(await rows(), []);
 });
 
-test("hosting: with GitHub not answering the Activity says so once, and the next tick installs it", async () => {
+test("Origin: with GitHub not answering the Activity says so once, and the next tick installs it", async () => {
   await ship(pkg("1.0.0"));
   github.state.down = true;
   assert.equal(await boot(), "failed");
@@ -211,16 +211,16 @@ test("hosting: with GitHub not answering the Activity says so once, and the next
   assert.equal(await boot(), "installed");
 });
 
-test("hosting: a missing extension is installed, signed, with no person, and once", async () => {
+test("Origin: a missing extension is installed, signed, with no person, and once", async () => {
   await ship(pkg("1.0.0"));
   assert.equal(await boot(), "installed");
   const [row] = await rows();
   assert.deepEqual(
     [row.slug, row.origin, row.signedBy, row.verified, row.installedBy],
-    ["hosting", "profile", "production", true, null],
+    ["origin", "profile", "production", true, null],
   );
   assert.match(worker(row.id), /1\.0\.0/);
-  await db.execute(sql`insert into ext_hosting.customers (id) values ('c1')`);
+  await db.execute(sql`insert into ext_origin.customers (id) values ('c1')`);
   assert.equal(await boot(), "current");
   assert.equal((await rows()).length, 1);
   assert.deepEqual(
@@ -234,7 +234,7 @@ test("a higher version updates, keeps storage and settings, and says what it add
   await boot();
   const [{ id }] = await rows();
   await db.execute(
-    sql`insert into ext_hosting.customers (id, name) values ('c1', 'Anna')`,
+    sql`insert into ext_origin.customers (id, name) values ('c1', 'Anna')`,
   );
   await asAdmin(() => setExtensionSettings(id, [{ name: "note", value: "x" }]));
   await ship(
@@ -250,7 +250,7 @@ test("a higher version updates, keeps storage and settings, and says what it add
   assert.deepEqual([row.id, row.version, row.origin], [id, "1.1.0", "profile"]);
   assert.match(worker(id), /1\.1\.0/);
   const kept = await db.execute(
-    sql`select id, name, email from ext_hosting.customers`,
+    sql`select id, name, email from ext_origin.customers`,
   );
   assert.deepEqual(kept.rows, [{ id: "c1", name: "Anna", email: null }]);
   assert.equal((await db.select().from(extensionSettings)).length, 1);
@@ -317,9 +317,9 @@ test("a version that asks for what this Deplo has never heard of is passed over 
     zipDepx({
       "manifest.json": JSON.stringify({
         ...UPTIME,
-        slug: "hosting",
+        slug: "origin",
         version: "2.0.0",
-        profile: "hosting",
+        profile: "origin",
         permissions: ["events.subscribe: moon.landed"],
       }),
       "worker/index.mjs": "export default {};\n",
@@ -358,7 +358,7 @@ test("an old package published again under a higher version is refused", async (
   await db.delete(githubCache);
   assert.equal(await night(), "failed");
   assert.equal((await rows())[0].version, "1.0.0");
-  assert.match((await said()).at(-1)![1]!, /3\.0\.0 holds hosting 0\.9\.0/);
+  assert.match((await said()).at(-1)![1]!, /3\.0\.0 holds origin 0\.9\.0/);
 });
 
 test("one signed for development stays on a test build until a release, and never on a release", async () => {
@@ -388,10 +388,7 @@ test("the admin's own check installs a newer one under their name, and says why 
       withKey("instance.extensions.notUpdated"),
     );
     profileIs("standard");
-    await assert.rejects(
-      updateProfileExtension(),
-      withKey("teams.hostingOnly"),
-    );
+    await assert.rejects(updateProfileExtension(), withKey("teams.originOnly"));
   });
   await assert.rejects(updateProfileExtension());
   const [update] = await db
@@ -427,9 +424,9 @@ for (const [why, broken] of [
   });
 
 test("a first install that fails leaves nothing live, and the next boot tries again", async () => {
-  await db.execute(sql`create schema ext_hosting`);
+  await db.execute(sql`create schema ext_origin`);
   await db.execute(
-    sql`create table ext_hosting.customers (id integer primary key)`,
+    sql`create table ext_origin.customers (id integer primary key)`,
   );
   await ship(pkg("1.0.0"));
   assert.equal(await boot(), "failed");
@@ -437,7 +434,7 @@ test("a first install that fails leaves nothing live, and the next boot tries ag
     (await rows()).map((r) => r.status),
     ["removed"],
   );
-  await db.execute(sql`drop schema ext_hosting cascade`);
+  await db.execute(sql`drop schema ext_origin cascade`);
   assert.equal(await boot(), "installed");
 });
 
@@ -449,7 +446,7 @@ test("even a database that does not answer never stops the boot", async () => {
   } finally {
     __setTestDb(db);
   }
-  profileIs("hosting");
+  profileIs("origin");
   await ship(pkg("1.0.0"));
   assert.equal(await boot(), "installed", "the next one goes on as usual");
 });
@@ -528,10 +525,10 @@ test("missing files on disk are unpacked again", async () => {
   await boot();
   const [{ id }] = await rows();
   rmSync(installationDir(id), { recursive: true });
-  await db.execute(sql`drop schema ext_hosting cascade`);
+  await db.execute(sql`drop schema ext_origin cascade`);
   assert.equal(await boot(), "updated");
   assert.match(worker(id), /1\.0\.0/);
-  await db.execute(sql`insert into ext_hosting.customers (id) values ('c1')`);
+  await db.execute(sql`insert into ext_origin.customers (id) values ('c1')`);
   assert.equal(await boot(), "current");
   assert.deepEqual(
     (await said()).map(([key]) => key),
@@ -580,7 +577,7 @@ test("an uploaded extension installs, updates and uninstalls as before", async (
     await uninstallExtension(one.id);
     assert.deepEqual(
       (await listExtensions()).map((e) => e.slug),
-      ["hosting"],
+      ["origin"],
     );
   });
   const [row] = await db
@@ -590,8 +587,8 @@ test("an uploaded extension installs, updates and uninstalls as before", async (
   assert.deepEqual([row.status, row.installedBy], ["removed", USER_1]);
 });
 
-const USE = "ext.hosting.use";
-const STAFF = "ext.hosting.staff";
+const USE = "ext.origin.use";
+const STAFF = "ext.origin.staff";
 const perm = (name: string, member: boolean, reach = "team") => ({
   name,
   label: name,
@@ -667,7 +664,7 @@ for (const [when, version, unpacked] of [
     assert.equal(others.length, 0);
     assert.deepEqual([row.id, row.version], [id, "1.0.0"]);
     assert.match(worker(id), /1\.0\.0/);
-    await db.execute(sql`insert into ext_hosting.customers (id) values ('c1')`);
+    await db.execute(sql`insert into ext_origin.customers (id) values ('c1')`);
     assert.deepEqual(await roleGrants(), [`member ${USE}`, `owner ${USE}`]);
     assert.deepEqual(await memberGrants(), [
       `${USER_1} ${USE}`,
@@ -681,7 +678,7 @@ for (const [when, version, unpacked] of [
     );
   });
 
-/** An uploaded `hosting`, as one put here before this Deplo refused it, with all it can be given. */
+/** An uploaded `origin`, as one put here before this Deplo refused it, with all it can be given. */
 async function uploaded(version: string) {
   await seedTeam();
   profileIs("standard");
@@ -705,7 +702,7 @@ async function uploaded(version: string) {
     },
   );
   await db.insert(extensionDestinations).values({
-    slug: "hosting",
+    slug: "origin",
     origin: "https://theirs.example.com",
     approvedBy: USER_1,
     approvedAt: nowIso(),
@@ -726,7 +723,7 @@ async function uploaded(version: string) {
         eq(teamRoleCapabilities.capability, USE),
       ),
     );
-  profileIs("hosting");
+  profileIs("origin");
   return id;
 }
 
@@ -809,7 +806,7 @@ test("a higher version signed with a key no longer valid gives way to the releas
 
 test("a release that would drop what the untrusted version keeps leaves it, and the Activity says why", async () => {
   await uploaded("99.0.0");
-  await db.execute(sql`alter table ext_hosting.customers add column more text`);
+  await db.execute(sql`alter table ext_origin.customers add column more text`);
   await ship(pkg("1.0.0", signed));
   assert.equal(await boot(), "failed");
   const [row] = await rows();

@@ -23,7 +23,7 @@ import { assertContainerPort } from "./ports";
 import { assertRootDirectory } from "./source-guards";
 import type { BuildConfig } from "../../types/build";
 import { userError } from "../../i18n/user-error";
-import { assertNotRefused } from "../hosting/userns";
+import { assertNotRefused } from "../origin/userns";
 import { assertServerChoiceAllowed } from "../team-lifecycle/ceiling";
 
 // build.port is only which container port Traefik routes to, so it is not behind the expose-ports grant.

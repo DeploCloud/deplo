@@ -7,7 +7,7 @@ import {
   requireCapability,
   requireInstanceAdmin,
 } from "../../membership";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import { connectAgent } from "../../infra/agent-client/connect";
 import { markServerSeen, observedTraefik } from "../servers/agent-handshake";
 import { healthFromHello, recordServerHealth } from "../servers/health";
@@ -160,11 +160,11 @@ async function metricsFor(
   }
 }
 
-/** A server's load is the whole machine's: on a hosting Deplo only an admin reads it, never a customer. */
+/** A server's load is the whole machine's: on a Deplo with Origin only an admin reads it, never a customer. */
 async function mayReadServerLoad(): Promise<boolean> {
   return (
     (await hasCapability("view_metrics")) &&
-    (!(await isHostingProfile()) || (await isInstanceAdmin()))
+    (!(await isOriginProfile()) || (await isInstanceAdmin()))
   );
 }
 
@@ -172,7 +172,7 @@ export async function getServerMetrics(
   serverId: string,
 ): Promise<ServerMetrics> {
   await requireCapability("view_metrics");
-  if (await isHostingProfile()) await requireInstanceAdmin();
+  if (await isOriginProfile()) await requireInstanceAdmin();
   const server = await getServer(serverId);
   if (!server) throw userError("apps.server.notFound");
   const m = await metricsFor(server, AGENT_VERSION);

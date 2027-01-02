@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { assertUser, getCurrentUser } from "../auth/current-user";
 import { currentIdentity, narrowedScope } from "../auth/request-context";
 import { staffNeedsTwoFactor } from "../auth/staff-two-factor";
-import { isHostingProfile } from "../data/hosting/profile";
+import { isOriginProfile } from "../data/origin/profile";
 import {
   addressesOfApp,
   heldOn,
@@ -48,8 +48,8 @@ async function hasGrant(
 export type PortHome = { serverId: string; id: string };
 
 export async function canExposePorts(on?: PortHome): Promise<boolean> {
-  // Hosting: the team's dedicated IP replaces the person's grant (decision 2026-12-25).
-  if (await isHostingProfile()) return activeTeamHoldsAddress(on);
+  // Origin: the team's dedicated IP replaces the person's grant (decision 2026-12-25).
+  if (await isOriginProfile()) return activeTeamHoldsAddress(on);
   return (
     (await hasGrant(await getCurrentUser(), "canExposePorts")) &&
     !(await closedToActiveTeam(on))
@@ -107,10 +107,10 @@ export async function requireExposePorts(
   on?: PortHome,
   needsAddress: ErrorKey = "apps.ports.needsDedicatedIp",
 ): Promise<void> {
-  const hosting = await isHostingProfile();
-  // On a hosting Deplo the address alone decides, so an extension acting alone passes with it too.
-  const user = hosting && extensionAlone() ? null : await assertUser();
-  if (hosting) {
+  const hasOrigin = await isOriginProfile();
+  // On a Deplo with Origin the address alone decides, so an extension acting alone passes with it too.
+  const user = hasOrigin && extensionAlone() ? null : await assertUser();
+  if (hasOrigin) {
     if (!(await activeTeamHoldsAddress(on))) throw userError(needsAddress);
   } else if (!(await hasGrant(user, "canExposePorts")))
     throw userError("access.publishPorts");

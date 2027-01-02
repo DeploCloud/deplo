@@ -33,8 +33,8 @@ export const MEMBER = "user_member";
 export const ONLY_HERE = "user_only_here";
 export const ALSO_B = "user_also_b";
 export const PROFILE = Symbol.for("deplo.instance-profile");
-export const asHosting = () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+export const asOrigin = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
 };
 
 export let db: TestDb;

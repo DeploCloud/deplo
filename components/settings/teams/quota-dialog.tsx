@@ -9,7 +9,7 @@ import { useAction } from "@/lib/use-graphql";
 import type { InstanceTeamDTO } from "@/lib/data/team-lifecycle/list";
 import type { TeamQuota } from "@/lib/data/quotas/quota";
 import { UnitNumberInput } from "@/components/settings/unit-number-input";
-import { useHosting } from "@/components/teams/team-plan";
+import { useHasOrigin } from "@/components/teams/team-plan";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -38,13 +38,13 @@ const FIELDS = [
 // The rest belongs to a plan.
 const LIMITS = ["cpuMillis", "memoryMb", "diskGb", "maxApps", "maxDatabases"];
 
-export const quotaFields = (hosting: boolean) =>
-  FIELDS.filter(([k]) => hosting || LIMITS.includes(k));
+export const quotaFields = (hasOrigin: boolean) =>
+  FIELDS.filter(([k]) => hasOrigin || LIMITS.includes(k));
 
-/** A hosting Deplo sells plans, a standard one sets limits. */
+/** A Deplo with Origin sells plans, a standard one sets limits. */
 export function useQuotaWords() {
   return useTranslations(
-    useHosting()
+    useHasOrigin()
       ? "teams.lifecycle.admin.quota"
       : "teams.lifecycle.admin.limits",
   );
@@ -79,7 +79,7 @@ export function QuotaDialog({
 }) {
   const t = useTranslations("teams.lifecycle.admin.quota");
   const words = useQuotaWords();
-  const hosting = useHosting();
+  const hasOrigin = useHasOrigin();
   const tc = useTranslations("common");
   const router = useRouter();
   const [pending, start] = useAction();
@@ -108,7 +108,7 @@ export function QuotaDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          {quotaFields(hosting).map(([k, , unit]) => (
+          {quotaFields(hasOrigin).map(([k, , unit]) => (
             <div key={k} className="flex items-center justify-between gap-4">
               <Label htmlFor={`quota-${k}`}>{t(`field.${k}`)}</Label>
               <UnitNumberInput
@@ -122,7 +122,7 @@ export function QuotaDialog({
               />
             </div>
           ))}
-          {hosting && (
+          {hasOrigin && (
             <div className="space-y-1.5">
               <Label htmlFor="quota-upgradeUrl">{t("field.upgradeUrl")}</Label>
               <Input

@@ -99,7 +99,7 @@ export const instanceSettings = pgTable("instance_settings", {
   emailSmtpPort: integer("email_smtp_port"),
   emailSmtpUser: text("email_smtp_user"),
   emailSecretEnc: text("email_secret_enc"),
-  // standard | hosting, written once at the first boot from DEPLO_PROFILE; nothing changes it after.
+  // standard | origin, written once at the first boot from DEPLO_PROFILE; nothing changes it after.
   profile: text("profile"),
   // DEP-279: how long a closed team waits before it is deleted for good.
   teamClosureGraceDays: integer("team_closure_grace_days").notNull().default(7),
@@ -107,7 +107,7 @@ export const instanceSettings = pgTable("instance_settings", {
   quotaCpuOvercommit: doublePrecision("quota_cpu_overcommit")
     .notNull()
     .default(4),
-  // Hosting: how long each server keeps its network logs.
+  // Origin: how long each server keeps its network logs.
   connectionLogDays: integer("connection_log_days").notNull().default(30),
   accessLogDays: integer("access_log_days").notNull().default(90),
   updatedAt: isoTimestamptz("updated_at").notNull(),

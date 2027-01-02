@@ -9,7 +9,7 @@ import { swappableEnvFile } from "../../deploy/build/source-compose";
 import { composeReplicasConflicts } from "../../deploy/replicas";
 import { composePublishesPorts } from "../../deploy/compose-lint/host-ports";
 import { bindServicePorts } from "../../deploy/compose-stack/port-binding";
-import { isHostingProfile } from "../hosting/profile";
+import { isOriginProfile } from "../origin/profile";
 import {
   addressesOfApp,
   heldOn,
@@ -127,15 +127,15 @@ async function assertComposePortsSavable(
   compose: string,
   on: BindingApp | undefined,
 ): Promise<void> {
-  const hosting = await isHostingProfile();
+  const hasOrigin = await isOriginProfile();
   // Elsewhere the ports are read below: one on the server itself needs no address.
-  await requireExposePorts(hosting ? on : undefined);
+  await requireExposePorts(hasOrigin ? on : undefined);
   const held = on ? await heldOn(on.serverId) : [];
   const owned = on ? usableBy(held, on).map((h) => h.address) : [];
-  const required = on ? await portsNeedAddress(on) : hosting;
+  const required = on ? await portsNeedAddress(on) : hasOrigin;
   if (!required && owned.length === 0) return;
   const address = (on && addressesOfApp(held, on)[0]) ?? null;
-  const binding = { address, owned, required, keepLoopback: !hosting };
+  const binding = { address, owned, required, keepLoopback: !hasOrigin };
   for (const [name, svc] of Object.entries(servicesOf(compose) ?? {}))
     bindServicePorts(name, (svc as { ports?: unknown } | null)?.ports, binding);
 }

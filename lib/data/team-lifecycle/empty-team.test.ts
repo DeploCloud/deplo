@@ -47,7 +47,7 @@ import {
   appIds,
   appLifecycleFixture,
   as,
-  asHosting,
+  asOrigin,
   db,
   deleted,
   fake,
@@ -103,13 +103,13 @@ describe("a team made for its Apps alone (DEP-279)", () => {
     );
     await assert.rejects(
       staff(() => setTeamDeleteWhenEmpty(TEAM_A, true)),
-      refusal("teams.hostingOnly"),
+      refusal("teams.originOnly"),
     );
     await db
       .update(usersTable)
       .set({ twoFactorEnabled: true })
       .where(eq(usersTable.id, STAFF));
-    asHosting();
+    asOrigin();
     await staff(() => setTeamDeleteWhenEmpty(TEAM_A, true));
     const team = (await staff(() => listInstanceTeams())).find(
       (t) => t.id === TEAM_A,
@@ -124,7 +124,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
 
   test("closing the last App deletes a delete_when_empty team and its teamless users", async () => {
     await closeBoth();
-    asHosting();
+    asOrigin();
     assert.equal(await runDueAppClosures(later(30)), 2);
     assert.deepEqual(await teamIds(), [TEAM_B]);
     assert.ok(!(await people()).includes(USER_1));
@@ -142,11 +142,11 @@ describe("a team made for its Apps alone (DEP-279)", () => {
     await db.delete(teamsTable).where(eq(teamsTable.id, "team_scratch"));
     await db.insert(extensionUserGrants).values({
       userId: "user_granted",
-      permission: "ext.hosting.customers.read",
+      permission: "ext.origin.customers.read",
       grantedAt: nowIso(),
     });
     await closeBoth();
-    asHosting();
+    asOrigin();
     await runDueAppClosures(later(30));
     assert.deepEqual(await teamIds(), [TEAM_B]);
     const left = await people();
@@ -156,7 +156,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
 
   test("a user with another team survives", async () => {
     await closeBoth();
-    asHosting();
+    asOrigin();
     await runDueAppClosures(later(30));
     assert.deepEqual(await people(), [ALSO_B, STAFF].sort());
   });
@@ -235,7 +235,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
   test("goes when its last App is transferred out, like a delete", async () => {
     await alsoBOwnsA();
     await markTeamDeleteWhenEmpty(TEAM_A, true);
-    asHosting();
+    asOrigin();
     const move = (id: string) =>
       as(ALSO_B, () => transferAppToTeam(id, TEAM_B));
     const deletes = (id: string) =>
@@ -248,7 +248,7 @@ describe("a team made for its Apps alone (DEP-279)", () => {
     assert.equal(await deletes("prj_web"), true);
     await assert.rejects(
       move("prj_web"),
-      refusal("teams.delete.lastAppHosting"),
+      refusal("teams.delete.lastAppOrigin"),
     );
     await untouched();
     await as(ALSO_B, () => transferAppToTeam("prj_web", TEAM_B, [], asked));
@@ -279,12 +279,12 @@ describe("a team made for its Apps alone (DEP-279)", () => {
 
   test("goes with its last App however it is deleted, once the person said so", async () => {
     await markTeamDeleteWhenEmpty(TEAM_A, true);
-    asHosting();
+    asOrigin();
     await as(USER_1, () => deleteApp("prj_other", asked));
     assert.equal((await db.select().from(teamsTable)).length, 2);
     await assert.rejects(
       as(USER_1, () => deleteApp("prj_web")),
-      refusal("teams.delete.lastAppHosting"),
+      refusal("teams.delete.lastAppOrigin"),
     );
     await untouched();
     await as(USER_1, () => deleteApp("prj_web", asked));
@@ -371,8 +371,8 @@ test("without create_apps each new App gets its own Environment", async () => {
       {
         teamId: TEAM_A,
         extension: {
-          slug: "hosting",
-          installationId: "ext_hosting",
+          slug: "origin",
+          installationId: "ext_origin",
           capability: "create_apps",
           scope: null,
         },

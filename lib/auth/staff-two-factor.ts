@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 
 import { getDb, type DbTx } from "../db/client";
 import { users } from "../db/schema/control-plane/identity";
-import { isHostingProfile } from "../data/hosting/profile";
+import { isOriginProfile } from "../data/origin/profile";
 import { userInstanceGrants } from "../membership";
 import { meetsTwoFactorMandate } from "../passkey-policy";
 import { signedInUserId } from "./current-user";
@@ -30,9 +30,9 @@ export async function isStaffUser(userId: string, tx?: DbTx): Promise<boolean> {
   );
 }
 
-/** A hosting Deplo's staff need a second factor, by the team mandate's rule: the sign-in method counts only for whoever is asking. */
+/** The staff of a Deplo with Origin need a second factor, by the team mandate's rule: the sign-in method counts only for whoever is asking. */
 export async function staffNeedsTwoFactor(userId: string): Promise<boolean> {
-  if (!(await isHostingProfile()) || !(await isStaffUser(userId))) return false;
+  if (!(await isOriginProfile()) || !(await isStaffUser(userId))) return false;
   return !(await meetsTwoFactorMandate(
     userId,
     (await signedInUserId()) === userId,
@@ -42,7 +42,7 @@ export async function staffNeedsTwoFactor(userId: string): Promise<boolean> {
 /** An instance admin who counts as none until they add a second factor. */
 export async function adminAwaitingTwoFactor(userId: string): Promise<boolean> {
   // Asked on every page render: a standard Deplo must not pay a query for it.
-  if (!(await isHostingProfile())) return false;
+  if (!(await isOriginProfile())) return false;
   const row = await adminRow(userId);
   if (!row?.admin || row.mustChangePassword) return false;
   return staffNeedsTwoFactor(userId);

@@ -27,7 +27,7 @@ import { serverTeamIds } from "../ip-pool/binding";
 import { SETTINGS_ID } from "../instance-settings/settings-store";
 import { withKeyedLock } from "../keyed-mutex";
 import { getServerById, listAllServers } from "../servers/roster";
-import { assertHostingProfile, isHostingProfile } from "./profile";
+import { assertOriginProfile, isOriginProfile } from "./profile";
 import { sendTeamSmtp } from "./smtp";
 import { serversRefusedForSharedUserIds } from "./userns";
 
@@ -35,12 +35,12 @@ const MAX_INT32 = 2 ** 31 - 1;
 // 10 GB for each log of each server: past it the oldest days go first.
 const LOG_MAX_MB = 10 * 1024;
 
-/** Every time a hosting server links: port 25 as staff left it, the host guarded, the logs on; the host check once. */
-export async function hostingLinkSetup(
+/** Every time a server with Origin links: port 25 as staff left it, the host guarded, the logs on; the host check once. */
+export async function originLinkSetup(
   serverId: string,
   hello: { capabilities: readonly string[] },
 ): Promise<void> {
-  if (!(await isHostingProfile())) return;
+  if (!(await isOriginProfile())) return;
   const server = await getServerById(serverId);
   if (!server || server.storageOnly || server.importOnly) return;
   const caps = hello.capabilities;
@@ -136,12 +136,12 @@ export async function setNetworkLogDays(
   input: Partial<NetworkLogDays>,
 ): Promise<NetworkLogDaysChange> {
   await requireInstanceAdmin();
-  await assertHostingProfile();
+  await assertOriginProfile();
   const teamId = await requireActiveTeamId();
   return writeNetworkLogDays(input, { actor: await actorName(), teamId });
 }
 
-/** Ungated, for the hosting engine too: the caller holds its own gate. No `teamId` is an instance event. */
+/** Ungated, for Origin's engine too: the caller holds its own gate. No `teamId` is an instance event. */
 export async function writeNetworkLogDays(
   input: Partial<NetworkLogDays>,
   opts: { actor: string; teamId?: string },
@@ -172,7 +172,7 @@ export async function writeNetworkLogDays(
 }
 
 async function resendServerLogs(): Promise<string[]> {
-  if (!(await isHostingProfile())) return [];
+  if (!(await isOriginProfile())) return [];
   const servers = (await listAllServers()).filter(
     (s) => s.agent?.certFingerprint && !s.storageOnly && !s.importOnly,
   );
@@ -199,7 +199,7 @@ async function resendServerLogs(): Promise<string[]> {
   return missed.flat();
 }
 
-/** Ungated, for the hosting engine: the caller holds its own gate. Whether customers may run where container users are not kept apart. */
+/** Ungated, for Origin's engine: the caller holds its own gate. Whether customers may run where container users are not kept apart. */
 export async function acceptSharedUserIds(
   serverId: string,
   accepted: boolean,
@@ -227,13 +227,13 @@ export async function acceptSharedUserIds(
 
 // The gate refused the setup at its link, so port 25 and the host are still open there.
 async function setUpAccepted(serverId: string): Promise<void> {
-  if (!(await isHostingProfile())) return;
+  if (!(await isOriginProfile())) return;
   try {
     const conn = await readAgent(serverId);
     const hello = await conn.hello().finally(() => conn.close());
-    await hostingLinkSetup(serverId, hello);
+    await originLinkSetup(serverId, hello);
   } catch (e) {
-    console.warn(`[deplo] hosting setup of ${serverId} once accepted:`, e);
+    console.warn(`[deplo] Origin setup of ${serverId} once accepted:`, e);
   }
 }
 
@@ -278,13 +278,13 @@ export async function auditServerHostReach(
   serverId: string,
 ): Promise<HostAuditDTO> {
   await requireInstanceAdmin();
-  await assertHostingProfile();
+  await assertOriginProfile();
   if (!(await getServerById(serverId))) throw userError("apps.server.notFound");
   const conn = await connectAgent(serverId);
   try {
     const { capabilities } = await conn.hello();
     if (!capabilities.includes(HOST_AUDIT_CAPABILITY))
-      throw userError("servers.hosting.auditTooOld");
+      throw userError("servers.origin.auditTooOld");
     await runHostAudit(conn, serverId);
   } finally {
     conn.close();

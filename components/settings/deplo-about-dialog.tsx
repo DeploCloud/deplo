@@ -75,7 +75,7 @@ export type AboutFacts = {
   host: string | null;
   agent: string;
   /** Chosen by the installer, never changed afterwards. */
-  profile: "standard" | "hosting";
+  profile: "standard" | "origin";
   owner: InstanceOwner;
 };
 

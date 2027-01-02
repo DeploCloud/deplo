@@ -70,7 +70,7 @@ beforeEach(async () => {
   agent = "answers";
   held = new Promise((done) => (release = done));
   await truncateAll(pg);
-  await seedProfile("hosting");
+  await seedProfile("origin");
   await seedIdentity(db, {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner", isInstanceAdmin: false },
@@ -124,7 +124,7 @@ test("teams.provision makes the customer the owner and leaves the caller's team 
     [[USER_1, made.teamId, "owner"]],
   );
   assert.deepEqual(await log(made.teamId), [
-    ["teams.created", "Anna", STAFF, "hosting"],
+    ["teams.created", "Anna", STAFF, "origin"],
   ]);
 });
 
@@ -169,7 +169,7 @@ test("teams.suspend answers before anything has stopped, then stops it all", asy
   assert.deepEqual(calls.sort(), ["stop db-pg", "stop live"]);
   assert.equal(await status(), "idle");
   assert.deepEqual(await log(TEAM_A), [
-    ["teams.suspended", "Anna", STAFF, "hosting"],
+    ["teams.suspended", "Anna", STAFF, "origin"],
   ]);
 });
 

@@ -9,7 +9,7 @@ import { v1AppStatus } from "../../extensions/host/v1";
 import { activityText } from "../../i18n/activity-text";
 import { userError } from "../../i18n/user-error";
 import { recordActivity } from "../activity";
-import { applyTeamSmtp } from "../hosting/smtp";
+import { applyTeamSmtp } from "../origin/smtp";
 import { readUser } from "../members/user-account";
 import { writeTeamQuota } from "../quotas/quota";
 import { insertCeiling, writeTeamCeiling } from "../team-lifecycle/ceiling";

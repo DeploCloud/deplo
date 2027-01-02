@@ -354,8 +354,8 @@ usage() {
   printf '   --owner-email <e>     create the owner account with a temporary password\n'
   printf '   --owner-password <p>  that password; the owner replaces it at first sign-in\n'
   printf '                         (DEPLO_OWNER_PASSWORD keeps it out of the process list)\n'
-  printf '   --hosting        set this Deplo up to host customers (once, at the first install)\n'
-  printf '   --no-userns-remap  with --hosting: accept a server that cannot keep container users apart\n'
+  printf '   --origin        install Deplo with Origin, to host customers (once, at the first install)\n'
+  printf '   --no-userns-remap  with --origin: accept a server that cannot keep container users apart\n'
   printf '   --yes            take every default\n'
   printf '   --force          continue even if the preflight failed\n'
   printf '   --plain          ASCII output, no colour, no spinners\n'
@@ -382,7 +382,7 @@ IP_FAMILY="${DEPLO_IP_FAMILY:-}"
 # The background half of a takeover, run by deplo-takeover.service: same script,
 # same steps, and at the end it waits for the dashboard instead of a person.
 TAKEOVER_WORKER=false
-DEPLO_HOSTING="${DEPLO_HOSTING:-0}"
+DEPLO_ORIGIN="${DEPLO_ORIGIN:-0}"
 NO_USERNS_REMAP="${DEPLO_NO_USERNS_REMAP:-0}"
 # Kept verbatim for the sudo re-exec below, which happens after they are consumed.
 ORIG_ARGS=("$@")
@@ -407,7 +407,7 @@ while [ $# -gt 0 ]; do
     --ipv6)      IP_FAMILY=ipv6 ;;
     --log-file)  UI_LOG="${2:-}"; shift ;;
     --takeover-worker) TAKEOVER_WORKER=true; ASSUME_YES=true ;;
-    --hosting)   DEPLO_HOSTING=1 ;;
+    --origin)   DEPLO_ORIGIN=1 ;;
     --no-userns-remap) NO_USERNS_REMAP=1 ;;
     --help|-h)   WANT_HELP=true ;;
     *)
@@ -1881,9 +1881,9 @@ fi
 # ==============================================================================
 # 1. Docker
 # ==============================================================================
-# Hosting profile (DEP-287): customers' container users stay apart from the host's, and no
-# process in a container gains privileges. Set by --hosting or DEPLO_HOSTING=1.
-# https://deplo.build/docs/hosting-providers/server-security
+# Origin profile (DEP-287): customers' container users stay apart from the host's, and no
+# process in a container gains privileges. Set by --origin or DEPLO_ORIGIN=1.
+# https://deplo.build/docs/origin/server-security
 
 # How many user ids this machine has. An unprivileged LXC container maps 65536: too few for a
 # second range of 65536 that also holds the nobody user (65534) images run as.
@@ -1916,7 +1916,7 @@ resolvers_only_on_host() {
 
 # Writes no-new-privileges into daemon.json, keeping the rest, and userns-remap when $1 = yes
 # ($1 = keep: a remap already runs; no: none). Public resolvers too, when the only ones are the host's.
-configure_docker_hosting() {
+configure_docker_origin() {
   local remap="$1" CFG=/etc/docker/daemon.json TMP RUNNING dns=no
   local said="Docker keeps customers' containers apart" how="own user ids, no new privileges"
   [ "$remap" != no ] || { said="No process in a container gains privileges"; how=""; }
@@ -1951,7 +1951,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$
   fi
   if command -v dockerd >/dev/null 2>&1 \
      && ! dockerd --validate --config-file="$TMP" >&9 2>&9; then
-    err "The hosting Docker settings failed validation, leaving $CFG untouched."
+    err "The Docker settings of Origin failed validation, leaving $CFG untouched."
     rm -f "$TMP"; return 1
   fi
   RUNNING="$(docker ps -q 2>/dev/null | wc -l | tr -d ' ' || true)"
@@ -1963,7 +1963,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$
   # A remap gives Docker a fresh store: what runs now would vanish from view, so never under a workload.
   if [ "${RUNNING:-0}" -gt 0 ]; then
     err "Docker is running $RUNNING container(s), so it was NOT restarted."
-    err "Apply the hosting settings in a maintenance window: systemctl restart docker"
+    err "Apply the settings of Origin in a maintenance window: systemctl restart docker"
     return 0
   fi
   systemctl restart docker >&9 2>&9 || true
@@ -1975,7 +1975,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$
   if docker info >/dev/null 2>&1; then
     ok "$said" "$how"
   else
-    err "Docker did not come back with the hosting settings - rolling back."
+    err "Docker did not come back with the settings of Origin - rolling back."
     if [ -f "$CFG.deplo-bak" ]; then mv "$CFG.deplo-bak" "$CFG"; else rm -f "$CFG"; fi
     systemctl restart docker >&9 2>&9 || true
     return 1
@@ -1984,7 +1984,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$
 
 # $1 = stop: refuse a host that cannot hold a remap (the panel installer); otherwise warn (a server
 # agent: the panel decides whether to accept it).
-apply_hosting_docker() {
+apply_origin_docker() {
   local on_small="$1" remap=yes containers
   if userns_remap_active; then
     remap=keep
@@ -2011,14 +2011,14 @@ apply_hosting_docker() {
     remap=no
     warn "Docker already has containers, so it does not get separate user ids."
   fi
-  configure_docker_hosting "$remap" || {
-    err "The hosting Docker settings were not applied."
+  configure_docker_origin "$remap" || {
+    err "The Docker settings of Origin were not applied."
     exit 1
   }
 }
 
-# The proxy's blocks in a hosting install; $1 is the folder next to its compose file.
-hosting_traefik_blocks() {
+# The proxy's blocks in an install with Origin; $1 is the folder next to its compose file.
+origin_traefik_blocks() {
   local dir="$1"
   mkdir -p "$dir/access-log"
   TRAEFIK_ACCESS_LOG="$(printf '%s\n' \
@@ -2042,30 +2042,31 @@ hosting_traefik_blocks() {
   TRAEFIK_USERNS='    userns_mode: "host"'
 }
 
-# The profile is written at the first boot only, so a Deplo in use never becomes a hosting one.
-# A re-run of a hosting install is its update, and stays one.
-resolve_hosting() {
+# The profile is written at the first boot only, so a Deplo in use never gets Origin.
+# A re-run of an install with Origin is its update, and stays one.
+# `hosting` is what it was called up to Deplo 1.0.
+resolve_origin() {
   [ -f "$ENV_FILE" ] || return 0
   # Updates re-run this with no flags, so the choice is read back.
   if grep -q '^DEPLO_NO_USERNS_REMAP=1$' "$ENV_FILE"; then NO_USERNS_REMAP=1; fi
-  if grep -q '^DEPLO_PROFILE=hosting$' "$ENV_FILE"; then DEPLO_HOSTING=1; return 0; fi
-  [ "${DEPLO_HOSTING:-0}" = 1 ] || return 0
-  err "This server already runs Deplo: --hosting only sets up a new install."
-  note "Re-run without --hosting to update it, or install the hosting Deplo on a clean server."
+  if grep -qE '^DEPLO_PROFILE=(origin|hosting)$' "$ENV_FILE"; then DEPLO_ORIGIN=1; return 0; fi
+  [ "${DEPLO_ORIGIN:-0}" = 1 ] || return 0
+  err "This server already runs Deplo: --origin only sets up a new install."
+  note "Re-run without --origin to update it, or install Deplo with Origin on a clean server."
   # Nothing was updated, so the Updates tab has no refusal to show.
   REFUSED_LEFT=1
   exit 1
 }
-resolve_hosting
+resolve_origin
 
-# A fresh hosting install only: on an update the containers are Deplo's own.
+# A fresh install with Origin only: on an update the containers are Deplo's own.
 refuse_used_docker() {
-  { [ "${DEPLO_HOSTING:-0}" = 1 ] && [ ! -f "$ENV_FILE" ]; } || return 0
+  { [ "${DEPLO_ORIGIN:-0}" = 1 ] && [ ! -f "$ENV_FILE" ]; } || return 0
   local found
   found="$(docker ps -aq | wc -l | tr -d ' ')"
   [ "$found" != 0 ] || return 0
-  err "Docker on this server already has $found container(s): --hosting needs a clean server."
-  note "Docker's settings were not changed. Install the hosting Deplo on a server without containers."
+  err "Docker on this server already has $found container(s): --origin needs a clean server."
+  note "Docker's settings were not changed. Install Deplo with Origin on a server without containers."
   exit 1
 }
 
@@ -2296,8 +2297,8 @@ configure_docker_address_pools
 configure_docker_ipv6
 ensure_clat
 
-if [ "${DEPLO_HOSTING:-0}" = 1 ]; then
-  apply_hosting_docker stop
+if [ "${DEPLO_ORIGIN:-0}" = 1 ]; then
+  apply_origin_docker stop
   # The panel reads its own data folder on the host, owned by the host's root.
   PANEL_USERNS='    userns_mode: "host"'
 fi
@@ -2378,8 +2379,8 @@ env_put() {
 env_put DEPLO_DOMAIN "${DEPLO_DOMAIN:-}"
 env_put ACME_EMAIL "${ACME_EMAIL:-}"
 env_put DEPLO_IP_FAMILY "$IP_FAMILY"
-if [ "${DEPLO_HOSTING:-0}" = 1 ]; then
-  env_put DEPLO_PROFILE hosting
+if [ "${DEPLO_ORIGIN:-0}" = 1 ]; then
+  env_put DEPLO_PROFILE origin
   [ "${NO_USERNS_REMAP:-0}" != 1 ] || env_put DEPLO_NO_USERNS_REMAP 1
 fi
 
@@ -2694,7 +2695,7 @@ YAML
 # lines from an empty block are harmless YAML, but stripped so the file an operator
 # opens on the host reads like one somebody wrote.
 write_traefik_compose() {
-  [ "${DEPLO_HOSTING:-0}" = 1 ] && hosting_traefik_blocks "$(dirname "$TRAEFIK_COMPOSE")"
+  [ "${DEPLO_ORIGIN:-0}" = 1 ] && origin_traefik_blocks "$(dirname "$TRAEFIK_COMPOSE")"
   traefik_compose /opt/deplo/acme | sed '/^$/d' > "$TRAEFIK_COMPOSE"
 }
 
@@ -2913,7 +2914,7 @@ ${PANEL_USERNS:-}
       - DEPLO_ACME_EMAIL=\${ACME_EMAIL}
       # off: whoever runs this install manages Deplo's updates, so the panel never installs one itself.
       - DEPLO_AUTO_UPDATE=\${DEPLO_AUTO_UPDATE:-}
-      # hosting: read once, at the first boot (EXT-4).
+      # origin: read once, at the first boot (EXT-4).
       - DEPLO_PROFILE=\${DEPLO_PROFILE:-}
     # NO docker.sock. The panel is the one container on this host reachable from
     # the internet, and a socket mount is root on the box for whoever reaches it -

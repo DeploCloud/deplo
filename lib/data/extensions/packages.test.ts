@@ -387,7 +387,7 @@ test("a staged id that is not one Deplo wrote is refused", async () => {
 
 test("an upload with a profile is refused, signed or not", async () => {
   const { privateKey } = generateKeyPairSync("ed25519");
-  const profile = { slug: "hosting", name: "Origin", profile: "hosting" };
+  const profile = { slug: "origin", name: "Origin", profile: "origin" };
   for (const zip of [packDepx(profile), signedDepx(privateKey, profile)]) {
     const res = await upload(zip);
     assert.equal(res.status, 422);
@@ -452,23 +452,23 @@ test("a row written before the origin existed reads as an unsigned upload, and a
   );
 });
 
-test("a hosting Deplo takes no upload under its own extension's slug; a standard one does", async () => {
+test("a Deplo with Origin takes no upload under its own extension's slug; a standard one does", async () => {
   const PROFILE = Symbol.for("deplo.instance-profile");
   const slot = globalThis as Record<symbol, unknown>;
-  const mine = packDepx({ slug: "hosting", name: "Mine", version: "99.0.0" });
+  const mine = packDepx({ slug: "origin", name: "Mine", version: "99.0.0" });
   const reserved = (e: unknown) =>
     e instanceof UserError && e.key === "instance.extensions.slugReserved";
   try {
     slot[PROFILE] = "standard";
     const { stagedId } = await staged(mine);
-    slot[PROFILE] = "hosting";
-    // A hosting Deplo's staff need a second factor.
+    slot[PROFILE] = "origin";
+    // The staff of a Deplo with Origin need a second factor.
     await db.update(users).set({ twoFactorEnabled: true });
     const refused = await asAdmin(() => stageExtensionPackage(mine));
     assert.ok(!refused.ok);
     assert.equal(
       refused.message,
-      "The slug hosting belongs to the extension that comes with this hosting Deplo. Give yours another slug in its manifest.",
+      "The slug origin belongs to the extension that comes with this Deplo. Give yours another slug in its manifest.",
     );
     // Staged before, refused all the same.
     await assert.rejects(

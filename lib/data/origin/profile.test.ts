@@ -29,25 +29,25 @@ beforeEach(async () => {
 
 const settings = async () => (await db.select().from(instanceSettings))[0];
 
-test("hosting only on an empty instance with DEPLO_PROFILE=hosting", async () => {
-  assert.equal(await writeProfileAtBoot("hosting"), "hosting");
-  assert.equal(await instanceProfile(), "hosting");
+test("Origin only on an empty instance with DEPLO_PROFILE=origin", async () => {
+  assert.equal(await writeProfileAtBoot("origin"), "origin");
+  assert.equal(await instanceProfile(), "origin");
 });
 
 test("an instance with a user stays standard", async () => {
   await seedIdentity(db);
-  assert.equal(await writeProfileAtBoot("hosting"), "standard");
+  assert.equal(await writeProfileAtBoot("origin"), "standard");
   assert.equal(await instanceProfile(), "standard");
   assert.equal((await settings()).extensionsEnabled, false);
 });
 
 test("a written profile never changes", async () => {
   assert.equal(await writeProfileAtBoot(undefined), "standard");
-  assert.equal(await writeProfileAtBoot("hosting"), "standard");
+  assert.equal(await writeProfileAtBoot("origin"), "standard");
   assert.equal((await settings()).profile, "standard");
 });
 
-test("hosting turns beta features on at boot", async () => {
-  await writeProfileAtBoot("hosting");
+test("Origin turns beta features on at boot", async () => {
+  await writeProfileAtBoot("origin");
   assert.equal((await settings()).extensionsEnabled, true);
 });

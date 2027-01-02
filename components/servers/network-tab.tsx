@@ -56,11 +56,11 @@ const NONE = "none";
 export function NetworkTab({
   serverId,
   teams,
-  hosting = false,
+  hasOrigin = false,
 }: {
   serverId: string;
   teams: TeamOption[];
-  hosting?: boolean;
+  hasOrigin?: boolean;
 }) {
   const t = useTranslations("servers.network");
   const f = useFormats();
@@ -161,7 +161,9 @@ export function NetworkTab({
                 <Select
                   value={a.kind ?? NONE}
                   onValueChange={(v) => void setKind(a.address, v)}
-                  disabled={busy || Boolean(a.holder) || (!hosting && !a.kind)}
+                  disabled={
+                    busy || Boolean(a.holder) || (!hasOrigin && !a.kind)
+                  }
                 >
                   <SelectTrigger
                     className="min-w-0 flex-1 sm:w-40 sm:flex-none"
@@ -176,7 +178,7 @@ export function NetworkTab({
                         value={k}
                         disabled={
                           k !== NONE &&
-                          (!hosting || (k === "dedicated" && a.usual))
+                          (!hasOrigin || (k === "dedicated" && a.usual))
                         }
                       >
                         {t(`kind.${k}`)}
@@ -213,7 +215,7 @@ export function NetworkTab({
                       }}
                     />
                   ) : (
-                    hosting &&
+                    hasOrigin &&
                     a.kind === "dedicated" && (
                       <Button
                         variant="outline"
@@ -229,7 +231,7 @@ export function NetworkTab({
             </div>
           ))
         )}
-        {hosting && (
+        {hasOrigin && (
           <form
             className="flex flex-wrap gap-2 p-4 sm:px-5"
             onSubmit={async (e) => {
@@ -284,7 +286,7 @@ export function NetworkTab({
         )}
       </SettingCard>
 
-      {hosting && <HostCheck serverId={serverId} />}
+      {hasOrigin && <HostCheck serverId={serverId} />}
 
       <GiveDialog
         serverId={serverId}

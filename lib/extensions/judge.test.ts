@@ -159,11 +159,11 @@ test("superficial: what changes nothing in Deplo and sends nothing out", () => {
     "teams.suspend",
     "abuse.search",
     "users.export",
-    "hosting.settings.write",
+    "origin.settings.write",
   ])
     assert.equal(isSuperficial(a), false, a);
-  assert.equal(isSuperficial("hosting.settings.write", "read"), true);
-  assert.equal(isSuperficial("hosting.settings.write", "write"), false);
+  assert.equal(isSuperficial("origin.settings.write", "read"), true);
+  assert.equal(isSuperficial("origin.settings.write", "write"), false);
   assert.equal(isSuperficial("destinations.approve", "list"), true);
   assert.equal(isSuperficial("destinations.approve", "approve"), false);
   // Only an instance action says what it does in `op`.
@@ -510,7 +510,7 @@ test("a standard Deplo refuses an instance action", async () => {
     .set({
       manifest: {
         ...manifest,
-        profile: "hosting",
+        profile: "origin",
         permissions: ["teams.suspend"],
       },
       origin: "profile",

@@ -16,7 +16,7 @@ const html = (props: Partial<Parameters<typeof ExposureSwitch>[0]> = {}) =>
     }),
   );
 
-test("hosting: a database on a shared address links to the bigger plan", () => {
+test("Origin: a database on a shared address links to the bigger plan", () => {
   const out = html({
     needsDedicatedIp: { upgradeUrl: "https://billing.example.com/up" },
   });

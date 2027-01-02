@@ -23,8 +23,8 @@ import {
 import { teamsForServerAlerts } from "./server-teams";
 
 const PROFILE = Symbol.for("deplo.instance-profile");
-const hosting = () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+const withOrigin = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
 };
 
 let db: TestDb;
@@ -101,24 +101,24 @@ test("standard: a server alert reaches every team with workloads there, as befor
   assert.deepEqual(reached(), ["customer", "staff"]);
 });
 
-test("hosting: a server alert reaches only teams an instance admin owns", async () => {
+test("Origin: a server alert reaches only teams an instance admin owns", async () => {
   await channels(["server_offline"]);
-  hosting();
+  withOrigin();
   await dispatchServerAlertNow("srv_1", alert("server_offline"));
   assert.deepEqual(reached(), ["staff"]);
 });
 
-test("hosting: an instance alert never reaches a customer team", async () => {
+test("Origin: an instance alert never reaches a customer team", async () => {
   await channels(["extension_paused"]);
-  hosting();
+  withOrigin();
   dispatchInstanceAlert(alert("extension_paused"));
   await __settleAlertsForTest();
   assert.deepEqual(reached(), ["staff"]);
 });
 
-test("hosting: an App alert still reaches its own team", async () => {
+test("Origin: an App alert still reaches its own team", async () => {
   await channels(["deployment_failed"]);
-  hosting();
+  withOrigin();
   await dispatchAlertNow({ teamId: TEAM_A, ...alert("deployment_failed") });
   assert.deepEqual(reached(), ["customer"]);
 });

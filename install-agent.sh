@@ -72,8 +72,8 @@ BUILD_ONLY="${DEPLO_BUILD_ONLY:-0}"
 # when the migration ends.
 # Set by the import wizard, which prefixes the command with DEPLO_IMPORT_ONLY=1.
 IMPORT_ONLY="${DEPLO_IMPORT_ONLY:-0}"
-# A server of a hosting Deplo (DEP-287): the dashboard prefixes the command with DEPLO_HOSTING=1.
-HOSTING="${DEPLO_HOSTING:-0}"
+# A server of a Deplo with Origin (DEP-287): the dashboard prefixes the command with DEPLO_ORIGIN=1.
+ORIGIN="${DEPLO_ORIGIN:-0}"
 NO_USERNS_REMAP="${DEPLO_NO_USERNS_REMAP:-0}"
 
 UI_LOG="${DEPLO_LOG_FILE:-/var/log/deplo-agent-install.log}"
@@ -868,10 +868,10 @@ foreign_agent_panel() {
   [ "$had" = "$mine" ] || printf '%s' "$had"
 }
 
-# Hosting only (DEP-287): the hosting settings give Docker a fresh store, so a new server starts without
+# Origin only (DEP-287): its settings give Docker a fresh store, so a new server starts without
 # containers. A reinstall, and a re-run for the same Deplo, keep what they have; --force does not skip this.
 refuse_used_docker() {
-  { [ "$HOSTING" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; } || return 0
+  { [ "$ORIGIN" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; } || return 0
   [ "${DEPLO_REINSTALL:-}" != 1 ] || return 0
   command -v docker >/dev/null 2>&1 || return 0
   if grep -q '^DEPLO_BOOTSTRAP_URL=' "$AGENT_DATA/bootstrap.env" 2>/dev/null && [ -z "$(foreign_agent_panel)" ]; then
@@ -888,7 +888,7 @@ refuse_used_docker() {
   # What an interrupted first run left: Deplo's own proxy, and the DNS cache older installs had.
   found="$(printf '%s\n' "$all" | awk -v a="$AGENT_DATA/traefik" -v b="$AGENT_DATA/dns-cache" 'NF && $2 != a && $2 != b { n++ } END { print n + 0 }')"
   [ "$found" != 0 ] || return 0
-  said="Docker on this server already has $found container(s): a hosting Deplo needs a clean server."
+  said="Docker on this server already has $found container(s): a Deplo with Origin needs a clean server."
   if [ "$CHECK_ONLY" = true ]; then
     pf_fail "$said" "Add a server without containers."
     return 0
@@ -1277,9 +1277,9 @@ else
   ensure_clat
 fi
 
-# Hosting profile (DEP-287): customers' container users stay apart from the host's, and no
-# process in a container gains privileges. Set by --hosting or DEPLO_HOSTING=1.
-# https://deplo.build/docs/hosting-providers/server-security
+# Origin profile (DEP-287): customers' container users stay apart from the host's, and no
+# process in a container gains privileges. Set by --origin or DEPLO_ORIGIN=1.
+# https://deplo.build/docs/origin/server-security
 
 # How many user ids this machine has. An unprivileged LXC container maps 65536: too few for a
 # second range of 65536 that also holds the nobody user (65534) images run as.
@@ -1312,7 +1312,7 @@ resolvers_only_on_host() {
 
 # Writes no-new-privileges into daemon.json, keeping the rest, and userns-remap when $1 = yes
 # ($1 = keep: a remap already runs; no: none). Public resolvers too, when the only ones are the host's.
-configure_docker_hosting() {
+configure_docker_origin() {
   local remap="$1" CFG=/etc/docker/daemon.json TMP RUNNING dns=no
   local said="Docker keeps customers' containers apart" how="own user ids, no new privileges"
   [ "$remap" != no ] || { said="No process in a container gains privileges"; how=""; }
@@ -1347,7 +1347,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$
   fi
   if command -v dockerd >/dev/null 2>&1 \
      && ! dockerd --validate --config-file="$TMP" >&9 2>&9; then
-    err "The hosting Docker settings failed validation, leaving $CFG untouched."
+    err "The Docker settings of Origin failed validation, leaving $CFG untouched."
     rm -f "$TMP"; return 1
   fi
   RUNNING="$(docker ps -q 2>/dev/null | wc -l | tr -d ' ' || true)"
@@ -1359,7 +1359,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$
   # A remap gives Docker a fresh store: what runs now would vanish from view, so never under a workload.
   if [ "${RUNNING:-0}" -gt 0 ]; then
     err "Docker is running $RUNNING container(s), so it was NOT restarted."
-    err "Apply the hosting settings in a maintenance window: systemctl restart docker"
+    err "Apply the settings of Origin in a maintenance window: systemctl restart docker"
     return 0
   fi
   systemctl restart docker >&9 2>&9 || true
@@ -1371,7 +1371,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$
   if docker info >/dev/null 2>&1; then
     ok "$said" "$how"
   else
-    err "Docker did not come back with the hosting settings - rolling back."
+    err "Docker did not come back with the settings of Origin - rolling back."
     if [ -f "$CFG.deplo-bak" ]; then mv "$CFG.deplo-bak" "$CFG"; else rm -f "$CFG"; fi
     systemctl restart docker >&9 2>&9 || true
     return 1
@@ -1380,7 +1380,7 @@ sys.stdout.write(json.dumps(d, indent=2) + "\n")' "$TMP.in" "$remap" "$dns" > "$
 
 # $1 = stop: refuse a host that cannot hold a remap (the panel installer); otherwise warn (a server
 # agent: the panel decides whether to accept it).
-apply_hosting_docker() {
+apply_origin_docker() {
   local on_small="$1" remap=yes containers
   if userns_remap_active; then
     remap=keep
@@ -1407,14 +1407,14 @@ apply_hosting_docker() {
     remap=no
     warn "Docker already has containers, so it does not get separate user ids."
   fi
-  configure_docker_hosting "$remap" || {
-    err "The hosting Docker settings were not applied."
+  configure_docker_origin "$remap" || {
+    err "The Docker settings of Origin were not applied."
     exit 1
   }
 }
 
-# The proxy's blocks in a hosting install; $1 is the folder next to its compose file.
-hosting_traefik_blocks() {
+# The proxy's blocks in an install with Origin; $1 is the folder next to its compose file.
+origin_traefik_blocks() {
   local dir="$1"
   mkdir -p "$dir/access-log"
   TRAEFIK_ACCESS_LOG="$(printf '%s\n' \
@@ -1438,8 +1438,8 @@ hosting_traefik_blocks() {
   TRAEFIK_USERNS='    userns_mode: "host"'
 }
 
-if [ "${HOSTING:-0}" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; then
-  apply_hosting_docker warn
+if [ "${ORIGIN:-0}" = 1 ] && [ "$STORAGE_ONLY" != 1 ] && [ "$IMPORT_ONLY" != 1 ]; then
+  apply_origin_docker warn
 fi
 
 # ==============================================================================
@@ -1660,7 +1660,7 @@ else
     mkdir -p "$TRAEFIK_DIR/acme"
     touch "$TRAEFIK_DIR/acme/acme.json"
     chmod 600 "$TRAEFIK_DIR/acme/acme.json"
-    [ "${HOSTING:-0}" = 1 ] && hosting_traefik_blocks "$TRAEFIK_DIR"
+    [ "${ORIGIN:-0}" = 1 ] && origin_traefik_blocks "$TRAEFIK_DIR"
     # ACME is HTTP-01, same as the panel's host: it issues certificates for apps deployed
     # here whose domains resolve to this host. The acme dir persists them.
     traefik_compose "$TRAEFIK_DIR/acme" | sed '/^$/d' > "$TRAEFIK_DIR/docker-compose.yml"

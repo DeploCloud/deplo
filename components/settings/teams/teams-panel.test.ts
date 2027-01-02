@@ -29,31 +29,31 @@ const team = {
   pendingStops: [],
 } satisfies InstanceTeamDTO;
 
-const html = (hosting: boolean) => {
+const html = (hasOrigin: boolean) => {
   const plan = {
     outsidePlan: [],
     canCreateTeam: true,
     serverChoice: true,
-    hosting,
+    hasOrigin,
   } as unknown as ComponentProps<typeof TeamPlanProvider>;
   const panel = createElement(TeamsPanel, {
     teams: [team],
     graceDays: 7,
-    hosting,
+    hasOrigin,
   });
   return renderServerView(createElement(TeamPlanProvider, plan, panel));
 };
 
-test("a standard Deplo speaks of limits, a hosting one of plans", () => {
+test("a standard Deplo speaks of limits, one with Origin of plans", () => {
   const standard = html(false);
   assert.match(standard, />Limits</);
   assert.match(standard, />No limit</);
   assert.match(standard, /grace/i);
   assert.doesNotMatch(standard, /plan|vCPU/i);
-  const hosting = html(true);
-  assert.match(hosting, />Resources</);
-  assert.match(hosting, />No plan</);
-  assert.doesNotMatch(hosting, /grace|vCPU/i, "in the extension's settings");
+  const origin = html(true);
+  assert.match(origin, />Resources</);
+  assert.match(origin, />No plan</);
+  assert.doesNotMatch(origin, /grace|vCPU/i, "in the extension's settings");
 });
 
 test("a standard Deplo limits CPU, memory, disk, Apps and databases alone", () => {

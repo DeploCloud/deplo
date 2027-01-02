@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useHosting } from "@/components/teams/team-plan";
+import { useHasOrigin } from "@/components/teams/team-plan";
 import { gql } from "@/lib/graphql-client";
 
 const EMPTIES_TEAM = /* GraphQL */ `
@@ -18,11 +18,11 @@ const EMPTIES_TEAM = /* GraphQL */ `
 /** What goes with a team's last App; `many` when more than one App may be leaving. */
 export function useTeamGoesText(): (many: boolean) => string {
   const t = useTranslations("teams.lastApp");
-  const hosting = useHosting();
+  const hasOrigin = useHasOrigin();
   return (many) =>
     many
-      ? t(hosting ? "manyHosting" : "many")
-      : t(hosting ? "oneHosting" : "one");
+      ? t(hasOrigin ? "manyOrigin" : "many")
+      : t(hasOrigin ? "oneOrigin" : "one");
 }
 
 /** Asked each time a delete dialog opens. Until it answers, `goes` is false and the server refuses to take a team down. */

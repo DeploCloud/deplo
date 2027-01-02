@@ -49,7 +49,7 @@ export const BETA_FEATURES = [
   },
 ] as const satisfies readonly BetaFeatureDef[];
 
-/** 1.0 takes no extension but the one a hosting install brings: uploads are for who builds them. */
+/** 1.0 takes no extension but the one an install with Origin brings: uploads are for who builds them. */
 export async function uploadsUnavailable(): Promise<UserError | null> {
   return (await developerMode()).enabled
     ? null

@@ -138,7 +138,7 @@ test("a busy fallback goes last, counted from the deployments actually building"
   );
 });
 
-test("hosting: a refused server never builds, picked, automatic or as a fallback", async (t) => {
+test("Origin: a refused server never builds, picked, automatic or as a fallback", async (t) => {
   const profile = Symbol.for("deplo.instance-profile");
   const slot = globalThis as unknown as Record<symbol, unknown>;
   t.after(() => delete slot[profile]);
@@ -170,7 +170,7 @@ test("hosting: a refused server never builds, picked, automatic or as a fallback
   slot[profile] = "standard";
   assert.deepEqual((await planFor(null)).chain, [BUILDER, PANEL, SPARE]);
 
-  slot[profile] = "hosting";
+  slot[profile] = "origin";
   assert.deepEqual((await planFor(null)).chain, [OTHER, PANEL]);
   const pinned = await planFor();
   assert.deepEqual(pinned.chain, [PANEL]);

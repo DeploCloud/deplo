@@ -8,7 +8,7 @@ import { ResourcesPanel } from "@/components/settings/resources/resources-panel"
 import { ResourcesLockedArt } from "@/components/art/access";
 import { teamNetwork } from "@/lib/data/ip-pool/pool";
 import { teamSubnets } from "@/lib/data/ip-pool/subnets";
-import { isHostingProfile } from "@/lib/data/hosting/profile";
+import { isOriginProfile } from "@/lib/data/origin/profile";
 
 export async function generateMetadata() {
   const t = await getTranslations("shell.nav");
@@ -28,20 +28,20 @@ export default async function SettingsResourcesPage() {
         description={t("description")}
       />
     );
-  const [resources, canApps, network, subnets, hosting] = await Promise.all([
+  const [resources, canApps, network, subnets, hasOrigin] = await Promise.all([
     teamResources(),
     hasCapability("configure_apps"),
     teamNetwork(),
     teamSubnets(),
-    isHostingProfile(),
+    isOriginProfile(),
   ]);
   return (
     <ResourcesPanel
       resources={resources}
       canApps={canApps}
       network={
-        hosting || network.addresses.length || subnets.length
-          ? { ...network, subnets, hosting }
+        hasOrigin || network.addresses.length || subnets.length
+          ? { ...network, subnets, hasOrigin }
           : null
       }
     />

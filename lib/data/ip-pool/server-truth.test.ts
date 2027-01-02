@@ -19,7 +19,7 @@ import { rerouteDatabase } from "../databases/stack";
 import { transferDatabaseToTeam } from "../databases/team-transfer";
 import { TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import { holdKeyedLock } from "../keyed-mutex";
-import { onHosting } from "../../test/on-hosting";
+import { onOrigin } from "../../test/on-origin";
 import { assignAddress } from "./assign";
 import {
   addressBook,
@@ -154,7 +154,7 @@ test("a database in error handed to another team holds the address for everyone 
   await asOwner(() => transferDatabaseToTeam("db_main", TEAM_B));
   await release(gone);
   await assert.rejects(
-    onHosting(() =>
+    onOrigin(() =>
       staff(() =>
         assignAddress({ serverId: SERVER_1, address: GONE, teamId: TEAM_A }),
       ),
@@ -277,7 +277,7 @@ test("a database a restart cut short can be redeployed with its data and lets th
   const slot = globalThis as Record<symbol, unknown>;
   slot[PROFILE] = "standard";
   assert.equal(await reconcileInterruptedDatabases(), 1);
-  slot[PROFILE] = "hosting";
+  slot[PROFILE] = "origin";
   assert.equal(await reconcileInterruptedDatabases(), 0);
   await assert.rejects(giveToB(), blockedBy(/^main$/), "it is up on it still");
   await asOwner(() => redeployDatabase("db_main"));

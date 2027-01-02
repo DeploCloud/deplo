@@ -535,12 +535,12 @@ test("files an earlier move left of another version are copied again", async () 
   );
 });
 
-const HOSTING = { slug: "hosting", name: "Origin", profile: "hosting" };
-const hostingFiles = () =>
+const ORIGIN = { slug: "origin", name: "Origin", profile: "origin" };
+const originFiles = () =>
   join(process.env.DEPLO_DATA_DIR!, "extensions", "ext_host");
 
-/** Two hosting Deplos: the old one's signed extension lands here as a row, with no files yet. */
-async function hostingMove<T>(
+/** Two Deplos with Origin: the old one's signed extension lands here as a row, with no files yet. */
+async function originMove<T>(
   fn: (key: KeyObject) => Promise<T>,
   signedBy = "production",
 ): Promise<T> {
@@ -551,39 +551,39 @@ async function hostingMove<T>(
     productionKey: publicKey.export({ type: "spki", format: "pem" }) as string,
     devBuild: false,
   });
-  slot[PROFILE] = "hosting";
-  old.hello.profile = "hosting";
-  // A hosting Deplo's staff need a second factor.
+  slot[PROFILE] = "origin";
+  old.hello.profile = "origin";
+  // The staff of a Deplo with Origin need a second factor.
   await pg.exec("update users set two_factor_enabled = true");
   setAfterRestore(async () => {
     await pg.query(
       `insert into extension_installations
         (id, slug, version, manifest, verified, origin, signed_by, installed_at, updated_at)
-        values ('ext_host', 'hosting', '1.0.0', $1, true, 'profile', $2, now(), now())`,
-      [JSON.stringify({ ...UPTIME, ...HOSTING }), signedBy],
+        values ('ext_host', 'origin', '1.0.0', $1, true, 'profile', $2, now(), now())`,
+      [JSON.stringify({ ...UPTIME, ...ORIGIN }), signedBy],
     );
     await pg.exec(`insert into instance_settings
       (id, experimental_features_enabled, profile, updated_at)
-      values ('default', true, 'hosting', now())
-      on conflict (id) do update set experimental_features_enabled = true, profile = 'hosting'`);
+      values ('default', true, 'origin', now())
+      on conflict (id) do update set experimental_features_enabled = true, profile = 'origin'`);
   });
   try {
     return await fn(privateKey);
   } finally {
     __setSigningForTest();
     delete slot[PROFILE];
-    rmSync(hostingFiles(), { recursive: true, force: true });
+    rmSync(originFiles(), { recursive: true, force: true });
   }
 }
 
 test("a Deplo that started paused sets up its Origin extension once the copy lands", async () => {
   const github = fakeReleases();
   try {
-    await hostingMove(async (key) => {
-      old.data["extension:ext_host"] = Buffer.from(signedDepx(key, HOSTING));
+    await originMove(async (key) => {
+      old.data["extension:ext_host"] = Buffer.from(signedDepx(key, ORIGIN));
       github.publish(
         "1.1.0",
-        signedDepx(key, { ...HOSTING, version: "1.1.0" }),
+        signedDepx(key, { ...ORIGIN, version: "1.1.0" }),
         {},
       );
       __setAfterMoveForTest();
@@ -593,7 +593,7 @@ test("a Deplo that started paused sets up its Origin extension once the copy lan
         "select version from extension_installations where id = 'ext_host'",
       );
       assert.equal(rows[0].version, "1.1.0");
-      assert.ok(existsSync(join(hostingFiles(), "package.depx")));
+      assert.ok(existsSync(join(originFiles(), "package.depx")));
       // The old one's was of a test build, which this release does not trust.
     }, "development");
   } finally {
@@ -602,26 +602,26 @@ test("a Deplo that started paused sets up its Origin extension once the copy lan
 });
 
 test("the profile's extension crosses a move only with its signature", async () => {
-  await hostingMove(async (key) => {
-    old.data["extension:ext_host"] = Buffer.from(signedDepx(key, HOSTING));
+  await originMove(async (key) => {
+    old.data["extension:ext_host"] = Buffer.from(signedDepx(key, ORIGIN));
     const id = await startedMove();
     assert.equal((await moveStatus(id))?.state, "done");
-    assert.ok(existsSync(join(hostingFiles(), "package.depx")));
+    assert.ok(existsSync(join(originFiles(), "package.depx")));
   });
 });
 
 for (const [why, zip] of [
-  ["no signature", () => packDepx(HOSTING)],
+  ["no signature", () => packDepx(ORIGIN)],
   [
     "another key's signature",
     () =>
       Buffer.from(
-        signedDepx(generateKeyPairSync("ed25519").privateKey, HOSTING),
+        signedDepx(generateKeyPairSync("ed25519").privateKey, ORIGIN),
       ),
   ],
 ] as const)
   test(`the profile's extension does not cross a move with ${why}`, async () => {
-    await hostingMove(async () => {
+    await originMove(async () => {
       old.data["extension:ext_host"] = zip();
       const id = await startedMove();
       const status = await moveStatus(id);
@@ -630,6 +630,6 @@ for (const [why, zip] of [
         status?.error ?? "",
         /extension package did not come across/,
       );
-      assert.ok(!existsSync(hostingFiles()));
+      assert.ok(!existsSync(originFiles()));
     });
   });

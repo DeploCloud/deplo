@@ -15,7 +15,7 @@
   "isThisDeplo": "Diese Adresse gehört zu diesem {brand}: Gib die Adresse des {brand} ein, von dem du umziehst.",
   "oldIsOlder": "Das alte {brand} läuft mit einer älteren Version ({version}): Aktualisiere es und verbinde dich dann erneut.",
   "thisIsOlder": "Dieses {brand} ist älter als das alte ({version}): Aktualisiere dieses {brand} und verbinde dich dann erneut.",
-  "profileDiffers": "Das alte {brand} hat ein anderes Profil als dieses: Ein Umzug geht nur zwischen zwei mit dem Profil Standard oder zwei mit dem Profil Hosting.",
+  "profileDiffers": "Das alte {brand} hat ein anderes Profil als dieses: Ein Umzug geht nur zwischen zwei mit dem Profil Standard oder zwei mit dem Profil Origin.",
   "dedicatedIpsStay": "{count, plural, one {{teams} verliert die dedizierte IP} other {Diese Teams verlieren ihre dedizierten IPs: {teams}}}. Die neuen Maschinen haben andere Adressen als die alten: Vergib nach dem Umzug die neuen.",
   "notAMoveCode": "Das ist kein Umzugscode: Erstelle einen auf dem alten {brand} unter Einstellungen → Plattform → Migrationen.",
   "noPanelAddress": "Dieses {brand} hat noch keine Adresse: Lege sie unter Einstellungen → Plattform fest, damit das alte {brand} die Leute hierher schicken kann.",

@@ -120,7 +120,7 @@ test("a row says what it is, who made it and how it is doing, and leads to its p
   const out = text(list);
   assert.match(out, /Uptime 1\.0\.0 · Acme Labs · Unverified Running/);
   assert.match(out, /Ledger 1\.0\.0 · Acme Labs Incompatible/);
-  assert.match(out, /Acme Labs · Part of this hosting \S+ · Development key/);
+  assert.match(out, /Acme Labs · Part of this \S+ · Development key/);
   assert.equal(out.match(/Running/g)?.length, 1, "Ledger's code is off");
   assert.match(markup(list), /href="\/acme\/settings\/extensions\/uptime"/);
 });

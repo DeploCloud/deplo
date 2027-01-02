@@ -125,7 +125,7 @@ beforeEach(async () => {
   down = false;
   path = "/login";
   await truncateAll(pg);
-  await seedProfile("hosting");
+  await seedProfile("origin");
   await seedIdentity(db);
   await db.update(users).set({ email: EMAIL }).where(eq(users.id, USER_1));
 });
@@ -265,8 +265,8 @@ test("abuse.search answers whose it was, who did not answer, and writes who sear
       .slice(0, 2)
       .map((a) => [a.messageKey, a.actor, a.actorUserId, a.actorExtension]),
     [
-      ["instance.networkLogSearch", "Anna", USER_1, "hosting"],
-      ["instance.networkLogSearch", "hosting", null, "hosting"],
+      ["instance.networkLogSearch", "Anna", USER_1, "origin"],
+      ["instance.networkLogSearch", "origin", null, "origin"],
     ],
   );
 });
@@ -286,8 +286,8 @@ test("email.send reaches a user, refuses anyone else, and says when email is off
   assert.match(JSON.stringify(mails), /Your invoice/);
 });
 
-test("hosting.settings.write changes only the fields given, and answers what is set", async () => {
-  const read = () => run("hosting.settings.write", { op: "read" });
+test("origin.settings.write changes only the fields given, and answers what is set", async () => {
+  const read = () => run("origin.settings.write", { op: "read" });
   const first = await read();
   assert.deepEqual(first, {
     graceDays: 7,
@@ -301,7 +301,7 @@ test("hosting.settings.write changes only the fields given, and answers what is 
     emailSet: false,
   });
   const write = (fields: object) =>
-    run("hosting.settings.write", { op: "write", ...fields });
+    run("origin.settings.write", { op: "write", ...fields });
   assert.deepEqual(await write({ graceDays: 14 }), { ...first, graceDays: 14 });
   assert.deepEqual(await write({ accessLogDays: 3, cpuOvercommit: 2 }), {
     ...first,

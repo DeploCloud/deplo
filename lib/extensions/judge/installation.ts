@@ -3,7 +3,7 @@ import "server-only";
 import type { Manifest } from "@deplocloud/sdk/manifest";
 import { eq } from "drizzle-orm";
 // eslint-disable-next-line no-restricted-imports -- a read of the stored profile, one of the Judge's locks: nothing acts.
-import { instanceProfile } from "../../data/hosting/profile";
+import { instanceProfile } from "../../data/origin/profile";
 import { getDb } from "../../db/client";
 import { extensionInstallations } from "../../db/schema/control-plane/extensions";
 import { trustedSigner } from "../signing-keys";

@@ -23,8 +23,8 @@ import { EXTENSION_SETTINGS_NAV } from "@/lib/extensions/settings-permission";
 
 import { backSection, type NavSection } from "./nav-item";
 
-/** The nav's word for a hosting Deplo: the shell only, never a check. */
-export const HOSTING_NAV = "hosting";
+/** The nav's word for a Deplo with Origin: the shell only, never a check. */
+export const ORIGIN_NAV = "origin";
 /** The nav's word for a team with a Resources page: something limits it, or it holds addresses. */
 export const RESOURCES_NAV = "team_resources";
 
@@ -153,7 +153,7 @@ export const SETTINGS_NAV: NavSection[] = [
         href: "/settings/network-logs",
         icon: FileSearch,
         tooltip: "networkLogs",
-        requires: HOSTING_NAV,
+        requires: ORIGIN_NAV,
         requiresAdmin: true,
       },
       {

@@ -64,7 +64,7 @@ test("the tunnel says something only when it is not carrying the panel", () => {
   assert.equal(tunnelProblem(t, null, "No answer"), "No answer");
 });
 
-test("only a hosting Deplo asks how long the network logs stay", () => {
+test("only a Deplo with Origin asks how long the network logs stay", () => {
   const fields = (
     networkLogDays: { connections: number; access: number } | null,
   ) =>

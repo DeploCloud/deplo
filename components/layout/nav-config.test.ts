@@ -9,7 +9,7 @@ import { databaseNav, databaseSettingsNav } from "./nav-config/database-nav";
 import { NAV, SERVER_LOAD_NAV } from "./nav-config/main-nav";
 import { canSee } from "./nav-config/nav-item";
 import {
-  HOSTING_NAV,
+  ORIGIN_NAV,
   RESOURCES_NAV,
   SETTINGS_NAV,
 } from "./nav-config/settings-nav";
@@ -202,12 +202,12 @@ test("System closes on Deplo, wearing the mark", () => {
   assert.equal(system.items.at(-1)?.icon, PlatformIcon);
 });
 
-test("Network logs shows only to an admin of a hosting instance", () => {
+test("Network logs shows only to an admin of an instance with Origin", () => {
   const logs = SETTINGS_NAV.flatMap((s) => s.items).find(
     (i) => i.href === "/settings/network-logs",
   )!;
-  assert.equal(canSee(logs, new Set([HOSTING_NAV]), true), true);
-  assert.equal(canSee(logs, new Set([HOSTING_NAV]), false), false);
+  assert.equal(canSee(logs, new Set([ORIGIN_NAV]), true), true);
+  assert.equal(canSee(logs, new Set([ORIGIN_NAV]), false), false);
   assert.equal(canSee(logs, new Set(), true), false);
 });
 

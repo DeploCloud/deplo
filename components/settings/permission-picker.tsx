@@ -20,7 +20,7 @@ import {
 } from "@/lib/capabilities";
 import type { ExtensionPermissionGroup } from "@/lib/data/roles/extension-grants";
 import { ExtensionIcon } from "@/components/layout/extension-pages";
-import { useHosting, useOutsidePlan } from "@/components/teams/team-plan";
+import { useHasOrigin, useOutsidePlan } from "@/components/teams/team-plan";
 
 /** The function permissions of installed extensions, one group each, under the capabilities. */
 interface ExtensionPicks {
@@ -174,7 +174,7 @@ export function PermissionPicker({
 }) {
   const t = useTranslations("permissions");
   const outsidePlan = useOutsidePlan();
-  const outside = t(useHosting() ? "picker.notInPlan" : "picker.notAllowed");
+  const outside = t(useHasOrigin() ? "picker.notInPlan" : "picker.notAllowed");
   const blockedKey = (unavailable ?? outsidePlan).join(",");
   const blocked = React.useMemo(
     () => new Set(blockedKey ? blockedKey.split(",") : []),

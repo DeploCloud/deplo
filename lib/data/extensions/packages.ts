@@ -82,7 +82,7 @@ import {
   type SettingChange,
 } from "./settings";
 import type { PageArea } from "./pages";
-import { assertHostingProfile, isHostingProfile } from "../hosting/profile";
+import { assertOriginProfile, isOriginProfile } from "../origin/profile";
 import { instancePublicBaseUrl } from "../instance-settings/settings-store";
 import { CHECK_NOW_READ } from "../updates/deplo-github";
 import { deleteKeptData, keptData } from "./storage/removed";
@@ -128,7 +128,7 @@ export interface InstalledExtension extends ExtensionSummary {
   // Why this Deplo cannot run it; null while it can.
   problem: CompatProblem | null;
   installedAt: string;
-  // `profile`: the hosting Deplo's own, which Deplo downloads, updates and never lets go.
+  // `profile`: the extension of a Deplo with Origin, which Deplo downloads, updates and never lets go.
   origin: "upload" | "profile";
   signedBy: Signer | null;
   // Null for an extension with no worker: nothing of it runs on the server.
@@ -200,8 +200,8 @@ const notNewer = (m: Manifest, installed: string): UserError =>
     installed,
   });
 
-// Its data, settings and permissions are kept by slug, so on a hosting Deplo this one is never an upload's.
-const HOSTING_SLUG = "hosting";
+// Its data, settings and permissions are kept by slug, so on a Deplo with Origin this one is never an upload's.
+const ORIGIN_SLUG = "origin";
 
 // Uploads never carry instance actions: neither a package that asks for a profile, signed or not, nor one over the profile's own extension.
 async function uploadProblem(
@@ -214,7 +214,7 @@ async function uploadProblem(
     return userError("instance.extensions.profileOwned", {
       name: (live.manifest as Manifest).name,
     });
-  if (m.slug === HOSTING_SLUG && (await isHostingProfile()))
+  if (m.slug === ORIGIN_SLUG && (await isOriginProfile()))
     return userError("instance.extensions.slugReserved", { slug: m.slug });
   return null;
 }
@@ -530,10 +530,10 @@ export async function setExtensionSettings(
   return (await shown([row]))[0];
 }
 
-/** The admin's own check, on a hosting Deplo: its extension in the newest version this Deplo runs, now. */
+/** The admin's own check, on a Deplo with Origin: the extension in the newest version this Deplo runs, now. */
 export async function updateProfileExtension(): Promise<InstalledExtension> {
   await requireExtensions();
-  await assertHostingProfile();
+  await assertOriginProfile();
   await bringProfileExtension({
     newest: true,
     read: CHECK_NOW_READ,
@@ -545,7 +545,7 @@ export async function updateProfileExtension(): Promise<InstalledExtension> {
           error: e instanceof Error ? e.message : String(e),
         });
   });
-  const live = await liveInstallation(HOSTING_SLUG);
+  const live = await liveInstallation(ORIGIN_SLUG);
   if (!live) throw userError("instance.extensions.notFound");
   return (await withHealth([live]))[0];
 }

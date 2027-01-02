@@ -32,12 +32,12 @@ const SKELETON_APPS = ["acme-web", "acme-api"];
 export function TeamAppsDialog({
   team,
   graceDays,
-  hosting,
+  hasOrigin,
   onClose,
 }: {
   team: InstanceTeamDTO;
   graceDays: number;
-  hosting: boolean;
+  hasOrigin: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("teams.lifecycle.admin");
@@ -100,7 +100,7 @@ export function TeamAppsDialog({
                     closesTeam={
                       team.deleteWhenEmpty &&
                       apps.every((a) => a.id === app.id || a.closesAt)
-                        ? { team: team.name, hosting }
+                        ? { team: team.name, hasOrigin }
                         : null
                     }
                   />
@@ -135,7 +135,7 @@ function AppRow({
   graceDays: number;
   onDone: () => void;
   /** The team's last live App, in a team that goes with it. */
-  closesTeam: { team: string; hosting: boolean } | null;
+  closesTeam: { team: string; hasOrigin: boolean } | null;
 }) {
   const t = useTranslations("teams.lifecycle.admin.app");
   const lifecycle = useLifecycleActions(
@@ -143,7 +143,7 @@ function AppRow({
     graceDays,
     onDone,
     closesTeam
-      ? t(closesTeam.hosting ? "closesTeamHosting" : "closesTeam", {
+      ? t(closesTeam.hasOrigin ? "closesTeamOrigin" : "closesTeam", {
           team: closesTeam.team,
         })
       : undefined,

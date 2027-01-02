@@ -7,7 +7,7 @@ import {
   MIN_USER_PORT,
 } from "../../databases/ports";
 import { canHostWorkloads, listServersForTeam } from "../servers/roster";
-import { withoutRefused } from "../hosting/userns";
+import { withoutRefused } from "../origin/userns";
 import { capsServerChoice } from "../team-lifecycle/ceiling";
 import type { Report } from "./run-report";
 import { reportText } from "../../migration/report-text";

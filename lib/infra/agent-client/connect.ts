@@ -1,6 +1,6 @@
 import "server-only";
 
-import { assertUsersApart } from "../../data/hosting/userns";
+import { assertUsersApart } from "../../data/origin/userns";
 import { recordAgentHello } from "../../data/servers/agent-capabilities";
 import { markServerSeen } from "../../data/servers/agent-handshake";
 import { getServerById } from "../../data/servers/roster";

@@ -304,12 +304,12 @@ describe("the link to pay (decision 2026-12-25)", () => {
     const url = "https://pay.example.com/a";
     await assert.rejects(
       staff(() => suspendApp("prj_web", null, url)),
-      refusal("teams.hostingOnly"),
+      refusal("teams.originOnly"),
     );
     await staff(() => suspendApp("prj_web", "late", ""));
     await assert.rejects(
       staff(() => setAppSuspensionPayUrl("prj_web", url)),
-      refusal("teams.hostingOnly"),
+      refusal("teams.originOnly"),
     );
     assert.equal(await link(), null);
   });

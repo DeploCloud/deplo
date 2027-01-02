@@ -80,7 +80,7 @@ export const teams = pgTable(
     deleteWhenEmpty: boolean("delete_when_empty").notNull().default(false),
     // Where its first workload goes, given by whoever provisions it. No foreign key: a server gone is one not found.
     plannedServerId: text("planned_server_id"),
-    // Its Apps may send mail on port 25, which a hosting server closes to everyone.
+    // Its Apps may send mail on port 25, which a server with Origin closes to everyone.
     smtpOpen: boolean("smtp_open").notNull().default(false),
     createdAt: isoTimestamptz("created_at").notNull(),
   },

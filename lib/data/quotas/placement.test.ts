@@ -93,7 +93,7 @@ beforeEach(async () => {
       { id: STAFF, teamId: TEAM_A, role: "owner", isInstanceAdmin: true },
     ],
   });
-  // A hosting Deplo asks its staff for a second factor.
+  // A Deplo with Origin asks its staff for a second factor.
   await pg.exec(
     `update users set two_factor_enabled = true where id = '${STAFF}'`,
   );
@@ -102,8 +102,8 @@ beforeEach(async () => {
   await seedServer(db, "srv_2", { provisioned: true });
 });
 
-const hosting = () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+const withOrigin = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
 };
 const as = <T>(userId: string, fn: () => Promise<T>) =>
   runWithIdentity({ userId, teamId: TEAM_A }, fn);
@@ -170,7 +170,7 @@ test("standard profile: placement is unchanged", async () => {
 });
 
 test("picks the server with most sold room", async () => {
-  hosting();
+  withOrigin();
   await occupy("srv_1", { memoryMb: 1024 });
   await quota(TEAM_A, { memoryMb: 1024 });
   assert.equal((await app(USER_1)).serverId, "srv_2");
@@ -178,7 +178,7 @@ test("picks the server with most sold room", async () => {
 });
 
 test("a team stays on the server it already uses", async () => {
-  hosting();
+  withOrigin();
   await occupy("srv_2", { memoryMb: 1024 });
   await seedApp(db, { id: "prj_web", serverId: "srv_2" });
   await quota(TEAM_A, { memoryMb: 1024 });
@@ -199,7 +199,7 @@ const holdIp = (serverId: string, releasedAt: string | null = null) =>
 
 for (const sold of [true, false])
   test(`a team's first App lands where its dedicated IP is${sold ? "" : ", quota or not"}`, async () => {
-    hosting();
+    withOrigin();
     if (sold) await quota(TEAM_A, { memoryMb: 1024 });
     await holdIp("srv_2");
     assert.equal((await placeQuotaWorkload(TEAM_A, TWO))?.id, "srv_2");
@@ -208,7 +208,7 @@ for (const sold of [true, false])
   });
 
 test("a new team starts on the server planned for it, while that one has room", async () => {
-  hosting();
+  withOrigin();
   const place = async () => (await placeQuotaWorkload(TEAM_A, TWO))?.id;
   await db.update(teams).set({ plannedServerId: "srv_2" });
   assert.equal(await place(), "srv_2");
@@ -225,7 +225,7 @@ test("a new team starts on the server planned for it, while that one has room", 
 });
 
 test("a team that runs somewhere stays there, on the server of its IP when it runs on two", async () => {
-  hosting();
+  withOrigin();
   await quota(TEAM_A, { memoryMb: 1024 });
   await seedApp(db, { id: "prj_1", slug: "one", serverId: "srv_1" });
   await holdIp("srv_2");
@@ -235,7 +235,7 @@ test("a team that runs somewhere stays there, on the server of its IP when it ru
 });
 
 test("the room a team holds an IP for is not sold to another", async () => {
-  hosting();
+  withOrigin();
   await quota(TEAM_A, { memoryMb: 6000 });
   await holdIp("srv_2");
   await quota(TEAM_B, { memoryMb: 2000 });
@@ -246,7 +246,7 @@ test("the room a team holds an IP for is not sold to another", async () => {
 });
 
 test("memory and disk never oversell; cpu oversells by the ratio", async () => {
-  hosting();
+  withOrigin();
   const fits = async (q: QuotaInput) => {
     await quota(TEAM_A, q);
     return assertQuotaServer(TEAM_A, TWO[0]!).then(
@@ -263,7 +263,7 @@ test("memory and disk never oversell; cpu oversells by the ratio", async () => {
 });
 
 test("no room: refused before any row is written", async () => {
-  hosting();
+  withOrigin();
   await pg.exec(
     `update servers set cpu_cores = 0, memory_mb = 0, disk_gb = 0 where id = 'srv_2'`,
   );
@@ -308,7 +308,7 @@ test("no room: refused before any row is written", async () => {
 });
 
 test("a quota that outgrows a server the team runs on is not saved", async () => {
-  hosting();
+  withOrigin();
   await seedApp(db, { id: "prj_web", serverId: "srv_1" });
   await quota(TEAM_A, { memoryMb: 4096 });
   await assert.rejects(
@@ -322,8 +322,8 @@ test("a quota that outgrows a server the team runs on is not saved", async () =>
   await quota(TEAM_A, { memoryMb: 3000 });
 });
 
-test("hosting: a capped member picks no server at creation", async () => {
-  hosting();
+test("Origin: a capped member picks no server at creation", async () => {
+  withOrigin();
   await as(STAFF, () =>
     writeTeamCeiling(TEAM_A, MANAGED_CEILING, { actor: "t" }),
   );
@@ -364,7 +364,7 @@ test("hosting: a capped member picks no server at creation", async () => {
 });
 
 test("a hand pick is checked for room, except where the team already runs", async () => {
-  hosting();
+  withOrigin();
   await occupy("srv_1", { memoryMb: 6000 });
   await seedDatabase(db, { id: "db_main", name: "main", serverId: "srv_2" });
   await quota(TEAM_A, { memoryMb: 6000 });
@@ -382,8 +382,8 @@ async function cappedOnSecondServer() {
   await seedApp(db, { id: "prj_web", serverId: "srv_2" });
 }
 
-test("hosting: without a quota Deplo keeps a team on its server", async () => {
-  hosting();
+test("Origin: without a quota Deplo keeps a team on its server", async () => {
+  withOrigin();
   await cappedOnSecondServer();
   assert.equal((await database(USER_1)).serverId, "srv_2");
   assert.equal((await app(USER_1)).serverId, "srv_2");
@@ -398,7 +398,7 @@ test("standard profile: without a quota the first server, as before", async () =
 });
 
 test("an extension alone picks a server, if it has room", async () => {
-  hosting();
+  withOrigin();
   await occupy("srv_1", { memoryMb: 6000 });
   await quota(TEAM_A, { memoryMb: 6000 });
   await as(STAFF, () =>
@@ -433,8 +433,8 @@ test("an extension alone picks a server, if it has room", async () => {
   assert.equal((await alone("srv_2")).serverId, "srv_2");
 });
 
-test("hosting: an unprovisioned server is nobody's home for a database", async () => {
-  hosting();
+test("Origin: an unprovisioned server is nobody's home for a database", async () => {
+  withOrigin();
   await cappedOnSecondServer();
   await pg.exec(
     `update servers set agent_cert_fingerprint = null where id = 'srv_2'`,

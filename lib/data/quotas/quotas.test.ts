@@ -63,8 +63,8 @@ import { hasTeamResources, readTeamUsage, teamResources } from "./resources";
 const STAFF = "user_staff";
 const MEMBER = "user_member";
 const PROFILE = Symbol.for("deplo.instance-profile");
-const hosting = () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+const withOrigin = () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
 };
 const PLAN = {
   cpuMillis: 2000,
@@ -78,7 +78,7 @@ const PLAN = {
   upgradeUrl: "https://billing.example.com/up",
 };
 
-// What a standard Deplo limits: the rest of a plan is hosting's.
+// What a standard Deplo limits: the rest of a plan is Origin's.
 const LIMITS = {
   ...PLAN,
   pids: null,
@@ -149,7 +149,7 @@ beforeEach(async () => {
       },
     ],
   });
-  // A hosting Deplo asks its staff for a second factor.
+  // A Deplo with Origin asks its staff for a second factor.
   await pg.exec(
     `update users set two_factor_enabled = true where id = '${STAFF}'`,
   );
@@ -167,8 +167,8 @@ const teamActivity = async () =>
     (a) => a.message,
   );
 
-test("a hosting Deplo stores a whole plan and reads it back", async () => {
-  hosting();
+test("a Deplo with Origin stores a whole plan and reads it back", async () => {
+  withOrigin();
   assert.deepEqual(await asStaff(() => setTeamQuota(TEAM_A, PLAN)), PLAN);
   assert.deepEqual(await readTeamQuota(TEAM_A), PLAN);
   assert.equal(await asStaff(() => setTeamQuota(TEAM_A, null)), null);
@@ -189,12 +189,12 @@ test("a standard Deplo takes limits, and refuses the parts of a plan", async () 
   ])
     await assert.rejects(
       asStaff(() => setTeamQuota(TEAM_A, { ...LIMITS, ...part })),
-      refusal("teams.hostingOnly"),
+      refusal("teams.originOnly"),
       Object.keys(part)[0],
     );
   await assert.rejects(
     asStaff(() => setQuotaCpuOvercommit(2)),
-    refusal("teams.hostingOnly"),
+    refusal("teams.originOnly"),
   );
   assert.deepEqual(await readTeamQuota(TEAM_A), LIMITS);
 });
@@ -242,7 +242,7 @@ test("a team has a Resources page only with a limit, an address or a subnet of i
 });
 
 test("only an instance admin sets a team's quota", async () => {
-  hosting();
+  withOrigin();
   await assert.rejects(asUser(() => setTeamQuota(TEAM_A, PLAN)));
   await assert.rejects(asUser(() => setQuotaCpuOvercommit(2)));
 });
@@ -270,7 +270,7 @@ test("cleaning keeps an unset field unsold, and refuses what is out of range", (
 });
 
 test("saving every field blank removes the plan", async () => {
-  hosting();
+  withOrigin();
   await asStaff(() => setTeamQuota(TEAM_A, PLAN));
   assert.equal(await asStaff(() => setTeamQuota(TEAM_A, {})), null);
   assert.equal(await readTeamQuota(TEAM_A), null);
@@ -288,7 +288,7 @@ test("a range error speaks the dialog's units", () => {
 });
 
 test("upgradeUrl must be https", async () => {
-  hosting();
+  withOrigin();
   for (const upgradeUrl of [
     "http://billing.example.com",
     "javascript:alert(1)",
@@ -302,7 +302,7 @@ test("upgradeUrl must be https", async () => {
 });
 
 test("the CPU sharing ratio is kept between 1 and 32", async () => {
-  hosting();
+  withOrigin();
   assert.equal(await quotaCpuOvercommit(), 4);
   assert.equal(await asStaff(() => setQuotaCpuOvercommit(2.54)), 2.5);
   assert.equal(await quotaCpuOvercommit(), 2.5);
@@ -464,8 +464,8 @@ test("each workload shows its reading; a private folder's App stays out", async 
 });
 
 test("writeTeamQuota needs nobody signed in and names who acts", async () => {
-  hosting();
-  const by = { actor: "Anna via hosting" };
+  withOrigin();
+  const by = { actor: "Anna via origin" };
   assert.deepEqual(await writeTeamQuota(TEAM_A, PLAN, by), PLAN);
   assert.deepEqual(await readTeamQuota(TEAM_A), PLAN);
   assert.equal(await writeTeamQuota(TEAM_A, null, by), null);
@@ -485,7 +485,7 @@ test("writeTeamQuota needs nobody signed in and names who acts", async () => {
 });
 
 test("writeQuotaCpuOvercommit needs nobody signed in and keeps the range", async () => {
-  const by = { actor: "hosting" };
+  const by = { actor: "origin" };
   assert.equal(await writeQuotaCpuOvercommit(2.54, by), 2.5);
   assert.equal(await quotaCpuOvercommit(), 2.5);
   await assert.rejects(writeQuotaCpuOvercommit(33, by), {
@@ -496,7 +496,7 @@ test("writeQuotaCpuOvercommit needs nobody signed in and keeps the range", async
 });
 
 test("readTeamUsage reads any team; the previous month has traffic alone", async () => {
-  hosting();
+  withOrigin();
   await db.insert(teamServerUsage).values({
     teamId: TEAM_A,
     serverId: "srv_1",
@@ -508,7 +508,7 @@ test("readTeamUsage reads any team; the previous month has traffic alone", async
     { teamId: TEAM_A, month: "2026-02", bytesIn: 1, bytesOut: 2 },
     { teamId: TEAM_B, month: "2026-02", bytesIn: 70, bytesOut: 80 },
   ]);
-  await writeTeamQuota(TEAM_A, PLAN, { actor: "hosting" });
+  await writeTeamQuota(TEAM_A, PLAN, { actor: "origin" });
   // The 31st: a month back by date arithmetic would land in March again.
   const now = new Date("2026-03-31T23:00:00.000Z");
   const current = await readTeamUsage(TEAM_A, "current", now);

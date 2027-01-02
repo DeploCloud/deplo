@@ -38,14 +38,14 @@ import { deleteKeptData, keptData } from "./storage/removed";
 import { seedIdentity, TEAM_A, TEAM_B, USER_1 } from "../identity-test-helpers";
 import {
   grantInstance,
-  HOSTING_EXT,
-  seedHostingExtension,
+  ORIGIN_EXT,
+  seedOriginExtension,
   seedProfile,
   withInstanceBadge,
 } from "../instance-actions/instance-test-helpers";
 
 const STAFF = "user_staff";
-const SLUG = "hosting";
+const SLUG = "origin";
 const BILLING = "https://billing.example.com";
 const LAN = "https://10.1.2.3";
 
@@ -68,7 +68,7 @@ beforeEach(async () => {
   __setDnsLookupForTest(async (host) => [
     { address: host.endsWith(".lan") ? "192.168.1.9" : "93.184.216.34" },
   ]);
-  await seedProfile("hosting");
+  await seedProfile("origin");
   await seedIdentity(db, {
     users: [
       { id: USER_1, teamId: TEAM_A, role: "owner" },
@@ -77,7 +77,7 @@ beforeEach(async () => {
   });
   await db.update(users).set({ twoFactorEnabled: true });
   await grantInstance(db, STAFF);
-  await seedHostingExtension(db, [
+  await seedOriginExtension(db, [
     "destinations.approve",
     "net.fetch.approved",
     "net.fetch: fixed.example.com",
@@ -87,7 +87,7 @@ beforeEach(async () => {
 
 const click = (userId = STAFF) =>
   openRun({
-    installationId: HOSTING_EXT,
+    installationId: ORIGIN_EXT,
     trigger: "ui",
     teamId: TEAM_B,
     mainAction: "staff",
@@ -95,7 +95,7 @@ const click = (userId = STAFF) =>
   });
 const alone = (trigger: Trigger = "cron") =>
   openRun({
-    installationId: HOSTING_EXT,
+    installationId: ORIGIN_EXT,
     trigger,
     teamId: null,
     mainAction: "tick",
@@ -137,7 +137,7 @@ const patch = (set: Partial<typeof extensionInstallations.$inferInsert>) =>
   db
     .update(extensionInstallations)
     .set(set)
-    .where(eq(extensionInstallations.id, HOSTING_EXT));
+    .where(eq(extensionInstallations.id, ORIGIN_EXT));
 
 test("a fetch to an approved origin leaves, to another port, scheme or name it does not", async () => {
   assert.equal(await fetching(`${BILLING}/cb`), "refused");
@@ -294,15 +294,15 @@ test("the Activity names who approved or removed an address, and says when priva
     [
       [
         "instance.extensionDestinationApproved",
-        `Let the hosting extension send requests to ${BILLING}`,
+        `Let the origin extension send requests to ${BILLING}`,
       ],
       [
         "instance.extensionDestinationApprovedPrivate",
-        `Let the hosting extension send requests to ${BILLING}, private addresses included`,
+        `Let the origin extension send requests to ${BILLING}, private addresses included`,
       ],
       [
         "instance.extensionDestinationRemoved",
-        `Stopped the hosting extension from sending requests to ${BILLING}`,
+        `Stopped the origin extension from sending requests to ${BILLING}`,
       ],
     ].map((r) => [...r, "Anna", SLUG, null]),
   );

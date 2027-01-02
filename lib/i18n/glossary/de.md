@@ -154,7 +154,7 @@ the source; a key exists in every language or falls back to English.
 | from scratch                          | von Grund auf                                                         |
 | address (URL, IP)                     | Adresse                                                               |
 | Learn more                            | Mehr erfahren                                                         |
-| plan (hosting)                        | Tarif                                                                 |
+| plan (Origin)                         | Tarif                                                                 |
 | staff account                         | Mitarbeiterkonto                                                      |
 | service (Compose)                     | Dienst                                                                |
 | image reference                       | Image-Referenz                                                        |

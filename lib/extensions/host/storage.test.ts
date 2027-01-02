@@ -623,7 +623,7 @@ test("a quota over the common 100 MB counts only for the profile's extension, si
     .set({
       manifest: {
         ...(manifest as object),
-        profile: "hosting",
+        profile: "origin",
         storage: { quotaMb: 1024 },
       },
       origin: "profile",
@@ -636,7 +636,7 @@ test("a quota over the common 100 MB counts only for the profile's extension, si
   await pg.exec(`create function public.pg_total_relation_size(oid) returns bigint
     language sql as 'select 209715200::bigint';
     set search_path = public, pg_catalog`);
-  slot[PROFILE] = "hosting";
+  slot[PROFILE] = "origin";
   try {
     assert.ok((await write()).ok, "the profile's keeps its 1024 MB");
     // The key it was signed with is no longer accepted.

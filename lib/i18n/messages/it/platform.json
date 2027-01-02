@@ -331,7 +331,7 @@
     "profile": "Profilo",
     "profiles": {
       "standard": "Standard",
-      "hosting": "Hosting"
+      "origin": "Origin"
     }
   },
   "owner": {
@@ -523,7 +523,7 @@
     "loadFailed": "Impossibile caricare le estensioni",
     "unverified": "Non verificata",
     "unverifiedHint": "Non firmata dal marketplace: è stata caricata a mano.",
-    "profile": "Parte di questo {brand} per hosting",
+    "profile": "Parte di questo {brand}",
     "developmentKey": "Chiave di sviluppo",
     "developmentKeyHint": "Firmata con la chiave di una build di prova, non di una release.",
     "incompatible": "Incompatibile",

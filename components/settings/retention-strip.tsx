@@ -13,7 +13,7 @@ import type { InstanceSettings } from "@/lib/data/instance-settings/settings-sto
 import type {
   NetworkLogDays,
   NetworkLogDaysChange,
-} from "@/lib/data/hosting/server-setup";
+} from "@/lib/data/origin/server-setup";
 import { gqlAction } from "@/lib/graphql-client";
 import { useFormats } from "@/lib/i18n/format";
 import type { ActionResult } from "@/lib/result";
@@ -49,7 +49,7 @@ export function RetentionStrip({
     InstanceSettings,
     "logMaxDays" | "deploymentsKept" | "activityKeepDays"
   >;
-  /** Null outside a hosting Deplo, whose servers alone keep these logs. */
+  /** Null outside a Deplo with Origin, whose servers alone keep these logs. */
   networkLogDays: NetworkLogDays | null;
 }) {
   const t = useTranslations("platform.retention");

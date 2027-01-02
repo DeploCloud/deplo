@@ -34,7 +34,7 @@ export interface FunctionPerson {
   extensionPermissions: readonly string[];
   wholeTeam: boolean;
   instanceAdmin: boolean;
-  // A hosting Deplo's staff with no second factor: no function of reach `instance` is theirs to click.
+  // Staff of a Deplo with Origin with no second factor: no function of reach `instance` is theirs to click.
   needsTwoFactor: boolean;
   // Whether their reach covers the resource the click names; left out when nothing names one (the sidebar).
   reachesResource?: boolean;

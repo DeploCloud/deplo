@@ -278,9 +278,9 @@ test("the only team: the refusal names a way out the caller has", async () => {
   const profile = Symbol.for("deplo.instance-profile");
   const g = globalThis as Record<symbol, unknown>;
   await refused("teams.delete.onlyTeam");
-  g[profile] = "hosting";
+  g[profile] = "origin";
   try {
-    await refused("teams.delete.onlyTeamHosting");
+    await refused("teams.delete.onlyTeamOrigin");
   } finally {
     delete g[profile];
   }

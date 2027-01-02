@@ -11,7 +11,7 @@ import { mapCheckPortUnsupported } from "../../infra/agent-client/errors";
 import { MAX_PORT } from "../../databases/ports";
 import { hostPortClaimed } from "../servers/host-ports";
 import { userError } from "../../i18n/user-error";
-import { withoutRefused } from "../hosting/userns";
+import { withoutRefused } from "../origin/userns";
 import { assertQuotaServer, placeQuotaWorkload } from "../quotas/placement";
 import { capsServerChoice } from "../team-lifecycle/ceiling";
 
@@ -45,7 +45,7 @@ export async function resolveTeamServer(teamId: string, serverId?: string) {
   return server;
 }
 
-/** A public database: in hosting the team's address on that server (any, before it is known), elsewhere the person's grant. */
+/** A public database: with Origin the team's address on that server (any, before it is known), elsewhere the person's grant. */
 export async function assertMayPublishDatabase(
   serverId: string | null,
   databaseId = "",

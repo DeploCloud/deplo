@@ -18,7 +18,7 @@ import { runWithIdentity } from "../../auth/request-context";
 import { UserError } from "../../i18n/user-error";
 import { setStoredPublicBaseUrl } from "../../public-url";
 import { seedIdentity, TEAM_A, USER_1 } from "../identity-test-helpers";
-import { writeProfileAtBoot } from "../hosting/profile";
+import { writeProfileAtBoot } from "../origin/profile";
 import { createTeam, insertTeam, mayCreateTeams, renameTeam } from "./index";
 import WelcomePage from "../../../app/welcome/page";
 import { NoActiveServicesScreen } from "../../../components/teams/no-active-services";
@@ -47,7 +47,7 @@ beforeEach(async () => {
 });
 
 // The profile is written before anyone exists, as at a first boot.
-async function seed(profile: "standard" | "hosting") {
+async function seed(profile: "standard" | "origin") {
   await writeProfileAtBoot(profile);
   await seedIdentity(db, {
     users: [
@@ -85,8 +85,8 @@ test("standard: anyone signed in may create a team", async () => {
   );
 });
 
-test("hosting: a customer may not; createTeam throws teams.fromProvider", async () => {
-  await seed("hosting");
+test("Origin: a customer may not; createTeam throws teams.fromProvider", async () => {
+  await seed("origin");
   assert.equal(await as(CUSTOMER, mayCreateTeams), false);
   await assert.rejects(
     as(CUSTOMER, () => createTeam({ name: "Mine" })),
@@ -94,21 +94,21 @@ test("hosting: a customer may not; createTeam throws teams.fromProvider", async 
   );
 });
 
-test("hosting: an instance admin may", async () => {
-  await seed("hosting");
+test("Origin: an instance admin may", async () => {
+  await seed("origin");
   await enrolAdmin();
   assert.equal(await as(USER_1, mayCreateTeams), true);
   await assert.rejects(as(USER_1, passTheGate), refusal("teams.nameRequired"));
 });
 
-test("hosting: /welcome with no team shows No active services", async () => {
-  await seed("hosting");
+test("Origin: /welcome with no team shows No active services", async () => {
+  await seed("origin");
   await leaveEveryTeam(CUSTOMER);
   assert.equal(await welcome(CUSTOMER), NoActiveServicesScreen);
 });
 
-test("hosting: /welcome asks an admin without 2FA to turn it on", async () => {
-  await seed("hosting");
+test("Origin: /welcome asks an admin without 2FA to turn it on", async () => {
+  await seed("origin");
   await leaveEveryTeam(USER_1);
   const screen = (await as(USER_1, WelcomePage)) as ReactElement<{
     staff: boolean;
@@ -128,7 +128,7 @@ const closing = (userId: string) =>
     [userId],
   );
 
-for (const profile of ["standard", "hosting"] as const)
+for (const profile of ["standard", "origin"] as const)
   test(`${profile}: /welcome lets an admin whose only team closes cancel it or start another`, async () => {
     await seed(profile);
     await enrolAdmin();
@@ -150,7 +150,7 @@ const ownersOf = (teamId: string) =>
     .where(eq(memberships.teamId, teamId));
 
 test("insertTeam makes the given person its owner, with nobody signed in", async () => {
-  await seed("hosting");
+  await seed("origin");
   const team = await getDb().transaction((tx) =>
     insertTeam(tx, { name: " Acme ", image: null, ownerUserId: CUSTOMER }),
   );
@@ -176,7 +176,7 @@ test("insertTeam makes the given person its owner, with nobody signed in", async
 });
 
 test("insertTeam leaves nothing behind when its transaction fails", async () => {
-  await seed("hosting");
+  await seed("origin");
   const before = await db.$count(teams);
   await assert.rejects(
     getDb().transaction(async (tx) => {
@@ -216,9 +216,9 @@ test("standard: createTeam still makes the caller the owner", async () => {
 });
 
 test("renameTeam keeps the slug and names who did it, once per change", async () => {
-  await seed("hosting");
+  await seed("origin");
   const before = (await teamRow(TEAM_A))!;
-  const by = { actor: "Anna via hosting" };
+  const by = { actor: "Anna via origin" };
   await renameTeam(TEAM_A, " Acme ", by);
   await renameTeam(TEAM_A, "Acme", by);
   const after = (await teamRow(TEAM_A))!;

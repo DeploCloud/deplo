@@ -408,7 +408,7 @@ export async function recordActivity(
   const badge = currentIdentity()?.extension;
   const extension = badge?.slug ?? null;
   const given = typeof actor === "string" ? actor : actor.name;
-  // "Anna via hosting" in one string is two columns here, as on any click.
+  // "Anna via origin" in one string is two columns here, as on any click.
   const name =
     badge?.clicker && given === instanceActor(badge)
       ? badge.clicker.name

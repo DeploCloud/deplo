@@ -437,7 +437,7 @@ test("an update waits for a worker run still going, at most the worker timeout",
 test("an update cannot bring a profile in", async () => {
   await installed();
   const refused = await asAdmin(() =>
-    stageExtensionPackage(pkg("2.0.0", { profile: "hosting" })),
+    stageExtensionPackage(pkg("2.0.0", { profile: "origin" })),
   );
   assert.ok(!refused.ok);
   assert.match(refused.message, /^Upd is made for hosting providers/);
@@ -452,7 +452,7 @@ test("an upload cannot update the profile's extension", async () => {
     .where(eq(extensionInstallations.id, before.id));
   const refused = await asAdmin(() => stageExtensionPackage(pkg("3.0.0")));
   assert.ok(!refused.ok);
-  assert.match(refused.message, /^Upd is part of this hosting Deplo/);
+  assert.match(refused.message, /^Upd is part of this Deplo:/);
   await assert.rejects(
     apply(s),
     (e: unknown) =>

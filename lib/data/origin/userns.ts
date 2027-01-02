@@ -13,9 +13,9 @@ import {
 import { isInstanceAdmin } from "../../membership";
 import type { Server } from "../../types/server";
 import { getServerById } from "../servers/roster";
-import { isHostingProfile } from "./profile";
+import { isOriginProfile } from "./profile";
 
-// DEP-287: a hosting server keeps each container's users apart from the host's, unless staff accepted it.
+// DEP-287: a server with Origin keeps each container's users apart from the host's, unless staff accepted it.
 type Judged = Pick<
   Server,
   "storageOnly" | "importOnly" | "acceptSharedUserIds" | "deploHost"
@@ -54,7 +54,7 @@ export async function refusalError(
   why: ServerRefusal,
 ) {
   const key = (await isInstanceAdmin()) ? why : "unavailable";
-  return userError(`servers.hosting.${key}`, { server: server.name });
+  return userError(`servers.origin.${key}`, { server: server.name });
 }
 
 export async function assertUsersApart(
@@ -62,17 +62,17 @@ export async function assertUsersApart(
   capabilities: readonly string[],
 ): Promise<void> {
   if (capabilities.includes(USERNS_REMAP_CAPABILITY)) return;
-  if (!(await isHostingProfile())) return;
+  if (!(await isOriginProfile())) return;
   const server = await getServerById(serverId);
   const why = server && refusalOf(server, capabilities);
   if (why) throw await refusalError(server, why);
 }
 
-/** On a hosting Deplo: whether the server's last Hello lacked separate user ids. Null when unknown or not hosting. */
+/** On a Deplo with Origin: whether the server's last Hello lacked separate user ids. Null when unknown or without Origin. */
 export async function serverSharesUserIds(
   serverId: string,
 ): Promise<boolean | null> {
-  if (!(await isHostingProfile())) return null;
+  if (!(await isOriginProfile())) return null;
   const caps = await getDb()
     .select({ capability: serverAgentCapabilities.capability })
     .from(serverAgentCapabilities)
@@ -81,11 +81,11 @@ export async function serverSharesUserIds(
   return !caps.some((c) => c.capability === USERNS_REMAP_CAPABILITY);
 }
 
-/** On a hosting Deplo: the servers its gate refuses now, each with its reason. */
+/** On a Deplo with Origin: the servers its gate refuses now, each with its reason. */
 export async function serversRefusedForSharedUserIds(
   servers: Server[],
 ): Promise<Map<string, ServerRefusal>> {
-  if (!servers.length || !(await isHostingProfile())) return new Map();
+  if (!servers.length || !(await isOriginProfile())) return new Map();
   const rows = await getDb()
     .select({
       serverId: serverAgentCapabilities.serverId,
@@ -120,7 +120,7 @@ export async function withoutRefused(servers: Server[]): Promise<Server[]> {
 export async function refusedServerIds(
   ids: string[],
 ): Promise<Map<string, ServerRefusal>> {
-  if (!ids.length || !(await isHostingProfile())) return new Map();
+  if (!ids.length || !(await isOriginProfile())) return new Map();
   const servers = await Promise.all(ids.map((id) => getServerById(id)));
   return serversRefusedForSharedUserIds(
     servers.filter((s): s is Server => s !== null),

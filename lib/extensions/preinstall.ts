@@ -10,7 +10,7 @@ import {
   liveInstallation,
   type ExtensionInstallation,
 } from "../data/extensions/installations";
-import { isHostingProfile } from "../data/hosting/profile";
+import { isOriginProfile } from "../data/origin/profile";
 import { withKeyedLock } from "../data/keyed-mutex";
 import { BACKGROUND_READ, type DeploRead } from "../data/updates/deplo-github";
 import { canaryReleasesEnabled } from "../data/updates/release-channel";
@@ -25,7 +25,7 @@ import {
 } from "./profile-releases";
 import { checkProfilePackage, trustedSigner } from "./signing-keys";
 
-const PROFILE_SLUG = "hosting";
+const PROFILE_SLUG = "origin";
 const MOST_TRIED = 5;
 
 type Outcome = "skipped" | "current" | "installed" | "updated" | "failed";
@@ -78,14 +78,14 @@ const ours = (row: ExtensionInstallation | undefined): boolean =>
   row.updatedAt !== null &&
   trustedSigner(row.signedBy);
 
-/** Installs a hosting Deplo's own extension from its releases, or updates it; throws when it cannot. */
+/** Installs Origin from its releases, or updates it; throws when it cannot. */
 export async function bringProfileExtension({
   newest = false,
   prereleases,
   read = BACKGROUND_READ,
   actor = PRODUCT,
 }: Wanted = {}): Promise<Outcome> {
-  if (!(await isHostingProfile()) || !(await betaFeatureOn("extensions")))
+  if (!(await isOriginProfile()) || !(await betaFeatureOn("extensions")))
     return "skipped";
   return withKeyedLock("profile-extension", async () => {
     const live = await liveInstallation(PROFILE_SLUG);

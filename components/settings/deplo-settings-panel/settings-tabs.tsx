@@ -23,7 +23,7 @@ import { BetaChip } from "@/components/shared/beta-chip";
 import type { InstanceEmailDraft } from "@/components/settings/instance-email-row";
 import type { BetaFeature } from "@/lib/data/beta-features/settings";
 import type { InstanceSettings } from "@/lib/data/instance-settings/settings-store";
-import type { NetworkLogDays } from "@/lib/data/hosting/server-setup";
+import type { NetworkLogDays } from "@/lib/data/origin/server-setup";
 import { leavePage } from "@/components/apps/unsaved-changes-guard";
 import { GeneralSkeleton, GeneralTab } from "./general-tab";
 import { UPDATE_PREFS_ID } from "@/components/settings/updates/update-prefs";
@@ -57,7 +57,7 @@ export function DeploSettingsPanel({
   email,
   networkLogDays = null,
 }: {
-  /** Null outside a hosting Deplo, whose servers alone keep these logs. */
+  /** Null outside a Deplo with Origin, whose servers alone keep these logs. */
   networkLogDays?: NetworkLogDays | null;
   branding: BrandingDraft | null;
   email: InstanceEmailDraft;

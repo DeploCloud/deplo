@@ -15,7 +15,7 @@
   "isThisDeplo": "Cette adresse est celle de ce {brand} : saisissez l'adresse du {brand} que vous quittez.",
   "oldIsOlder": "L'ancien {brand} utilise une version plus ancienne ({version}) : mettez-le à jour, puis reconnectez-vous.",
   "thisIsOlder": "Ce {brand} utilise une version plus ancienne que l'autre ({version}) : mettez ce {brand} à jour, puis reconnectez-vous.",
-  "profileDiffers": "L'ancien {brand} a un profil différent de celui-ci : un transfert se fait entre deux Standard ou deux Hébergement.",
+  "profileDiffers": "L'ancien {brand} a un profil différent de celui-ci : un transfert se fait entre deux Standard ou deux Origin.",
   "dedicatedIpsStay": "{count, plural, one {{teams} perd son IP dédiée} other {Ces équipes perdent leurs IP dédiées : {teams}}}. Les nouvelles machines n'ont pas les adresses des anciennes : après le transfert, attribuez celles qu'elles ont.",
   "notAMoveCode": "Ce n'est pas un code de transfert : créez-en un sur l'ancien {brand} dans Paramètres → Plateforme → Migrations.",
   "noPanelAddress": "Ce {brand} n'a pas encore d'adresse : définissez-la dans Paramètres → Plateforme, pour que l'ancien {brand} puisse rediriger les utilisateurs ici.",

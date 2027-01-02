@@ -136,8 +136,8 @@ test("releasing an address moves the ports onto the team's other address there, 
   await storedUnchanged();
 });
 
-test("hosting: releasing the last address stops publishing the ports, keeps them saved, and says why", async () => {
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+test("Origin: releasing the last address stops publishing the ports, keeps them saved, and says why", async () => {
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   await release(await give(GONE));
   assert.deepEqual(portsOf(rerouted.web, "deplo-web"), []);
   assert.deepEqual(portsOf(rerouted.stack, "api"), []);
@@ -223,9 +223,9 @@ async function channels(alerts: AlertKey[]): Promise<void> {
   capture = captureFetch();
 }
 
-test("hosting: a workload that cannot be re-applied does not stop the release; the staff hear of it, the team sees it", async () => {
+test("Origin: a workload that cannot be re-applied does not stop the release; the staff hear of it, the team sees it", async () => {
   await channels(["ip_ports_not_moved"]);
-  (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+  (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
   const gone = await failedRelease("web");
   const [row] = await db
     .select()
@@ -244,7 +244,7 @@ test("hosting: a workload that cannot be re-applied does not stop the release; t
   assert.deepEqual(
     capture!.calls.map((c) => new URL(c.url).hostname),
     ["staff"],
-    "an instance alert: only the staff's team in hosting",
+    "an instance alert: only the staff's team with Origin",
   );
   const sent = JSON.stringify(capture!.calls[0]!.body);
   assert.match(sent, new RegExp(GONE.replace(/\./g, "\\.")));
@@ -396,11 +396,11 @@ const runningStack = (restart: string) =>
     "",
   ].join("\n");
 
-for (const profile of ["standard", "hosting"])
+for (const profile of ["standard", "origin"])
   test(`${profile}: a suspended team's stopped Apps do not hold the address, and come back whole without it`, async () => {
     await channels(["ip_ports_not_moved"]);
-    if (profile === "hosting")
-      (globalThis as Record<symbol, unknown>)[PROFILE] = "hosting";
+    if (profile === "origin")
+      (globalThis as Record<symbol, unknown>)[PROFILE] = "origin";
     deployed.stack = runningStack("unless-stopped");
     const gone = await give(GONE);
     await give(LEFT);
