@@ -4,9 +4,13 @@ import assert from "node:assert/strict";
 import { getCatalogTemplate, getStorefront, listCatalog } from "./catalog";
 import { templatesApiBase } from "./api-base";
 
-const HELD = ["catalog.en", "catalog.it", "catalog.pt-BR", "storefront"].map(
-  (n) => Symbol.for(`deplo.templates.${n}`),
-);
+const HELD = [
+  "catalog.en",
+  "catalog.it",
+  "catalog.pt-BR",
+  "storefront.en",
+  "storefront.it",
+].map((n) => Symbol.for(`deplo.templates.${n}`));
 const STALE = 5 * 60_000;
 const realFetch = globalThis.fetch;
 
@@ -172,6 +176,14 @@ test("the storefront is empty until one is published, then the last published", 
   await getStorefront();
   await refreshed();
   assert.deepEqual(await getStorefront(), published);
+});
+
+test("the storefront is asked for, and held, in the panel's language", async () => {
+  await getStorefront("it");
+  await getStorefront("it");
+  await getStorefront();
+  assert.deepEqual(asked, ["/storefront", "/storefront"]);
+  assert.deepEqual(locales, ["it", null]);
 });
 
 test("a listed template is answered from memory, a newer one is asked for", async () => {

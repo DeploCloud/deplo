@@ -110,12 +110,23 @@ function withAssetUrls(t: ApiTemplate): CatalogTemplate {
   };
 }
 
-const publishedStorefront = held<Storefront | null>(
-  "storefront",
-  STOREFRONT_TTL,
-  (last) =>
-    fetchJson("/storefront", storefrontSchema).catch(() => last ?? null),
-);
+const storefronts = new Map<string, () => Promise<Storefront | null>>();
+
+function publishedStorefront(locale: string) {
+  let read = storefronts.get(locale);
+  if (!read) {
+    read = held<Storefront | null>(
+      `storefront.${locale}`,
+      STOREFRONT_TTL,
+      (last) =>
+        fetchJson("/storefront", storefrontSchema, locale).catch(
+          () => last ?? null,
+        ),
+    );
+    storefronts.set(locale, read);
+  }
+  return read();
+}
 
 // Featured apps are data: until the template service publishes a storefront, the page has none.
 const NO_STOREFRONT: Storefront = {
@@ -124,9 +135,9 @@ const NO_STOREFRONT: Storefront = {
   constellation: { top: [], bottom: [], searches: [], backdrop: [] },
 };
 
-/** The storefront the template service publishes, or an empty one. */
-export async function getStorefront(): Promise<Storefront> {
-  const storefront = (await publishedStorefront()) ?? NO_STOREFRONT;
+/** The storefront the template service publishes, in the panel language `locale`, or an empty one. */
+export async function getStorefront(locale = "en"): Promise<Storefront> {
+  const storefront = (await publishedStorefront(locale)) ?? NO_STOREFRONT;
   return {
     ...storefront,
     stories: storefront.stories.map((story) => ({
